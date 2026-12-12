@@ -106,7 +106,8 @@ expect_rejected_before_cli() {
 }
 
 expect_rejected_before_cli missing-config env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$TEMP_DIR/missing.properties"
-expect_rejected_before_cli malformed-boolean env KAFKA_TLS_ENABLED=yes -u KAFKA_COMMAND_CONFIG
+expect_rejected_before_cli malformed-boolean env -u KAFKA_COMMAND_CONFIG KAFKA_TLS_ENABLED=yes
+grep -Fq 'KAFKA_TLS_ENABLED must be true or false.' "$TEMP_DIR/malformed-boolean.out" || fail "malformed boolean was not rejected by init validation"
 expect_rejected_before_cli disabled-profile env KAFKA_TLS_ENABLED=false KAFKA_COMMAND_CONFIG="$COMMAND_CONFIG"
 printf 'security.protocol=PLAINTEXT\n' >"$TEMP_DIR/invalid.properties"
 expect_rejected_before_cli invalid-client-config env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$TEMP_DIR/invalid.properties"
@@ -117,6 +118,15 @@ ssl.keystore.location=/fixture/client.p12
 ssl.endpoint.identification.algorithm=none
 PROPERTIES
 expect_rejected_before_cli endpoint-verification-disabled env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$TEMP_DIR/verification-disabled.properties"
+cp "$COMMAND_CONFIG" "$TEMP_DIR/duplicate-verification.properties"
+printf 'ssl.endpoint.identification.algorithm=\n' >>"$TEMP_DIR/duplicate-verification.properties"
+expect_rejected_before_cli duplicate-endpoint-verification env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$TEMP_DIR/duplicate-verification.properties"
+
+sed 's/algorithm=https/algorithm=hTtPs/' "$COMMAND_CONFIG" >"$TEMP_DIR/mixed-case.properties"
+: >"$MOCK_LOG"
+: >"$TIMEOUT_LOG"
+run_init env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$TEMP_DIR/mixed-case.properties" || fail "mixed-case HTTPS verification was rejected"
+[[ $(wc -l <"$MOCK_LOG") -eq 5 ]] || fail "mixed-case HTTPS did not complete initialization"
 
 : >"$MOCK_LOG"
 : >"$TIMEOUT_LOG"
