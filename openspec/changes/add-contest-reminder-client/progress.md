@@ -6,6 +6,11 @@
 - Exact r2 candidate/promoted proto08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383 has Codex5 concurrence7592072500 and actual Orchestrator protocol/security-design plus bounded source approval7593192769. Historical5c1cf02c and shared interfaces unchanged;64 static vectors retained.
 - Generated-only source0ffc3519 contains two Go files matching original hosted artifact16428273026 byte-for-byte: b7f0876487be26adc5ac24b9905e68134b75d81f07d544652bc75ed9082cb0b4 and40f04516d5be352a3aecff626bb99bd9dcdfaa64d8a5ad75f7a06143cd454a9c.
 
+## Codex13 native client
+- Added the single Notification private Contest adapter against the pinned r2 clients already retained at ca48fc68. The adapter validates exact binding, grant and independent outcome authority after a bounded verified-TLS call. E02 accepts all five r2 deferred categories without treating a hint as a grant.
+- Go 1.25.8 Notification full module race and vet passed. New cases exercise exact nanosecond binding and cutoff, Observe and Seal intent, durable outcome echo, cancellation and safe status handling. The real Contest listener, durable in-app commit/fence, and end-to-end evidence remain open.
+- Integration should selectively use these commits and the retained r2 generation handoff. No generated files, shared contract bytes, migrations or E01–E06 receipts changed.
+
 ## Last session
 - Reproduced the required contract baseline failure: ValueError missing evidence: None for contest-reminder generation_evidence. QA6 finding PR1107593690140 accepted; validator enforcement preserved.
 - Inspected actual initial generation48596605413/job149330877433 (head76cbbab9, checkout5e57dc81) and successor48598079417/job149336232078 (head0ffc3519, checkout2c38b71e). Both passed pinned Go1.25.8/protoc36.1/plugins1.36.11+1.6.2, repeated byte equality and generated Go compile. Successor also compared committed bytes.
@@ -22,7 +27,7 @@
 - Hosted474e4aff Notification unit/race/vet CI48283980468 and strict OpenSpec48283980464 PASS; these are separate from SQL/physical/runtime acceptance. Initial missing jsonschema was resolved with isolated temporary venv.
 
 ## Broken or unverified
-- E01 mapping/client/server adapter/private conformance and independent QA6 remain pending. Native generation proof does not complete E01 or establish protocol/private transport/runtime readiness.
+- E01 still needs designated review, current-develop generated source integration, owning server conformance and private runtime acceptance. Local adapter tests do not establish server readiness.
 - E03 requires reviewed same-transaction ReminderID/source/event/schedule alias binding, atomic fact/both-channel obligations/aliases/disposition and precision preservation despite pgx microsecond truncation; Kafka topic/partition/generation validation and cancellation/join plus registered authorized SQL/Kafka tests remain.
 - Event ordering does not supply current Contest revision; ReminderAuthority owns obsolete-revision rejection. No event authorizes a channel.
 - E04 requires locked immutable delivery/attempt binding and owner/generation CAS, atomic unique inbox plus winning EFFECT_COMMITTED, and actual commit cutoff/skew/cancellation proof. DeadlineBarrier.Admit supplies a duration only.

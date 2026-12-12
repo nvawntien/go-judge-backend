@@ -85,7 +85,7 @@ func (r *InAppRecovery) RecoverAndReport(ctx context.Context, b entity.ReminderB
 }
 
 func validateInApp(b entity.ReminderBinding, s entity.AttemptState) error {
-	if b.Channel != entity.InApp || validateBinding(b) != nil || validateState(b, s, false) != nil {
+	if b.Channel != entity.InApp || ValidateBinding(b) != nil || validateState(b, s, false) != nil {
 		return domain.ErrConflict
 	}
 	return nil

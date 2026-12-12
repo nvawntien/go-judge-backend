@@ -490,12 +490,12 @@ func TestAttemptConcurrentCallersDoNotShareMutableEvidence(t *testing.T) {
 
 func TestAttemptDecisionCategoryMatrix(t *testing.T) {
 	classes := []entity.DecisionClass{entity.DecisionGranted, entity.DecisionDenied, entity.DecisionDeferred, entity.DecisionClosed, entity.DecisionUnknown, "unsupported"}
-	categories := []entity.DecisionCategory{entity.Eligible, entity.ObsoleteRevision, entity.StartReached, entity.RegistrationIneligible, entity.ScheduleUnconfirmed, entity.PredecessorUnresolved, entity.Sealed, entity.RecoveryUnknown, "unsupported", ""}
+	categories := []entity.DecisionCategory{entity.Eligible, entity.ObsoleteRevision, entity.StartReached, entity.RegistrationIneligible, entity.ScheduleUnconfirmed, entity.PredecessorUnresolved, entity.Sealed, entity.RecoveryUnknown, entity.EligibilityUncertain, entity.TriggerPending, entity.RetryBlocked, "unsupported", ""}
 	// Explicit expected protocol combinations, independent of the validator.
 	allowed := map[entity.DecisionClass]map[entity.DecisionCategory]bool{
 		entity.DecisionGranted:  {entity.Eligible: true},
 		entity.DecisionDenied:   {entity.ObsoleteRevision: true, entity.StartReached: true, entity.RegistrationIneligible: true},
-		entity.DecisionDeferred: {entity.ScheduleUnconfirmed: true, entity.PredecessorUnresolved: true},
+		entity.DecisionDeferred: {entity.ScheduleUnconfirmed: true, entity.PredecessorUnresolved: true, entity.EligibilityUncertain: true, entity.TriggerPending: true, entity.RetryBlocked: true},
 		entity.DecisionClosed:   {entity.Sealed: true},
 		entity.DecisionUnknown:  {entity.RecoveryUnknown: true},
 	}
