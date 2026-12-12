@@ -12,6 +12,9 @@
 - The current-compatible PR #177 consumer tree 73c9482b retains the exact develop Outbox fixture and the accepted 11451d31 moderation bytes. Notification module race and vet passed in the exported tree. Existing PostgreSQL/Kafka receipts remain tied to their historical source. See PR #177 comment 7654518116 and Issue #111 comment 7654409117.
 - No numbered schema, frozen evidence, shared contract, runtime configuration or task receipt changed. B01–B07 remain open on this integrated branch.
 
+- Added `TestDigestNumberedPrefixFanoutSQL` for the installed Goose 00004 prefix. It uses the existing enrolled runtime role, scheduler and real batch store, with bounded authority doubles and the existing test timing seam. It covers authoritative zero, each unavailable authority, rollback after a real Inbox insert, immutable snapshots, and one recipient revision on replay.
+- Focused Go 1.25.8 persistence race/vet passed for the compiled source and bridge tests. The numbered-prefix SQL group skipped before opening a connection because no accepted 00004 fixture was enrolled. No SQL result is claimed for this group.
+
 ## Broken or unverified
 
 - Digest requires Coordination 00004 promotion, owning runtime grants, bridge PostgreSQL acceptance and scheduler composition. The current schema chain ends at 00003.
