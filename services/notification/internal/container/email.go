@@ -85,3 +85,14 @@ func (w *EmailWorker) Process(ctx context.Context, fence entity.Fence) (entity.A
 func (w *EmailWorker) ScheduleRetry(ctx context.Context, decision entity.ReminderDecision, next time.Time) error {
 	return w.controller.ScheduleRetry(ctx, decision, next)
 }
+
+// Run is the owning supervisor's blocking Email entry point. After verifying
+// schema and authorities, start it with the runtime context. Cancel that
+// context and wait for Run to return within the existing shutdown budget
+// before closing the SMTP or private authority dependencies.
+func (w *EmailWorker) Run(ctx context.Context, report func(error)) error {
+	if w == nil || w.Store == nil || w.controller == nil || w.authority == nil {
+		return domain.ErrUnapproved
+	}
+	return emailcase.RunWorker(ctx, w.Store, w, w.clock, report)
+}
