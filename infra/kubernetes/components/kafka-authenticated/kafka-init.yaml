@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-init
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: kafka-init
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVER
+          value: kafka.astracode-app.svc:9092
+        - name: KAFKA_TLS_ENABLED
+          value: 'true'
+        - name: KAFKA_COMMAND_CONFIG
+          value: /run/astra/kafka/client.properties
+        volumeMounts:
+        - name: kafka-tls
+          mountPath: /run/astra/kafka
+          readOnly: true
+      volumes:
+      - name: kafka-tls
+        secret:
+          secretName: kafka-topic-init-tls
+          defaultMode: 288
+          items:
+          - key: client.properties
+            path: client.properties
+          - key: keystore.p12
+            path: keystore.p12
+          - key: truststore.p12
+            path: truststore.p12
+      securityContext:
+        fsGroup: 65532
