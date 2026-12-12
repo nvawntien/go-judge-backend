@@ -201,3 +201,14 @@ Moderation routing SHALL reuse the existing Problem Router and session middlewar
 #### Scenario: Owning approval cutover unavailable
 - **WHEN** the owning decision operation cannot atomically approve and publish
 - **THEN** the HTTP operation reports unavailable rather than bypassing that guard or synthesizing publication
+
+### Requirement: CM-39 Contributor Quiz draft and review commands
+Verified contributors SHALL save immutable Quiz drafts through the owning author/revision-fenced store and submit through the owning admission and structural precheck operations. Author/eligibility/pass evidence SHALL NOT come from caller fields. Submission success SHALL require committed admission and successful exact frozen structural precheck. Current authorization, strict bounded inputs, no-store responses and reference-only confirmed outputs SHALL be preserved.
+
+#### Scenario: Precheck response is uncertain
+- **WHEN** admission commits but precheck completion is uncertain
+- **THEN** no review-submission success is returned, and the identical retry recovers admission before external observations and reuses its original precheck identities
+
+#### Scenario: Unauthorized or stale authoring
+- **WHEN** a caller lacks verified authority, changes a frozen revision or attempts an invalid owning transition
+- **THEN** the operation is rejected without bypassing owning transaction, reservation or publication rules

@@ -90,8 +90,6 @@ Completion evidence for 8.6: PR131 implementation `8eadd4a3`, handoff `65f195b7`
 
 8.4 still needs actual admission/precheck/approval-publication operations and D01/D02/D04/D06 authority. 8.5 queue/UI remain incomplete. Neither the PR114 SQL fixture PASS nor this application increment closes those obligations, complete writer/backfill coverage, canonical publication cutover, or runtime activation.
 
-
-
 ## 9. Bound owner eligibility integration
 - [x] 9.1 Add explicit Problem outbound account/solve observation ports and an application-owned canonical lookup/owner/TrackAccess gate using accepted D02 binding semantics. Require a supplied freshness lifetime (no production default); preserve denied versus unavailable, exact response identity, cancellation and post-call expiry. No cross-service database, public auth source or admission writes.
 - [x] 9.2 Verify bound genuine/denied/malformed/stale/unavailable/canceled authority cases, current ownership and containment; run relevant tests/race/vet/full root and strict OpenSpec, publish source handoff through127. Missing owning transports/policy/admission/precheck/approval remain explicit and fail closed.
@@ -107,6 +105,15 @@ Task10/CM35–36 are reserved by170; preserve that independent delta when integr
 - [x] 11.2 Prepare existing Problem Router registration and application-provider factory using canonical lookup/existing UoW/Publications only; default Wire/gateway unchanged until owning schema/ports/relay readiness. Preserve approved guard, rejection/change-request semantics and canonical author notification.
 - [x] 11.3 Verify handler/parser/real-application protocol/router/auth cases, focused race/vet and full checks; publish exact source/contract handoff to Codex1/8 without rerunning unchanged accepted SQL campaigns or claiming a synthetic demo.
 
-## 12. Concrete owning moderation composition
-- [x] 12.1 Connect existing moderation HTTP/application to canonical CommunityReviewLookup, ReviewUnitOfWork and ReviewPublicationWriter from one owning primary, reusing the existing ports/provider; no default registration, schema or approval-policy change. Verify missing pool, verified caller boundary, canonical lookup absence/unavailability and safe no-store failures.
-- [ ] 12.2 Run focused composition/HTTP/application/owning lookup race and vet plus applicable full/OpenSpec checks; preserve unchanged owning SQL evidence and request review of the actual new consuming delta. Hand off exact central registration steps without claiming runtime activation.
+## 13. Quiz admission application integration
+- [x] 13.1 Connect the actual199 admission writer and draft resolver through a narrow consuming adapter and application operation. Verify current actor/IDs, committed recovery before mutable observations, original evidence forwarding, denial/unavailability and uncertain-response retry without another write. Preserve owning database lock/recheck/publication rules.
+- [x] 13.2 Run focused/race/vet and applicable full/OpenSpec checks, preserve unchanged owning PG evidence and publish exact consumer source/review handoff. Keep actual authorities/native activation and8.4/8.5 open.
+
+## 14. Existing contributor runtime journey
+- [x] 14.1 Implement authenticated draft-save and review-submit handlers over actual198/199/194, with strict bounded contracts, same-primary composition, stable retry IDs and no success before structural precheck commits. Preserve existing162 moderation and Quiz evaluation/recovery.
+- [x] 14.2 Verify application sequence/retry/cancellation, handler auth/privacy/input rejection, router session/no-store/default-off and provider policy/dependency failures; run relevant race/vet/OpenSpec and full verification after owning SMTP correction. Request focused review in existing204 only.
+
+## 15. Architecture correction within existing204
+- [x] 15.1 Move precheck author/Quiz/kind/revision authorization and lookup orchestration from the persistence bridge into QuizAuthoring through existing ReviewLookup. Keep adapter translation-only and preserve owning locked state/replay/publication enforcement. Move denial tests to application and verify canonical forwarding, cancellation and uncertain retry.
+- [x] 15.2 Run focused/race/vet, strict OpenSpec and final full verification; record ARCH-01–08 scope evidence in existing204 and request exact-head independent architecture review. No architecture-document waiver, new PR or feature extension.
+- [x] 15.3 Publish the two existing contributor operations in owning Problem OpenAPI per ADR0005, preserving original operations/schemas. Extend the existing contract validator for 17 implemented versus 15 historical-draft operations and synthetic authoring schema examples; do not add runtime endpoints or change public behavior.

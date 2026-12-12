@@ -194,9 +194,14 @@ func (t *reviewTransaction) Decide(ctx context.Context, b reviewlifecycle.Frozen
 	if t.command.Purpose != "decide" || b.Validate() != nil || d.Validate() != nil || b.ContentID != t.command.ContentID || b.RevisionID != t.command.RevisionID {
 		return receipt, reviewlifecycle.ErrInvalid
 	}
-	// Approval cannot bypass the pending atomic canonical payload/dataset cutover.
+	// Coding approval still needs the Judge precheck and dataset cutover.
 	if d.Type == "approved" {
-		return receipt, reviewlifecycle.ErrUnavailable
+		if b.Kind != reviewlifecycle.Quiz {
+			return receipt, reviewlifecycle.ErrUnavailable
+		}
+		if err = t.checkQuizApproval(ctx, b); err != nil {
+			return receipt, err
+		}
 	}
 	var dataset, solution, validator, category any
 	if b.Kind == reviewlifecycle.Problem {
@@ -215,18 +220,19 @@ func (t *reviewTransaction) Decide(ctx context.Context, b reviewlifecycle.Frozen
 	if err != nil {
 		return reviewlifecycle.DecisionReceipt{}, reviewUnitError(ctx, err)
 	}
-	statements := []struct {
+	type statement struct {
 		sql  string
 		args []any
-	}{
+	}
+	statements := []statement{
 		{reviewDecisionStateSQL, []any{b.ReviewID, t.command.ActorID}},
 		{reviewReservationReleaseSQL, []any{b.ReviewID, t.command.AuthorID}},
 	}
+	if d.Type == "approved" {
+		statements = append(statements, statement{reviewPublishQuizSQL, []any{b.ContentID, b.RevisionID, b.ReviewID}})
+	}
 	if d.Type == "changes_requested" {
-		statements = append(statements, struct {
-			sql  string
-			args []any
-		}{reviewChangesDraftSQL, []any{b.ContentID, b.RevisionID, b.ReviewID}})
+		statements = append(statements, statement{reviewChangesDraftSQL, []any{b.ContentID, b.RevisionID, b.ReviewID}})
 	}
 	for _, statement := range statements {
 		r, e := t.tx.ExecContext(ctx, statement.sql, statement.args...)

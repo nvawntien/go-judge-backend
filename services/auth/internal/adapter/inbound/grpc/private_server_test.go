@@ -18,6 +18,8 @@ import (
 	authv1 "go-judge-system/pkg/pb/auth/v1"
 	"go-judge-system/services/auth/internal/adapter/inbound/grpc/handler"
 	"go-judge-system/services/auth/internal/application/usecase/recipient"
+	"go-judge-system/services/auth/internal/application/usecase/user"
+	"go-judge-system/services/auth/internal/domain/accountstate"
 	d "go-judge-system/services/auth/internal/domain/emailrecipient"
 	googlegrpc "google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -396,4 +398,210 @@ func TestPrivateShutdownBoundsDisconnectedHandler(t *testing.T) {
 		t.Fatal(err)
 	}
 	<-rpc
+}
+
+const privateProblemIdentity = "spiffe://astracode.test/problem"
+
+type privateReviewReader func(context.Context, uuid.UUID) (accountstate.Current, time.Time, error)
+
+func (f privateReviewReader) ObserveCurrentAccountState(ctx context.Context, id uuid.UUID) (accountstate.Current, time.Time, error) {
+	return f(ctx, id)
+}
+func privateReviewHandler(t *testing.T, reader privateReviewReader) *handler.ReviewAccountHandler {
+	t.Helper()
+	h, err := handler.NewReviewAccountHandler(user.NewReviewAccountObservation(reader), privateProblemIdentity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h
+}
+func privateReviewRequest() *authv1.ReviewAccountRequest {
+	return &authv1.ReviewAccountRequest{RequestId: uuid.NewString(), AuthorId: uuid.NewString(), ReviewId: uuid.NewString(), RevisionId: uuid.NewString(), Purpose: accountstate.ReviewAdmissionPurpose}
+}
+func TestPrivateReviewRegistrationAndMTLS(t *testing.T) {
+	for _, combined := range []bool{false, true} {
+		t.Run(map[bool]string{false: "review-only", true: "combined"}[combined], func(t *testing.T) {
+			transport, clientTLS := privateTestTLS(t)
+			_, otherTLS := privateTestTLS(t)
+			var email *handler.EmailRecipientHandler
+			if combined {
+				email = privateTestHandler(t)
+			}
+			stamp := time.Date(2026, 12, 12, 5, 0, 0, 123456789, time.UTC)
+			calls := 0
+			review := privateReviewHandler(t, func(context.Context, uuid.UUID) (accountstate.Current, time.Time, error) {
+				calls++
+				return accountstate.Current{Known: true, Active: true}, stamp, nil
+			})
+			s, err := NewPrivateServer("127.0.0.1:0", transport, email, nil, review)
+			if err != nil {
+				t.Fatal(err)
+			}
+			services := s.server.GetServiceInfo()
+			if _, ok := services["auth.v1.ReviewAccountService"]; !ok {
+				t.Fatal("Review not registered")
+			}
+			if _, ok := services["auth.v1.NotificationRecipientService"]; ok != combined {
+				t.Fatal("Email registration differs from selection")
+			}
+			if len(services) != 1+map[bool]int{false: 0, true: 1}[combined] {
+				t.Fatal("unexpected private service registration")
+			}
+			done := make(chan error, 1)
+			go func() { done <- s.Start() }()
+			t.Cleanup(func() {
+				s.Stop()
+				if err := <-done; err != nil {
+					t.Error(err)
+				}
+			})
+			for _, tc := range []struct {
+				name, identity string
+				untrusted      bool
+				want           codes.Code
+			}{
+				{"Problem", privateProblemIdentity, false, codes.OK}, {"Notification", privateTestIdentity, false, codes.PermissionDenied}, {"missing certificate", "", false, codes.Unavailable}, {"untrusted certificate", privateProblemIdentity, true, codes.Unavailable},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					cfg := clientTLS(tc.identity)
+					if tc.untrusted {
+						cfg.Certificates = otherTLS(tc.identity).Certificates
+					}
+					conn, err := googlegrpc.NewClient(s.listener.Addr().String(), googlegrpc.WithTransportCredentials(credentials.NewTLS(cfg)))
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer conn.Close()
+					ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+					defer cancel()
+					request := privateReviewRequest()
+					if tc.want == codes.PermissionDenied {
+						request = nil
+					}
+					got, err := authv1.NewReviewAccountServiceClient(conn).ObserveAccount(ctx, request)
+					if status.Code(err) != tc.want {
+						t.Fatalf("code=%v want=%v", status.Code(err), tc.want)
+					}
+					if tc.want == codes.OK && (!got.Eligible || !got.ObservedAt.AsTime().Equal(stamp) || got.OriginalRequest.RequestId != request.RequestId) {
+						t.Fatal("native response changed")
+					}
+					if tc.identity == privateTestIdentity && !tc.untrusted {
+						_, err = authv1.NewNotificationRecipientServiceClient(conn).GetEmailRecipient(ctx, &authv1.GetEmailRecipientRequest{UserId: uuid.NewString()})
+						want := codes.Unimplemented
+						if combined {
+							want = codes.OK
+						}
+						if status.Code(err) != want {
+							t.Fatalf("Email code=%v want=%v", status.Code(err), want)
+						}
+					}
+				})
+			}
+			if calls != 1 {
+				t.Fatal("unauthorized read reached Review source")
+			}
+		})
+	}
+}
+func TestPrivateReviewConstructorAndStop(t *testing.T) {
+	transport, _ := privateTestTLS(t)
+	h := privateReviewHandler(t, func(context.Context, uuid.UUID) (accountstate.Current, time.Time, error) {
+		return accountstate.Current{}, time.Now(), nil
+	})
+	if s, err := NewPrivateServer("127.0.0.1:0", transport, nil, nil, h, h); err == nil {
+		s.Stop()
+		t.Fatal("multiple Review handlers accepted")
+	}
+	// Preserve the existing requirement for explicit Email+Directory composition;
+	// Review alone must not activate Directory.
+	if s, err := NewPrivateServer("127.0.0.1:0", transport, nil, &handler.ModeratorDirectoryHandler{}, h); err == nil {
+		s.Stop()
+		t.Fatal("Directory registered")
+	}
+	legacy, err := NewPrivateServer("127.0.0.1:0", transport, privateTestHandler(t), &handler.ModeratorDirectoryHandler{})
+	if err != nil {
+		t.Fatal("existing explicit Directory composition changed:", err)
+	}
+	if _, ok := legacy.server.GetServiceInfo()["auth.v1.ModeratorDirectoryService"]; !ok {
+		legacy.Stop()
+		t.Fatal("existing Directory registration missing")
+	}
+	legacy.Stop()
+	bad := transport.Clone()
+	bad.ClientAuth = tls.RequireAnyClientCert
+	if s, err := NewPrivateServer("127.0.0.1:0", bad, nil, nil, h); err == nil {
+		s.Stop()
+		t.Fatal("Review bypassed existing TLS validation")
+	}
+	s, err := NewPrivateServer("127.0.0.1:0", transport, nil, nil, h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	address := s.listener.Addr().String()
+	s.Stop()
+	s.Stop()
+	if s.Start() == nil {
+		t.Fatal("stopped Review server started")
+	}
+	l, err := net.Listen("tcp", address)
+	if err != nil {
+		t.Fatal("listener leaked")
+	}
+	l.Close()
+}
+func TestPrivateReviewCancellationAndDisconnectedStop(t *testing.T) {
+	transport, clientTLS := privateTestTLS(t)
+	entered, canceled, release := make(chan struct{}), make(chan struct{}), make(chan struct{})
+	h := privateReviewHandler(t, func(ctx context.Context, _ uuid.UUID) (accountstate.Current, time.Time, error) {
+		close(entered)
+		<-ctx.Done()
+		close(canceled)
+		<-release
+		return accountstate.Current{Known: true, Active: true}, time.Now(), nil
+	})
+	s, err := NewPrivateServer("127.0.0.1:0", transport, nil, nil, h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	served := make(chan error, 1)
+	go func() { served <- s.Start() }()
+	conn, err := googlegrpc.NewClient(s.listener.Addr().String(), googlegrpc.WithTransportCredentials(credentials.NewTLS(clientTLS(privateProblemIdentity))))
+	if err != nil {
+		s.Stop()
+		close(release)
+		t.Fatal(err)
+	}
+	result := make(chan error, 1)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() {
+		_, err := authv1.NewReviewAccountServiceClient(conn).ObserveAccount(ctx, privateReviewRequest())
+		result <- err
+	}()
+	select {
+	case <-entered:
+	case <-time.After(3 * time.Second):
+		conn.Close()
+		close(release)
+		s.Stop()
+		t.Fatal("Review did not enter")
+	}
+	cancel()
+	if err := <-result; status.Code(err) != codes.Canceled {
+		t.Errorf("cancellation code %v", status.Code(err))
+	}
+	conn.Close()
+	<-canceled
+	stopped := make(chan struct{})
+	go func() { s.Stop(); close(stopped) }()
+	select {
+	case <-stopped:
+	case <-time.After(3 * time.Second):
+		t.Error("Review defeated bounded stop")
+	}
+	close(release)
+	<-stopped
+	if err := <-served; err != nil {
+		t.Fatal(err)
+	}
 }

@@ -13,8 +13,11 @@ import (
 	"sync"
 	"time"
 
+	sharedgrpc "go-judge-system/pkg/grpc"
+	"go-judge-system/pkg/metrics"
 	authv1 "go-judge-system/pkg/pb/auth/v1"
 	"go-judge-system/services/auth/internal/adapter/inbound/grpc/handler"
+	"go.uber.org/zap"
 	googlegrpc "google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -29,7 +32,7 @@ const (
 	privateHandshakeTimeout  = time.Second
 )
 
-// PrivateServer owns only the Auth notification RPCs and a separate mTLS listener.
+// PrivateServer owns only explicitly selected private Auth RPCs on a separate mTLS listener.
 // Construction reserves the address; callers must Stop even if Start is never called.
 type PrivateServer struct {
 	server      *googlegrpc.Server
@@ -45,10 +48,29 @@ type PrivateServer struct {
 }
 
 // NewPrivateServer requires static server credentials, verified client roots and
-// TLS 1.2 or newer. Directory registration is optional until its dependency is promoted.
-func NewPrivateServer(address string, transport *tls.Config, email *handler.EmailRecipientHandler, directory *handler.ModeratorDirectoryHandler) (*PrivateServer, error) {
-	if strings.TrimSpace(address) == "" || email == nil {
-		return nil, errors.New("private Auth listener requires an address and email handler")
+// TLS 1.2 or newer. The optional Review handler shares the existing admission and
+// lifecycle. Existing explicit Directory registration is preserved; runtime
+// selection still leaves it off until its owning dependency is promoted.
+func NewPrivateServer(address string, transport *tls.Config, email *handler.EmailRecipientHandler, directory *handler.ModeratorDirectoryHandler, review ...*handler.ReviewAccountHandler) (*PrivateServer, error) {
+	return NewPrivateServerWithObservability(address, transport, email, directory, nil, nil, review...)
+}
+
+// NewPrivateServerWithObservability keeps the existing private transport and
+// admission policy while composing shared correlation and safe completion logs.
+func NewPrivateServerWithObservability(address string, transport *tls.Config, email *handler.EmailRecipientHandler, directory *handler.ModeratorDirectoryHandler, log *zap.Logger, registry *metrics.Registry, review ...*handler.ReviewAccountHandler) (*PrivateServer, error) {
+	if log == nil {
+		log = zap.NewNop()
+	}
+
+	if len(review) > 1 || (directory != nil && email == nil) {
+		return nil, errors.New("private Auth listener has unsupported handlers")
+	}
+	var account *handler.ReviewAccountHandler
+	if len(review) == 1 {
+		account = review[0]
+	}
+	if strings.TrimSpace(address) == "" || (email == nil && account == nil) {
+		return nil, errors.New("private Auth listener requires an address and selected handler")
 	}
 	if transport == nil || transport.MinVersion < tls.VersionTLS12 || transport.MinVersion > tls.VersionTLS13 ||
 		(transport.MaxVersion != 0 && (transport.MaxVersion < transport.MinVersion || transport.MaxVersion > tls.VersionTLS13)) ||
@@ -104,16 +126,21 @@ func NewPrivateServer(address string, transport *tls.Config, email *handler.Emai
 		return nil, fmt.Errorf("bind private Auth listener: %w", err)
 	}
 	private := &PrivateServer{listener: listener, ready: make(chan struct{}), stopDone: make(chan struct{})}
-	server := googlegrpc.NewServer(
-		googlegrpc.Creds(credentials.NewTLS(tlsConfig)),
-		googlegrpc.MaxRecvMsgSize(privateMaxMessageBytes),
-		googlegrpc.MaxSendMsgSize(privateMaxMessageBytes),
-		googlegrpc.ConnectionTimeout(privateHandshakeTimeout),
-		googlegrpc.UnaryInterceptor(private.admit),
+	server := sharedgrpc.NewServer(
+		sharedgrpc.WithServerTransportCredentials(credentials.NewTLS(tlsConfig)),
+		sharedgrpc.WithServerOption(googlegrpc.MaxRecvMsgSize(privateMaxMessageBytes)),
+		sharedgrpc.WithServerOption(googlegrpc.MaxSendMsgSize(privateMaxMessageBytes)),
+		sharedgrpc.WithServerOption(googlegrpc.ConnectionTimeout(privateHandshakeTimeout)),
+		sharedgrpc.WithUnaryServerInterceptor(sharedgrpc.UnaryServerObservability(log, "auth-service", registry), private.admit),
 	)
-	authv1.RegisterNotificationRecipientServiceServer(server, email)
+	if email != nil {
+		authv1.RegisterNotificationRecipientServiceServer(server, email)
+	}
 	if directory != nil {
 		authv1.RegisterModeratorDirectoryServiceServer(server, directory)
+	}
+	if account != nil {
+		authv1.RegisterReviewAccountServiceServer(server, account)
 	}
 	private.server = server
 	return private, nil

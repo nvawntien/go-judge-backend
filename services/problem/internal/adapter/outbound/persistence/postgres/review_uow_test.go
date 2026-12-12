@@ -261,7 +261,7 @@ func TestReviewUnitOfWorkIgnoredPublicationFailureRollsBack(t *testing.T) {
 }
 
 func TestReviewDecisionRequiresClaimAndAtomicPublication(t *testing.T) {
-	for _, mode := range []string{"missing-publication", "complete", "lost-claim", "approval-unavailable"} {
+	for _, mode := range []string{"missing-publication", "complete", "lost-claim", "coding-approval-unavailable"} {
 		t.Run(mode, func(t *testing.T) {
 			u, m, c, o := reviewUnitFixture(t)
 			c.Purpose = "decide"
@@ -271,8 +271,10 @@ func TestReviewDecisionRequiresClaimAndAtomicPublication(t *testing.T) {
 			d := reviewlifecycle.Decision{ID: "60000000-0000-4000-8000-000000000001", Type: "changes_requested", Comment: &comment}
 			b := reviewlifecycle.FrozenBinding{ReviewID: o.ID, ContentID: c.ContentID, RevisionID: c.RevisionID, Kind: reviewlifecycle.Quiz, ValidatorRevision: reviewlifecycle.QuizValidatorRevision}
 			at := time.Date(2026, 12, 10, 0, 0, 0, 123000, time.UTC)
-			if mode == "approval-unavailable" {
+			if mode == "coding-approval-unavailable" {
 				d.Type = "approved"
+				b.Kind, b.ValidatorRevision = reviewlifecycle.Problem, ""
+				b.DatasetID, b.ReferenceSolutionRevisionID = c.ContentID, c.RevisionID
 			} else {
 				q := m.ExpectQuery(regexp.QuoteMeta(reviewDecisionInsertSQL)).WithArgs(d.ID, b.ReviewID, b.ContentID, b.RevisionID, c.ActorID, d.Type, nil, nil, comment, c.AuthorID, "quiz", nil, nil, b.ValidatorRevision)
 				if mode == "lost-claim" {
@@ -300,7 +302,7 @@ func TestReviewDecisionRequiresClaimAndAtomicPublication(t *testing.T) {
 			})
 			var want error
 			switch mode {
-			case "missing-publication", "approval-unavailable":
+			case "missing-publication", "coding-approval-unavailable":
 				want = reviewlifecycle.ErrUnavailable
 			case "lost-claim":
 				want = reviewlifecycle.ErrConflict
@@ -349,6 +351,49 @@ func TestReviewDecisionCategoryWitnessMismatchRollsBack(t *testing.T) {
 			}
 			if !test.commit && err != reviewlifecycle.ErrUnavailable {
 				t.Fatalf("contradictory category committed: %v", err)
+			}
+		})
+	}
+}
+
+func TestQuizApprovalRequiresExactStructuralWitness(t *testing.T) {
+	for _, mode := range []string{"missing", "wrong-revision", "duplicate-options", "failed-pointer-update"} {
+		t.Run(mode, func(t *testing.T) {
+			u, m, c, o := reviewUnitFixture(t)
+			c.Purpose = "decide"
+			c.ActorID = "70000000-0000-4000-8000-000000000001"
+			expectReviewLocks(m, c)
+			expectReviewMissing(m, c)
+			b := reviewlifecycle.FrozenBinding{ReviewID: o.ID, ContentID: c.ContentID, RevisionID: c.RevisionID, Kind: reviewlifecycle.Quiz, ValidatorRevision: reviewlifecycle.QuizValidatorRevision}
+			d := reviewlifecycle.Decision{ID: "60000000-0000-4000-8000-000000000001", Type: "approved"}
+			q := m.ExpectQuery(regexp.QuoteMeta(reviewQuizApprovalSQL)).WithArgs(b.ContentID, c.AuthorID, b.ReviewID, c.ActorID, b.RevisionID, b.ValidatorRevision)
+			want := reviewlifecycle.ErrConflict
+			if mode == "missing" {
+				q.WillReturnError(sql.ErrNoRows)
+			} else {
+				id, options := b.RevisionID, `["one","two","three","four"]`
+				if mode == "wrong-revision" {
+					id = d.ID
+				}
+				if mode == "duplicate-options" {
+					options = `["one","one","three","four"]`
+					want = reviewlifecycle.ErrUnavailable
+				}
+				q.WillReturnRows(sqlmock.NewRows([]string{"id", "content", "number", "validator", "question", "options", "correct", "explanation"}).AddRow(id, b.ContentID, 1, b.ValidatorRevision, "Question", []byte(options), 1, "Explanation"))
+			}
+			if mode == "failed-pointer-update" {
+				m.ExpectQuery(regexp.QuoteMeta(reviewDecisionInsertSQL)).WillReturnRows(sqlmock.NewRows([]string{"at"}).AddRow(time.Now()))
+				m.ExpectExec(regexp.QuoteMeta(reviewDecisionStateSQL)).WillReturnResult(sqlmock.NewResult(0, 1))
+				m.ExpectExec(regexp.QuoteMeta(reviewReservationReleaseSQL)).WillReturnResult(sqlmock.NewResult(0, 1))
+				m.ExpectExec(regexp.QuoteMeta(reviewPublishQuizSQL)).WithArgs(b.ContentID, b.RevisionID, b.ReviewID).WillReturnResult(sqlmock.NewResult(0, 0))
+			}
+			m.ExpectRollback()
+			_, err := u.Execute(context.Background(), c, func(ctx context.Context, tx outbound.ReviewTransaction) (reviewlifecycle.Outcome, error) {
+				_, _ = tx.Decide(ctx, b, d) // A swallowed approval failure must still poison this transaction.
+				return reviewlifecycle.Outcome{ID: d.ID}, nil
+			})
+			if err != want {
+				t.Fatalf("got %v, want %v", err, want)
 			}
 		})
 	}
