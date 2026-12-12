@@ -83,14 +83,18 @@ func TestNativeAuthenticatedKafkaProfile(t *testing.T) {
 	if !errors.Is(err, sarama.ErrTopicAuthorizationFailed) {
 		t.Fatalf("Judge moderation publication must have topic authorization denial: %v", err)
 	}
-	wrongGroup, err := NewConsumerGroup(profile("notification", "unapproved-group"), zap.NewNop())
+	// Isolate the broker denial from Sarama's nested metadata/coordinator and
+	// rebalance retry loops. Positive named-group paths above use the unchanged
+	// production factory; only this disposable negative probe disables retries.
+	options = newBaseSaramaConfig()
+	if err := ConfigureTransport(options, profile("notification", "unapproved-group")); err != nil {
+		t.Fatal(err)
+	}
+	options.Metadata.Retry.Max = 0
+	options.Consumer.Group.Rebalance.Retry.Max = 0
+	wrongGroup, err := sarama.NewConsumerGroup(parseBrokers(brokers), "unapproved-group", options)
 	if err == nil {
-		// Sarama retries failed coordinator discovery using its configured
-		// rebalance backoff, including authorization failures. Let those
-		// unchanged retries finish so this assertion observes the broker's
-		// authorization error rather than our earlier context cancellation.
-		retry := sarama.NewConfig().Consumer.Group.Rebalance.Retry
-		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(retry.Max+1)*retry.Backoff+2*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 		err = wrongGroup.Consume(ctx, []string{"astracode.problem.events"}, fixtureRecordHandler{})
 		cancel()
 		if closeErr := wrongGroup.Close(); closeErr != nil {
