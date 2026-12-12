@@ -283,7 +283,7 @@ WHERE t.tgrelid='public.review_legacy_publications'::regclass
 
 	var fingerprint string
 	if err := owner.QueryRowContext(ctx, `
-SELECT md5(jsonb_agg(to_jsonb(l) ORDER BY problem_id)::text) FROM public.review_legacy_publications`).Scan(&fingerprint); err != nil {
+SELECT md5(jsonb_agg(to_jsonb(l) ORDER BY l.problem_id)::text) FROM public.review_legacy_publications AS l`).Scan(&fingerprint); err != nil {
 		t.Fatal("retained publication fingerprint unavailable")
 	}
 	t.Logf("retained publication fingerprint %s", fingerprint)
