@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
+	"net"
 	"os"
 	"path/filepath"
 	"testing"
@@ -81,50 +83,80 @@ func TestReviewLifecycleSQLAuthenticatedBroker(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	policy := shared.DefaultPolicy()
-	frame, err := json.Marshal(reviewFixtureBrokerProfile("problem"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	run := func(ctx context.Context, drain bool) (err error) {
-		sender, err := shared.NewProcessSender(shared.ProcessConfig{
-			Path: executable, Args: []string{"--moderation-outbox-sender"},
-			Capacity: policy.Capacity, MaxFrame: 1 << 20, Deadline: policy.SendTimeout,
-			Cleanup: policy.CleanupTimeout, Configuration: frame,
-		})
-		if err != nil {
-			return err
-		}
+	profile := reviewFixtureBrokerProfile("problem")
+	run := func(ctx context.Context, profile config.KafkaConfig, count int) (err error) {
+		sender := newReviewFixtureSender(t, executable, profile)
 		defer func() {
-			cleanup, cancel := context.WithTimeout(context.Background(), policy.CleanupTimeout)
+			cleanup, cancel := context.WithTimeout(context.Background(), shared.DefaultPolicy().CleanupTimeout)
 			defer cancel()
 			err = errors.Join(err, sender.Close(cleanup))
 		}()
-		runner, err := shared.NewRunner(store, sender, shared.WallClock{}, policy, uuid.NewString())
+		runner, err := shared.NewRunner(store, sender, shared.WallClock{}, shared.DefaultPolicy(), uuid.NewString())
 		if err != nil {
 			return err
 		}
-		if !drain {
-			return runner.Run(ctx)
-		}
-		// A fresh marked fixture has only this subject's four ordered publications.
-		for range 4 {
+		for range count {
 			if err := runner.Once(ctx); err != nil {
 				return err
 			}
 		}
-		if stats := sender.Stats(); stats.Starts != 4 || stats.Reaped != 4 || sender.Active() != 0 {
-			return errors.New("supervised fixture children did not finish and reap")
-		}
-		return nil
+		return checkReviewSenderReaped(sender, count)
 	}
 
-	stopped, stop := context.WithCancel(ctx)
-	stop()
-	if err := run(stopped, false); !errors.Is(err, context.Canceled) {
-		t.Fatal("canceled runner did not stop cleanly")
+	// Drain the predecessor records so the controlled fault applies to Decide.
+	if err := run(ctx, profile, 3); err != nil {
+		t.Fatal("fixture predecessors did not publish")
 	}
-	if err := run(ctx, true); err != nil {
+	stalledProfile := profile
+	stallAddress, dispatched := reviewBrokerHandshakeStall(t)
+	stalledProfile.Brokers = stallAddress
+	stopped, stop := context.WithCancel(ctx)
+	defer stop()
+	result := make(chan error, 1)
+	go func() { result <- run(stopped, stalledProfile, 1) }()
+	select {
+	case <-dispatched:
+		stop()
+	case err := <-result:
+		t.Fatalf("sender exited before the stalled TLS dispatch: %v", err)
+	case <-ctx.Done():
+		t.Fatal("no supervised TLS dispatch reached the stall")
+	}
+	select {
+	case err := <-result:
+		if err != nil {
+			t.Fatalf("canceled sender did not reconcile and reap: %v", err)
+		}
+	case <-ctx.Done():
+		t.Fatal("canceled dispatch did not finish before deadline")
+	}
+
+	var decisionPublication string
+	var retryAt time.Time
+	err = db.QueryRowContext(ctx, `SELECT p.id::text,p.next_attempt_at
+ FROM public.outbox_publications p
+ JOIN public.review_publication_facts j ON p.id=j.publication_id AND p.payload=j.payload
+ WHERE j.review_id=$1 AND j.occurrence_id=$2 AND j.full_type=$3
+ AND p.state='RETRY_WAIT' AND p.reason='uncertain' AND p.uncertain_count=1
+ AND p.dispatch_count=1 AND p.outcome_generation=p.dispatch_generation
+ AND p.partition IS NULL AND p.broker_offset IS NULL`, fixture.review, decision.ID, producer.Decided).Scan(&decisionPublication, &retryAt)
+	if err != nil {
+		t.Fatal("interrupted decision lacks a durable uncertain outcome")
+	}
+
+	// Wait for the existing retry timestamp; do not rewrite policy or fence state.
+	var waitSeconds float64
+	if err := db.QueryRowContext(ctx, `SELECT GREATEST(0,EXTRACT(EPOCH FROM ($1::timestamptz-clock_timestamp())))::float8`, retryAt).Scan(&waitSeconds); err != nil {
+		t.Fatal("decision retry timestamp unavailable")
+	}
+	retryTimer := time.NewTimer(time.Duration(waitSeconds * float64(time.Second)))
+	defer retryTimer.Stop()
+	select {
+	case <-retryTimer.C:
+	case <-ctx.Done():
+		t.Fatal("decision retry was not due before deadline")
+	}
+	if err := run(ctx, profile, 1); err != nil {
 		t.Fatal("restarted fixture runner did not publish")
 	}
 	if !samePublicationSnapshot(before, fixture.snapshot(t)) {
@@ -138,14 +170,78 @@ func TestReviewLifecycleSQLAuthenticatedBroker(t *testing.T) {
 	err = db.QueryRowContext(ctx, `SELECT j.event_id::text,j.publication_id::text,j.payload,p.partition,p.broker_offset
   FROM public.review_publication_facts j
   JOIN public.outbox_publications p ON p.id=j.publication_id AND p.payload=j.payload
-  WHERE j.review_id=$1 AND j.occurrence_id=$2 AND j.full_type=$3 AND p.state='PUBLISHED'`,
+  WHERE j.review_id=$1 AND j.occurrence_id=$2 AND j.full_type=$3 AND p.state='PUBLISHED' AND p.dispatch_count=2 AND p.uncertain_count=1`,
 		fixture.review, decision.ID, producer.Decided).Scan(&eventID, &publicationID, &payload, &partition, &offset)
 	if err != nil {
 		t.Fatal("owning journal and broker acknowledgement unavailable")
 	}
+	if publicationID != decisionPublication {
+		t.Fatal("retry changed publication identity")
+	}
 	assertReviewFixtureBrokerRecord(t, ctx, fixture.quiz, partition, offset, payload)
 	t.Logf("review=%s decision=%s event=%s publication=%s partition=%d offset=%d sha256=%x",
 		fixture.review, decision.ID, eventID, publicationID, partition, offset, sha256.Sum256(payload))
+}
+
+func newReviewFixtureSender(t *testing.T, executable string, profile config.KafkaConfig) *shared.ProcessSender {
+	t.Helper()
+	frame, err := json.Marshal(profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	policy := shared.DefaultPolicy()
+	sender, err := shared.NewProcessSender(shared.ProcessConfig{
+		Path: executable, Args: []string{"--moderation-outbox-sender"}, Capacity: policy.Capacity,
+		MaxFrame: 1 << 20, Deadline: policy.SendTimeout, Cleanup: policy.CleanupTimeout, Configuration: frame,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sender
+}
+
+func checkReviewSenderReaped(sender *shared.ProcessSender, count int) error {
+	stats := sender.Stats()
+	if stats.Starts != uint64(count) || stats.Reaped != uint64(count) || sender.Active() != 0 {
+		return errors.New("supervised fixture children did not finish and reap")
+	}
+	return nil
+}
+
+// This stands in for a broker stalled before its TLS response. No TLS response,
+// Kafka record or acknowledgement is sent. A parsed ClientHello establishes
+// that the real helper started a network dispatch, independent of scheduling.
+func reviewBrokerHandshakeStall(t *testing.T) (string, <-chan struct{}) {
+	t.Helper()
+	listener, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	hello, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		conn, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer conn.Close()
+		server := tls.Server(conn, &tls.Config{
+			MinVersion: tls.VersionTLS12,
+			GetConfigForClient: func(*tls.ClientHelloInfo) (*tls.Config, error) {
+				close(hello)
+				<-ctx.Done()
+				return nil, ctx.Err()
+			},
+		})
+		_ = server.HandshakeContext(ctx)
+	}()
+	t.Cleanup(func() {
+		stop()
+		_ = listener.Close()
+		<-done
+	})
+	return listener.Addr().String(), hello
 }
 
 func reviewFixtureBrokerProfile(identity string) config.KafkaConfig {
