@@ -11,7 +11,6 @@ import (
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"go-judge-system/pkg/outbox"
-	"go-judge-system/pkg/schema"
 )
 
 type commandTestTransport struct {
@@ -61,17 +60,6 @@ func TestModerationCommandWithoutEnrolledFactoryFailsClosed(t *testing.T) {
 	marker := errors.New("normal startup")
 	if err := runCommand(nil, bytes.NewReader(nil), io.Discard, nil, func() error { return marker }); !errors.Is(err, marker) {
 		t.Fatalf("normal startup returned %v", err)
-	}
-}
-
-func TestModerationDatabaseRequiresOwningEnrollment(t *testing.T) {
-	if version, err := provideProblemSchemaVersion(nil); err != nil || version != schema.ProblemVersion {
-		t.Fatalf("default Problem schema changed: %d, %v", version, err)
-	}
-	for _, binding := range []*moderationBinding{{}, {schemaVersion: 3}} {
-		if version, err := provideProblemSchemaVersion(binding); version != 0 || err == nil {
-			t.Fatalf("unenrolled composition reached database startup: %v", err)
-		}
 	}
 }
 

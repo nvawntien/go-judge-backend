@@ -1,6 +1,8 @@
 package container
 
 import (
+	"context"
+	"database/sql"
 	auth "go-judge-system/pkg/auth"
 	"go-judge-system/pkg/cache"
 	"go-judge-system/pkg/config"
@@ -9,6 +11,7 @@ import (
 	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/middleware"
 	"go-judge-system/pkg/minio"
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/problem/internal/adapter/inbound/grpc"
 	grpchandler "go-judge-system/services/problem/internal/adapter/inbound/grpc/handler"
 	grpcproblemhandler "go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/problem"
@@ -30,15 +33,34 @@ import (
 	userproblemusecase "go-judge-system/services/problem/internal/application/usecase/user/problem"
 	usertagusecase "go-judge-system/services/problem/internal/application/usecase/user/tag"
 	workertestcaseusecase "go-judge-system/services/problem/internal/application/usecase/worker/testcase"
+	"time"
 
 	"github.com/google/wire"
 	"gorm.io/gorm"
 )
 
-type ProblemSchemaVersion int
+// ProvideDatabase verifies the same owning migration catalog for every
+// Problem process. Optional business registrations cannot select a version.
+func ProvideDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
+	db, err := database.ConnectDatabase(cfg)
+	if err != nil {
+		return nil, err
+	}
+	primary, err := db.DB()
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := verifyProblemSchema(ctx, primary); err != nil {
+		_ = primary.Close()
+		return nil, err
+	}
+	return db, nil
+}
 
-func ProvideDatabase(cfg config.DatabaseConfig, version ProblemSchemaVersion) (*gorm.DB, error) {
-	return database.ConnectServiceDatabase(cfg, "problem", int(version))
+func verifyProblemSchema(ctx context.Context, primary *sql.DB) error {
+	return schema.VerifyVersion(ctx, primary, "problem_db", schema.ProblemVersion)
 }
 
 var InfrastructureProviderSet = wire.NewSet(

@@ -14,12 +14,11 @@ func provideServerMode(cfg config.ServerConfig) string {
 	return cfg.Mode
 }
 
-func InitializeApp(cfg *config.Config, moderation *moderationBinding) (*problemServer, error) {
+func InitializeApp(cfg *config.Config) (*problemServer, error) {
 	wire.Build(
 		wire.FieldsOf(new(*config.Config), "Server", "Database", "Redis", "Logger", "JWT", "MinIO"),
 
 		provideServerMode,
-		provideProblemSchemaVersion,
 
 		container.InfrastructureProviderSet,
 		container.OutboundProviderSet,

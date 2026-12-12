@@ -19,6 +19,7 @@ import (
 	"go-judge-system/pkg/middleware"
 	sharedoutbox "go-judge-system/pkg/outbox"
 	"go-judge-system/pkg/rbac"
+	"go-judge-system/pkg/schema"
 	problemhttp "go-judge-system/services/problem/internal/adapter/inbound/http"
 	"go-judge-system/services/problem/internal/domain/reviewlifecycle"
 	"go.uber.org/zap"
@@ -277,5 +278,34 @@ func TestPrimaryCommunityProducerOwnsSupervisedSender(t *testing.T) {
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestProblemStartupSchemaRequiresExactCanonicalVersion(t *testing.T) {
+	for _, tc := range []struct {
+		name, database  string
+		version         int
+		applied, wantOK bool
+	}{
+		{"canonical version", "problem_db", schema.ProblemVersion, true, true},
+		{"stale version", "problem_db", schema.ProblemVersion - 1, true, false},
+		{"unexpected newer version", "problem_db", schema.ProblemVersion + 1, true, false},
+		{"unapplied version", "problem_db", schema.ProblemVersion, false, false},
+		{"foreign database", "other_db", schema.ProblemVersion, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			mock.ExpectQuery("SELECT current_database").WillReturnRows(sqlmock.NewRows([]string{"database", "version_id", "is_applied"}).AddRow(tc.database, tc.version, tc.applied))
+			if err := verifyProblemSchema(context.Background(), db); (err == nil) != tc.wantOK {
+				t.Fatalf("schema verification = %v, want valid = %t", err, tc.wantOK)
+			}
+			if err := mock.ExpectationsWereMet(); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }

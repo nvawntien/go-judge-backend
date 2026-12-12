@@ -15,7 +15,6 @@ import (
 	"go-judge-system/pkg/config"
 	pkglogger "go-judge-system/pkg/logger"
 	"go-judge-system/pkg/outbox"
-	"go-judge-system/pkg/schema"
 	"go-judge-system/services/problem/internal/container"
 
 	"go.uber.org/zap"
@@ -36,7 +35,6 @@ const (
 // moderationBinding is supplied by trusted startup composition only after the
 // owning schema and authenticated Kafka profile are enrolled.
 type moderationBinding struct {
-	schemaVersion int
 	verifyGrants  func(context.Context, *sql.DB) error
 	brokerProfile json.RawMessage
 	owner         string
@@ -49,16 +47,6 @@ type problemServer struct {
 
 func newProblemServer(app *container.App, primary *gorm.DB) *problemServer {
 	return &problemServer{app: app, primary: primary}
-}
-
-func provideProblemSchemaVersion(moderation *moderationBinding) (container.ProblemSchemaVersion, error) {
-	if moderation == nil {
-		return schema.ProblemVersion, nil
-	}
-	if moderation.schemaVersion <= schema.ProblemVersion || moderation.verifyGrants == nil {
-		return 0, errors.New("moderation schema and grants are not enrolled")
-	}
-	return container.ProblemSchemaVersion(moderation.schemaVersion), nil
 }
 
 func main() {
@@ -106,7 +94,7 @@ func runServer(loadModeration func(*config.Config) (*moderationBinding, error)) 
 	if ctx.Err() != nil {
 		return nil
 	}
-	server, err := InitializeApp(cfg, moderation)
+	server, err := InitializeApp(cfg)
 	if err != nil {
 		return err
 	}

@@ -40,13 +40,9 @@ import (
 
 // Injectors from wire.go:
 
-func InitializeApp(cfg *config.Config, moderation *moderationBinding) (*problemServer, error) {
+func InitializeApp(cfg *config.Config) (*problemServer, error) {
 	databaseConfig := cfg.Database
-	problemSchemaVersion, err := provideProblemSchemaVersion(moderation)
-	if err != nil {
-		return nil, err
-	}
-	db, err := container.ProvideDatabase(databaseConfig, problemSchemaVersion)
+	db, err := container.ProvideDatabase(databaseConfig)
 	if err != nil {
 		return nil, err
 	}
