@@ -46,7 +46,7 @@ review/merge/activation waiver. Partial work/evidence never completes a whole ta
 
   **Completion evidence:** Committed implementation ancestor, actual commands/test names/results/skips and owned diff; update this checkbox and existing namespaced child receipt together only when all criteria pass. Record partial/blocker state in progress.md.
 
-- [ ] 1.5 C05 Verify authorization transition/concurrency acceptance. Verify: make test-notification-unit SLICE=realtime; authorized make test-notification-db SLICE=realtime; role/session/cutoff/pause/owner mismatch and coalescing/race cases. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.5 C05 Verify authorization transition/concurrency acceptance. Verify: make test-notification-unit SLICE=realtime; authorized make test-notification-db SLICE=realtime; role/session/cutoff/pause/owner mismatch and coalescing/race cases. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NTF-RT01–03 authorization/concurrency. Actual feature code and registered test sources; standing local scope permits own-machine tests before F-READY, while lifecycle/shared-host gates remain.
 

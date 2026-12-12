@@ -19,8 +19,8 @@
       "evidence": "realtime.C04.76269f81bdda"
     },
     "C05": {
-      "status": "pending",
-      "evidence": null
+      "status": "complete",
+      "evidence": "realtime.C05.2c7cf395e831"
     },
     "C06": {
       "status": "pending",
@@ -126,6 +126,26 @@
       "resource_authorization_ref": "https://github.com/nvawntien/astracode/issues/98#issuecomment-7655289567",
       "receipt_sha256": "145c70b569fc09904136a43d6ff20bf536b03d5ab2d35a3bc5c39fc1d6f29125",
       "log_sha256": "dcbc69a6b4a1edc071376773aa1c2abfb4ef8856e6d13391db80e3a49d991775"
+    },
+    "realtime.C05.2c7cf395e831": {
+      "kind": "task_acceptance",
+      "task_id": "C05",
+      "change_id": "add-notification-realtime",
+      "subject_sha": "2c7cf395e8318a6c59a70666d657ec4834bd4786",
+      "reference": "https://github.com/nvawntien/astracode/issues/98#issuecomment-7655909382",
+      "verified_by": "Codex1 executed the authorized one-shot and independently verified cleanup",
+      "verified_at": "2026-12-12T16:50:47Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Current official Notification Goose 00001\u201300003, PostgreSQL 15.6, four revision/authorization groups, zero skips, catalog verified and container removed. C06 remains separate.",
+      "commands": [
+        "TestRevisionLiveSnapshotIsolation PASS",
+        "TestRevisionLiveCommittedPolling PASS",
+        "TestRevisionLiveVisibilityAndAuthorization PASS",
+        "TestRevisionLiveCanceledSnapshotReleasesConnection PASS"
+      ],
+      "resource_authorization_ref": "https://github.com/nvawntien/astracode/issues/98#issuecomment-7655885241",
+      "receipt_sha256": "4cc8f4d04bc1ab4f3aa674212c0bc441b033ba5c3cb69a12dc20e7b8e50aa7c7"
     }
   },
   "implementation_base": "b058120a8845833122b91b5f9778e4873cd7ba8a"
