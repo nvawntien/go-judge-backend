@@ -142,13 +142,15 @@ func (c *resultClaim) Messages() <-chan *sarama.ConsumerMessage { return c.messa
 func TestJudgeResultFailedDLTStopsPartitionWithoutAdvancingOffset(t *testing.T) {
 	failure := errors.New("DLT unavailable")
 	for _, tc := range []struct {
-		name       string
-		malformed  bool
-		useCaseErr error
+		name             string
+		malformed        bool
+		useCaseErr       error
+		missingPublisher bool
 	}{
-		{"malformed", true, nil},
-		{"non-retryable", false, domain.ErrInvalidJudgeResult},
-		{"retry exhausted", false, errors.New("temporary storage failure")},
+		{"malformed", true, nil, false},
+		{"non-retryable", false, domain.ErrInvalidJudgeResult, false},
+		{"retry exhausted", false, errors.New("temporary storage failure"), false},
+		{"missing publisher", false, domain.ErrInvalidJudgeResult, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			first := resultMessage(t, pkgjudge.ResultMessage{SubmissionID: 1, AttemptID: "attempt-one"})
@@ -163,8 +165,12 @@ func TestJudgeResultFailedDLTStopsPartitionWithoutAdvancingOffset(t *testing.T) 
 			close(claim.messages)
 			session := &fakeConsumerGroupSession{}
 			uc := &fakeApplyJudgeResultUseCase{err: tc.useCaseErr}
-			handler := &judgeResultHandler{useCase: uc, dltPublisher: judgeResultDLTStub{err: failure}, maxRetries: 1, logger: zap.NewNop()}
-			if err := handler.ConsumeClaim(session, claim); !errors.Is(err, failure) {
+			handler := &judgeResultHandler{useCase: uc, maxRetries: 1, logger: zap.NewNop()}
+			if !tc.missingPublisher {
+				handler.dltPublisher = judgeResultDLTStub{err: failure}
+			}
+			err := handler.ConsumeClaim(session, claim)
+			if err == nil || (!tc.missingPublisher && !errors.Is(err, failure)) {
 				t.Fatalf("ConsumeClaim error = %v", err)
 			}
 			if session.marked != nil || len(claim.messages) != 1 {
