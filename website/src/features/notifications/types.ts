@@ -191,6 +191,7 @@ export interface NotificationInboxState {
   pendingReadIds: Readonly<Record<string, true>>;
   error: NotificationError | null;
   conflictError: NotificationError | null;
+  streamStatus?: 'reconnecting' | 'unavailable' | 'unauthorized' | 'forbidden';
 }
 
 export interface NotificationInvalidationSubscription {
@@ -201,7 +202,7 @@ export interface NotificationInvalidationAdapter {
   subscribe: (options: {
     scope: object;
     onEvent: (event: NotificationInvalidationEvent) => void;
-    onError?: (error: NotificationError) => void;
+    onError?: (error: NotificationError, retrying?: boolean) => void;
     onReconnect?: () => void;
   }) => NotificationInvalidationSubscription;
 }
