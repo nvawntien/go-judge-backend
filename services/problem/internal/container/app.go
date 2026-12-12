@@ -40,6 +40,17 @@ func NewApp(
 func (a *App) Run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	return a.RunContext(ctx)
+}
+
+// RunContext lets the executable carry signal cancellation across startup and
+// transport/relay shutdown.
+func (a *App) RunContext(ctx context.Context) error {
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	metrics.Start(ctx, a.Metrics, a.Logger)
 	defer a.Metrics.Close()
 	pkglogger.ServiceStarted(ctx, a.Logger, a.Router.Ready(), a.GRPC.Ready())
@@ -91,6 +102,9 @@ func (a *App) runServers(ctx context.Context, shutdownBudget time.Duration, runP
 	var cause error
 	select {
 	case err := <-producerErr:
+		if ctx.Err() != nil && errors.Is(err, ctx.Err()) {
+			break
+		}
 		if err == nil {
 			err = errors.New("unexpected relay exit")
 		}

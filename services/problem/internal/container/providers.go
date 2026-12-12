@@ -9,7 +9,6 @@ import (
 	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/middleware"
 	"go-judge-system/pkg/minio"
-	"go-judge-system/pkg/schema"
 	"go-judge-system/services/problem/internal/adapter/inbound/grpc"
 	grpchandler "go-judge-system/services/problem/internal/adapter/inbound/grpc/handler"
 	grpcproblemhandler "go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/problem"
@@ -36,8 +35,10 @@ import (
 	"gorm.io/gorm"
 )
 
-func ProvideDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
-	return database.ConnectServiceDatabase(cfg, "problem", schema.ProblemVersion)
+type ProblemSchemaVersion int
+
+func ProvideDatabase(cfg config.DatabaseConfig, version ProblemSchemaVersion) (*gorm.DB, error) {
+	return database.ConnectServiceDatabase(cfg, "problem", int(version))
 }
 
 var InfrastructureProviderSet = wire.NewSet(

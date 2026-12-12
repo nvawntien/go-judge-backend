@@ -40,9 +40,13 @@ import (
 
 // Injectors from wire.go:
 
-func InitializeApp(cfg *config.Config) (*container.App, error) {
+func InitializeApp(cfg *config.Config, moderation *moderationBinding) (*problemServer, error) {
 	databaseConfig := cfg.Database
-	db, err := container.ProvideDatabase(databaseConfig)
+	problemSchemaVersion, err := provideProblemSchemaVersion(moderation)
+	if err != nil {
+		return nil, err
+	}
+	db, err := container.ProvideDatabase(databaseConfig, problemSchemaVersion)
 	if err != nil {
 		return nil, err
 	}
@@ -120,11 +124,12 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	inboundGetProblemUseCase := problem5.NewCachedGetProblemUseCase(submissionProblemRepository, submissionProblemCache, zapLogger)
 	getProblemHandler2 := problem6.NewGetProblemHandler(inboundGetProblemUseCase)
 	problemHandler := handler2.NewProblemHandler(getProblemHandler2)
-	problemServer := grpc.NewProblemServer(workerHandler, problemHandler)
-	server := grpc.NewServerWithMetrics(serverConfig, problemServer, zapLogger, registry)
+	grpcProblemServer := grpc.NewProblemServer(workerHandler, problemHandler)
+	server := grpc.NewServerWithMetrics(serverConfig, grpcProblemServer, zapLogger, registry)
 	metricsServer := metrics.NewServer(cfg, registry)
 	app := container.NewApp(cfg, router, server, zapLogger, metricsServer)
-	return app, nil
+	mainProblemServer := newProblemServer(app, db)
+	return mainProblemServer, nil
 }
 
 // wire.go:
