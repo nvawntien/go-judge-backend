@@ -40,11 +40,17 @@ WITH required_trigger(tab, trigger_name) AS (VALUES
  ('review_publication_facts'), ('outbox_registry_versions'), ('outbox_streams'), ('outbox_facts'), ('outbox_publications')
 ), required_update(tab, col) AS (VALUES
  ('quizzes','is_hidden'), ('review_contents','draft_revision_id'), ('review_contents','current_review_id'),
+ ('review_contents','public_revision_id'),
  ('content_reviews','state'), ('content_reviews','successful_precheck_id'), ('content_reviews','claimed_by'),
  ('content_reviews','claimed_at'), ('review_author_admission_locks','author_id'),
  ('review_publication_facts','review_id'), ('outbox_registry_versions','fingerprint'),
- ('outbox_streams','next_sequence'), ('outbox_publications','state'), ('outbox_publications','dispatch_generation'),
- ('outbox_publications','outcome_generation'), ('outbox_publications','broker_offset')
+ ('outbox_streams','next_sequence'), ('outbox_publications','state'), ('outbox_publications','generation'),
+ ('outbox_publications','token'), ('outbox_publications','owner'), ('outbox_publications','expires_at'),
+ ('outbox_publications','next_attempt_at'), ('outbox_publications','dispatch_generation'),
+ ('outbox_publications','outcome_generation'), ('outbox_publications','dispatch_count'),
+ ('outbox_publications','retry_steps'), ('outbox_publications','failed_send_count'), ('outbox_publications','uncertain_count'),
+ ('outbox_publications','disposition'), ('outbox_publications','reason'), ('outbox_publications','partition'),
+ ('outbox_publications','broker_offset'), ('outbox_publications','published_at')
 )
 SELECT NOT r.rolsuper AND NOT r.rolcreaterole AND NOT r.rolcreatedb AND NOT r.rolreplication AND NOT r.rolbypassrls
  AND current_user=session_user AND NOT has_schema_privilege(current_user,'public','CREATE')
