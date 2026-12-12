@@ -1,0 +1,180 @@
+package digest
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/google/uuid"
+
+	"go-judge-system/services/notification/internal/domain"
+	"go-judge-system/services/notification/internal/domain/entity"
+)
+
+var ErrCommitUnresolved = errors.New("digest recipient commit unresolved")
+
+// BatchEvidence contains the immutable source evidence for one local date.
+// A frozen zero count closes the batch. A nonnil directory is a complete population.
+type BatchEvidence struct {
+	Counts    *CountsEvidence
+	Directory *DirectorySnapshot
+}
+
+type DirectorySnapshot struct {
+	SnapshotID, RequestID        uuid.UUID
+	DueAt, ObservedAt, ExpiresAt time.Time
+	Recipients                   []uuid.UUID
+}
+
+type RecipientKey struct {
+	Date        string
+	RecipientID uuid.UUID
+}
+
+type RecipientResult struct {
+	TargetID   uuid.UUID
+	Exists     bool
+	ObservedAt time.Time
+}
+
+// BatchStore is the digest use case's own persistence boundary. Freeze methods
+// accept identical evidence on replay and reject changes. Write methods must
+// validate the run and its cutoff in storage as well as the in-process guard.
+type BatchStore interface {
+	Load(Run) (BatchEvidence, error)
+	PrepareRequest(context.Context, Run, Source) (uuid.UUID, error)
+	ReserveCall(context.Context, Run, Source, string) (CallReservation, error)
+	FreezeCounts(Run, CountsEvidence) error
+	FreezeDirectory(Run, uuid.UUID, DirectorySnapshot) error
+	// ResolveInRun uses the held session. ResolveRecipient acquires its own
+	// recovery lock on the primary. Both return a primary observation. An
+	// observed absence proves that no earlier attempt for the key can still commit.
+	ResolveInRun(Run, RecipientKey) (RecipientResult, error)
+	ResolveRecipient(context.Context, RecipientKey) (RecipientResult, error)
+	// CommitRecipient atomically commits the daily recipient, inbox item, and
+	// version increment once, or returns the existing commit. It checks expiry and
+	// admits before cutoff after taking blocking locks. A confirmed commit may
+	// have no separate observation timestamp. Uncertainty must be resolved on
+	// the primary before another attempt.
+	CommitRecipient(Run, entity.Effect) (RecipientResult, error)
+}
+
+type Fanout struct {
+	scheduler *Scheduler
+	counts    CountsReader
+	directory DirectoryReader
+	store     BatchStore
+}
+
+func NewFanout(scheduler *Scheduler, counts CountsReader, directory DirectoryReader, store BatchStore) *Fanout {
+	return &Fanout{scheduler: scheduler, counts: counts, directory: directory, store: store}
+}
+
+func (f *Fanout) RunDue(ctx context.Context) (bool, error) {
+	return f.scheduler.RunDue(ctx, f.run)
+}
+
+// Recover verifies a known recipient's commit even after cutoff. It does not
+// start a run, obtain fresh source evidence, or submit a recipient effect.
+func (f *Fanout) Recover(ctx context.Context, key RecipientKey) (RecipientResult, error) {
+	date, err := time.ParseInLocation(time.DateOnly, key.Date, f.scheduler.location)
+	if err != nil || key.RecipientID == uuid.Nil {
+		return RecipientResult{}, domain.ErrConflict
+	}
+	result, err := f.store.ResolveRecipient(ctx, key)
+	return resolvedResult(f.scheduler.windowFor(date), key, result, err)
+}
+
+func (f *Fanout) run(run Run) error {
+	if err := run.Admit(); err != nil {
+		return err
+	}
+	batch, err := f.store.Load(run)
+	if err != nil {
+		return err
+	}
+	if batch.Counts == nil && batch.Directory != nil {
+		return domain.ErrConflict
+	}
+	counts, err := f.prepareCounts(run, batch.Counts)
+	if err != nil {
+		return err
+	}
+	if counts.Problems == 0 && counts.Quizzes == 0 {
+		if batch.Directory != nil {
+			return domain.ErrConflict
+		}
+		return nil
+	}
+	directory, err := f.prepareDirectory(run, counts, batch.Directory)
+	if err != nil {
+		return err
+	}
+	for _, recipient := range directory.Recipients {
+		if err := f.applyRecipient(run, counts, directory, recipient); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (f *Fanout) applyRecipient(run Run, counts CountsEvidence, directory DirectorySnapshot, recipient uuid.UUID) error {
+	window := run.Window()
+	if err := run.Admit(); err != nil {
+		return err
+	}
+	key := RecipientKey{Date: window.Date, RecipientID: recipient}
+	prior, err := f.store.ResolveInRun(run, key)
+	prior, err = resolvedResult(window, key, prior, err)
+	if err != nil || prior.Exists {
+		return err
+	}
+	if err := run.Admit(); err != nil {
+		return err
+	}
+	now := run.clock.Now()
+	if !now.Before(counts.ExpiresAt) || !now.Before(directory.ExpiresAt) {
+		return domain.ErrUnavailable
+	}
+	target := recipientTarget(key)
+	commit, err := f.store.CommitRecipient(run, entity.Effect{
+		RecipientID: recipient,
+		TargetID:    target,
+		Channel:     string(entity.InApp),
+		Kind:        entity.ModeratorDigest,
+		Reference:   entity.Reference{BatchDate: window.Date, ProblemCount: counts.Problems, QuizCount: counts.Quizzes},
+		LogicalKey:  "digest:" + target.String(),
+	})
+	if err != nil {
+		return err
+	}
+	if !commit.Exists {
+		return ErrCommitUnresolved
+	}
+	if commit.TargetID != target || (!commit.ObservedAt.IsZero() && commit.ObservedAt.Before(window.DueAt)) {
+		return domain.ErrConflict
+	}
+	return nil
+}
+
+func resolvedResult(window Window, key RecipientKey, result RecipientResult, err error) (RecipientResult, error) {
+	if err != nil {
+		return RecipientResult{}, err
+	}
+	if result.ObservedAt.IsZero() {
+		return RecipientResult{}, ErrCommitUnresolved
+	}
+	if (result.Exists && (result.TargetID != recipientTarget(key) || result.ObservedAt.Before(window.DueAt))) ||
+		(!result.Exists && result.TargetID != uuid.Nil) {
+		return RecipientResult{}, domain.ErrConflict
+	}
+	return result, nil
+}
+
+func recipientTarget(key RecipientKey) uuid.UUID {
+	return dailyID(key.Date, "recipient/"+key.RecipientID.String())
+}
+
+func dailyID(date, purpose string) uuid.UUID {
+	return uuid.NewSHA1(uuid.NameSpaceOID, []byte(digestKind+"/"+date+"/"+purpose))
+}
