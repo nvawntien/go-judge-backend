@@ -123,7 +123,7 @@ func testcaseUploadRequest(t *testing.T) dto.UploadTestCaseRequest {
 func TestTestcaseMutationPostgresConcurrency(t *testing.T) {
 	db, repo, _ := mutationFixture(t)
 	packages := postgres.NewTestCaseRepository(db)
-	owner := auth.Claims{UserID: "owner", Role: rbac.RoleUser}
+	owner := auth.Claims{UserID: "7987fc78-ff02-42b8-b5ae-afac7a346b54", Role: rbac.RoleUser}
 	staff := auth.Claims{UserID: "staff", Role: rbac.RoleModerator}
 	uploadRequest := testcaseUploadRequest(t)
 	for _, name := range []string{
@@ -134,7 +134,7 @@ func TestTestcaseMutationPostgresConcurrency(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
-			p := entity.NewProblem("Fixture", strings.ReplaceAll(name, " ", "-"), "description", "input", "output", entity.Easy, nil, nil, nil, nil, 1000, 256, "owner")
+			p := entity.NewProblem("Fixture", strings.ReplaceAll(name, " ", "-"), "description", "input", "output", entity.Easy, nil, nil, nil, nil, 1000, 256, "7987fc78-ff02-42b8-b5ae-afac7a346b54")
 			p.IsHidden = true
 			requireMutation(t, repo.Create(ctx, p))
 			params := dto.ProblemIDRequest{ID: p.ID}
@@ -375,7 +375,7 @@ func TestTestcaseMutationPostgresConcurrency(t *testing.T) {
 }
 
 func newReconciliationProblem(slug string) *entity.Problem {
-	p := entity.NewProblem("Reconciliation fixture", slug, "description", "input", "output", entity.Easy, nil, nil, nil, nil, 1000, 256, "owner")
+	p := entity.NewProblem("Reconciliation fixture", slug, "description", "input", "output", entity.Easy, nil, nil, nil, nil, 1000, 256, "7987fc78-ff02-42b8-b5ae-afac7a346b54")
 	p.IsHidden = true
 	return p
 }
