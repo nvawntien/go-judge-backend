@@ -154,7 +154,7 @@ def local_broker_port():
 
 def utc():return datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z')
 class Runner:
-    def __call__(self,args,*,timeout,env,cwd,input=None):
+    def __call__(self,args,*,timeout,env,cwd,input=None,capture_stderr=False):
         process=subprocess.Popen(args,cwd=cwd,env=env,stdin=subprocess.PIPE if input is not None else subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf-8',errors='replace',start_new_session=True)
         # Termination/drain/join share the supplied command envelope; they never
         # consume an extra timeout beyond the supervisor's cleanup reservation.
@@ -191,7 +191,7 @@ class Runner:
             else:process.wait()
             raise
         if process.returncode:raise CommandFailure(process.returncode,out,err)
-        return out
+        return (out,err) if capture_stderr else out
 
 class Supervisor:
     def __init__(self,env,*,runner=None,clock=time.monotonic,root=ROOT,state=None,lock_path=None):
@@ -216,7 +216,7 @@ class Supervisor:
         if self.env.get('SLICE')=='email-candidate':
             row['process_cleanup_verified']=verified
             self.receipt['process_cleanup_verified']=self.receipt.get('process_cleanup_verified',True) and verified
-    def command(self,label,args,*,env=None,input=None,cleanup=False,limit=60):
+    def command(self,label,args,*,env=None,input=None,cleanup=False,limit=60,capture_stderr=False):
         end=self.deadline if cleanup else self.deadline-CLEANUP_SECONDS
         if self.performance and not cleanup:
             if self.phase=='prepare':end=min(end,self.started+C06_PREP_SECONDS)
@@ -225,7 +225,8 @@ class Supervisor:
         if remaining<=0:raise FixtureTimeout('no '+('cleanup' if cleanup else 'work')+' budget remains')
         start=self.clock();row={'stage':label,'result':'running'};self.receipt['commands'].append(row)
         try:
-            value=self.runner(args,timeout=min(limit,remaining),env=env or self.env,cwd=self.root,input=input)
+            options={'capture_stderr':True} if capture_stderr else {}
+            value=self.runner(args,timeout=min(limit,remaining),env=env or self.env,cwd=self.root,input=input,**options)
             row['result']='passed';return value
         except CommandFailure as err:
             row.update(result='failed',exit_code=err.code)
@@ -488,8 +489,10 @@ class Supervisor:
             if broker and self.created and result!=0:
                 # Diagnostic collection shares the existing bounded cleanup budget.
                 with contextlib.suppress(BaseException):
-                    log=self.docker('broker_diagnostics','logs','--tail','100',self.name,cleanup=True,limit=5)
-                    (self.state/'broker.log').write_text(log[-16384:])
+                    out,err=self.docker('broker_diagnostics','logs','--tail','100',self.name,cleanup=True,limit=5,capture_stderr=True)
+                    row=self.receipt['commands'][-1]
+                    self.retain_diagnostics('broker_diagnostics',row,out[-8192:],err[-8192:],self.env,'success')
+                    row['diagnostics']['capture']='stdout_and_stderr_tail'
             self.cleanup()
             if self.performance:
                 self.receipt['c06_process_listener_cleanup_status']='verified' if self.receipt['c06_process_listener_cleanup_verified'] is True else 'unconfirmed_no_retry_until_independently_verified'

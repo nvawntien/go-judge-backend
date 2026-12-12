@@ -22,7 +22,7 @@ class Clock:
     def __call__(self):return self.value
 class Fake:
     def __init__(self,clock):self.clock=clock;self.calls=[];self.supervisor=None;self.exists=False;self.fail=None;self.started=False;self.foreign=False;self.timeout=None;self.create_uncertain_absent=False;self.create_args=[];self.test_envs=[];self.image_observation=None
-    def __call__(self,args,*,timeout,env,cwd,input=None):
+    def __call__(self,args,*,timeout,env,cwd,input=None,capture_stderr=False):
         self.calls.append((args,timeout));self.clock.value+=0.1
         if len(args)>2 and args[1]=='-c' and 'C06 test process still exists' in args[2] and self.fail=='c06_cleanup':raise module.FixtureFailure('synthetic live C06 process')
         if self.timeout and self.timeout in args:
@@ -48,6 +48,8 @@ class Fake:
             if self.image_observation is not None:return json.dumps(self.image_observation)
             if self.supervisor.performance and self.fail=='c06_image':return json.dumps([{'Id':'sha256:'+'c'*64}])
             return json.dumps([json.loads((ROOT/'scripts/notification/testdata/postgres-15.6/index-inspect.json').read_text())])
+        if command=='logs' and capture_stderr:
+            return 'broker stdout', 'broker stderr'
         if command=='port':return '127.0.0.1:'+('54322' if self.fail=='port' else '54321')
         if command=='rm':
             if self.fail=='cleanup':raise module.FixtureFailure('synthetic removal failure')
@@ -231,6 +233,16 @@ class Safety(unittest.TestCase):
             self.assertFalse(f.exists)
             self.assertEqual(sum(a[:4]==['docker','--context','default','create'] for a,_ in f.calls),1)
             self.assertLessEqual(s.receipt['elapsed_seconds'],300)
+
+    def test_moderation_broker_diagnostics_keep_stderr_and_cleanup(self):
+        code,supervisor,fake=self.execute(fail='test',plan='moderation-kafka',root=self.feature_root('moderation-kafka'))
+        self.assertNotEqual(code,0)
+        self.assertTrue(supervisor.receipt['cleanup_verified'])
+        self.assertFalse(fake.exists)
+        row=next(item for item in supervisor.receipt['commands'] if item['stage']=='broker_diagnostics')
+        diagnostics=(supervisor.state/row['diagnostics']['path']).read_text()
+        self.assertIn('broker stdout',diagnostics)
+        self.assertIn('broker stderr',diagnostics)
 
     def test_c06_registered_separately_and_full_budget_reserved(self):
         root=self.feature_root('realtime-performance');code,s,f=self.execute(plan='realtime-performance',root=root)
