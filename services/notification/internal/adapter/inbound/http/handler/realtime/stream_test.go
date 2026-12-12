@@ -15,9 +15,11 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 
+	"go-judge-system/services/notification/internal/adapter/inbound/http/handler"
 	"go-judge-system/services/notification/internal/adapter/outbound/stream"
 	usecase "go-judge-system/services/notification/internal/application/usecase/realtime"
 	"go-judge-system/services/notification/internal/domain"
@@ -117,7 +119,11 @@ func (f *streamFixture) handler() http.Handler {
 		f.timers <- scheduledWait{d, cancel, ctx.Done()}
 		return ctx, cancel
 	}
-	return h
+	router := gin.New()
+	router.RedirectTrailingSlash = false
+	router.NoRoute(handler.RoutingFallback)
+	router.GET(pathStream, GinStream(h))
+	return router
 }
 
 func (f *streamFixture) request(t *testing.T, actor auth.Actor) *http.Request {
@@ -539,6 +545,16 @@ func TestStreamIOFailureAndCancellationReleaseSlot(t *testing.T) {
 		}
 		f.assertReleased(t, f.wait(t, 5*time.Minute))
 	})
+}
+
+func TestGinStreamWriterWithoutTransportFlush(t *testing.T) {
+	w := ginStreamWriter{ResponseWriter: httptest.NewRecorder()}
+	if supportsFlush(w) {
+		t.Fatal("stream admitted without an unwrapped transport")
+	}
+	if err := http.NewResponseController(w).SetWriteDeadline(time.Now()); !errors.Is(err, http.ErrNotSupported) {
+		t.Fatalf("write deadline error = %v, want transport unsupported", err)
+	}
 }
 
 func TestStreamSlowClientGetsLatestPendingVersionOnly(t *testing.T) {

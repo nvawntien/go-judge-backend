@@ -283,7 +283,7 @@ it.each([401, 403])(
     expect(TestEventSource.instances.every((stream) => stream.closed)).toBe(true);
     if (httpStatus === 403) {
       expect(auth.user?.id).toBe(user.id);
-      expect(view!.container.textContent).toContain('Could not load notifications');
+      expect(view!.container.textContent).toContain('Your account cannot access notifications.');
       expect(calls).not.toContain('/api/v1/auth/refresh-token');
     } else {
       expect(calls).toContain('/api/v1/auth/refresh-token');
@@ -297,7 +297,7 @@ it('retains the public notice when historical detail is unavailable without fetc
   await act(async () => badge().click());
   expect(badge().getAttribute('aria-label')).toBe('Notifications (1 unread)');
   expect(view!.container.textContent).toContain('Contribution not approved');
-  expect(view!.container.querySelector('article')).not.toBeNull();
+  expect(view!.container.querySelector('ul[aria-label="Notification list"] > li')).not.toBeNull();
   expect(view!.container.textContent).not.toContain('private-historical-comment');
   expect(view!.container.innerHTML).not.toContain('content-reviews');
   expect(

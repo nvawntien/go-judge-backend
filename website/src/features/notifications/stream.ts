@@ -105,9 +105,10 @@ export function createNotificationInvalidationAdapter(
         const classified = classifyNotificationError(error);
         // Never propagate transport bodies, ticket URLs or private dependency error text.
         const detail = { ...classified, message: 'Notification updates are unavailable' };
-        onError?.(detail);
+        const retrying = detail.retryable && retries < RETRY_DELAYS.length;
+        onError?.(detail, retrying);
         if (!current()) return;
-        if (!detail.retryable || retries >= RETRY_DELAYS.length) {
+        if (!retrying) {
           close(false);
           return;
         }
