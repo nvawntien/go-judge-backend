@@ -14,7 +14,6 @@ import (
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka"
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka/base"
 	"go-judge-system/services/notification/internal/domain/entity"
-	"go-judge-system/services/notification/internal/testkit"
 )
 
 type committedBrokerEvent struct {
@@ -80,7 +79,9 @@ func TestCommittedModerationBrokerDurability(t *testing.T) {
 	if err := VerifySchema(ctx, pool); err != nil {
 		t.Fatal("Notification schema or fixture role mismatch")
 	}
-	decoder, err := base.NewDecoder(os.DirFS(testkit.EventAssets()))
+	// Use the sealed contract assets supplied with the witness. The compiled
+	// fixture does not have the source checkout in its network namespace.
+	decoder, err := base.NewDecoder(os.DirFS("/fixture/events"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,18 +91,19 @@ func TestCommittedModerationBrokerDurability(t *testing.T) {
 	}}
 	check := func(want int64) uuid.UUID {
 		t.Helper()
-		var inbox, events, effects, disposition, version int64
+		var inbox, events, effects, disposition, version, otherRecipients int64
 		var target uuid.UUID
 		err := pool.QueryRow(ctx, `SELECT
 		 (SELECT count(*) FROM inbox_items WHERE source='astracode/problem-service' AND event_id=$1),
 		 (SELECT count(*) FROM event_receipts WHERE source='astracode/problem-service' AND event_id=$1),
 		 (SELECT count(*) FROM effect_receipts WHERE source='astracode/problem-service' AND event_id=$1),
 		 (SELECT count(*) FROM transport_dispositions WHERE topic=$3 AND partition=$4 AND offset_value=$5 AND category='completed' AND value_digest=decode($6,'hex')),
-		 COALESCE((SELECT version FROM recipient_state WHERE recipient_id=$2),0)`,
+		 COALESCE((SELECT version FROM recipient_state WHERE recipient_id=$2),0),
+		 (SELECT count(*) FROM recipient_state WHERE recipient_id<>$2)`,
 			witness.EventID, witness.Recipient, kafka.ModerationTopic, witness.Partition, witness.Offset, witness.Digest).
-			Scan(&inbox, &events, &effects, &disposition, &version)
-		if err != nil || inbox != want || events != want || effects != want || disposition != want || version != want {
-			t.Fatalf("durable state mismatch: inbox=%d events=%d effects=%d disposition=%d version=%d want=%d error=%v", inbox, events, effects, disposition, version, want, err)
+			Scan(&inbox, &events, &effects, &disposition, &version, &otherRecipients)
+		if err != nil || inbox != want || events != want || effects != want || disposition != want || version != want || otherRecipients != 0 {
+			t.Fatalf("durable state mismatch: inbox=%d events=%d effects=%d disposition=%d version=%d other_recipients=%d want=%d error=%v", inbox, events, effects, disposition, version, otherRecipients, want, err)
 		}
 		if want == 1 {
 			if err := pool.QueryRow(ctx, `SELECT id FROM inbox_items WHERE source='astracode/problem-service' AND event_id=$1 AND recipient_id=$2`,
