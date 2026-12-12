@@ -140,6 +140,7 @@ beforeEach(() => {
 afterEach(async () => {
   await view?.unmount();
   view = undefined;
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
