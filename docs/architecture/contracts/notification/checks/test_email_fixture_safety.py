@@ -33,7 +33,8 @@ class EmailFixtureSafety(unittest.TestCase):
         self.assertEqual(sum(args[:4]==['docker','--context','default','create'] for args,_ in f.calls),1)
         compile_args=next(args for args,_ in f.calls if args[:3]==['go','-C','services/notification'])
         self.assertIn('-mod=readonly',compile_args);self.assertEqual(s.env['GOWORK'],'off')
-        catalog=next(args for args,_ in f.calls if args[:4]==['docker','--context','default','exec'] and any('count(*)=13' in str(x) for x in args))
+        expected=21 if (ROOT/'services/notification/migrations/00004_digest_coordination.sql').exists() else 13
+        catalog=next(args for args,_ in f.calls if args[:4]==['docker','--context','default','exec'] and any('count(*)='+str(expected) in str(x) for x in args))
         self.assertTrue(catalog)
         self.assertFalse(any(any('UPDATE goose_db_version' in str(arg) for arg in args) for args,_ in f.calls))
         self.assertIn('-race',compile_args)

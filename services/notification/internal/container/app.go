@@ -14,6 +14,9 @@ type App struct {
 	done         <-chan struct{}
 	workerDone   <-chan struct{}
 	WorkerErrors <-chan error
+	digestStop   context.CancelFunc
+	digestDone   <-chan struct{}
+	DigestErrors <-chan error
 }
 
 func New(ctx context.Context, cfg Config, verifySchema func(context.Context) error) (*App, error) {
@@ -39,6 +42,9 @@ func (a *App) Close(ctx context.Context) error {
 	if a.stop != nil {
 		a.stop()
 	}
+	if a.digestStop != nil {
+		a.digestStop()
+	}
 	err := a.Server.Shutdown(bounded)
 	if err != nil {
 		_ = a.Server.Close()
@@ -55,6 +61,13 @@ func (a *App) Close(ctx context.Context) error {
 	if a.workerDone != nil {
 		select {
 		case <-a.workerDone:
+		case <-bounded.Done():
+			err = errors.Join(err, bounded.Err())
+		}
+	}
+	if a.digestDone != nil {
+		select {
+		case <-a.digestDone:
 		case <-bounded.Done():
 			err = errors.Join(err, bounded.Err())
 		}

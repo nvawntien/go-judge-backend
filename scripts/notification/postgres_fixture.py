@@ -52,6 +52,13 @@ PLANS={
  'inbox':(POSTGRES_PACKAGE,[],{
   'TestInboxSnapshotConsistency':'inbox_live_test.go',
   'TestReadRetryAfterMutation':'inbox_read_live_test.go'}),
+ 'coordination':(POSTGRES_PACKAGE,[],{
+  'TestDigestNumberedPrefixFanoutSQL':'digest_fanout_live_test.go',
+  'TestCoordinationRuntimePrivilegesSQL':'digest_fanout_live_test.go',
+  'TestModerationSQLAtomicity':'moderation_live_test.go',
+  'TestModerationSQLReplayAndConflict':'moderation_live_test.go',
+  'TestModerationSQLPrivacy':'moderation_live_test.go',
+  'TestManagedRuntimeRoleSQL':'managed_live_test.go'}),
  'moderation':(POSTGRES_PACKAGE,[],{
   'TestModerationSQLAtomicity':'moderation_live_test.go',
   'TestModerationSQLReplayAndConflict':'moderation_live_test.go',
@@ -267,7 +274,14 @@ class Supervisor:
         database = 'problem_db'
         self.docker('problem_database', 'exec', self.name, 'createdb', '-U', 'postgres', database, limit=5)
         sql = ('exec', '-i', self.name, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', database)
-        self.docker('problem_identities', *sql, '-v', 'pw='+runtime_password, '-v', 'owner_pw='+owner_password, '-v', 'marker=astra-problem-prefix:'+source, input="""
+        identity_env = dict(self.env, PROBLEM_PREFIX_TEST_OWNER_PASSWORD=owner_password,
+                            PROBLEM_PREFIX_TEST_PASSWORD=runtime_password)
+        # Docker resolves the key-only env arguments from the parent's private env.
+        self.docker('problem_identities', 'exec', '-e', 'PROBLEM_PREFIX_TEST_PASSWORD',
+                    '-e', 'PROBLEM_PREFIX_TEST_OWNER_PASSWORD', *sql[1:],
+                    '-v', 'marker=astra-problem-prefix:'+source, env=identity_env, input=r"""
+\getenv pw PROBLEM_PREFIX_TEST_PASSWORD
+\getenv owner_pw PROBLEM_PREFIX_TEST_OWNER_PASSWORD
 CREATE ROLE problem_owner NOLOGIN;
 CREATE ROLE problem_runtime NOLOGIN;
 CREATE ROLE problem_fixture LOGIN INHERIT PASSWORD :'owner_pw' IN ROLE problem_owner;
@@ -295,11 +309,30 @@ COMMENT ON DATABASE problem_db IS :'marker';
         history = "SELECT string_agg(version_id::text,',' ORDER BY id) FROM public.goose_db_version WHERE is_applied"
         if query('problem_v2_history', history) != '0,1,2':raise FixtureFailure('Released Problem history mismatch')
         self.docker('problem_v2_grants', *sql, '-c', 'SELECT astra_control.allow_runtime()', limit=5)
-        test_env = dict(self.env, PROBLEM_PREFIX_TEST_OWNER_PASSWORD=owner_password, PROBLEM_PREFIX_TEST_PORT=port, PROBLEM_PREFIX_TEST_PASSWORD=runtime_password, PROBLEM_PREFIX_TEST_SOURCE=source)
-        test_args = [str(self.state/'tests'), '-test.run', '^TestCommunityRuntimeSchemaPostgres$', '-test.v', '-test.timeout=20s']
+        test_binary = self.state/'tests'
+        fixture_binary = '/tmp/astra-problem-prefix.test'
+        expected_test_sha = hashlib.sha256(test_binary.read_bytes()).hexdigest()
+        self.docker('problem_copy_test', 'cp', str(test_binary), self.name+':'+fixture_binary, limit=15)
+        self.docker('problem_set_test_mode', 'exec', self.name, 'chmod', '0555', fixture_binary, limit=5)
+        observed_test = self.docker('problem_verify_test', 'exec', '--user', 'postgres', self.name,
+                                    'sha256sum', fixture_binary, limit=5).split()
+        if observed_test != [expected_test_sha, fixture_binary]:
+            raise FixtureFailure('Problem fixture test binary differs from compiled source')
+        self.receipt['problem_test_binary_sha256'] = expected_test_sha
+
+        # Goose uses the host-published port. The identity tests must use the
+        # server's own loopback, inside the already enrolled container.
+        test_env = dict(identity_env, PROBLEM_PREFIX_FIXTURE_ALLOW='1',
+                        PROBLEM_PREFIX_TEST_PORT='5432', PROBLEM_PREFIX_TEST_SOURCE=source)
+        test_keys = ('PROBLEM_PREFIX_FIXTURE_ALLOW', 'PROBLEM_PREFIX_TEST_OWNER_PASSWORD',
+                     'PROBLEM_PREFIX_TEST_PORT', 'PROBLEM_PREFIX_TEST_PASSWORD',
+                     'PROBLEM_PREFIX_TEST_SOURCE', 'ASTRACODE_COMMUNITY_RUNTIME_SCHEMA_STAGE')
+        exec_env = [arg for key in test_keys for arg in ('-e', key)]
+        test_args = ['exec', '--user', 'postgres', *exec_env, self.name, fixture_binary,
+                     '-test.run', '^TestCommunityRuntimeSchemaPostgres$', '-test.v', '-test.timeout=20s']
         def stage(name):
-            text = self.command('problem_prefix_'+name, test_args,
-                                env=dict(test_env, ASTRACODE_COMMUNITY_RUNTIME_SCHEMA_STAGE=name), limit=25)
+            text = self.docker('problem_prefix_'+name, *test_args,
+                               env=dict(test_env, ASTRACODE_COMMUNITY_RUNTIME_SCHEMA_STAGE=name), limit=25)
             (self.state/('problem-prefix-'+name+'.log')).write_text(text)
             if '--- SKIP' in text or '--- PASS: TestCommunityRuntimeSchemaPostgres ' not in text:
                 raise FixtureFailure('Problem prefix stage did not execute')
@@ -363,6 +396,13 @@ COMMENT ON DATABASE problem_db IS :'marker';
         effect=selected in ('foundation-effect-baseline','foundation-effect-repair','foundation-effect-startup')
         repairing=selected in ('foundation-effect-repair','foundation-effect-startup')
         schema3=repairing or (not effect and (self.root/'services/notification/migrations/00003_effect_target_insert_guard.sql').is_file())
+        schema4=schema3 and not effect and (self.root/'services/notification/migrations/00004_digest_coordination.sql').is_file()
+        if selected=='coordination':
+            prefix=sorted((self.root/'services/notification/migrations').glob('*.sql'))
+            if [p.name[:5] for p in prefix]!=['00001','00002','00003','00004'] or not schema4:
+                raise FixtureFailure('Coordination requires exactly the official Notification prefix 00001–00004')
+            if hashlib.sha256(prefix[-1].read_bytes()).hexdigest()!='30e8d53b441064d26575db2d2e7256f5e9afd6ce5bf667ce02fcf129e93b5a8b':
+                raise FixtureFailure('Coordination migration differs from the reviewed artifact')
         if email and not schema3:raise FixtureFailure('Email candidate requires promoted Foundation schema3')
         self.performance=selected=='realtime-performance'
         if self.performance:self.receipt.update(cleanup_scope='container_only',c06_process_listener_cleanup_verified=None)
@@ -380,6 +420,7 @@ COMMENT ON DATABASE problem_db IS :'marker';
         elif problem:artifacts.extend([*paths,self.root/'infra/postgres/managed/owner.sql'])
         elif auth:artifacts.extend([self.root/'services/auth/migrations/00001_initial_schema.sql',*sorted((self.root/AUTH_DIRECTORY_CANDIDATE).glob('*.sql'))])
         else:artifacts.extend([self.root/'scripts/notification/fixture-roles.sql',*sorted((self.root/'services/notification/migrations').glob('*.sql'))])
+        if selected in ('managed','coordination'):artifacts.append(self.root/'infra/postgres/managed/owner.sql')
         self.receipt.update(slice=selected,test_groups=tests,artifact_sha256={str(p.relative_to(self.root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts})
         if email:
             artifacts.extend([self.root/EMAIL_CANDIDATE/name for name in ['email-delivery.candidate.sql','email-fixture-grants.candidate.sql']])
@@ -431,7 +472,15 @@ COMMENT ON DATABASE problem_db IS :'marker';
                 self.env['GOWORK']='off'
                 compile_args=['go','-C','services/notification','test','-mod=readonly','-race','-c','-o',str(self.state/'tests'),'./internal/adapter/outbound/persistence/postgres']
                 self.receipt['compilation_scope']='owning_notification_module_readonly'
-            self.command('compile',compile_args,limit=120)
+            if problem:
+                # Alpine does not provide the glibc loader required by host -race
+                # binaries. Compile this fixture as static linux/amd64 only.
+                self.receipt['compilation_scope']='problem_prefix_container_static'
+                self.command('compile',['go','test',*flags,'-trimpath','-buildvcs=false','-c','-o',
+                                         str(self.state/'tests'),package],
+                             env=dict(self.env,CGO_ENABLED='0',GOOS='linux',GOARCH='amd64'),limit=120)
+            else:
+                self.command('compile',compile_args,limit=120)
             # No inherited libpq target/options can redirect this fixture or its tests.
             self.env={k:v for k,v in self.env.items() if not k.startswith(('PG','NOTIFICATION_TEST_','AUTH_DIRECTORY_TEST_','PROBLEM_PREFIX_TEST_'))}
             self.env.update(GOTOOLCHAIN='go1.25.8',NOTIFICATION_TEST_SOURCE=source)
@@ -439,6 +488,7 @@ COMMENT ON DATABASE problem_db IS :'marker';
             # Their existing enrollment contract calls this the realtime family.
             if selected=='realtime-revision':self.env['SLICE']='realtime'
             owner_password=uuid.uuid4().hex+uuid.uuid4().hex;runtime_password=uuid.uuid4().hex
+            if problem:runtime_password+=uuid.uuid4().hex
             if email:self.email_redactions=[owner_password,runtime_password]
             self.env['POSTGRES_PASSWORD']=owner_password
             intent=self.state/'intent.json'
@@ -528,19 +578,18 @@ COMMENT ON DATABASE problem_db IS :'marker';
                 if auth:test_env.update(AUTH_DIRECTORY_TEST_PORT=port,AUTH_DIRECTORY_TEST_PASSWORD=runtime_password,AUTH_DIRECTORY_TEST_OWNER_PASSWORD=owner_password,AUTH_DIRECTORY_TEST_SOURCE=source)
                 if effect:
                     test_env['NOTIFICATION_EFFECT_TARGET_BASELINE_ALLOW' if selected=='foundation-effect-baseline' else 'NOTIFICATION_EFFECT_TARGET_CANDIDATE_ALLOW']='1'
-                managed=self.env.get('SLICE')=='managed'
-                if managed:
-                    roles="CREATE ROLE notification_owner NOLOGIN; CREATE ROLE notification_runtime NOLOGIN; CREATE ROLE notification_service LOGIN INHERIT; CREATE ROLE astra_fencer NOLOGIN; GRANT notification_runtime TO notification_service; GRANT CONNECT ON DATABASE notification_db TO notification_runtime,notification_owner;"
-                    self.docker('managed_identities','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c',roles,limit=5)
-                    definition=(self.root/'infra/postgres/managed/owner.sql').read_text()
-                    self.docker('managed_control','exec','-i',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-v','owner=notification_owner','-v','runtime=notification_runtime',input=definition,limit=10)
-                    self.docker('managed_grants','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c','SELECT astra_control.allow_runtime()',limit=5)
             if self.performance:
                 if self.deadline-CLEANUP_SECONDS-self.clock()<C06_TEST_SECONDS+C06_POST_SECONDS:raise FixtureTimeout('C06 preparation left insufficient full measurement/postcheck budget')
                 self.phase='measurement'
                 self.receipt['c06_measurement_evidence']={'status':'incomplete','reason':'measurement_not_validated'}
             self.receipt['fixture_result']='running'
             for name in ([] if problem else tests):
+                if name=='TestManagedRuntimeRoleSQL':
+                    roles="CREATE ROLE notification_owner NOLOGIN; CREATE ROLE notification_runtime NOLOGIN; CREATE ROLE notification_service LOGIN INHERIT; CREATE ROLE astra_fencer NOLOGIN; GRANT notification_runtime TO notification_service; GRANT CONNECT ON DATABASE notification_db TO notification_runtime,notification_owner;"
+                    self.docker('managed_identities','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c',roles,limit=5)
+                    definition=(self.root/'infra/postgres/managed/owner.sql').read_text()
+                    self.docker('managed_control','exec','-i',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-v','owner=notification_owner','-v','runtime=notification_runtime',input=definition,limit=10)
+                    self.docker('managed_grants','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c','SELECT astra_control.allow_runtime()',limit=5)
                 text=self.command(name,[str(self.state/'tests'),'-test.run','^'+name+'$','-test.v','-test.timeout='+('220s' if self.performance else '90s')],env=test_env,limit=C06_TEST_SECONDS if self.performance else 95)
                 (self.state/(name+'.log')).write_text(text)
                 if '--- SKIP' in text or '--- PASS: '+name+' ' not in text:raise FixtureFailure('Owning integration test skipped or did not pass')
@@ -554,7 +603,7 @@ COMMENT ON DATABASE problem_db IS :'marker';
                 probe="import os,socket,sys\npid=int(sys.argv[1])\ntry: os.kill(pid,0)\nexcept ProcessLookupError: pass\nelse: raise SystemExit('C06 test process still exists')\nfor port in map(int,sys.argv[2:]):\n s=socket.socket();s.settimeout(.1)\n try:\n  if s.connect_ex(('127.0.0.1',port))==0: raise SystemExit('C06 listener still accepts connections')\n finally: s.close()\n"
                 self.command('c06_process_listener_cleanup',[sys.executable,'-c',probe,str(observed['process_pid']),*[str(p) for p in observed['listener_ports'].values()]],limit=1)
                 self.receipt['c06_process_listener_cleanup_verified']=True
-            expected_version=3 if schema3 else 2
+            expected_version=4 if schema4 else 3 if schema3 else 2
             for version in ((expected_version+1,expected_version) if selected=='foundation' else ()):
                 self.docker('version_'+str(version),'exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c','UPDATE goose_db_version SET version_id='+str(version)+' WHERE id=(SELECT max(id) FROM goose_db_version)',limit=5)
                 if version==expected_version+1:
@@ -579,7 +628,10 @@ COMMENT ON DATABASE problem_db IS :'marker';
             if selected=='foundation' and not schema3:
                 self.command('migrate_down',migrate+['down'],env=owner_env,limit=20)
                 self.command('migrate_reapply',migrate+['up'],env=owner_env,limit=20)
-            if not broker and not problem:self.docker('catalog','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d',database,'-c',"SELECT 1/((count(*)="+str(13 if email else 2 if auth else 12 if schema3 else 11)+")::int) FROM pg_tables WHERE schemaname='public' AND tablename<>'goose_db_version'",limit=5)
+            if not broker and not problem:
+                expected_tables = 2 if auth else (20 if schema4 else 12 if schema3 else 11)
+                if email:expected_tables += 1
+                self.docker('catalog','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d',database,'-c',"SELECT 1/((count(*)="+str(expected_tables)+")::int) FROM pg_tables WHERE schemaname='public' AND tablename<>'goose_db_version'",limit=5)
             self.receipt['fixture_result']='passed';result=0
         except (FixtureTimeout,subprocess.TimeoutExpired):self.receipt['fixture_result']='timed_out'
         except (Exception,KeyboardInterrupt) as err:self.receipt.update(fixture_result='failed',failure_category=type(err).__name__)
