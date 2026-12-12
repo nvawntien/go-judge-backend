@@ -4,11 +4,14 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go-judge-system/services/notification/internal/domain/auth"
 	"go-judge-system/services/notification/internal/testkit"
+	"go.uber.org/zap"
 )
 
 func TestMinimumRuntimeRejectsMissingTrustBeforeStorageAccess(t *testing.T) {
@@ -30,9 +33,38 @@ func TestMinimumRuntimeRejectsMissingTrustBeforeStorageAccess(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			// A zero pool deliberately panics if the constructor reaches SQL before rejecting trust.
-			if _, err := NewRuntime(context.Background(), ":8084", tc.uri, tc.origin, &pgxpool.Pool{}, new(testkit.Revocations), tickets, tc.transport); err == nil {
+			if _, err := NewRuntime(context.Background(), ":8084", tc.uri, tc.origin, &pgxpool.Pool{}, new(testkit.Revocations), tickets, tc.transport, zap.NewNop()); err == nil {
 				t.Fatal("insecure runtime accepted")
 			}
 		})
+	}
+}
+
+func TestRuntimeHealthMethodDoesNotFallThroughToBusinessRouter(t *testing.T) {
+	pingCalls := 0
+	business := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	})
+	handler := runtimeHTTPHandler(business, func(context.Context) error {
+		pingCalls++
+		return nil
+	})
+
+	request := httptest.NewRequest(http.MethodPost, "/healthz", nil)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusMethodNotAllowed || response.Header().Get("Allow") != "GET, HEAD" || pingCalls != 0 {
+		t.Fatalf("unsupported health method reached the wrong handler: status=%d allow=%q pingCalls=%d", response.Code, response.Header().Get("Allow"), pingCalls)
+	}
+
+	for _, method := range []string{http.MethodGet, http.MethodHead} {
+		response = httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest(method, "/healthz", nil))
+		if response.Code != http.StatusOK || response.Header().Get("Cache-Control") != "no-store" {
+			t.Fatalf("%s health probe changed: status=%d cache=%q", method, response.Code, response.Header().Get("Cache-Control"))
+		}
+	}
+	if pingCalls != 2 {
+		t.Fatalf("GET and HEAD each need one health check, got %d", pingCalls)
 	}
 }

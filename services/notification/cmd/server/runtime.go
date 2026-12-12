@@ -12,6 +12,7 @@ import (
 	"github.com/redis/go-redis/v9"
 	shared "go-judge-system/pkg/auth"
 	"go-judge-system/pkg/config"
+	"go-judge-system/pkg/logger"
 	"go-judge-system/services/notification/internal/adapter/outbound/revocation"
 	"go-judge-system/services/notification/internal/container"
 	"go-judge-system/services/notification/internal/domain/auth"
@@ -61,7 +62,7 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool) (*container.App, fu
 	app, err := container.NewRuntime(ctx, os.Getenv("NOTIFICATION_LISTEN_ADDRESS"), os.Getenv("NOTIFICATION_GATEWAY_URI"),
 		os.Getenv("NOTIFICATION_ALLOWED_ORIGIN"), pool, cutoffs, tickets, &tls.Config{
 			MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{pair}, ClientCAs: roots, ClientAuth: tls.RequireAndVerifyClientCert,
-		})
+		}, logger.NewLogger(config.LoggerConfig{Service: "notification-service"}, "release"))
 	if err != nil {
 		cleanup()
 		return nil, nil, fail

@@ -24,6 +24,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
+	notificationhttp "go-judge-system/services/notification/internal/adapter/inbound/http"
 	inboxhttp "go-judge-system/services/notification/internal/adapter/inbound/http/handler/inbox"
 	realtimehttp "go-judge-system/services/notification/internal/adapter/inbound/http/handler/realtime"
 	"go-judge-system/services/notification/internal/adapter/inbound/http/trust"
@@ -32,6 +33,7 @@ import (
 	realtimeapp "go-judge-system/services/notification/internal/application/usecase/realtime"
 	"go-judge-system/services/notification/internal/domain/auth"
 	"go-judge-system/services/notification/internal/testkit"
+	"go.uber.org/zap"
 )
 
 const inboxRealtimeGatewayURI = "spiffe://astracode/fixture/gateway"
@@ -80,17 +82,12 @@ func TestInboxRealtimeCommittedFlow(t *testing.T) {
 	}
 	service := inboxapp.NewService(NewInboxStore(pool), revocations, clock)
 	gin.SetMode(gin.TestMode)
-	router := gin.New()
-	router.GET("/api/v1/notifications", inboxhttp.NewListNotificationsHandler(service, resolve).Handle)
-	router.GET("/api/v1/notifications/unread-count", inboxhttp.NewGetUnreadCountHandler(service, resolve).Handle)
-	router.PATCH("/api/v1/notifications/:notification_id/read", inboxhttp.NewMarkReadHandler(service, resolve).Handle)
-	mux := http.NewServeMux()
-	mux.Handle("/api/v1/notifications/events/ticket", realtimehttp.NewTicketHandler(ticketService, resolve))
-	mux.Handle("/events/notifications", realtimehttp.NewStreamHandler(ticketService,
-		realtimeapp.NewSnapshotService(reader, clock, revocations), hub, clock, revocations, "https://fixture.astracode.test"))
-	mux.Handle("/", router)
+	router := notificationhttp.NewRouter(inboxhttp.NewListNotificationsHandler(service, resolve),
+		inboxhttp.NewGetUnreadCountHandler(service, resolve), inboxhttp.NewMarkReadHandler(service, resolve),
+		realtimehttp.NewTicketHandler(ticketService, resolve), realtimehttp.NewStreamHandler(ticketService,
+			realtimeapp.NewSnapshotService(reader, clock, revocations), hub, clock, revocations, "https://fixture.astracode.test"), zap.NewNop())
 	ca, gateway, wrongPeer := inboxRealtimeCertificates(t)
-	server := httptest.NewUnstartedServer(mux)
+	server := httptest.NewUnstartedServer(router)
 	server.TLS = &tls.Config{MinVersion: tls.VersionTLS13, ClientAuth: tls.RequireAndVerifyClientCert, ClientCAs: ca}
 	server.StartTLS()
 	client := inboxRealtimeClient(server, gateway)
