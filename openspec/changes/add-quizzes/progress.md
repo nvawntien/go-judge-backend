@@ -1,25 +1,25 @@
 # progress.md — add-quizzes
 
 ## Verified state
-- Recovery branch codex7/quiz-recovery-contract based develop4335c060, clean baseline NODE_OPTIONS=--no-experimental-webstorage GOTOOLCHAIN=go1.25.8 make test-quick PASS35strict; quiz-recovery-baseline.log under /home/vantien/.cache/astracode-codex7.
-- Initial/final openspec validate add-quizzes --strict and own-delta whitespace PASS. Final merged all-strict validation PASS39items; quiz-recovery-final-strict.log records actual output. No application behavior changed.
-- Contract inspected against accepted144feb766eb quiz_evaluation_event.go/receipt transaction and Submission182 original-byte recovery contract. Original Kafka key/subject is AttemptID, not public QuizID.
-- PR133 reviewed9ef69eae is MERGED e5b29b21; its account/session correction is preserved. Historical application/UI test evidence remains in that accepted PR, not superseded by this documentation increment.
+- Existing162 composition reviewed4b24e747b33688ea19e0468587d42a807fc6c453 has owner-supplied focused PASS. Current continuation normally merges develop74fc5daa; only own OpenSpec conflicts resolved, preserving accepted page/handler/evaluator and Codex8 adapter bytes.
+- Clean current develop baseline NODE_OPTIONS=--no-experimental-webstorage GOTOOLCHAIN=go1.25.8 make test-quick PASS39strict; quiz-product-baseline.log under /home/vantien/.cache/astracode-codex7. Integrated162 baseline PASS39strict before new source.
+- Prior162 full make test PASS773frontend/36files/build/31strict; quiz-composition-final-full.log. Prior real PG15.6/Goose3.30.0 TestQuizHTTPCompositionPostgres plus all9 unchanged evaluation scenarios PASS with race. Synthetic publication fixtures, not genuine moderation demo.
+- PR133/143/155/170/178/191 are merged; recovery191 original contract bytes retained and task7.2 remains open. Existing source/SQL evidence is not blanket acceptance of inherited shared Outbox/lifecycle.
 
-- Normal develop merges preserve original recovery contract bytes and accepted parent143/155 requirements/tasks.143 MERGED56ad46b1;155 MERGEDb859c0ce after22green checks/compatible reviewed source. Only own OpenSpec document conflicts resolved.
-- Existing Learning practice decoder matches AttemptID key/subject and public Quiz item; GOWORK=off Go1.25.8 decoder race tests PASS.
+- Current consumer continuation full make test PASS915frontend/48files/build/39strict plus focused HTTP/container/community/quiz/postgres race/vet. Original Quiz provider/adapter/routes unchanged; new Community primary factory is documented in the Community change.
 
 ## Last session
-- Task7.1 publishes original-byte/key/SHA256/private bounded reader shape, commit-held cursor capture, replay/rollback behavior, monotonic credit and explicit cutover coverage. Existing QuizEvaluation remains the owner; no new event, grader, service or relay.
-- Task7.2 remains open: actual capture/reader/schema/native integration and genuine Quiz-to-Learning verification require owning source and runtime.
+- Reconciled Community tasks9–11, Quiz task6 and recovery7 using normal merge and both accepted requirement sets; no source conflict or contributor overwrite.
+- Next concrete source connects canonical lookup, UoW and publication writer to one owning primary for existing moderation HTTP. No new service, grader, repository or active provider registration.
 
 ## Broken or unverified
-- Contract SOURCE READY only. No new reader, capture schema, service route, migration promotion, staging or real demo claimed.
-- Codex8 owns reader/capture and actual draft/admission/precheck/approval; Codex1 owns shared Outbox/lifecycle adoption, official schema and native registration; Codex2 rollout.
-- Current develop lacks pkg/outbox; narrow144 Quiz PASS cannot silently accept its inherited stack. Concrete central adoption request1277646712173.
+- Current develop still lacks pkg/outbox and unmerged owning144/114/141 source; independent central adoption remains Codex1-owned.162 retains its existing stack without importing it under the Quiz-only verdict.
+- Codex8 owns actual draft/admission/precheck/atomic approval and original-fact recovery. Codex9 supplies bound current account observations; no fallback or RPC under admission locks.
+- No actual native schema/grants/relay/gateway activation or genuine Quiz journey. Staging root/page/API returned503 once; Codex2 notified94/7650156577, no cloud operations by Codex7.
+- SOURCE READY continuation only; no new STAGED/DEMO VERIFIED claim, migration/env/event/Platform changes.
 
 ## Next action
-- Supply exact contract commit through135 to Codex4/8/1; consume actual owning implementation, then verify original-byte overlap and genuine learner credit.
+- Verify integrated baseline, implement concrete primary-backed moderation provider, run focused/full checks and request review of its new delta only; Codex1 retains official native registration.
 
 ## Notes for the reviewer
-- Documentation-only additive contract within existing Quiz change. No implementation, event schema, gateway, CI, Platform or production source edited.
+- Preserve unchanged162/144 acceptance/evidence and Coding Problem approval guard. Current scope remains consuming HTTP/composition; original recovery contract/source ownership unchanged.

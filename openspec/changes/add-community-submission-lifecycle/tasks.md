@@ -90,6 +90,8 @@ Completion evidence for 8.6: PR131 implementation `8eadd4a3`, handoff `65f195b7`
 
 8.4 still needs actual admission/precheck/approval-publication operations and D01/D02/D04/D06 authority. 8.5 queue/UI remain incomplete. Neither the PR114 SQL fixture PASS nor this application increment closes those obligations, complete writer/backfill coverage, canonical publication cutover, or runtime activation.
 
+
+
 ## 9. Bound owner eligibility integration
 - [x] 9.1 Add explicit Problem outbound account/solve observation ports and an application-owned canonical lookup/owner/TrackAccess gate using accepted D02 binding semantics. Require a supplied freshness lifetime (no production default); preserve denied versus unavailable, exact response identity, cancellation and post-call expiry. No cross-service database, public auth source or admission writes.
 - [x] 9.2 Verify bound genuine/denied/malformed/stale/unavailable/canceled authority cases, current ownership and containment; run relevant tests/race/vet/full root and strict OpenSpec, publish source handoff through127. Missing owning transports/policy/admission/precheck/approval remain explicit and fail closed.
@@ -104,3 +106,7 @@ Task10/CM35–36 are reserved by170; preserve that independent delta when integr
 - [x] 11.1 Publish NON-BREAKING exact Claim/Decide HTTP contracts and implement thin handlers over existing Moderation.Claim/Decide: verified staff before body reads, canonical IDs, bounded strict JSON, no browser actor/author/recipient override, no-store, private-text/error secrecy and cancellation/uncertain-commit retry safety.
 - [x] 11.2 Prepare existing Problem Router registration and application-provider factory using canonical lookup/existing UoW/Publications only; default Wire/gateway unchanged until owning schema/ports/relay readiness. Preserve approved guard, rejection/change-request semantics and canonical author notification.
 - [x] 11.3 Verify handler/parser/real-application protocol/router/auth cases, focused race/vet and full checks; publish exact source/contract handoff to Codex1/8 without rerunning unchanged accepted SQL campaigns or claiming a synthetic demo.
+
+## 12. Concrete owning moderation composition
+- [x] 12.1 Connect existing moderation HTTP/application to canonical CommunityReviewLookup, ReviewUnitOfWork and ReviewPublicationWriter from one owning primary, reusing the existing ports/provider; no default registration, schema or approval-policy change. Verify missing pool, verified caller boundary, canonical lookup absence/unavailability and safe no-store failures.
+- [ ] 12.2 Run focused composition/HTTP/application/owning lookup race and vet plus applicable full/OpenSpec checks; preserve unchanged owning SQL evidence and request review of the actual new consuming delta. Hand off exact central registration steps without claiming runtime activation.

@@ -22,6 +22,11 @@
 - [x] 5.2 Consume now-available typed verified Claims.PremiumUntil in the Quiz handler; test read/answer propagation and preserve raw-header rejection and DSA containment for premium users/staff.
 - [x] 5.3 Run focused frontend/handler checks and full make test on current develop integration; record evidence and request focused exact-commit ChatGPT review. API registration and owning schema promotion remain Codex1-coordinated prerequisites.
 
+## 6. Owning runtime composition
+- [x] 6.1 Normally merge current develop/PR144, preserve exact owning adapter/source/provenance and reconcile only owned Quiz artifacts; verify integrated baseline and source equality.
+- [x] 6.2 Add concrete Problem provider using owning GORM SQL pool→NewQuizEvaluation→quiz.New→quizhttp.New, and optional Router constructor/registration for exact GET/POST with existing verified auth/no-store. Keep default Wire provider and gateway unchanged until actual schema/publication readiness; verify real router/auth/HTTP service flow and disabled defaults.
+- [ ] 6.3 Run relevant tests/race/vet/full root and applicable hosted CI, preserve unchanged144 PostgreSQL evidence, document precise owning activation steps and request focused material-delta review.
+
 ## 7. Producer-owned Quiz history (Issue135)
 - [x] 7.1 Supply concrete NON-BREAKING original-byte/key/SHA256, stable-identity, commit-safe bounded recovery and explicit coverage contract to Codex4/8; preserve existing event and producer ownership. Verify against accepted144 event seam and Submission182 recovery.
 - [ ] 7.2 Consume Codex8 owning capture/reader and Codex1 native/schema adoption; verify Quiz-to-Learning actual commit/recovery overlap and monotonic credit, without synthetic demo substitutes.
