@@ -33,8 +33,8 @@ func (a *App) EnableReminderIntake(ctx, startup context.Context, pool *pgxpool.P
 	store := &postgres.Store{Pool: pool}
 	consumer := kafka.NewReminderConsumer(decoder, wallClock{}, store.RecordDisposition,
 		func(ctx context.Context, fact reminder.LogicalReminder, disposition entity.Disposition) error {
-			const attemptBudget = 3
-			_, err := postgres.CommitReminderIntake(ctx, pool, fact, disposition.SeenAt, disposition, attemptBudget)
+			intakeStore := postgres.NewReminderIntakeStore(pool, fact, reminder.InitialAttemptBudget)
+			_, err := reminder.CommitLogicalReminder(ctx, intakeStore, fact, disposition.SeenAt, disposition)
 			return err
 		})
 	run, stop := context.WithCancel(ctx)
