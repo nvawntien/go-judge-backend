@@ -24,7 +24,7 @@ from release_catalog import Catalog
 from node_state import RecoveryRequired
 
 
-def combined():
+def combined(notification_version=2):
     """Add the fourth owner to the real monitoring V2 fixture, never relabel it."""
     payload = copy.deepcopy(expanded())
     payload['contract_version'] = 3
@@ -32,19 +32,19 @@ def combined():
     payload['ci']['checks']['notification-contracts'] = 'success'
     payload['images']['notification-service'] = (
         'ghcr.io/fixture/notification-service@' + policy.digest(b'notification'))
-    payload['versions']['notification'] = 2
+    payload['versions']['notification'] = notification_version
     # expanded() retains the historical fixture's S2/S3 alias. Add only the
     # S2 workload while preserving the genuine monitoring-only S3 inventory.
     payload['environments']['s2'] = copy.deepcopy(payload['environments']['s2'])
     environment = payload['environments']['s2']
     environment['workloads']['notification-service'] = policy.digest(policy.canonical({}))
     environment['digest'] = policy.digest(policy.canonical(environment['workloads']))
-    for number in (1, 2):
+    for number in range(1, notification_version + 1):
         name = f'notification/{number:05d}_fixture.sql'
         payload['migration_files'][name] = policy.digest(b'SELECT 1;')[7:]
         payload['migration_package'][name] = base64.b64encode(b'SELECT 1;').decode()
-    payload['migration_package']['notification.version'] = base64.b64encode(b'2\n').decode()
-    for number in (0, 1, 2):
+    payload['migration_package']['notification.version'] = base64.b64encode(f'{notification_version}\n'.encode()).decode()
+    for number in range(notification_version + 1):
         payload['migration_package'][f'notification.{number}.catalog'] = (
             base64.b64encode(('a' * 64 + '\n').encode()).decode())
     return payload
@@ -80,6 +80,14 @@ class V3Compatibility(unittest.TestCase):
                 self.assertIn('notification-service', payload['environments']['s2']['workloads'])
                 self.assertNotIn('notification-service', payload['environments']['s3']['workloads'])
                 self.assertTrue(policy.OBSERVABILITY <= set(payload['images']))
+
+    def test_notification_schema4_preserves_receipt_binding(self):
+        payload = combined(4)
+        self.assertEqual(policy.verify_record(policy.envelope(payload, policy.ARTIFACT_V3)), payload)
+        for version in (True, 4.0, 5):
+            payload['versions']['notification'] = version
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                policy.envelope(payload, policy.ARTIFACT_V3)
 
     def test_v3_versions_are_explicit_exact_integers_in_both_locations(self):
         for location in ('payload', 'ci'):
