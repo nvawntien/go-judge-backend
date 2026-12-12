@@ -2,11 +2,14 @@
 
 import argparse
 import base64
+import copy
 import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+
+import yaml
 
 from policy import Refused, SHA, verify_record
 
@@ -80,6 +83,138 @@ def render(root, desired):
         return subprocess.check_output(["kustomize", "build", str(path.resolve())], cwd=root, text=True)
 
 
+def split_snapshot(snapshot):
+    """Partition the verified render; each Kubernetes identity has one Argo owner.
+
+    Shared infrastructure, policies and retained secrets stay with core. Only
+    Notification resources and its independently fenced migration belong to the
+    optional Application. No health dependency crosses the two Applications.
+    """
+    objects = list(yaml.safe_load_all(snapshot))
+    optional_names = {
+        "notification-service", "approved-notification-service",
+        "astracode-workloads-notification-service", "astracode-workloads-migrate-notification", "notification-isolated",
+        "postgres-from-notification", "redis-from-notification",
+        "notification-probe", "notification-probe-command",
+    }
+    core, notification = [], []
+    for obj in objects:
+        (notification if obj["metadata"]["name"] in optional_names else core).append(obj)
+
+    def find(kind, name):
+        return next(o for o in core if o["kind"] == kind and o["metadata"]["name"] == name)
+
+    job = find("Job", "migrate")
+    approved = find("PodTemplate", "approved-migrate")
+    # Build both approved templates from the same already-rendered PodSpec,
+    # including verified image, config hashes, limits, secrets and placement.
+    job["spec"]["template"]["spec"]["containers"][0]["env"].append(
+        {"name": "ASTRA_MIGRATION_SCOPE", "value": "core"})
+    approved["template"] = copy.deepcopy(job["spec"]["template"])
+    if notification:
+        optional_job = copy.deepcopy(job)
+        optional_job["metadata"]["name"] = "migrate-notification"
+        for meta in (optional_job["metadata"], optional_job["spec"]["template"]["metadata"]):
+            meta["labels"].update({"app.kubernetes.io/name": "migrate-notification",
+                                   "astracode.io/template": "migrate-notification"})
+        pod = optional_job["spec"]["template"]["spec"]
+        pod["serviceAccountName"] = "migrate-notification"
+        next(e for e in pod["containers"][0]["env"] if e["name"] == "ASTRA_MIGRATION_SCOPE")["value"] = "notification"
+        optional_approved = copy.deepcopy(approved)
+        optional_approved["metadata"]["name"] = "approved-migrate-notification"
+        optional_approved["template"] = copy.deepcopy(optional_job["spec"]["template"])
+        binding = copy.deepcopy(find("ValidatingAdmissionPolicyBinding", "astracode-workloads-migrate"))
+        binding["metadata"]["name"] = "astracode-workloads-migrate-notification"
+        binding["spec"]["paramRef"]["name"] = "approved-migrate-notification"
+        binding["spec"]["matchResources"]["objectSelector"]["matchLabels"]["astracode.io/template"] = "migrate-notification"
+        account = copy.deepcopy(find("ServiceAccount", "migrate"))
+        account["metadata"]["name"] = "migrate-notification"
+        notification.extend([optional_job, optional_approved, account])
+        if not any(o["metadata"]["name"] == binding["metadata"]["name"] for o in notification):
+            notification.append(binding)
+
+        role = copy.deepcopy(find("Role", "migration-quiesce"))
+        role["metadata"]["name"] = "migration-notification-quiesce"
+        role["rules"][0]["resourceNames"] = ["notification-service"]
+        notification.append(role)
+        role_binding = copy.deepcopy(find("RoleBinding", "migration-quiesce"))
+        role_binding["metadata"]["name"] = "migration-notification-quiesce"
+        role_binding["roleRef"]["name"] = "migration-notification-quiesce"
+        role_binding["subjects"][0]["name"] = "migrate-notification"
+        notification.append(role_binding)
+        # Reuse the existing read-only node Role, never grant a second owner
+        # of that cluster resource or any Notification access to Judge scaling.
+        node_binding = copy.deepcopy(find("ClusterRoleBinding", "astracode-migration-node-reader"))
+        node_binding["metadata"]["name"] = "astracode-notification-migration-node-reader"
+        node_binding["subjects"][0]["name"] = "migrate-notification"
+        notification.append(node_binding)
+
+        for name in ("migrate", "migration-api"):
+            policy = copy.deepcopy(find("NetworkPolicy", name))
+            policy["metadata"]["name"] = name + "-notification"
+            policy["spec"]["podSelector"]["matchLabels"]["app.kubernetes.io/name"] = "migrate-notification"
+            notification.append(policy)
+        policy = copy.deepcopy(next(o for o in notification if o["kind"] == "NetworkPolicy" and o["metadata"]["name"] == "postgres-from-notification"))
+        policy["metadata"]["name"] = "postgres-from-migrate-notification"
+        policy["spec"]["ingress"][0]["from"][0]["podSelector"]["matchLabels"]["app.kubernetes.io/name"] = "migrate-notification"
+        notification.append(policy)
+
+        # Staging overrides validation 0: extend that rendered allowlist too.
+        names = find("ValidatingAdmissionPolicy", "astracode-workload-names")
+        expression = names["spec"]["validations"][0]["expression"]
+        if '"migrate-notification"' not in expression:
+            names["spec"]["validations"][0]["expression"] = expression.replace('"migrate"', '"migrate", "migrate-notification"')
+
+    def references(value):
+        found = set()
+        def visit(item):
+            if isinstance(item, dict):
+                for key, child in item.items():
+                    if key in {"configMap", "configMapRef", "configMapKeyRef"}:
+                        found.add(child["name"])
+                    visit(child)
+            elif isinstance(item, list):
+                for child in item:
+                    visit(child)
+        visit(value)
+        return found
+
+    def rename_refs(value, old, new):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key in {"configMap", "configMapRef", "configMapKeyRef"} and child.get("name") == old:
+                    child["name"] = new
+                rename_refs(child, old, new)
+        elif isinstance(value, list):
+            for child in value:
+                rename_refs(child, old, new)
+
+    # Clone shared immutable config (especially native-release) with its hash
+    # preserved and a distinct name. Retained externally provisioned ConfigMaps
+    # and TLS/credential Secrets remain stable references, never copied data.
+    core_refs, optional_refs = references(core), references(notification)
+    for config in list(core):
+        if config["kind"] != "ConfigMap" or config["metadata"]["name"] not in optional_refs:
+            continue
+        old = config["metadata"]["name"]
+        if old in core_refs:
+            clone = copy.deepcopy(config)
+            clone["metadata"]["name"] = "notification-" + old
+            rename_refs(notification, old, clone["metadata"]["name"])
+            notification.append(clone)
+        else:
+            core.remove(config)
+            notification.append(config)
+
+    def identity(obj):
+        return (obj["apiVersion"].split("/")[0] if "/" in obj["apiVersion"] else "",
+                obj["kind"], obj["metadata"].get("namespace", ""), obj["metadata"]["name"])
+    identities = [identity(o) for o in core + notification]
+    if len(identities) != len(set(identities)):
+        raise Refused("duplicate GitOps resource ownership")
+    return tuple(yaml.safe_dump_all(part, sort_keys=False) for part in (core, notification))
+
+
 def select(root, record, source):
     if not SHA.fullmatch(source):
         raise Refused("exact source required")
@@ -91,12 +226,14 @@ def select(root, record, source):
         return False
     desired = manifests(record, source)
     snapshot = render(root, desired)
+    core, notification = split_snapshot(snapshot)
     payload = verify_record(record, source)
     selected = {key: payload[key] for key in ("source", "images", "versions", "configuration_revision")}
     selected["bundle"] = record["bundle"]
     directory = root / VERSION_PATH
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / "workloads.yaml").write_text(snapshot)
+    (directory / "workloads.yaml").write_text(core)
+    (directory / "notification.yaml").write_text(notification)
     (directory / "release.json").write_text(json.dumps(selected, indent=2, sort_keys=True) + "\n")
     (directory / "kustomization.yaml").unlink(missing_ok=True)
     return True
