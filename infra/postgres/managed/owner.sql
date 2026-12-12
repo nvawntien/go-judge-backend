@@ -235,6 +235,27 @@ BEGIN
           disposition,reason,partition,broker_offset,published_at) ON public.outbox_publications TO problem_runtime;
         RETURN;
     END IF;
+    IF runtime='auth_runtime' THEN
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='auth_email_recipient_service') THEN
+            GRANT CONNECT ON DATABASE auth_db TO auth_email_recipient_service;
+            GRANT USAGE ON SCHEMA public TO auth_email_recipient_service;
+            GRANT SELECT ON public.goose_db_version TO auth_email_recipient_service;
+            GRANT SELECT (id,email,is_active,is_suspended) ON public.users TO auth_email_recipient_service;
+        END IF;
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='auth_review_account_service') THEN
+            GRANT CONNECT ON DATABASE auth_db TO auth_review_account_service;
+            GRANT USAGE ON SCHEMA public TO auth_review_account_service;
+            GRANT SELECT ON public.goose_db_version TO auth_review_account_service;
+            GRANT SELECT (id,is_active,is_suspended) ON public.users TO auth_review_account_service;
+        END IF;
+    ELSIF runtime='submission_runtime' THEN
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='submission_review_solve_service') THEN
+            GRANT CONNECT ON DATABASE submission_db TO submission_review_solve_service;
+            GRANT USAGE ON SCHEMA public TO submission_review_solve_service;
+            GRANT SELECT ON public.goose_db_version TO submission_review_solve_service;
+            GRANT SELECT (problem_id,user_id,status) ON public.submissions TO submission_review_solve_service;
+        END IF;
+    END IF;
     FOR rel IN SELECT oid::regclass AS obj, relkind, relname FROM pg_class
                WHERE relnamespace='public'::regnamespace AND relkind IN ('r','S')
     LOOP
