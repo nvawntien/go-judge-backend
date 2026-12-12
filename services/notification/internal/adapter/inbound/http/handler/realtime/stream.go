@@ -11,7 +11,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"go-judge-system/services/notification/internal/adapter/outbound/stream"
+	"go-judge-system/pkg/response"
 	"go-judge-system/services/notification/internal/application/port/outbound"
 	usecase "go-judge-system/services/notification/internal/application/usecase/realtime"
 	"go-judge-system/services/notification/internal/domain"
@@ -27,7 +27,7 @@ const (
 type streamHandler struct {
 	tickets     *usecase.TicketService
 	snapshots   *usecase.SnapshotService
-	hub         *stream.Hub
+	hub         outbound.StreamSubscriber
 	clock       outbound.Clock
 	revocations auth.Revocations
 	origin      string
@@ -36,7 +36,7 @@ type streamHandler struct {
 
 // NewStreamHandler serves the isolated REST r1 Notification stream operation.
 // Its caller supplies the trusted policy dependencies and runs the hub.
-func NewStreamHandler(tickets *usecase.TicketService, snapshots *usecase.SnapshotService, hub *stream.Hub,
+func NewStreamHandler(tickets *usecase.TicketService, snapshots *usecase.SnapshotService, hub outbound.StreamSubscriber,
 	clock outbound.Clock, revocations auth.Revocations, allowedOrigin string,
 ) http.Handler {
 	return streamHandler{
@@ -72,18 +72,18 @@ func (h streamHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Add("Vary", "Origin")
 	if !h.allowOrigin(w, r) {
-		writeTicketFailure(w, domain.ErrForbidden)
+		writeStreamError(w, response.CodeForbidden, "forbidden")
 		return
 	}
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	values := query["ticket"]
 	if err != nil || len(query) > 1 || (len(query) == 1 && len(values) != 1) ||
 		r.ContentLength != 0 || !emptyBody(r) {
-		writeTicketError(w, http.StatusBadRequest, 40000, "invalid request")
+		writeStreamError(w, response.CodeBadRequest, "invalid request")
 		return
 	}
 	if len(values) == 0 || values[0] == "" {
-		writeTicketFailure(w, domain.ErrUnauthenticated)
+		writeStreamError(w, response.CodeUnauthorized, "authentication required")
 		return
 	}
 
@@ -198,15 +198,23 @@ func writeStreamFailure(w http.ResponseWriter, r *http.Request, err error) {
 		return
 	}
 	switch {
-	case errors.Is(err, stream.ErrCapacity):
-		writeTicketError(w, http.StatusTooManyRequests, 42900, "too many streams")
+	case errors.Is(err, outbound.ErrStreamCapacity):
+		writeStreamError(w, response.CodeRateLimitExceeded, "too many streams")
+		return
 	case errors.Is(err, domain.ErrDeadline):
-		writeTicketFailure(w, domain.ErrUnauthenticated)
+		err = domain.ErrUnauthenticated
 	case errors.Is(err, context.DeadlineExceeded):
-		writeTicketFailure(w, domain.ErrUnavailable)
-	default:
-		writeTicketFailure(w, err)
+		err = domain.ErrUnavailable
 	}
+	code, message := realtimeErrorCode(err)
+	writeStreamError(w, code, message)
+}
+
+// Stream admission failures are JSON. Established streams never use this writer.
+func writeStreamError(w http.ResponseWriter, code int, message string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.GetHTTPStatus(code))
+	_ = json.NewEncoder(w).Encode(response.APIResponse{Status: "error", Code: code, Msg: message})
 }
 
 func supportsFlush(w http.ResponseWriter) bool {
@@ -230,7 +238,7 @@ func eventFrame(event string, version usecase.Version, payload any) (string, err
 	return "event: " + event + "\nid: " + version.String() + "\ndata: " + string(data) + "\n\n", nil
 }
 
-func (h streamHandler) writeChanges(w *sseWriter, session streamSession, sub *stream.Subscription, last usecase.Version) {
+func (h streamHandler) writeChanges(w *sseWriter, session streamSession, sub outbound.StreamSubscription, last usecase.Version) {
 	heartbeatAt := h.clock.Now().Add(heartbeatInterval)
 	for session.ctx.Err() == nil {
 		if delay := heartbeatAt.Sub(h.clock.Now()); delay > 0 {
