@@ -1,0 +1,157 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: auth-service
+        env:
+        - name: AUTH_PRIVATE_ENABLE_FEATURES
+          value: email-recipient,review-account,moderator-directory
+        - name: AUTH_PRIVATE_LISTEN_ADDRESS
+          value: :9092
+        - name: AUTH_PRIVATE_TLS_CERT_FILE
+          value: /run/astra/auth-private/tls.crt
+        - name: AUTH_PRIVATE_TLS_KEY_FILE
+          value: /run/astra/auth-private/tls.key
+        - name: AUTH_PRIVATE_CLIENT_CA_FILE
+          value: /run/astra/auth-private/client-ca.crt
+        - name: AUTH_PRIVATE_DIRECTORY_SIGNING_KEY_FILE
+          value: /run/astra/auth-private/directory-signing-key
+        - name: AUTH_PRIVATE_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: auth-private-runtime
+              key: AUTH_PRIVATE_DATABASE_URL
+        - name: AUTH_PRIVATE_REVIEW_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: auth-private-runtime
+              key: AUTH_PRIVATE_REVIEW_DATABASE_URL
+        - name: AUTH_PRIVATE_DIRECTORY_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: auth-private-runtime
+              key: AUTH_PRIVATE_DIRECTORY_DATABASE_URL
+        - name: AUTH_PRIVATE_NOTIFICATION_URI
+          valueFrom:
+            secretKeyRef:
+              name: auth-private-runtime
+              key: AUTH_PRIVATE_NOTIFICATION_URI
+        - name: AUTH_PRIVATE_PROBLEM_URI
+          valueFrom:
+            secretKeyRef:
+              name: auth-private-runtime
+              key: AUTH_PRIVATE_PROBLEM_URI
+        volumeMounts:
+        - name: auth-private-credentials
+          mountPath: /run/astra/auth-private
+          readOnly: true
+        - name: postgres-ca
+          mountPath: /run/astra/pg-ca
+          readOnly: true
+      volumes:
+      - name: auth-private-credentials
+        secret:
+          secretName: auth-private-runtime
+          defaultMode: 288
+          items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          - key: client-ca.crt
+            path: client-ca.crt
+          - key: directory-signing-key
+            path: directory-signing-key
+      - name: postgres-ca
+        secret:
+          secretName: postgres-public-ca
+          defaultMode: 292
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-auth-service
+  namespace: astracode-app
+template:
+  spec:
+    containers:
+    - name: auth-service
+      env:
+      - name: AUTH_PRIVATE_ENABLE_FEATURES
+        value: email-recipient,review-account,moderator-directory
+      - name: AUTH_PRIVATE_LISTEN_ADDRESS
+        value: :9092
+      - name: AUTH_PRIVATE_TLS_CERT_FILE
+        value: /run/astra/auth-private/tls.crt
+      - name: AUTH_PRIVATE_TLS_KEY_FILE
+        value: /run/astra/auth-private/tls.key
+      - name: AUTH_PRIVATE_CLIENT_CA_FILE
+        value: /run/astra/auth-private/client-ca.crt
+      - name: AUTH_PRIVATE_DIRECTORY_SIGNING_KEY_FILE
+        value: /run/astra/auth-private/directory-signing-key
+      - name: AUTH_PRIVATE_DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            name: auth-private-runtime
+            key: AUTH_PRIVATE_DATABASE_URL
+      - name: AUTH_PRIVATE_REVIEW_DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            name: auth-private-runtime
+            key: AUTH_PRIVATE_REVIEW_DATABASE_URL
+      - name: AUTH_PRIVATE_DIRECTORY_DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            name: auth-private-runtime
+            key: AUTH_PRIVATE_DIRECTORY_DATABASE_URL
+      - name: AUTH_PRIVATE_NOTIFICATION_URI
+        valueFrom:
+          secretKeyRef:
+            name: auth-private-runtime
+            key: AUTH_PRIVATE_NOTIFICATION_URI
+      - name: AUTH_PRIVATE_PROBLEM_URI
+        valueFrom:
+          secretKeyRef:
+            name: auth-private-runtime
+            key: AUTH_PRIVATE_PROBLEM_URI
+      volumeMounts:
+      - name: auth-private-credentials
+        mountPath: /run/astra/auth-private
+        readOnly: true
+      - name: postgres-ca
+        mountPath: /run/astra/pg-ca
+        readOnly: true
+    volumes:
+    - name: auth-private-credentials
+      secret:
+        secretName: auth-private-runtime
+        defaultMode: 288
+        items:
+        - key: tls.crt
+          path: tls.crt
+        - key: tls.key
+          path: tls.key
+        - key: client-ca.crt
+          path: client-ca.crt
+        - key: directory-signing-key
+          path: directory-signing-key
+    - name: postgres-ca
+      secret:
+        secretName: postgres-public-ca
+        defaultMode: 292
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+  namespace: astracode-app
+spec:
+  ports:
+  - name: private-grpc
+    port: 9092
+    targetPort: 9092
