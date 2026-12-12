@@ -1,6 +1,6 @@
 # M1-10 Notification program ledger
 
-**Phase: Foundation source accepted; three member children have their own approved Gate1/Apply and standing local scope below.** This is the permanent milestone index;
+**Current status: Foundation and Shared SMTP are merged. Their independent staging and archive lifecycles remain open.** This is the permanent milestone index;
 the machine-readable [ledger](ledger.json) records child IDs, owner roles, requirements, tasks and real receipt
 slots. Role assignments are in Issues96/97/98; no account identity or formal GitHub approval is invented. Historical supported packet: PR #95
 `edc70e54f0e6c4cb2a7bacbae87f5c7de6bc331a`; develop baseline remains
@@ -24,7 +24,7 @@ design, tasks and progress, and exclusive behavioral delta or explicit structura
 | integration / integrate-notifications-core | Central integration | Reviewed feature merges; approved GOV-01 timing if archives pending | NC-01/06/09 | I01–I07 |
 | smtp / extract-shared-smtp-transport | Central Auth/shared transport | Own Gate 1; Auth regression boundary | Structural refactor, skip_specs | S01–S05 |
 
-**Foundation F01–F09 source acceptance is9/9; independent technical Gate2 accepted at f437e1b6. Formal protected review/merge and staging/archive/F-READY remain pending. Member progress remains authoritative in child PRs.** Twelve requirement identifiers and T01–T14 program-card identifiers remain
+**Foundation F01–F09 are complete. PR #95 merged at `e0cca3ab` after exact-head review and required CI. Foundation staging, archive and F-READY remain open.** Twelve requirement identifiers and T01–T14 program-card identifiers remain
 stable. Proposals are under `openspec/changes/<change-id>`; after official archive their dated locations are
 resolved by change ID, not hardcoded active-directory links. The planning checker supports either location.
 There is no copied behavioral requirement in two child deltas. Canonical specs/Accepted ADRs/events are untouched.

@@ -6,7 +6,7 @@ ordinary work and registered bounded fixtures on independent machines use the ap
 Each child already has its own Gate1/Apply; task completion still requires actual acceptance evidence. DEV-READY is the approved limited exception described in design.md, not F-READY or a
 review/merge/activation waiver. Partial work/evidence never completes a whole task.
 
-- [ ] 1.1 A01 Implement one-snapshot page/unread/version queries. Verify: TestInboxSnapshotConsistency races insert/read/list; one shared owner/digest predicate before totals/pagination; empty page and exact decimal version. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.1 A01 Implement one-snapshot page/unread/version queries. Verify: TestInboxSnapshotConsistency races insert/read/list; one shared owner/digest predicate before totals/pagination; empty page and exact decimal version. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-02; API-01/02/03/10/11/14. Depends on frozen InboxStore/schema2; DEV-READY local source is eligible only after child Gate1/Apply. Actual SQL is separately gated.
 
@@ -16,7 +16,7 @@ review/merge/activation waiver. Partial work/evidence never completes a whole ta
 
   **Completion evidence:** Committed implementation ancestor, actual commands/test names/results/skips and owned diff; update this checkbox and existing namespaced child receipt together only when all criteria pass. Record partial/blocker state in progress.md.
 
-- [ ] 1.2 A02 Implement three owned REST operations using shared Actor policy. Verify: API-01..05/10/11; malformed/foreign/staff/anonymous cases; no current-role RPC or custom authorization copy. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.2 A02 Implement three owned REST operations using shared Actor policy. Verify: API-01..05/10/11; malformed/foreign/staff/anonymous cases; no current-role RPC or custom authorization copy. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-02; API-01..05/10/11/14. Frozen Actor/InboxStore and REST r1; fake stores allow independent handlers before actual SQL.
 
@@ -26,7 +26,7 @@ review/merge/activation waiver. Partial work/evidence never completes a whole ta
 
   **Completion evidence:** Committed implementation ancestor, actual commands/test names/results/skips and owned diff; update this checkbox and existing namespaced child receipt together only when all criteria pass. Record partial/blocker state in progress.md.
 
-- [ ] 1.3 A03 Implement idempotent read with current snapshot response. Verify: TestReadRetryAfterMutation retains first read_at, no second version bump; returns current coherent version/unread_count after insert/read races. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.3 A03 Implement idempotent read with current snapshot response. Verify: TestReadRetryAfterMutation retains first read_at, no second version bump; returns current coherent version/unread_count after insert/read races. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-02; API-04/05/12/14. A01 locking/snapshot contract and A02 wire shape; local code/doubles under DEV-READY, actual SQL resource-gated.
 

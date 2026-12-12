@@ -3,20 +3,20 @@
   "change_id": "add-notification-realtime",
   "tasks": {
     "C01": {
-      "status": "pending",
-      "evidence": null
+      "status": "complete",
+      "evidence": "realtime.C01.0377656047d8"
     },
     "C02": {
-      "status": "pending",
-      "evidence": null
+      "status": "complete",
+      "evidence": "realtime.C02.80713d067d0b"
     },
     "C03": {
-      "status": "pending",
-      "evidence": null
+      "status": "complete",
+      "evidence": "realtime.C03.80713d067d0b"
     },
     "C04": {
-      "status": "pending",
-      "evidence": null
+      "status": "complete",
+      "evidence": "realtime.C04.76269f81bdda"
     },
     "C05": {
       "status": "pending",
@@ -27,5 +27,106 @@
       "evidence": null
     }
   },
-  "evidence": {}
+  "evidence": {
+    "realtime.C01.0377656047d8": {
+      "kind": "task_acceptance",
+      "task_id": "C01",
+      "change_id": "add-notification-realtime",
+      "subject_sha": "0377656047d87f59572fd69499873a6e8da7f95a",
+      "reference": "openspec/changes/add-notification-realtime/progress.md",
+      "verified_by": "Codex executing and inspecting C01 local acceptance evidence",
+      "verified_at": "2026-12-08T09:15:07.679907Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "C01 Notification ticket use case and isolated HTTP REST r1 adapter; no managed listener, live service or resource-fixture acceptance",
+      "commands": [
+        "cd services/notification && GOTOOLCHAIN=go1.25.8 go test -count=1 ./internal/application/usecase/realtime ./internal/adapter/inbound/http/handler/realtime ./internal/contracttest/realtime",
+        "cd services/notification && GOTOOLCHAIN=go1.25.8 go test -race -count=1 ./internal/application/usecase/realtime ./internal/adapter/inbound/http/handler/realtime ./internal/contracttest/realtime",
+        "cd services/notification && GOTOOLCHAIN=go1.25.8 go vet ./internal/application/usecase/realtime ./internal/adapter/inbound/http/handler/realtime ./internal/contracttest/realtime",
+        "bash scripts/notification/check-contracts.sh",
+        "openspec validate add-notification-realtime --strict --no-interactive",
+        "openspec validate --all --strict --no-interactive",
+        "git diff --check HEAD^ HEAD",
+        "git diff --check origin/develop...HEAD"
+      ],
+      "synthetic": false
+    },
+    "realtime.C02.80713d067d0b": {
+      "kind": "task_acceptance",
+      "change_id": "add-notification-realtime",
+      "reference": "openspec/changes/add-notification-realtime/progress.md",
+      "verified_by": "Codex executing and inspecting local Realtime evidence",
+      "verified_at": "2026-12-08T17:00:37.579447Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "synthetic": false,
+      "task_id": "C02",
+      "subject_sha": "80713d067d0b2b0ac998c69804737067b55b265c",
+      "scope": "Read-only REPEATABLE READ snapshot and durable bounded polling; four owning PostgreSQL groups passed with zero skips, including visibility, coalescing, and cancellation. Unit/race covers DB errors and worker/query bounds.",
+      "commands": [
+        "NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=https://github.com/nvawntien/astracode/pull/95#issuecomment-7519537848 GOTOOLCHAIN=go1.25.8 SLICE=realtime-revision bash scripts/test-notification-postgres.sh",
+        "cd services/notification && GOTOOLCHAIN=go1.25.8 go test -race -v -count=1 ./...",
+        "bash scripts/notification/check-contracts.sh",
+        "openspec validate add-notification-realtime --strict --no-interactive"
+      ]
+    },
+    "realtime.C03.80713d067d0b": {
+      "kind": "task_acceptance",
+      "change_id": "add-notification-realtime",
+      "reference": "openspec/changes/add-notification-realtime/progress.md",
+      "verified_by": "Codex executing and inspecting local Realtime evidence",
+      "verified_at": "2026-12-08T17:00:37.579447Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "synthetic": false,
+      "task_id": "C03",
+      "subject_sha": "80713d067d0b2b0ac998c69804737067b55b265c",
+      "scope": "Bounded isolated Notification SSE; admission, fresh authorization, output and expiry tests passed under race. C02 accepted with live PostgreSQL evidence; prior C04 real HTTP verified transport and resource cleanup on identical feature source.",
+      "commands": [
+        "cd services/notification && GOTOOLCHAIN=go1.25.8 go test -race -v -count=1 ./...",
+        "NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=https://github.com/nvawntien/astracode/pull/95#issuecomment-7519537848 GOTOOLCHAIN=go1.25.8 SLICE=realtime-revision bash scripts/test-notification-postgres.sh",
+        "bash scripts/notification/check-contracts.sh",
+        "openspec validate add-notification-realtime --strict --no-interactive"
+      ]
+    },
+    "realtime.C04.6daf60707f3a": {
+      "kind": "task_acceptance",
+      "change_id": "add-notification-realtime",
+      "reference": "openspec/changes/add-notification-realtime/progress.md",
+      "verified_by": "Codex executing and inspecting local Realtime evidence",
+      "verified_at": "2026-12-08T17:00:37.579447Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "synthetic": false,
+      "task_id": "C04",
+      "subject_sha": "6daf60707f3ad3698574c8d57c831458ccd2abca",
+      "scope": "Two independent local HTTP instances against one isolated owning PostgreSQL; commit/rollback, reconnect and scope/owner isolation, no new inbox effects, termination, and independent cleanup verified. Original run 58.50s with no skips; fixture/runtime artifacts unchanged except separate C05 supervisor registration.",
+      "commands": [
+        "NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=https://github.com/nvawntien/astracode/pull/95#issuecomment-7519537848 GOTOOLCHAIN=go1.25.8 SLICE=realtime bash scripts/test-notification-postgres.sh",
+        "cd services/notification && GOTOOLCHAIN=go1.25.8 go test -race -v -count=1 ./...",
+        "bash scripts/notification/check-contracts.sh",
+        "openspec validate add-notification-realtime --strict --no-interactive"
+      ]
+    },
+    "realtime.C04.76269f81bdda": {
+      "kind": "task_acceptance",
+      "task_id": "C04",
+      "change_id": "add-notification-realtime",
+      "subject_sha": "76269f81bdda6d6c47bdf421f87bda4785978639",
+      "reference": "https://github.com/nvawntien/astracode/issues/98#issuecomment-7655335923",
+      "verified_by": "Codex12 ran the authorized C04 fixture and verified cleanup. Codex7 reconciled the published receipt.",
+      "verified_at": "2026-12-12T16:13:51Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Authorized exact-source C04 local observation. Two independent listeners/pools; commit/rollback, reconnect, isolation, revocation, capacity and cleanup. No C05/C06 or staged acceptance.",
+      "commands": [
+        "TestRealtimeReplicaAcceptance PASS 58.08s, zero skips",
+        "Existing bounded supervisor PASS 85.986489s; fixture absence independently verified"
+      ],
+      "resource_authorization_ref": "https://github.com/nvawntien/astracode/issues/98#issuecomment-7655289567",
+      "receipt_sha256": "145c70b569fc09904136a43d6ff20bf536b03d5ab2d35a3bc5c39fc1d6f29125",
+      "log_sha256": "dcbc69a6b4a1edc071376773aa1c2abfb4ef8856e6d13391db80e3a49d991775"
+    }
+  },
+  "implementation_base": "b058120a8845833122b91b5f9778e4873cd7ba8a"
 }

@@ -18,10 +18,7 @@
 - S04: synthetic sensitive-marker tests traverse the real adapter/AppError/HandleError/UnifiedLogger chain and preserve HTTP code/message and accepted-DATA QUIT failure. Execute existing Auth verification, registration/resend/forgot/reset, abuse/admission and SMTP/config regression tests; compare rendered templates, fragment/query token links and public/error outcomes; add synthetic TLS/deadline/cancellation transcripts. Never use real recipients.
 - S05: Orchestrator-approved pre-merge interpretation: complete only after S01–S04 acceptance, independently re-reviewed SMTP-R01/R02, exact-source regressions/race/vet/Go1.25.8 quick/full/exact-head CI, genuine technical PASS and Auth-owner implementation acceptance, and the pre-merge evidence packet. This marks implementation completion only; Gate2/protected merge, explicitly authorized controlled staging Auth verification/reset, separately authorized official archive and postmerge verification remain enforced by existing lifecycle receipts. Email Delivery requires SMTP Archived before Apply. [Actual decision](https://github.com/nvawntien/astracode/pull/102#issuecomment-7521629813).
 
-Checkboxes are updated only with actual task acceptance in the existing child record. The earlier host release covered the recorded
-9f7949bc verification only. The renewed M0-14 shared-host hold has no current release record; no new local
-protocol tests, builds or fixtures run during this hold. Ordinary hosted CI remains available. Controlled
-staging and archive remain uncompleted and require their own authorization.
-
-S03/S04 returned to pending together with current child receipt pointers after SMTP-R01/R02 review.
-Original 9f7949bc receipts remain historical exact-source evidence; corrected-source acceptance is not claimed.
+SMTP-R01/R02 returned S03/S04 to pending during review. The corrected exact-source acceptance
+is recorded in the child evidence, with the original 9f7949bc receipt retained as history.
+PR #102 merged the reviewed implementation into develop. Controlled Auth verification/reset
+and TLS staging, separate official archive authorization and post-archive verification remain open.
