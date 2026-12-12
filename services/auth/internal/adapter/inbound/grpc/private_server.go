@@ -48,9 +48,7 @@ type PrivateServer struct {
 }
 
 // NewPrivateServer requires static server credentials, verified client roots and
-// TLS 1.2 or newer. The optional Review handler shares the existing admission and
-// lifecycle. Existing explicit Directory registration is preserved; runtime
-// selection still leaves it off until its owning dependency is promoted.
+// TLS 1.2 or newer. Selected services share the existing admission and lifecycle.
 func NewPrivateServer(address string, transport *tls.Config, email *handler.EmailRecipientHandler, directory *handler.ModeratorDirectoryHandler, review ...*handler.ReviewAccountHandler) (*PrivateServer, error) {
 	return NewPrivateServerWithObservability(address, transport, email, directory, nil, nil, review...)
 }
@@ -62,14 +60,14 @@ func NewPrivateServerWithObservability(address string, transport *tls.Config, em
 		log = zap.NewNop()
 	}
 
-	if len(review) > 1 || (directory != nil && email == nil) {
+	if len(review) > 1 {
 		return nil, errors.New("private Auth listener has unsupported handlers")
 	}
 	var account *handler.ReviewAccountHandler
 	if len(review) == 1 {
 		account = review[0]
 	}
-	if strings.TrimSpace(address) == "" || (email == nil && account == nil) {
+	if strings.TrimSpace(address) == "" || (email == nil && account == nil && directory == nil) {
 		return nil, errors.New("private Auth listener requires an address and selected handler")
 	}
 	if transport == nil || transport.MinVersion < tls.VersionTLS12 || transport.MinVersion > tls.VersionTLS13 ||

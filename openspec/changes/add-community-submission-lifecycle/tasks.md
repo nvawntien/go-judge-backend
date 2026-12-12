@@ -117,3 +117,9 @@ Task10/CM35–36 are reserved by170; preserve that independent delta when integr
 - [x] 15.1 Move precheck author/Quiz/kind/revision authorization and lookup orchestration from the persistence bridge into QuizAuthoring through existing ReviewLookup. Keep adapter translation-only and preserve owning locked state/replay/publication enforcement. Move denial tests to application and verify canonical forwarding, cancellation and uncertain retry.
 - [x] 15.2 Run focused/race/vet, strict OpenSpec and final full verification; record ARCH-01–08 scope evidence in existing204 and request exact-head independent architecture review. No architecture-document waiver, new PR or feature extension.
 - [x] 15.3 Publish the two existing contributor operations in owning Problem OpenAPI per ADR0005, preserving original operations/schemas. Extend the existing contract validator for 17 implemented versus 15 historical-draft operations and synthetic authoring schema examples; do not add runtime endpoints or change public behavior.
+
+## 16. Genuine Quiz contribution for Notification P0
+
+- [x] 16.1 Reuse the Submission observation and connect a dedicated Problem-only verified mTLS D02 method using the current primary, distinct Accepted count, original request binding/time, and configured shared observability. Keep default-off and verify native transport/race/vet.
+- [ ] 16.2 Accept the exact official numbered Problem prefix and managed runtime grants. Prove retained-data backfill and rollback, catalog and restricted runtime privileges, and actual startup rejection on incompatible schema. The first witness uses 00008 Quiz visibility; learner attempt storage and recovery remain separate.
+- [ ] 16.3 Compose both real authorities and existing authoring/moderation/relay in the owning executable. Verify the actual User draft, Pending, separate Moderator changes-requested/rejected decision, stable retry and committed event through authenticated Kafka, Inbox, SSE and browser.

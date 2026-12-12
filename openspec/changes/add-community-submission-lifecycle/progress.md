@@ -1,24 +1,17 @@
 # progress.md — add-community-submission-lifecycle
 
-## Verified state
-- Architecture audit actual developcff795df792ef5da509bf35c2fad01ccd2144cb0 normally merged as1cd48db4; existing204/162 preserved. Root AGENTS/ARCHITECTURE/ADR0005/0007/0011 and Auth/Problem/Submission/Judge references inspected; no module AGENTS found.
-- Untouched baseline make test-quick PASS40strict; quiz-architecture-baseline.log under /home/vantien/.cache/astracode-codex7.
-- Final Go1.25.8 NODE_OPTIONS=--no-experimental-webstorage make test PASS915frontend/48files/build, Go/race/vet/Compose/40strict; quiz-architecture-contract-final-full.log (final formal-contract tree). Relevant Community/HTTP/container/postgres race/vet and all-strict40/whitespace PASS.
-- Existing author/revision denial cases now run at the application boundary; new wrong-kind/review, lookup error/cancellation, no-writer-call and canonical command recovery tests PASS. Original owning precheck/UoW/admission/approval SQL, public transport behavior and no-store/auth unchanged; formal OpenAPI now covers the existing wire operations.
+## Current checkpoint
+- Codex7 is Notification Tech Lead per Issue94/7655619905. P0 is the real Quiz draft, admission, Pending, moderation decision and author Notification. Codex4 owns the Problem executable/producer; Codex15 owns deployment; Codex2 owns authenticated Kafka.
+- PR204 retained contributor/PG source, corrected D01, existing OpenAPI and reviewed history. Reused exact Submission observer source 794a17bb via c7ce08ba. D02 transport/client/server and dedicated Submission startup are included via babc4eef; no production routes are enabled.
+- Protected read-only readback Issue94/7655700851 proved Problem Goose history 0–2. Codex4 retired unused Membership 00008 reservation Issue94/7655674276. Source prefix 5b87f322 retains released 1/2 and lifecycle 3–7, uses atomic owner-only backfill in 00007 and adds the existing Quiz visibility line at 00008. Attempt storage 00009 and recovery 00010 stay separate.
+- Existing draft validation and immutable frozen Quiz-v1 binding make a terminal structural failure unreachable for canonical valid input. Operational failures roll back completion, preserving the reservation and stable commands. Issue97/7655543545 records the distinction from full Digest and Problem Judge coverage.
 
-## Concrete finding and correction
-- P2 ARCH-03: persistence bridge previously performed current-review lookup plus author/public Quiz/kind/revision authorization. Production denied bad requests, but application mocks could bypass its policy.
-- QuizAuthoring now receives existing ReviewLookup, resolves canonical metadata and makes those decisions before invoking precheck. The adapter only maps canonical application input to existing CompleteQuizPrecheck. Provider supplies the same owning primary lookup. No new abstraction, SQL or transaction.
-- P2 ARCH-06: two existing authoring routes had only Markdown contracts. Added their owning OpenAPI paths/components, authenticated alternatives, reference-only responses and runtime constraints. Existing15 operations/schemas/security are structurally unchanged; pinned openapi-spec-validator0.7.2 and existing checker PASS17 implemented/15 historical operations plus79 synthetic assertions.
-- Owning locked state/binding/replay/precheck/Pending/publication enforcement remains intact. Architecture docs/ADRs were not changed by this correction to waive the defect; inherited Contest architecture text belongs to baseline.
+## Verification
+- Focused Go1.25.8 D01/D02 auth/binding/mTLS/runtime tests, race and vet passed. Generated D02 with protoc36.1, protoc-gen-go1.36.11, protoc-gen-go-grpc1.6.2; regenerated Submission Wire v0.7.0. Problem migration guard compiles and focused Problem tests passed.
+- Integrated e394dc07 make test PASS (920 frontend tests, production build, Go/race/vet, Compose, 40 strict OpenSpec). Hosted PostgreSQL job150711753108 applied Problem 00001–00008 successfully and passed the general Problem concurrency suites. It then exposed the legacy content-track inventory fixture's unbounded migration setup. That fixture is now pinned to its original Problem2/Submission1 contract; no inventory policy was weakened.
+- Draft source and combined review scopes remain separate from archived historical SQL. No new managed SQL, authoritative grant verification, staging Quiz or genuine event acceptance is claimed.
 
-## ARCH scope evidence
--01/03: application policy and inward port dependency;02: named handlers/registration-only Gin router unchanged;04: existing response/metadata/logging/recovery preserved;05: lookup injected by existing primary provider;06: formal owning OpenAPI gap corrected; public behavior/events unchanged;07: Problem in go.work/root verify/CI;08: owning locks/Outbox/auth/migration guards unchanged. This is own-scope evidence, not repository-wide or designated acceptance.
-
-## Remaining status
-- Correction SOURCE READY pending exact-head independent architecture review/current CI; no new MERGED/STAGED/DEMO VERIFIED claim. Existing8.4/8.5/Quiz7.2 stay OPEN.
-- New feature extension paused for the affected path until architecture correction acceptance. Codex1 D01 native handoffadd6f20a received; Codex9 owns its reported private Auth ARCH04 observability correction before native acceptance; official schema/private native/router/relay adoption remains Codex1/8-owned, not silently imported into this narrow correction.
-- Verified normal sessions and five genuine Accepted Moderator Problems remain ready. Original SMTP failure log and subsequent diagnostic verification preserved; external Email disabled; AI deferred; frontend unchanged.
-
-## Next action
-- Publish narrow correction in existing204 with exact-head ARCH-01–08 review evidence; after acceptance resume owner-coordinated native integration and the real supported-API/browser journey. No new PR.
+## Remaining
+- Review actual numbered prefix, managed catalog/grants and retained 2→8 data/rollback under exact authorized fixture. Shared owner.sql slot and independent service-specific hunks are recorded in Issue94/7655817826.
+- Bind the Problem executable, authenticated D01/D02 and producer with Codex4, then Codex15 deploys through existing immutable release path when the authenticated broker and Notification consumer are ready.
+- Verify normal User has genuinely earned five distinct current Accepted Problems; use a separate Moderator and track the same committed decision through Outbox, Kafka, Inbox, SSE and browser. Keep 8.4/8.5, Quiz7.2 and runtime acceptance open.
