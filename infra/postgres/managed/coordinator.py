@@ -172,13 +172,26 @@ def inspect_package(root, expected_files, contract_version=1):
 
 
 def reconcile(
-    operation, package, run_job, assert_lease, *, session=Session, erase_attempt=None
+    operation, package, run_job, assert_lease, *, session=Session, erase_attempt=None,
+    owners=None, before_migrate=None
 ):
     """run_job binds the one-use passwords to the guarded Job and waits for every child to exit.
     assert_lease revalidates the authorized operation, node epochs and deadline.
     Recovery of a retained marker is a separate protected action.
+    owners selects sessions from the validated package inventory; omitted preserves
+    the legacy all-owner writer contract. With owners, only upgrades get writers.
+    before_migrate(changed, before, targets) runs after all selected preflights,
+    while their locks remain held, before preparing any writer credentials.
     """
-    owners=profiles.owners(operation)
+    inventory = profiles.owners(operation)
+    scoped = owners is not None
+    if scoped:
+        owners = tuple(owners)
+        if not owners or len(set(owners)) != len(owners) or not set(owners) <= set(inventory):
+            raise GateError("invalid migration owner selection")
+        owners = tuple(owner for owner in inventory if owner in owners)
+    else:
+        owners = inventory
     attempt = str(uuid.UUID(operation["id"]))
     deadline = datetime.fromisoformat(operation["deadline"])
     if deadline.tzinfo is None or not (
@@ -190,10 +203,11 @@ def reconcile(
     ):
         raise GateError("missing target or reviewed recovery point")
     prefixes = inspect_package(Path(package), operation["migration_files"],profiles.version(operation))
-    targets = {owner: len(prefixes[owner]) - 1 for owner in owners}
+    package_targets = {owner: len(prefixes[owner]) - 1 for owner in inventory}
+    targets = {owner: package_targets[owner] for owner in owners}
     if (
-        operation["rollback_versions"] != targets
-        or operation["target_versions"] != targets
+        operation["rollback_versions"] != package_targets
+        or operation["target_versions"] != package_targets
     ):
         raise GateError("release or verified rollback schema mismatch")
     with ExitStack() as cleanup:
@@ -248,17 +262,25 @@ def reconcile(
                 erase_attempt(recovery)
             if before != targets:
                 raise ForwardRequired(before)
+        if before == targets:
+            # No Goose is needed, but source-correct managed grants still are.
             for conn in sessions.values():
                 assert_lease()
                 conn.query("SELECT astra_control.allow_runtime()")
-        if before == targets:
             return before
         if operation["action"] != "deploy":
             raise GateError("rollback or restart would require schema changes")
+        changed = tuple(owner for owner in owners if before[owner] < targets[owner])
+        if before_migrate is not None:
+            assert_lease()
+            before_migrate(changed, dict(before), dict(targets))
+            assert_lease()
         passwords = {}
         prepared = []
         try:
             for owner, conn in sessions.items():
+                if scoped and owner not in changed:
+                    continue
                 assert_lease()
                 passwords[owner] = secrets.token_hex(32)
                 conn.query(
@@ -289,6 +311,11 @@ def reconcile(
                 assert_lease()
                 if conn.inspect(prefixes[owner]) != targets[owner]:
                     raise GateError(f"{owner} failed the post-migration verification")
+                conn.verify_files(by_owner[owner], targets[owner])
+            for conn in sessions.values():
+                if conn not in prepared:
+                    assert_lease()
+                    conn.query("SELECT astra_control.allow_runtime()")
             for conn in prepared:
                 assert_lease()
                 conn.query(
