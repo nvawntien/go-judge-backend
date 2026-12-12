@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/IBM/sarama"
+	"go-judge-system/pkg/config"
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka/base"
 	"go-judge-system/services/notification/internal/application/port/outbound"
 	"go-judge-system/services/notification/internal/domain"
@@ -184,7 +185,7 @@ func TestModerationConflictCannotBeDowngraded(t *testing.T) {
 }
 func TestModerationBrokerConfigurationRejectsMissingOrMalformedAddress(t *testing.T) {
 	for _, raw := range []string{"", ",", "kafka", "http://kafka:9092", "kafka:9092,"} {
-		group, err := OpenModerationGroup(context.Background(), raw)
+		group, err := OpenModerationGroup(context.Background(), config.KafkaConfig{Brokers: raw})
 		if group != nil {
 			group.Close()
 		}
@@ -210,7 +211,7 @@ func TestModerationConstructionHonorsStartupDeadline(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
 	start := time.Now()
-	group, err := OpenModerationGroup(ctx, listener.Addr().String())
+	group, err := OpenModerationGroup(ctx, config.KafkaConfig{Brokers: listener.Addr().String()})
 	if group != nil {
 		group.Close()
 		t.Fatal("unresponsive broker accepted")
@@ -269,5 +270,18 @@ func TestModerationCanceledSessionStillReportsDurableConflict(t *testing.T) {
 	}
 	if len(session.marks) != 0 {
 		t.Fatal("canceled conflict acknowledged")
+	}
+}
+
+func TestModerationGroupRejectsInvalidTLSProfile(t *testing.T) {
+	for _, profile := range []config.KafkaTLSConfig{
+		{Enabled: true},
+		{Enabled: true, CAFile: "/missing/ca.crt", CertFile: "/missing/tls.crt", KeyFile: "/missing/tls.key", ServerName: "kafka.invalid"},
+		{ServerName: "kafka.invalid"},
+	} {
+		group, err := OpenModerationGroup(t.Context(), config.KafkaConfig{Brokers: "kafka.invalid:9092", TLS: profile})
+		if group != nil || !errors.Is(err, domain.ErrUnavailable) {
+			t.Fatal("invalid moderation TLS configuration reached broker startup")
+		}
 	}
 }
