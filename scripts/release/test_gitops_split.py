@@ -37,6 +37,27 @@ class Split(unittest.TestCase):
         cls.core = list(yaml.safe_load_all(cls.core_yaml))
         cls.optional = list(yaml.safe_load_all(cls.optional_yaml))
 
+    def test_absent_notification_backend_retains_only_fail_closed_binding(self):
+        binding_name = 'astracode-workloads-migrate-notification'
+        # Start from the real canonical Kustomize render. A disabled backend
+        # removes feature resources but leaves the guard from base/admission.
+        objects = [o for o in yaml.safe_load_all(self.snapshot)
+                   if 'notification' not in o['metadata']['name']
+                   or o['metadata']['name'] == binding_name]
+        core_yaml, optional_yaml = gitops.split_snapshot(yaml.safe_dump_all(objects))
+        core = list(yaml.safe_load_all(core_yaml))
+        optional = list(yaml.safe_load_all(optional_yaml))
+        self.assertEqual(optional, [find(objects, 'ValidatingAdmissionPolicyBinding', binding_name)])
+        self.assertEqual(optional[0]['spec']['paramRef']['parameterNotFoundAction'], 'Deny')
+        self.assertEqual(optional[0]['spec']['validationActions'], ['Deny'])
+        self.assertFalse(any(o['metadata']['name'] == 'approved-migrate-notification'
+                             for o in core + optional))
+        self.assertEqual(set(map(identity, objects)), set(map(identity, core + optional)))
+        job = find(core, 'Job', 'migrate')
+        self.assertEqual(job['spec']['template'], find(core, 'PodTemplate', 'approved-migrate')['template'])
+        env = job['spec']['template']['spec']['containers'][0]['env']
+        self.assertEqual(next(e['value'] for e in env if e['name'] == 'ASTRA_MIGRATION_SCOPE'), 'core')
+
     def test_no_shared_ownership_or_optional_health_in_core(self):
         core_ids = set(map(identity, self.core))
         optional_ids = set(map(identity, self.optional))

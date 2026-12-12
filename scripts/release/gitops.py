@@ -111,7 +111,9 @@ def split_snapshot(snapshot):
     job["spec"]["template"]["spec"]["containers"][0]["env"].append(
         {"name": "ASTRA_MIGRATION_SCOPE", "value": "core"})
     approved["template"] = copy.deepcopy(job["spec"]["template"])
-    if notification:
+    # The base fail-closed binding exists even when the backend is disabled.
+    if any(o["kind"] == "Deployment" and o["metadata"]["name"] == "notification-service"
+           for o in notification):
         optional_job = copy.deepcopy(job)
         optional_job["metadata"]["name"] = "migrate-notification"
         for meta in (optional_job["metadata"], optional_job["spec"]["template"]["metadata"]):
