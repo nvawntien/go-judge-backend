@@ -33,7 +33,7 @@ func TestMinimumRuntimeRejectsMissingTrustBeforeStorageAccess(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			// A zero pool deliberately panics if the constructor reaches SQL before rejecting trust.
-			if _, err := NewRuntime(context.Background(), ":8084", tc.uri, tc.origin, &pgxpool.Pool{}, new(testkit.Revocations), tickets, tc.transport, zap.NewNop()); err == nil {
+			if _, err := NewRuntime(context.Background(), ":8084", tc.uri, tc.origin, &pgxpool.Pool{}, new(testkit.Revocations), tickets, tc.transport, zap.NewNop(), nil); err == nil {
 				t.Fatal("insecure runtime accepted")
 			}
 		})

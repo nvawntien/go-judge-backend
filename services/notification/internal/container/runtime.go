@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go-judge-system/pkg/metrics"
 	notificationhttp "go-judge-system/services/notification/internal/adapter/inbound/http"
 	inboxhttp "go-judge-system/services/notification/internal/adapter/inbound/http/handler/inbox"
 	realtimehttp "go-judge-system/services/notification/internal/adapter/inbound/http/handler/realtime"
@@ -28,7 +29,7 @@ func (wallClock) Now() time.Time { return time.Now().UTC() }
 // NewRuntime binds only the reviewed Inbox and Realtime slice. The caller owns
 // database/Redis connections and certificate provisioning; no schema DDL runs here.
 func NewRuntime(ctx context.Context, address, gatewayURI, origin string, pool *pgxpool.Pool,
-	revocations auth.Revocations, tickets *auth.Tickets, transport *tls.Config, logger *zap.Logger,
+	revocations auth.Revocations, tickets *auth.Tickets, transport *tls.Config, logger *zap.Logger, registry *metrics.Registry,
 ) (*App, error) {
 	uri, err := url.Parse(gatewayURI)
 	web, webErr := url.Parse(origin)
@@ -61,7 +62,7 @@ func NewRuntime(ctx context.Context, address, gatewayURI, origin string, pool *p
 		inboxhttp.NewMarkReadHandler(inbox, ingress),
 		realtimehttp.NewTicketHandler(ticketService, ingress),
 		realtimehttp.NewStreamHandler(ticketService, realtimeapp.NewSnapshotService(reader, clock, revocations),
-			hub, clock, revocations, origin), logger)
+			hub, clock, revocations, origin), logger, registry)
 	run, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})
 	go func() { defer close(done); _ = hub.Run(run) }()

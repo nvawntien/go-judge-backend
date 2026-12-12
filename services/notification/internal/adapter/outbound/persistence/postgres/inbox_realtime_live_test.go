@@ -85,7 +85,7 @@ func TestInboxRealtimeCommittedFlow(t *testing.T) {
 	router := notificationhttp.NewRouter(inboxhttp.NewListNotificationsHandler(service, resolve),
 		inboxhttp.NewGetUnreadCountHandler(service, resolve), inboxhttp.NewMarkReadHandler(service, resolve),
 		realtimehttp.NewTicketHandler(ticketService, resolve), realtimehttp.NewStreamHandler(ticketService,
-			realtimeapp.NewSnapshotService(reader, clock, revocations), hub, clock, revocations, "https://fixture.astracode.test"), zap.NewNop())
+			realtimeapp.NewSnapshotService(reader, clock, revocations), hub, clock, revocations, "https://fixture.astracode.test"), zap.NewNop(), nil)
 	ca, gateway, wrongPeer := inboxRealtimeCertificates(t)
 	server := httptest.NewUnstartedServer(router)
 	server.TLS = &tls.Config{MinVersion: tls.VersionTLS13, ClientAuth: tls.RequireAndVerifyClientCert, ClientCAs: ca}
