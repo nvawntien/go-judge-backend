@@ -390,6 +390,43 @@ func (s *EmailDeliveryCandidate) ReadClaimedAttempt(ctx context.Context, binding
 	return entity.AttemptState{Decision: row.decision, Outcome: row.outcome}, nil
 }
 
+// AcknowledgedEmailOutcome lets a restarted worker resume retry scheduling
+// after a committed acknowledgement without another authority call.
+func (s *EmailDeliveryCandidate) AcknowledgedEmailOutcome(ctx context.Context, binding entity.ReminderBinding) (entity.AttemptState, bool, error) {
+	var state entity.AttemptState
+	var found bool
+	err := s.mutate(ctx, binding.Fence, func(tx emailCandidateTx, row emailLocked) error {
+		if !row.matches(binding, binding.Fence) {
+			return domain.ErrConflict
+		}
+		if row.outcome == nil {
+			return nil
+		}
+		outcome := *row.outcome
+		var revision *int64
+		var committed *time.Time
+		var pending bool
+		if err := tx.QueryRow(ctx, `SELECT report_pending,outcome_revision,contest_committed_at
+ FROM attempt_evidence WHERE id=$1`, outcome.ID).Scan(&pending, &revision, &committed); err != nil {
+			return domain.ErrUnavailable
+		}
+		if pending {
+			return nil
+		}
+		if revision == nil || *revision <= 0 || committed == nil || committed.IsZero() {
+			return domain.ErrConflict
+		}
+		outcome.OutcomeRevision, outcome.ContestCommittedAt = *revision, *committed
+		state = entity.AttemptState{Decision: row.decision, Outcome: &outcome}
+		found = true
+		return nil
+	})
+	if err != nil {
+		return entity.AttemptState{}, false, err
+	}
+	return state, found, nil
+}
+
 // AcknowledgeEmailReport records the authority's independent outcome revision
 // on the exact local evidence. Replaying the same acknowledgement is harmless.
 func (s *EmailDeliveryCandidate) AcknowledgeEmailReport(ctx context.Context, remote entity.OutcomeEvidence) error {

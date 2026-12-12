@@ -64,3 +64,43 @@ func (s *EmailDeliveryCandidate) ClaimedEmailBinding(ctx context.Context, fence 
 	}
 	return binding, nil
 }
+
+// RecoverableEmailFences locates original attempts after a worker restart.
+// A launched attempt without an outcome remains unresolved. It is never
+// selected as a replacement send. Durable outcomes can be reported after expiry.
+func (s *EmailDeliveryCandidate) RecoverableEmailFences(ctx context.Context, limit int) ([]entity.Fence, error) {
+	if s == nil || !s.schema5 || limit < 1 || limit > 100 {
+		return nil, domain.ErrUnapproved
+	}
+	rows, err := s.Primary.Query(ctx, `SELECT d.id,a.id,a.owner_id,a.worker_fence
+ FROM channel_deliveries d JOIN delivery_attempts a ON a.delivery_id=d.id
+ AND a.owner_id=d.owner_id AND a.worker_fence=d.fence
+ JOIN notification_email_candidate_state c ON c.attempt_id=a.id
+ LEFT JOIN attempt_evidence e ON e.attempt_id=a.id
+ WHERE d.channel='email' AND d.starts_at_submicro_ns IS NOT NULL AND (
+ (e.report_pending AND (e.report_next_at IS NULL OR e.report_next_at <= statement_timestamp()))
+ OR (NOT e.report_pending AND e.outcome_revision IS NOT NULL
+ AND d.state='transient_not_accepted' AND d.retry_budget>0 AND d.expires_at>statement_timestamp())
+ OR (d.state='claimed' AND d.lease_until>statement_timestamp() AND d.expires_at>statement_timestamp()
+ AND a.launch_intent_at IS NULL AND (
+ a.decision IS NULL OR (a.decision='granted' AND a.not_after>statement_timestamp())
+ OR (a.decision='deferred_no_grant' AND (c.decision->>'RetryAfter')::timestamptz <= statement_timestamp())
+ )))
+ ORDER BY (e.report_pending IS TRUE) DESC, d.next_eligible_at,d.id LIMIT $1`, limit)
+	if err != nil {
+		return nil, domain.ErrUnavailable
+	}
+	defer rows.Close()
+	fences := make([]entity.Fence, 0, limit)
+	for rows.Next() {
+		var f entity.Fence
+		if err := rows.Scan(&f.DeliveryID, &f.AttemptID, &f.OwnerID, &f.Generation); err != nil {
+			return nil, domain.ErrUnavailable
+		}
+		fences = append(fences, f)
+	}
+	if rows.Err() != nil {
+		return nil, domain.ErrUnavailable
+	}
+	return fences, nil
+}

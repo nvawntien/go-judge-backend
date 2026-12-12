@@ -58,3 +58,33 @@ func TestProcessAttemptNeverReportsOrResendsAnUnresolvedIntent(t *testing.T) {
 		t.Fatal("unresolved intent escaped launch gate")
 	}
 }
+
+type freshClaimTestStore struct{ *memoryStore }
+
+func (s freshClaimTestStore) ReadClaimedAttempt(context.Context, entity.ReminderBinding) (entity.AttemptState, error) {
+	return entity.AttemptState{}, nil
+}
+
+type boundTestAuthority struct {
+	decision entity.ReminderDecision
+	attemptAuthorityFixture
+}
+
+func (a *boundTestAuthority) Authorize(_ context.Context, binding entity.ReminderBinding, local entity.AttemptState) (entity.AttemptState, error) {
+	if !EqualBinding(local.Decision.Binding, binding) || local.Decision.Decision != entity.DecisionUnknown || local.Decision.Category != entity.RecoveryUnknown {
+		return entity.AttemptState{}, domain.ErrConflict
+	}
+	return entity.AttemptState{Decision: a.decision}, nil
+}
+
+func TestProcessAttemptBindsInitialUnknownToClaim(t *testing.T) {
+	c, store, sends := controller(time.Now(), entity.RelayAccepted, true, nil)
+	c.Store = freshClaimTestStore{store}
+	authority := &boundTestAuthority{decision: store.decision}
+	if _, err := c.ProcessAttempt(t.Context(), authority, store.decision.Binding); err != nil {
+		t.Fatal(err)
+	}
+	if sends.Load() != 1 {
+		t.Fatal("bound fresh claim did not send exactly once")
+	}
+}
