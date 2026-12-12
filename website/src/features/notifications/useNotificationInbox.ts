@@ -521,7 +521,10 @@ export function useNotificationInbox({
     const subscription = invalidationAdapter?.subscribe({
       scope: scopeKey,
       onEvent(event) {
-        if (currentScopeKey.current !== scopeKey) return;
+        if (currentScopeKey.current !== scopeKey || !credentialSource.isCurrent(scopeKey)) return;
+        if (stateRef.current.streamStatus) {
+          commit((current) => ({ ...current, streamStatus: undefined }));
+        }
         if (event.type === 'notification.changed') {
           const current = stateRef.current;
           if (
@@ -597,12 +600,11 @@ export function useNotificationInbox({
           void loadPageRef.current(1, false, false, event.data.version);
         }
       },
-      onError(error) {
-        if (currentScopeKey.current !== scopeKey) return;
+      onError(error, retrying = error.retryable) {
+        if (currentScopeKey.current !== scopeKey || !credentialSource.isCurrent(scopeKey)) return;
         commit((current) => ({
           ...current,
-          error,
-          status: current.watermarkVersion ? current.status : statusForError(error),
+          streamStatus: retrying ? 'reconnecting' : 'unavailable',
         }));
       },
       onReconnect() {
@@ -624,7 +626,7 @@ export function useNotificationInbox({
       invalidationRetryTimer.current = null;
       subscription?.close();
     };
-  }, [commit, invalidationAdapter, loadPage, scopeKey]);
+  }, [commit, credentialSource, invalidationAdapter, loadPage, scopeKey]);
 
   const visibleState = useMemo(
     () =>

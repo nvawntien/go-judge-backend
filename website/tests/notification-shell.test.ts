@@ -171,12 +171,52 @@ it('keeps the existing shell disabled by default without REST or EventSource act
   expect(view.container.textContent).toContain('Existing page');
   expect(notificationButton().getAttribute('aria-label')).toBe('Notifications');
   await act(async () => notificationButton().click());
+  expect(dialog()?.textContent).toContain('Notifications are unavailable');
+  expect(dialog()?.textContent).not.toContain('all caught up');
   expect(view.container.textContent).not.toContain('Contribution approved');
   expect(api.listMyNotifications).not.toHaveBeenCalled();
   expect(api.getMyNotificationUnreadCount).not.toHaveBeenCalled();
   expect(adapter.subscribe).not.toHaveBeenCalled();
   expect(fetch).not.toHaveBeenCalled();
   expect(EventSource).not.toHaveBeenCalled();
+});
+
+it('moves focus into the nonmodal inbox, restores it on Escape, and renders the exact accessible count', async () => {
+  vi.mocked(api.listMyNotifications).mockResolvedValueOnce(page('1', 104));
+  view = await renderReact(tree(true));
+  const bell = notificationButton();
+  expect(bell.getAttribute('aria-label')).toBe('Notifications (104 unread)');
+  expect(bell.querySelector('span[aria-hidden="true"]')?.textContent).toBe('99+');
+  await act(async () => bell.click());
+  expect(document.activeElement).toBe(dialog());
+  expect(bell.getAttribute('aria-controls')).toBe(dialog()?.id);
+  await act(async () =>
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    ),
+  );
+  expect(dialog()).toBeNull();
+  expect(document.activeElement).toBe(bell);
+});
+
+it('announces stream recovery independently of REST and does not discard authorized rows', async () => {
+  view = await renderReact(tree(true));
+  await act(async () => notificationButton().click());
+  const outage = { kind: 'network', message: 'fixture', retryable: true } as const;
+  await act(async () => subscriptions[0].onError?.(outage, true));
+  expect(dialog()?.textContent).toContain('Reconnecting live updates');
+  expect(dialog()?.textContent).toContain('Contribution approved');
+  expect(dialog()?.querySelector('[role="alert"]')).toBeNull();
+  await act(async () => subscriptions[0].onError?.(outage, false));
+  expect(dialog()?.textContent).toContain('Live updates are unavailable');
+  await act(async () =>
+    subscriptions[0].onEvent({
+      type: 'notification.snapshot',
+      data: { version: '1', unread_count: 1 },
+    }),
+  );
+  expect(dialog()?.textContent).not.toContain('Live updates are unavailable');
+  expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (1 unread)');
 });
 
 it('uses one controller for the Header badge and popup read action without a second inbox request', async () => {
@@ -195,7 +235,7 @@ it('uses one controller for the Header badge and popup read action without a sec
     '[aria-label="Mark Contribution approved as read"]',
   )!;
   await act(async () => markRead.click());
-  expect(markRead.disabled).toBe(true);
+  expect(markRead.getAttribute('aria-disabled')).toBe('true');
   expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (1 unread)');
   expect(api.markMyNotificationRead).toHaveBeenCalledTimes(1);
   expect(vi.mocked(api.markMyNotificationRead).mock.calls[0][0]).toBe(notificationId);
