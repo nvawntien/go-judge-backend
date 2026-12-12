@@ -408,7 +408,14 @@ class Safety(unittest.TestCase):
         self.assertEqual(tests,module.AUTH_DIRECTORY_TESTS);self.assertTrue(s.receipt['candidate_only'])
         compile=next(a for a,_ in f.calls if a[:2]==['go','test']);self.assertEqual(compile[-1],'./services/auth/internal/adapter/outbound/persistence/postgres')
         self.assertFalse(any('notification_db' in a or 'down' in a or 'pull' in a or 'build' in a for a,_ in f.calls))
-        self.assertEqual((s.state/'auth-candidate-migrations/00002_moderator_snapshots.sql').read_bytes(),(ROOT/module.AUTH_DIRECTORY_CANDIDATE/'00002_moderator_snapshots.candidate.sql').read_bytes())
+        prefix=s.state/'auth-candidate-migrations'
+        membership=Path('services/auth/migrations/00002_membership.sql')
+        self.assertEqual((prefix/membership.name).read_bytes(),(ROOT/membership).read_bytes())
+        self.assertIn(str(membership),s.receipt['artifact_sha256'])
+        self.assertEqual((prefix/'00003_moderator_snapshots.sql').read_bytes(),(ROOT/module.AUTH_DIRECTORY_CANDIDATE/'00002_moderator_snapshots.candidate.sql').read_bytes())
+        self.assertEqual(sorted(p.name for p in prefix.iterdir()),['00001_initial_schema.sql','00002_membership.sql','00003_moderator_snapshots.sql'])
+        catalog=next(a for a,_ in f.calls if any('FROM pg_tables' in x for x in a))
+        self.assertIn('count(*)=3',catalog[-1])
         self.assertIn(str(module.AUTH_DIRECTORY_CANDIDATE/'fixture-grants.candidate.sql'),s.receipt['artifact_sha256'])
         self.assertLessEqual(s.receipt['elapsed_seconds'],300)
 
