@@ -267,7 +267,14 @@ class Supervisor:
         database = 'problem_db'
         self.docker('problem_database', 'exec', self.name, 'createdb', '-U', 'postgres', database, limit=5)
         sql = ('exec', '-i', self.name, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', database)
-        self.docker('problem_identities', *sql, '-v', 'pw='+runtime_password, '-v', 'owner_pw='+owner_password, '-v', 'marker=astra-problem-prefix:'+source, input="""
+        identity_env = dict(self.env, PROBLEM_PREFIX_TEST_OWNER_PASSWORD=owner_password,
+                            PROBLEM_PREFIX_TEST_PASSWORD=runtime_password)
+        # Docker resolves the key-only env arguments from the parent's private env.
+        self.docker('problem_identities', 'exec', '-e', 'PROBLEM_PREFIX_TEST_PASSWORD',
+                    '-e', 'PROBLEM_PREFIX_TEST_OWNER_PASSWORD', *sql[1:],
+                    '-v', 'marker=astra-problem-prefix:'+source, env=identity_env, input=r"""
+\getenv pw PROBLEM_PREFIX_TEST_PASSWORD
+\getenv owner_pw PROBLEM_PREFIX_TEST_OWNER_PASSWORD
 CREATE ROLE problem_owner NOLOGIN;
 CREATE ROLE problem_runtime NOLOGIN;
 CREATE ROLE problem_fixture LOGIN INHERIT PASSWORD :'owner_pw' IN ROLE problem_owner;
@@ -295,11 +302,30 @@ COMMENT ON DATABASE problem_db IS :'marker';
         history = "SELECT string_agg(version_id::text,',' ORDER BY id) FROM public.goose_db_version WHERE is_applied"
         if query('problem_v2_history', history) != '0,1,2':raise FixtureFailure('Released Problem history mismatch')
         self.docker('problem_v2_grants', *sql, '-c', 'SELECT astra_control.allow_runtime()', limit=5)
-        test_env = dict(self.env, PROBLEM_PREFIX_TEST_OWNER_PASSWORD=owner_password, PROBLEM_PREFIX_TEST_PORT=port, PROBLEM_PREFIX_TEST_PASSWORD=runtime_password, PROBLEM_PREFIX_TEST_SOURCE=source)
-        test_args = [str(self.state/'tests'), '-test.run', '^TestCommunityRuntimeSchemaPostgres$', '-test.v', '-test.timeout=20s']
+        test_binary = self.state/'tests'
+        fixture_binary = '/tmp/astra-problem-prefix.test'
+        expected_test_sha = hashlib.sha256(test_binary.read_bytes()).hexdigest()
+        self.docker('problem_copy_test', 'cp', str(test_binary), self.name+':'+fixture_binary, limit=15)
+        self.docker('problem_set_test_mode', 'exec', self.name, 'chmod', '0555', fixture_binary, limit=5)
+        observed_test = self.docker('problem_verify_test', 'exec', '--user', 'postgres', self.name,
+                                    'sha256sum', fixture_binary, limit=5).split()
+        if observed_test != [expected_test_sha, fixture_binary]:
+            raise FixtureFailure('Problem fixture test binary differs from compiled source')
+        self.receipt['problem_test_binary_sha256'] = expected_test_sha
+
+        # Goose uses the host-published port. The identity tests must use the
+        # server's own loopback, inside the already enrolled container.
+        test_env = dict(identity_env, PROBLEM_PREFIX_FIXTURE_ALLOW='1',
+                        PROBLEM_PREFIX_TEST_PORT='5432', PROBLEM_PREFIX_TEST_SOURCE=source)
+        test_keys = ('PROBLEM_PREFIX_FIXTURE_ALLOW', 'PROBLEM_PREFIX_TEST_OWNER_PASSWORD',
+                     'PROBLEM_PREFIX_TEST_PORT', 'PROBLEM_PREFIX_TEST_PASSWORD',
+                     'PROBLEM_PREFIX_TEST_SOURCE', 'ASTRACODE_COMMUNITY_RUNTIME_SCHEMA_STAGE')
+        exec_env = [arg for key in test_keys for arg in ('-e', key)]
+        test_args = ['exec', '--user', 'postgres', *exec_env, self.name, fixture_binary,
+                     '-test.run', '^TestCommunityRuntimeSchemaPostgres$', '-test.v', '-test.timeout=20s']
         def stage(name):
-            text = self.command('problem_prefix_'+name, test_args,
-                                env=dict(test_env, ASTRACODE_COMMUNITY_RUNTIME_SCHEMA_STAGE=name), limit=25)
+            text = self.docker('problem_prefix_'+name, *test_args,
+                               env=dict(test_env, ASTRACODE_COMMUNITY_RUNTIME_SCHEMA_STAGE=name), limit=25)
             (self.state/('problem-prefix-'+name+'.log')).write_text(text)
             if '--- SKIP' in text or '--- PASS: TestCommunityRuntimeSchemaPostgres ' not in text:
                 raise FixtureFailure('Problem prefix stage did not execute')
@@ -431,7 +457,15 @@ COMMENT ON DATABASE problem_db IS :'marker';
                 self.env['GOWORK']='off'
                 compile_args=['go','-C','services/notification','test','-mod=readonly','-race','-c','-o',str(self.state/'tests'),'./internal/adapter/outbound/persistence/postgres']
                 self.receipt['compilation_scope']='owning_notification_module_readonly'
-            self.command('compile',compile_args,limit=120)
+            if problem:
+                # Alpine does not provide the glibc loader required by host -race
+                # binaries. Compile this fixture as static linux/amd64 only.
+                self.receipt['compilation_scope']='problem_prefix_container_static'
+                self.command('compile',['go','test',*flags,'-trimpath','-buildvcs=false','-c','-o',
+                                         str(self.state/'tests'),package],
+                             env=dict(self.env,CGO_ENABLED='0',GOOS='linux',GOARCH='amd64'),limit=120)
+            else:
+                self.command('compile',compile_args,limit=120)
             # No inherited libpq target/options can redirect this fixture or its tests.
             self.env={k:v for k,v in self.env.items() if not k.startswith(('PG','NOTIFICATION_TEST_','AUTH_DIRECTORY_TEST_','PROBLEM_PREFIX_TEST_'))}
             self.env.update(GOTOOLCHAIN='go1.25.8',NOTIFICATION_TEST_SOURCE=source)
@@ -439,6 +473,7 @@ COMMENT ON DATABASE problem_db IS :'marker';
             # Their existing enrollment contract calls this the realtime family.
             if selected=='realtime-revision':self.env['SLICE']='realtime'
             owner_password=uuid.uuid4().hex+uuid.uuid4().hex;runtime_password=uuid.uuid4().hex
+            if problem:runtime_password+=uuid.uuid4().hex
             if email:self.email_redactions=[owner_password,runtime_password]
             self.env['POSTGRES_PASSWORD']=owner_password
             intent=self.state/'intent.json'
