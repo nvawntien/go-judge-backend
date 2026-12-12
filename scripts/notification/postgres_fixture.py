@@ -297,8 +297,10 @@ class Supervisor:
         repairing=selected in ('foundation-effect-repair','foundation-effect-startup')
         schema3=repairing or (not effect and (self.root/'services/notification/migrations/00003_effect_target_insert_guard.sql').is_file())
         schema4=schema3 and not effect and (self.root/'services/notification/migrations/00004_digest_coordination.sql').is_file()
+        numbered=sorted((self.root/'services/notification/migrations').glob('*.sql'))
+        delivery_present=(self.root/'services/notification/migrations/00005_email_delivery.sql').is_file()
+        prefix=[p for p in numbered if not (delivery_present and not delivery and p.name=='00005_email_delivery.sql')]
         if selected=='coordination':
-            prefix=sorted((self.root/'services/notification/migrations').glob('*.sql'))
             if [p.name[:5] for p in prefix]!=['00001','00002','00003','00004'] or not schema4:
                 raise FixtureFailure('Coordination requires exactly the official Notification prefix 00001–00004')
             if hashlib.sha256(prefix[-1].read_bytes()).hexdigest()!='30e8d53b441064d26575db2d2e7256f5e9afd6ce5bf667ce02fcf129e93b5a8b':
@@ -318,7 +320,7 @@ class Supervisor:
         if self.performance:artifacts.extend([self.root/'docs/architecture/notification/ledger.json',self.root/'docs/architecture/notification/children/add-notification-realtime.json',self.root/'docs/architecture/contracts/notification/checks/validate-lifecycle.py'])
         if broker:artifacts.append(self.root/'scripts/test-notification-kafka.sh')
         elif auth:artifacts.extend([self.root/'services/auth/migrations/00001_initial_schema.sql',*sorted((self.root/AUTH_DIRECTORY_CANDIDATE).glob('*.sql'))])
-        else:artifacts.extend([self.root/'scripts/notification/fixture-roles.sql',*sorted((self.root/'services/notification/migrations').glob('*.sql'))])
+        else:artifacts.extend([self.root/'scripts/notification/fixture-roles.sql',*prefix])
         if delivery:
             artifacts.extend([self.root/'scripts/notification/email-delivery-fixture-grants.sql',
                 self.root/'scripts/notification/image_identity.py',*[self.root/'scripts/notification/testdata/postgres-15.6'/(name+'.json') for name in ('index','manifest','config')]])
@@ -440,7 +442,8 @@ class Supervisor:
                     shutil.copyfile(self.root/AUTH_DIRECTORY_CANDIDATE/'00002_moderator_snapshots.candidate.sql',folder/'00002_moderator_snapshots.sql')
                     migration_dir=str(folder)
                 migrate=[str(self.state/'goose'),'-dir',migration_dir,'postgres',dsn]
-                log=self.command('migrate_up',migrate+(['up-to','2'] if effect else ['up']),env=owner_env,limit=30);(self.state/'migration.log').write_text(log)
+                up=['up-to','2'] if effect else ['up-to','4'] if schema4 and delivery_present and not delivery and not auth else ['up']
+                log=self.command('migrate_up',migrate+up,env=owner_env,limit=30);(self.state/'migration.log').write_text(log)
                 if effect:
                     candidate=self.root/EFFECT_TARGET_CANDIDATE
                     if hashlib.sha256(candidate.read_bytes()).hexdigest()!='13cdd52ee4df55e3a561dfd5c5a3f33d29303bef9b230f43f3f0f4cfc018dabd':raise FixtureFailure('Accepted effect-target candidate differs')

@@ -464,4 +464,8 @@ class Safety(unittest.TestCase):
         self.assertIn('infra/postgres/managed/owner.sql',s.receipt['artifact_sha256'])
         catalog=next(a for a,_ in f.calls if any('FROM pg_tables' in part for part in a))
         self.assertIn('count(*)=20',' '.join(catalog))
+        if (ROOT/'services/notification/migrations/00005_email_delivery.sql').exists():
+            migrate=next(a for a,_ in f.calls if '-dir' in a and 'postgres' in a)
+            self.assertEqual(migrate[-2:], ['up-to','4'])
+            self.assertNotIn('services/notification/migrations/00005_email_delivery.sql',s.receipt['artifact_sha256'])
         self.assertTrue(s.receipt['cleanup_verified'])
