@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"go-judge-system/services/notification/internal/adapter/outbound/persistence/postgres"
 )
 
 var owningTables = []string{"event_receipts", "effect_receipts", "recipient_state", "inbox_items", "channel_deliveries", "reminder_fact_aliases", "delivery_attempts", "attempt_evidence", "digest_batches", "digest_recipients", "transport_dispositions"}
@@ -19,8 +18,8 @@ type evidenceSnapshot struct {
 	Fingerprints     map[string]string `json:"fingerprints"`
 }
 
-func snapshot(ctx context.Context, pool *pgxpool.Pool) (evidenceSnapshot, error) {
-	result := evidenceSnapshot{SchemaVersion: postgres.SchemaVersion, FeaturesDisabled: true, ListenAddress: "127.0.0.1:8084", Counts: map[string]int64{}, Fingerprints: map[string]string{}}
+func snapshot(ctx context.Context, pool *pgxpool.Pool, version int) (evidenceSnapshot, error) {
+	result := evidenceSnapshot{SchemaVersion: version, FeaturesDisabled: true, ListenAddress: "127.0.0.1:8084", Counts: map[string]int64{}, Fingerprints: map[string]string{}}
 	tx, err := pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
 	if err != nil {
 		return result, err

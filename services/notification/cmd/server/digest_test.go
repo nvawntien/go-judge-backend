@@ -31,7 +31,7 @@ func TestDigestSelection(t *testing.T) {
 
 func TestDigestAuthorityTLSRejectsIncompleteProfile(t *testing.T) {
 	for _, target := range []string{"", "auth.invalid", ":9000", "auth.invalid:0", "auth.invalid:9000"} {
-		if _, err := digestAuthorityTLS(target, "", tls.Certificate{}); err == nil {
+		if _, err := privateAuthorityTLS(target, "", tls.Certificate{}); err == nil {
 			t.Fatal("Digest authority accepted an incomplete profile")
 		}
 	}

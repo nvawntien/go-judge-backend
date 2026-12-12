@@ -19,7 +19,7 @@ func TestMinimumRuntimeRejectsMissingCredentials(t *testing.T) {
 	}
 	check := func() {
 		t.Helper()
-		app, cleanup, err := minimumRuntime(context.Background(), nil)
+		app, cleanup, err := minimumRuntime(context.Background(), nil, 4)
 		if cleanup != nil {
 			defer cleanup()
 		}

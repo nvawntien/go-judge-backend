@@ -10,8 +10,21 @@ import (
 )
 
 const SchemaVersion = 4
+const DeliverySchemaVersion = 5
 
-func OpenRuntime(ctx context.Context, dsn string) (*pgxpool.Pool, error) {
+// ExpectedSchemaVersion binds the executable to an explicit managed migration version.
+func ExpectedSchemaVersion(value string) (int, error) {
+	switch value {
+	case "", "4":
+		return SchemaVersion, nil
+	case "5":
+		return DeliverySchemaVersion, nil
+	default:
+		return 0, errors.New("unsupported Notification schema version")
+	}
+}
+
+func OpenRuntime(ctx context.Context, dsn string, version int) (*pgxpool.Pool, error) {
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
 		return nil, errors.New("invalid Notification database configuration")
@@ -27,13 +40,20 @@ func OpenRuntime(ctx context.Context, dsn string) (*pgxpool.Pool, error) {
 	if err != nil {
 		return nil, errors.New("Notification database unavailable")
 	}
-	if err = VerifySchema(ctx, pool); err != nil {
+	if err = VerifySchemaVersion(ctx, pool, version); err != nil {
 		pool.Close()
 		return nil, err
 	}
 	return pool, nil
 }
 func VerifySchema(ctx context.Context, pool *pgxpool.Pool) error { return verifySchema(ctx, pool) }
+
+func VerifySchemaVersion(ctx context.Context, pool *pgxpool.Pool, version int) error {
+	if version != SchemaVersion && version != DeliverySchemaVersion {
+		return errors.New("unsupported Notification schema version")
+	}
+	return verifySchemaVersion(ctx, pool, version)
+}
 
 type schemaEvidenceUnavailable struct{ cause error }
 

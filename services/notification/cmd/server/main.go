@@ -14,13 +14,14 @@ import (
 )
 
 func main() {
-	if validateModerationSelection(os.Getenv) != nil || validateDigestSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
+	version, err := postgres.ExpectedSchemaVersion(os.Getenv("NOTIFICATION_SCHEMA_VERSION"))
+	if err != nil || validateEmailSelection(os.Getenv, version) != nil || validateModerationSelection(os.Getenv) != nil || validateDigestSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
 		log.Fatal("Notification requires owning runtime database and supported feature selection")
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	startup, stop := context.WithTimeout(ctx, 5*time.Second)
-	pool, err := postgres.OpenRuntime(startup, os.Getenv("NOTIFICATION_DATABASE_URL"))
+	pool, err := postgres.OpenRuntime(startup, os.Getenv("NOTIFICATION_DATABASE_URL"), version)
 	stop()
 	if err != nil {
 		log.Fatal("Notification owning schema/runtime-role readiness failed")
@@ -30,9 +31,9 @@ func main() {
 	var app *container.App
 	var cleanup func()
 	if os.Getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" {
-		app, cleanup, err = minimumRuntime(ctx, pool)
+		app, cleanup, err = minimumRuntime(ctx, pool, version)
 	} else {
-		app, err = container.New(startup, container.DefaultConfig(), func(c context.Context) error { return postgres.VerifySchema(c, pool) })
+		app, err = container.New(startup, container.DefaultConfig(), func(c context.Context) error { return postgres.VerifySchemaVersion(c, pool, version) })
 	}
 	if cleanup != nil {
 		defer cleanup()
@@ -74,6 +75,13 @@ func main() {
 		}
 		<-done
 		log.Fatal("Notification runtime stopped after Digest worker failure")
+	case <-app.EmailErrors:
+		log.Print("Notification Email worker stopped unexpectedly")
+		if app.Close(context.Background()) != nil {
+			log.Fatal("Notification worker failed to join; terminating before dependency cleanup")
+		}
+		<-done
+		log.Fatal("Notification runtime stopped after Email worker failure")
 	case err = <-done:
 		if !errors.Is(err, http.ErrServerClosed) {
 			log.Print("Notification listener failed")

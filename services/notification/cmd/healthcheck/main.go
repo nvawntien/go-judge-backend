@@ -44,11 +44,15 @@ func main() {
 		os.Exit(1)
 	}
 	defer client.CloseIdleConnections()
+	version, err := postgres.ExpectedSchemaVersion(os.Getenv("NOTIFICATION_SCHEMA_VERSION"))
+	if err != nil {
+		os.Exit(1)
+	}
 	schema := func(ctx context.Context) error {
 		if os.Getenv("NOTIFICATION_DATABASE_URL") == "" {
 			return errors.New("disabled configuration required")
 		}
-		pool, err := postgres.OpenRuntime(ctx, os.Getenv("NOTIFICATION_DATABASE_URL"))
+		pool, err := postgres.OpenRuntime(ctx, os.Getenv("NOTIFICATION_DATABASE_URL"), version)
 		if err == nil {
 			pool.Close()
 		}
@@ -61,12 +65,12 @@ func main() {
 		if len(os.Args) != 2 || os.Args[1] != "--snapshot" {
 			os.Exit(1)
 		}
-		pool, err := postgres.OpenRuntime(ctx, os.Getenv("NOTIFICATION_DATABASE_URL"))
+		pool, err := postgres.OpenRuntime(ctx, os.Getenv("NOTIFICATION_DATABASE_URL"), version)
 		if err != nil {
 			os.Exit(1)
 		}
 		defer pool.Close()
-		result, err := snapshot(ctx, pool)
+		result, err := snapshot(ctx, pool, version)
 		if err != nil {
 			os.Exit(1)
 		}

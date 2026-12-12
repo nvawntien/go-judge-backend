@@ -24,6 +24,12 @@
 - Focused race tests passed for Email, PostgreSQL adapter, private recipient client, local SMTP fixture and container. Vet and strict Email OpenSpec passed. First SMTP test failed while building the helper due to /tmp quota. Disk-backed scratch resolved it. The new local attempt regressions cover durable accepted replay and unresolved intent fencing.
 - Pending: authorized official-prefix SQL campaign, owning atomic intake and supervising runtime integration, durable restart selection, managed private Auth/Contest endpoints and controlled SMTP recipient/configuration. Delivery has not been enabled or deployed.
 
+## Executable composition
+
+- The candidate reuses Codex9's synchronous Email scheduling loop, the approved Reminder r2 client and its same-attempt recovery, and the narrow Auth EmailRecipient client. The executable cancels and joins the worker before releasing its private clients. Safe logs expose only a generic category.
+- Server and healthcheck enforce one exact schema version selected by `NOTIFICATION_SCHEMA_VERSION`, with schema 4 as the default and schema 5 required by `NOTIFICATION_ENABLE_EMAIL=true`. This worker also requires the existing Inbox/Realtime feature selection. Activation uses separate verified private authority targets and CA inputs, an authorized workload identity, and the existing bounded SMTP configuration.
+- All Notification race tests passed, including explicit schema selection and worker shutdown. Actual release-reader support for schema 5, managed grant verification, live intake and native authorities, and controlled relay/recipient evidence remain outstanding.
+
 ## Shared Delivery intake verification
 
 - The authorized replacement fixture passed at `9f9a50c035cc2103c142ba741f914d22387bdceb` using PostgreSQL 15.6 and official Goose migrations 00001–00005. Both owning tests passed without skips. `TestReminderIntakeExactAliasesSQL` checked exact nanosecond aliases, idempotent replay and rollback on conflicting evidence. `TestOfficialEmailDeliverySQL` checked Email restart and recovery through the same writer. The catalog check confirmed 21 public tables excluding Goose. Elapsed time was 16.023960 seconds. Independent checks confirmed container removal.

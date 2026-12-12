@@ -22,7 +22,7 @@ import (
 
 // minimumRuntime loads fail-closed dependencies. Secret values and connection
 // errors are never emitted to logs. The Foundation default stays disabled.
-func minimumRuntime(ctx context.Context, pool *pgxpool.Pool) (*container.App, func(), error) {
+func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*container.App, func(), error) {
 	fail := errors.New("minimum Notification runtime configuration is incomplete")
 	pair, err := tls.LoadX509KeyPair(os.Getenv("NOTIFICATION_TLS_CERT_FILE"), os.Getenv("NOTIFICATION_TLS_KEY_FILE"))
 	if err != nil {
@@ -62,7 +62,7 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool) (*container.App, fu
 	}
 	cutoffs := revocation.Redis{Store: shared.NewRedisLogoutAllIATStore(client, config.JWTConfig{})}
 	app, err := container.NewRuntime(ctx, os.Getenv("NOTIFICATION_LISTEN_ADDRESS"), os.Getenv("NOTIFICATION_GATEWAY_URI"),
-		os.Getenv("NOTIFICATION_ALLOWED_ORIGIN"), pool, cutoffs, tickets, &tls.Config{
+		os.Getenv("NOTIFICATION_ALLOWED_ORIGIN"), pool, version, cutoffs, tickets, &tls.Config{
 			MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{pair}, ClientCAs: roots, ClientAuth: tls.RequireAndVerifyClientCert,
 		}, logger.NewLogger(config.LoggerConfig{Service: "notification-service"}, "release"), metrics.New("notification-service"))
 	if err != nil {
@@ -100,6 +100,14 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool) (*container.App, fu
 				return nil, nil, fail
 			}
 			cleanup()
+			return nil, nil, fail
+		}
+	}
+	if os.Getenv("NOTIFICATION_ENABLE_EMAIL") == "true" {
+		if enableEmail(ctx, app, pool, os.Getenv) != nil {
+			if app.Close(context.Background()) == nil {
+				cleanup()
+			}
 			return nil, nil, fail
 		}
 	}
