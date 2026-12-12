@@ -175,7 +175,7 @@ func TestModerationGroupRetriesUnavailableButHoldsConflict(t *testing.T) {
 func TestModerationConflictCannotBeDowngraded(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	h := &moderationGroupHandler{cancel: cancel}
+	h := &groupHandler{cancel: cancel}
 	h.fail(domain.ErrUnavailable)
 	h.fail(domain.ErrConflict)
 	h.fail(domain.ErrUnavailable)
@@ -246,7 +246,7 @@ func TestModerationCanceledSessionStillReportsDurableConflict(t *testing.T) {
 	consumer := groupConsumer(t, canceledConflictStore{entered, release})
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	h := &moderationGroupHandler{consumer: consumer, cancel: cancel}
+	h := &groupHandler{consume: consumer.ConsumeClaim, cancel: cancel}
 	session := groupSession{ctx: ctx, marks: make(chan int64, 1)}
 	result := make(chan error, 1)
 	go func() { result <- h.ConsumeClaim(session, fixtureClaim(t, 1)) }()

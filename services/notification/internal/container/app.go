@@ -8,18 +8,21 @@ import (
 
 // App owns the HTTP listener and, for the minimum runtime, the version polling hub.
 type App struct {
-	Config       Config
-	Server       *http.Server
-	stop         context.CancelFunc
-	done         <-chan struct{}
-	workerDone   <-chan struct{}
-	WorkerErrors <-chan error
-	digestStop   context.CancelFunc
-	digestDone   <-chan struct{}
-	DigestErrors <-chan error
-	emailStop    context.CancelFunc
-	emailDone    <-chan struct{}
-	EmailErrors  <-chan error
+	Config         Config
+	Server         *http.Server
+	stop           context.CancelFunc
+	done           <-chan struct{}
+	workerDone     <-chan struct{}
+	WorkerErrors   <-chan error
+	digestStop     context.CancelFunc
+	digestDone     <-chan struct{}
+	DigestErrors   <-chan error
+	emailStop      context.CancelFunc
+	emailDone      <-chan struct{}
+	EmailErrors    <-chan error
+	reminderStop   context.CancelFunc
+	reminderDone   <-chan struct{}
+	ReminderErrors <-chan error
 }
 
 func New(ctx context.Context, cfg Config, verifySchema func(context.Context) error) (*App, error) {
@@ -51,6 +54,9 @@ func (a *App) Close(ctx context.Context) error {
 	if a.emailStop != nil {
 		a.emailStop()
 	}
+	if a.reminderStop != nil {
+		a.reminderStop()
+	}
 	err := a.Server.Shutdown(bounded)
 	if err != nil {
 		_ = a.Server.Close()
@@ -81,6 +87,13 @@ func (a *App) Close(ctx context.Context) error {
 	if a.emailDone != nil {
 		select {
 		case <-a.emailDone:
+		case <-bounded.Done():
+			err = errors.Join(err, bounded.Err())
+		}
+	}
+	if a.reminderDone != nil {
+		select {
+		case <-a.reminderDone:
 		case <-bounded.Done():
 			err = errors.Join(err, bounded.Err())
 		}
