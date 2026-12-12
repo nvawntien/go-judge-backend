@@ -16,6 +16,7 @@ type App struct {
 	WorkerErrors <-chan error
 	digestStop   context.CancelFunc
 	digestDone   <-chan struct{}
+	DigestErrors <-chan error
 }
 
 func New(ctx context.Context, cfg Config, verifySchema func(context.Context) error) (*App, error) {

@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const SchemaVersion = 3
+const SchemaVersion = 4
 
 func OpenRuntime(ctx context.Context, dsn string) (*pgxpool.Pool, error) {
 	cfg, err := pgxpool.ParseConfig(dsn)
@@ -66,11 +66,15 @@ func validateRuntimeConfig(cfg *pgxpool.Config) error {
 	return nil
 }
 func verifySchema(ctx context.Context, pool schemaReader) error {
+	return verifySchemaVersion(ctx, pool, SchemaVersion)
+}
+
+func verifySchemaVersion(ctx context.Context, pool schemaReader, expected int) error {
 	var database, role string
 	var version int
 	var applied, safe bool
 	err := pool.QueryRow(ctx, `SELECT current_database(), current_user, version_id, is_applied FROM public.goose_db_version ORDER BY id DESC LIMIT 1`).Scan(&database, &role, &version, &applied)
-	if err != nil || database != "notification_db" || (role != "notification_app" && role != "notification_service") || version != SchemaVersion || !applied {
+	if err != nil || database != "notification_db" || (role != "notification_app" && role != "notification_service") || version != expected || !applied {
 		return errors.New("Notification owning schema/version/runtime role not ready")
 	}
 	err = pool.QueryRow(ctx, `SELECT NOT r.rolsuper AND NOT r.rolcreatedb AND NOT r.rolcreaterole AND NOT r.rolreplication AND NOT r.rolbypassrls
@@ -109,6 +113,34 @@ func verifySchema(ctx context.Context, pool schemaReader) error {
 	if !safe {
 		return errors.New("Notification effect target guard is not owner-private")
 	}
+	if expected >= 4 {
+		err = pool.QueryRow(ctx, `SELECT EXISTS (
+ SELECT FROM pg_class c JOIN pg_proc p ON p.oid=to_regprocedure('public.notification_lock_position(text,integer,bigint)')
+ WHERE c.oid=to_regclass('public.notification_position_guards') AND c.relkind='r'
+ AND p.proowner=c.relowner AND p.prosecdef
+ AND p.proconfig=ARRAY['search_path=pg_catalog, pg_temp']::text[]
+ AND NOT pg_has_role(current_user,c.relowner,'MEMBER')
+ AND NOT EXISTS(SELECT FROM aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a WHERE a.grantee<>c.relowner)
+ AND NOT EXISTS(SELECT FROM pg_attribute col CROSS JOIN LATERAL aclexplode(col.attacl) a
+ WHERE col.attrelid=c.oid AND a.grantee<>c.relowner)
+ AND NOT EXISTS(SELECT FROM pg_roles r WHERE (r.rolname=current_user OR pg_has_role(current_user,r.oid,'MEMBER'))
+ AND (has_table_privilege(r.oid,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+ OR has_any_column_privilege(r.oid,c.oid,'SELECT,INSERT,UPDATE,REFERENCES')))
+ AND NOT EXISTS(SELECT FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+ WHERE a.grantee<>p.proowner AND (a.is_grantable OR a.grantee IS DISTINCT FROM
+ CASE WHEN current_user='notification_service' THEN to_regrole('notification_runtime')::oid ELSE current_user::regrole::oid END))
+ AND has_function_privilege(current_user,p.oid,'EXECUTE')
+ AND has_table_privilege(current_user,'public.event_conflict_recoveries','SELECT')
+ AND NOT has_table_privilege(current_user,'public.event_conflict_recoveries','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+ AND NOT has_any_column_privilege(current_user,'public.event_conflict_recoveries','INSERT,UPDATE,REFERENCES')
+)`).Scan(&safe)
+		if err != nil {
+			return schemaEvidenceUnavailable{err}
+		}
+		if !safe {
+			return errors.New("Notification Coordination privileges are invalid")
+		}
+	}
 	if role == "notification_service" {
 		err = pool.QueryRow(ctx, `SELECT r.rolcanlogin AND r.rolinherit
  AND (SELECT array_agg(g.rolname::text ORDER BY g.rolname) FROM pg_auth_members m JOIN pg_roles g ON g.oid=m.roleid WHERE m.member=r.oid)=ARRAY['notification_runtime']::text[]
@@ -122,11 +154,17 @@ func verifySchema(ctx context.Context, pool schemaReader) error {
  AND NOT EXISTS(SELECT FROM pg_class c CROSS JOIN LATERAL aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a
  WHERE c.relnamespace='public'::regnamespace AND c.relkind IN('r','p') AND a.grantee IN(0,r.oid,(SELECT oid FROM pg_roles WHERE rolname='notification_runtime'))
  AND (a.is_grantable OR NOT(a.privilege_type='SELECT'
- OR (a.privilege_type='INSERT' AND c.relname IN('event_receipts','effect_receipts','recipient_state','inbox_items','channel_deliveries','reminder_fact_aliases','delivery_attempts','attempt_evidence','digest_batches','digest_recipients','transport_dispositions'))
+ OR (a.privilege_type='INSERT' AND c.relname IN('event_receipts','effect_receipts','recipient_state','inbox_items','channel_deliveries','reminder_fact_aliases','delivery_attempts','attempt_evidence','digest_batches','digest_recipients','transport_dispositions',
+ 'event_conflict_incidents','digest_run_state','digest_requests','digest_rpc_operations','digest_directory_members','digest_effect_attempts'))
  OR (a.privilege_type='UPDATE' AND c.relname IN('channel_deliveries','delivery_attempts','digest_batches','digest_recipients')))))
  AND NOT EXISTS(SELECT FROM pg_attribute col JOIN pg_class c ON c.oid=col.attrelid CROSS JOIN LATERAL aclexplode(col.attacl) a
  WHERE c.relnamespace='public'::regnamespace AND a.grantee IN(0,r.oid,(SELECT oid FROM pg_roles WHERE rolname='notification_runtime'))
- AND (a.is_grantable OR NOT(a.privilege_type='UPDATE' AND (c.relname,col.attname) IN(('recipient_state','version'),('inbox_items','read_at'),('transport_dispositions','category')))))
+ AND (a.is_grantable OR NOT(a.privilege_type='UPDATE' AND (c.relname,col.attname) IN(('recipient_state','version'),('inbox_items','read_at'),('transport_dispositions','category'),
+ ('event_conflict_incidents','first_seen_at'),('digest_run_state','generation'),('digest_run_state','run_id'),
+ ('digest_requests','snapshot_id'),('digest_requests','observed_at'),('digest_requests','observed_at_submicro'),
+ ('digest_requests','expires_at'),('digest_requests','frozen_at'),('digest_requests','problem_count'),
+ ('digest_requests','quiz_count'),('digest_requests','directory_sealed'),('digest_rpc_operations','calls'),
+ ('digest_rpc_operations','window_started_at'),('digest_rpc_operations','window_calls')))))
  AND NOT EXISTS(SELECT FROM pg_class c CROSS JOIN LATERAL aclexplode(coalesce(c.relacl,acldefault('s',c.relowner))) a
  WHERE c.relnamespace='public'::regnamespace AND c.relkind='S' AND a.grantee IN(0,r.oid,(SELECT oid FROM pg_roles WHERE rolname='notification_runtime')))
  FROM pg_roles r WHERE r.rolname=current_user`).Scan(&safe)

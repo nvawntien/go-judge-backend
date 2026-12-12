@@ -87,6 +87,30 @@ func (w digestSQLFailingWriter) InsertDigestSQL(ctx context.Context, tx pgx.Tx, 
 	return domain.ErrUnavailable
 }
 
+func TestCoordinationRuntimePrivilegesSQL(t *testing.T) {
+	ctx, pool := invariantPool(t, false)
+	if err := VerifySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, "SELECT public.notification_lock_position($1,$2,$3)", "fixture.coordination.acl", 0, int64(0)); err != nil {
+		t.Fatalf("restricted runtime cannot use the reviewed position guard: %v", err)
+	}
+	for _, statement := range []string{
+		"SELECT offset_value FROM public.notification_position_guards WHERE false",
+		"INSERT INTO public.notification_position_guards VALUES ('fixture.denied',0,0)",
+		"UPDATE public.notification_position_guards SET offset_value=offset_value WHERE false",
+		"DELETE FROM public.notification_position_guards WHERE false",
+		"INSERT INTO public.event_conflict_recoveries DEFAULT VALUES",
+		"UPDATE public.event_conflict_recoveries SET review_reference=review_reference WHERE false",
+		"DELETE FROM public.event_conflict_recoveries WHERE false",
+		"UPDATE public.digest_requests SET request_id=request_id WHERE false",
+		"UPDATE public.digest_directory_members SET recipient_id=recipient_id WHERE false",
+	} {
+		_, err := pool.Exec(ctx, statement)
+		expectSQL(t, err, "42501")
+	}
+}
+
 func digestSQLFanout(t *testing.T, pool *pgxpool.Pool, date string, authorities *digestSQLAuthorities, failInsert bool) *digest.Fanout {
 	t.Helper()
 	due, _, _, err := digestWindow(date)
@@ -118,6 +142,9 @@ func digestSQLFanout(t *testing.T, pool *pgxpool.Pool, date string, authorities 
 
 func TestDigestNumberedPrefixFanoutSQL(t *testing.T) {
 	ctx, pool := invariantPool(t, false)
+	if err := VerifySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
 	var version int
 	if err := pool.QueryRow(ctx, "SELECT version_id FROM goose_db_version ORDER BY id DESC LIMIT 1").Scan(&version); err != nil || version != 4 {
 		t.Fatalf("requires the official Notification 00004 prefix: version=%d, err=%v", version, err)

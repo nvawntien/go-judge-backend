@@ -58,16 +58,22 @@ func (a *App) EnableDigest(ctx context.Context, pool *pgxpool.Pool,
 			report(err)
 		}
 	}, closeClients)
+	a.Config.Digest = true
 	return nil
 }
 
 func (a *App) startDigest(ctx context.Context, run func(context.Context), closeClients func()) {
 	ctx, stop := context.WithCancel(ctx)
 	done := make(chan struct{})
+	failures := make(chan error, 1)
 	a.digestStop, a.digestDone = stop, done
+	a.DigestErrors = failures
 	go func() {
 		defer close(done)
 		defer closeClients()
 		run(ctx)
+		if ctx.Err() == nil {
+			failures <- errors.New("Notification Digest worker exited unexpectedly")
+		}
 	}()
 }

@@ -54,4 +54,33 @@ func TestDigestRuntimeJoinsBeforeClosingClients(t *testing.T) {
 	if app.workerDone != kafkaDone {
 		t.Fatal("Digest replaced the moderation worker slot")
 	}
+	select {
+	case err := <-app.DigestErrors:
+		t.Fatalf("normal cancellation was reported as worker failure: %v", err)
+	default:
+	}
+}
+
+func TestDigestRuntimeReportsUnexpectedExit(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	app := &App{Server: &http.Server{}, Config: DefaultConfig()}
+	clientsClosed := make(chan struct{})
+	app.startDigest(ctx, func(context.Context) {}, func() { close(clientsClosed) })
+	select {
+	case err := <-app.DigestErrors:
+		if err == nil {
+			t.Fatal("missing Digest worker failure")
+		}
+	case <-ctx.Done():
+		t.Fatal("unexpected Digest exit was silent")
+	}
+	if err := app.Close(ctx); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-clientsClosed:
+	default:
+		t.Fatal("Digest clients were still open after joining")
+	}
 }

@@ -17,12 +17,16 @@
 
 - `Fanout.Run` now invokes the existing scheduler on startup and on each runtime wake, serially. Focused Digest race/vet passed, including outage deferral until the next wake and cancellation of an in-flight authority call before joining and releasing the lease.
 
+- Applied the retained Digest composition patch at commit 9b391b36 after #177 merged. It matched SHA-256 `a29c5f34c0b285faba96a2826500c3aed980cd20f19cbbb6dab5bf087b551d86`. Digest now has an opt-in server entrypoint, independent cancellation/join, private client cleanup, and a dedicated fatal signal for unexpected exit.
+- Promoted Coordination as 00004 from the retained Codex11 handover, SHA-256 `30e8d53b441064d26575db2d2e7256f5e9afd6ce5bf667ce02fcf129e93b5a8b`. Frozen migrations 00001–00003 and the accepted Kafka worker match develop. Managed and local runtime grants keep the guard table owner-private and allow only the reviewed lock-function execution and scoped evidence writes.
+- Go 1.25.8 Notification module race and vet passed with the new runtime/version/grant source. Frozen contract check, strict child OpenSpec and whitespace checks passed. New SQL cases `TestDigestNumberedPrefixFanoutSQL` and `TestCoordinationRuntimePrivilegesSQL` require a new official-prefix fixture. Prior schema-3 moderation evidence remains historical for that prefix.
+
 ## Broken or unverified
 
-- Digest requires Coordination 00004 promotion, owning runtime grants, bridge PostgreSQL acceptance and scheduler composition. The current schema chain ends at 00003.
+- The official 00004 candidate and Digest composition are on the owning branch. Exact-source supervisor enrollment, schema-4 PostgreSQL acceptance, shared release-reader support and protected merge remain pending.
 - Auth's directory source is dormant. Problem/Quiz Counts still requires an owning authoritative runtime with complete queue writer coverage. The tested mTLS clients use local fixture servers.
 - Genuine moderation delivery requires the existing Problem writer, owning schema, relay and staging Kafka connectivity. The consumer alone does not establish this path.
 
 ## Next action
 
-- Codex11 can selectively adopt this branch and coordinate 00004 plus owning fixture enrollment. Bind the existing scheduler only after the native owners verify both private sources. Keep the P0 producer and consumer activation independent of Digest.
+- Run the exact authorized official-prefix fixture when Codex7 registers it, including all three moderation SQL groups and the restricted managed role check. Keep Digest disabled until both native authorities are verified. P0 moderation activation stays independent of Digest completion.
