@@ -16,7 +16,7 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 	if err := verifySchemaVersion(ctx, pool, 5); err != nil {
 		t.Fatal("official Delivery schema 5 and its fixture role are required", err)
 	}
-	start := time.Date(2030, 6, 1, 12, 0, 0, 123456789, time.UTC)
+	start := time.Date(2000, 6, 1, 12, 0, 0, 123456789, time.UTC)
 	contest, recipient := uuid.New(), uuid.New()
 	makeReminder := func(event uuid.UUID, starts time.Time) reminder.LogicalReminder {
 		return reminder.LogicalReminder{
@@ -28,7 +28,7 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 	}
 	first, alias, conflict := makeReminder(uuid.New(), start), makeReminder(uuid.New(), start), makeReminder(uuid.New(), start.Add(time.Nanosecond))
 	commit := func(value reminder.LogicalReminder, offset int64) (entity.CommitResult, error) {
-		d := entity.Disposition{Position: entity.Position{Topic: "astracode.contest.events", Partition: 0, Offset: offset},
+		d := entity.Disposition{Position: entity.Position{Topic: "astracode.contest.events", Partition: 17, Offset: offset},
 			Digest: value.Fact.Digest, Category: "completed", SeenAt: start.Add(-time.Minute)}
 		return CommitReminderIntake(ctx, pool, value, d.SeenAt, d, 2)
 	}
