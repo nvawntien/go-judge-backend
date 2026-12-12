@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"go-judge-system/services/notification/internal/application/port/outbound"
 	"go-judge-system/services/notification/internal/domain"
 	"go-judge-system/services/notification/internal/domain/auth"
 	"go-judge-system/services/notification/internal/testkit"
@@ -39,7 +40,7 @@ func subscribe(t *testing.T, hub *Hub, ctx context.Context, actor auth.Actor, ve
 		t.Fatal(err)
 	}
 	t.Cleanup(sub.Close)
-	return sub
+	return sub.(*Subscription)
 }
 
 func next(t *testing.T, sub *Subscription, version int64, wantErr error) {
@@ -163,7 +164,7 @@ func TestPollingAdmissionCapsAndReleasesCanceledConnection(t *testing.T) {
 	first := subscribe(t, hub, ctx, owner, 0)
 	subscribe(t, hub, t.Context(), owner, 0)
 	subscribe(t, hub, t.Context(), owner, 0)
-	if _, err := hub.Subscribe(t.Context(), owner, 0); !errors.Is(err, ErrCapacity) {
+	if _, err := hub.Subscribe(t.Context(), owner, 0); !errors.Is(err, outbound.ErrStreamCapacity) {
 		t.Fatalf("per-owner cap was not enforced: %v", err)
 	}
 
@@ -174,7 +175,7 @@ func TestPollingAdmissionCapsAndReleasesCanceledConnection(t *testing.T) {
 	}
 	extra := owner
 	extra.UserID = uuid.UUID{1, 2}
-	if _, err := hub.Subscribe(t.Context(), extra, 0); !errors.Is(err, ErrCapacity) {
+	if _, err := hub.Subscribe(t.Context(), extra, 0); !errors.Is(err, outbound.ErrStreamCapacity) {
 		t.Fatalf("replica cap was not enforced: %v", err)
 	}
 	cancel()

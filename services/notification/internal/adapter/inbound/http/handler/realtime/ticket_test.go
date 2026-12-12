@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"go-judge-system/services/notification/internal/adapter/inbound/http/handler/realtime"
 	"go-judge-system/services/notification/internal/adapter/inbound/http/trust"
 	usecase "go-judge-system/services/notification/internal/application/usecase/realtime"
@@ -53,11 +54,18 @@ func gatewayRequest(t *testing.T, path string, body io.Reader) *http.Request {
 }
 
 func handler(service *usecase.TicketService, clock *testkit.Clock, revocations *testkit.Revocations) http.Handler {
-	return realtime.NewTicketHandler(service, func(request *http.Request) trust.IngressVerifier {
+	h := realtime.NewTicketHandler(service, func(request *http.Request) trust.IngressVerifier {
 		return trust.GatewayHeaders{
 			Request: request, GatewayURI: gatewayURI, Now: clock.Now, Revocations: revocations,
 		}
 	})
+	return ticketRouter(h)
+}
+
+func ticketRouter(h *realtime.TicketHandler) http.Handler {
+	router := gin.New()
+	router.POST(ticketPath, h.Handle)
+	return router
 }
 
 func requestJSON(t *testing.T, h http.Handler, r *http.Request, status int) map[string]json.RawMessage {
@@ -144,7 +152,7 @@ func (brokenIngress) Verify(context.Context) (trust.VerifiedIdentity, error) {
 func TestIssueTicketHTTPSanitizesUnexpectedErrors(t *testing.T) {
 	service, _, _ := setup(t)
 	h := realtime.NewTicketHandler(service, func(*http.Request) trust.IngressVerifier { return brokenIngress{} })
-	fields := requestJSON(t, h, gatewayRequest(t, ticketPath, nil), http.StatusInternalServerError)
+	fields := requestJSON(t, ticketRouter(h), gatewayRequest(t, ticketPath, nil), http.StatusInternalServerError)
 	if len(fields) != 3 || string(fields["status"]) != `"error"` || string(fields["code"]) != "50000" || string(fields["msg"]) != `"internal error"` {
 		t.Fatal("unexpected errors must return only the safe r1 envelope")
 	}

@@ -1,13 +1,21 @@
 """Verify the selected S2 gateway profile and its published configuration."""
 
 import importlib.util
+import copy
+import os
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from types import ModuleType
 import unittest
+from unittest.mock import patch
 
 import yaml
 
 import build
 import gitops
+from test_notification_release import v3
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("notification_gateway_generator", ROOT / "envoy/generate.py")
@@ -105,6 +113,53 @@ class NotificationGateway(unittest.TestCase):
         self.assertFalse(any(v["name"].startswith("notification-") for v in pod["volumes"]))
         self.assertFalse(any(o["metadata"]["name"] == "envoy-to-notification" for o in self.testing))
         self.assertEqual(yaml.safe_load((ROOT / "envoy/envoy.prod.yaml").read_text()), default)
+
+    def test_real_publisher_command_enables_only_canonical_website(self):
+        class CapturedBuild(Exception):
+            pass
+
+        ci = v3()["ci"]
+        sha = ci["source"]
+        def output(*args, **kwargs):
+            if args == ("git", "rev-parse", "HEAD"):
+                return sha
+            if args[:2] == ("git", "status"):
+                return ""
+            if "--format=%ct" in args:
+                return "1797033600"
+            if "--format=%cI" in args:
+                return "2026-12-12T00:00:00+00:00"
+            raise AssertionError("Unexpected command before Docker build")
+
+        # Only external plugin transport and Git source extraction are replaced;
+        # execute the publisher's actual command construction and CI validation.
+        grafana = ModuleType("grafana")
+        grafana.prepare = lambda *args: None
+        for kind, name, enabled in (("canonical", "website", True),
+                                    ("rehearsal", "website", False),
+                                    ("canonical", "auth-service", False)):
+            commands = []
+            def run(command, **kwargs):
+                if command[0] == "curl":
+                    return subprocess.CompletedProcess(command, 0)
+                if command[:3] == ["docker", "buildx", "build"]:
+                    commands.append(command)
+                    raise CapturedBuild()
+                raise AssertionError("Unexpected command before Docker build")
+            with self.subTest(kind=kind, image=name), tempfile.TemporaryDirectory() as directory:
+                with patch.dict(os.environ, {"GITHUB_RUN_ID": ci["run"], "GITHUB_RUN_ATTEMPT": ci["attempt"]}), \
+                        patch.dict(sys.modules, {"grafana": grafana}), \
+                        patch.object(build, "output", side_effect=output), \
+                        patch.object(build, "source_tree", return_value=ROOT), \
+                        patch.object(build, "DOCKERFILES", {name: build.DOCKERFILES[name]}), \
+                        patch.object(build.subprocess, "run", side_effect=run):
+                    with self.assertRaises(CapturedBuild):
+                        build.build(ROOT, kind, copy.deepcopy(ci), {"source": sha},
+                                    "synthetic/astracode", Path(directory))
+                self.assertEqual(len(commands), 1)
+                self.assertEqual("NEXT_PUBLIC_NOTIFICATIONS_ENABLED=true" in commands[0], enabled)
+                self.assertIn("--push", commands[0])
+                self.assertIn("VERSION=sha-" + sha, commands[0])
 
 
 if __name__ == "__main__":
