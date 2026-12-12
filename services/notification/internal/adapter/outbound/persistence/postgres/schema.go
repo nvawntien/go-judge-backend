@@ -159,15 +159,28 @@ func verifySchemaVersion(ctx context.Context, pool schemaReader, expected int) e
  OR (a.privilege_type='UPDATE' AND c.relname IN('channel_deliveries','delivery_attempts','digest_batches','digest_recipients')))))
  AND NOT EXISTS(SELECT FROM pg_attribute col JOIN pg_class c ON c.oid=col.attrelid CROSS JOIN LATERAL aclexplode(col.attacl) a
  WHERE c.relnamespace='public'::regnamespace AND a.grantee IN(0,r.oid,(SELECT oid FROM pg_roles WHERE rolname='notification_runtime'))
- AND (a.is_grantable OR NOT(a.privilege_type='UPDATE' AND (c.relname,col.attname) IN(('recipient_state','version'),('inbox_items','read_at'),('transport_dispositions','category'),
+ AND (a.is_grantable OR NOT((a.privilege_type='UPDATE' AND (c.relname,col.attname) IN(('recipient_state','version'),('inbox_items','read_at'),('transport_dispositions','category'),
  ('event_conflict_incidents','first_seen_at'),('digest_run_state','generation'),('digest_run_state','run_id'),
  ('digest_requests','snapshot_id'),('digest_requests','observed_at'),('digest_requests','observed_at_submicro'),
  ('digest_requests','expires_at'),('digest_requests','frozen_at'),('digest_requests','problem_count'),
  ('digest_requests','quiz_count'),('digest_requests','directory_sealed'),('digest_rpc_operations','calls'),
- ('digest_rpc_operations','window_started_at'),('digest_rpc_operations','window_calls')))))
+ ('digest_rpc_operations','window_started_at'),('digest_rpc_operations','window_calls')))
+ OR ($1 >= 5 AND (a.privilege_type,c.relname,col.attname) IN(
+ ('INSERT','notification_email_candidate_state','attempt_id'),
+ ('UPDATE','notification_email_candidate_state','decision'),('UPDATE','notification_email_candidate_state','outcome'),
+ ('UPDATE','attempt_evidence','outcome_revision'),('UPDATE','attempt_evidence','contest_committed_at'),
+ ('UPDATE','attempt_evidence','report_pending'),('UPDATE','attempt_evidence','report_next_at'))))))
+ AND CASE WHEN $1 >= 5 THEN
+     has_table_privilege(current_user,to_regclass('public.notification_email_candidate_state'),'SELECT')
+ AND has_column_privilege(current_user,to_regclass('public.notification_email_candidate_state'),'attempt_id','INSERT')
+ AND has_column_privilege(current_user,to_regclass('public.notification_email_candidate_state'),'decision','UPDATE')
+ AND has_column_privilege(current_user,to_regclass('public.notification_email_candidate_state'),'outcome','UPDATE')
+ AND NOT EXISTS(SELECT FROM unnest(ARRAY['outcome_revision','contest_committed_at','report_pending','report_next_at']) col
+     WHERE NOT has_column_privilege(current_user,'public.attempt_evidence',col,'UPDATE'))
+ ELSE true END
  AND NOT EXISTS(SELECT FROM pg_class c CROSS JOIN LATERAL aclexplode(coalesce(c.relacl,acldefault('s',c.relowner))) a
  WHERE c.relnamespace='public'::regnamespace AND c.relkind='S' AND a.grantee IN(0,r.oid,(SELECT oid FROM pg_roles WHERE rolname='notification_runtime')))
- FROM pg_roles r WHERE r.rolname=current_user`).Scan(&safe)
+ FROM pg_roles r WHERE r.rolname=current_user`, expected).Scan(&safe)
 		if err != nil {
 			return schemaEvidenceUnavailable{err}
 		}
