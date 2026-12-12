@@ -18,7 +18,9 @@ import (
 	"go-judge-system/pkg/config"
 	"go-judge-system/pkg/kafka"
 	pkglogger "go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/outbox"
+	privategrpc "go-judge-system/services/problem/internal/adapter/outbound/grpc"
 	"go-judge-system/services/problem/internal/container"
 
 	"github.com/IBM/sarama"
@@ -43,19 +45,21 @@ type moderationBinding struct {
 	verifyGrants  func(context.Context, *sql.DB) error
 	brokerProfile config.KafkaConfig
 	owner         string
+	authorities   communityAuthorities
 }
 
 type problemServer struct {
-	app     *container.App
-	primary *gorm.DB
+	app      *container.App
+	primary  *gorm.DB
+	registry *metrics.Registry
 }
 
-func newProblemServer(app *container.App, primary *gorm.DB) *problemServer {
-	return &problemServer{app: app, primary: primary}
+func newProblemServer(app *container.App, primary *gorm.DB, registry *metrics.Registry) *problemServer {
+	return &problemServer{app: app, primary: primary, registry: registry}
 }
 
 func main() {
-	if err := executeProblem(os.Args[1:], os.Stdin, os.Stdout, nil, kafka.ConfigureTransport); err != nil {
+	if err := executeProblem(os.Args[1:], os.Stdin, os.Stdout, loadCommunityModeration, kafka.ConfigureTransport); err != nil {
 		// The supervised child's stdout carries frames only.
 		if len(os.Args) == 1 {
 			pkglogger.NewLogger(config.LoggerConfig{Service: "problem-service", Version: version}, "release").
@@ -191,6 +195,33 @@ func (s *problemServer) run(ctx context.Context, moderation *moderationBinding, 
 	if _, _, err := configureModerationBroker(moderation.brokerProfile, configure); err != nil {
 		return err
 	}
+	accounts, err := privategrpc.NewAuthReviewAccountWithObservability(
+		moderation.authorities.authAddress, moderation.authorities.authTLS, s.app.Logger, s.registry,
+	)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if closeErr := accounts.Close(); closeErr != nil {
+			err = errors.Join(err, closeErr)
+		}
+	}()
+	solves, err := privategrpc.NewSubmissionReviewSolveWithObservability(
+		moderation.authorities.submissionAddress, moderation.authorities.submissionTLS, s.app.Logger, s.registry,
+	)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if closeErr := solves.Close(); closeErr != nil {
+			err = errors.Join(err, closeErr)
+		}
+	}()
+	authoring, err := container.ProvideQuizAuthoringHandler(s.primary, accounts, solves, "community-eligibility-v1", 5*time.Second)
+	if err != nil {
+		return err
+	}
+
 	profile, err := json.Marshal(moderation.brokerProfile)
 	if err != nil {
 		return errors.New("could not encode moderation broker profile")
@@ -213,7 +244,9 @@ func (s *problemServer) run(ctx context.Context, moderation *moderationBinding, 
 	defer func() {
 		ctx, cancel := context.WithTimeout(context.Background(), policy.CleanupTimeout)
 		defer cancel()
-		err = errors.Join(err, sender.Close(ctx))
+		if closeErr := sender.Close(ctx); closeErr != nil {
+			err = errors.Join(err, closeErr)
+		}
 	}()
 
 	if err := ctx.Err(); err != nil {
@@ -221,6 +254,9 @@ func (s *problemServer) run(ctx context.Context, moderation *moderationBinding, 
 	}
 	producer, err := container.ProvidePrimaryCommunityProducer(s.primary, sender, moderation.owner)
 	if err != nil {
+		return err
+	}
+	if err := s.app.Router.RegisterQuizAuthoringRoutes(authoring); err != nil {
 		return err
 	}
 	if err := s.app.RegisterCommunityProducer(producer); err != nil {

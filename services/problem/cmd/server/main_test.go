@@ -183,3 +183,22 @@ func TestModerationKafkaProfileFrameIsStrict(t *testing.T) {
 		}
 	}
 }
+
+func TestCommunityModerationConfigurationDefaultsOffAndRequiresTLS(t *testing.T) {
+	for _, tc := range []struct {
+		name, value string
+		wantError   bool
+	}{
+		{"disabled", "false", false},
+		{"invalid flag", "ambiguous", true},
+		{"enabled without authenticated Kafka", "true", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("PROBLEM_COMMUNITY_ENABLED", tc.value)
+			binding, err := loadCommunityModeration(&config.Config{})
+			if binding != nil || (err != nil) != tc.wantError {
+				t.Fatalf("binding=%v err=%v", binding, err)
+			}
+		})
+	}
+}
