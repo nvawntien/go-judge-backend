@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	AuthVersion       = 2
+	AuthVersion       = 3
 	ProblemVersion    = 8
 	SubmissionVersion = 1
 )

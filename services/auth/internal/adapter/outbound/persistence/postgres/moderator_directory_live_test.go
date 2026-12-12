@@ -2,14 +2,22 @@ package postgres
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/rand"
 	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
 	"database/sql"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
+	"math/big"
+	"net"
+	"net/url"
 	"os"
 	"runtime"
+	"slices"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -17,8 +25,17 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	authv1 "go-judge-system/pkg/pb/auth/v1"
+	authgrpc "go-judge-system/services/auth/internal/adapter/inbound/grpc"
+	"go-judge-system/services/auth/internal/adapter/inbound/grpc/handler"
 	uc "go-judge-system/services/auth/internal/application/usecase/directory"
 	d "go-judge-system/services/auth/internal/domain/directory"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	gormpg "gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -77,7 +94,7 @@ func openDirectorySQLFixture(t *testing.T) *directorySQLFixtureState {
 	if err := f.app.Raw("SELECT current_database(),current_user,shobj_description((SELECT oid FROM pg_database WHERE datname=current_database()),'pg_database')").Row().Scan(&database, &role, &marker); err != nil || database != "auth_db" || role != "auth_directory_fixture" || marker != "AstraCode disposable Auth directory candidate:"+source {
 		t.Fatal("foreign owning fixture or identity")
 	}
-	if err := f.app.Raw("SELECT version_id FROM goose_db_version WHERE is_applied ORDER BY id DESC LIMIT 1").Scan(&version).Error; err != nil || version != 2 {
+	if err := f.app.Raw("SELECT version_id FROM goose_db_version WHERE is_applied ORDER BY id DESC LIMIT 1").Scan(&version).Error; err != nil || version != 3 {
 		t.Fatal("candidate migration not enrolled")
 	}
 	f.store = f.newStore(t, 4, 1024)
@@ -134,6 +151,33 @@ func (f *directorySQLFixtureState) count(t *testing.T, query string, args ...any
 
 func TestAuthDirectoryCandidateSQLPopulationBounds(t *testing.T) {
 	f := openDirectorySQLFixture(t)
+	t.Run("roleChangesAffectOnlyFreshSnapshots", func(t *testing.T) {
+		f.seed(t, 1)
+		ctx := context.Background()
+		original := f.binding()
+		before, err := f.store.Snapshot(ctx, original, true)
+		if err != nil || len(before.Members) != 1 {
+			t.Fatal("expected one eligible account before role changes", err)
+		}
+
+		formerModerator := before.Members[0]
+		var newModerator uuid.UUID
+		if err := f.owner.Raw("SELECT id FROM users WHERE role='user' AND is_active AND NOT is_suspended ORDER BY id LIMIT 1").Row().Scan(&newModerator); err != nil {
+			t.Fatal("eligible promotion candidate missing from fixture", err)
+		}
+		if err := f.owner.Exec("UPDATE users SET role = CASE WHEN id = ? THEN 'user' ELSE 'moderator' END WHERE id IN (?,?)", formerModerator, formerModerator, newModerator).Error; err != nil {
+			t.Fatal("synthetic role changes failed", err)
+		}
+
+		replayed, err := f.store.Snapshot(ctx, original, true)
+		if err != nil || replayed.ID != before.ID || len(replayed.Members) != 1 || replayed.Members[0] != formerModerator {
+			t.Fatal("role changes altered frozen membership", err)
+		}
+		fresh, err := f.store.Snapshot(ctx, f.binding(), true)
+		if err != nil || fresh.ID == before.ID || len(fresh.Members) != 1 || fresh.Members[0] != newModerator {
+			t.Fatal("fresh directory did not reflect the current roles", err)
+		}
+	})
 	for _, tc := range []struct {
 		size, count int
 		ok          bool
@@ -289,7 +333,16 @@ func TestAuthDirectoryCandidateSQLPrivilegeAndMinimization(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, query := range []string{"SELECT email FROM users", "UPDATE auth_moderator_snapshots SET caller='other'", "DELETE FROM auth_moderator_snapshots", "TRUNCATE auth_moderator_snapshots", "SELECT auth_directory_minimize_expired(10)", "SET ROLE auth_directory_maintenance"} {
+	for _, query := range []string{
+		"SELECT email FROM users",
+		"SELECT premium_until FROM users",
+		"SELECT id FROM membership_audit",
+		"UPDATE auth_moderator_snapshots SET caller='other'",
+		"DELETE FROM auth_moderator_snapshots",
+		"TRUNCATE auth_moderator_snapshots",
+		"SELECT auth_directory_minimize_expired(10)",
+		"SET ROLE auth_directory_maintenance",
+	} {
 		if err := f.app.Exec(query).Error; err == nil {
 			t.Fatal("private runtime privilege escaped")
 		}
@@ -402,8 +455,17 @@ func TestAuthDirectoryCandidateSQLExpiryCapacityAndSigning(t *testing.T) {
 
 func TestAuthDirectoryCandidateSQLCancellationAndCatalog(t *testing.T) {
 	f := openDirectorySQLFixture(t)
+	t.Run("postgresBackedPrivateMTLS", func(t *testing.T) {
+		verifyDirectorySQLNative(t, f)
+	})
 	f.seed(t, 1)
-	if f.count(t, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename<>'goose_db_version'") != 2 {
+	var tables []string
+	if err := f.owner.Raw(`SELECT tablename FROM pg_tables
+		WHERE schemaname='public' AND tablename<>'goose_db_version'
+		ORDER BY tablename`).Scan(&tables).Error; err != nil {
+		t.Fatal("owning catalog could not be read", err)
+	}
+	if !slices.Equal(tables, []string{"auth_moderator_snapshots", "membership_audit", "users"}) {
 		t.Fatal("owning catalog differs")
 	}
 	var realNow time.Time
@@ -445,5 +507,175 @@ func TestAuthDirectoryCandidateSQLCancellationAndCatalog(t *testing.T) {
 	}
 	if f.count(t, "SELECT count(*) FROM auth_moderator_snapshots") != 0 {
 		t.Fatal("canceled request persisted")
+	}
+}
+
+// This witness uses the fixture's controlled clock for the directory RPC and
+// owning SQL. TLS trust and transport time are real, independent of that clock.
+func verifyDirectorySQLNative(t *testing.T, f *directorySQLFixtureState) {
+	t.Helper()
+	f.seed(t, 2)
+	identity := f.binding().Caller
+	transport, clientConfig := directoryFixtureTLS(t, identity)
+	signingKey := make([]byte, 32)
+	start := func() (string, func()) {
+		t.Helper()
+		usecase, err := uc.NewListDigestRecipients(f.newStore(t, 4, 1024), func() time.Time { return f.due.Add(time.Minute) }, signingKey, 2, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		directoryHandler, err := handler.NewModeratorDirectoryHandler(usecase, identity)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// The real server reserves its own address. Select a loopback port for this
+		// serial, isolated fixture without exposing a listener accessor in runtime.
+		probe, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		addr := probe.Addr().String()
+		if err := probe.Close(); err != nil {
+			t.Fatal(err)
+		}
+		server, err := authgrpc.NewPrivateServerWithObservability(addr, transport, nil, directoryHandler, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		done := make(chan error, 1)
+		go func() { done <- server.Start() }()
+		stop := sync.OnceFunc(func() {
+			server.Stop()
+			select {
+			case err := <-done:
+				if err != nil {
+					t.Error(err)
+				}
+			case <-time.After(3 * time.Second):
+				t.Error("private server did not stop")
+			}
+		})
+		t.Cleanup(stop)
+		select {
+		case <-server.Ready():
+		case <-time.After(time.Second):
+			t.Fatal("private server did not become ready")
+		}
+		return addr, stop
+	}
+	call := func(addr, workload string, request *authv1.ListDigestRecipientsRequest) (*authv1.ListDigestRecipientsResponse, error) {
+		t.Helper()
+		connection, err := grpc.NewClient(addr, grpc.WithTransportCredentials(credentials.NewTLS(clientConfig(workload))))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer connection.Close()
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		return authv1.NewModeratorDirectoryServiceClient(connection).ListDigestRecipients(ctx, request)
+	}
+
+	addr, stop := start()
+	request := &authv1.ListDigestRecipientsRequest{RequestId: uuid.NewString(), DueAt: timestamppb.New(f.due), PageSize: 1}
+	for _, tc := range []struct {
+		identity string
+		want     codes.Code
+	}{{"spiffe://astracode/service/wrong", codes.PermissionDenied}, {"", codes.Unavailable}} {
+		if _, err := call(addr, tc.identity, request); status.Code(err) != tc.want {
+			t.Fatalf("unauthorized Directory RPC got %v, want %v", status.Code(err), tc.want)
+		}
+	}
+	if f.count(t, "SELECT count(*) FROM auth_moderator_snapshots") != 0 {
+		t.Fatal("an unauthorized request materialized evidence")
+	}
+	first, err := call(addr, identity, request)
+	if err != nil || len(first.GetUserIds()) != 1 || first.GetNextPageToken() == "" {
+		t.Fatalf("first owning Directory page unavailable: %v", err)
+	}
+	if err := f.owner.Exec("UPDATE users SET role='user' WHERE role IN ('moderator','admin')").Error; err != nil {
+		t.Fatal("synthetic role change failed")
+	}
+	stop()
+	addr, _ = start()
+	replay, err := call(addr, identity, request)
+	if err != nil || !proto.Equal(replay, first) {
+		t.Fatalf("first page changed across restart and role changes: %v", err)
+	}
+	request.SnapshotId, request.PageToken = &first.SnapshotId, first.NextPageToken
+	last, err := call(addr, identity, request)
+	if err != nil || len(last.GetUserIds()) != 1 || last.GetUserIds()[0] <= first.GetUserIds()[0] ||
+		last.GetSnapshotId() != first.GetSnapshotId() || !proto.Equal(last.GetObservedAt(), first.GetObservedAt()) ||
+		!proto.Equal(last.GetExpiresAt(), first.GetExpiresAt()) || last.GetNextPageToken() != "" {
+		t.Fatalf("owning snapshot continuation failed: %v", err)
+	}
+	fresh, err := call(addr, identity, &authv1.ListDigestRecipientsRequest{RequestId: uuid.NewString(), DueAt: request.DueAt, PageSize: 1})
+	if err != nil || fresh.GetSnapshotId() == first.GetSnapshotId() || len(fresh.GetUserIds()) != 0 || fresh.GetNextPageToken() != "" {
+		t.Fatalf("fresh complete Directory did not reflect role changes: %v", err)
+	}
+	if f.count(t, "SELECT count(*) FROM auth_moderator_snapshots") != 2 {
+		t.Fatal("Directory replay created extra SQL evidence")
+	}
+}
+
+func directoryFixtureTLS(t *testing.T, allowedIdentity string) (*tls.Config, func(string) *tls.Config) {
+	t.Helper()
+	now := time.Now()
+	public, key, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ca := &x509.Certificate{
+		SerialNumber: big.NewInt(1), NotBefore: now.Add(-time.Minute), NotAfter: now.Add(time.Hour),
+		IsCA: true, BasicConstraintsValid: true, KeyUsage: x509.KeyUsageCertSign,
+	}
+	caDER, err := x509.CreateCertificate(rand.Reader, ca, ca, public, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root, err := x509.ParseCertificate(caDER)
+	if err != nil {
+		t.Fatal(err)
+	}
+	roots := x509.NewCertPool()
+	roots.AddCert(root)
+	issue := func(number int64, usage x509.ExtKeyUsage, identity string) tls.Certificate {
+		t.Helper()
+		public, private, err := ed25519.GenerateKey(rand.Reader)
+		if err != nil {
+			t.Fatal(err)
+		}
+		leaf := &x509.Certificate{
+			SerialNumber: big.NewInt(number), NotBefore: ca.NotBefore, NotAfter: ca.NotAfter,
+			KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{usage},
+		}
+		if identity == "" {
+			leaf.IPAddresses = []net.IP{net.ParseIP("127.0.0.1")}
+		} else {
+			uri, err := url.Parse(identity)
+			if err != nil {
+				t.Fatal(err)
+			}
+			leaf.URIs = []*url.URL{uri}
+		}
+		der, err := x509.CreateCertificate(rand.Reader, leaf, root, public, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tls.Certificate{Certificate: [][]byte{der, caDER}, PrivateKey: private}
+	}
+	server := &tls.Config{
+		MinVersion: tls.VersionTLS12, ClientAuth: tls.RequireAndVerifyClientCert,
+		ClientCAs: roots, Certificates: []tls.Certificate{issue(2, x509.ExtKeyUsageServerAuth, "")},
+	}
+	return server, func(identity string) *tls.Config {
+		cfg := &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: roots, ServerName: "127.0.0.1"}
+		if identity != "" {
+			serial := int64(3)
+			if identity != allowedIdentity {
+				serial = 4
+			}
+			cfg.Certificates = []tls.Certificate{issue(serial, x509.ExtKeyUsageClientAuth, identity)}
+		}
+		return cfg
 	}
 }

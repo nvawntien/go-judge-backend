@@ -17,14 +17,17 @@ import (
 	"github.com/google/uuid"
 	authv1 "go-judge-system/pkg/pb/auth/v1"
 	"go-judge-system/services/auth/internal/adapter/inbound/grpc/handler"
+	directoryusecase "go-judge-system/services/auth/internal/application/usecase/directory"
 	"go-judge-system/services/auth/internal/application/usecase/recipient"
 	"go-judge-system/services/auth/internal/application/usecase/user"
 	"go-judge-system/services/auth/internal/domain/accountstate"
+	directory "go-judge-system/services/auth/internal/domain/directory"
 	d "go-judge-system/services/auth/internal/domain/emailrecipient"
 	googlegrpc "google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const privateTestIdentity = "spiffe://astracode.test/notification"
@@ -160,6 +163,150 @@ func TestPrivateServerLoopbackMTLS(t *testing.T) {
 						t.Fatalf("unexpected registration: %s code=%v", method, status.Code(err))
 					}
 				}
+			}
+		})
+	}
+}
+
+type privateTestDirectoryStore struct {
+	snapshotID uuid.UUID
+	members    []uuid.UUID
+}
+
+func (s privateTestDirectoryStore) Snapshot(_ context.Context, binding directory.Binding, _ bool) (directory.Snapshot, error) {
+	return directory.Snapshot{
+		ID: s.snapshotID, Binding: binding, Members: s.members,
+		ObservedAt: binding.DueAt.Add(time.Minute), ExpiresAt: binding.DueAt.Add(15 * time.Minute),
+	}, nil
+}
+
+func TestPrivateServerDirectoryLoopbackMTLS(t *testing.T) {
+	due := time.Date(2026, time.December, 12, 2, 0, 0, 0, time.UTC)
+	store := privateTestDirectoryStore{
+		snapshotID: uuid.New(),
+		members: []uuid.UUID{
+			uuid.MustParse("12345678-1234-4234-8234-123456789abc"),
+			uuid.MustParse("22345678-1234-4234-8234-123456789abc"),
+		},
+	}
+	for _, tc := range []struct {
+		name          string
+		email, review bool
+	}{{"directory only", false, false}, {"coexists with email", true, false}, {"coexists with review", false, true}, {"all three", true, true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			usecase, err := directoryusecase.NewListDigestRecipients(store, func() time.Time { return due.Add(time.Minute) }, make([]byte, 32), 2, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			directoryHandler, err := handler.NewModeratorDirectoryHandler(usecase, privateTestIdentity)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var email *handler.EmailRecipientHandler
+			if tc.email {
+				email = privateTestHandler(t)
+			}
+			transport, clientTLS := privateTestTLS(t)
+			_, otherClientTLS := privateTestTLS(t)
+			var review *handler.ReviewAccountHandler
+			if tc.review {
+				review = privateReviewHandler(t, func(context.Context, uuid.UUID) (accountstate.Current, time.Time, error) {
+					return accountstate.Current{Known: true, Active: true}, time.Now(), nil
+				})
+			}
+			s, err := NewPrivateServer("127.0.0.1:0", transport, email, directoryHandler, review)
+			if err != nil {
+				t.Fatal(err)
+			}
+			done := make(chan error, 1)
+			go func() { done <- s.Start() }()
+			t.Cleanup(func() {
+				s.Stop()
+				select {
+				case err := <-done:
+					if err != nil {
+						t.Error(err)
+					}
+				case <-time.After(3 * time.Second):
+					t.Error("Directory listener did not stop")
+				}
+			})
+			select {
+			case <-s.Ready():
+			case <-time.After(time.Second):
+				t.Fatal("Directory listener did not become ready")
+			}
+			if tc.review {
+				conn, err := googlegrpc.NewClient(s.listener.Addr().String(), googlegrpc.WithTransportCredentials(credentials.NewTLS(clientTLS(privateProblemIdentity))))
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer conn.Close()
+				ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+				defer cancel()
+				if _, err := authv1.NewReviewAccountServiceClient(conn).ObserveAccount(ctx, privateReviewRequest()); err != nil {
+					t.Fatalf("Problem workload lost ReviewAccount access: %v", err)
+				}
+				if _, err := authv1.NewModeratorDirectoryServiceClient(conn).ListDigestRecipients(ctx, &authv1.ListDigestRecipientsRequest{}); status.Code(err) != codes.PermissionDenied {
+					t.Fatalf("Problem workload reached Directory: %v", err)
+				}
+			}
+			for _, peer := range []struct {
+				name, identity string
+				want           codes.Code
+				untrusted      bool
+			}{
+				{"authorized", privateTestIdentity, codes.OK, false},
+				{"wrong URI", privateTestIdentity + "-other", codes.PermissionDenied, false},
+				{"missing certificate", "", codes.Unavailable, false},
+				{"untrusted certificate", privateTestIdentity, codes.Unavailable, true},
+			} {
+				t.Run(peer.name, func(t *testing.T) {
+					config := clientTLS(peer.identity)
+					if peer.untrusted {
+						config.Certificates = otherClientTLS(peer.identity).Certificates
+					}
+					conn, err := googlegrpc.NewClient(s.listener.Addr().String(), googlegrpc.WithTransportCredentials(credentials.NewTLS(config)))
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer conn.Close()
+					ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+					defer cancel()
+					client := authv1.NewModeratorDirectoryServiceClient(conn)
+					request := &authv1.ListDigestRecipientsRequest{RequestId: uuid.NewString(), DueAt: timestamppb.New(due), PageSize: 1}
+					first, err := client.ListDigestRecipients(ctx, request)
+					if status.Code(err) != peer.want {
+						t.Fatalf("Directory call status %v, want %v", status.Code(err), peer.want)
+					}
+					if peer.want != codes.OK {
+						return
+					}
+					if len(first.GetUserIds()) != 1 || first.GetUserIds()[0] != store.members[0].String() || first.GetNextPageToken() == "" {
+						t.Fatal("first page missing recipient or continuation")
+					}
+					request.SnapshotId, request.PageToken = &first.SnapshotId, first.NextPageToken
+					last, err := client.ListDigestRecipients(ctx, request)
+					if err != nil || last.GetSnapshotId() != first.GetSnapshotId() || last.GetNextPageToken() != "" ||
+						len(last.GetUserIds()) != 1 || last.GetUserIds()[0] != store.members[1].String() {
+						t.Fatalf("Directory complete page failed: %v", err)
+					}
+					wantReview := codes.Unimplemented
+					if tc.review {
+						wantReview = codes.PermissionDenied
+					}
+					if _, err := authv1.NewReviewAccountServiceClient(conn).ObserveAccount(ctx, privateReviewRequest()); status.Code(err) != wantReview {
+						t.Fatalf("Notification workload was not isolated from ReviewAccount: %v", err)
+					}
+					wantEmail := codes.Unimplemented
+					if tc.email {
+						wantEmail = codes.OK
+					}
+					_, err = authv1.NewNotificationRecipientServiceClient(conn).GetEmailRecipient(ctx, &authv1.GetEmailRecipientRequest{UserId: store.members[0].String()})
+					if status.Code(err) != wantEmail {
+						t.Fatalf("Email call status %v, want %v", status.Code(err), wantEmail)
+					}
+				})
 			}
 		})
 	}
@@ -511,12 +658,6 @@ func TestPrivateReviewConstructorAndStop(t *testing.T) {
 	if s, err := NewPrivateServer("127.0.0.1:0", transport, nil, nil, h, h); err == nil {
 		s.Stop()
 		t.Fatal("multiple Review handlers accepted")
-	}
-	// Preserve the existing requirement for explicit Email+Directory composition;
-	// Review alone must not activate Directory.
-	if s, err := NewPrivateServer("127.0.0.1:0", transport, nil, &handler.ModeratorDirectoryHandler{}, h); err == nil {
-		s.Stop()
-		t.Fatal("Directory registered")
 	}
 	legacy, err := NewPrivateServer("127.0.0.1:0", transport, privateTestHandler(t), &handler.ModeratorDirectoryHandler{})
 	if err != nil {
