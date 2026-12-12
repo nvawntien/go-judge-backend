@@ -14,6 +14,7 @@ import (
 	"go-judge-system/pkg/config"
 	"go-judge-system/pkg/logger"
 	"go-judge-system/pkg/metrics"
+	notificationKafka "go-judge-system/services/notification/internal/adapter/inbound/kafka"
 	"go-judge-system/services/notification/internal/adapter/outbound/revocation"
 	"go-judge-system/services/notification/internal/container"
 	"go-judge-system/services/notification/internal/domain/auth"
@@ -68,5 +69,42 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool) (*container.App, fu
 		cleanup()
 		return nil, nil, fail
 	}
+	if os.Getenv("NOTIFICATION_ENABLE_MODERATION") == "true" {
+		brokerStartup, stopBrokerStartup := context.WithTimeout(ctx, 5*time.Second)
+		defer stopBrokerStartup()
+		group, openErr := notificationKafka.OpenModerationGroup(brokerStartup, os.Getenv("KAFKA_BROKERS"))
+		if openErr != nil {
+			if app.Close(context.Background()) != nil {
+				// Main must terminate; do not release shared dependencies under a live worker.
+				return nil, nil, fail
+			}
+			cleanup()
+			return nil, nil, fail
+		}
+		assets := os.Getenv("NOTIFICATION_EVENT_CONTRACTS_DIR")
+		if assets == "" {
+			assets = "/app/contracts/events"
+		}
+		if app.EnableModeration(ctx, brokerStartup, pool, os.DirFS(assets), group) != nil {
+			if app.Close(context.Background()) != nil {
+				// Main must terminate; do not release shared dependencies under a live worker.
+				return nil, nil, fail
+			}
+			cleanup()
+			return nil, nil, fail
+		}
+	}
 	return app, cleanup, nil
+}
+
+func validateModerationSelection(getenv func(string) string) error {
+	switch getenv("NOTIFICATION_ENABLE_MODERATION") {
+	case "", "false":
+		return nil
+	case "true":
+		if getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" {
+			return nil
+		}
+	}
+	return errors.New("Notification moderation requires enabled Inbox/Realtime and explicit supported selection")
 }

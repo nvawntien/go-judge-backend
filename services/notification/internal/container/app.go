@@ -8,10 +8,12 @@ import (
 
 // App owns the HTTP listener and, for the minimum runtime, the version polling hub.
 type App struct {
-	Config Config
-	Server *http.Server
-	stop   context.CancelFunc
-	done   <-chan struct{}
+	Config       Config
+	Server       *http.Server
+	stop         context.CancelFunc
+	done         <-chan struct{}
+	workerDone   <-chan struct{}
+	WorkerErrors <-chan error
 }
 
 func New(ctx context.Context, cfg Config, verifySchema func(context.Context) error) (*App, error) {
@@ -48,6 +50,13 @@ func (a *App) Close(ctx context.Context) error {
 			if err == nil {
 				err = bounded.Err()
 			}
+		}
+	}
+	if a.workerDone != nil {
+		select {
+		case <-a.workerDone:
+		case <-bounded.Done():
+			err = errors.Join(err, bounded.Err())
 		}
 	}
 	return err
