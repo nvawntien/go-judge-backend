@@ -18,3 +18,8 @@
 
 ## Next action
 - Obtain focused current-head review and required hosted CI for PR177. Use the existing [campaign ownership matrix](https://github.com/nvawntien/astracode/issues/94#issuecomment-7654378948) for the remaining adoption and staging handoffs.
+
+## I01/I03 local integration
+- Combined #177 with #212 in an isolated local integration tree. Preserve the reviewed default-off consumer and its startup/lifetime/cleanup handling alongside the Gin business router and shared process telemetry. Witness the two slices separately through their PRs.
+- Exact consumer source current PostgreSQL (23.65s) and Kafka (33.10s) receipts are linked in [PR177 fixture evidence](https://github.com/nvawntien/astracode/pull/177#issuecomment-7655031764). The separate startup timeout remains in the record.
+- Combined Notification module race suite, vet and strict OpenSpec passed. The approved product paths still require their own source verdict, hosted checks and staged evidence.
