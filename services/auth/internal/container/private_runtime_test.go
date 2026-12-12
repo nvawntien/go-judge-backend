@@ -3,6 +3,7 @@ package container
 import (
 	"context"
 	"crypto/x509"
+	"encoding/base64"
 	"encoding/pem"
 	"errors"
 	"net/http"
@@ -215,16 +216,77 @@ func TestPrivateFeatureSelectionsRequireIndependentConfig(t *testing.T) {
 	env := privateEnvironment(t)
 	env["AUTH_PRIVATE_REVIEW_DATABASE_URL"] = "postgres://auth_review@localhost/auth_db"
 	env["AUTH_PRIVATE_PROBLEM_URI"] = "spiffe://astracode/problem-service"
-	for _, selection := range []string{"email-recipient", "review-account", "email-recipient,review-account"} {
-		env["AUTH_PRIVATE_ENABLE_FEATURES"] = selection
-		if _, err := loadPrivateConfig(func(k string) string { return env[k] }); err != nil {
-			t.Fatalf("valid %s rejected", selection)
-		}
+	directoryKeyPath := filepath.Join(t.TempDir(), "directory.key")
+	if err := os.WriteFile(directoryKeyPath, []byte(base64.StdEncoding.EncodeToString(make([]byte, 32))+"\n"), 0600); err != nil {
+		t.Fatal(err)
 	}
-	for _, selection := range []string{"review-account,email-recipient", "review-account,review-account", "email-recipient,review-account,moderator-directory", "moderator-directory", "review-account,"} {
+	env["AUTH_PRIVATE_DIRECTORY_DATABASE_URL"] = "postgres://auth_directory@localhost/auth_db"
+	env["AUTH_PRIVATE_DIRECTORY_SIGNING_KEY_FILE"] = directoryKeyPath
+	for _, tc := range []struct {
+		selection                string
+		email, review, directory bool
+	}{
+		{"email-recipient", true, false, false},
+		{"review-account", false, true, false},
+		{"moderator-directory", false, false, true},
+		{"email-recipient,review-account", true, true, false},
+		{"moderator-directory,email-recipient", true, false, true},
+		{"review-account,moderator-directory", false, true, true},
+		{"moderator-directory,review-account,email-recipient", true, true, true},
+	} {
+		t.Run(tc.selection, func(t *testing.T) {
+			env["AUTH_PRIVATE_ENABLE_FEATURES"] = tc.selection
+			cfg, err := loadPrivateConfig(func(k string) string {
+				switch k {
+				case "AUTH_PRIVATE_DATABASE_URL":
+					if !tc.email {
+						t.Fatal("read disabled Email credentials")
+					}
+				case "AUTH_PRIVATE_REVIEW_DATABASE_URL", "AUTH_PRIVATE_PROBLEM_URI":
+					if !tc.review {
+						t.Fatal("read disabled ReviewAccount credentials")
+					}
+				case "AUTH_PRIVATE_DIRECTORY_DATABASE_URL", "AUTH_PRIVATE_DIRECTORY_SIGNING_KEY_FILE":
+					if !tc.directory {
+						t.Fatal("read disabled Directory credentials")
+					}
+				case "AUTH_PRIVATE_NOTIFICATION_URI":
+					if !tc.email && !tc.directory {
+						t.Fatal("read disabled Notification ACL")
+					}
+				}
+				return env[k]
+			})
+			if err != nil || cfg.emailEnabled != tc.email || cfg.reviewEnabled != tc.review || cfg.directoryEnabled != tc.directory {
+				t.Fatalf("invalid feature selection: %v", err)
+			}
+		})
+	}
+	for _, selection := range []string{"review-account,review-account", "moderator-directory,email-recipient,moderator-directory", "review-account,", "unrecognized"} {
 		env["AUTH_PRIVATE_ENABLE_FEATURES"] = selection
 		if _, err := loadPrivateConfig(func(k string) string { return env[k] }); err != errPrivateRuntime {
-			t.Fatal("unsupported feature combination accepted")
+			t.Fatal("unsupported or duplicate feature accepted")
+		}
+	}
+	env["AUTH_PRIVATE_ENABLE_FEATURES"] = "email-recipient,review-account,moderator-directory"
+	for _, bad := range []string{"", env["AUTH_PRIVATE_DATABASE_URL"], env["AUTH_PRIVATE_REVIEW_DATABASE_URL"]} {
+		if _, err := loadPrivateConfig(func(k string) string {
+			if k == "AUTH_PRIVATE_DIRECTORY_DATABASE_URL" {
+				return bad
+			}
+			return env[k]
+		}); err != errPrivateRuntime {
+			t.Fatal("missing or reused Directory identity accepted")
+		}
+	}
+	for _, key := range []string{"AUTH_PRIVATE_DIRECTORY_SIGNING_KEY_FILE", "AUTH_PRIVATE_PROBLEM_URI"} {
+		if _, err := loadPrivateConfig(func(k string) string {
+			if k == key {
+				return env["AUTH_PRIVATE_NOTIFICATION_URI"]
+			}
+			return env[k]
+		}); err != errPrivateRuntime {
+			t.Fatalf("invalid key file or shared ACL accepted: %s", key)
 		}
 	}
 	env["AUTH_PRIVATE_ENABLE_FEATURES"] = "email-recipient,review-account"
@@ -332,4 +394,38 @@ func TestPrivateRuntimeObservabilityPreservesDisabledIsolation(t *testing.T) {
 		t.Fatal("observer injection activated disabled runtime")
 	}
 	close()
+}
+
+func TestPrivateDirectoryDatabaseRequiresWritablePrimary(t *testing.T) {
+	for _, tc := range []struct {
+		name                         string
+		writable, privileges, wantOK bool
+	}{
+		{name: "standby"},
+		{name: "read-only primary"},
+		{name: "writable primary with insufficient or excessive grants", writable: true},
+		{name: "writable primary with restricted role", writable: true, privileges: true, wantOK: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			mock.ExpectQuery("SELECT current_database").WillReturnRows(sqlmock.NewRows([]string{"database", "version", "applied"}).AddRow("auth_db", schema.AuthVersion, true))
+			mock.ExpectQuery(regexp.QuoteMeta("SELECT NOT pg_is_in_recovery() AND current_setting('transaction_read_only') = 'off'")).
+				WillReturnRows(sqlmock.NewRows([]string{"writable"}).AddRow(tc.writable))
+			if tc.writable {
+				mock.ExpectQuery(regexp.QuoteMeta(directoryPrivilegesSQL)).WithArgs("auth_runtime", "auth_email", "auth_review").
+					WillReturnRows(sqlmock.NewRows([]string{"allowed"}).AddRow(tc.privileges))
+			}
+			err = verifyDirectoryDatabase(context.Background(), db, "auth_runtime", "auth_email", "auth_review")
+			if (tc.wantOK && err != nil) || (!tc.wantOK && err != errPrivateRuntime) {
+				t.Fatalf("unexpected Directory readiness: %v", err)
+			}
+			if err := mock.ExpectationsWereMet(); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
 }
