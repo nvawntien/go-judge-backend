@@ -6,6 +6,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import yaml
+
 import gitops
 from test_notification_release import v3
 from policy import ARTIFACT_V3
@@ -14,6 +16,50 @@ from test_policy import fixture
 
 
 class GitOps(unittest.TestCase):
+    def test_moderation_kafka_path_is_limited_to_s2_and_tcp9092(self):
+        def network_policies(rendered):
+            return {
+                (resource["metadata"].get("namespace"), resource["metadata"]["name"]): resource["spec"]
+                for resource in yaml.safe_load_all(rendered)
+                if resource and resource["kind"] == "NetworkPolicy"
+            }
+
+        root = Path(__file__).resolve().parents[2]
+        staging = network_policies(gitops.render(root, {
+            "apiVersion": "kustomize.config.k8s.io/v1beta1",
+            "kind": "Kustomization",
+            "resources": ["../../overlays/staging"],
+            "components": ["../../components/on-demand"],
+        }))
+        testing = network_policies(subprocess.check_output([
+            "kustomize", "build", str(root / "infra/kubernetes/overlays/testing"),
+        ], text=True))
+        namespace = "astracode-app"
+        egress = (namespace, "moderation-to-kafka")
+        ingress = (namespace, "kafka-from-moderation")
+        clients = {
+            "matchExpressions": [{
+                "key": "app.kubernetes.io/name",
+                "operator": "In",
+                "values": ["notification-service", "problem-service"],
+            }],
+        }
+        broker = {"matchLabels": {"app.kubernetes.io/name": "kafka"}}
+        kafka_port = [{"protocol": "TCP", "port": 9092}]
+        self.assertEqual(staging[egress], {
+            "podSelector": clients,
+            "policyTypes": ["Egress"],
+            "egress": [{"to": [{"podSelector": broker}], "ports": kafka_port}],
+        })
+        self.assertEqual(staging[ingress], {
+            "podSelector": broker,
+            "policyTypes": ["Ingress"],
+            "ingress": [{"from": [{"podSelector": clients}], "ports": kafka_port}],
+        })
+        self.assertEqual(staging[namespace, "kafka"], testing[namespace, "kafka"])
+        self.assertNotIn(egress, testing)
+        self.assertNotIn(ingress, testing)
+
     def test_v3_preserves_four_owner_format_and_notification_digest(self):
         payload = v3(3)
         payload["images"]["kafka-init"] = payload["images"]["kafka"]
