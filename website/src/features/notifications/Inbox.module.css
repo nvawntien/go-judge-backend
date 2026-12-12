@@ -259,7 +259,6 @@
   background: var(--error-bg);
 }
 
-.error h3,
 .conflict {
   color: var(--error);
 }
