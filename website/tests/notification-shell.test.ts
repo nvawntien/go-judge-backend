@@ -202,6 +202,34 @@ it('moves focus into the nonmodal inbox, restores it on Escape, and renders the 
   expect(document.activeElement).toBe(bell);
 });
 
+it('keeps keyboard focus in the inbox when Retry removes the error and restores bell focus on Escape', async () => {
+  view = await renderReact(tree(true));
+  const bell = notificationButton();
+  await act(async () => bell.click());
+
+  vi.mocked(api.listMyNotifications).mockRejectedValueOnce(new ApiError('offline', 503, 1));
+  const refresh = dialog()!.querySelector<HTMLButtonElement>(
+    '[aria-label="Refresh notifications"]',
+  )!;
+  await act(async () => refresh.click());
+
+  const retry = [...dialog()!.querySelectorAll('button')].find(
+    (button) => button.textContent === 'Retry',
+  )!;
+  retry.focus();
+  await act(async () => retry.click());
+  expect(retry.isConnected).toBe(false);
+  expect(document.activeElement).toBe(dialog()?.querySelector('h2'));
+
+  await act(async () =>
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    ),
+  );
+  expect(dialog()).toBeNull();
+  expect(document.activeElement).toBe(bell);
+});
+
 it('announces stream recovery independently of REST and does not discard authorized rows', async () => {
   view = await renderReact(tree(true));
   await act(async () => notificationButton().click());
