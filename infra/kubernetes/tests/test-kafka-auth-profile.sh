@@ -34,7 +34,7 @@ password=$(openssl rand -hex 20)
 printf 'store=%s\n' "$password" > "$fixture/password.properties"
 keytool -importcert -noprompt -alias fixture-ca -file "$fixture/ca.pem" \
     -storetype PKCS12 -keystore "$fixture/trust.p12" -storepass "$password" >/dev/null 2>&1
-for identity in broker admin submission judge problem notification unprivileged; do
+for identity in broker admin submission judge problem notification topic-init unprivileged; do
     openssl req -new -newkey rsa:2048 -nodes -subj "/CN=$identity" \
         -keyout "$fixture/$identity.key" -out "$fixture/$identity.csr" >/dev/null 2>&1
     if [[ "$identity" == broker ]]; then
@@ -168,8 +168,6 @@ wait_ready tls
 echo 'PASS authenticated KRaft broker/controller restart on the same disposable data'
 topic=astracode.problem.events
 group=notification-moderation-v1
-bin topics --bootstrap-server "$endpoint" --command-config /fixture/admin.properties \
-    --create --topic "$topic" --partitions 1 --replication-factor 1 --config retention.ms=604800000 >/dev/null
 acl() {
     bin acls --bootstrap-server "$endpoint" --command-config /fixture/admin.properties --add "$@" >/dev/null
 }
@@ -182,6 +180,15 @@ acl --allow-principal User:CN=submission --operation Read --group submission-ser
 acl --allow-principal User:CN=judge --operation Read --topic judge.submission.jobs
 acl --allow-principal User:CN=judge --operation Read --group judge-worker-v1
 acl --allow-principal User:CN=judge --operation Write --topic judge.submission.results --topic judge.submission.jobs.dlt
+phase=authenticated-topic-init
+acl --allow-principal User:CN=topic-init --operation Create --operation Describe \
+    --topic judge.submission.jobs --topic judge.submission.jobs.dlt --topic judge.submission.results --topic "$topic"
+exec_broker env KAFKA_BOOTSTRAP_SERVER="$endpoint" KAFKA_TLS_ENABLED=true \
+    KAFKA_COMMAND_CONFIG=/fixture/topic-init.properties bash -s < "$root/infra/kafka/kafka-init.sh"
+description=$(bin topics --bootstrap-server "$endpoint" --command-config /fixture/admin.properties --describe --topic "$topic")
+[[ "$description" == *$'PartitionCount: 1'* && "$description" == *$'ReplicationFactor: 1'* ]]
+[[ "$description" == *cleanup.policy=delete* && "$description" == *retention.ms=604800000* ]]
+echo 'PASS existing initializer provisioned the approved topic using literal Create/Describe ACLs'
 produce() {
     bin console-producer --bootstrap-server "$endpoint" --topic "$2" \
         --producer.config "/fixture/$1.properties" --producer-property enable.idempotence=true \
