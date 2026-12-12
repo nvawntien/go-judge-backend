@@ -179,14 +179,48 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 DECLARE
     runtime name := split_part(current_database(),'_',1) || '_runtime';
     rel record;
+    columns text;
 BEGIN
     IF runtime='notification_runtime' THEN
         -- Exact Notification grants match the reviewed owning fixture, not generic CRUD.
         REVOKE ALL ON ALL TABLES IN SCHEMA public FROM notification_runtime;
-        GRANT SELECT ON ALL TABLES IN SCHEMA public TO notification_runtime;
+        -- Keep reads explicit: reconciliation must not admit private guards or
+        -- newly introduced tables, even transiently in this transaction.
+        GRANT SELECT ON public.goose_db_version,public.event_receipts,public.effect_receipts,
+          public.recipient_state,public.inbox_items,public.channel_deliveries,public.reminder_fact_aliases,
+          public.delivery_attempts,public.attempt_evidence,public.digest_batches,public.digest_recipients,
+          public.transport_dispositions TO notification_runtime;
+        FOR rel IN SELECT oid,oid::regclass AS obj,relowner FROM pg_class
+                   WHERE oid IN (to_regclass('public.notification_effect_target_guards'),
+                                 to_regclass('public.notification_position_guards'))
+        LOOP
+            EXECUTE format('REVOKE ALL ON TABLE %s FROM notification_runtime, PUBLIC',rel.obj);
+            SELECT string_agg(quote_ident(attname),',') INTO columns FROM pg_attribute
+                WHERE attrelid=rel.oid AND attnum>0 AND NOT attisdropped;
+            EXECUTE format('REVOKE ALL (%s) ON TABLE %s FROM notification_runtime, PUBLIC',columns,rel.obj);
+            -- Other ACL holders or inherited/predefined-role authority cannot
+            -- be repaired by revoking the runtime's direct table grant.
+            IF rel.relowner <> 'notification_owner'::regrole OR EXISTS (
+                SELECT FROM aclexplode((SELECT relacl FROM pg_class WHERE oid=rel.oid)) a
+                WHERE a.grantee<>rel.relowner
+            ) OR EXISTS (
+                SELECT FROM pg_attribute c CROSS JOIN LATERAL aclexplode(c.attacl) a
+                WHERE c.attrelid=rel.oid AND a.grantee<>rel.relowner
+            ) OR EXISTS (
+                SELECT FROM pg_roles r WHERE
+                  (r.rolname='notification_runtime' OR pg_has_role('notification_runtime',r.oid,'MEMBER')
+                   OR r.rolname='notification_service' OR
+                     (to_regrole('notification_service') IS NOT NULL AND
+                      pg_has_role(to_regrole('notification_service'),r.oid,'MEMBER')))
+                  AND (has_table_privilege(r.oid,rel.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                       OR has_any_column_privilege(r.oid,rel.oid,'SELECT,INSERT,UPDATE,REFERENCES'))
+            ) THEN
+                RAISE EXCEPTION 'Notification guard is not owner-private';
+            END IF;
+        END LOOP;
         IF to_regclass('public.notification_effect_target_guards') IS NOT NULL THEN
-            REVOKE ALL ON public.notification_effect_target_guards FROM notification_runtime;
-            REVOKE ALL (target_id,changed) ON public.notification_effect_target_guards FROM notification_runtime;
+            REVOKE ALL ON FUNCTION public.notification_serialize_effect_targets(),
+              public.notification_recheck_effect_target() FROM notification_runtime, PUBLIC;
         END IF;
         GRANT INSERT ON public.event_receipts,public.effect_receipts,public.recipient_state,public.inbox_items,
           public.channel_deliveries,public.reminder_fact_aliases,public.delivery_attempts,public.attempt_evidence,
@@ -196,8 +230,10 @@ BEGIN
         GRANT UPDATE ON public.channel_deliveries,public.delivery_attempts,public.digest_batches,public.digest_recipients TO notification_runtime;
         GRANT UPDATE(category) ON public.transport_dispositions TO notification_runtime;
         IF to_regclass('public.notification_position_guards') IS NOT NULL THEN
-         REVOKE ALL ON public.notification_position_guards FROM notification_runtime;
-         REVOKE ALL (topic,partition,offset_value) ON public.notification_position_guards FROM notification_runtime;
+         GRANT SELECT ON public.event_conflict_incidents,public.event_conflict_recoveries,
+           public.digest_run_state,public.digest_requests,public.digest_rpc_operations,
+           public.digest_directory_members,public.digest_effect_attempts TO notification_runtime;
+         REVOKE ALL ON FUNCTION public.notification_lock_position(text,integer,bigint) FROM notification_runtime, PUBLIC;
          GRANT EXECUTE ON FUNCTION public.notification_lock_position(text,integer,bigint) TO notification_runtime;
          GRANT INSERT ON public.event_conflict_incidents,public.digest_run_state,public.digest_requests,
            public.digest_rpc_operations,public.digest_directory_members,public.digest_effect_attempts TO notification_runtime;
@@ -207,6 +243,21 @@ BEGIN
            ON public.digest_requests TO notification_runtime;
          GRANT UPDATE(calls,window_started_at,window_calls) ON public.digest_rpc_operations TO notification_runtime;
         END IF;
+        -- Only the position-lock entry point may be executable by runtime.
+        FOR rel IN SELECT oid,proowner,proacl FROM pg_proc WHERE oid IN (
+            to_regprocedure('public.notification_serialize_effect_targets()'),
+            to_regprocedure('public.notification_recheck_effect_target()'),
+            to_regprocedure('public.notification_lock_position(text,integer,bigint)'))
+        LOOP
+            IF rel.proowner <> 'notification_owner'::regrole OR EXISTS (
+                SELECT FROM aclexplode(coalesce(rel.proacl,acldefault('f',rel.proowner))) a
+                WHERE a.grantee<>rel.proowner AND NOT (
+                    rel.oid=coalesce(to_regprocedure('public.notification_lock_position(text,integer,bigint)'),0)
+                    AND a.grantee='notification_runtime'::regrole AND NOT a.is_grantable)
+            ) THEN
+                RAISE EXCEPTION 'Notification guard function privileges exceed scope';
+            END IF;
+        END LOOP;
         RETURN;
     END IF;
     -- Problem lifecycle runtime grants for the authoritative version-8 prefix.
