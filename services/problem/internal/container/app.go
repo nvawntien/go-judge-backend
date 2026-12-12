@@ -20,11 +20,12 @@ import (
 )
 
 type App struct {
-	Metrics *metrics.Server
-	Config  *config.Config
-	Router  *http.Router
-	GRPC    *grpc.Server
-	Logger  *zap.Logger
+	Metrics           *metrics.Server
+	Config            *config.Config
+	Router            *http.Router
+	GRPC              *grpc.Server
+	Logger            *zap.Logger
+	communityProducer *CommunityProducer
 }
 
 func NewApp(
@@ -44,6 +45,21 @@ func (a *App) Run() error {
 	defer a.Metrics.Close()
 	pkglogger.ServiceStarted(startupCtx, a.Logger, a.Router.Ready(), a.GRPC.Ready())
 	a.Router.SetupRoutes()
+
+	// Stop and join the existing bounded relay on every HTTP/gRPC exit path.
+	// No producer is started by the default, unregistered application.
+	producerCtx, stopProducer := context.WithCancel(startupCtx)
+	producerErrCh := make(chan error, 1)
+	producerDone := make(chan struct{})
+	if a.communityProducer != nil {
+		go func() {
+			defer close(producerDone)
+			producerErrCh <- a.communityProducer.runWhenReady(producerCtx, a.Router.Ready())
+		}()
+		defer func() { stopProducer(); <-producerDone }()
+	} else {
+		defer stopProducer()
+	}
 
 	httpPort := fmt.Sprintf("%d", a.Config.Server.Port)
 	grpcPort := fmt.Sprintf("%d", a.Config.Server.GRPCPort)
@@ -65,6 +81,13 @@ func (a *App) Run() error {
 	defer signal.Stop(signalCh)
 
 	select {
+	case err := <-producerErrCh:
+		if err == nil {
+			err = errors.New("moderation relay stopped")
+		}
+		// A stopped/unhealthy relay is a service failure, never a silent loss of
+		// publication progress while moderation continues accepting new commands.
+		return errors.Join(fmt.Errorf("moderation relay stopped: %w", err), a.shutdownHTTP(httpErrCh, grpcErrCh))
 	case err := <-httpErrCh:
 		a.GRPC.Stop()
 		grpcErr := <-grpcErrCh
