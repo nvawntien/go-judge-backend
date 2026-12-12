@@ -369,7 +369,8 @@ class Supervisor:
                  'KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE':'false','KAFKA_CFG_NUM_PARTITIONS':'1',
                  'KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR':'1','KAFKA_CFG_OFFSETS_TOPIC_NUM_PARTITIONS':'1',
                  'KAFKA_CFG_TRANSACTION_STATE_LOG_REPLICATION_FACTOR':'1','KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR':'1',
-                 'KAFKA_CFG_GROUP_INITIAL_REBALANCE_DELAY_MS':'0','KAFKA_HEAP_OPTS':'-Xms128m -Xmx256m'}
+                 'KAFKA_CFG_GROUP_INITIAL_REBALANCE_DELAY_MS':'0','KAFKA_HEAP_OPTS':'-Xms128m -Xmx256m',
+                 'JAVA_TOOL_OPTIONS':'-XX:ActiveProcessorCount=1'}
                 options=[item for key,value in settings.items() for item in ('-e',key+'='+value)]
                 self.docker('create','create','--name',self.name,'--cpus=1','--memory=512m','--memory-swap=512m','--pids-limit=128','--shm-size=64m','--user','1001:0','--publish','127.0.0.1:'+port+':9094','--tmpfs',data_path+':'+mount,'--label','astracode.notification.fixture='+source,'--label','astracode.notification.owner='+self.token,*options,image_id,limit=20)
             else:
