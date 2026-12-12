@@ -7,7 +7,10 @@ Membership entries are default-off. S2 renders the selected `notification-envoy.
 with `--notifications --membership --output-dir <separate-directory>`. The Membership
 profile strips caller-supplied `X-User-Premium-Until` and forwards only a valid signed
 `premium_until` string on protected routes.
-Other routes and their existing authorization are unchanged.
+Quiz authoring and moderation entries are default-off. To prepare the S2 profile,
+render with `--notifications --membership --quiz-moderation --output-dir <separate-directory>`.
+These four operations return `Cache-Control: no-store`, including on gateway authentication denial.
+Problem checks the session, contributor ownership and moderation permissions.
 All protected routes accept exactly one access-token credential (cookie OR Bearer),
 verify HS256 and require nonempty string `sub`/`username`, a known `role` and numeric
 nonnegative integer `iat`. They propagate `sub`, `role`, `username`, `iat` into
@@ -82,6 +85,10 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | GET | `/api/v1/admin/users/{user_id}/membership` | auth-service | Required | Admin | None | 3s | Default off; S2 Membership profile |
 | POST | `/api/v1/admin/users/{user_id}/membership` | auth-service | Required | Admin | None | 3s | Default off; S2 Membership profile |
 | DELETE | `/api/v1/admin/users/{user_id}/membership` | auth-service | Required | Admin | None | 3s | Default off; S2 Membership profile |
+| PUT | `/api/v1/quizzes/{quiz_id}/draft` | problem-service | Required | Authenticated; current Quiz author | None | 3s | Default off; S2 Quiz moderation profile |
+| POST | `/api/v1/quizzes/{quiz_id}/reviews` | problem-service | Required | Authenticated; current Quiz author and eligible contributor | None | 3s | Default off; S2 Quiz moderation profile |
+| POST | `/api/v1/content-reviews/{review_id}/claim` | problem-service | Required | Moderator/Admin; current moderation access | None | 3s | Default off; S2 Quiz moderation profile |
+| POST | `/api/v1/content-reviews/{review_id}/decisions` | problem-service | Required | Moderator/Admin; current moderation access and claim | None | 3s | Default off; S2 Quiz moderation profile |
 
 Additional edge routes: GET `/envoy-health` returns 200; GET
 `/events/submissions/{submission_id}` goes to Submission with timeout 0 and idle
