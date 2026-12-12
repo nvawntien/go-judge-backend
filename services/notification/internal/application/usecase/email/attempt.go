@@ -46,6 +46,13 @@ func (c Controller) ProcessAttempt(ctx context.Context, authority AttemptAuthori
 
 	decision := local.Decision
 	if decision.Decision == "" || decision.Decision == entity.DecisionDeferred {
+		if decision.Decision == "" {
+			// The locked primary confirmed a claim without an assessment.
+			// Recovery expects an explicit unknown observation bound to it.
+			local.Decision = entity.ReminderDecision{
+				Binding: binding, Decision: entity.DecisionUnknown, Category: entity.RecoveryUnknown,
+			}
+		}
 		remote, err := authority.Authorize(ctx, binding, local)
 		if err != nil {
 			return entity.AttemptState{}, safe(err)

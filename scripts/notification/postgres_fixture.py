@@ -28,6 +28,7 @@ KAFKA_IMAGE='bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d
 EFFECT_TARGET_CANDIDATE='openspec/changes/add-notifications-core/contracts/effect-target-insert-guard.candidate.sql'
 EMAIL_CANDIDATE=Path('openspec/changes/add-notification-email-delivery/contracts')
 PLANS={
+ 'email-delivery':(POSTGRES_PACKAGE,[],{'TestOfficialEmailDeliverySQL':'email_delivery_official_live_test.go'}),
  'email-candidate':(POSTGRES_PACKAGE,[],{
   'TestEmailCandidateSQLPostLockDeadline':'email_delivery_candidate_sql_test.go',
   'TestEmailCandidateSQLDurableInvariants':'email_delivery_campaign_sql_test.go'}),
@@ -211,7 +212,7 @@ class Supervisor:
         def text(value):return value.decode('utf-8',errors='replace') if isinstance(value,bytes) else (value or '')
         details='--- stdout ---\n'+text(out)+'\n--- stderr ---\n'+text(err)
         secrets={v for k,v in env.items() if v and any(part in k.upper() for part in ('PASSWORD','SECRET','TOKEN'))}
-        if self.env.get('SLICE')=='email-candidate':secrets.update(getattr(self,'email_redactions',[]))
+        if self.env.get('SLICE') in ('email-candidate','email-delivery'):secrets.update(getattr(self,'email_redactions',[]))
         secrets=sorted(secrets,key=len,reverse=True)
         for value in secrets:details=details.replace(value,'[redacted]')
         path=self.state/(label+'.'+reason+'.log');data=details.encode('utf-8');path.write_bytes(data)
@@ -273,6 +274,17 @@ class Supervisor:
         if any(k in self.env for k in ('NOTIFICATION_FIXTURE_ENROLLED','NOTIFICATION_FIXTURE_STATE')):raise FixtureFailure('Inherited fixture enrollment/state is forbidden')
         selected=self.env.get('SLICE') or 'foundation'
         email=selected=='email-candidate'
+        delivery=selected=='email-delivery'
+        if delivery:
+            source=self.env.get('NOTIFICATION_EMAIL_SOURCE_SHA','')
+            if (not re.fullmatch('[0-9a-f]{40}',source)
+                or self.env.get('NOTIFICATION_EMAIL_RESOURCE_AUTH_REF')!=self.env['NOTIFICATION_RESOURCE_AUTH_REF']):
+                raise FixtureFailure('Separate exact-source Delivery SQL authorization required')
+            prefix=sorted((self.root/'services/notification/migrations').glob('*.sql'))
+            if [p.name[:5] for p in prefix]!=['00001','00002','00003','00004','00005']:
+                raise FixtureFailure('Delivery requires exactly the official Notification prefix 00001–00005')
+            if hashlib.sha256(prefix[3].read_bytes()).hexdigest()!='30e8d53b441064d26575db2d2e7256f5e9afd6ce5bf667ce02fcf129e93b5a8b':
+                raise FixtureFailure('Coordination migration differs from the reviewed artifact')
         if email:
             if self.env.get('NOTIFICATION_EMAIL_CANDIDATE_ALLOW')!='1' or self.env.get('NOTIFICATION_EMAIL_RESOURCE_AUTH_REF')!=self.env['NOTIFICATION_RESOURCE_AUTH_REF']:raise FixtureFailure('Separate exact-source email candidate authorization required')
             if not all((self.root/EMAIL_CANDIDATE/name).is_file() for name in ['email-delivery.candidate.sql','email-fixture-grants.candidate.sql']):raise FixtureFailure('Missing exact Email candidate SQL/grants')
@@ -307,6 +319,9 @@ class Supervisor:
         if broker:artifacts.append(self.root/'scripts/test-notification-kafka.sh')
         elif auth:artifacts.extend([self.root/'services/auth/migrations/00001_initial_schema.sql',*sorted((self.root/AUTH_DIRECTORY_CANDIDATE).glob('*.sql'))])
         else:artifacts.extend([self.root/'scripts/notification/fixture-roles.sql',*sorted((self.root/'services/notification/migrations').glob('*.sql'))])
+        if delivery:
+            artifacts.extend([self.root/'scripts/notification/email-delivery-fixture-grants.sql',
+                self.root/'scripts/notification/image_identity.py',*[self.root/'scripts/notification/testdata/postgres-15.6'/(name+'.json') for name in ('index','manifest','config')]])
         if selected in ('managed','coordination'):artifacts.append(self.root/'infra/postgres/managed/owner.sql')
         self.receipt.update(slice=selected,test_groups=tests,artifact_sha256={str(p.relative_to(self.root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts})
         if email:
@@ -322,6 +337,11 @@ class Supervisor:
                 self.command('c06_lifecycle',[str(venv/'bin/python'),'docs/architecture/contracts/notification/checks/validate-lifecycle.py'],limit=5)
                 self.command('c06_ready_ancestor',['git','merge-base','--is-ancestor',ready,'HEAD'],limit=5)
                 self.receipt.update(measurement_authorization=self.env['NOTIFICATION_C06_MEASUREMENT_AUTH_REF'],f_ready_ancestor=ready,c06_budget_seconds={'preparation':40,'test_envelope':225,'postchecks':5,'cleanup':30,'wrapper':210,'go_test':220,'round':15,'rounds':10,'member_lifecycle':35})
+            if delivery:
+                source=self.command('delivery_source',['git','rev-parse','HEAD'],limit=5).strip()
+                dirty=self.command('delivery_source_clean',['git','status','--porcelain','--untracked-files=all'],limit=5).strip()
+                if source!=self.env['NOTIFICATION_EMAIL_SOURCE_SHA'] or dirty:
+                    raise FixtureFailure('Delivery fixture requires the clean authorized source')
             endpoint=self.command('docker_context',['docker','context','inspect','default','--format','{{.Endpoints.docker.Host}}'],limit=5).strip()
             if endpoint!='unix:///var/run/docker.sock':raise FixtureFailure('Nonlocal Docker endpoint')
             active=self.docker('active_fixtures','ps','--format','{{.Labels}}',limit=5)
@@ -362,7 +382,7 @@ class Supervisor:
             # Their existing enrollment contract calls this the realtime family.
             if selected=='realtime-revision':self.env['SLICE']='realtime'
             owner_password=uuid.uuid4().hex+uuid.uuid4().hex;runtime_password=uuid.uuid4().hex
-            if email:self.email_redactions=[owner_password,runtime_password]
+            if email or delivery:self.email_redactions=[owner_password,runtime_password]
             self.env['POSTGRES_PASSWORD']=owner_password
             intent=self.state/'intent.json'
             with intent.open('w') as stream:
@@ -433,6 +453,9 @@ class Supervisor:
                 roles=(self.root/AUTH_DIRECTORY_CANDIDATE/'fixture-grants.candidate.sql' if auth else self.root/'scripts/notification/fixture-roles.sql').read_text()
                 marker=('AstraCode disposable Auth directory candidate:' if auth else 'AstraCode disposable Notification fixture:')+source
                 self.docker('runtime_roles','exec','-i',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d',database,'-v','pw='+runtime_password,'-v','marker='+marker,input=roles,limit=10)
+                if delivery:
+                    grants=(self.root/'scripts/notification/email-delivery-fixture-grants.sql').read_text()
+                    self.docker('delivery_fixture_grants','exec','-i',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d',database,input=grants,limit=5)
                 if email:
                     candidate=(self.root/EMAIL_CANDIDATE/'email-delivery.candidate.sql').read_text()
                     self.docker('email_candidate_sql','exec','-i',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d',database,input=candidate,limit=10)
@@ -496,7 +519,7 @@ class Supervisor:
                 self.command('migrate_reapply',migrate+['up'],env=owner_env,limit=20)
             if not broker:
                 expected_tables = 2 if auth else (20 if schema4 else 12 if schema3 else 11)
-                if email:expected_tables += 1
+                if email or delivery:expected_tables += 1
                 self.docker('catalog','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d',database,'-c',"SELECT 1/((count(*)="+str(expected_tables)+")::int) FROM pg_tables WHERE schemaname='public' AND tablename<>'goose_db_version'",limit=5)
             self.receipt['fixture_result']='passed';result=0
         except (FixtureTimeout,subprocess.TimeoutExpired):self.receipt['fixture_result']='timed_out'

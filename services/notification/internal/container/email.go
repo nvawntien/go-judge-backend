@@ -69,6 +69,9 @@ func (w *EmailWorker) Process(ctx context.Context, fence entity.Fence) (entity.A
 	if err != nil {
 		return entity.AttemptState{}, err
 	}
+	if state, found, err := w.Store.AcknowledgedEmailOutcome(ctx, binding); err != nil || found {
+		return state, err
+	}
 	state, err := w.controller.ProcessAttempt(ctx, w.authority, binding)
 	if err != nil || state.Outcome == nil {
 		return state, err
