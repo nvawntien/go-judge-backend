@@ -270,9 +270,12 @@ class Supervisor:
             if self.env.get('NOTIFICATION_EMAIL_CANDIDATE_ALLOW')!='1' or self.env.get('NOTIFICATION_EMAIL_RESOURCE_AUTH_REF')!=self.env['NOTIFICATION_RESOURCE_AUTH_REF']:raise FixtureFailure('Separate exact-source email candidate authorization required')
             if not all((self.root/EMAIL_CANDIDATE/name).is_file() for name in ['email-delivery.candidate.sql','email-fixture-grants.candidate.sql']):raise FixtureFailure('Missing exact Email candidate SQL/grants')
         auth=selected=='auth-directory-candidate'
+        auth_prefix=[self.root/'services/auth/migrations'/name for name in
+                     ('00001_initial_schema.sql','00002_membership.sql','00003_moderator_snapshots.sql')]
         if auth:
             if self.env.get('AUTH_DIRECTORY_FIXTURE_ALLOW')!='1' or self.env.get('AUTH_DIRECTORY_RESOURCE_AUTH_REF')!=self.env['NOTIFICATION_RESOURCE_AUTH_REF']:raise FixtureFailure('Separate exact-source Auth directory candidate SQL authorization required')
-            if not all((self.root/AUTH_DIRECTORY_CANDIDATE/name).is_file() for name in ['00002_moderator_snapshots.candidate.sql','fixture-grants.candidate.sql']):raise FixtureFailure('Missing exact Auth candidate SQL/grants')
+            if not all(path.is_file() for path in auth_prefix):raise FixtureFailure('Missing numbered Auth Directory migration prefix')
+            if not (self.root/AUTH_DIRECTORY_CANDIDATE/'fixture-grants.candidate.sql').is_file():raise FixtureFailure('Missing exact Auth Directory fixture grants')
         broker=selected=='moderation-kafka'
         effect=selected in ('foundation-effect-baseline','foundation-effect-repair','foundation-effect-startup')
         repairing=selected in ('foundation-effect-repair','foundation-effect-startup')
@@ -291,14 +294,14 @@ class Supervisor:
         if effect:artifacts.append(self.root/EFFECT_TARGET_CANDIDATE)
         if self.performance:artifacts.extend([self.root/'docs/architecture/notification/ledger.json',self.root/'docs/architecture/notification/children/add-notification-realtime.json',self.root/'docs/architecture/contracts/notification/checks/validate-lifecycle.py'])
         if broker:artifacts.append(self.root/'scripts/test-notification-kafka.sh')
-        elif auth:artifacts.extend([self.root/'services/auth/migrations/00001_initial_schema.sql',*sorted((self.root/AUTH_DIRECTORY_CANDIDATE).glob('*.sql'))])
+        elif auth:artifacts.extend([*auth_prefix,self.root/AUTH_DIRECTORY_CANDIDATE/'fixture-grants.candidate.sql'])
         else:artifacts.extend([self.root/'scripts/notification/fixture-roles.sql',*sorted((self.root/'services/notification/migrations').glob('*.sql'))])
         self.receipt.update(slice=selected,test_groups=tests,artifact_sha256={str(p.relative_to(self.root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts})
         if email:
             artifacts.extend([self.root/EMAIL_CANDIDATE/name for name in ['email-delivery.candidate.sql','email-fixture-grants.candidate.sql']])
             artifacts.extend([self.root/'scripts/notification/image_identity.py',*[self.root/'scripts/notification/testdata/postgres-15.6'/(name+'.json') for name in ('index','manifest','config')]])
             self.receipt.update(candidate_only=True,artifact_sha256={str(p.relative_to(self.root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts})
-        if auth:self.receipt.update(candidate_only=True,clock='test-controlled, not physical deadline evidence')
+        if auth:self.receipt.update(official_auth_prefix=True,clock='test-controlled, not physical deadline evidence')
         lock=None;result=1
         try:
             lock=open(self.lock_path,'w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -400,10 +403,7 @@ class Supervisor:
                 dsn='host=127.0.0.1 port='+port+' user=postgres dbname='+database+' sslmode=disable connect_timeout=2'
                 migration_dir='services/notification/migrations'
                 if auth:
-                    folder=self.state/'auth-candidate-migrations';folder.mkdir()
-                    shutil.copyfile(self.root/'services/auth/migrations/00001_initial_schema.sql',folder/'00001_initial_schema.sql')
-                    shutil.copyfile(self.root/AUTH_DIRECTORY_CANDIDATE/'00002_moderator_snapshots.candidate.sql',folder/'00002_moderator_snapshots.sql')
-                    migration_dir=str(folder)
+                    migration_dir='services/auth/migrations'
                 migrate=[str(self.state/'goose'),'-dir',migration_dir,'postgres',dsn]
                 log=self.command('migrate_up',migrate+(['up-to','2'] if effect else ['up']),env=owner_env,limit=30);(self.state/'migration.log').write_text(log)
                 if effect:
@@ -480,7 +480,7 @@ class Supervisor:
             if selected=='foundation' and not schema3:
                 self.command('migrate_down',migrate+['down'],env=owner_env,limit=20)
                 self.command('migrate_reapply',migrate+['up'],env=owner_env,limit=20)
-            if not broker:self.docker('catalog','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d',database,'-c',"SELECT 1/((count(*)="+str(13 if email else 2 if auth else 12 if schema3 else 11)+")::int) FROM pg_tables WHERE schemaname='public' AND tablename<>'goose_db_version'",limit=5)
+            if not broker:self.docker('catalog','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d',database,'-c',"SELECT 1/((count(*)="+str(13 if email else 3 if auth else 12 if schema3 else 11)+")::int) FROM pg_tables WHERE schemaname='public' AND tablename<>'goose_db_version'",limit=5)
             self.receipt['fixture_result']='passed';result=0
         except (FixtureTimeout,subprocess.TimeoutExpired):self.receipt['fixture_result']='timed_out'
         except (Exception,KeyboardInterrupt) as err:self.receipt.update(fixture_result='failed',failure_category=type(err).__name__)
