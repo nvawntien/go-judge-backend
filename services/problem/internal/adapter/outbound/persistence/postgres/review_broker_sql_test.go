@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"os"
 	"path/filepath"
@@ -179,8 +180,21 @@ func TestReviewLifecycleSQLAuthenticatedBroker(t *testing.T) {
 		t.Fatal("retry changed publication identity")
 	}
 	assertReviewFixtureBrokerRecord(t, ctx, fixture.quiz, partition, offset, payload)
-	t.Logf("review=%s decision=%s event=%s publication=%s partition=%d offset=%d sha256=%x",
-		fixture.review, decision.ID, eventID, publicationID, partition, offset, sha256.Sum256(payload))
+	witness, err := json.Marshal(struct {
+		EventID     string `json:"event_id"`
+		RecipientID string `json:"recipient_id"`
+		Subject     string `json:"subject"`
+		Partition   int32  `json:"partition"`
+		Offset      int64  `json:"offset"`
+		Digest      string `json:"sha256"`
+	}{eventID, fixture.author, fixture.quiz, partition, offset, fmt.Sprintf("%x", sha256.Sum256(payload))})
+	if err != nil {
+		t.Fatal("failed to encode the verified committed-witness receipt")
+	}
+	t.Logf("review=%s decision=%s publication=%s", fixture.review, decision.ID, publicationID)
+	// The existing combined supervisor seals this single fixture-only record
+	// as committed-moderation.json for the owning Notification replay check.
+	t.Logf("COMMITTED_MODERATION_WITNESS=%s", witness)
 }
 
 func newReviewFixtureSender(t *testing.T, executable string, profile config.KafkaConfig) *shared.ProcessSender {
