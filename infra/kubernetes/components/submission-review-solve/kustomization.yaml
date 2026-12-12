@@ -4,5 +4,13 @@ resources:
 - network.yaml
 patches:
 - path: bindings.yaml
+- target:
+    kind: Role
+    name: migration-secret-delivery
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /rules/0/resourceNames/-
+      value: submission-review-solve-runtime
 replacements:
 - path: approved-templates.yaml
