@@ -4,6 +4,7 @@ resources:
 - ../../base
 - notification.yaml
 - notification-gateway-network.yaml
+- notification-kafka-network.yaml
 labels:
 - pairs:
     astracode.io/environment: s2
