@@ -3,6 +3,16 @@
 set -euo pipefail
 root=$(cd -- "$(dirname -- "$0")/../../.." && pwd)
 image=bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0
+probe_mount=()
+if (($# > 1)); then
+    echo "usage: $0 [linux-go-test-binary]" >&2
+    exit 2
+fi
+if (($# == 1)); then
+    probe=$(realpath -e -- "$1")
+    [[ -f "$probe" && -x "$probe" ]]
+    probe_mount=(--mount "type=bind,source=$probe,target=/go-kafka-fixture-test,readonly")
+fi
 fixture=$(mktemp -d)
 container=
 cleanup() {
@@ -90,13 +100,24 @@ ssl.keystore.password=${file:/fixture/password.properties:store}
 ssl.key.password=${file:/fixture/password.properties:store}
 ssl.truststore.password=${file:/fixture/password.properties:store}
 PROPERTIES
-# The dummy certs are scoped to the isolated local fixture. The CA key is never mounted.
+# Only disposable client credentials are shared with the optional Go process.
+if ((${#probe_mount[@]})); then
+    for identity in admin submission judge problem notification unprivileged; do
+        mkdir -p "$fixture/clients/$identity"
+        mv "$fixture/$identity.pem" "$fixture/clients/$identity/tls.crt"
+        mv "$fixture/$identity.key" "$fixture/clients/$identity/tls.key"
+    done
+    mv "$fixture/ca.pem" "$fixture/clients/ca.crt"
+fi
+# The CA signing key and any raw broker private key are never mounted.
 rm -- "$fixture"/*.key "$fixture"/*.csr "$fixture"/*.pem "$fixture/extensions"
-chmod 755 "$fixture"
-chmod 644 "$fixture"/*
+chmod -R g+rX "$fixture"
+chmod -R o-rwx "$fixture"
 container=$(docker run -d --rm --pull never --network none --hostname localhost --cpus 1 --memory 512m \
     --tmpfs /bitnami/kafka:rw,size=192m,uid=1001,gid=1001 \
+    --group-add "$(id -g)" \
     --mount "type=bind,source=$fixture,target=/fixture,readonly" \
+    "${probe_mount[@]}" \
     --entrypoint /bin/bash "$image" -c 'sleep infinity')
 exec_broker() {
     docker exec -i -e KAFKA_HEAP_OPTS='-Xms32m -Xmx80m' \
@@ -203,3 +224,12 @@ expect_denied TopicAuthorizationException consume unprivileged "$topic" "$group"
 expect_denied GroupAuthorizationException consume notification "$topic" other-group
 expect_denied SSLHandshakeException produce no-client "$topic" <<< missing-client-cert
 echo 'PASS authenticated moderation delivery and topic, group and missing certificate denials'
+if ((${#probe_mount[@]})); then
+    phase=authenticated-go
+    timeout 60 docker exec -i \
+        -e ASTRACODE_KAFKA_FIXTURE_BROKERS="$endpoint" \
+        -e ASTRACODE_KAFKA_FIXTURE_SERVER_NAME=localhost \
+        -e ASTRACODE_KAFKA_FIXTURE_CA_FILE=/fixture/clients/ca.crt \
+        -e ASTRACODE_KAFKA_FIXTURE_CLIENTS=/fixture/clients \
+        "$container" /go-kafka-fixture-test -test.v -test.timeout=55s
+fi
