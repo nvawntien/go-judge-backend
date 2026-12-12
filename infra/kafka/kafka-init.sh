@@ -101,4 +101,10 @@ wait_for_kafka_protocol || exit 1
 kafka_topics --create --if-not-exists --topic judge.submission.jobs --partitions 6 --replication-factor 1
 kafka_topics --create --if-not-exists --topic judge.submission.jobs.dlt --partitions 1 --replication-factor 1
 kafka_topics --create --if-not-exists --topic judge.submission.results --partitions 6 --replication-factor 1
+if [[ "$kafka_tls_enabled" == true ]]; then
+  # Explicit moderation policy; an empty topic does not activate the producer
+  # or consumer. The native cutover seeds exact workload ACLs before this Job.
+  kafka_topics --create --if-not-exists --topic astracode.problem.events --partitions 1 --replication-factor 1 \
+    --config cleanup.policy=delete --config retention.ms=604800000
+fi
 kafka_topics --list

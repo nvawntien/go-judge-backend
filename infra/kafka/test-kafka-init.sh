@@ -67,6 +67,9 @@ awk -F'|' '$1 != "TIMEOUT" || $2 != "-k" || $3 != "2s" || $4 != "15s" { exit 1 }
 if grep -q -- '--command-config' "$MOCK_LOG"; then
   fail "plaintext run unexpectedly passed a command config"
 fi
+if grep -q -- 'astracode.problem.events' "$MOCK_LOG"; then
+  fail "plaintext run unexpectedly provisioned the moderation topic"
+fi
 grep -Fq 'CALL|--bootstrap-server|kafka:9092|--list' "$MOCK_LOG" || fail "readiness invocation changed"
 grep -Fq 'CALL|--bootstrap-server|kafka:9092|--create|--if-not-exists|--topic|judge.submission.jobs|--partitions|6|--replication-factor|1' "$MOCK_LOG" || fail "jobs topic declaration changed"
 grep -Fq 'CALL|--bootstrap-server|kafka:9092|--create|--if-not-exists|--topic|judge.submission.jobs.dlt|--partitions|1|--replication-factor|1' "$MOCK_LOG" || fail "jobs DLT declaration changed"
@@ -81,9 +84,10 @@ PROPERTIES
 : >"$MOCK_LOG"
 : >"$TIMEOUT_LOG"
 run_init env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$COMMAND_CONFIG" || fail "TLS run failed"
-[[ $(wc -l <"$MOCK_LOG") -eq 5 ]] || fail "TLS run did not issue five CLI calls"
-[[ $(wc -l <"$TIMEOUT_LOG") -eq 5 ]] || fail "TLS run did not bound all five CLI calls"
-awk -F'|' '$1 != "TIMEOUT" || $2 != "-k" || $3 != "2s" || $4 != "15s" { exit 1 } END { if (NR != 5) exit 1 }' "$TIMEOUT_LOG" || fail "TLS CLI timeout bounds differ from -k 2s 15s"
+[[ $(wc -l <"$MOCK_LOG") -eq 6 ]] || fail "TLS run did not issue six CLI calls"
+[[ $(wc -l <"$TIMEOUT_LOG") -eq 6 ]] || fail "TLS run did not bound all six CLI calls"
+awk -F'|' '$1 != "TIMEOUT" || $2 != "-k" || $3 != "2s" || $4 != "15s" { exit 1 } END { if (NR != 6) exit 1 }' "$TIMEOUT_LOG" || fail "TLS CLI timeout bounds differ from -k 2s 15s"
+grep -Fxq 'CALL|--bootstrap-server|kafka:9092|--command-config|'"$COMMAND_CONFIG"'|--create|--if-not-exists|--topic|astracode.problem.events|--partitions|1|--replication-factor|1|--config|cleanup.policy=delete|--config|retention.ms=604800000' "$MOCK_LOG" || fail "approved moderation topic policy changed"
 awk -F'|' -v config="$COMMAND_CONFIG" '
   $1 != "CALL" { exit 1 }
   {
@@ -92,7 +96,7 @@ awk -F'|' -v config="$COMMAND_CONFIG" '
     for (i = 2; i < NF; i++) if ($i == "--command-config" && $(i + 1) == config) found++
     if (found != 1) exit 1
   }
-  END { if (calls != 5) exit 1 }
+  END { if (calls != 6) exit 1 }
 ' "$MOCK_LOG" || fail "not every TLS CLI call received exactly one command config"
 
 expect_rejected_before_cli() {
@@ -126,7 +130,7 @@ sed 's/algorithm=https/algorithm=hTtPs/' "$COMMAND_CONFIG" >"$TEMP_DIR/mixed-cas
 : >"$MOCK_LOG"
 : >"$TIMEOUT_LOG"
 run_init env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$TEMP_DIR/mixed-case.properties" || fail "mixed-case HTTPS verification was rejected"
-[[ $(wc -l <"$MOCK_LOG") -eq 5 ]] || fail "mixed-case HTTPS did not complete initialization"
+[[ $(wc -l <"$MOCK_LOG") -eq 6 ]] || fail "mixed-case HTTPS did not complete initialization"
 
 : >"$MOCK_LOG"
 : >"$TIMEOUT_LOG"
