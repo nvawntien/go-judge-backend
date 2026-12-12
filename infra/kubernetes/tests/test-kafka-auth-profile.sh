@@ -176,7 +176,7 @@ acl() {
 acl --allow-principal User:CN=problem --operation Write --topic "$topic"
 acl --allow-principal User:CN=notification --operation Read --topic "$topic"
 acl --allow-principal User:CN=notification --operation Read --group "$group"
-acl --allow-principal User:CN=submission --operation Write --topic judge.submission.jobs
+acl --allow-principal User:CN=submission --operation Write --topic judge.submission.jobs --topic judge.submission.jobs.dlt
 acl --allow-principal User:CN=submission --operation Read --topic judge.submission.results
 acl --allow-principal User:CN=submission --operation Read --group submission-service-v1
 acl --allow-principal User:CN=judge --operation Read --topic judge.submission.jobs

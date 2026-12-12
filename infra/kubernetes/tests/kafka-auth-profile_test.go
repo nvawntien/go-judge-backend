@@ -60,6 +60,7 @@ func TestPinnedKafkaIdempotenceWithTopicWriteOnly(t *testing.T) {
 		topic     string
 	}{
 		{"submission", "judge.submission.jobs"},
+		{"submission", "judge.submission.jobs.dlt"},
 		{"judge", "judge.submission.results"},
 		{"judge", "judge.submission.jobs.dlt"},
 		{"problem", "astracode.problem.events"},
@@ -76,7 +77,7 @@ func TestPinnedKafkaIdempotenceWithTopicWriteOnly(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if tc.principal == "submission" {
+			if tc.principal == "submission" && tc.topic == "judge.submission.jobs" {
 				_, _, err = client.SendMessage(&sarama.ProducerMessage{
 					Topic: "astracode.problem.events", Value: sarama.StringEncoder("denied-fixture"),
 				})
