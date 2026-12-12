@@ -1,6 +1,11 @@
 package kafka
 
-import "testing"
+import (
+	"context"
+	"testing"
+
+	"go-judge-system/pkg/config"
+)
 
 func TestReadOnlyCommittedLagUnknownOffsets(t *testing.T) {
 	for _, test := range []struct {
@@ -22,5 +27,19 @@ func TestReadOnlyCommittedLagUnknownOffsets(t *testing.T) {
 				t.Fatal(got, err)
 			}
 		})
+	}
+}
+
+func TestReadOwnLagValidatesTransportBeforeConnecting(t *testing.T) {
+	cfg := config.KafkaConfig{
+		Brokers: "invalid-endpoint", ConsumerGroup: "judge-worker-v1",
+		TLS: config.KafkaTLSConfig{CAFile: "unexpected-ca.pem"},
+	}
+	want := ConfigureTransport(newBaseSaramaConfig(), cfg)
+	if want == nil {
+		t.Fatal("expected a transport configuration error")
+	}
+	if _, err := ReadOwnLag(context.Background(), cfg, "judge.submission.jobs"); err == nil || err.Error() != want.Error() {
+		t.Fatalf("lag read returned %v, want %v", err, want)
 	}
 }
