@@ -468,6 +468,11 @@ class Safety(unittest.TestCase):
 
 
 class CombinedFake:
+    ARTIFACT_BYTES={
+        'problem-postgres.test':b'synthetic problem SQL test binary',
+        'notification-postgres.test':b'synthetic notification SQL test binary',
+        'problem-service':b'synthetic Problem sender binary',
+    }
     def __init__(self,clock):
         self.clock=clock;self.supervisor=None;self.label='';self.cleanup=False
         self.calls=[];self.resources={'postgres':False,'kafka':False}
@@ -526,7 +531,7 @@ class CombinedFake:
                 self.resources[resource]=False;self.cleanup_removed.append({'name':resource,'id':args[-1]});return ''
         if args[:2]==['go','version']:return self.go_version
         if args[:2]==['go','-C'] and '-o' in args:
-            output=Path(args[args.index('-o')+1]);output.write_bytes(b'synthetic compiled artifact bytes')
+            output=Path(args[args.index('-o')+1]);output.write_bytes(self.ARTIFACT_BYTES[output.name])
             return ''
         if len(args)>1 and args[1]=='-test.list':return args[2].strip('^$')+'\n'
         if self.label=='notification_history':return self.history+'\n'
@@ -597,6 +602,13 @@ class CombinedSafety(unittest.TestCase):
             'PROBLEM_MODERATION_COMBINED_GOOSE':'/synthetic/goose',
             'GOPROXY':'off','GOSUMDB':'off',
         }
+        seal_env={
+            'problem-postgres.test':'PROBLEM_MODERATION_COMBINED_PROBLEM_TEST_SHA256',
+            'notification-postgres.test':'PROBLEM_MODERATION_COMBINED_NOTIFICATION_TEST_SHA256',
+            'problem-service':'PROBLEM_MODERATION_COMBINED_PROBLEM_BINARY_SHA256',
+        }
+        for name,key in seal_env.items():
+            self.env[key]=hashlib.sha256(CombinedFake.ARTIFACT_BYTES[name]).hexdigest()
         self.supervisor=module.Supervisor(self.env,runner=self.runner,clock=self.clock,
             root=ROOT,state=self.state,lock_path=Path(self.temp.name)/'fixture.lock')
         self.runner.supervisor=self.supervisor
@@ -654,6 +666,42 @@ class CombinedSafety(unittest.TestCase):
                 with self.assertRaises(module.FixtureFailure):supervisor.run()
                 self.assertEqual(calls,[])
 
+    def test_external_binary_seals_are_required_and_well_formed_before_engine_access(self):
+        keys=('PROBLEM_MODERATION_COMBINED_PROBLEM_TEST_SHA256',
+              'PROBLEM_MODERATION_COMBINED_NOTIFICATION_TEST_SHA256',
+              'PROBLEM_MODERATION_COMBINED_PROBLEM_BINARY_SHA256')
+        for key in keys:
+            original=self.supervisor.env[key]
+            for invalid in (None,'A'*64,'g'*64,'short'):
+                with self.subTest(key=key,value=invalid):
+                    if invalid is None:self.supervisor.env.pop(key,None)
+                    else:self.supervisor.env[key]=invalid
+                    with self.assertRaisesRegex(module.FixtureFailure,'externally sealed paired artifact'):
+                        self.supervisor.run()
+                    self.assertEqual(self.runner.calls,[])
+                    self.supervisor.env[key]=original
+
+    def test_each_artifact_hash_must_match_operator_seal_before_intent_or_create(self):
+        bindings={
+            'problem-postgres.test':'PROBLEM_MODERATION_COMBINED_PROBLEM_TEST_SHA256',
+            'notification-postgres.test':'PROBLEM_MODERATION_COMBINED_NOTIFICATION_TEST_SHA256',
+            'problem-service':'PROBLEM_MODERATION_COMBINED_PROBLEM_BINARY_SHA256',
+        }
+        for name,key in bindings.items():
+            with self.subTest(artifact=name):
+                case=CombinedSafety();case.setUp()
+                try:
+                    case.supervisor.env[key]='0'*64
+                    code=case.run_with_synthetic_goose_digest()
+                    self.assertNotEqual(code,0)
+                    self.assertEqual(case.supervisor.receipt['fixture_result'],'failed')
+                    seal=case.supervisor.receipt['artifact_hash_seal']
+                    self.assertEqual(seal['expected'][name],'0'*64)
+                    self.assertEqual(seal['actual'][name],hashlib.sha256(CombinedFake.ARTIFACT_BYTES[name]).hexdigest())
+                    self.assertFalse((case.state/'intent.json').exists())
+                    self.assertFalse(any(call['label']=='postgres_create' for call in case.runner.calls))
+                finally:case.doCleanups()
+
     def test_run_rejects_wrong_source_binding_before_docker(self):
         self.env['PROBLEM_MODERATION_COMBINED_SOURCE_SHA']='0'*40
         self.supervisor.env['PROBLEM_MODERATION_COMBINED_SOURCE_SHA']='0'*40
@@ -706,6 +754,7 @@ class CombinedSafety(unittest.TestCase):
             self.assertEqual(call['env']['GOENV'],'off')
             self.assertEqual(call['env']['GOSUMDB'],'off')
         self.assertIn('-mod=readonly',next(call for call in compiled if call['label']=='compile_problem_test')['args'])
+        self.assertEqual(receipt['artifact_hash_seal']['expected'],receipt['artifact_hash_seal']['actual'])
         self.assertEqual(receipt['goose_sha256'],hashlib.sha256(self.goose.read_bytes()).hexdigest())
         self.assertEqual(receipt['test_selectors'],{
             'problem':'^TestReviewLifecycleSQLAuthenticatedBroker$',

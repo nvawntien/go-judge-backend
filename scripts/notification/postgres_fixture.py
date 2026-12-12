@@ -436,6 +436,14 @@ COMMENT ON DATABASE problem_db IS :'marker';
             raise FixtureFailure('Separate exact-source paired Problem/Notification resource authorization required')
         if env.get('PROBLEM_MODERATION_COMBINED_SOURCE_SHA') is None:
             raise FixtureFailure('Exact committed paired-fixture source SHA required')
+        sealed_artifacts={
+            'problem-postgres.test':'PROBLEM_MODERATION_COMBINED_PROBLEM_TEST_SHA256',
+            'notification-postgres.test':'PROBLEM_MODERATION_COMBINED_NOTIFICATION_TEST_SHA256',
+            'problem-service':'PROBLEM_MODERATION_COMBINED_PROBLEM_BINARY_SHA256',
+        }
+        if any(not isinstance(env.get(key),str) or not re.fullmatch(r'[0-9a-f]{64}',env[key])
+               for key in sealed_artifacts.values()):
+            raise FixtureFailure('Three externally sealed paired artifact SHA-256 values are required')
         if any(k in env for k in ('NOTIFICATION_FIXTURE_ENROLLED','NOTIFICATION_FIXTURE_STATE')):
             raise FixtureFailure('Inherited fixture enrollment/state is forbidden')
         if env.get('DOCKER_HOST') or env.get('DOCKER_TLS_VERIFY'):
@@ -533,6 +541,11 @@ COMMENT ON DATABASE problem_db IS :'marker';
             if self.command('source_clean_after_compile',['git','status','--porcelain','--untracked-files=normal'],limit=5).strip():raise FixtureFailure('Compilation changed sealed source metadata')
             self.receipt['compilation_scope']='source_bound_workspace_readonly'
             self.receipt['artifact_binaries']={name:hashlib.sha256(path.read_bytes()).hexdigest() for name,path in artifacts.items()}
+            expected_hashes={name:env[key] for name,key in sealed_artifacts.items()}
+            actual_hashes=self.receipt['artifact_binaries']
+            self.receipt['artifact_hash_seal']={'expected':expected_hashes,'actual':actual_hashes}
+            if expected_hashes!=actual_hashes:
+                raise FixtureFailure('Compiled paired artifacts differ from the externally approved hashes')
             for owner in COMBINED_TESTS:
                 selector=COMBINED_TESTS[owner][1]
                 listed=self.command('list_'+owner,[str(artifacts[owner+'-postgres.test']),'-test.list','^'+selector+'$'],limit=5)
