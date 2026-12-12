@@ -216,6 +216,19 @@ BEGIN
             EXECUTE format('GRANT SELECT ON %s TO %I',rel.obj,runtime);
         ELSIF rel.relname='goose_db_version_id_seq' THEN
             CONTINUE;
+        ELSIF runtime='auth_runtime' AND rel.relname='auth_moderator_snapshots' THEN
+            REVOKE ALL ON public.auth_moderator_snapshots FROM auth_runtime, PUBLIC;
+            REVOKE ALL (request_id,snapshot_id,caller,due_at,page_size,signing_key_id,observed_at,expires_at,
+                        member_ids,recipient_count,population_erased_at) ON public.auth_moderator_snapshots FROM auth_runtime, PUBLIC;
+            REVOKE ALL ON FUNCTION public.auth_directory_minimize_expired(integer) FROM auth_runtime, PUBLIC;
+            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='auth_directory_service') THEN
+                GRANT CONNECT ON DATABASE auth_db TO auth_directory_service;
+                GRANT USAGE ON SCHEMA public TO auth_directory_service;
+                GRANT SELECT (id,role,is_active,is_suspended) ON public.users TO auth_directory_service;
+                GRANT SELECT ON public.goose_db_version TO auth_directory_service;
+                GRANT SELECT,INSERT ON public.auth_moderator_snapshots TO auth_directory_service;
+                REVOKE ALL ON FUNCTION public.auth_directory_minimize_expired(integer) FROM auth_directory_service;
+            END IF;
         ELSIF rel.relkind='S' THEN
             EXECUTE format('GRANT USAGE,SELECT ON SEQUENCE %s TO %I',rel.obj,runtime);
         ELSE
