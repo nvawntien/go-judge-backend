@@ -1,0 +1,6 @@
+ M infra/postgres/managed/owner.sql
+ M scripts/notification/fixture-roles.sql
+ M scripts/notification/postgres_fixture.py
+ M services/notification/internal/adapter/outbound/persistence/postgres/managed_test.go
+ M services/notification/internal/adapter/outbound/persistence/postgres/schema.go
+?? services/notification/migrations/00004_digest_coordination.sql

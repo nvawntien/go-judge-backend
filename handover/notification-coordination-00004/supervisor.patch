@@ -1,0 +1,33 @@
+diff --git c/scripts/notification/postgres_fixture.py w/scripts/notification/postgres_fixture.py
+index 60243419..efb2d12d 100644
+--- c/scripts/notification/postgres_fixture.py
++++ w/scripts/notification/postgres_fixture.py
+@@ -277,6 +277,7 @@ class Supervisor:
+         effect=selected in ('foundation-effect-baseline','foundation-effect-repair','foundation-effect-startup')
+         repairing=selected in ('foundation-effect-repair','foundation-effect-startup')
+         schema3=repairing or (not effect and (self.root/'services/notification/migrations/00003_effect_target_insert_guard.sql').is_file())
++        schema4=schema3 and not effect and (self.root/'services/notification/migrations/00004_digest_coordination.sql').is_file()
+         if email and not schema3:raise FixtureFailure('Email candidate requires promoted Foundation schema3')
+         self.performance=selected=='realtime-performance'
+         if self.performance:self.receipt.update(cleanup_scope='container_only',c06_process_listener_cleanup_verified=None)
+@@ -454,7 +455,7 @@ class Supervisor:
+                 probe="import os,socket,sys\npid=int(sys.argv[1])\ntry: os.kill(pid,0)\nexcept ProcessLookupError: pass\nelse: raise SystemExit('C06 test process still exists')\nfor port in map(int,sys.argv[2:]):\n s=socket.socket();s.settimeout(.1)\n try:\n  if s.connect_ex(('127.0.0.1',port))==0: raise SystemExit('C06 listener still accepts connections')\n finally: s.close()\n"
+                 self.command('c06_process_listener_cleanup',[sys.executable,'-c',probe,str(observed['process_pid']),*[str(p) for p in observed['listener_ports'].values()]],limit=1)
+                 self.receipt['c06_process_listener_cleanup_verified']=True
+-            expected_version=3 if schema3 else 2
++            expected_version=4 if schema4 else 3 if schema3 else 2
+             for version in ((expected_version+1,expected_version) if selected=='foundation' else ()):
+                 self.docker('version_'+str(version),'exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c','UPDATE goose_db_version SET version_id='+str(version)+' WHERE id=(SELECT max(id) FROM goose_db_version)',limit=5)
+                 if version==expected_version+1:
+@@ -479,7 +480,10 @@ class Supervisor:
+             if selected=='foundation' and not schema3:
+                 self.command('migrate_down',migrate+['down'],env=owner_env,limit=20)
+                 self.command('migrate_reapply',migrate+['up'],env=owner_env,limit=20)
+-            if not broker:self.docker('catalog','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d',database,'-c',"SELECT 1/((count(*)="+str(13 if email else 2 if auth else 12 if schema3 else 11)+")::int) FROM pg_tables WHERE schemaname='public' AND tablename<>'goose_db_version'",limit=5)
++            if not broker:
++                expected_tables = 2 if auth else (20 if schema4 else 12 if schema3 else 11)
++                if email:expected_tables += 1
++                self.docker('catalog','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d',database,'-c',"SELECT 1/((count(*)="+str(expected_tables)+")::int) FROM pg_tables WHERE schemaname='public' AND tablename<>'goose_db_version'",limit=5)
+             self.receipt['fixture_result']='passed';result=0
+         except (FixtureTimeout,subprocess.TimeoutExpired):self.receipt['fixture_result']='timed_out'
+         except (Exception,KeyboardInterrupt) as err:self.receipt.update(fixture_result='failed',failure_category=type(err).__name__)
