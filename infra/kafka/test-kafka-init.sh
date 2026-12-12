@@ -8,6 +8,7 @@ trap 'rm -rf "$TEMP_DIR"' EXIT
 readonly MOCK_COMMAND="$TEMP_DIR/kafka-topics-mock"
 readonly MOCK_LOG="$TEMP_DIR/arguments.log"
 readonly TIMEOUT_LOG="$TEMP_DIR/timeout-arguments.log"
+readonly SLEEP_LOG="$TEMP_DIR/sleep-arguments.log"
 readonly INIT_SCRIPT="$TEMP_DIR/kafka-init.sh"
 readonly COMMAND_CONFIG="$TEMP_DIR/client.properties"
 readonly MOCK_BIN="$TEMP_DIR/bin"
@@ -22,6 +23,9 @@ for arg in "$@"; do
   printf '|%s' "$arg" >> "$KAFKA_MOCK_LOG"
 done
 printf '\n' >> "$KAFKA_MOCK_LOG"
+if [[ ${KAFKA_MOCK_ALWAYS_FAIL:-false} == true ]]; then
+  exit 1
+fi
 MOCK
 chmod +x "$MOCK_COMMAND"
 
@@ -45,6 +49,14 @@ exec "$@"
 MOCK
 chmod +x "$MOCK_BIN/timeout"
 
+cat >"$MOCK_BIN/sleep" <<'MOCK'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ "$#" -eq 1 && "$1" == 2 ]] || exit 1
+printf '%s\n' "$1" >> "$KAFKA_SLEEP_LOG"
+MOCK
+chmod +x "$MOCK_BIN/sleep"
+
 sed "s|readonly KAFKA_TOPICS_COMMAND=\"/opt/bitnami/kafka/bin/kafka-topics.sh\"|readonly KAFKA_TOPICS_COMMAND=\"$MOCK_COMMAND\"|" \
   "$SCRIPT_DIR/kafka-init.sh" >"$INIT_SCRIPT"
 chmod +x "$INIT_SCRIPT"
@@ -55,7 +67,7 @@ fail() {
 }
 
 run_init() {
-  PATH="$MOCK_BIN:$PATH" KAFKA_MOCK_LOG="$MOCK_LOG" KAFKA_TIMEOUT_LOG="$TIMEOUT_LOG" "$@" bash "$INIT_SCRIPT"
+  PATH="$MOCK_BIN:$PATH" KAFKA_MOCK_LOG="$MOCK_LOG" KAFKA_TIMEOUT_LOG="$TIMEOUT_LOG" KAFKA_SLEEP_LOG="$SLEEP_LOG" "$@" bash "$INIT_SCRIPT"
 }
 
 : >"$MOCK_LOG"
@@ -140,5 +152,19 @@ fi
 [[ $(wc -l <"$TIMEOUT_LOG") -eq 2 ]] || fail "simulated timeout did not reach the first topic operation"
 [[ $(wc -l <"$MOCK_LOG") -eq 1 ]] || fail "script continued after the first timed-out topic operation"
 grep -Fq 'CALL|--bootstrap-server|kafka:9092|--command-config|'"$COMMAND_CONFIG"'|--list' "$MOCK_LOG" || fail "timeout regression did not preserve readiness invocation"
+
+: >"$MOCK_LOG"
+: >"$TIMEOUT_LOG"
+: >"$SLEEP_LOG"
+if run_init env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$COMMAND_CONFIG" KAFKA_MOCK_ALWAYS_FAIL=true >"$TEMP_DIR/protocol-unavailable.out" 2>&1; then
+  fail "unavailable broker protocol was accepted"
+fi
+[[ $(wc -l <"$MOCK_LOG") -eq 25 ]] || fail "protocol readiness retry count was not bounded"
+[[ $(wc -l <"$TIMEOUT_LOG") -eq 25 ]] || fail "protocol retry invocation escaped its timeout"
+[[ $(wc -l <"$SLEEP_LOG") -eq 24 ]] || fail "protocol retries did not preserve their bounded backoff"
+grep -Fq 'Kafka did not become protocol-ready' "$TEMP_DIR/protocol-unavailable.out" || fail "protocol exhaustion did not report failure"
+if grep -q -- '--create' "$MOCK_LOG"; then
+  fail "topic mutation occurred before protocol readiness"
+fi
 
 echo "PASS: kafka-init TLS verification, bounded CLI calls, plaintext compatibility, and fail-closed validation"
