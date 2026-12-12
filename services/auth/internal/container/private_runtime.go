@@ -5,11 +5,14 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"database/sql"
+	"encoding/base64"
 	"errors"
+	"io"
 	"net"
 	"net/url"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -19,6 +22,7 @@ import (
 	authgrpc "go-judge-system/services/auth/internal/adapter/inbound/grpc"
 	"go-judge-system/services/auth/internal/adapter/inbound/grpc/handler"
 	persistence "go-judge-system/services/auth/internal/adapter/outbound/persistence/postgres"
+	"go-judge-system/services/auth/internal/application/usecase/directory"
 	"go-judge-system/services/auth/internal/application/usecase/recipient"
 	"go-judge-system/services/auth/internal/application/usecase/user"
 	"go.uber.org/zap"
@@ -30,27 +34,38 @@ import (
 var errPrivateRuntime = errors.New("private Auth runtime configuration or dependency unavailable")
 
 type privateConfig struct {
-	address, databaseURL, identity     string
-	reviewDatabaseURL, problemIdentity string
-	emailEnabled, reviewEnabled        bool
-	transport                          *tls.Config
+	address, databaseURL, identity                string
+	reviewDatabaseURL, problemIdentity            string
+	directoryDatabaseURL                          string
+	directorySigningKey                           []byte
+	emailEnabled, reviewEnabled, directoryEnabled bool
+	transport                                     *tls.Config
 }
 
 // Empty selection preserves the public Auth startup without reading private
-// credentials. Directory remains off until owning migration00003 is accepted.
+// credentials.
 func loadPrivateConfig(getenv func(string) string) (*privateConfig, error) {
 	c := &privateConfig{}
-	switch getenv("AUTH_PRIVATE_ENABLE_FEATURES") {
-	case "":
+	selection := getenv("AUTH_PRIVATE_ENABLE_FEATURES")
+	if selection == "" {
 		return nil, nil
-	case "email-recipient":
-		c.emailEnabled = true
-	case "review-account":
-		c.reviewEnabled = true
-	case "email-recipient,review-account":
-		c.emailEnabled, c.reviewEnabled = true, true
-	default:
-		return nil, errPrivateRuntime
+	}
+	for _, feature := range strings.Split(selection, ",") {
+		var enabled *bool
+		switch feature {
+		case "email-recipient":
+			enabled = &c.emailEnabled
+		case "review-account":
+			enabled = &c.reviewEnabled
+		case "moderator-directory":
+			enabled = &c.directoryEnabled
+		default:
+			return nil, errPrivateRuntime
+		}
+		if *enabled {
+			return nil, errPrivateRuntime
+		}
+		*enabled = true
 	}
 	c.address = getenv("AUTH_PRIVATE_LISTEN_ADDRESS")
 	_, port, err := net.SplitHostPort(c.address)
@@ -58,27 +73,45 @@ func loadPrivateConfig(getenv func(string) string) (*privateConfig, error) {
 	if err != nil || portErr != nil || number < 1 || number > 65535 {
 		return nil, errPrivateRuntime
 	}
+	if c.emailEnabled || c.directoryEnabled {
+		c.identity = getenv("AUTH_PRIVATE_NOTIFICATION_URI")
+		if !validPrivateIdentity(c.identity) {
+			return nil, errPrivateRuntime
+		}
+	}
 	if c.emailEnabled {
-		c.databaseURL, c.identity = getenv("AUTH_PRIVATE_DATABASE_URL"), getenv("AUTH_PRIVATE_NOTIFICATION_URI")
-		if c.databaseURL == "" || !validPrivateIdentity(c.identity) {
+		c.databaseURL = getenv("AUTH_PRIVATE_DATABASE_URL")
+		if c.databaseURL == "" {
 			return nil, errPrivateRuntime
 		}
 	}
 	if c.reviewEnabled {
 		c.reviewDatabaseURL, c.problemIdentity = getenv("AUTH_PRIVATE_REVIEW_DATABASE_URL"), getenv("AUTH_PRIVATE_PROBLEM_URI")
-		if c.reviewDatabaseURL == "" || !validPrivateIdentity(c.problemIdentity) {
+		if c.reviewDatabaseURL == "" || !validPrivateIdentity(c.problemIdentity) || c.problemIdentity == c.identity {
 			return nil, errPrivateRuntime
 		}
 	}
-	if c.emailEnabled && c.reviewEnabled {
-		email, err := privateConnectionConfig(c.databaseURL)
+	if c.directoryEnabled {
+		c.directoryDatabaseURL = getenv("AUTH_PRIVATE_DIRECTORY_DATABASE_URL")
+		if c.directoryDatabaseURL == "" {
+			return nil, errPrivateRuntime
+		}
+		key, err := readDirectorySigningKey(getenv("AUTH_PRIVATE_DIRECTORY_SIGNING_KEY_FILE"))
 		if err != nil {
 			return nil, errPrivateRuntime
 		}
-		review, err := privateConnectionConfig(c.reviewDatabaseURL)
-		if err != nil || email.User == review.User {
+		c.directorySigningKey = key
+	}
+	poolUsers := make(map[string]bool, 3)
+	for _, dsn := range []string{c.databaseURL, c.reviewDatabaseURL, c.directoryDatabaseURL} {
+		if dsn == "" {
+			continue
+		}
+		connection, err := privateConnectionConfig(dsn)
+		if err != nil || poolUsers[connection.User] {
 			return nil, errPrivateRuntime
 		}
+		poolUsers[connection.User] = true
 	}
 	pair, err := tls.LoadX509KeyPair(getenv("AUTH_PRIVATE_TLS_CERT_FILE"), getenv("AUTH_PRIVATE_TLS_KEY_FILE"))
 	if err != nil {
@@ -99,6 +132,24 @@ func loadPrivateConfig(getenv func(string) string) (*privateConfig, error) {
 func validPrivateIdentity(identity string) bool {
 	uri, err := url.Parse(identity)
 	return err == nil && uri.Scheme == "spiffe" && uri.Host != "" && uri.Path != "" && uri.User == nil && uri.Port() == "" && uri.RawQuery == "" && uri.Fragment == "" && len(identity) <= 256
+}
+
+func readDirectorySigningKey(path string) ([]byte, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, errPrivateRuntime
+	}
+	defer file.Close()
+	const maxFileBytes = 128
+	encoded, err := io.ReadAll(io.LimitReader(file, maxFileBytes+1))
+	if err != nil || len(encoded) > maxFileBytes {
+		return nil, errPrivateRuntime
+	}
+	key, err := base64.StdEncoding.Strict().DecodeString(strings.TrimSpace(string(encoded)))
+	if err != nil || len(key) != 32 {
+		return nil, errPrivateRuntime
+	}
+	return key, nil
 }
 
 // NewPrivateRuntime owns separate two-connection pools for each selected feature,
@@ -130,10 +181,15 @@ func NewPrivateRuntimeWithObservability(ctx context.Context, publicDatabaseUser 
 	fail := func() (*authgrpc.PrivateServer, func(), error) { cleanup(); return nil, nil, errPrivateRuntime }
 	startup, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	open := func(dsn string) (*sql.DB, *gorm.DB, error) {
+	open := func(dsn string, writable bool) (*sql.DB, *gorm.DB, error) {
 		connection, err := privateConnectionConfig(dsn)
 		if err != nil {
 			return nil, nil, errPrivateRuntime
+		}
+		if writable {
+			connection.RuntimeParams["default_transaction_read_only"] = "off"
+			delete(connection.RuntimeParams, "role")
+			delete(connection.RuntimeParams, "session_authorization")
 		}
 		db := stdlib.OpenDB(*connection)
 		db.SetMaxOpenConns(2)
@@ -148,16 +204,17 @@ func NewPrivateRuntimeWithObservability(ctx context.Context, publicDatabaseUser 
 	}
 	var email *handler.EmailRecipientHandler
 	var review *handler.ReviewAccountHandler
-	var emailRole string
+	var moderators *handler.ModeratorDirectoryHandler
+	var emailRole, reviewRole string
 	if c.emailEnabled {
-		db, orm, err := open(c.databaseURL)
+		db, orm, err := open(c.databaseURL, false)
 		if err != nil {
 			return fail()
 		}
 		if verifyPrivateDatabase(startup, db, publicDatabaseUser) != nil {
 			return fail()
 		}
-		if c.reviewEnabled && db.QueryRowContext(startup, "SELECT current_user").Scan(&emailRole) != nil {
+		if (c.reviewEnabled || c.directoryEnabled) && db.QueryRowContext(startup, "SELECT current_user").Scan(&emailRole) != nil {
 			return fail()
 		}
 		reader, err := persistence.NewEmailRecipientReader(orm)
@@ -174,11 +231,14 @@ func NewPrivateRuntimeWithObservability(ctx context.Context, publicDatabaseUser 
 		}
 	}
 	if c.reviewEnabled {
-		db, orm, err := open(c.reviewDatabaseURL)
+		db, orm, err := open(c.reviewDatabaseURL, false)
 		if err != nil {
 			return fail()
 		}
 		if verifyReviewDatabase(startup, db, publicDatabaseUser, emailRole) != nil {
+			return fail()
+		}
+		if c.directoryEnabled && db.QueryRowContext(startup, "SELECT current_user").Scan(&reviewRole) != nil {
 			return fail()
 		}
 		reader, err := persistence.NewCurrentAccountStateReader(orm)
@@ -190,14 +250,93 @@ func NewPrivateRuntimeWithObservability(ctx context.Context, publicDatabaseUser 
 			return fail()
 		}
 	}
+	if c.directoryEnabled {
+		db, orm, err := open(c.directoryDatabaseURL, true)
+		if err != nil || verifyDirectoryDatabase(startup, db, publicDatabaseUser, emailRole, reviewRole) != nil {
+			return fail()
+		}
+		const dailySnapshots, retainedSnapshots, concurrentRequests = 4, 1024, 2
+		store, err := persistence.NewModeratorDirectoryStore(orm, dailySnapshots, retainedSnapshots)
+		if err != nil {
+			return fail()
+		}
+		usecase, err := directory.NewListDigestRecipients(store, time.Now, c.directorySigningKey, concurrentRequests, nil)
+		if err != nil {
+			return fail()
+		}
+		moderators, err = handler.NewModeratorDirectoryHandler(usecase, c.identity)
+		if err != nil {
+			return fail()
+		}
+	}
 	if startup.Err() != nil {
 		return fail()
 	}
-	server, err := authgrpc.NewPrivateServerWithObservability(c.address, c.transport, email, nil, log, registry, review)
+	server, err := authgrpc.NewPrivateServerWithObservability(c.address, c.transport, email, moderators, log, registry, review)
 	if err != nil {
 		return fail()
 	}
+	if startup.Err() != nil {
+		server.Stop()
+		return fail()
+	}
 	return server, func() { server.Stop(); cleanup() }, nil
+}
+
+// The Directory role can read only eligibility columns and insert immutable
+// snapshot evidence. Verify effective privileges, including inherited grants.
+const directoryPrivilegesSQL = `
+SELECT current_user = session_user
+ AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication)
+ AND NOT pg_has_role(current_user, $1::text, 'MEMBER')
+ AND NOT coalesce(pg_has_role(current_user, nullif($2::text, ''), 'MEMBER'), false)
+ AND NOT coalesce(pg_has_role(nullif($2::name, ''::name), current_user, 'MEMBER'), false)
+ AND NOT coalesce(pg_has_role(current_user, nullif($3::text, ''), 'MEMBER'), false)
+ AND NOT coalesce(pg_has_role(nullif($3::name, ''::name), current_user, 'MEMBER'), false)
+ AND NOT has_schema_privilege('public', 'CREATE')
+ AND NOT row_security_active('public.users')
+ AND NOT row_security_active('public.auth_moderator_snapshots')
+ AND NOT EXISTS (
+   SELECT 1 FROM pg_class WHERE oid IN ('public.users'::regclass, 'public.auth_moderator_snapshots'::regclass,
+     'public.membership_audit'::regclass, 'public.goose_db_version'::regclass)
+   AND pg_has_role(current_user, relowner, 'MEMBER')
+ )
+ AND has_column_privilege('public.users', 'id', 'SELECT')
+ AND has_column_privilege('public.users', 'role', 'SELECT')
+ AND has_column_privilege('public.users', 'is_active', 'SELECT')
+ AND has_column_privilege('public.users', 'is_suspended', 'SELECT')
+ AND NOT EXISTS (
+   SELECT 1 FROM pg_attribute WHERE attrelid = 'public.users'::regclass AND attnum > 0 AND NOT attisdropped
+   AND attname NOT IN ('id', 'role', 'is_active', 'is_suspended')
+   AND has_column_privilege(attrelid, attnum, 'SELECT')
+ )
+ AND NOT has_any_column_privilege('public.users', 'SELECT WITH GRANT OPTION, INSERT, UPDATE, REFERENCES')
+ AND NOT has_table_privilege('public.users', 'DELETE, TRUNCATE, TRIGGER')
+ AND NOT has_any_column_privilege('public.membership_audit', 'SELECT, INSERT, UPDATE, REFERENCES')
+ AND NOT has_table_privilege('public.membership_audit', 'DELETE, TRUNCATE, TRIGGER')
+ AND has_table_privilege('public.auth_moderator_snapshots', 'SELECT')
+ AND has_table_privilege('public.auth_moderator_snapshots', 'INSERT')
+ AND NOT has_any_column_privilege('public.auth_moderator_snapshots', 'SELECT WITH GRANT OPTION, INSERT WITH GRANT OPTION, UPDATE, REFERENCES')
+ AND NOT has_table_privilege('public.auth_moderator_snapshots', 'DELETE, TRUNCATE, TRIGGER')
+ AND NOT has_function_privilege('public.auth_directory_minimize_expired(integer)', 'EXECUTE')
+FROM pg_roles WHERE rolname = current_user`
+
+const directoryWritablePrimarySQL = `SELECT NOT pg_is_in_recovery()
+ AND current_setting('transaction_read_only') = 'off'`
+
+func verifyDirectoryDatabase(ctx context.Context, db *sql.DB, publicUser, emailRole, reviewRole string) error {
+	if schema.VerifyVersion(ctx, db, "auth_db", schema.AuthVersion) != nil {
+		return errPrivateRuntime
+	}
+	var writable bool
+	if err := db.QueryRowContext(ctx, directoryWritablePrimarySQL).Scan(&writable); err != nil || !writable {
+		return errPrivateRuntime
+	}
+	var allowed bool
+	if err := db.QueryRowContext(ctx, directoryPrivilegesSQL, publicUser, emailRole, reviewRole).Scan(&allowed); err != nil || !allowed {
+		return errPrivateRuntime
+	}
+	return nil
 }
 
 // Review is a separate non-owning reader: effective inherited grants count too.
