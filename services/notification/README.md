@@ -169,3 +169,44 @@ claim disabled/no-effects evidence. With the feature selector unset, the existin
 loopback HTTP probe and disabled snapshot behavior are unchanged. Credential mounts,
 URLs and GitOps probe configuration remain Codex2-owned; no secret reference is
 assumed by this source change.
+
+### Moderation event consumer (independent opt-in)
+
+Set `NOTIFICATION_ENABLE_MODERATION=true` only with
+`NOTIFICATION_ENABLE_FEATURES=inbox,realtime`. Empty/false starts no Kafka client.
+Use existing `KAFKA_BROKERS` (comma-separated host:port) through the existing private
+broker topology. The fixed group `notification-moderation-v1` reads the existing
+`astracode.problem.events` topic from the oldest uncommitted position. No new topic,
+envelope, Inbox table, Email, Directory, Digest or Reminder worker is introduced.
+
+The decoder reads the authoritative accepted event artifacts from
+`/app/contracts/events`; `NOTIFICATION_EVENT_CONTRACTS_DIR` can point to that same
+read-only artifact set for direct local execution. The existing service image must
+package `docs/architecture/contracts/events` there, coordinated with Codex2. Missing
+or invalid schemas and unavailable broker/group registration fail startup. Group
+construction and readiness share a five-second startup budget; the running worker
+uses the service lifetime context, never that expiring startup context.
+
+The adopted PR100 `63143596` author-outcome mapper/writer and claim processor use
+Foundation `Store.ApplyFactOnce`: receipt, effects, disposition, Inbox row and
+recipient version share the owning transaction. The canonical event author UUID
+is the recipient; no HTTP/browser recipient is accepted. Each persistence attempt
+has a two-second context. Only confirmed durable dispositions reach the existing
+partition frontier and offset marking. Replay preserves the original fact/effect;
+conflicting identity/digest holds the position and stops the consumer without skip.
+Unavailable storage/transport permits at most three attempts with bounded backoff;
+normal rebalances rejoin and retain the failed-attempt budget. Terminal conflict
+wins over simultaneous transport failure/cancellation.
+
+The existing App owns cancellation/join and group cleanup. A worker failure stops
+HTTP/SSE; shutdown timeout terminates the process before releasing shared database
+or Redis dependencies under a live worker. Pre-start unused clients are closed
+without extending the startup deadline. No event identifiers, payload, mailbox,
+ticket, broker credentials or raw dependency errors enter logs.
+
+This source does not create an authorized moderation operation in Problem. The
+first product smoke must originate in a real owning moderation transaction and its
+existing Outbox relay. Codec fixtures and SQL/broker tests are software acceptance,
+not a business-event/browser demonstration. Deploy schema3/grants, runtime bindings,
+accepted consumer, verified gateway profile, then builder-enabled frontend; revoke
+the consumer opt-in for rollback without deleting offsets or database histories.
