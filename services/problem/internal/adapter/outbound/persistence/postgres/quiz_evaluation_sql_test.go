@@ -16,14 +16,25 @@ import (
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/pkg/requestctx"
 	"go-judge-system/services/problem/internal/application/port/outbound"
+	"go-judge-system/services/problem/internal/application/usecase/community"
 	quiz "go-judge-system/services/problem/internal/application/usecase/quiz"
 	"go-judge-system/services/problem/internal/domain/reviewlifecycle"
 )
 
-// These are SYNTHETIC storage witnesses, not production approval/admission
-// authority. Use the existing marked fixture; parent installs all SQL externally.
-// No container, DDL, trigger bypass or approval runtime branch is used here.
 func publishQuizEvaluationFixture(t *testing.T, db *sql.DB, prior *publicationSQLCase) *publicationSQLCase {
+	t.Helper()
+	f, staff := claimedQuizFixture(t, db, prior)
+	u, w := f.unit(t)
+	app := community.NewModeration(NewCommunityReviewLookup(db), u, w, time.Now)
+	d := reviewlifecycle.Decision{ID: uuid.NewString(), Type: "approved"}
+	if _, err := app.Decide(context.Background(), staff, uuid.NewString(), f.review, d); err != nil {
+		t.Fatal(err)
+	}
+	return f
+}
+
+// Only admission is synthetic. Structural precheck, claim, decision and publication use the owning transaction.
+func claimedQuizFixture(t *testing.T, db *sql.DB, prior *publicationSQLCase) (*publicationSQLCase, community.Actor) {
 	t.Helper()
 	var f *publicationSQLCase
 	if prior == nil {
@@ -61,9 +72,7 @@ func publishQuizEvaluationFixture(t *testing.T, db *sql.DB, prior *publicationSQ
 		}
 	}
 	u, w := f.submitCommitted(t)
-	if _, err := u.Execute(context.Background(), f.commandFor("complete-precheck", f.author), func(ctx context.Context, _ outbound.ReviewTransaction) (reviewlifecycle.Outcome, error) {
-		return f.precheck(ctx, w, uuid.NewString(), false)
-	}); err != nil {
+	if _, err := u.CompleteQuizPrecheck(context.Background(), w, quizPrecheckInput(f)); err != nil {
 		t.Fatal(err)
 	}
 	staff := uuid.NewString()
@@ -75,33 +84,136 @@ func publishQuizEvaluationFixture(t *testing.T, db *sql.DB, prior *publicationSQ
 	}); err != nil {
 		t.Fatal(err)
 	}
-	// The production Decide(approved) branch stays disabled. Synthetic owning
-	// SQL witnesses obey every retained trigger/FK and establish the fixture only.
-	tx, err := db.BeginTx(context.Background(), nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer tx.Rollback()
-	statements := []struct {
-		query string
-		args  []any
-	}{
-		{`SELECT author_id FROM public.review_author_admission_locks WHERE author_id=$1 FOR UPDATE`, []any{f.author}},
-		{`SELECT id FROM public.review_contents WHERE id=$1 FOR UPDATE`, []any{f.content}},
-		{`INSERT INTO public.review_decisions(id,review_id,content_id,revision_id,decided_by,decision_type,decided_at) VALUES($1,$2,$3,$4,$5,'approved',clock_timestamp())`, []any{uuid.NewString(), f.review, f.content, f.revision, staff}},
-		{`UPDATE public.content_reviews SET state='decided' WHERE id=$1`, []any{f.review}},
-		{`DELETE FROM public.review_reservations WHERE review_id=$1`, []any{f.review}},
-		{`UPDATE public.review_contents SET public_revision_id=$2 WHERE id=$1`, []any{f.content, f.revision}},
-	}
-	for _, statement := range statements {
-		if _, err = tx.Exec(statement.query, statement.args...); err != nil {
-			t.Fatal("synthetic approved publication rejected:", err)
+	return f, community.Actor{ID: staff, Role: rbac.RoleModerator}
+}
+
+func TestQuizApprovalPostgres(t *testing.T) {
+	db := reviewPublicationSQLDatabase(t)
+	ctx := context.Background()
+	f, staff := claimedQuizFixture(t, db, nil)
+	u, w := f.unit(t)
+	app := community.NewModeration(NewCommunityReviewLookup(db), u, w, time.Now)
+	d := reviewlifecycle.Decision{ID: uuid.NewString(), Type: "approved"}
+	command := uuid.NewString()
+	before := f.snapshot(t)
+	checkRollback := func(t *testing.T, err error) {
+		t.Helper()
+		if err == nil {
+			t.Fatal("unexpected approval")
+		}
+		f.assertCounts(t, 3, 3, "claimed")
+		if !samePublicationSnapshot(before, f.snapshot(t)) {
+			t.Fatal("outbox changed after rollback")
+		}
+		var unchanged bool
+		if err := db.QueryRow(`SELECT public_revision_id IS NULL AND draft_revision_id=$2 AND
+    EXISTS(SELECT 1 FROM review_reservations WHERE review_id=$3) AND
+    NOT EXISTS(SELECT 1 FROM review_decisions WHERE review_id=$3)
+    FROM review_contents WHERE id=$1`, f.content, f.revision, f.review).Scan(&unchanged); err != nil || !unchanged {
+			t.Fatal("partial cutover", err)
 		}
 	}
-	if err = tx.Commit(); err != nil {
-		t.Fatal("synthetic publication commit:", err)
-	}
-	return f
+	t.Run("foreign moderator", func(t *testing.T) {
+		other := staff
+		other.ID = uuid.NewString()
+		_, err := app.Decide(ctx, other, command, f.review, d)
+		checkRollback(t, err)
+	})
+	t.Run("busy quiz", func(t *testing.T) {
+		tx, err := db.Begin()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer tx.Rollback()
+		if _, err = tx.Exec("SELECT id FROM quizzes WHERE id=$1 FOR UPDATE", f.quiz); err != nil {
+			t.Fatal(err)
+		}
+		_, err = app.Decide(ctx, staff, command, f.review, d)
+		checkRollback(t, err)
+	})
+	t.Run("hidden", func(t *testing.T) {
+		if _, err := db.Exec("UPDATE quizzes SET is_hidden=true WHERE id=$1", f.quiz); err != nil {
+			t.Fatal(err)
+		}
+		_, err := app.Decide(ctx, staff, command, f.review, d)
+		checkRollback(t, err)
+		if _, err = db.Exec("UPDATE quizzes SET is_hidden=false WHERE id=$1", f.quiz); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("omitted publication", func(t *testing.T) {
+		_, err := u.Execute(ctx, f.commandFor("decide", staff.ID), func(ctx context.Context, tx outbound.ReviewTransaction) (reviewlifecycle.Outcome, error) {
+			receipt, e := tx.Decide(ctx, f.binding(), d)
+			if e != nil {
+				t.Fatal(e)
+			}
+			return reviewlifecycle.Outcome{ID: receipt.ID}, nil
+		})
+		checkRollback(t, err)
+	})
+	t.Run("failure after enqueue", func(t *testing.T) {
+		_, err := u.Execute(ctx, f.commandFor("decide", staff.ID), func(ctx context.Context, tx outbound.ReviewTransaction) (reviewlifecycle.Outcome, error) {
+			receipt, e := tx.Decide(ctx, f.binding(), d)
+			if e != nil {
+				t.Fatal(e)
+			}
+			item := f.input
+			item.Type = "astracode.problem.moderation-decided.v1"
+			item.OccurrenceID, item.DecisionID, item.Decision, item.OccurredAt = d.ID, d.ID, d.Type, receipt.DecidedAt
+			if e = w.Publish(ctx, []outbound.ReviewPublication{item}); e != nil {
+				t.Fatal(e)
+			}
+			return reviewlifecycle.Outcome{}, reviewlifecycle.ErrUnavailable
+		})
+		checkRollback(t, err)
+	})
+	t.Run("deleted after lookup", func(t *testing.T) {
+		deleted, actor := claimedQuizFixture(t, db, nil)
+		if _, err := db.Exec("UPDATE quizzes SET deleted_at=clock_timestamp() WHERE id=$1", deleted.quiz); err != nil {
+			t.Fatal(err)
+		}
+		_, err := u.Execute(ctx, deleted.commandFor("decide", actor.ID), func(ctx context.Context, tx outbound.ReviewTransaction) (reviewlifecycle.Outcome, error) {
+			_, e := tx.Decide(ctx, deleted.binding(), d)
+			return reviewlifecycle.Outcome{ID: d.ID}, e
+		})
+		if !errors.Is(err, reviewlifecycle.ErrConflict) {
+			t.Fatal("deleted quiz approval", err)
+		}
+		deleted.assertCounts(t, 3, 3, "claimed")
+		// Retire this deliberately inconsistent live/deleted fixture before
+		// subsequent tests audit the entire queue, preserving its history.
+		_, err = u.Execute(ctx, deleted.commandFor("supersede", deleted.author), func(ctx context.Context, tx outbound.ReviewTransaction) (reviewlifecycle.Outcome, error) {
+			return reviewlifecycle.Outcome{ID: deleted.review}, tx.Supersede(ctx, deleted.binding())
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("concurrent replay", func(t *testing.T) {
+		var wg sync.WaitGroup
+		for i := 0; i < 4; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				result, err := app.Decide(ctx, staff, command, f.review, d)
+				if err != nil || result.ID != d.ID {
+					t.Errorf("decision: %v %v", result, err)
+				}
+			}()
+		}
+		wg.Wait()
+		f.assertCounts(t, 4, 4, "decided")
+		if after := f.snapshot(t); len(after) != 4 || !samePublicationSnapshot(before, after[:3]) {
+			t.Fatal("expected exactly one new shared outbox publication")
+		}
+		var valid bool
+		if err := db.QueryRow(`SELECT public_revision_id=$2 AND draft_revision_id IS NULL AND
+    NOT EXISTS(SELECT 1 FROM review_reservations WHERE review_id=$3) AND
+    EXISTS(SELECT 1 FROM review_decisions WHERE review_id=$3 AND id=$4 AND decision_type='approved')
+    FROM review_contents WHERE id=$1`, f.content, f.revision, f.review, d.ID).Scan(&valid); err != nil || !valid {
+			t.Fatal("invalid cutover", err)
+		}
+	})
 }
 
 func quizEvaluationAnswer(f *publicationSQLCase) quiz.Answer {

@@ -175,3 +175,161 @@ func TestPrivateRuntimeCanceledStartupFailsWithoutServing(t *testing.T) {
 		t.Fatalf("canceled startup accepted: %v", err)
 	}
 }
+
+func TestPrivateReviewOnlyConfigurationDoesNotReadEmail(t *testing.T) {
+	env := privateEnvironment(t)
+	env["AUTH_PRIVATE_ENABLE_FEATURES"] = "review-account"
+	env["AUTH_PRIVATE_REVIEW_DATABASE_URL"] = "postgres://auth_review@localhost/auth_db"
+	env["AUTH_PRIVATE_PROBLEM_URI"] = "spiffe://astracode/problem-service"
+	get := func(k string) string {
+		if k == "AUTH_PRIVATE_DATABASE_URL" || k == "AUTH_PRIVATE_NOTIFICATION_URI" {
+			t.Fatalf("review-only read Email config %s", k)
+		}
+		return env[k]
+	}
+	c, err := loadPrivateConfig(get)
+	if err != nil || c == nil || c.emailEnabled || !c.reviewEnabled || c.databaseURL != "" || c.identity != "" {
+		t.Fatal("review-only selection failed")
+	}
+	for _, key := range []string{"AUTH_PRIVATE_REVIEW_DATABASE_URL", "AUTH_PRIVATE_PROBLEM_URI"} {
+		if _, err := loadPrivateConfig(func(k string) string {
+			if k == key {
+				return ""
+			}
+			return get(k)
+		}); err != errPrivateRuntime {
+			t.Fatal("missing review config accepted")
+		}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	server, cleanup, err := NewPrivateRuntime(ctx, "auth_runtime", get)
+	if cleanup != nil {
+		cleanup()
+	}
+	if server != nil || err != errPrivateRuntime {
+		t.Fatal("canceled review startup accepted")
+	}
+}
+func TestPrivateFeatureSelectionsRequireIndependentConfig(t *testing.T) {
+	env := privateEnvironment(t)
+	env["AUTH_PRIVATE_REVIEW_DATABASE_URL"] = "postgres://auth_review@localhost/auth_db"
+	env["AUTH_PRIVATE_PROBLEM_URI"] = "spiffe://astracode/problem-service"
+	for _, selection := range []string{"email-recipient", "review-account", "email-recipient,review-account"} {
+		env["AUTH_PRIVATE_ENABLE_FEATURES"] = selection
+		if _, err := loadPrivateConfig(func(k string) string { return env[k] }); err != nil {
+			t.Fatalf("valid %s rejected", selection)
+		}
+	}
+	for _, selection := range []string{"review-account,email-recipient", "review-account,review-account", "email-recipient,review-account,moderator-directory", "moderator-directory", "review-account,"} {
+		env["AUTH_PRIVATE_ENABLE_FEATURES"] = selection
+		if _, err := loadPrivateConfig(func(k string) string { return env[k] }); err != errPrivateRuntime {
+			t.Fatal("unsupported feature combination accepted")
+		}
+	}
+	env["AUTH_PRIVATE_ENABLE_FEATURES"] = "email-recipient,review-account"
+	for _, key := range []string{"AUTH_PRIVATE_DATABASE_URL", "AUTH_PRIVATE_NOTIFICATION_URI", "AUTH_PRIVATE_REVIEW_DATABASE_URL", "AUTH_PRIVATE_PROBLEM_URI"} {
+		if _, err := loadPrivateConfig(func(k string) string {
+			if k == key {
+				return ""
+			}
+			return env[k]
+		}); err != errPrivateRuntime {
+			t.Fatal("partial combined configuration accepted")
+		}
+	}
+	for _, bad := range []string{env["AUTH_PRIVATE_DATABASE_URL"], "postgres://private@localhost/auth_db?search_path=other"} {
+		if _, err := loadPrivateConfig(func(k string) string {
+			if k == "AUTH_PRIVATE_REVIEW_DATABASE_URL" {
+				return bad
+			}
+			return env[k]
+		}); err != errPrivateRuntime {
+			t.Fatal("duplicate pool roles accepted")
+		}
+	}
+	for _, bad := range []string{"https://astracode/problem", "spiffe://astracode", "spiffe://user@astracode/problem", "spiffe://astracode:443/problem", "spiffe://astracode/problem?x=y"} {
+		if _, err := loadPrivateConfig(func(k string) string {
+			if k == "AUTH_PRIVATE_PROBLEM_URI" {
+				return bad
+			}
+			return env[k]
+		}); err != errPrivateRuntime {
+			t.Fatal("bad Problem identity accepted")
+		}
+	}
+	// Email-only must not consume credentials reserved for Review.
+	env["AUTH_PRIVATE_ENABLE_FEATURES"] = "email-recipient"
+	if _, err := loadPrivateConfig(func(k string) string {
+		if k == "AUTH_PRIVATE_REVIEW_DATABASE_URL" || k == "AUTH_PRIVATE_PROBLEM_URI" {
+			t.Fatalf("Email read Review config %s", k)
+		}
+		return env[k]
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+func TestPrivateReviewDatabaseStartupChecks(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		stage string
+	}{
+		{"valid independent reader", ""}, {"schema unavailable", "schema"}, {"unsafe effective role", "role"}, {"role query failure", "role-error"}, {"excess or missing effective grant", "grants"}, {"grant query failure", "grants-error"}, {"columns unavailable", "columns"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			schemaQuery := mock.ExpectQuery("SELECT current_database")
+			if tc.stage == "schema" {
+				schemaQuery.WillReturnError(errors.New("private diagnostic"))
+			} else {
+				schemaQuery.WillReturnRows(sqlmock.NewRows([]string{"database", "version", "applied"}).AddRow("auth_db", schema.AuthVersion, true))
+				role := mock.ExpectQuery(regexp.QuoteMeta(reviewRoleQuery)).WithArgs("auth_runtime", "auth_notification")
+				if tc.stage == "role-error" {
+					role.WillReturnError(errors.New("private diagnostic"))
+				} else {
+					role.WillReturnRows(sqlmock.NewRows([]string{"safe"}).AddRow(tc.stage != "role"))
+					if tc.stage != "role" {
+						grants := mock.ExpectQuery(regexp.QuoteMeta(reviewGrantsQuery))
+						if tc.stage == "grants-error" {
+							grants.WillReturnError(errors.New("private diagnostic"))
+						} else {
+							grants.WillReturnRows(sqlmock.NewRows([]string{"safe"}).AddRow(tc.stage != "grants"))
+							if tc.stage != "grants" {
+								columns := mock.ExpectQuery(regexp.QuoteMeta("SELECT id,is_active,is_suspended FROM public.users WHERE false"))
+								if tc.stage == "columns" {
+									columns.WillReturnError(errors.New("private diagnostic"))
+								} else {
+									columns.WillReturnRows(sqlmock.NewRows([]string{"id", "is_active", "is_suspended"})).RowsWillBeClosed()
+								}
+							}
+						}
+					}
+				}
+			}
+			err = verifyReviewDatabase(context.Background(), db, "auth_runtime", "auth_notification")
+			if (tc.stage == "" && err != nil) || (tc.stage != "" && err != errPrivateRuntime) {
+				t.Fatalf("unexpected result %v", err)
+			}
+			if err := mock.ExpectationsWereMet(); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestPrivateRuntimeObservabilityPreservesDisabledIsolation(t *testing.T) {
+	server, close, err := NewPrivateRuntimeWithObservability(t.Context(), "", func(key string) string {
+		if key != "AUTH_PRIVATE_ENABLE_FEATURES" {
+			t.Fatal("disabled runtime read a private credential")
+		}
+		return ""
+	}, nil, nil)
+	if err != nil || server != nil || close == nil {
+		t.Fatal("observer injection activated disabled runtime")
+	}
+	close()
+}

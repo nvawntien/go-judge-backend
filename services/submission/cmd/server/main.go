@@ -1,9 +1,11 @@
 package main
 
 import (
+	"context"
 	"go-judge-system/pkg/config"
 	pkglogger "go-judge-system/pkg/logger"
 	"go.uber.org/zap"
+	"os"
 )
 
 var (
@@ -33,6 +35,10 @@ func main() {
 		}
 	}()
 
+	if err := app.ConfigureReviewSolves(context.Background(), os.Getenv); err != nil {
+		_ = app.Close()
+		app.Logger.Fatal("Service initialization failed", zap.String("error_type", "private_review_solves"))
+	}
 	if err := app.Run(); err != nil {
 		app.Logger.Fatal("Service stopped with failure", zap.String("error_type", "runtime"))
 	}

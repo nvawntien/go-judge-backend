@@ -28,7 +28,7 @@ image=astracode-migrations:integration
 run_suite() {
     local suite=$1 owner database password port variable state
     case "$suite" in
-        TestMembershipPostgresFlow|TestKPISourcePostgresCounts)
+        TestMembershipPostgresFlow|TestKPISourcePostgresCounts|TestReviewAccountObservationPostgres)
             owner=auth database=auth_membership_test password=membership_fixture
             variable=ASTRACODE_MEMBERSHIP_TEST_PGPORT ;;
         TestProblemMutationPostgresConcurrency|TestTestcaseMutationPostgresConcurrency|TestContentTrackPostgresAccessMatrix)

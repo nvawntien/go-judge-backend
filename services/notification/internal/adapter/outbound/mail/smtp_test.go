@@ -515,19 +515,13 @@ func smtpTestPausedChild(t *testing.T, helper string) {
 					ctx, cancel = context.WithTimeout(context.Background(), 2*time.Second)
 				}
 				defer cancel()
-				type response struct {
-					outcome outbound.MailOutcome
-					err     error
-				}
-				returned := make(chan response, 1)
+				returned := make(chan smtpPausedResponse, 1)
 				go func() {
 					got, err := adapter.SendBounded(ctx, smtpTestFence(), smtpTestMessage())
-					returned <- response{got, err}
+					returned <- smtpPausedResponse{got, err}
 				}()
-				select {
-				case <-reached:
-				case <-time.After(3 * time.Second):
-					t.Fatal("child never reached relay")
+				if err := smtpWaitPausedRelay(ctx, reached, relay, returned); err != nil {
+					t.Fatal(err)
 				}
 				pid := smtpChildPID(t, helper)
 				// Also contain the deliberately stopped child if an assertion aborts.

@@ -21,6 +21,7 @@ import (
 
 type App struct {
 	Metrics     *metrics.Server
+	Registry    *metrics.Registry
 	Config      *config.Config
 	Router      *http.Router
 	GRPC        *authgrpc.Server
@@ -28,14 +29,15 @@ type App struct {
 	Logger      *zap.Logger
 }
 
-func NewApp(cfg *config.Config, router *http.Router, grpcServer *authgrpc.Server, logger *zap.Logger, metricsServer *metrics.Server,
+func NewApp(cfg *config.Config, router *http.Router, grpcServer *authgrpc.Server, logger *zap.Logger, metricsServer *metrics.Server, registry *metrics.Registry,
 ) *App {
 	return &App{
-		Metrics: metricsServer,
-		Config:  cfg,
-		Router:  router,
-		GRPC:    grpcServer,
-		Logger:  logger,
+		Metrics:  metricsServer,
+		Registry: registry,
+		Config:   cfg,
+		Router:   router,
+		GRPC:     grpcServer,
+		Logger:   logger,
 	}
 }
 
