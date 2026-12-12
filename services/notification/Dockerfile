@@ -23,6 +23,7 @@ LABEL org.opencontainers.image.title="notification-service" \
       org.opencontainers.image.created="${BUILD_TIME}"
 COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=builder /out/ /app/
+COPY docs/architecture/contracts/events/ /app/contracts/events/
 USER 65532:65532
 WORKDIR /app
 ENTRYPOINT ["/app/notification"]
