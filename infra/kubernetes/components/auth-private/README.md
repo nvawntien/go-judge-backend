@@ -28,7 +28,8 @@ and `directory-signing-key` under `/run/astra/auth-private`. The Auth server
 certificate must cover `auth-service.astracode-app.svc`. Problem and
 Notification use their respective client certificates and verify that server
 identity. The Directory key is a base64-encoded 32-byte value that stays
-stable across restarts and replicas.
+stable across restarts and replicas. The Auth container stays non-root and
+reads these group-owned files through the Pod's supplemental group 2000.
 
 Select and roll out this component through the existing staging release and
 admission path. Both the Auth Deployment and its approved PodTemplate receive

@@ -6,6 +6,8 @@ metadata:
 spec:
   template:
     spec:
+      securityContext:
+        fsGroup: 2000
       containers:
       - name: auth-service
         env:
@@ -79,6 +81,8 @@ metadata:
   namespace: astracode-app
 template:
   spec:
+    securityContext:
+      fsGroup: 2000
     containers:
     - name: auth-service
       env:
