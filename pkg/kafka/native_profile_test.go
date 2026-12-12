@@ -85,7 +85,12 @@ func TestNativeAuthenticatedKafkaProfile(t *testing.T) {
 	}
 	wrongGroup, err := NewConsumerGroup(profile("notification", "unapproved-group"), zap.NewNop())
 	if err == nil {
-		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+		// Sarama retries failed coordinator discovery using its configured
+		// rebalance backoff, including authorization failures. Let those
+		// unchanged retries finish so this assertion observes the broker's
+		// authorization error rather than our earlier context cancellation.
+		retry := sarama.NewConfig().Consumer.Group.Rebalance.Retry
+		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(retry.Max+1)*retry.Backoff+2*time.Second)
 		err = wrongGroup.Consume(ctx, []string{"astracode.problem.events"}, fixtureRecordHandler{})
 		cancel()
 		if closeErr := wrongGroup.Close(); closeErr != nil {
