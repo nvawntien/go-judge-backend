@@ -170,36 +170,51 @@ def deliver_runtime(settings, access):
     deliver_data(data)
 
 
+def private_database_password(value, database, role):
+    pairs = [item.split("=", 1) for item in value.split()]
+    if any(len(pair) != 2 for pair in pairs) or len({pair[0] for pair in pairs}) != len(pairs):
+        raise ValueError("duplicate or invalid private DSN field")
+    dsn = dict(pairs)
+    expected = {"host": "postgres.astracode-app.svc", "port": "5432", "dbname": database,
+                "user": role, "sslmode": "verify-full", "sslrootcert": "/run/astra/pg-ca/ca.crt"}
+    password = dsn.get("password", "")
+    if (set(dsn) != set(expected) | {"password"} or
+            any(dsn.get(key) != value for key, value in expected.items()) or
+            not re.fullmatch("[a-f0-9]{64}", password)):
+        raise ValueError("private role, target or credential mismatch")
+    return password
+
+
+def validate_private_identity(identity):
+    uri = urlsplit(identity)
+    if (len(identity) > 256 or uri.scheme != "spiffe" or not uri.hostname or not uri.path or
+            uri.username is not None or uri.port is not None or "?" in identity or "#" in identity):
+        raise ValueError("invalid private workload identity")
+
+
+def validate_private_tls(values):
+    for key in ("tls.crt", "client-ca.crt"):
+        if not values[key].startswith("-----BEGIN CERTIFICATE-----"):
+            raise ValueError("private TLS certificates required")
+    if "PRIVATE KEY-----" not in values["tls.key"]:
+        raise ValueError("private TLS key required")
+
+
 def generate_auth_private(values, public_password):
     if set(values) != AUTH_PRIVATE_KEYS or any(not isinstance(v, str) or not v or "\0" in v for v in values.values()):
         raise ValueError("unexpected Auth private secret fields")
     passwords = {public_password}
     for key, role in AUTH_PRIVATE_DSN_ROLES.items():
-        pairs = [item.split("=", 1) for item in values[key].split()]
-        if any(len(pair) != 2 for pair in pairs) or len({pair[0] for pair in pairs}) != len(pairs):
-            raise ValueError("duplicate or invalid Auth private DSN field")
-        dsn = dict(pairs)
-        expected = {"host": "postgres.astracode-app.svc", "port": "5432", "dbname": "auth_db",
-                    "user": role, "sslmode": "verify-full", "sslrootcert": "/run/astra/pg-ca/ca.crt"}
-        password = dsn.get("password", "")
-        if (set(dsn) != set(expected) | {"password"} or
-                any(dsn.get(key) != value for key, value in expected.items()) or
-                not re.fullmatch("[a-f0-9]{64}", password) or password in passwords):
-            raise ValueError("Auth private role, target or credential mismatch")
+        password = private_database_password(values[key], "auth_db", role)
+        if password in passwords:
+            raise ValueError("Auth private credentials must be distinct")
         passwords.add(password)
     identities = {values[key] for key in ("AUTH_PRIVATE_NOTIFICATION_URI", "AUTH_PRIVATE_PROBLEM_URI")}
     if len(identities) != 2:
         raise ValueError("distinct Auth private caller identities required")
     for identity in identities:
-        uri = urlsplit(identity)
-        if (len(identity) > 256 or uri.scheme != "spiffe" or not uri.hostname or not uri.path or
-                uri.username is not None or uri.port is not None or "?" in identity or "#" in identity):
-            raise ValueError("invalid Auth private workload identity")
-    for key in ("tls.crt", "client-ca.crt"):
-        if not values[key].startswith("-----BEGIN CERTIFICATE-----"):
-            raise ValueError("Auth private TLS certificates required")
-    if "PRIVATE KEY-----" not in values["tls.key"]:
-        raise ValueError("Auth private TLS key required")
+        validate_private_identity(identity)
+    validate_private_tls(values)
     encoded = values["directory-signing-key"].strip()
     if len(encoded) != 44 or len(base64.b64decode(encoded, validate=True)) != 32:
         raise ValueError("invalid Auth Directory signing key")
@@ -210,6 +225,31 @@ def deliver_auth_private(settings, access):
     public = read_vault(settings["vault_host"], "auth-service-runtime", access)
     values = read_vault(settings["vault_host"], AUTH_PRIVATE_SECRET, access, {AUTH_PRIVATE_SECRET})
     deliver_data(generate_auth_private(values, public["DATABASE_PASSWORD"]))
+
+
+SUBMISSION_REVIEW_SECRET = "submission-review-solve-runtime"
+SUBMISSION_REVIEW_KEYS = {"SUBMISSION_PRIVATE_REVIEW_DATABASE_URL", "SUBMISSION_PRIVATE_PROBLEM_URI",
+                          "tls.crt", "tls.key", "client-ca.crt"}
+
+
+def generate_submission_review(values, public_password):
+    if set(values) != SUBMISSION_REVIEW_KEYS or any(
+        not isinstance(v, str) or not v or "\0" in v for v in values.values()
+    ):
+        raise ValueError("unexpected Submission review secret fields")
+    password = private_database_password(values["SUBMISSION_PRIVATE_REVIEW_DATABASE_URL"],
+                                         "submission_db", "submission_review_solve_service")
+    if password == public_password:
+        raise ValueError("Submission review credential must be distinct")
+    validate_private_identity(values["SUBMISSION_PRIVATE_PROBLEM_URI"])
+    validate_private_tls(values)
+    return {SUBMISSION_REVIEW_SECRET: values}
+
+
+def deliver_submission_review(settings, access):
+    public = read_vault(settings["vault_host"], "submission-service-runtime", access)
+    values = read_vault(settings["vault_host"], SUBMISSION_REVIEW_SECRET, access, {SUBMISSION_REVIEW_SECRET})
+    deliver_data(generate_submission_review(values, public["DATABASE_PASSWORD"]))
 
 
 def deliver_observability(settings, access):
@@ -267,8 +307,16 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--observability", action="store_true")
     mode.add_argument("--auth-private", action="store_true")
+    mode.add_argument("--submission-review", action="store_true")
     args = parser.parse_args()
     settings = json.loads(Path("/etc/astracode/secret-loader.json").read_text())
     access = identity_token(settings["loader_client_id"], "https://vault.azure.net")
-    deliver = deliver_auth_private if args.auth_private else deliver_observability if args.observability else deliver_runtime
+    if args.auth_private:
+        deliver = deliver_auth_private
+    elif args.submission_review:
+        deliver = deliver_submission_review
+    elif args.observability:
+        deliver = deliver_observability
+    else:
+        deliver = deliver_runtime
     deliver(settings, access)
