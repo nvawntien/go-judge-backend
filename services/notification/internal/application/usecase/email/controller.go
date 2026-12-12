@@ -234,7 +234,8 @@ func ValidateDecision(d entity.ReminderDecision) error {
 			return domain.ErrConflict
 		}
 	case entity.DecisionDeferred:
-		if d.Grant != nil || (d.Category != entity.ScheduleUnconfirmed && d.Category != entity.PredecessorUnresolved) || (d.RetryAfter != nil && !d.RetryAfter.After(d.ObservedAt)) {
+		if d.Grant != nil || !d.Category.IsDeferred() ||
+			(d.RetryAfter != nil && (!d.RetryAfter.After(d.ObservedAt) || !d.RetryAfter.Before(b.StartsAt))) {
 			return domain.ErrConflict
 		}
 	default:

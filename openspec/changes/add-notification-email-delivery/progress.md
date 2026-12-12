@@ -1,20 +1,18 @@
 # progress.md — add-notification-email-delivery
 
 ## Verified state
-- Accepted SMTP102 and Email108 are merged (c1d7dba4/6ef99427);Auth185/165/179 and KPI160 also merged. Original exact-source SMTP/schema3 SQL/private Auth evidence remains scoped and preserved. No external activation inferred.
-- Resumed at actual develop74fc5daa. make test-quick PASS before edits;no Harness-specific file/module AGENTS beyond root instructions present.
-- Issue1077647466744 failure preserved: parent_SIGKILL read /proc/PID/status returned ESRCH after helper disappearance. Later successful publication did not repair that defect.
+
+- Shared SMTP #102 and Email #108 are merged. The isolated sender is packaged by #203, and the accepted #196 ESRCH process-observation correction is on develop. The recorded schema3 candidate SQL and private Auth evidence stay tied to their historical sources.
+- Codex13 reproduced the r2 compatibility defect with TestEmailR2DeferredDecisionsRemainAdvisory. The validator now accepts all five approved deferred categories, keeps them ineligible for launch, and rejects retry hints at or after the immutable contest start.
+- Focused Email, PostgreSQL adapter, mail adapter and private gRPC race checks and Notification module vet passed. The initial quick run rejected a change to the frozen entity interface file. The additive categories moved into their own domain file, preserving the exact original interface bytes and contract pins. Full Go 1.25.8 make test then passed, including 915 frontend tests, the production build, Compose, and strict OpenSpec 40/40.
 
 ## Last session
-- D03/D05 narrow regression correction: test-only process-status classifier accepts os.ErrNotExist/ENOENT and ESRCH via errors.Is. Permission/EPERM/EIO/closed-file/unknown text errors are rejected. Existing parent/child ownership,SIGSTOP/SIGKILL,exit status,socket EOF,orphan handling,one-second observation and PID/deadline assertions unchanged.
-- Deterministic wrapped-ESRCH regression FAILED against old classification,log smtp-observation-reproduced.log. Correction then PASS: TestSMTPProcessStatusGone and real TestSMTPAdapter/parent_SIGKILL with -race -count=20;20 real parent-death tests verified,13.840s. Log smtp-observation-focused.log. No retries-until-green,sleeps,test skips or runtime transport change added.
-- Actual make test PASS:Go unit/vet/race,915frontend tests/48files,typecheck/build,contracts/lifecycle,Compose,strict OpenSpec39/39. Log smtp-observation-full.log. Host Node25 webstorage flag only;CI Node22 unchanged. git diff --check PASS.
-- Actual synthetic nonexistent public-profile request returned503/plain text20bytes,not owning JSON404. Initial JSON assertion failure preserved;bounded status-only follow-up recorded in profile-staging-observation.json and94/7650183717. Codex2 reports rollout recovery separately;no profile privacy/runtime PASS claimed.
+
+- Reused the existing durable delivery controller, EmailDeliveryCandidate, authenticated recipient adapter, and pkg/mailtransport. Current develop still ends at Notification schema 00003. No Email worker is registered in the normal runtime.
+- Independent staging composition and dependency handoff is in Issue #107 comment 7654685512. The Contest r2 client and ownership handoff are in Issue #109 comment 7654917079.
+- Existing ESRCH evidence remains in the original program history and PR #196. No new process-observation or fixture changes are needed for the r2 validator correction.
 
 ## Broken or unverified
-- This test successor needs focused exact-head review and required hosted CI before authorized merge. No unchanged accepted source review reopened.
-- History enrollment/native binding remain Codex1-owned;dedicated snapshot writer must not reuse Email readonly reserve. Auth schema still2 at inspected source. Runtime adoption request129/7650145975.
-- External Email DISABLED until owning durable persistence,secure native authorization,helper packaging,SMTP configuration and expressly authorized recipient are ready. No managed grants,mailbox receipt or full KPI coverage claim.
 
-## Next action
-- Publish narrow test correction through existing develop PR/review workflow,return exact reviewed source in107. Codex1 owns migration/native integration;Codex2 operational recovery/deployment;Codex3 coordinates actual profile/browser acceptance. Keep existing task receipts/checkboxes unchanged until their complete acceptance obligations pass.
+- Delivery 00005, owning startup/ACL and bound worker tests, authoritative Contest grants, and private Auth runtime activation remain open. Keep external Email disabled until recipient authorization and actual staged delivery prerequisites are met.
+- Durable relay acceptance continues to be distinct from mailbox receipt. The r2 validation correction supplies no external send or physical fencing evidence.
