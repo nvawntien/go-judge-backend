@@ -49,8 +49,7 @@ func TestProcessHelper(t *testing.T) {
 	}
 	mode := os.Args[index+1]
 	if mode == "reaper" {
-		if err := helperReaper(os.Args[index+2]); err != nil {
-			fmt.Fprintln(os.Stderr, "isolated reaper:", err)
+		if helperReaper(os.Args[index+2]) != nil {
 			syscall.Exit(2)
 		}
 		syscall.Exit(0)
@@ -92,7 +91,7 @@ func TestProcessHelper(t *testing.T) {
 			}
 		}
 		if cfg.Marker != "" {
-			if os.WriteFile(cfg.Marker, []byte(strconv.Itoa(os.Getpid())), 0600) != nil {
+			if publishPIDMarker(cfg.Marker, os.Getpid(), os.Rename) != nil {
 				return nil, ErrInvalid
 			}
 		}
@@ -199,34 +198,95 @@ func TestProcessDeadlineHungSendCloseAndIPC(t *testing.T) {
 		t.Fatal("oversized request launched helper")
 	}
 }
+
+// Publish only a complete PID. A readable empty or partial marker can make the
+// reaper fail, or worse, target a different PID while the helper is still writing.
+func publishPIDMarker(path string, pid int, rename func(string, string) error) error {
+	f, err := os.CreateTemp(filepath.Dir(path), ".pid-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	if _, err = f.WriteString(strconv.Itoa(pid)); err != nil {
+		f.Close()
+		return err
+	}
+	if err = f.Close(); err != nil {
+		return err
+	}
+	return rename(f.Name(), path)
+}
+
+func TestPIDMarkerPublishesOnlyCompleteIdentity(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "pid")
+	wantPID := os.Getpid()
+	renamed := false
+	err := publishPIDMarker(path, wantPID, func(stagedPath, finalPath string) error {
+		// The writer cannot publish until these checks finish and we rename.
+		if filepath.Dir(stagedPath) != dir || finalPath != path {
+			t.Fatalf("unexpected rename paths %q -> %q", stagedPath, finalPath)
+		}
+		if _, err := os.Lstat(finalPath); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("final marker must be absent before rename, got %v", err)
+		}
+		data, err := os.ReadFile(stagedPath)
+		if err != nil || string(data) != strconv.Itoa(wantPID) {
+			t.Fatalf("staged PID = %q, want %d, read error %v", data, wantPID, err)
+		}
+		staged, err := os.Stat(stagedPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := staged.Mode().Perm(); got != 0600 {
+			t.Fatalf("staged marker permissions = %04o, want 0600", got)
+		}
+		fds, err := os.ReadDir("/proc/self/fd")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, fd := range fds {
+			info, err := os.Stat(filepath.Join("/proc/self/fd", fd.Name()))
+			if errors.Is(err, os.ErrNotExist) {
+				continue // A descriptor can close after ReadDir.
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if os.SameFile(info, staged) {
+				t.Fatalf("staged marker still open on descriptor %s", fd.Name())
+			}
+		}
+		renamed = true
+		return os.Rename(stagedPath, finalPath)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !renamed {
+		t.Fatal("marker writer bypassed the rename")
+	}
+	// waitMarker reads once before checking cancellation. A missing marker
+	// after the synchronous rename must fail immediately.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	pid, err := waitMarker(ctx, path)
+	if err != nil || pid != wantPID {
+		t.Fatalf("published PID = %d, want %d, read error %v", pid, wantPID, err)
+	}
+}
+
 func waitMarker(ctx context.Context, path string) (int, error) {
 	for {
 		b, e := os.ReadFile(path)
-		// WriteFile creates the fixture marker before publishing its PID bytes.
-		// An empty observation is pending, not a malformed/reaped process.
-		if e == nil && len(b) != 0 {
+		if e == nil {
 			return strconv.Atoi(string(b))
-		}
-		if e != nil && !errors.Is(e, os.ErrNotExist) {
-			return 0, e
 		}
 		select {
 		case <-ctx.Done():
 			return 0, ctx.Err()
 		case <-time.After(5 * time.Millisecond):
 		}
-	}
-}
-
-func TestProcessIncompleteMarkerHonorsCancellation(t *testing.T) {
-	marker := filepath.Join(t.TempDir(), "pid")
-	if err := os.WriteFile(marker, nil, 0600); err != nil {
-		t.Fatal(err)
-	}
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	if _, err := waitMarker(ctx, marker); !errors.Is(err, context.Canceled) {
-		t.Fatalf("incomplete PID marker became a parse result instead of pending observation: %v", err)
 	}
 }
 func TestProcessCapacityCancellationAndShutdown(t *testing.T) {
@@ -322,8 +382,8 @@ func TestProcessParentDeathAndReaping(t *testing.T) {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, path, "-test.run=^TestProcessHelper$", "--", "reaper", t.TempDir())
 	cmd.Env = []string{"LANG=C", "LC_ALL=C"}
-	if output, e := cmd.CombinedOutput(); e != nil {
-		t.Fatalf("parent-death helper/reaper failed: %v: %s", e, output)
+	if e := cmd.Run(); e != nil {
+		t.Fatal("parent-death helper/reaper failed", e)
 	}
 	t.Log("parent death: child killed by kernel SIGKILL and reaped by isolated non-root subreaper")
 }

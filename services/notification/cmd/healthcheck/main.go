@@ -16,7 +16,13 @@ func check(ctx context.Context, client *http.Client, url string, schema func(con
 	if err := schema(ctx); err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	requestCtx := ctx
+	var cancel context.CancelFunc = func() {}
+	if client.Timeout > 0 {
+		requestCtx, cancel = context.WithTimeout(ctx, client.Timeout)
+	}
+	defer cancel()
+	req, err := http.NewRequestWithContext(requestCtx, http.MethodGet, url, nil)
 	if err != nil {
 		return err
 	}
@@ -28,7 +34,7 @@ func check(ctx context.Context, client *http.Client, url string, schema func(con
 	if res.StatusCode != http.StatusOK {
 		return errors.New("Foundation health unavailable")
 	}
-	return ctx.Err()
+	return requestCtx.Err()
 }
 func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)

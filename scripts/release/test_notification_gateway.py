@@ -1,4 +1,4 @@
-"""Exercise the native S2 opt-in and published configuration, not a live demo."""
+"""Verify the selected S2 gateway profile and its published configuration."""
 
 import importlib.util
 from pathlib import Path
@@ -41,11 +41,18 @@ class NotificationGateway(unittest.TestCase):
 
     def test_selected_profile_is_exact_accepted_generator_output(self):
         path = ROOT / "infra/kubernetes/overlays/staging/notification-envoy.prod.yaml"
-        self.assertEqual(yaml.safe_load(path.read_text()), generator.build(True, notifications=True))
+        selected = generator.build(True, notifications=True, membership=True)
+        self.assertEqual(yaml.safe_load(path.read_text()), selected)
+        self.assertEqual(self.envoy(self.native), selected)
         active = {r["name"]: r for r in routes(self.envoy(self.stage)) if "metadata" in r}
-        baseline = {r["name"]: r for r in routes(generator.build(True)) if "metadata" in r}
-        self.assertEqual(len(baseline), 50)
-        self.assertEqual(len(active), 55)
+        notification = generator.build(True, notifications=True)
+        baseline = {r["name"]: r for r in routes(notification) if "metadata" in r}
+        self.assertEqual(len(baseline), 55)
+        self.assertEqual(set(active) - set(baseline), {
+            "GET /api/v1/me/membership", "POST /api/v1/me/membership/checkout",
+            "GET /api/v1/admin/users/{user_id}/membership", "POST /api/v1/admin/users/{user_id}/membership",
+            "DELETE /api/v1/admin/users/{user_id}/membership",
+        })
         for name, route in baseline.items():
             self.assertEqual(active[name], route)
 
@@ -91,12 +98,13 @@ class NotificationGateway(unittest.TestCase):
         }], "ports": [{"protocol": "TCP", "port": 8084}]}])
 
     def test_testing_and_default_gateway_remain_off(self):
-        self.assertEqual(len([r for r in routes(self.envoy(self.testing)) if "metadata" in r]), 50)
+        default = generator.build(True)
+        self.assertEqual(routes(self.envoy(self.testing)), routes(default))
         self.assertNotIn("notification-service", [c["name"] for c in self.envoy(self.testing)["static_resources"]["clusters"]])
         pod = self.object(self.testing, "Deployment", "envoy")["spec"]["template"]["spec"]
         self.assertFalse(any(v["name"].startswith("notification-") for v in pod["volumes"]))
         self.assertFalse(any(o["metadata"]["name"] == "envoy-to-notification" for o in self.testing))
-        self.assertEqual(yaml.safe_load((ROOT / "envoy/envoy.prod.yaml").read_text()), generator.build(True))
+        self.assertEqual(yaml.safe_load((ROOT / "envoy/envoy.prod.yaml").read_text()), default)
 
 
 if __name__ == "__main__":

@@ -65,6 +65,27 @@ class NotificationRoutes(unittest.TestCase):
             self.assertIn('notification-service', (Path(temporary) / 'envoy.prod.yaml').read_text())
         self.assertEqual((ROOT / 'envoy.prod.yaml').read_bytes(), before)
 
+    def test_membership_opt_in_leaves_notification_routes_and_tls_intact(self):
+        expected = {
+            'GET /api/v1/me/membership', 'POST /api/v1/me/membership/checkout',
+            'GET /api/v1/admin/users/{user_id}/membership', 'POST /api/v1/admin/users/{user_id}/membership',
+            'DELETE /api/v1/admin/users/{user_id}/membership',
+        }
+        for notifications in (False, True):
+            baseline = generator.build(True, notifications=notifications)
+            combined = generator.build(True, notifications=notifications, membership=True)
+            self.assertEqual(combined['static_resources']['clusters'], baseline['static_resources']['clusters'])
+            before = {route['name']: route for route in routes(baseline) if 'metadata' in route}
+            after = {route['name']: route for route in routes(combined) if 'metadata' in route}
+            self.assertEqual(set(after) - set(before), expected)
+            self.assertEqual({name: after[name] for name in before}, before)
+            for name in expected:
+                route = after[name]
+                self.assertEqual(route['route'], {'cluster': 'auth-service', 'timeout': '3s'})
+                self.assertEqual(route['typed_per_filter_config'][generator.JWT]['requirement_name'], 'access_token')
+        denied = subprocess.run(['python3', str(ROOT / 'generate.py'), '--membership'], capture_output=True)
+        self.assertNotEqual(denied.returncode, 0)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
