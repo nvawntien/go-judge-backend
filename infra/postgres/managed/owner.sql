@@ -209,6 +209,53 @@ BEGIN
         END IF;
         RETURN;
     END IF;
+    -- Problem lifecycle runtime grants for the authoritative version-8 prefix.
+    IF runtime='problem_runtime' AND to_regclass('public.review_publication_facts') IS NOT NULL THEN
+        REVOKE ALL ON ALL TABLES IN SCHEMA public FROM problem_runtime;
+        GRANT SELECT ON ALL TABLES IN SCHEMA public TO problem_runtime;
+        GRANT INSERT,UPDATE,DELETE ON public.problems,public.tags,public.problem_tags,public.test_cases TO problem_runtime;
+        GRANT USAGE,SELECT ON SEQUENCE public.problems_id_seq,public.tags_id_seq,public.test_cases_id_seq TO problem_runtime;
+        GRANT INSERT ON public.quizzes,public.review_contents,public.content_revisions,public.quiz_revisions,
+          public.review_author_admission_locks,public.content_reviews,public.review_admissions,
+          public.review_prechecks,public.review_decisions,public.review_reservations,public.review_commands,
+          public.review_publication_facts,public.outbox_registry_versions,public.outbox_streams,
+          public.outbox_facts,public.outbox_publications TO problem_runtime;
+        GRANT UPDATE(is_hidden) ON public.quizzes TO problem_runtime;
+        GRANT UPDATE(draft_revision_id,public_revision_id,current_review_id) ON public.review_contents TO problem_runtime;
+        GRANT UPDATE(state,successful_precheck_id,claimed_by,claimed_at) ON public.content_reviews TO problem_runtime;
+        GRANT DELETE ON public.review_reservations TO problem_runtime;
+        -- PostgreSQL row locks need an UPDATE privilege. Immutable triggers
+        -- reject actual writes to these author, journal and registry bindings.
+        GRANT UPDATE(author_id) ON public.review_author_admission_locks TO problem_runtime;
+        GRANT UPDATE(review_id) ON public.review_publication_facts TO problem_runtime;
+        GRANT UPDATE(fingerprint) ON public.outbox_registry_versions TO problem_runtime;
+        GRANT UPDATE(next_sequence) ON public.outbox_streams TO problem_runtime;
+        GRANT UPDATE(state,generation,token,owner,expires_at,next_attempt_at,dispatch_generation,
+          outcome_generation,dispatch_count,retry_steps,failed_send_count,uncertain_count,
+          disposition,reason,partition,broker_offset,published_at) ON public.outbox_publications TO problem_runtime;
+        RETURN;
+    END IF;
+    IF runtime='auth_runtime' THEN
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='auth_email_recipient_service') THEN
+            GRANT CONNECT ON DATABASE auth_db TO auth_email_recipient_service;
+            GRANT USAGE ON SCHEMA public TO auth_email_recipient_service;
+            GRANT SELECT ON public.goose_db_version TO auth_email_recipient_service;
+            GRANT SELECT (id,email,is_active,is_suspended) ON public.users TO auth_email_recipient_service;
+        END IF;
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='auth_review_account_service') THEN
+            GRANT CONNECT ON DATABASE auth_db TO auth_review_account_service;
+            GRANT USAGE ON SCHEMA public TO auth_review_account_service;
+            GRANT SELECT ON public.goose_db_version TO auth_review_account_service;
+            GRANT SELECT (id,is_active,is_suspended) ON public.users TO auth_review_account_service;
+        END IF;
+    ELSIF runtime='submission_runtime' THEN
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='submission_review_solve_service') THEN
+            GRANT CONNECT ON DATABASE submission_db TO submission_review_solve_service;
+            GRANT USAGE ON SCHEMA public TO submission_review_solve_service;
+            GRANT SELECT ON public.goose_db_version TO submission_review_solve_service;
+            GRANT SELECT (problem_id,user_id,status) ON public.submissions TO submission_review_solve_service;
+        END IF;
+    END IF;
     FOR rel IN SELECT oid::regclass AS obj, relkind, relname FROM pg_class
                WHERE relnamespace='public'::regnamespace AND relkind IN ('r','S')
     LOOP
@@ -216,6 +263,19 @@ BEGIN
             EXECUTE format('GRANT SELECT ON %s TO %I',rel.obj,runtime);
         ELSIF rel.relname='goose_db_version_id_seq' THEN
             CONTINUE;
+        ELSIF runtime='auth_runtime' AND rel.relname='auth_moderator_snapshots' THEN
+            REVOKE ALL ON public.auth_moderator_snapshots FROM auth_runtime, PUBLIC;
+            REVOKE ALL (request_id,snapshot_id,caller,due_at,page_size,signing_key_id,observed_at,expires_at,
+                        member_ids,recipient_count,population_erased_at) ON public.auth_moderator_snapshots FROM auth_runtime, PUBLIC;
+            REVOKE ALL ON FUNCTION public.auth_directory_minimize_expired(integer) FROM auth_runtime, PUBLIC;
+            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='auth_directory_service') THEN
+                GRANT CONNECT ON DATABASE auth_db TO auth_directory_service;
+                GRANT USAGE ON SCHEMA public TO auth_directory_service;
+                GRANT SELECT (id,role,is_active,is_suspended) ON public.users TO auth_directory_service;
+                GRANT SELECT ON public.goose_db_version TO auth_directory_service;
+                GRANT SELECT,INSERT ON public.auth_moderator_snapshots TO auth_directory_service;
+                REVOKE ALL ON FUNCTION public.auth_directory_minimize_expired(integer) FROM auth_directory_service;
+            END IF;
         ELSIF rel.relkind='S' THEN
             EXECUTE format('GRANT USAGE,SELECT ON SEQUENCE %s TO %I',rel.obj,runtime);
         ELSE

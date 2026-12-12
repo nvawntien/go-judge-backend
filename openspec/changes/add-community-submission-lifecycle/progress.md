@@ -1,25 +1,17 @@
 # progress.md — add-community-submission-lifecycle
 
-## Verified state
-- PR170 reviewed2f37b1ef MERGED as ddc6130f461567ce0539a4c7efa02bcf9f02b607: original admission observations/locked recheck and bound Quiz structural precheck. Required hosted checks passed; no runtime acceptance inferred.
-- PR178 reviewed58cca0ec0247dc94487a56efd710635feda2eb51 has explicit focused ChatGPT PASS. This normal develop merge combines task10/CM35–36 with task11/CM37–38 without changing reviewed HTTP/provider/router source.
-- Prior final NODE_OPTIONS=--no-experimental-webstorage GOTOOLCHAIN=go1.25.8 make test PASS:859frontend tests/44files/build, Go/vet/race, Compose,32strict; community-http-final-full.log under /home/vantien/.cache/astracode-codex7.
-- Prior HTTP/review/Community race/vet PASS; handler parser/auth/privacy/cancellation, actual-application protocol doubles, router session revocation/outage and8 OpenAPI witnesses passed. No SQL campaign rerun or genuine demo inferred.
+## Current checkpoint
+- Codex7 is Notification Tech Lead per Issue94/7655619905. P0 is the real Quiz draft, admission, Pending, moderation decision and author Notification. Codex4 owns the Problem executable/producer; Codex15 owns deployment; Codex2 owns authenticated Kafka.
+- PR204 retained contributor/PG source, corrected D01, existing OpenAPI and reviewed history. Reused exact Submission observer source 794a17bb via c7ce08ba. D02 transport/client/server and dedicated Submission startup are included via babc4eef; no production routes are enabled.
+- Protected read-only readback Issue94/7655700851 proved Problem Goose history 0–2. Codex4 retired unused Membership 00008 reservation Issue94/7655674276. Source prefix 5b87f322 retains released 1/2 and lifecycle 3–7, uses atomic owner-only backfill in 00007 and adds the existing Quiz visibility line at 00008. Attempt storage 00009 and recovery 00010 stay separate.
+- Existing draft validation and immutable frozen Quiz-v1 binding make a terminal structural failure unreachable for canonical valid input. Operational failures roll back completion, preserving the reservation and stable commands. Issue97/7655543545 records the distinction from full Digest and Problem Judge coverage.
 
-## Last session
-- Normal develop merge resolves only four own OpenSpec document conflicts, preserving both accepted increments and contributor ancestry. Integration verification and current hosted checks follow this merge.
-- Prepared thin verified Claim/Decide HTTP, no-store routing and composition use existing canonical lookup/UoW/Publications. Existing auth-store50004 and body/application cancellation503 behavior preserved.
-- Codex1 accepted community-eligibility-v1 lifetime5s/RPC2s in1277644714358. Runtime consumes explicitly configured accepted policy; no default or authority availability inferred.
+## Verification
+- Focused Go1.25.8 D01/D02 auth/binding/mTLS/runtime tests, race and vet passed. Generated D02 with protoc36.1, protoc-gen-go1.36.11, protoc-gen-go-grpc1.6.2; regenerated Submission Wire v0.7.0. Problem migration guard compiles and focused Problem tests passed.
+- Integrated e394dc07 make test PASS (920 frontend tests, production build, Go/race/vet, Compose, 40 strict OpenSpec). Hosted PostgreSQL job150711753108 applied Problem 00001–00008 successfully and passed the general Problem concurrency suites. It then exposed the legacy content-track inventory fixture's unbounded migration setup. That fixture is now pinned to its original Problem2/Submission1 contract; no inventory policy was weakened.
+- Draft source and combined review scopes remain separate from archived historical SQL. No new managed SQL, authoritative grant verification, staging Quiz or genuine event acceptance is claimed.
 
-## Broken or unverified
-- SOURCE READY; not STAGED or DEMO VERIFIED. Actual native registration/schema/grants/shared relay remain Codex1/2/8 dependencies.
-- Actual draft/admission/precheck/atomic approval writers belong Codex8. PR181 Quiz approval and precheck handoffs require their own review/adoption. No guard removed or SQL seed publication substituted.
-- PR144 acceptance covers its Quiz seam, not inherited shared Outbox/lifecycle. Current develop lacks pkg/outbox; central selective adoption/acceptance requested in1277646712173.
-- Original6.3–6.5/8.4/8.5 remain open;34historical frozen blobs retained. UI/UX Pro Max exact skill source remains requested from Codex3 in1287644634527.
-- No new env, migration, proto/event, CI/Platform or production changes.
-
-## Next action
-- Verify unchanged reviewed source, focused/full checks and current hosted CI; integrate through authorized workflow. Consume owning authority/writer/native prerequisites and run real Quiz moderation/answer journeys when available.
-
-## Notes for the reviewer
-- This merge preserves both reviewed application increments. Protocol doubles prove software behavior only; no database, broker, staging or user-journey acceptance claimed.
+## Remaining
+- Review actual numbered prefix, managed catalog/grants and retained 2→8 data/rollback under exact authorized fixture. Shared owner.sql slot and independent service-specific hunks are recorded in Issue94/7655817826.
+- Bind the Problem executable, authenticated D01/D02 and producer with Codex4, then Codex15 deploys through existing immutable release path when the authenticated broker and Notification consumer are ready.
+- Verify normal User has genuinely earned five distinct current Accepted Problems; use a separate Moderator and track the same committed decision through Outbox, Kafka, Inbox, SSE and browser. Keep 8.4/8.5, Quiz7.2 and runtime acceptance open.

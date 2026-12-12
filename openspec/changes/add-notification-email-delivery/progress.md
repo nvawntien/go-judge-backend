@@ -1,20 +1,21 @@
 # progress.md — add-notification-email-delivery
 
 ## Verified state
-- Accepted SMTP102 and Email108 are merged (c1d7dba4/6ef99427);Auth185/165/179 and KPI160 also merged. Original exact-source SMTP/schema3 SQL/private Auth evidence remains scoped and preserved. No external activation inferred.
-- Resumed at actual develop74fc5daa. make test-quick PASS before edits;no Harness-specific file/module AGENTS beyond root instructions present.
-- Issue1077647466744 failure preserved: parent_SIGKILL read /proc/PID/status returned ESRCH after helper disappearance. Later successful publication did not repair that defect.
+- Separate worktree codex9-smtp-readiness / branch codex9/fix-smtp-paused-readiness from actual develop544521e8; scope limited to SMTP tests and this progress. Accepted SMTP102/Email108 and196 process-disappearance classifier remain unchanged.
+- Issue107/7650473386 original consumer failure preserved verbatim in /home/vantien/.cache/astracode-codex9/smtp-readiness/original-quiz-submission-final-full.log. SHA256021807d7902fbadf5bcac0ada60b3f2a850b18cb38e3d8cc3262edf86c1cb905 matches original. It records data_deadline readiness failure after3s, without attempt return or relay failure evidence.
+- Unmodified Go1.25.8 TestSMTPAdapter -count=1 PASS once,baseline-mail.log. This does not clear the original full-test failure or identify its trigger.
 
 ## Last session
-- D03/D05 narrow regression correction: test-only process-status classifier accepts os.ErrNotExist/ENOENT and ESRCH via errors.Is. Permission/EPERM/EIO/closed-file/unknown text errors are rejected. Existing parent/child ownership,SIGSTOP/SIGKILL,exit status,socket EOF,orphan handling,one-second observation and PID/deadline assertions unchanged.
-- Deterministic wrapped-ESRCH regression FAILED against old classification,log smtp-observation-reproduced.log. Correction then PASS: TestSMTPProcessStatusGone and real TestSMTPAdapter/parent_SIGKILL with -race -count=20;20 real parent-death tests verified,13.840s. Log smtp-observation-focused.log. No retries-until-green,sleeps,test skips or runtime transport change added.
-- Actual make test PASS:Go unit/vet/race,915frontend tests/48files,typecheck/build,contracts/lifecycle,Compose,strict OpenSpec39/39. Log smtp-observation-full.log. Host Node25 webstorage flag only;CI Node22 unchanged. git diff --check PASS.
-- Actual synthetic nonexistent public-profile request returned503/plain text20bytes,not owning JSON404. Initial JSON assertion failure preserved;bounded status-only follow-up recorded in profile-staging-observation.json and94/7650183717. Codex2 reports rollout recovery separately;no profile privacy/runtime PASS claimed.
+- D03/D05 controlled regression: actual SendBounded missing-helper completion=ErrUnavailable; dispatch gated until its original2s context expires=ErrDeadline. Old readiness wait masks BOTH as child-never-reached-relay after3s. Both regressions FAILED against the extracted unchanged wait,controlled-old-wait.log.
+- Test-only correction observes attempt completion and relay termination during the same3s readiness window. Sanitized category/caller state/elapsed time identifies early completion; relay diagnostics expose only failure boolean/command count,never raw error/commands/body. No deadline retiming or production code change.
+- Go1.25.8 focused -race -count=1 PASS8.221s: TestSMTPPausedReadinessReportsEarlyReturn,TestSMTPPausedReadinessFailuresStayPrivate,TestSMTPAdapter(all actual child outcomes,paused greeting/data cancellation/deadline,parent_SIGKILL,controller,earlier bounds),TestSMTPProcessStatusGone. Log focused-correction.log in the same evidence directory; no new skips/retry-until-green.
+- Owning mail go vet PASS; openspec validate add-notification-email-delivery --strict --no-interactive PASS; git diff --check PASS. Two-second deadline,one-second process observation,SIGSTOP/PID/kill/reap/orphan/socket assertions unchanged. Full root suite intentionally not rerun for this bounded diagnostic delta.
 
 ## Broken or unverified
-- This test successor needs focused exact-head review and required hosted CI before authorized merge. No unchanged accepted source review reopened.
-- History enrollment/native binding remain Codex1-owned;dedicated snapshot writer must not reuse Email readonly reserve. Auth schema still2 at inspected source. Runtime adoption request129/7650145975.
-- External Email DISABLED until owning durable persistence,secure native authorization,helper packaging,SMTP configuration and expressly authorized recipient are ready. No managed grants,mailbox receipt or full KPI coverage claim.
+- Original Codex7 underlying trigger remains UNPROVEN: no logged completion/relay result distinguishes expired dispatch from launch/protocol failure. Controlled expiry is a regression cause,not an attribution to the original run. This correction removes the diagnostic mask; it does not claim the startup flake is repaired.
+- Need evidence from a failing run on instrumented source before any timing/startup redesign. No external ChatGPT PASS,hosted CI,root-full success,merge,staging or external SMTP activation claimed for this delta.
+- Existing schema/private native/managed grant/helper packaging/SMTP secret and authorized-recipient prerequisites remain their owners'. External Email remains disabled; no task checkbox/receipt or runtime security change.
 
 ## Next action
-- Publish narrow test correction through existing develop PR/review workflow,return exact reviewed source in107. Codex1 owns migration/native integration;Codex2 operational recovery/deployment;Codex3 coordinates actual profile/browser acceptance. Keep existing task receipts/checkboxes unchanged until their complete acceptance obligations pass.
+- Main coordinates source review/integration and one instrumented consumer verification; inspect the actual early completion category/relay report if failure recurs. Do not infer timeout or widen budgets from a passing focused run.
+- Keep196 classifier and production runtime untouched. No GitHub message/PR/merge is authorized in this sidecar.
