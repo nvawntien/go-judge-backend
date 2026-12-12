@@ -16,3 +16,10 @@
 
 - Delivery 00005, owning startup/ACL and bound worker tests, authoritative Contest grants, and private Auth runtime activation remain open. Keep external Email disabled until recipient authorization and actual staged delivery prerequisites are met.
 - Durable relay acceptance continues to be distinct from mailbox receipt. The r2 validation correction supplies no external send or physical fencing evidence.
+
+## Operational completion candidate
+- Based on develop 7f703c21. Adopted ca78cf02 as eb5ab44e. Continued in codex9/email-operational.
+- Delivery 00005 adds the existing exact-evidence table with guarded transitions, immutable native start precision and a retained-data downgrade guard. Codex1 owns Coordination 00004 adoption, owner.sql, version/catalog and managed rollout. The standalone branch must not be released as a complete migration prefix.
+- Schema-5 worker composition uses the existing bounded SMTP controller and recipient/Contest ports. The store selects due hints, claims through the existing CAS, restores the exact binding and only unlocks transient retry after the committed report acknowledgement. No addresses or message content enter persistence.
+- Focused race tests passed for Email, PostgreSQL adapter, private recipient client, local SMTP fixture and container. Vet and strict Email OpenSpec passed. First SMTP test failed while building the helper due to /tmp quota. Disk-backed scratch resolved it. The new local attempt regressions cover durable accepted replay and unresolved intent fencing.
+- Pending: authorized official-prefix SQL campaign, owning atomic intake and supervising runtime integration, durable restart selection, managed private Auth/Contest endpoints and controlled SMTP recipient/configuration. Delivery has not been enabled or deployed.
