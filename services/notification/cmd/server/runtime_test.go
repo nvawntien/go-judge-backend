@@ -63,3 +63,29 @@ func TestMinimumRuntimeRejectsMissingCredentials(t *testing.T) {
 	t.Setenv("NOTIFICATION_REDIS_URL", "http://invalid.test")
 	check() // invalid Redis scheme must fail before dialing or serving
 }
+
+func TestModerationSelectionIsExplicitAndIndependent(t *testing.T) {
+	for _, tc := range []struct {
+		features, moderation string
+		valid                bool
+	}{
+		{"", "", true}, {"", "false", true}, {"inbox,realtime", "", true},
+		{"inbox,realtime", "true", true}, {"", "true", false},
+		{"inbox,realtime", "1", false}, {"inbox,realtime", "all", false},
+	} {
+		err := validateModerationSelection(func(k string) string {
+			switch k {
+			case "NOTIFICATION_ENABLE_FEATURES":
+				return tc.features
+			case "NOTIFICATION_ENABLE_MODERATION":
+				return tc.moderation
+			default:
+				t.Fatalf("selection read unrelated credential %s", k)
+				return ""
+			}
+		})
+		if (err == nil) != tc.valid {
+			t.Fatalf("features=%q moderation=%q err=%v", tc.features, tc.moderation, err)
+		}
+	}
+}
