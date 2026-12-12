@@ -3,14 +3,65 @@ set -euo pipefail
 
 readonly KAFKA_BOOTSTRAP_SERVER="${KAFKA_BOOTSTRAP_SERVER:-kafka:9092}"
 readonly KAFKA_TOPICS_COMMAND="/opt/bitnami/kafka/bin/kafka-topics.sh"
+readonly KAFKA_COMMAND_CONFIG="${KAFKA_COMMAND_CONFIG:-}"
 readonly KAFKA_READY_MAX_ATTEMPTS=30
 readonly KAFKA_READY_RETRY_SECONDS=2
+
+kafka_tls_enabled=false
+if [[ ${KAFKA_TLS_ENABLED+x} ]]; then
+  case "$KAFKA_TLS_ENABLED" in
+    true) kafka_tls_enabled=true ;;
+    false) kafka_tls_enabled=false ;;
+    *) echo "KAFKA_TLS_ENABLED must be true or false." >&2; exit 1 ;;
+  esac
+fi
+
+property_has_value() {
+  local wanted="$1"
+  awk -F= -v wanted="$wanted" '
+    /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+    {
+      key = $1
+      value = substr($0, index($0, "=") + 1)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", key)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+      if (key == wanted) {
+        count++
+        if (value != "") found = 1
+      }
+    }
+    END { exit !(count == 1 && found) }
+  ' "$KAFKA_COMMAND_CONFIG"
+}
+
+if [[ "$kafka_tls_enabled" == true ]]; then
+  if [[ -z "$KAFKA_COMMAND_CONFIG" || ! -f "$KAFKA_COMMAND_CONFIG" || ! -r "$KAFKA_COMMAND_CONFIG" || ! -s "$KAFKA_COMMAND_CONFIG" ]]; then
+    echo "TLS requires a readable, nonempty KAFKA_COMMAND_CONFIG file." >&2
+    exit 1
+  fi
+  if ! property_has_value security.protocol || ! grep -Eq '^[[:space:]]*security\.protocol[[:space:]]*=[[:space:]]*SSL[[:space:]]*$' "$KAFKA_COMMAND_CONFIG" ||
+    ! property_has_value ssl.truststore.location || ! property_has_value ssl.keystore.location; then
+    echo "KAFKA_COMMAND_CONFIG must define SSL protocol and client truststore/keystore locations." >&2
+    exit 1
+  fi
+elif [[ -n "$KAFKA_COMMAND_CONFIG" ]]; then
+  echo "KAFKA_COMMAND_CONFIG requires KAFKA_TLS_ENABLED=true." >&2
+  exit 1
+fi
+
+kafka_topics() {
+  local args=(--bootstrap-server "$KAFKA_BOOTSTRAP_SERVER")
+  if [[ -n "$KAFKA_COMMAND_CONFIG" ]]; then
+    args+=(--command-config "$KAFKA_COMMAND_CONFIG")
+  fi
+  "$KAFKA_TOPICS_COMMAND" "${args[@]}" "$@"
+}
 
 wait_for_kafka_protocol() {
   local attempt
 
   for ((attempt = 1; attempt <= KAFKA_READY_MAX_ATTEMPTS; attempt++)); do
-    if "$KAFKA_TOPICS_COMMAND" --bootstrap-server "$KAFKA_BOOTSTRAP_SERVER" --list >/dev/null 2>&1; then
+    if kafka_topics --list >/dev/null 2>&1; then
       echo "Kafka protocol is ready at $KAFKA_BOOTSTRAP_SERVER (attempt $attempt/$KAFKA_READY_MAX_ATTEMPTS)."
       return 0
     fi
@@ -29,7 +80,7 @@ wait_for_kafka_protocol() {
 
 wait_for_kafka_protocol || exit 1
 
-"$KAFKA_TOPICS_COMMAND" --bootstrap-server "$KAFKA_BOOTSTRAP_SERVER" --create --if-not-exists --topic judge.submission.jobs --partitions 6 --replication-factor 1
-"$KAFKA_TOPICS_COMMAND" --bootstrap-server "$KAFKA_BOOTSTRAP_SERVER" --create --if-not-exists --topic judge.submission.jobs.dlt --partitions 1 --replication-factor 1
-"$KAFKA_TOPICS_COMMAND" --bootstrap-server "$KAFKA_BOOTSTRAP_SERVER" --create --if-not-exists --topic judge.submission.results --partitions 6 --replication-factor 1
-"$KAFKA_TOPICS_COMMAND" --bootstrap-server "$KAFKA_BOOTSTRAP_SERVER" --list
+kafka_topics --create --if-not-exists --topic judge.submission.jobs --partitions 6 --replication-factor 1
+kafka_topics --create --if-not-exists --topic judge.submission.jobs.dlt --partitions 1 --replication-factor 1
+kafka_topics --create --if-not-exists --topic judge.submission.results --partitions 6 --replication-factor 1
+kafka_topics --list
