@@ -186,7 +186,10 @@ describe('notification invalidation transport', () => {
     await Promise.resolve();
     f.connections[0].emit(type, data, id);
     expect(onEvent).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ kind: 'malformed_response' }));
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'malformed_response' }),
+      false,
+    );
     expect(f.connections[0].close).toHaveBeenCalledOnce();
     await vi.advanceTimersByTimeAsync(60000);
     expect(f.requestTicket).toHaveBeenCalledOnce();

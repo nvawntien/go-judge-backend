@@ -178,7 +178,7 @@ it('composes real REST and stream clients with Header/Inbox read, reconnect and 
   items = [notice(id)];
   await act(async () => emit(first, 'notification.changed', version));
   expect(badge().getAttribute('aria-label')).toBe('Notifications (1 unread)');
-  expect(dialog()?.querySelectorAll('article')).toHaveLength(1);
+  expect(dialog()?.querySelectorAll('ul[aria-label="Notification list"] > li')).toHaveLength(1);
   await act(async () =>
     dialog()!
       .querySelector<HTMLButtonElement>('[aria-label="Mark Contribution approved as read"]')!
@@ -203,7 +203,7 @@ it('composes real REST and stream clients with Header/Inbox read, reconnect and 
   await act(async () => second.open());
   await act(async () => emit(second, 'notification.snapshot', version, unread));
   expect(badge().getAttribute('aria-label')).toBe('Notifications (1 unread)');
-  expect(dialog()?.querySelectorAll('article')).toHaveLength(2);
+  expect(dialog()?.querySelectorAll('ul[aria-label="Notification list"] > li')).toHaveLength(2);
   await act(async () => emit(first, 'notification.snapshot', '9223372036854775807', 99));
   expect(badge().getAttribute('aria-label')).toBe('Notifications (1 unread)');
 
