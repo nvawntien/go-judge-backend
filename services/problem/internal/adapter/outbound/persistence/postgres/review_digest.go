@@ -40,6 +40,12 @@ func NewReviewDigestRepository(primary *sql.DB, clock digest.Clock) *ReviewDiges
 		}}
 }
 
+// NewAuditedReviewDigestRepository uses a single owning SQL observation for
+// the audit and both counts. Missing or inconsistent evidence remains unavailable.
+func NewAuditedReviewDigestRepository(primary *sql.DB, clock digest.Clock) *ReviewDigestRepository {
+	return &ReviewDigestRepository{db: primary, clock: clock, nowQuery: reviewDigestNowSQL, observe: observeReviewLifecycleQueue}
+}
+
 const reviewDigestNowSQL = `WITH sample AS MATERIALIZED (SELECT clock_timestamp() AS t)
 SELECT floor(extract(epoch FROM t))::bigint,
  ((extract(epoch FROM t) - floor(extract(epoch FROM t))) * 1000000000)::integer FROM sample`
