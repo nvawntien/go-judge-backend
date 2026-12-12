@@ -22,6 +22,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"go-judge-system/pkg/metrics"
 	notificationhttp "go-judge-system/services/notification/internal/adapter/inbound/http"
 	"go-judge-system/services/notification/internal/adapter/inbound/http/handler/inbox"
 	"go-judge-system/services/notification/internal/adapter/inbound/http/handler/realtime"
@@ -59,7 +60,7 @@ func (emptyStore) Versions(context.Context, []uuid.UUID) (map[uuid.UUID]int64, e
 	return nil, nil
 }
 
-func fixture(t *testing.T, resolve inbox.VerifierResolver, logger *zap.Logger) (*gin.Engine, *stream.Hub) {
+func fixture(t *testing.T, resolve inbox.VerifierResolver, logger *zap.Logger, registry *metrics.Registry) (*gin.Engine, *stream.Hub) {
 	t.Helper()
 	clock, revocations := testkit.NewClock(time.Unix(200, 0)), new(testkit.Revocations)
 	tickets, err := auth.NewTickets([]byte("synthetic-router-regression-key-only"), "astracode/notification-service", "fixture")
@@ -82,12 +83,12 @@ func fixture(t *testing.T, resolve inbox.VerifierResolver, logger *zap.Logger) (
 	router := notificationhttp.NewRouter(inbox.NewListNotificationsHandler(service, resolve),
 		inbox.NewGetUnreadCountHandler(service, resolve), inbox.NewMarkReadHandler(service, resolve),
 		realtime.NewTicketHandler(ticketService, resolve), realtime.NewStreamHandler(ticketService,
-			realtimeapp.NewSnapshotService(emptyStore{}, clock, revocations), hub, clock, revocations, origin), logger)
+			realtimeapp.NewSnapshotService(emptyStore{}, clock, revocations), hub, clock, revocations, origin), logger, registry)
 	return router, hub
 }
 
 func TestBusinessRouterMatchesReviewedOpenAPI(t *testing.T) {
-	router, _ := fixture(t, nil, zap.NewNop())
+	router, _ := fixture(t, nil, zap.NewNop(), nil)
 	raw, err := os.ReadFile("../../../../../../openspec/changes/integrate-notifications-core/contracts/notification.openapi.yaml")
 	if err != nil {
 		t.Fatal(err)
@@ -123,7 +124,7 @@ func TestBusinessRouterSharedRecoveryAndSecretSafeMetadata(t *testing.T) {
 	core, records := observer.New(zap.DebugLevel)
 	router, _ := fixture(t, func(*http.Request) trust.IngressVerifier {
 		panic("synthetic-private-panic-do-not-log")
-	}, zap.New(core))
+	}, zap.New(core), nil)
 	r := httptest.NewRequest(http.MethodPost, "/api/v1/notifications/events/ticket", nil)
 	r.Header.Set("Authorization", "Bearer synthetic-secret-do-not-log")
 	r.Header.Set("Cookie", "synthetic-private-cookie")
@@ -147,7 +148,7 @@ func TestBusinessRouterSharedRecoveryAndSecretSafeMetadata(t *testing.T) {
 }
 
 func TestBusinessRouterPreservesUnsupportedMethods(t *testing.T) {
-	router, _ := fixture(t, nil, zap.NewNop())
+	router, _ := fixture(t, nil, zap.NewNop(), nil)
 	for _, tc := range []struct{ method, path, allow string }{
 		{http.MethodGet, "/api/v1/notifications/events/ticket", http.MethodPost},
 		{http.MethodHead, "/events/notifications", http.MethodGet},
@@ -172,7 +173,7 @@ func TestGinRouterDoesNotAppendJSONAfterStreamPanic(t *testing.T) {
 			w.Header().Set("Content-Type", "text/event-stream")
 			_, _ = w.Write([]byte(frame))
 			panic("synthetic-private-stream-panic")
-		}), zap.NewNop())
+		}), zap.NewNop(), nil)
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/events/notifications?ticket=synthetic-secret", nil))
 	if w.Code != 200 || w.Body.String() != frame {
@@ -181,7 +182,7 @@ func TestGinRouterDoesNotAppendJSONAfterStreamPanic(t *testing.T) {
 }
 
 func TestBusinessRouterPreservesTrailingSlashResponses(t *testing.T) {
-	router, _ := fixture(t, nil, zap.NewNop())
+	router, _ := fixture(t, nil, zap.NewNop(), nil)
 	for _, tc := range []struct {
 		method, path, location string
 		status                 int
@@ -202,7 +203,7 @@ func TestBusinessRouterPreservesTrailingSlashResponses(t *testing.T) {
 }
 
 func TestBusinessRouterRejectsEncodedRealtimeSeparators(t *testing.T) {
-	router, _ := fixture(t, nil, zap.NewNop())
+	router, _ := fixture(t, nil, zap.NewNop(), nil)
 	for _, tc := range []struct{ method, path string }{
 		{http.MethodPost, "/api/v1/notifications/events%2Fticket"},
 		{http.MethodGet, "/events%2fnotifications"},
@@ -218,7 +219,13 @@ func TestBusinessRouterRejectsEncodedRealtimeSeparators(t *testing.T) {
 
 func TestActualGinHTTPTransportTicketStreamReconnectAndCleanup(t *testing.T) {
 	core, logs := observer.New(zap.DebugLevel)
-	router, hub := fixture(t, nil, zap.New(core))
+	registry := metrics.New("notification-service")
+	router, hub := fixture(t, nil, zap.New(core), registry)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	if w.Code != http.StatusNotFound {
+		t.Fatal("business router exposed the private metrics")
+	}
 	closed := make(chan struct{}, 2)
 	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/events/notifications" {
@@ -318,6 +325,7 @@ func TestActualGinHTTPTransportTicketStreamReconnectAndCleanup(t *testing.T) {
 				blanks++
 			}
 		}
+		activeMetrics := scrapeMetrics(t, registry, "1")
 		response.Body.Close()
 		if response.StatusCode != 200 || response.Header.Get("Content-Type") != "text/event-stream" ||
 			response.Header.Get("Access-Control-Allow-Origin") != origin ||
@@ -336,10 +344,31 @@ func TestActualGinHTTPTransportTicketStreamReconnectAndCleanup(t *testing.T) {
 		}
 		slot.Close()
 		logged, _ := json.Marshal(logs.All())
-		if strings.Contains(string(logged), envelope.Data.Ticket) || strings.Contains(string(logged), testkit.Actor().UserID.String()) {
-			t.Fatal("stream ticket or actor identity entered request logs")
+		closedMetrics := scrapeMetrics(t, registry, "0")
+		if !strings.Contains(closedMetrics, `astra_sse_connection_duration_seconds_count{outcome="cancelled",`) ||
+			!strings.Contains(closedMetrics, `route="/events/notifications"`) {
+			t.Fatal("stream closure outcome or registered route missing from metrics")
+		}
+		for _, telemetry := range []string{string(logged), activeMetrics, closedMetrics} {
+			if strings.Contains(telemetry, envelope.Data.Ticket) || strings.Contains(telemetry, testkit.Actor().UserID.String()) {
+				t.Fatal("stream ticket or actor identity entered telemetry")
+			}
 		}
 	}
+}
+
+func scrapeMetrics(t *testing.T, registry *metrics.Registry, activeStreams string) string {
+	t.Helper()
+	w := httptest.NewRecorder()
+	registry.Handler().ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	body := w.Body.String()
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(line, "astra_sse_connections{") && strings.HasSuffix(line, "} "+activeStreams) {
+			return body
+		}
+	}
+	t.Fatalf("scrape returned status %d without the expected active stream count %s", w.Code, activeStreams)
+	return ""
 }
 
 func clientCertificates(t *testing.T, identities ...string) ([]tls.Certificate, *x509.CertPool) {

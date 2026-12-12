@@ -54,8 +54,9 @@ type streamSession struct {
 
 type sseWriter struct {
 	http.ResponseWriter
-	controller *http.ResponseController
-	started    bool
+	controller  *http.ResponseController
+	started     bool
+	writeFailed bool
 }
 
 func (h streamHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -137,6 +138,13 @@ func (h streamHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writer := &sseWriter{ResponseWriter: w, controller: http.NewResponseController(w)}
+	if transport, ok := w.(ginStreamWriter); ok {
+		defer func() {
+			if writer.started {
+				transport.recordClose(writer.writeFailed)
+			}
+		}()
+	}
 	if err := h.writeFrame(writer, session, "retry: 3000\n\n"); err != nil {
 		if !writer.started {
 			h.writeAdmissionFailure(w, r, session, err)
@@ -304,11 +312,13 @@ func (h streamHandler) writeFrame(w *sseWriter, session streamSession, frame str
 	if !time.Now().Before(deadline) {
 		return context.DeadlineExceeded
 	}
+	w.writeFailed = true
 	if err := w.controller.SetWriteDeadline(deadline); err != nil {
 		return err
 	}
 
-	if !w.started {
+	firstFrame := !w.started
+	if firstFrame {
 		w.Header().Set("Content-Type", "text/event-stream")
 		w.Header().Set("Cache-Control", "no-cache,no-transform")
 		w.Header().Set("X-Accel-Buffering", "no")
@@ -324,5 +334,12 @@ func (h streamHandler) writeFrame(w *sseWriter, session streamSession, frame str
 	if err := w.controller.Flush(); err != nil {
 		return err
 	}
-	return w.controller.SetWriteDeadline(time.Time{})
+	if firstFrame {
+		if transport, ok := w.ResponseWriter.(ginStreamWriter); ok {
+			response.StreamEstablished(transport.context)
+		}
+	}
+	err = w.controller.SetWriteDeadline(time.Time{})
+	w.writeFailed = err != nil
+	return err
 }

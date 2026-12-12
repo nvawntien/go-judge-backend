@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/middleware"
 	"go-judge-system/services/notification/internal/adapter/inbound/http/handler"
 	"go-judge-system/services/notification/internal/adapter/inbound/http/handler/inbox"
@@ -15,12 +16,13 @@ import (
 // NewRouter is the single business route registry. Verified gateway ingress and
 // signed stream admission remain in their owning handlers/application services.
 func NewRouter(list *inbox.ListNotificationsHandler, count *inbox.GetUnreadCountHandler,
-	read *inbox.MarkReadHandler, ticket *realtime.TicketHandler, events http.Handler, logger *zap.Logger,
+	read *inbox.MarkReadHandler, ticket *realtime.TicketHandler, events http.Handler,
+	logger *zap.Logger, registry *metrics.Registry,
 ) *gin.Engine {
 	router := gin.New()
 	router.RedirectTrailingSlash = false
 	router.Use(middleware.NewRequestMetadataMiddleware())
-	router.Use(middleware.UnifiedLogger(logger))
+	router.Use(middleware.UnifiedLogger(logger, registry))
 	router.Use(middleware.Recovery(logger))
 	router.Use(rejectEncodedRealtimeSeparator)
 	router.NoRoute(handler.RoutingFallback)
@@ -29,6 +31,9 @@ func NewRouter(list *inbox.ListNotificationsHandler, count *inbox.GetUnreadCount
 	router.PATCH("/api/v1/notifications/:notification_id/read", read.Handle)
 	router.POST("/api/v1/notifications/events/ticket", ticket.Handle)
 	router.GET("/events/notifications", realtime.GinStream(events))
+	for _, route := range router.Routes() {
+		registry.RegisterRoute(route.Method, route.Path)
+	}
 	return router
 }
 
