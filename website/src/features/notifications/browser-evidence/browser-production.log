@@ -1,0 +1,70 @@
+after 1440 light { x: 932, y: 56, width: 416, height: 546.078125 } {
+  unreadTitle: 14.705138273125845,
+  unreadLabel: 5.702151345826285,
+  readBody: 7.093666649226526,
+  badge: 6.256915537643396,
+  topShadow: 'rgba(32, 25, 64, 0.16) 0px 10px 32px 0px'
+}
+after 1440 dark { x: 932, y: 56, width: 416, height: 546.078125 } {
+  unreadTitle: 13.671270821093172,
+  unreadLabel: 7.147575936561611,
+  readBody: 7.541872553166328,
+  badge: 7.75827829144045,
+  topShadow: 'rgba(0, 0, 0, 0.5) 0px 8px 40px 0px'
+}
+after 1024 light { x: 462, y: 56, width: 416, height: 546.078125 } {
+  unreadTitle: 14.705138273125845,
+  unreadLabel: 5.702151345826285,
+  readBody: 7.093666649226526,
+  badge: 6.256915537643396,
+  topShadow: 'rgba(32, 25, 64, 0.16) 0px 10px 32px 0px'
+}
+after 1024 dark { x: 462, y: 56, width: 416, height: 546.078125 } {
+  unreadTitle: 13.671270821093172,
+  unreadLabel: 7.147575936561611,
+  readBody: 7.541872553166328,
+  badge: 7.75827829144045,
+  topShadow: 'rgba(0, 0, 0, 0.5) 0px 8px 40px 0px'
+}
+after 768 light { x: 206, y: 56, width: 416, height: 546.078125 } {
+  unreadTitle: 14.705138273125845,
+  unreadLabel: 5.702151345826285,
+  readBody: 7.093666649226526,
+  badge: 6.256915537643396,
+  topShadow: 'rgba(32, 25, 64, 0.16) 0px 10px 32px 0px'
+}
+after 768 dark { x: 206, y: 56, width: 416, height: 546.078125 } {
+  unreadTitle: 13.671270821093172,
+  unreadLabel: 7.147575936561611,
+  readBody: 7.541872553166328,
+  badge: 7.75827829144045,
+  topShadow: 'rgba(0, 0, 0, 0.5) 0px 8px 40px 0px'
+}
+after 390 light { x: 12, y: 62, width: 366, height: 562 } {
+  unreadTitle: 14.705138273125845,
+  unreadLabel: 5.702151345826285,
+  readBody: 7.093666649226526,
+  badge: 6.256915537643396,
+  topShadow: 'rgba(32, 25, 64, 0.16) 0px 10px 32px 0px'
+}
+after 390 dark { x: 12, y: 62, width: 366, height: 562 } {
+  unreadTitle: 13.671270821093172,
+  unreadLabel: 7.147575936561611,
+  readBody: 7.541872553166328,
+  badge: 7.75827829144045,
+  topShadow: 'rgba(0, 0, 0, 0.5) 0px 8px 40px 0px'
+}
+after 375 light { x: 12, y: 62, width: 351, height: 562 } {
+  unreadTitle: 14.705138273125845,
+  unreadLabel: 5.702151345826285,
+  readBody: 7.093666649226526,
+  badge: 6.256915537643396,
+  topShadow: 'rgba(32, 25, 64, 0.16) 0px 10px 32px 0px'
+}
+after 375 dark { x: 12, y: 62, width: 351, height: 562 } {
+  unreadTitle: 13.671270821093172,
+  unreadLabel: 7.147575936561611,
+  readBody: 7.541872553166328,
+  badge: 7.75827829144045,
+  topShadow: 'rgba(0, 0, 0, 0.5) 0px 8px 40px 0px'
+}
