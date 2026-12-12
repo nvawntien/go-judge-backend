@@ -22,7 +22,7 @@ import (
 // name required by the production startup check. Only the v2 seed commits data.
 func TestCommunityRuntimeSchemaPostgres(t *testing.T) {
 	stage := os.Getenv("ASTRACODE_COMMUNITY_RUNTIME_SCHEMA_STAGE")
-	if os.Getenv("ASTRACODE_REVIEW_LIFECYCLE_SQL") != "1" || stage == "" {
+	if os.Getenv("PROBLEM_PREFIX_FIXTURE_ALLOW") != "1" || stage == "" {
 		t.Skip("requires the isolated review lifecycle fixture and an explicit community runtime schema stage")
 	}
 	var version int
@@ -37,7 +37,7 @@ func TestCommunityRuntimeSchemaPostgres(t *testing.T) {
 		t.Fatal("unknown community runtime schema fixture stage")
 	}
 
-	port, err := strconv.ParseUint(os.Getenv("ASTRACODE_REVIEW_LIFECYCLE_TEST_PGPORT"), 10, 16)
+	port, err := strconv.ParseUint(os.Getenv("PROBLEM_PREFIX_TEST_PORT"), 10, 16)
 	if err != nil || port < 1024 {
 		t.Fatal("explicit unprivileged loopback fixture port required")
 	}
@@ -84,7 +84,7 @@ SELECT to_regclass('public.review_legacy_publications') IS NULL
    AND NOT EXISTS (SELECT FROM public.review_contents)
    AND NOT EXISTS (SELECT FROM public.content_revisions)
    AND NOT EXISTS (SELECT FROM public.review_author_admission_locks)`)
-		runtime := communityRuntimeFixtureLogin(t, ctx, uint16(port), "problem_runtime")
+		runtime := communityRuntimeFixtureLogin(t, ctx, uint16(port), "problem_service")
 		if err := schema.VerifyVersion(ctx, runtime, "problem_db", 6); err != nil {
 			t.Fatalf("runtime needs a readable v6 ledger before checking startup rejection: %v", err)
 		}
@@ -94,7 +94,7 @@ SELECT to_regclass('public.review_legacy_publications') IS NULL
 	case "verify-v8":
 		verifyCommunityLegacySource(t, ctx, owner, false)
 		verifyCommunityRetainedBackfill(t, ctx, owner)
-		runtime := communityRuntimeFixtureLogin(t, ctx, uint16(port), "problem_runtime")
+		runtime := communityRuntimeFixtureLogin(t, ctx, uint16(port), "problem_service")
 		verifyCommunityRuntimePrivileges(t, ctx, runtime)
 	}
 }
@@ -109,7 +109,15 @@ func communityRuntimeFixtureLogin(t *testing.T, ctx context.Context, port uint16
 		t.Fatal("fixture configuration rejected")
 	}
 	config.Host, config.Port = "127.0.0.1", port
-	config.User, config.Password, config.Database = role, role, "problem_db"
+	password := os.Getenv("PROBLEM_PREFIX_TEST_PASSWORD")
+	if role == "problem_fixture" {
+		password = os.Getenv("PROBLEM_PREFIX_TEST_OWNER_PASSWORD")
+	}
+	source := os.Getenv("PROBLEM_PREFIX_TEST_SOURCE")
+	if len(source) != 40 || len(password) != 64 {
+		t.Fatal("missing source-bound disposable fixture credentials")
+	}
+	config.User, config.Password, config.Database = role, password, "problem_db"
 	config.TLSConfig, config.Fallbacks, config.ConnectTimeout = nil, nil, 2*time.Second
 	config.RuntimeParams = map[string]string{
 		"application_name":  "community_runtime_schema_fixture",
@@ -127,7 +135,7 @@ SELECT current_database(), current_user, session_user, host(inet_server_addr()),
        shobj_description(oid, 'pg_database')
 FROM pg_database WHERE datname=current_database()`).Scan(&database, &user, &sessionUser, &address, &marker)
 	if err != nil || database != "problem_db" || user != role || sessionUser != role ||
-		!net.ParseIP(address).IsLoopback() || marker != "AstraCode disposable review lifecycle fixture" {
+		!net.ParseIP(address).IsLoopback() || marker != "astra-problem-prefix:"+source {
 		t.Fatalf("refusing unexpected PostgreSQL fixture identity for %s", role)
 	}
 	return db
@@ -276,7 +284,7 @@ SELECT md5(jsonb_agg(to_jsonb(l) ORDER BY problem_id)::text) FROM public.review_
 func verifyCommunityRuntimePrivileges(t *testing.T, ctx context.Context, db *sql.DB) {
 	t.Helper()
 	if err := VerifyCommunityRuntimeSchema(ctx, db); err != nil {
-		t.Fatalf("production startup schema guard rejected v8 as problem_runtime: %v", err)
+		t.Fatalf("production startup schema guard rejected v8 as problem_service: %v", err)
 	}
 	requireCommunityFixtureSQL(t, ctx, db, "runtime cannot assume owners or bypass triggers", `
 SELECT NOT pg_has_role(current_user, d.datdba, 'MEMBER')
