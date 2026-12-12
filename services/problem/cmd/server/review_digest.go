@@ -65,22 +65,29 @@ func (s *problemServer) runWithDigest(ctx context.Context, moderation *moderatio
 		return s.run(ctx, moderation, configure)
 	}
 	active, cancel := context.WithCancel(ctx)
-	defer cancel()
 	done := make(chan error, 1)
 	go func() {
 		done <- listener.Start()
 		cancel()
 	}()
-	defer func() {
+	// Begin the private listener drain at the same cancellation boundary
+	// as the main transports and relay, within the existing shutdown window.
+	drained := make(chan error, 1)
+	go func() {
+		<-active.Done()
 		shutdown, stop := context.WithTimeout(context.Background(), 10*time.Second)
 		defer stop()
-		err = errors.Join(err, listener.Shutdown(shutdown))
+		shutdownErr := listener.Shutdown(shutdown)
 		select {
 		case serveErr := <-done:
-			err = errors.Join(err, serveErr)
+			drained <- errors.Join(shutdownErr, serveErr)
 		case <-shutdown.Done():
-			err = errors.Join(err, shutdown.Err())
+			drained <- errors.Join(shutdownErr, shutdown.Err())
 		}
+	}()
+	defer func() {
+		cancel()
+		err = errors.Join(err, <-drained)
 	}()
 	select {
 	case <-listener.Ready():
