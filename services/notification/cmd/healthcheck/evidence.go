@@ -3,11 +3,21 @@ package main
 import (
 	"context"
 	"fmt"
+	"slices"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go-judge-system/services/notification/internal/adapter/outbound/persistence/postgres"
 )
 
 var owningTables = []string{"event_receipts", "effect_receipts", "recipient_state", "inbox_items", "channel_deliveries", "reminder_fact_aliases", "delivery_attempts", "attempt_evidence", "digest_batches", "digest_recipients", "transport_dispositions"}
+
+func snapshotTables(version int) []string {
+	if version == postgres.DeliverySchemaVersion {
+		return append(slices.Clone(owningTables), "notification_email_candidate_state")
+	}
+	return owningTables
+}
 
 type evidenceSnapshot struct {
 	SchemaVersion    int               `json:"schema_version"`
@@ -28,7 +38,7 @@ func snapshot(ctx context.Context, pool *pgxpool.Pool, version int) (evidenceSna
 	if err = tx.QueryRow(ctx, `SELECT current_user`).Scan(&result.Role); err != nil {
 		return result, err
 	}
-	for _, name := range owningTables {
+	for _, name := range snapshotTables(version) {
 		var count int64
 		var fingerprint string
 		// Identifiers come only from the fixed owning inventory; no row values leave the process.

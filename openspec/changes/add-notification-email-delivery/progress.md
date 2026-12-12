@@ -28,7 +28,7 @@
 
 - The candidate reuses Codex9's synchronous Email scheduling loop, the approved Reminder r2 client and its same-attempt recovery, and the narrow Auth EmailRecipient client. The executable cancels and joins the worker before releasing its private clients. Safe logs expose only a generic category.
 - Server and healthcheck enforce one exact schema version selected by `NOTIFICATION_SCHEMA_VERSION`, with schema 4 as the default and schema 5 required by `NOTIFICATION_ENABLE_EMAIL=true`. This worker also requires the existing Inbox/Realtime feature selection. Activation uses separate verified private authority targets and CA inputs, an authorized workload identity, and the existing bounded SMTP configuration.
-- All Notification race tests passed, including explicit schema selection and worker shutdown. Actual release-reader support for schema 5, managed grant verification, live intake and native authorities, and controlled relay/recipient evidence remain outstanding.
+- All Notification race tests passed, including explicit schema selection and worker shutdown. Schema-5 release readers and the read-only health snapshot now bind the exact version and include the Email state count and fingerprint only on schema 5. Both release suites, protected snapshot/restart tests, Go healthcheck and server race tests, vet and strict OpenSpec passed. Managed grants, live authorities and controlled delivery remain outstanding.
 
 ## Shared Delivery intake verification
 
