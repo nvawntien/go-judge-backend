@@ -15,6 +15,8 @@
 - Added `TestDigestNumberedPrefixFanoutSQL` for the installed Goose 00004 prefix. It uses the existing enrolled runtime role, scheduler and real batch store, with bounded authority doubles and the existing test timing seam. It covers authoritative zero, each unavailable authority, rollback after a real Inbox insert, immutable snapshots, and one recipient revision on replay.
 - Focused Go 1.25.8 persistence race/vet passed for the compiled source and bridge tests. The numbered-prefix SQL group skipped before opening a connection because no accepted 00004 fixture was enrolled. No SQL result is claimed for this group.
 
+- `Fanout.Run` now invokes the existing scheduler on startup and on each runtime wake, serially. Focused Digest race/vet passed, including outage deferral until the next wake and cancellation of an in-flight authority call before joining and releasing the lease.
+
 ## Broken or unverified
 
 - Digest requires Coordination 00004 promotion, owning runtime grants, bridge PostgreSQL acceptance and scheduler composition. The current schema chain ends at 00003.
