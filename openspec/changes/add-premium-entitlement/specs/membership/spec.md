@@ -1,0 +1,80 @@
+## Purpose
+
+Provide one consistent premium access decision and simulated membership with exact expiration across supported content tracks.
+
+## ADDED Requirements
+
+### Requirement: Supported track access
+
+The system SHALL grant full entitlement access to DSA content without premium. For Beyond LeetCode, it SHALL grant full entitlement access to Moderators and Admins or to a User whose premium expiry is strictly after the current time. Other callers SHALL receive teaser access. Unknown, malformed and reserved unsupported tracks SHALL deny access for every role. An unsupported nonempty role SHALL deny access. An unauthenticated caller SHALL NOT gain premium access from an expiry value alone. The entitlement decision SHALL NOT replace authentication, ownership, publication, visibility or contest restrictions.
+
+#### Scenario: DSA remains free
+- **WHEN** a Guest or supported signed-in role requests DSA content with absent, expired or active premium
+- **THEN** the entitlement decision is full and the content's independent visibility rules still apply
+
+#### Scenario: Premium expiry boundary
+- **WHEN** a User requests Beyond LeetCode content before the premium expiry
+- **THEN** the entitlement decision is full
+- **AND** at or after that expiry the decision is teaser, even if the credential is still valid
+
+#### Scenario: Staff access is independent of visibility
+- **WHEN** a Moderator or Admin requests a supported premium track without premium
+- **THEN** the entitlement decision is full but hidden or reserved content still requires independent authorization
+
+#### Scenario: Missing membership and anonymous claims
+- **WHEN** a Guest or a User without premium requests Beyond LeetCode content
+- **THEN** only teaser access is available, including when an anonymous input contains an expiry
+
+#### Scenario: Unsupported classifications and roles
+- **WHEN** a caller supplies an unsupported track or an unsupported nonempty role
+- **THEN** access is denied without a staff bypass or a fallback to DSA
+
+### Requirement: Simulated membership lifecycle
+
+The system SHALL allow an authenticated User to obtain premium through mock checkout and an Admin to grant or revoke another account's premium. A grant SHALL provide a fixed 30-day duration. No real payment SHALL be requested. Only Admins SHALL manage another account's entitlement. Expiration SHALL take effect on each access decision without depending on a background job.
+
+Renewal SHALL add30days to the later of the current time and current expiry. Each mutation SHALL atomically record its actor, target, action, prior/new expiry and time. Audit records SHALL be append-only. A repeated request identity for the same actor, target and action SHALL NOT apply another renewal; reuse for a different target/action SHALL be rejected. Mock checkout SHALL require explicit confirmation. Checkout/grant SHALL refuse inactive or suspended target accounts; an Admin SHALL still be able to revoke them.
+
+#### Scenario: Checkout and administrative grant
+- **WHEN** an authenticated User completes mock checkout or an Admin grants premium
+- **THEN** the system persists the account's expiry and reports its membership status
+
+#### Scenario: Administrative revoke
+- **WHEN** an Admin revokes premium
+- **THEN** the authoritative entitlement becomes inactive and subsequent refreshed credentials reflect that state
+
+#### Scenario: Reject unauthorized entitlement management
+- **WHEN** a Guest, User or Moderator attempts to manage another account's membership
+- **THEN** the operation is rejected without changing the account
+
+#### Scenario: Renewal and retry are atomic
+- **WHEN** an active premium account renews and retries the same operation
+- **THEN** exactly one30-day extension from the existing expiry and one audit record are committed
+
+#### Scenario: Revocation survives an old checkout replay
+- **WHEN** a previously completed checkout is retried after an Admin revokes the entitlement
+- **THEN** the retry does not renew membership and any returned credentials carry the current revoked state
+
+#### Scenario: Refuse unconfirmed or disabled checkout
+- **WHEN** checkout is unconfirmed or its target account is inactive or suspended
+- **THEN** no entitlement or audit mutation occurs
+
+#### Scenario: Audit cannot commit without entitlement
+- **WHEN** either the membership write or audit append fails
+- **THEN** neither change commits
+
+#### Scenario: Captured actor changes while a mutation is queued
+- **WHEN** a mutation includes an expected actor that differs from the currently authenticated account
+- **THEN** it is rejected before any entitlement or audit mutation and the supplied actor never becomes an authorization source
+
+### Requirement: Locked content containment
+
+The system SHALL expose only reviewed title, structure and teaser metadata to callers without full premium access. Full statements, solutions, testcase data, quiz answers and derived private content SHALL remain inaccessible. Submission and Run SHALL require full access in addition to their existing authorization. Existing premium containment SHALL remain until all affected primary and secondary access paths enforce the shared decision.
+
+#### Scenario: Free user views premium metadata
+- **WHEN** a free or expired User views a published premium item
+- **THEN** the response contains only safe teaser metadata and no private body or derived content
+
+#### Scenario: Denied premium submission
+- **WHEN** a free or expired User attempts a premium Run or Submit
+- **THEN** no Judge call, submission, attempt, outbox entry or secondary event is created

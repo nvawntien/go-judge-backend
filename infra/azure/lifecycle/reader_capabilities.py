@@ -17,3 +17,10 @@ def require_v2(path=None, *, root=Path('/'), role='app'):
         return capability(root, role)
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise RecoveryRequired('verified compatible host readers required before v2 selection') from error
+
+
+def require_v3(path=None, *, root=Path('/'), role='app'):
+    value=require_v2(path,root=root,role=role)
+    if value['format'] != 2 or 'application/vnd.astracode.release.v3+json' not in value['formats']:
+        raise RecoveryRequired('verified format2 host readers required before V3 selection')
+    return value

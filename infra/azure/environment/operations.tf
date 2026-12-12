@@ -8,16 +8,17 @@ locals {
 }
 
 resource "azurerm_dev_test_global_vm_shutdown_schedule" "node" {
-  for_each              = azurerm_linux_virtual_machine.node
-  location              = azurerm_resource_group.workload.location
-  virtual_machine_id    = each.value.id
-  enabled               = true
+  for_each           = azurerm_linux_virtual_machine.node
+  location           = azurerm_resource_group.workload.location
+  virtual_machine_id = each.value.id
+  # ADR-0017: retain schedule resource identities, but never time-limit S2.
+  enabled               = var.target.slot != "S2"
   daily_recurrence_time = var.operations.shutdown
   timezone              = "UTC"
   tags                  = { owner_approval = var.operations.approved }
 
   notification_settings {
-    enabled         = true
+    enabled         = var.target.slot != "S2"
     time_in_minutes = 30
     email           = var.operations.alert_email
   }

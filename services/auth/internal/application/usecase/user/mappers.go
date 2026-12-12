@@ -29,6 +29,7 @@ func toGetMeResponse(user *entity.User) *dto.GetMeResponse {
 
 func toGetProfileResponse(user *entity.User) dto.GetProfileResponse {
 	return dto.GetProfileResponse{
+		ID:          user.ID,
 		FullName:    user.FullName,
 		Username:    user.Username,
 		Rating:      user.Rating,

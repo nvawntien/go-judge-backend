@@ -70,6 +70,7 @@ def planned_schedules(plan):
 
 def check_schedule_plan(plan, schedules, changing_vms, *, recovering):
     ids = plan["planned_values"]["outputs"]["vm_ids"]["value"]
+    scheduled = plan["planned_values"]["outputs"]["plan_target"]["value"]["slot"] != "S2"
     settings = schedule_inputs(plan)
     region = plan["variables"]["target"]["value"]["location"]
     require(
@@ -98,13 +99,13 @@ def check_schedule_plan(plan, schedules, changing_vms, *, recovering):
             "unexpected native schedule action or previous target",
         )
         require(
-            after["enabled"] is True
+            after["enabled"] is scheduled
             and after["timezone"] == "UTC"
             and after["daily_recurrence_time"] == settings["shutdown"]
             and after["tags"]["owner_approval"] == settings["approved"]
             and len(notifications) == 1
             and not notifications[0].get("webhook_url")
-            and notifications[0]["enabled"] is True
+            and notifications[0]["enabled"] is scheduled
             and notifications[0]["time_in_minutes"] == 30
             and notifications[0]["email"] == settings["alert_email"]
             and (
@@ -560,6 +561,10 @@ def verify(plan, approval, plan_sha, now):
             <= now + timedelta(minutes=30),
             "fresh owner-approved infrastructure window for the exact pair required",
         )
+        # Infrastructure creation/replacement still binds the reviewed plan.
+        # Ordinary S2 Portal start/deallocate never uses this infrastructure tool.
+        if slot == "S2":
+            return target, deadline
         schedule = plan["variables"]["operations"]["value"]
         day = now.astimezone(timezone.utc).date().isoformat()
         cutoff = expires_at(

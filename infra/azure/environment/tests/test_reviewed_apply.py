@@ -108,11 +108,11 @@ class ReviewedApply(unittest.TestCase):
             )
             self.row(f'azurerm_public_ip.node["{role}"]', dict(id=ip))
             self.row(SCHEDULES[role], dict(
-                enabled=True, timezone="UTC", daily_recurrence_time="1800",
+                enabled=False, timezone="UTC", daily_recurrence_time="1800",
                 tags={"owner_approval": "window"}, virtual_machine_id=self.ids[role],
                 location="koreacentral",
                 notification_settings=[dict(
-                    enabled=True, email="example@example.invalid", time_in_minutes=30,
+                    enabled=False, email="example@example.invalid", time_in_minutes=30,
                 )],
             ))
         disk = scope + "/providers/Microsoft.Compute/disks/astra-s2-app-data"
@@ -181,13 +181,13 @@ class ReviewedApply(unittest.TestCase):
             return {
                 "tags": {"owner_approval": "window"},
                 "properties": {
-                    "status": "Disabled" if bad_schedule else "Enabled",
+                    "status": "Enabled" if bad_schedule else "Disabled",
                     "targetResourceId": self.ids[role],
                     "taskType": "ComputeVmShutdownTask",
                     "timeZoneId": "UTC",
                     "dailyRecurrence": {"time": "1800"},
                     "notificationSettings": {
-                        "status": "Enabled",
+                        "status": "Disabled",
                         "timeInMinutes": 30,
                         "emailRecipient": "example@example.invalid",
                     },
@@ -284,6 +284,12 @@ class ReviewedApply(unittest.TestCase):
         with self.assertRaisesRegex(Refused, "unapproved destructive"):
             self.check()
 
+    def test_s2_rejects_reenabling_automatic_shutdown(self):
+        change = self.change(SCHEDULES["app"], ["update"])
+        change["after"]["enabled"] = True
+        with self.assertRaisesRegex(Refused, "native schedule plan differs"):
+            self.check()
+
     def consolidated_recovery(self):
         def s3(value):
             if isinstance(value, str):
@@ -297,6 +303,11 @@ class ReviewedApply(unittest.TestCase):
         self.target = s3(self.target)
         self.target["slot"] = "S3"
         self.plan["planned_values"]["outputs"]["plan_target"]["value"] = self.target
+        for address in SCHEDULES.values():
+            for phase in ("before", "after"):
+                schedule = self.change(address)[phase]
+                schedule["enabled"] = True
+                schedule["notification_settings"][0]["enabled"] = True
         self.approval["target"] = self.target
         self.ids = s3(self.ids)
         self.plan["variables"]["network"] = {"value": {"smtp_submission": True}}
@@ -464,7 +475,7 @@ class ReviewedApply(unittest.TestCase):
             with self.assertRaisesRegex(Refused,"unexpectedly started"):
                 observe(self.plan)
 
-    def test_grant_reserves_emergency_reconciliation_and_shutdown_margin(self):
+    def test_s3_grant_preserves_legacy_shutdown_margin(self):
         self.consolidated_recovery()
         self.now = self.now.replace(hour=16, minute=50)
         self.deadline = self.now.replace(hour=17, minute=10).isoformat()
@@ -568,7 +579,7 @@ class ReviewedApply(unittest.TestCase):
         with self.assertRaisesRegex(Refused, "protected drift"):
             self.check()
 
-    def test_approval_must_preserve_cutoff_and_digest(self):
+    def test_s2_plan_preserves_digest_without_session_cutoff(self):
         self.provision("app", "judge")
         self.approve("create")
         self.approval["plan_sha256"] = "a" * 64
@@ -578,8 +589,7 @@ class ReviewedApply(unittest.TestCase):
         self.plan["variables"]["operations"]["value"]["shutdown"] = "1215"
         for addr in SCHEDULES.values():
             self.change(addr)["after"]["daily_recurrence_time"] = "1215"
-        with self.assertRaisesRegex(Refused, "shutdown margin"):
-            self.check()
+        self.check()
 
     def test_apply_checks_cloud_before_handoff_and_compensates_all_failure_paths(self):
         for failure in ("none", "partial", "schedule", "survivor", "interrupt", "timeout", "observed_off"):

@@ -5,10 +5,11 @@ from pathlib import Path
 import re
 import subprocess
 
-from coordinator import OWNERS, password_verifier
+from coordinator import OWNERS, password_verifier, profiles
 
 
-def bootstrap(system_id, secrets):
+def bootstrap(system_id, secrets, contract_version=1):
+    owners=profiles.owners(contract_version)
     if not re.fullmatch(r"[0-9]+", system_id):
         raise ValueError("expected PostgreSQL system identifier")
     root = Path(__file__).resolve().parent
@@ -47,15 +48,17 @@ def bootstrap(system_id, secrets):
 
     psql("astra_bootstrap", "bootstrap.sql", {})
     psql("astra_bootstrap", "fencer-login.sql", {}, "fencer")
-    for owner in OWNERS:
-        psql("astra_bootstrap_" + owner, "runtime-login.sql", {"owner": owner}, owner)
+    if contract_version==3:psql("astra_bootstrap", "notification-bootstrap.sql", {})
+    for owner in owners:
+        psql("astra_bootstrap_" + owner, "runtime-login.sql", {"owner": owner, **({"is_notification":"true"} if owner=="notification" else {})}, owner)
 
     psql("astra_bootstrap_submission", "drain-login.sql", {}, "drain")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--contract-version",type=int,choices=(1,2,3),default=1)
     parser.add_argument("--system-id", required=True)
     parser.add_argument("--credential-directory", required=True, type=Path)
     args = parser.parse_args()
-    bootstrap(args.system_id, args.credential_directory)
+    bootstrap(args.system_id, args.credential_directory,args.contract_version)

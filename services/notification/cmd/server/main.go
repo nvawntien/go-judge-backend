@@ -14,8 +14,8 @@ import (
 )
 
 func main() {
-	if os.Getenv("NOTIFICATION_DATABASE_URL") == "" || os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" {
-		log.Fatal("Notification Foundation requires owning runtime database and disabled business capabilities")
+	if validateModerationSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
+		log.Fatal("Notification requires owning runtime database and supported feature selection")
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
@@ -27,19 +27,46 @@ func main() {
 	}
 	defer pool.Close()
 	startup, stop = context.WithTimeout(ctx, 5*time.Second)
-	app, err := container.New(startup, container.DefaultConfig(), func(c context.Context) error { return postgres.VerifySchema(c, pool) })
+	var app *container.App
+	var cleanup func()
+	if os.Getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" {
+		app, cleanup, err = minimumRuntime(ctx, pool)
+	} else {
+		app, err = container.New(startup, container.DefaultConfig(), func(c context.Context) error { return postgres.VerifySchema(c, pool) })
+	}
+	if cleanup != nil {
+		defer cleanup()
+	}
 	stop()
 	if err != nil {
-		log.Fatal("Notification disabled composition failed")
+		log.Fatal("Notification composition failed")
 	}
+	defer func() {
+		if app.Close(context.Background()) != nil {
+			log.Fatal("Notification worker failed to join; terminating before dependency cleanup")
+		}
+	}()
 	done := make(chan error, 1)
-	go func() { done <- app.Server.ListenAndServe() }()
+	go func() {
+		if app.Server.TLSConfig != nil {
+			done <- app.Server.ListenAndServeTLS("", "")
+			return
+		}
+		done <- app.Server.ListenAndServe()
+	}()
 	select {
 	case <-ctx.Done():
 		if app.Close(context.Background()) != nil {
-			log.Print("Notification bounded shutdown forced connection close")
+			log.Fatal("Notification worker failed to join; terminating before dependency cleanup")
 		}
 		<-done
+	case <-app.WorkerErrors:
+		log.Print("Notification consumer failed; durable unresolved position retained")
+		if app.Close(context.Background()) != nil {
+			log.Fatal("Notification worker failed to join; terminating before dependency cleanup")
+		}
+		<-done
+		log.Fatal("Notification consumer stopped; unresolved position retained")
 	case err = <-done:
 		if !errors.Is(err, http.ErrServerClosed) {
 			log.Print("Notification listener failed")

@@ -1,0 +1,80 @@
+package postgres
+
+import (
+	"context"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"go-judge-system/services/notification/internal/application/port/outbound"
+	"go-judge-system/services/notification/internal/domain"
+	"go-judge-system/services/notification/internal/domain/entity"
+)
+
+// ModerationStore delegates to the Foundation transaction with a writer bound to each fact.
+type ModerationStore struct {
+	pool *pgxpool.Pool
+}
+
+func NewModerationStore(pool *pgxpool.Pool) *ModerationStore {
+	return &ModerationStore{pool: pool}
+}
+
+func (s *ModerationStore) ApplyFactOnce(ctx context.Context, fact entity.Fact, effects []entity.Effect, disposition entity.Disposition) (entity.CommitResult, error) {
+	store := Store{Pool: s.pool, Writer: moderationEffectWriter{fact: fact, createdAt: disposition.SeenAt}}
+	return store.ApplyFactOnce(ctx, fact, effects, disposition)
+}
+
+func (s *ModerationStore) RecordDisposition(ctx context.Context, disposition entity.Disposition) error {
+	store := Store{Pool: s.pool}
+	return store.RecordDisposition(ctx, disposition)
+}
+
+var _ outbound.EffectUnitOfWork = (*ModerationStore)(nil)
+
+type moderationEffectWriter struct {
+	fact      entity.Fact
+	createdAt time.Time
+}
+
+func (w moderationEffectWriter) WriteSQL(ctx context.Context, tx pgx.Tx, effect entity.Effect) error {
+	ref := effect.Reference
+	if effect.Channel != string(entity.InApp) || ref.Subject != w.fact.Subject {
+		return domain.ErrConflict
+	}
+	var decisionID, reasonCategory any
+	switch effect.Kind {
+	case entity.PrecheckFailed:
+	case entity.ModerationApproved, entity.ModerationChangesRequested:
+		decisionID = ref.DecisionID.String()
+	case entity.ModerationRejected:
+		decisionID = ref.DecisionID.String()
+		reasonCategory = ref.ReasonCategory
+	default:
+		return domain.ErrConflict
+	}
+
+	const insert = `INSERT INTO inbox_items (
+		id, recipient_id, kind, effect_key, occurred_at, created_at,
+		source, event_id, fact_recipient, effect_kind, content_kind, content_id,
+		review_id, decision_id, reason_category
+	) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $2, $9, $10, $11, $12, $13, $14)`
+	recipient := effect.RecipientID.String()
+	if _, err := tx.Exec(ctx, insert, effect.TargetID.String(), recipient, string(effect.Kind), effect.LogicalKey,
+		w.fact.OccurredAt, w.createdAt, w.fact.Source, w.fact.ID.String(), effect.Channel,
+		ref.ContentKind, ref.Subject, ref.ReviewID.String(), decisionID, reasonCategory); err != nil {
+		return domain.ErrUnavailable
+	}
+
+	// The Foundation Store already holds the recipient row lock in this transaction.
+	const increment = `UPDATE recipient_state SET version = version + 1 WHERE recipient_id = $1`
+	tag, err := tx.Exec(ctx, increment, recipient)
+	if err != nil {
+		return domain.ErrUnavailable
+	}
+	if tag.RowsAffected() != 1 {
+		return domain.ErrConflict
+	}
+	return nil
+}

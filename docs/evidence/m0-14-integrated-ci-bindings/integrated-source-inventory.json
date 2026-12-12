@@ -1,0 +1,1067 @@
+{
+  "scope": "Git-object/read-only inventory; not runtime authorization or acceptance",
+  "cases": [
+    {
+      "member": "inbox",
+      "run": 48094398199,
+      "head": "8cca12aa2f3bd58a97241a2c737e8aac8d71ae8e",
+      "actual_tested_merge": "ec8fd7ea11de4099c558aed0ae33e6bf30114e99",
+      "actual_tree": "eb9ded4ddb7abc25f1dfe606f18ddc5bf9fd0a90",
+      "base": "55d867396df0a3d3a1d5d6f961d7ed1f860d9214",
+      "maintained_manifest_sha256": "5391cc2960e92a052e96f64f70664de4ca1482c9a63c260dfd454ee730989770",
+      "maintained_inputs": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        },
+        {
+          "path": "go.work.sum",
+          "expected_sha256": "0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff",
+          "actual_sha256": "0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff"
+        },
+        {
+          "path": "infra/kubernetes/observability/config/prometheus/prometheus.yml",
+          "expected_sha256": "e6a9b2cdf3cfa4e3fbf541dc76d87dbc4cfd33812cd5ce94411dd66eff9fb447",
+          "actual_sha256": "e6a9b2cdf3cfa4e3fbf541dc76d87dbc4cfd33812cd5ce94411dd66eff9fb447"
+        },
+        {
+          "path": "pkg/config/config.go",
+          "expected_sha256": "e342d2e9e4ef3bd7d46b94828cdf625a536770c325a876519b333469a9300df4",
+          "actual_sha256": "e342d2e9e4ef3bd7d46b94828cdf625a536770c325a876519b333469a9300df4"
+        },
+        {
+          "path": "pkg/config/config_test.go",
+          "expected_sha256": "8e4c6e463f076f153a600058e40f19af23d927dcc74e1a289c273c7105617c9e",
+          "actual_sha256": "8e4c6e463f076f153a600058e40f19af23d927dcc74e1a289c273c7105617c9e"
+        },
+        {
+          "path": "pkg/config/judge_worker_runtime.go",
+          "expected_sha256": "fca56fff46c6382e695068ddfbc1668dc825137e8b9a87fd107c1e81d26d63d8",
+          "actual_sha256": "fca56fff46c6382e695068ddfbc1668dc825137e8b9a87fd107c1e81d26d63d8"
+        },
+        {
+          "path": "pkg/go.mod",
+          "expected_sha256": "960bc708962f4c0184a7d7228b0b641f853058a7d23d61c31e3956b334fad5a1",
+          "actual_sha256": "960bc708962f4c0184a7d7228b0b641f853058a7d23d61c31e3956b334fad5a1"
+        },
+        {
+          "path": "pkg/go.sum",
+          "expected_sha256": "a5cd2edee17b7b8aebaa3557cad8cc78010530da70bc1660ee48389f4d0b1d33",
+          "actual_sha256": "a5cd2edee17b7b8aebaa3557cad8cc78010530da70bc1660ee48389f4d0b1d33"
+        },
+        {
+          "path": "pkg/logger/lifecycle.go",
+          "expected_sha256": "a560e17d3e2042622973caa2f8ec5179467ebb0037c49305344df6b0bb40fe77",
+          "actual_sha256": "a560e17d3e2042622973caa2f8ec5179467ebb0037c49305344df6b0bb40fe77"
+        },
+        {
+          "path": "pkg/logger/lifecycle_test.go",
+          "expected_sha256": "5a1b21d59ee18e7831009fa1307ba5d7424ad2a54b33a00dc63975e2716860e7",
+          "actual_sha256": "5a1b21d59ee18e7831009fa1307ba5d7424ad2a54b33a00dc63975e2716860e7"
+        },
+        {
+          "path": "pkg/logger/rate_policy_test.go",
+          "expected_sha256": "c10c8d43accf989f042a670f6220e3e5158d9087b467a1b5790b799e0fe6d1a6",
+          "actual_sha256": "c10c8d43accf989f042a670f6220e3e5158d9087b467a1b5790b799e0fe6d1a6"
+        },
+        {
+          "path": "pkg/logger/safety.go",
+          "expected_sha256": "d64e4b78556f4090ed5619112fc89e529a591c752c9b23bbd8088c6ebf58cba2",
+          "actual_sha256": "d64e4b78556f4090ed5619112fc89e529a591c752c9b23bbd8088c6ebf58cba2"
+        },
+        {
+          "path": "pkg/logger/safety_test.go",
+          "expected_sha256": "b44e61b981438c12389d2b89f80fce5dc1605ceaa53b473beec0c59a10910e96",
+          "actual_sha256": "b44e61b981438c12389d2b89f80fce5dc1605ceaa53b473beec0c59a10910e96"
+        },
+        {
+          "path": "pkg/logger/zap.go",
+          "expected_sha256": "c928f1445c29046ceb61da4245481fec8e188052732e92ccd4f23333cbe2d805",
+          "actual_sha256": "c928f1445c29046ceb61da4245481fec8e188052732e92ccd4f23333cbe2d805"
+        },
+        {
+          "path": "pkg/logger/zap_test.go",
+          "expected_sha256": "a5afd0afcf5ec82af5733638dabe4490a07f8555b9634b2452aa5b3f6e56043f",
+          "actual_sha256": "a5afd0afcf5ec82af5733638dabe4490a07f8555b9634b2452aa5b3f6e56043f"
+        },
+        {
+          "path": "pkg/metrics/observation.go",
+          "expected_sha256": "9bdbf09c153cd3c0da00a1c99f0842f4182ff0e17871d98e6e8dd67b3bb404de",
+          "actual_sha256": "9bdbf09c153cd3c0da00a1c99f0842f4182ff0e17871d98e6e8dd67b3bb404de"
+        },
+        {
+          "path": "pkg/metrics/registry.go",
+          "expected_sha256": "a90af8593e40b12029c35c644b2562735db800b581d94269ff4169ff049fc17b",
+          "actual_sha256": "a90af8593e40b12029c35c644b2562735db800b581d94269ff4169ff049fc17b"
+        },
+        {
+          "path": "pkg/metrics/registry_test.go",
+          "expected_sha256": "1355f323421c3464e196f8253801110ffc2eabe85ce8437df7f16832eb39d10c",
+          "actual_sha256": "1355f323421c3464e196f8253801110ffc2eabe85ce8437df7f16832eb39d10c"
+        },
+        {
+          "path": "pkg/metrics/server.go",
+          "expected_sha256": "c74a4d534597ffcfc97bd9cf7ff5f05c56f6f40e5949e124d6bf32e0f0fa5945",
+          "actual_sha256": "c74a4d534597ffcfc97bd9cf7ff5f05c56f6f40e5949e124d6bf32e0f0fa5945"
+        },
+        {
+          "path": "pkg/metrics/server_test.go",
+          "expected_sha256": "6a76ccc4cf050952bba38b6940d602143a17672c05516b36f1e336e35cdef93e",
+          "actual_sha256": "6a76ccc4cf050952bba38b6940d602143a17672c05516b36f1e336e35cdef93e"
+        },
+        {
+          "path": "pkg/requestctx/requestctx.go",
+          "expected_sha256": "c241c4fe9cf965ab14bc391d6e85421306aed3a9b34fad157e1274fd38da7f29",
+          "actual_sha256": "c241c4fe9cf965ab14bc391d6e85421306aed3a9b34fad157e1274fd38da7f29"
+        },
+        {
+          "path": "pkg/requestctx/requestctx_test.go",
+          "expected_sha256": "a924ab4b043351659376c3d0019586f3f7f6be2bf1f0c34ebc78bf2b87f8883a",
+          "actual_sha256": "a924ab4b043351659376c3d0019586f3f7f6be2bf1f0c34ebc78bf2b87f8883a"
+        },
+        {
+          "path": "tools/observability/components.lock.json",
+          "expected_sha256": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5",
+          "actual_sha256": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5"
+        },
+        {
+          "path": "tools/observability/load-fixture/Dockerfile",
+          "expected_sha256": "ad73a655279447a3d50ff9608618a7fdec8053f1558e1c994cb9921996ea6879",
+          "actual_sha256": "ad73a655279447a3d50ff9608618a7fdec8053f1558e1c994cb9921996ea6879"
+        },
+        {
+          "path": "tools/observability/load-fixture/main.go",
+          "expected_sha256": "7c92b6e2bfd4c4b4f34588d102d228258c0385806467aa08b98541f1fa9a0ae2",
+          "actual_sha256": "7c92b6e2bfd4c4b4f34588d102d228258c0385806467aa08b98541f1fa9a0ae2"
+        },
+        {
+          "path": "tools/observability/native_preflight.py",
+          "expected_sha256": "3799aaf0bc0f5b5e04afb88240c2bd9be486e397d72fc14345f225eeb369c12c",
+          "actual_sha256": "3799aaf0bc0f5b5e04afb88240c2bd9be486e397d72fc14345f225eeb369c12c"
+        },
+        {
+          "path": "tools/observability/native_probe.py",
+          "expected_sha256": "03a8ff221971dd0a34490b6c233a2d6c44c9d88e9d0038c48f09b2eecc0ab77b",
+          "actual_sha256": "03a8ff221971dd0a34490b6c233a2d6c44c9d88e9d0038c48f09b2eecc0ab77b"
+        },
+        {
+          "path": "tools/observability/native_samples.py",
+          "expected_sha256": "6b0df671eb2daac848bc8d7202786b3cadaa19c8f687af22e76b480d008fd690",
+          "actual_sha256": "6b0df671eb2daac848bc8d7202786b3cadaa19c8f687af22e76b480d008fd690"
+        },
+        {
+          "path": "tools/observability/native_archive.py",
+          "expected_sha256": "7374cfafb0d1d07ee85498216e396d16a10006aaa7d8121a9f0ef5289707f240",
+          "actual_sha256": "7374cfafb0d1d07ee85498216e396d16a10006aaa7d8121a9f0ef5289707f240"
+        },
+        {
+          "path": "tools/observability/native_inspection.py",
+          "expected_sha256": "a20bdc29bcb70526d9f9a6a8909c439f13fb858cc39af500b985c77630ffd9fe",
+          "actual_sha256": "a20bdc29bcb70526d9f9a6a8909c439f13fb858cc39af500b985c77630ffd9fe"
+        },
+        {
+          "path": "tools/observability/phase_c.py",
+          "expected_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+          "actual_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678"
+        },
+        {
+          "path": "tools/observability/phase-c-plan.json",
+          "expected_sha256": "405a641da6a91a9794fb53b789973eba425e90b34e148d6c49937469e4753c2f",
+          "actual_sha256": "405a641da6a91a9794fb53b789973eba425e90b34e148d6c49937469e4753c2f"
+        },
+        {
+          "path": "tools/observability/test_native_archive.py",
+          "expected_sha256": "f8ae6895244b0e9c34b25922304fcf0e5b9cdfe0d42eeea73e2e0a66e155bdab",
+          "actual_sha256": "f8ae6895244b0e9c34b25922304fcf0e5b9cdfe0d42eeea73e2e0a66e155bdab"
+        },
+        {
+          "path": "tools/observability/test_native_phase_c.py",
+          "expected_sha256": "aab9ea3a9391d7c014801e29dcc845c6537faaea56b2558d9c06288052a44cf8",
+          "actual_sha256": "aab9ea3a9391d7c014801e29dcc845c6537faaea56b2558d9c06288052a44cf8"
+        },
+        {
+          "path": "tools/observability/test_native_sources.py",
+          "expected_sha256": "eef1b139f794ff8646676af49558336e3ed887ef176bfab30047c10cf181f73c",
+          "actual_sha256": "eef1b139f794ff8646676af49558336e3ed887ef176bfab30047c10cf181f73c"
+        },
+        {
+          "path": "tools/observability/native_equivalence.py",
+          "expected_sha256": "e9551fd900b0e6e271381fd7dd8640dfe6fe1f5f261f39ed52d08798059883f3",
+          "actual_sha256": "e9551fd900b0e6e271381fd7dd8640dfe6fe1f5f261f39ed52d08798059883f3"
+        },
+        {
+          "path": "tools/observability/phase-c-pair-plan.json",
+          "expected_sha256": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8",
+          "actual_sha256": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8"
+        },
+        {
+          "path": "tools/observability/phase-c-retained-evidence.json",
+          "expected_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598",
+          "actual_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598"
+        },
+        {
+          "path": "tools/observability/build-load.py",
+          "expected_sha256": "127d9678f7c876faded047bee8548db6d3dc16ae4264e410a12458e7ac0c911c",
+          "actual_sha256": "127d9678f7c876faded047bee8548db6d3dc16ae4264e410a12458e7ac0c911c"
+        },
+        {
+          "path": "tools/observability/test_native_preflight.py",
+          "expected_sha256": "77ba2a87ccdc789f43187d7287bea775aea4d348cc4c1a0cb72d3184189aa8be",
+          "actual_sha256": "77ba2a87ccdc789f43187d7287bea775aea4d348cc4c1a0cb72d3184189aa8be"
+        },
+        {
+          "path": "tools/observability/test_native_baseline.py",
+          "expected_sha256": "7b3c60f7339acc3efe456a8623149164045679110507d4c22ef159c9a5032e8e",
+          "actual_sha256": "7b3c60f7339acc3efe456a8623149164045679110507d4c22ef159c9a5032e8e"
+        },
+        {
+          "path": "tools/observability/test_native_references.py",
+          "expected_sha256": "e85c97e3e6d35a94c7db392dbfe41defec01ec7c918cc490741e2f378602fb0b",
+          "actual_sha256": "e85c97e3e6d35a94c7db392dbfe41defec01ec7c918cc490741e2f378602fb0b"
+        },
+        {
+          "path": "tools/observability/test_native_pair.py",
+          "expected_sha256": "41d4f2506a478e127ca6d92893163fdd119ad7731bed16d366ff3976a32c833b",
+          "actual_sha256": "41d4f2506a478e127ca6d92893163fdd119ad7731bed16d366ff3976a32c833b"
+        },
+        {
+          "path": "tools/observability/native_cleanup.py",
+          "expected_sha256": "266b2c8f71253b2a30f28edf6878d0b2ec328889442591ccbd057f80b788a8d9",
+          "actual_sha256": "266b2c8f71253b2a30f28edf6878d0b2ec328889442591ccbd057f80b788a8d9"
+        },
+        {
+          "path": "tools/observability/test_native_cleanup.py",
+          "expected_sha256": "a9b56562c9ae9e07333b3260259a3568db19ef9ab8369ab85ed093495f29306d",
+          "actual_sha256": "a9b56562c9ae9e07333b3260259a3568db19ef9ab8369ab85ed093495f29306d"
+        },
+        {
+          "path": "tools/observability/fixtures/r06-target.py.txt",
+          "expected_sha256": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496",
+          "actual_sha256": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496"
+        }
+      ],
+      "maintained_mismatches": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        }
+      ],
+      "focused_config_matches": true,
+      "retained_manifest_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598",
+      "retained_input_count": 93,
+      "retained_mismatches": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        }
+      ],
+      "retained_added_paths": [],
+      "retained_deleted_paths": [],
+      "historical_evidence_count": 8,
+      "historical_evidence_hashes_match": true,
+      "verifier_function_count": 3,
+      "verifier_function_hashes_match": true
+    },
+    {
+      "member": "moderation",
+      "run": 48094409039,
+      "head": "2747c29158596ee5d9e63f7b1977e4987ee48e7a",
+      "actual_tested_merge": "ee54d7df57209cebe18534eab35f9c8a771448c7",
+      "actual_tree": "b2c9b88533db613f53c57a3d8a2848af9f988b40",
+      "base": "55d867396df0a3d3a1d5d6f961d7ed1f860d9214",
+      "maintained_manifest_sha256": "5391cc2960e92a052e96f64f70664de4ca1482c9a63c260dfd454ee730989770",
+      "maintained_inputs": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        },
+        {
+          "path": "go.work.sum",
+          "expected_sha256": "0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff",
+          "actual_sha256": "0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff"
+        },
+        {
+          "path": "infra/kubernetes/observability/config/prometheus/prometheus.yml",
+          "expected_sha256": "e6a9b2cdf3cfa4e3fbf541dc76d87dbc4cfd33812cd5ce94411dd66eff9fb447",
+          "actual_sha256": "e6a9b2cdf3cfa4e3fbf541dc76d87dbc4cfd33812cd5ce94411dd66eff9fb447"
+        },
+        {
+          "path": "pkg/config/config.go",
+          "expected_sha256": "e342d2e9e4ef3bd7d46b94828cdf625a536770c325a876519b333469a9300df4",
+          "actual_sha256": "e342d2e9e4ef3bd7d46b94828cdf625a536770c325a876519b333469a9300df4"
+        },
+        {
+          "path": "pkg/config/config_test.go",
+          "expected_sha256": "8e4c6e463f076f153a600058e40f19af23d927dcc74e1a289c273c7105617c9e",
+          "actual_sha256": "8e4c6e463f076f153a600058e40f19af23d927dcc74e1a289c273c7105617c9e"
+        },
+        {
+          "path": "pkg/config/judge_worker_runtime.go",
+          "expected_sha256": "fca56fff46c6382e695068ddfbc1668dc825137e8b9a87fd107c1e81d26d63d8",
+          "actual_sha256": "fca56fff46c6382e695068ddfbc1668dc825137e8b9a87fd107c1e81d26d63d8"
+        },
+        {
+          "path": "pkg/go.mod",
+          "expected_sha256": "960bc708962f4c0184a7d7228b0b641f853058a7d23d61c31e3956b334fad5a1",
+          "actual_sha256": "960bc708962f4c0184a7d7228b0b641f853058a7d23d61c31e3956b334fad5a1"
+        },
+        {
+          "path": "pkg/go.sum",
+          "expected_sha256": "a5cd2edee17b7b8aebaa3557cad8cc78010530da70bc1660ee48389f4d0b1d33",
+          "actual_sha256": "a5cd2edee17b7b8aebaa3557cad8cc78010530da70bc1660ee48389f4d0b1d33"
+        },
+        {
+          "path": "pkg/logger/lifecycle.go",
+          "expected_sha256": "a560e17d3e2042622973caa2f8ec5179467ebb0037c49305344df6b0bb40fe77",
+          "actual_sha256": "a560e17d3e2042622973caa2f8ec5179467ebb0037c49305344df6b0bb40fe77"
+        },
+        {
+          "path": "pkg/logger/lifecycle_test.go",
+          "expected_sha256": "5a1b21d59ee18e7831009fa1307ba5d7424ad2a54b33a00dc63975e2716860e7",
+          "actual_sha256": "5a1b21d59ee18e7831009fa1307ba5d7424ad2a54b33a00dc63975e2716860e7"
+        },
+        {
+          "path": "pkg/logger/rate_policy_test.go",
+          "expected_sha256": "c10c8d43accf989f042a670f6220e3e5158d9087b467a1b5790b799e0fe6d1a6",
+          "actual_sha256": "c10c8d43accf989f042a670f6220e3e5158d9087b467a1b5790b799e0fe6d1a6"
+        },
+        {
+          "path": "pkg/logger/safety.go",
+          "expected_sha256": "d64e4b78556f4090ed5619112fc89e529a591c752c9b23bbd8088c6ebf58cba2",
+          "actual_sha256": "d64e4b78556f4090ed5619112fc89e529a591c752c9b23bbd8088c6ebf58cba2"
+        },
+        {
+          "path": "pkg/logger/safety_test.go",
+          "expected_sha256": "b44e61b981438c12389d2b89f80fce5dc1605ceaa53b473beec0c59a10910e96",
+          "actual_sha256": "b44e61b981438c12389d2b89f80fce5dc1605ceaa53b473beec0c59a10910e96"
+        },
+        {
+          "path": "pkg/logger/zap.go",
+          "expected_sha256": "c928f1445c29046ceb61da4245481fec8e188052732e92ccd4f23333cbe2d805",
+          "actual_sha256": "c928f1445c29046ceb61da4245481fec8e188052732e92ccd4f23333cbe2d805"
+        },
+        {
+          "path": "pkg/logger/zap_test.go",
+          "expected_sha256": "a5afd0afcf5ec82af5733638dabe4490a07f8555b9634b2452aa5b3f6e56043f",
+          "actual_sha256": "a5afd0afcf5ec82af5733638dabe4490a07f8555b9634b2452aa5b3f6e56043f"
+        },
+        {
+          "path": "pkg/metrics/observation.go",
+          "expected_sha256": "9bdbf09c153cd3c0da00a1c99f0842f4182ff0e17871d98e6e8dd67b3bb404de",
+          "actual_sha256": "9bdbf09c153cd3c0da00a1c99f0842f4182ff0e17871d98e6e8dd67b3bb404de"
+        },
+        {
+          "path": "pkg/metrics/registry.go",
+          "expected_sha256": "a90af8593e40b12029c35c644b2562735db800b581d94269ff4169ff049fc17b",
+          "actual_sha256": "a90af8593e40b12029c35c644b2562735db800b581d94269ff4169ff049fc17b"
+        },
+        {
+          "path": "pkg/metrics/registry_test.go",
+          "expected_sha256": "1355f323421c3464e196f8253801110ffc2eabe85ce8437df7f16832eb39d10c",
+          "actual_sha256": "1355f323421c3464e196f8253801110ffc2eabe85ce8437df7f16832eb39d10c"
+        },
+        {
+          "path": "pkg/metrics/server.go",
+          "expected_sha256": "c74a4d534597ffcfc97bd9cf7ff5f05c56f6f40e5949e124d6bf32e0f0fa5945",
+          "actual_sha256": "c74a4d534597ffcfc97bd9cf7ff5f05c56f6f40e5949e124d6bf32e0f0fa5945"
+        },
+        {
+          "path": "pkg/metrics/server_test.go",
+          "expected_sha256": "6a76ccc4cf050952bba38b6940d602143a17672c05516b36f1e336e35cdef93e",
+          "actual_sha256": "6a76ccc4cf050952bba38b6940d602143a17672c05516b36f1e336e35cdef93e"
+        },
+        {
+          "path": "pkg/requestctx/requestctx.go",
+          "expected_sha256": "c241c4fe9cf965ab14bc391d6e85421306aed3a9b34fad157e1274fd38da7f29",
+          "actual_sha256": "c241c4fe9cf965ab14bc391d6e85421306aed3a9b34fad157e1274fd38da7f29"
+        },
+        {
+          "path": "pkg/requestctx/requestctx_test.go",
+          "expected_sha256": "a924ab4b043351659376c3d0019586f3f7f6be2bf1f0c34ebc78bf2b87f8883a",
+          "actual_sha256": "a924ab4b043351659376c3d0019586f3f7f6be2bf1f0c34ebc78bf2b87f8883a"
+        },
+        {
+          "path": "tools/observability/components.lock.json",
+          "expected_sha256": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5",
+          "actual_sha256": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5"
+        },
+        {
+          "path": "tools/observability/load-fixture/Dockerfile",
+          "expected_sha256": "ad73a655279447a3d50ff9608618a7fdec8053f1558e1c994cb9921996ea6879",
+          "actual_sha256": "ad73a655279447a3d50ff9608618a7fdec8053f1558e1c994cb9921996ea6879"
+        },
+        {
+          "path": "tools/observability/load-fixture/main.go",
+          "expected_sha256": "7c92b6e2bfd4c4b4f34588d102d228258c0385806467aa08b98541f1fa9a0ae2",
+          "actual_sha256": "7c92b6e2bfd4c4b4f34588d102d228258c0385806467aa08b98541f1fa9a0ae2"
+        },
+        {
+          "path": "tools/observability/native_preflight.py",
+          "expected_sha256": "3799aaf0bc0f5b5e04afb88240c2bd9be486e397d72fc14345f225eeb369c12c",
+          "actual_sha256": "3799aaf0bc0f5b5e04afb88240c2bd9be486e397d72fc14345f225eeb369c12c"
+        },
+        {
+          "path": "tools/observability/native_probe.py",
+          "expected_sha256": "03a8ff221971dd0a34490b6c233a2d6c44c9d88e9d0038c48f09b2eecc0ab77b",
+          "actual_sha256": "03a8ff221971dd0a34490b6c233a2d6c44c9d88e9d0038c48f09b2eecc0ab77b"
+        },
+        {
+          "path": "tools/observability/native_samples.py",
+          "expected_sha256": "6b0df671eb2daac848bc8d7202786b3cadaa19c8f687af22e76b480d008fd690",
+          "actual_sha256": "6b0df671eb2daac848bc8d7202786b3cadaa19c8f687af22e76b480d008fd690"
+        },
+        {
+          "path": "tools/observability/native_archive.py",
+          "expected_sha256": "7374cfafb0d1d07ee85498216e396d16a10006aaa7d8121a9f0ef5289707f240",
+          "actual_sha256": "7374cfafb0d1d07ee85498216e396d16a10006aaa7d8121a9f0ef5289707f240"
+        },
+        {
+          "path": "tools/observability/native_inspection.py",
+          "expected_sha256": "a20bdc29bcb70526d9f9a6a8909c439f13fb858cc39af500b985c77630ffd9fe",
+          "actual_sha256": "a20bdc29bcb70526d9f9a6a8909c439f13fb858cc39af500b985c77630ffd9fe"
+        },
+        {
+          "path": "tools/observability/phase_c.py",
+          "expected_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+          "actual_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678"
+        },
+        {
+          "path": "tools/observability/phase-c-plan.json",
+          "expected_sha256": "405a641da6a91a9794fb53b789973eba425e90b34e148d6c49937469e4753c2f",
+          "actual_sha256": "405a641da6a91a9794fb53b789973eba425e90b34e148d6c49937469e4753c2f"
+        },
+        {
+          "path": "tools/observability/test_native_archive.py",
+          "expected_sha256": "f8ae6895244b0e9c34b25922304fcf0e5b9cdfe0d42eeea73e2e0a66e155bdab",
+          "actual_sha256": "f8ae6895244b0e9c34b25922304fcf0e5b9cdfe0d42eeea73e2e0a66e155bdab"
+        },
+        {
+          "path": "tools/observability/test_native_phase_c.py",
+          "expected_sha256": "aab9ea3a9391d7c014801e29dcc845c6537faaea56b2558d9c06288052a44cf8",
+          "actual_sha256": "aab9ea3a9391d7c014801e29dcc845c6537faaea56b2558d9c06288052a44cf8"
+        },
+        {
+          "path": "tools/observability/test_native_sources.py",
+          "expected_sha256": "eef1b139f794ff8646676af49558336e3ed887ef176bfab30047c10cf181f73c",
+          "actual_sha256": "eef1b139f794ff8646676af49558336e3ed887ef176bfab30047c10cf181f73c"
+        },
+        {
+          "path": "tools/observability/native_equivalence.py",
+          "expected_sha256": "e9551fd900b0e6e271381fd7dd8640dfe6fe1f5f261f39ed52d08798059883f3",
+          "actual_sha256": "e9551fd900b0e6e271381fd7dd8640dfe6fe1f5f261f39ed52d08798059883f3"
+        },
+        {
+          "path": "tools/observability/phase-c-pair-plan.json",
+          "expected_sha256": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8",
+          "actual_sha256": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8"
+        },
+        {
+          "path": "tools/observability/phase-c-retained-evidence.json",
+          "expected_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598",
+          "actual_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598"
+        },
+        {
+          "path": "tools/observability/build-load.py",
+          "expected_sha256": "127d9678f7c876faded047bee8548db6d3dc16ae4264e410a12458e7ac0c911c",
+          "actual_sha256": "127d9678f7c876faded047bee8548db6d3dc16ae4264e410a12458e7ac0c911c"
+        },
+        {
+          "path": "tools/observability/test_native_preflight.py",
+          "expected_sha256": "77ba2a87ccdc789f43187d7287bea775aea4d348cc4c1a0cb72d3184189aa8be",
+          "actual_sha256": "77ba2a87ccdc789f43187d7287bea775aea4d348cc4c1a0cb72d3184189aa8be"
+        },
+        {
+          "path": "tools/observability/test_native_baseline.py",
+          "expected_sha256": "7b3c60f7339acc3efe456a8623149164045679110507d4c22ef159c9a5032e8e",
+          "actual_sha256": "7b3c60f7339acc3efe456a8623149164045679110507d4c22ef159c9a5032e8e"
+        },
+        {
+          "path": "tools/observability/test_native_references.py",
+          "expected_sha256": "e85c97e3e6d35a94c7db392dbfe41defec01ec7c918cc490741e2f378602fb0b",
+          "actual_sha256": "e85c97e3e6d35a94c7db392dbfe41defec01ec7c918cc490741e2f378602fb0b"
+        },
+        {
+          "path": "tools/observability/test_native_pair.py",
+          "expected_sha256": "41d4f2506a478e127ca6d92893163fdd119ad7731bed16d366ff3976a32c833b",
+          "actual_sha256": "41d4f2506a478e127ca6d92893163fdd119ad7731bed16d366ff3976a32c833b"
+        },
+        {
+          "path": "tools/observability/native_cleanup.py",
+          "expected_sha256": "266b2c8f71253b2a30f28edf6878d0b2ec328889442591ccbd057f80b788a8d9",
+          "actual_sha256": "266b2c8f71253b2a30f28edf6878d0b2ec328889442591ccbd057f80b788a8d9"
+        },
+        {
+          "path": "tools/observability/test_native_cleanup.py",
+          "expected_sha256": "a9b56562c9ae9e07333b3260259a3568db19ef9ab8369ab85ed093495f29306d",
+          "actual_sha256": "a9b56562c9ae9e07333b3260259a3568db19ef9ab8369ab85ed093495f29306d"
+        },
+        {
+          "path": "tools/observability/fixtures/r06-target.py.txt",
+          "expected_sha256": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496",
+          "actual_sha256": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496"
+        }
+      ],
+      "maintained_mismatches": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        }
+      ],
+      "focused_config_matches": true,
+      "retained_manifest_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598",
+      "retained_input_count": 93,
+      "retained_mismatches": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        }
+      ],
+      "retained_added_paths": [
+        "pkg/pb/auth/v1/moderator_directory.pb.go",
+        "pkg/pb/auth/v1/moderator_directory_grpc.pb.go",
+        "pkg/pb/digest_contract_test.go",
+        "pkg/pb/problem/v1/review_digest.pb.go",
+        "pkg/pb/problem/v1/review_digest_grpc.pb.go"
+      ],
+      "retained_deleted_paths": [],
+      "historical_evidence_count": 8,
+      "historical_evidence_hashes_match": true,
+      "verifier_function_count": 3,
+      "verifier_function_hashes_match": true
+    },
+    {
+      "member": "realtime",
+      "run": 48094418641,
+      "head": "3cf32e95d9105354afe4393a46e113a9314e9743",
+      "actual_tested_merge": "a4cbf1824a42d1a0ceb73448e1d2f03cf0684f87",
+      "actual_tree": "b01c0d5495b59dca46c506f79ed69bcef5a6c17c",
+      "base": "55d867396df0a3d3a1d5d6f961d7ed1f860d9214",
+      "maintained_manifest_sha256": "5391cc2960e92a052e96f64f70664de4ca1482c9a63c260dfd454ee730989770",
+      "maintained_inputs": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        },
+        {
+          "path": "go.work.sum",
+          "expected_sha256": "0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff",
+          "actual_sha256": "0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff"
+        },
+        {
+          "path": "infra/kubernetes/observability/config/prometheus/prometheus.yml",
+          "expected_sha256": "e6a9b2cdf3cfa4e3fbf541dc76d87dbc4cfd33812cd5ce94411dd66eff9fb447",
+          "actual_sha256": "e6a9b2cdf3cfa4e3fbf541dc76d87dbc4cfd33812cd5ce94411dd66eff9fb447"
+        },
+        {
+          "path": "pkg/config/config.go",
+          "expected_sha256": "e342d2e9e4ef3bd7d46b94828cdf625a536770c325a876519b333469a9300df4",
+          "actual_sha256": "e342d2e9e4ef3bd7d46b94828cdf625a536770c325a876519b333469a9300df4"
+        },
+        {
+          "path": "pkg/config/config_test.go",
+          "expected_sha256": "8e4c6e463f076f153a600058e40f19af23d927dcc74e1a289c273c7105617c9e",
+          "actual_sha256": "8e4c6e463f076f153a600058e40f19af23d927dcc74e1a289c273c7105617c9e"
+        },
+        {
+          "path": "pkg/config/judge_worker_runtime.go",
+          "expected_sha256": "fca56fff46c6382e695068ddfbc1668dc825137e8b9a87fd107c1e81d26d63d8",
+          "actual_sha256": "fca56fff46c6382e695068ddfbc1668dc825137e8b9a87fd107c1e81d26d63d8"
+        },
+        {
+          "path": "pkg/go.mod",
+          "expected_sha256": "960bc708962f4c0184a7d7228b0b641f853058a7d23d61c31e3956b334fad5a1",
+          "actual_sha256": "960bc708962f4c0184a7d7228b0b641f853058a7d23d61c31e3956b334fad5a1"
+        },
+        {
+          "path": "pkg/go.sum",
+          "expected_sha256": "a5cd2edee17b7b8aebaa3557cad8cc78010530da70bc1660ee48389f4d0b1d33",
+          "actual_sha256": "a5cd2edee17b7b8aebaa3557cad8cc78010530da70bc1660ee48389f4d0b1d33"
+        },
+        {
+          "path": "pkg/logger/lifecycle.go",
+          "expected_sha256": "a560e17d3e2042622973caa2f8ec5179467ebb0037c49305344df6b0bb40fe77",
+          "actual_sha256": "a560e17d3e2042622973caa2f8ec5179467ebb0037c49305344df6b0bb40fe77"
+        },
+        {
+          "path": "pkg/logger/lifecycle_test.go",
+          "expected_sha256": "5a1b21d59ee18e7831009fa1307ba5d7424ad2a54b33a00dc63975e2716860e7",
+          "actual_sha256": "5a1b21d59ee18e7831009fa1307ba5d7424ad2a54b33a00dc63975e2716860e7"
+        },
+        {
+          "path": "pkg/logger/rate_policy_test.go",
+          "expected_sha256": "c10c8d43accf989f042a670f6220e3e5158d9087b467a1b5790b799e0fe6d1a6",
+          "actual_sha256": "c10c8d43accf989f042a670f6220e3e5158d9087b467a1b5790b799e0fe6d1a6"
+        },
+        {
+          "path": "pkg/logger/safety.go",
+          "expected_sha256": "d64e4b78556f4090ed5619112fc89e529a591c752c9b23bbd8088c6ebf58cba2",
+          "actual_sha256": "d64e4b78556f4090ed5619112fc89e529a591c752c9b23bbd8088c6ebf58cba2"
+        },
+        {
+          "path": "pkg/logger/safety_test.go",
+          "expected_sha256": "b44e61b981438c12389d2b89f80fce5dc1605ceaa53b473beec0c59a10910e96",
+          "actual_sha256": "b44e61b981438c12389d2b89f80fce5dc1605ceaa53b473beec0c59a10910e96"
+        },
+        {
+          "path": "pkg/logger/zap.go",
+          "expected_sha256": "c928f1445c29046ceb61da4245481fec8e188052732e92ccd4f23333cbe2d805",
+          "actual_sha256": "c928f1445c29046ceb61da4245481fec8e188052732e92ccd4f23333cbe2d805"
+        },
+        {
+          "path": "pkg/logger/zap_test.go",
+          "expected_sha256": "a5afd0afcf5ec82af5733638dabe4490a07f8555b9634b2452aa5b3f6e56043f",
+          "actual_sha256": "a5afd0afcf5ec82af5733638dabe4490a07f8555b9634b2452aa5b3f6e56043f"
+        },
+        {
+          "path": "pkg/metrics/observation.go",
+          "expected_sha256": "9bdbf09c153cd3c0da00a1c99f0842f4182ff0e17871d98e6e8dd67b3bb404de",
+          "actual_sha256": "9bdbf09c153cd3c0da00a1c99f0842f4182ff0e17871d98e6e8dd67b3bb404de"
+        },
+        {
+          "path": "pkg/metrics/registry.go",
+          "expected_sha256": "a90af8593e40b12029c35c644b2562735db800b581d94269ff4169ff049fc17b",
+          "actual_sha256": "a90af8593e40b12029c35c644b2562735db800b581d94269ff4169ff049fc17b"
+        },
+        {
+          "path": "pkg/metrics/registry_test.go",
+          "expected_sha256": "1355f323421c3464e196f8253801110ffc2eabe85ce8437df7f16832eb39d10c",
+          "actual_sha256": "1355f323421c3464e196f8253801110ffc2eabe85ce8437df7f16832eb39d10c"
+        },
+        {
+          "path": "pkg/metrics/server.go",
+          "expected_sha256": "c74a4d534597ffcfc97bd9cf7ff5f05c56f6f40e5949e124d6bf32e0f0fa5945",
+          "actual_sha256": "c74a4d534597ffcfc97bd9cf7ff5f05c56f6f40e5949e124d6bf32e0f0fa5945"
+        },
+        {
+          "path": "pkg/metrics/server_test.go",
+          "expected_sha256": "6a76ccc4cf050952bba38b6940d602143a17672c05516b36f1e336e35cdef93e",
+          "actual_sha256": "6a76ccc4cf050952bba38b6940d602143a17672c05516b36f1e336e35cdef93e"
+        },
+        {
+          "path": "pkg/requestctx/requestctx.go",
+          "expected_sha256": "c241c4fe9cf965ab14bc391d6e85421306aed3a9b34fad157e1274fd38da7f29",
+          "actual_sha256": "c241c4fe9cf965ab14bc391d6e85421306aed3a9b34fad157e1274fd38da7f29"
+        },
+        {
+          "path": "pkg/requestctx/requestctx_test.go",
+          "expected_sha256": "a924ab4b043351659376c3d0019586f3f7f6be2bf1f0c34ebc78bf2b87f8883a",
+          "actual_sha256": "a924ab4b043351659376c3d0019586f3f7f6be2bf1f0c34ebc78bf2b87f8883a"
+        },
+        {
+          "path": "tools/observability/components.lock.json",
+          "expected_sha256": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5",
+          "actual_sha256": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5"
+        },
+        {
+          "path": "tools/observability/load-fixture/Dockerfile",
+          "expected_sha256": "ad73a655279447a3d50ff9608618a7fdec8053f1558e1c994cb9921996ea6879",
+          "actual_sha256": "ad73a655279447a3d50ff9608618a7fdec8053f1558e1c994cb9921996ea6879"
+        },
+        {
+          "path": "tools/observability/load-fixture/main.go",
+          "expected_sha256": "7c92b6e2bfd4c4b4f34588d102d228258c0385806467aa08b98541f1fa9a0ae2",
+          "actual_sha256": "7c92b6e2bfd4c4b4f34588d102d228258c0385806467aa08b98541f1fa9a0ae2"
+        },
+        {
+          "path": "tools/observability/native_preflight.py",
+          "expected_sha256": "3799aaf0bc0f5b5e04afb88240c2bd9be486e397d72fc14345f225eeb369c12c",
+          "actual_sha256": "3799aaf0bc0f5b5e04afb88240c2bd9be486e397d72fc14345f225eeb369c12c"
+        },
+        {
+          "path": "tools/observability/native_probe.py",
+          "expected_sha256": "03a8ff221971dd0a34490b6c233a2d6c44c9d88e9d0038c48f09b2eecc0ab77b",
+          "actual_sha256": "03a8ff221971dd0a34490b6c233a2d6c44c9d88e9d0038c48f09b2eecc0ab77b"
+        },
+        {
+          "path": "tools/observability/native_samples.py",
+          "expected_sha256": "6b0df671eb2daac848bc8d7202786b3cadaa19c8f687af22e76b480d008fd690",
+          "actual_sha256": "6b0df671eb2daac848bc8d7202786b3cadaa19c8f687af22e76b480d008fd690"
+        },
+        {
+          "path": "tools/observability/native_archive.py",
+          "expected_sha256": "7374cfafb0d1d07ee85498216e396d16a10006aaa7d8121a9f0ef5289707f240",
+          "actual_sha256": "7374cfafb0d1d07ee85498216e396d16a10006aaa7d8121a9f0ef5289707f240"
+        },
+        {
+          "path": "tools/observability/native_inspection.py",
+          "expected_sha256": "a20bdc29bcb70526d9f9a6a8909c439f13fb858cc39af500b985c77630ffd9fe",
+          "actual_sha256": "a20bdc29bcb70526d9f9a6a8909c439f13fb858cc39af500b985c77630ffd9fe"
+        },
+        {
+          "path": "tools/observability/phase_c.py",
+          "expected_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+          "actual_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678"
+        },
+        {
+          "path": "tools/observability/phase-c-plan.json",
+          "expected_sha256": "405a641da6a91a9794fb53b789973eba425e90b34e148d6c49937469e4753c2f",
+          "actual_sha256": "405a641da6a91a9794fb53b789973eba425e90b34e148d6c49937469e4753c2f"
+        },
+        {
+          "path": "tools/observability/test_native_archive.py",
+          "expected_sha256": "f8ae6895244b0e9c34b25922304fcf0e5b9cdfe0d42eeea73e2e0a66e155bdab",
+          "actual_sha256": "f8ae6895244b0e9c34b25922304fcf0e5b9cdfe0d42eeea73e2e0a66e155bdab"
+        },
+        {
+          "path": "tools/observability/test_native_phase_c.py",
+          "expected_sha256": "aab9ea3a9391d7c014801e29dcc845c6537faaea56b2558d9c06288052a44cf8",
+          "actual_sha256": "aab9ea3a9391d7c014801e29dcc845c6537faaea56b2558d9c06288052a44cf8"
+        },
+        {
+          "path": "tools/observability/test_native_sources.py",
+          "expected_sha256": "eef1b139f794ff8646676af49558336e3ed887ef176bfab30047c10cf181f73c",
+          "actual_sha256": "eef1b139f794ff8646676af49558336e3ed887ef176bfab30047c10cf181f73c"
+        },
+        {
+          "path": "tools/observability/native_equivalence.py",
+          "expected_sha256": "e9551fd900b0e6e271381fd7dd8640dfe6fe1f5f261f39ed52d08798059883f3",
+          "actual_sha256": "e9551fd900b0e6e271381fd7dd8640dfe6fe1f5f261f39ed52d08798059883f3"
+        },
+        {
+          "path": "tools/observability/phase-c-pair-plan.json",
+          "expected_sha256": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8",
+          "actual_sha256": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8"
+        },
+        {
+          "path": "tools/observability/phase-c-retained-evidence.json",
+          "expected_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598",
+          "actual_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598"
+        },
+        {
+          "path": "tools/observability/build-load.py",
+          "expected_sha256": "127d9678f7c876faded047bee8548db6d3dc16ae4264e410a12458e7ac0c911c",
+          "actual_sha256": "127d9678f7c876faded047bee8548db6d3dc16ae4264e410a12458e7ac0c911c"
+        },
+        {
+          "path": "tools/observability/test_native_preflight.py",
+          "expected_sha256": "77ba2a87ccdc789f43187d7287bea775aea4d348cc4c1a0cb72d3184189aa8be",
+          "actual_sha256": "77ba2a87ccdc789f43187d7287bea775aea4d348cc4c1a0cb72d3184189aa8be"
+        },
+        {
+          "path": "tools/observability/test_native_baseline.py",
+          "expected_sha256": "7b3c60f7339acc3efe456a8623149164045679110507d4c22ef159c9a5032e8e",
+          "actual_sha256": "7b3c60f7339acc3efe456a8623149164045679110507d4c22ef159c9a5032e8e"
+        },
+        {
+          "path": "tools/observability/test_native_references.py",
+          "expected_sha256": "e85c97e3e6d35a94c7db392dbfe41defec01ec7c918cc490741e2f378602fb0b",
+          "actual_sha256": "e85c97e3e6d35a94c7db392dbfe41defec01ec7c918cc490741e2f378602fb0b"
+        },
+        {
+          "path": "tools/observability/test_native_pair.py",
+          "expected_sha256": "41d4f2506a478e127ca6d92893163fdd119ad7731bed16d366ff3976a32c833b",
+          "actual_sha256": "41d4f2506a478e127ca6d92893163fdd119ad7731bed16d366ff3976a32c833b"
+        },
+        {
+          "path": "tools/observability/native_cleanup.py",
+          "expected_sha256": "266b2c8f71253b2a30f28edf6878d0b2ec328889442591ccbd057f80b788a8d9",
+          "actual_sha256": "266b2c8f71253b2a30f28edf6878d0b2ec328889442591ccbd057f80b788a8d9"
+        },
+        {
+          "path": "tools/observability/test_native_cleanup.py",
+          "expected_sha256": "a9b56562c9ae9e07333b3260259a3568db19ef9ab8369ab85ed093495f29306d",
+          "actual_sha256": "a9b56562c9ae9e07333b3260259a3568db19ef9ab8369ab85ed093495f29306d"
+        },
+        {
+          "path": "tools/observability/fixtures/r06-target.py.txt",
+          "expected_sha256": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496",
+          "actual_sha256": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496"
+        }
+      ],
+      "maintained_mismatches": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        }
+      ],
+      "focused_config_matches": true,
+      "retained_manifest_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598",
+      "retained_input_count": 93,
+      "retained_mismatches": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        }
+      ],
+      "retained_added_paths": [],
+      "retained_deleted_paths": [],
+      "historical_evidence_count": 8,
+      "historical_evidence_hashes_match": true,
+      "verifier_function_count": 3,
+      "verifier_function_hashes_match": true
+    },
+    {
+      "member": "latest-inbox",
+      "run": 48095290226,
+      "head": "d0cbdf7a43db7e59a9f521dffc8d9489da955a9e",
+      "actual_tested_merge": "61e5d3303b3f92632622e40f65e6b97eed9a0715",
+      "actual_tree": "48f3035f843a4280adbccde309d10680733c64a7",
+      "base": "55d867396df0a3d3a1d5d6f961d7ed1f860d9214",
+      "maintained_manifest_sha256": "5391cc2960e92a052e96f64f70664de4ca1482c9a63c260dfd454ee730989770",
+      "maintained_inputs": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        },
+        {
+          "path": "go.work.sum",
+          "expected_sha256": "0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff",
+          "actual_sha256": "0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff"
+        },
+        {
+          "path": "infra/kubernetes/observability/config/prometheus/prometheus.yml",
+          "expected_sha256": "e6a9b2cdf3cfa4e3fbf541dc76d87dbc4cfd33812cd5ce94411dd66eff9fb447",
+          "actual_sha256": "e6a9b2cdf3cfa4e3fbf541dc76d87dbc4cfd33812cd5ce94411dd66eff9fb447"
+        },
+        {
+          "path": "pkg/config/config.go",
+          "expected_sha256": "e342d2e9e4ef3bd7d46b94828cdf625a536770c325a876519b333469a9300df4",
+          "actual_sha256": "e342d2e9e4ef3bd7d46b94828cdf625a536770c325a876519b333469a9300df4"
+        },
+        {
+          "path": "pkg/config/config_test.go",
+          "expected_sha256": "8e4c6e463f076f153a600058e40f19af23d927dcc74e1a289c273c7105617c9e",
+          "actual_sha256": "8e4c6e463f076f153a600058e40f19af23d927dcc74e1a289c273c7105617c9e"
+        },
+        {
+          "path": "pkg/config/judge_worker_runtime.go",
+          "expected_sha256": "fca56fff46c6382e695068ddfbc1668dc825137e8b9a87fd107c1e81d26d63d8",
+          "actual_sha256": "fca56fff46c6382e695068ddfbc1668dc825137e8b9a87fd107c1e81d26d63d8"
+        },
+        {
+          "path": "pkg/go.mod",
+          "expected_sha256": "960bc708962f4c0184a7d7228b0b641f853058a7d23d61c31e3956b334fad5a1",
+          "actual_sha256": "960bc708962f4c0184a7d7228b0b641f853058a7d23d61c31e3956b334fad5a1"
+        },
+        {
+          "path": "pkg/go.sum",
+          "expected_sha256": "a5cd2edee17b7b8aebaa3557cad8cc78010530da70bc1660ee48389f4d0b1d33",
+          "actual_sha256": "a5cd2edee17b7b8aebaa3557cad8cc78010530da70bc1660ee48389f4d0b1d33"
+        },
+        {
+          "path": "pkg/logger/lifecycle.go",
+          "expected_sha256": "a560e17d3e2042622973caa2f8ec5179467ebb0037c49305344df6b0bb40fe77",
+          "actual_sha256": "a560e17d3e2042622973caa2f8ec5179467ebb0037c49305344df6b0bb40fe77"
+        },
+        {
+          "path": "pkg/logger/lifecycle_test.go",
+          "expected_sha256": "5a1b21d59ee18e7831009fa1307ba5d7424ad2a54b33a00dc63975e2716860e7",
+          "actual_sha256": "5a1b21d59ee18e7831009fa1307ba5d7424ad2a54b33a00dc63975e2716860e7"
+        },
+        {
+          "path": "pkg/logger/rate_policy_test.go",
+          "expected_sha256": "c10c8d43accf989f042a670f6220e3e5158d9087b467a1b5790b799e0fe6d1a6",
+          "actual_sha256": "c10c8d43accf989f042a670f6220e3e5158d9087b467a1b5790b799e0fe6d1a6"
+        },
+        {
+          "path": "pkg/logger/safety.go",
+          "expected_sha256": "d64e4b78556f4090ed5619112fc89e529a591c752c9b23bbd8088c6ebf58cba2",
+          "actual_sha256": "d64e4b78556f4090ed5619112fc89e529a591c752c9b23bbd8088c6ebf58cba2"
+        },
+        {
+          "path": "pkg/logger/safety_test.go",
+          "expected_sha256": "b44e61b981438c12389d2b89f80fce5dc1605ceaa53b473beec0c59a10910e96",
+          "actual_sha256": "b44e61b981438c12389d2b89f80fce5dc1605ceaa53b473beec0c59a10910e96"
+        },
+        {
+          "path": "pkg/logger/zap.go",
+          "expected_sha256": "c928f1445c29046ceb61da4245481fec8e188052732e92ccd4f23333cbe2d805",
+          "actual_sha256": "c928f1445c29046ceb61da4245481fec8e188052732e92ccd4f23333cbe2d805"
+        },
+        {
+          "path": "pkg/logger/zap_test.go",
+          "expected_sha256": "a5afd0afcf5ec82af5733638dabe4490a07f8555b9634b2452aa5b3f6e56043f",
+          "actual_sha256": "a5afd0afcf5ec82af5733638dabe4490a07f8555b9634b2452aa5b3f6e56043f"
+        },
+        {
+          "path": "pkg/metrics/observation.go",
+          "expected_sha256": "9bdbf09c153cd3c0da00a1c99f0842f4182ff0e17871d98e6e8dd67b3bb404de",
+          "actual_sha256": "9bdbf09c153cd3c0da00a1c99f0842f4182ff0e17871d98e6e8dd67b3bb404de"
+        },
+        {
+          "path": "pkg/metrics/registry.go",
+          "expected_sha256": "a90af8593e40b12029c35c644b2562735db800b581d94269ff4169ff049fc17b",
+          "actual_sha256": "a90af8593e40b12029c35c644b2562735db800b581d94269ff4169ff049fc17b"
+        },
+        {
+          "path": "pkg/metrics/registry_test.go",
+          "expected_sha256": "1355f323421c3464e196f8253801110ffc2eabe85ce8437df7f16832eb39d10c",
+          "actual_sha256": "1355f323421c3464e196f8253801110ffc2eabe85ce8437df7f16832eb39d10c"
+        },
+        {
+          "path": "pkg/metrics/server.go",
+          "expected_sha256": "c74a4d534597ffcfc97bd9cf7ff5f05c56f6f40e5949e124d6bf32e0f0fa5945",
+          "actual_sha256": "c74a4d534597ffcfc97bd9cf7ff5f05c56f6f40e5949e124d6bf32e0f0fa5945"
+        },
+        {
+          "path": "pkg/metrics/server_test.go",
+          "expected_sha256": "6a76ccc4cf050952bba38b6940d602143a17672c05516b36f1e336e35cdef93e",
+          "actual_sha256": "6a76ccc4cf050952bba38b6940d602143a17672c05516b36f1e336e35cdef93e"
+        },
+        {
+          "path": "pkg/requestctx/requestctx.go",
+          "expected_sha256": "c241c4fe9cf965ab14bc391d6e85421306aed3a9b34fad157e1274fd38da7f29",
+          "actual_sha256": "c241c4fe9cf965ab14bc391d6e85421306aed3a9b34fad157e1274fd38da7f29"
+        },
+        {
+          "path": "pkg/requestctx/requestctx_test.go",
+          "expected_sha256": "a924ab4b043351659376c3d0019586f3f7f6be2bf1f0c34ebc78bf2b87f8883a",
+          "actual_sha256": "a924ab4b043351659376c3d0019586f3f7f6be2bf1f0c34ebc78bf2b87f8883a"
+        },
+        {
+          "path": "tools/observability/components.lock.json",
+          "expected_sha256": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5",
+          "actual_sha256": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5"
+        },
+        {
+          "path": "tools/observability/load-fixture/Dockerfile",
+          "expected_sha256": "ad73a655279447a3d50ff9608618a7fdec8053f1558e1c994cb9921996ea6879",
+          "actual_sha256": "ad73a655279447a3d50ff9608618a7fdec8053f1558e1c994cb9921996ea6879"
+        },
+        {
+          "path": "tools/observability/load-fixture/main.go",
+          "expected_sha256": "7c92b6e2bfd4c4b4f34588d102d228258c0385806467aa08b98541f1fa9a0ae2",
+          "actual_sha256": "7c92b6e2bfd4c4b4f34588d102d228258c0385806467aa08b98541f1fa9a0ae2"
+        },
+        {
+          "path": "tools/observability/native_preflight.py",
+          "expected_sha256": "3799aaf0bc0f5b5e04afb88240c2bd9be486e397d72fc14345f225eeb369c12c",
+          "actual_sha256": "3799aaf0bc0f5b5e04afb88240c2bd9be486e397d72fc14345f225eeb369c12c"
+        },
+        {
+          "path": "tools/observability/native_probe.py",
+          "expected_sha256": "03a8ff221971dd0a34490b6c233a2d6c44c9d88e9d0038c48f09b2eecc0ab77b",
+          "actual_sha256": "03a8ff221971dd0a34490b6c233a2d6c44c9d88e9d0038c48f09b2eecc0ab77b"
+        },
+        {
+          "path": "tools/observability/native_samples.py",
+          "expected_sha256": "6b0df671eb2daac848bc8d7202786b3cadaa19c8f687af22e76b480d008fd690",
+          "actual_sha256": "6b0df671eb2daac848bc8d7202786b3cadaa19c8f687af22e76b480d008fd690"
+        },
+        {
+          "path": "tools/observability/native_archive.py",
+          "expected_sha256": "7374cfafb0d1d07ee85498216e396d16a10006aaa7d8121a9f0ef5289707f240",
+          "actual_sha256": "7374cfafb0d1d07ee85498216e396d16a10006aaa7d8121a9f0ef5289707f240"
+        },
+        {
+          "path": "tools/observability/native_inspection.py",
+          "expected_sha256": "a20bdc29bcb70526d9f9a6a8909c439f13fb858cc39af500b985c77630ffd9fe",
+          "actual_sha256": "a20bdc29bcb70526d9f9a6a8909c439f13fb858cc39af500b985c77630ffd9fe"
+        },
+        {
+          "path": "tools/observability/phase_c.py",
+          "expected_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+          "actual_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678"
+        },
+        {
+          "path": "tools/observability/phase-c-plan.json",
+          "expected_sha256": "405a641da6a91a9794fb53b789973eba425e90b34e148d6c49937469e4753c2f",
+          "actual_sha256": "405a641da6a91a9794fb53b789973eba425e90b34e148d6c49937469e4753c2f"
+        },
+        {
+          "path": "tools/observability/test_native_archive.py",
+          "expected_sha256": "f8ae6895244b0e9c34b25922304fcf0e5b9cdfe0d42eeea73e2e0a66e155bdab",
+          "actual_sha256": "f8ae6895244b0e9c34b25922304fcf0e5b9cdfe0d42eeea73e2e0a66e155bdab"
+        },
+        {
+          "path": "tools/observability/test_native_phase_c.py",
+          "expected_sha256": "aab9ea3a9391d7c014801e29dcc845c6537faaea56b2558d9c06288052a44cf8",
+          "actual_sha256": "aab9ea3a9391d7c014801e29dcc845c6537faaea56b2558d9c06288052a44cf8"
+        },
+        {
+          "path": "tools/observability/test_native_sources.py",
+          "expected_sha256": "eef1b139f794ff8646676af49558336e3ed887ef176bfab30047c10cf181f73c",
+          "actual_sha256": "eef1b139f794ff8646676af49558336e3ed887ef176bfab30047c10cf181f73c"
+        },
+        {
+          "path": "tools/observability/native_equivalence.py",
+          "expected_sha256": "e9551fd900b0e6e271381fd7dd8640dfe6fe1f5f261f39ed52d08798059883f3",
+          "actual_sha256": "e9551fd900b0e6e271381fd7dd8640dfe6fe1f5f261f39ed52d08798059883f3"
+        },
+        {
+          "path": "tools/observability/phase-c-pair-plan.json",
+          "expected_sha256": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8",
+          "actual_sha256": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8"
+        },
+        {
+          "path": "tools/observability/phase-c-retained-evidence.json",
+          "expected_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598",
+          "actual_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598"
+        },
+        {
+          "path": "tools/observability/build-load.py",
+          "expected_sha256": "127d9678f7c876faded047bee8548db6d3dc16ae4264e410a12458e7ac0c911c",
+          "actual_sha256": "127d9678f7c876faded047bee8548db6d3dc16ae4264e410a12458e7ac0c911c"
+        },
+        {
+          "path": "tools/observability/test_native_preflight.py",
+          "expected_sha256": "77ba2a87ccdc789f43187d7287bea775aea4d348cc4c1a0cb72d3184189aa8be",
+          "actual_sha256": "77ba2a87ccdc789f43187d7287bea775aea4d348cc4c1a0cb72d3184189aa8be"
+        },
+        {
+          "path": "tools/observability/test_native_baseline.py",
+          "expected_sha256": "7b3c60f7339acc3efe456a8623149164045679110507d4c22ef159c9a5032e8e",
+          "actual_sha256": "7b3c60f7339acc3efe456a8623149164045679110507d4c22ef159c9a5032e8e"
+        },
+        {
+          "path": "tools/observability/test_native_references.py",
+          "expected_sha256": "e85c97e3e6d35a94c7db392dbfe41defec01ec7c918cc490741e2f378602fb0b",
+          "actual_sha256": "e85c97e3e6d35a94c7db392dbfe41defec01ec7c918cc490741e2f378602fb0b"
+        },
+        {
+          "path": "tools/observability/test_native_pair.py",
+          "expected_sha256": "41d4f2506a478e127ca6d92893163fdd119ad7731bed16d366ff3976a32c833b",
+          "actual_sha256": "41d4f2506a478e127ca6d92893163fdd119ad7731bed16d366ff3976a32c833b"
+        },
+        {
+          "path": "tools/observability/native_cleanup.py",
+          "expected_sha256": "266b2c8f71253b2a30f28edf6878d0b2ec328889442591ccbd057f80b788a8d9",
+          "actual_sha256": "266b2c8f71253b2a30f28edf6878d0b2ec328889442591ccbd057f80b788a8d9"
+        },
+        {
+          "path": "tools/observability/test_native_cleanup.py",
+          "expected_sha256": "a9b56562c9ae9e07333b3260259a3568db19ef9ab8369ab85ed093495f29306d",
+          "actual_sha256": "a9b56562c9ae9e07333b3260259a3568db19ef9ab8369ab85ed093495f29306d"
+        },
+        {
+          "path": "tools/observability/fixtures/r06-target.py.txt",
+          "expected_sha256": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496",
+          "actual_sha256": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496"
+        }
+      ],
+      "maintained_mismatches": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        }
+      ],
+      "focused_config_matches": true,
+      "retained_manifest_sha256": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598",
+      "retained_input_count": 93,
+      "retained_mismatches": [
+        {
+          "path": "go.work",
+          "expected_sha256": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+          "actual_sha256": "d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a"
+        }
+      ],
+      "retained_added_paths": [],
+      "retained_deleted_paths": [],
+      "historical_evidence_count": 8,
+      "historical_evidence_hashes_match": true,
+      "verifier_function_count": 3,
+      "verifier_function_hashes_match": true
+    }
+  ]
+}

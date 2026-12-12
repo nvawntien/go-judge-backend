@@ -1,0 +1,18 @@
+{
+  "status": "PREPARED TEMPLATES; not executed or authorized on host",
+  "scope": "Existing successfully exercised CSR method with only new private working directory, expiry and unique CSR prefix",
+  "proposed_not_after_max": "2026-12-09T18:50:00Z",
+  "csr_prefix": "m014-final-20261209-1700-",
+  "live_inputs": [
+    "Fresh public Judge CSR metadata from its own key",
+    "Post-named-GET-maintenance exact Role/RoleBinding snapshots on App",
+    "Current original kubeconfigs and own-host private keys, never transported"
+  ],
+  "composition": "helpers; TARGETS=four App rows from certificate-targets.json; JUDGE=fresh own-host Judge CSR JSON; signer; install Judge certificate on its own host using same validated key/subject/mode-preserving functions",
+  "files": {
+    "csr_helpers.py": "1823d083b3aa8d3dcc6c8ba38b4ae1bc0357ec6bb4072451eb5197b3752c31a4",
+    "app_sign_functions_and_run.py": "88145ecc980b211afb2ccaebe8f1f872ca7381708fd6e1e27cdd7624f7e15480",
+    "certificate-targets.json": "74bf6a6dc2b3b529d20561d3acf5fc2a9d5c021c1f86c9af9d1b8f9afb091a9d"
+  },
+  "validation": "Both actual prepared Python templates AST-parse; target inventory unchanged; no stale05:35 deadline or old CSR prefix. Dynamic public CSR hydration and actual issued certificate/permission checks remain live. No old wrapper shell is reused."
+}

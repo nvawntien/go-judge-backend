@@ -11,10 +11,15 @@ import re
 import secrets
 import subprocess
 import uuid
+import sys
+_profile_path=Path(__file__).resolve().parent.parent.parent/"azure/lifecycle"
+if _profile_path.is_dir():sys.path.insert(0,str(_profile_path))
+import release_profile as profiles
 
 
 OWNERS = ("auth", "problem", "submission")
 CATALOG = Path(__file__).with_name("catalog.sql").read_text()
+NOTIFICATION_CATALOG=Path(__file__).with_name("notification-catalog.sql").read_text()
 
 
 class GateError(RuntimeError):
@@ -41,7 +46,7 @@ class Session:
     def __init__(self, owner):
         # libpq service definitions are installed by the protected secret loader.
         self.child = subprocess.Popen(
-            ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1", f"service=astra_fence_{owner}"],
+            ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1", f"service=astra_fence_{owner}"+(" sslmode=verify-full sslrootcert=/etc/astracode/postgres-ca.crt" if owner=="notification" else "")],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -116,7 +121,7 @@ class Session:
             or str(version) not in prefixes
         ):
             raise GateError(f"{self.owner} unexpected migration history")
-        if self.query(CATALOG) != prefixes[str(version)]:
+        if self.query(NOTIFICATION_CATALOG if self.owner=="notification" else CATALOG) != prefixes[str(version)]:
             raise GateError(f"{self.owner} schema drift at version {version}")
         expected_owner = self.owner + "_owner"
         if (
@@ -127,13 +132,15 @@ class Session:
             != "t"
         ):
             raise GateError(f"{self.owner} has unexpected object owner")
+        if self.owner=="notification" and self.query("SELECT NOT EXISTS(SELECT FROM pg_proc WHERE pronamespace='public'::regnamespace AND pg_get_userbyid(proowner)<>'notification_owner')")!="t":raise GateError("Notification function owner differs")
         return version
 
 
-def inspect_package(root, expected_files):
+def inspect_package(root, expected_files, contract_version=1):
     """root is the verified immutable migration image's extracted /migrations."""
+    owners=profiles.owners(contract_version)
     result = {}
-    for owner in OWNERS:
+    for owner in owners:
         target = int((root / (owner + ".version")).read_text())
         if target < 1:
             raise GateError("empty migration package")
@@ -157,7 +164,7 @@ def inspect_package(root, expected_files):
         result[owner] = prefixes
     if set(expected_files) != {
         str(path.relative_to(root))
-        for owner in OWNERS
+        for owner in owners
         for path in (root / owner).glob("*.sql")
     }:
         raise GateError("incomplete or extra migration hashes")
@@ -171,6 +178,7 @@ def reconcile(
     assert_lease revalidates the authorized operation, node epochs and deadline.
     Recovery of a retained marker is a separate protected action.
     """
+    owners=profiles.owners(operation)
     attempt = str(uuid.UUID(operation["id"]))
     deadline = datetime.fromisoformat(operation["deadline"])
     if deadline.tzinfo is None or not (
@@ -181,8 +189,8 @@ def reconcile(
         "[0-9]+", operation["system_id"]
     ):
         raise GateError("missing target or reviewed recovery point")
-    prefixes = inspect_package(Path(package), operation["migration_files"])
-    targets = {owner: len(prefixes[owner]) - 1 for owner in OWNERS}
+    prefixes = inspect_package(Path(package), operation["migration_files"],profiles.version(operation))
+    targets = {owner: len(prefixes[owner]) - 1 for owner in owners}
     if (
         operation["rollback_versions"] != targets
         or operation["target_versions"] != targets
@@ -209,9 +217,9 @@ def reconcile(
                 for name, value in operation["migration_files"].items()
                 if name.startswith(owner + "/")
             }
-            for owner in OWNERS
+            for owner in owners
         }
-        for owner in OWNERS:
+        for owner in owners:
             assert_lease()
             conn = session(owner)
             cleanup.callback(conn.close)

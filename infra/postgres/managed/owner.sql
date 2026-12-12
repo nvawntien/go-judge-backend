@@ -33,7 +33,7 @@ DECLARE
     service text := split_part(current_database(), '_', 1);
     writer name := service || '_m_' || replace(attempt::text, '-', '');
 BEGIN
-    IF service NOT IN ('auth','problem','submission') OR current_database() <> service || '_db'
+    IF service NOT IN ('auth','problem','submission','notification') OR current_database() <> service || '_db'
        OR expires <= clock_timestamp() OR expires > clock_timestamp() + interval '10 minutes'
        OR password IS NULL OR password !~ '^SCRAM-SHA-256[$]4096:[A-Za-z0-9+/]{22}==[$][A-Za-z0-9+/]{43}=:[A-Za-z0-9+/]{43}=$' THEN
         RAISE EXCEPTION 'invalid target, deadline or writer credential';
@@ -92,7 +92,7 @@ END $$;
 CREATE OR REPLACE FUNCTION astra_control.check_ddl()
 RETURNS event_trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 BEGIN
-    IF session_user !~ '^(auth|problem|submission)_m_[0-9a-f]{32}$' THEN RETURN; END IF;
+    IF session_user !~ '^(auth|problem|submission|notification)_m_[0-9a-f]{32}$' THEN RETURN; END IF;
     PERFORM astra_control.assert_holder(session_user);
     IF tg_event = 'ddl_command_end' THEN
         INSERT INTO astra_control.commit_checks VALUES (session_user);
@@ -180,6 +180,23 @@ DECLARE
     runtime name := split_part(current_database(),'_',1) || '_runtime';
     rel record;
 BEGIN
+    IF runtime='notification_runtime' THEN
+        -- Exact Notification grants match the reviewed owning fixture, not generic CRUD.
+        REVOKE ALL ON ALL TABLES IN SCHEMA public FROM notification_runtime;
+        GRANT SELECT ON ALL TABLES IN SCHEMA public TO notification_runtime;
+        IF to_regclass('public.notification_effect_target_guards') IS NOT NULL THEN
+            REVOKE ALL ON public.notification_effect_target_guards FROM notification_runtime;
+            REVOKE ALL (target_id,changed) ON public.notification_effect_target_guards FROM notification_runtime;
+        END IF;
+        GRANT INSERT ON public.event_receipts,public.effect_receipts,public.recipient_state,public.inbox_items,
+          public.channel_deliveries,public.reminder_fact_aliases,public.delivery_attempts,public.attempt_evidence,
+          public.digest_batches,public.digest_recipients,public.transport_dispositions TO notification_runtime;
+        GRANT UPDATE(version) ON public.recipient_state TO notification_runtime;
+        GRANT UPDATE(read_at) ON public.inbox_items TO notification_runtime;
+        GRANT UPDATE ON public.channel_deliveries,public.delivery_attempts,public.digest_batches,public.digest_recipients TO notification_runtime;
+        GRANT UPDATE(category) ON public.transport_dispositions TO notification_runtime;
+        RETURN;
+    END IF;
     FOR rel IN SELECT oid::regclass AS obj, relkind, relname FROM pg_class
                WHERE relnamespace='public'::regnamespace AND relkind IN ('r','S')
     LOOP

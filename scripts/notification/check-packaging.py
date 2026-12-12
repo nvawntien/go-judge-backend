@@ -11,14 +11,13 @@ def check():
     assert 'COPY --from=builder /out/ /app/' in docker and 'go mod download' in docker
     assert 'ca-certificates.crt' in docker and 'ENTRYPOINT ["/app/notification"]' in docker
     assert all(x in docker for x in ['-trimpath','-buildvcs=false','-buildid=','SOURCE_DATE_EPOCH','org.opencontainers.image.revision'])
-    path=ROOT/'docs/architecture/notification/delivery/disabled-staging.yaml'
-    # The candidate is deliberately not a registered, deployable platform contract.
-    obj=yaml.safe_load(path.read_text());pod=obj['spec']['template']['spec'];c=pod['containers'][0]
-    assert obj['spec']['replicas']==0 and pod['nodeSelector']['astracode.io/node-role']=='app'
+    path=ROOT/'infra/kubernetes/overlays/staging/notification.yaml'
+    obj=next(o for o in yaml.safe_load_all(path.read_text()) if o['kind']=='Deployment');pod=obj['spec']['template']['spec'];c=pod['containers'][0]
+    assert obj['spec']['replicas']==0 and pod['affinity']['nodeAffinity']['requiredDuringSchedulingIgnoredDuringExecution']['nodeSelectorTerms'][0]['matchExpressions'][0]['values']==['app']
     assert not pod['automountServiceAccountToken'] and c['securityContext']['readOnlyRootFilesystem']
     assert c['resources']['limits']=={'cpu':'1','memory':'512Mi'}
     assert c['command']==['/platform/launch-guard']
-    assert len(c['env'])==1 and c['env'][0]['name']=='NOTIFICATION_DATABASE_URL' and 'secretKeyRef' in c['env'][0]['valueFrom']
+    assert len(c['env'])==2 and c['env'][0]['name']=='NOTIFICATION_DATABASE_URL' and 'secretKeyRef' in c['env'][0]['valueFrom']
     assert all(c[k]['exec']['command']==['/app/healthcheck'] for k in ['readinessProbe','livenessProbe','startupProbe'])
     assert not c.get('ports') and pod['terminationGracePeriodSeconds']==10
     outputs={};env=dict(os.environ,GOTOOLCHAIN='go1.25.8',CGO_ENABLED='0',GOOS='linux',GOARCH='amd64')

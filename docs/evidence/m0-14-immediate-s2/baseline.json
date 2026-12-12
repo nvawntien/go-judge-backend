@@ -1,0 +1,8 @@
+{
+  "command": "GOMAXPROCS=2 nice -n10 make test-quick",
+  "exit": 0,
+  "scope": "Session baseline before runtime operations; unchanged reviewed tree",
+  "output_sha256": "7aecd155b062b5466fd345ee39b31a040de3cb9f8b01db4109dbf03d916a4175",
+  "original_log": "Protected local /tmp/m014-delivery-recovery-evidence/immediate-baseline.log",
+  "no_full_suite_repetition": true
+}

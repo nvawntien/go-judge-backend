@@ -1,5 +1,11 @@
 # M0-13 Azure Terraform
 
+> Current S2 policy: [ADR-0017](../../docs/architecture/adr/0017-s2-on-demand-and-application-gitops.md) supersedes S2 operating windows, minimum off-time, maximum sessions, per-session startup grants, mandatory shutdown schedules and ordinary emergency timers throughout this runbook. Authorized operators may start/deallocate S2 through Azure Portal at any time, including 24/7 within credits/budget. Both S2 schedules stay Disabled. Retain RBAC, budgets, state locks/lineage, data and security. [Current procedure](../../docs/architecture/s2-operations.md). S3 Azure Testing is Deferred until features and production finish; its existing procedures are future/historical material, not deployment prerequisites.
+
+> State policy: [ADR-0016](../../docs/architecture/adr/0016-authenticated-public-state-endpoint.md) supersedes historical state-IP allowlist instructions below. Use existing Entra/scoped-container access; never add temporary state IP rules or restore default-deny. Shared Key/anonymous access stay disabled; backup restrictions remain.
+
+> Public ingress: the owner authorizes TCP443 from0.0.0.0/0 on S2 App only, using the existing staging hostname/TLS. S2 tester-IP, client-certificate and session-lease public access requirements below are superseded. Keep management, backends and Judge private; retain the NSG/firewall and other environments' restrictions. Argo requires authentication/RBAC and disabled anonymous/default-admin access.
+
 `bootstrap` defines S4 state, recovery and immutable canonical release records in separate storage accounts. `environment` defines the S2/S3 network, App and Judge VMs, retained App disk, runtime Key Vault, Azure-native daily shutdown, and scoped delivery and emergency roles. Each root defines a subscription budget with 50%, 80% and 100% actual-spend alerts.
 
 ## Offline verification

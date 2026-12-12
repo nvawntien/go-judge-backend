@@ -1,0 +1,32 @@
+{
+  "base": "55d867396df0a3d3a1d5d6f961d7ed1f860d9214",
+  "exit": 0,
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "test_native_collector",
+    "test_native_preflight",
+    "test_native_archive",
+    "test_native_phase_c",
+    "test_native_baseline",
+    "test_native_references",
+    "test_native_pair",
+    "test_native_cleanup",
+    "test_native_reuse",
+    "test_native_retained",
+    "test_native_runner",
+    "test_native_retirement",
+    "test_native_permit_renewal",
+    "test_native_runtime_logs",
+    "test_native_diagnostics",
+    "-v"
+  ],
+  "env": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPATH": "tools/observability:infra/azure/lifecycle"
+  },
+  "tests_run": 113,
+  "summary": "estarted_monitoring_containers_and_failure_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 113 tests in 6.699s\n\nOK\n"
+}

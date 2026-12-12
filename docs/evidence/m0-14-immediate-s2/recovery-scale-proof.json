@@ -1,0 +1,4 @@
+{
+  "exit": 1,
+  "stderr": "The deployments \"judge-worker\" is invalid: : ValidatingAdmissionPolicy 'astracode-workloads' with binding 'astracode-workloads-judge-worker' denied request: failed expression: variables.p.containers == variables.approved.containers\n"
+}

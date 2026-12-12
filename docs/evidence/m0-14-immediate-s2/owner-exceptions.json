@@ -1,0 +1,14 @@
+{
+  "off_time": "Owner explicitly waived only the minimum12-hour off interval for this one immediate S2 session. No other policy waived.",
+  "source_refresh": "Owner allowed bounded refresh between the two independently observed source hashes, exactly one /32 at a time.",
+  "source_cidr_sha256_candidates": [
+    "654b8f6b1b742525205349f42733bd5660cc2a11a829fba92c5dd1c63fc15776",
+    "5203c34269ae4be1b182840fcf09622960c2e760ac004fabcd15aeed08396ce2"
+  ],
+  "source_used": "654b8f6b1b742525205349f42733bd5660cc2a11a829fba92c5dd1c63fc15776",
+  "browser_used_source": "NOT VERIFIED; browser acceptance never started",
+  "operating_ceiling_seconds": 7200,
+  "usd_ceiling": 1,
+  "single_startup_request_each": true,
+  "additional_runtime_retry": false
+}

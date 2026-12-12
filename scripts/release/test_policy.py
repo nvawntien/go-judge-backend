@@ -529,6 +529,20 @@ class Publication(unittest.TestCase):
                 with self.assertRaisesRegex(Refused, "Record exact release verification"):
                     rehearsal_evidence(run, altered_jobs, "a" * 40, "fixture/repo")
 
+    def test_v3_rehearsal_requires_notification_module_image_and_contract_checks(self):
+        run=dict(head_sha="a"*40,event="pull_request",path=".github/workflows/rehearsal-checks.yml",
+                 conclusion="success",repository=dict(full_name="fixture/repo"),id=42,run_attempt=1,
+                 html_url="https://github.com/fixture/repo/actions/runs/42")
+        additional={"Go checks (services/notification)","Build image (notification-service)","Notification foundation contracts"}
+        jobs=[dict(name="verify / "+name,conclusion="success") for name in REQUIRED|additional]
+        ci=rehearsal_evidence(run,jobs,"a"*40,"fixture/repo",3)
+        self.assertEqual(ci["contract_version"],3)
+        self.assertEqual(ci["checks"]["notification-contracts"],"success")
+        evidence(ci,"a"*40,"42","1")
+        for name in additional:
+            with self.subTest(missing=name),self.assertRaises(Refused):
+                rehearsal_evidence(run,[j for j in jobs if not j["name"].endswith(" / "+name)],"a"*40,"fixture/repo",3)
+
     def test_distinct_passing_merges_and_same_revision_retry(self):
         store = Store()
         records = []

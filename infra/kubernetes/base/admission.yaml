@@ -1149,10 +1149,10 @@ spec:
   # The Deployment controller must retire its unchanged, previously admitted
   # ReplicaSet after the approved immutable configuration moves forward.
   # This never authorizes a new Pod, scale-up or any changed workload bytes.
-  - name: unchanged-monitoring-replicaset-retirement
+  - name: unchanged-replicaset-retirement
     expression: >-
       !(request.operation == "UPDATE" && object.kind == "ReplicaSet"
-      && object.metadata.labels["astracode.io/template"] in ["alloy", "victorialogs", "prometheus", "grafana"]
+      && object.metadata.labels["astracode.io/template"] in ["auth-service", "problem-service", "submission-service", "website", "envoy", "judge-worker", "postgres", "redis", "kafka", "minio", "alloy", "victorialogs", "prometheus", "grafana", "notification-service"]
       && object.metadata.labels == oldObject.metadata.labels
       && has(object.metadata.ownerReferences) && has(oldObject.metadata.ownerReferences)
       && object.metadata.ownerReferences == oldObject.metadata.ownerReferences
@@ -1215,9 +1215,9 @@ spec:
   - expression: '!(variables.label in ["alloy", "victorialogs", "prometheus", "grafana"]) || object.kind == "Pod" || object.spec.replicas in [0, 1]'
   - expression: params.template.metadata.labels["astracode.io/template"] == variables.label
   - expression: params.metadata.annotations["astracode.io/activation"] in ["backing", "authorized"] || (object.kind
-      == "Deployment" && object.spec.replicas == 0) || (object.kind == "Job" && has(object.spec.suspend) && object.spec.suspend)
+      in ["Deployment", "ReplicaSet"] && object.spec.replicas == 0) || (object.kind == "Job" && has(object.spec.suspend) && object.spec.suspend)
   - expression: variables.p.containers == variables.approved.containers
-  - expression: variables.p.volumes == variables.approved.volumes
+  - expression: has(variables.p.volumes) == has(variables.approved.volumes) && (!has(variables.p.volumes) || variables.p.volumes == variables.approved.volumes)
   - expression: variables.p.serviceAccountName == variables.approved.serviceAccountName
   - expression: has(variables.p.automountServiceAccountToken) && !variables.p.automountServiceAccountToken
   - expression: '!has(variables.p.nodeName) || (request.operation == "UPDATE" && object.kind == "Pod" && variables.p.nodeName

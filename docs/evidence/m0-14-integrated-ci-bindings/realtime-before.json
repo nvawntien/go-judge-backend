@@ -1,0 +1,37 @@
+{
+  "source": "a4cbf1824a42d1a0ceb73448e1d2f03cf0684f87",
+  "tree": "b01c0d5495b59dca46c506f79ed69bcef5a6c17c",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "test_native_collector",
+    "test_native_preflight",
+    "test_native_archive",
+    "test_native_phase_c",
+    "test_native_baseline",
+    "test_native_references",
+    "test_native_pair",
+    "test_native_cleanup",
+    "test_native_reuse",
+    "test_native_retained",
+    "test_native_runner",
+    "test_native_retirement",
+    "test_native_permit_renewal",
+    "test_native_runtime_logs",
+    "test_native_diagnostics",
+    "-v"
+  ],
+  "env": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPATH": "tools/observability:infra/azure/lifecycle"
+  },
+  "start": "2026-12-08T15:47:56.612750+00:00",
+  "end": "2026-12-08T15:47:58.210380+00:00",
+  "exit": 1,
+  "approved_binding_failure_occurrences": 0,
+  "unittest_failures": 23,
+  "binding_message_occurrences": 19,
+  "tests_run": 110
+}

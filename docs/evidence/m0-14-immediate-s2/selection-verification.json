@@ -1,0 +1,13 @@
+{
+  "status": "PASS OFFLINE ONLY",
+  "input_sha256": "a53166748f3e945d23e821a7e50f1ae24b998acabdffd3a71d94877f8190ac2f",
+  "output_sha256": "835b527adcac4dedb8275b65de3a9166d48b714d0a2950cefa64c10b012a17e6",
+  "selected_objects": 144,
+  "preserved_core_templates": true,
+  "preserved_core_deployments": true,
+  "preserved_live_permit_observation_maps": true,
+  "new_monitoring_replicas": 0,
+  "live_execution": false,
+  "tests": 5,
+  "fixture": "Actual previously verified canonical C public partition. Not a synthetic runtime receipt."
+}

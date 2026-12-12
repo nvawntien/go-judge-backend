@@ -1,0 +1,28 @@
+{
+  "status": "CURRENT ARTIFACT METADATA PRESERVED",
+  "artifacts": [
+    {
+      "id": 16273156358,
+      "name": "release-canonical-0855e6bb8cf66af1484294952048c0170c427dc7",
+      "digest": "sha256:03455d7a809f26c276b7b4c23bb01e508dabe04374c8601770d43d3d97d8d6db",
+      "size_in_bytes": 41420,
+      "created_at": "2026-12-09T10:39:57Z",
+      "expired": false
+    },
+    {
+      "id": 16271717679,
+      "name": "ci-evidence-0855e6bb8cf66af1484294952048c0170c427dc7",
+      "digest": "sha256:5422350f180a05a3b41f7af20ac5193bb9b3e9182e1fcab8136be2daa95846b1",
+      "size_in_bytes": 361,
+      "created_at": "2026-12-09T10:34:03Z",
+      "expired": false
+    }
+  ],
+  "original_attempt1_ci_artifact": {
+    "id": 15988067016,
+    "post_rerun_download_status": "HTTP404; no claim of preserved original ZIP bytes",
+    "metadata": "Original ID/digest/run metadata retained in the pre-rerun inventory; original attempt logs remain in GitHub history",
+    "manual_artifact_deletion": false
+  },
+  "accepted_evidence": "All existing committed native/PR113/old reader artifacts and canonical A/C receipts remain unchanged"
+}

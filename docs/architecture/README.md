@@ -1,5 +1,7 @@
 # docs/architecture — index
 
+Current Platform direction: [S2 on demand and application GitOps (ADR-0017)](adr/0017-s2-on-demand-and-application-gitops.md), [S2 operations](s2-operations.md), and [authenticated state access (ADR-0016)](adr/0016-authenticated-public-state-endpoint.md). Historical S2 time restrictions are superseded; S3 is deferred.
+
 > System-level documents: **how AstraCode is built and run**. Product intent lives in `docs/product/`
 > (PRD, FRD, NFR); behaviour lives in `openspec/specs/`; measured results live in `docs/evidence/`.
 > Each document below owns one concern, references NFR IDs instead of restating targets, and is updated through

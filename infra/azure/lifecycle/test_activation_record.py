@@ -189,6 +189,54 @@ class LocalJournal(unittest.TestCase):
         with self.assertRaisesRegex(RecoveryRequired, "data mount"):
             self.journal.act("tester")
 
+    def test_reviewed_schema_two_bridge_requires_real_verification_before_rollback(self):
+        """A reviewed forward release is not fabricated verified history."""
+        import copy
+        self.journal.initialize()
+        self.open()
+        old = copy.deepcopy(self.release)
+        bridge = copy.deepcopy(old)
+        bridge.update(digest="sha256:" + "b" * 64,
+                      versions=dict(auth=1, problem=2, submission=1))
+        backing = {"postgres", "redis", "kafka", "minio"}
+        bridge["images"] = {name: "repo/" + name for name in APP | JUDGE | backing}
+        releases = {old["digest"]: old, bridge["digest"]: bridge}
+        self.catalog.load = lambda digest, source: releases[digest]
+        state = self.journal.read()
+        state["last_verified"] = old["digest"]
+        state["verified_releases"][old["digest"]] = {"versions": old["versions"]}
+        self.journal.save(state)
+
+        def submit(fallback):
+            return self.journal.submit("deploy", "b" * 40, bridge["digest"],
+                                       "b" * 40 if fallback == bridge["digest"] else self.source,
+                                       fallback, "125", "1", None)["ticket"]
+
+        with self.assertRaisesRegex(RecoveryRequired, "target schema"):
+            submit(old["digest"])
+        with self.assertRaisesRegex(RecoveryRequired, "reviewed history"):
+            submit(bridge["digest"])
+        self.settings["reviewed_forward_rollback"] = [bridge["digest"]]
+        operation = submit(bridge["digest"])
+        self.assertNotIn(bridge["digest"], self.journal.read()["verified_releases"])
+        self.assertFalse(self.journal.act("verified", operation=operation,
+                                         digest=bridge["digest"], versions=bridge["versions"])["verified"])
+        self.journal.act("begin", operation=operation, release=bridge["digest"])
+        self.assertNotIn(bridge["digest"], self.journal.read()["verified_releases"])
+        observed = {
+            role: dict(self.views[role], containers={
+                name: dict(uid=name, container="c-" + name, workload=name,
+                           image=bridge["images"][name],
+                           config=bridge["environments"]["s3"]["workloads"][name])
+                for name in names})
+            for role, names in (("app", APP), ("judge", JUDGE))}
+        observed["app"]["backing"] = {name: bridge["images"][name] for name in backing}
+        # The production complete transition alone records verified history.
+        self.journal.act("complete", operation=operation,
+                         versions=bridge["versions"], observed=observed)
+        self.assertTrue(self.journal.act("verified", operation=operation,
+                                        digest=bridge["digest"], versions=bridge["versions"])["verified"])
+
     def test_single_run_and_changed_epoch_close_rolling_authorization(self):
         self.journal.initialize()
         self.open()

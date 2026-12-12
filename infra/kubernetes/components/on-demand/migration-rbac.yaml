@@ -1,0 +1,141 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: migration-quiesce
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  namespace: astracode-app
+rules:
+- apiGroups:
+  - apps
+  resources:
+  - deployments/scale
+  resourceNames:
+  - auth-service
+  - problem-service
+  - submission-service
+  - website
+  - envoy
+  - notification-service
+  verbs:
+  - get
+  - patch
+- apiGroups:
+  - ''
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: migration-quiesce
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  namespace: astracode-app
+subjects:
+- kind: ServiceAccount
+  name: migrate
+  namespace: astracode-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: migration-quiesce
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: migration-quiesce
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  namespace: astracode-judge
+rules:
+- apiGroups:
+  - apps
+  resources:
+  - deployments/scale
+  resourceNames:
+  - judge-worker
+  verbs:
+  - get
+  - patch
+- apiGroups:
+  - ''
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: migration-quiesce
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  namespace: astracode-judge
+subjects:
+- kind: ServiceAccount
+  name: migrate
+  namespace: astracode-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: migration-quiesce
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: astracode-migration-node-reader
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - nodes
+  verbs:
+  - get
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: astracode-migration-node-reader
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+subjects:
+- kind: ServiceAccount
+  name: migrate
+  namespace: astracode-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: astracode-migration-node-reader
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: migration-api
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  namespace: astracode-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: migrate
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 10.43.0.1/32
+    - ipBlock:
+        cidr: 10.72.0.4/32
+    ports:
+    - protocol: TCP
+      port: 443
+    - protocol: TCP
+      port: 6443

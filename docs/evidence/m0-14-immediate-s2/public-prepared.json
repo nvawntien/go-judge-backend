@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "objects": 156,
+  "runtime_secrets_or_jobs_applied": false,
+  "deployments_applied": false,
+  "named_observation_GET_present_both_roles": true,
+  "checked_at": "2026-12-09T12:48:00.970577+00:00"
+}

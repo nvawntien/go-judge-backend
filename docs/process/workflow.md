@@ -1,5 +1,7 @@
 # AstraCode — Team Workflow
 
+> Final-sprint owner review policy: ChatGPT is the designated independent technical reviewer. An explicit PASS for a PR and exact commit, recorded with its scope in that PR, authorizes agents to use the existing owner bypass for the formal GitHub approval requirement on develop. Required CI, resolved blockers/conflicts and contract/migration/deployment compatibility remain mandatory; material later changes need focused delta review. Never fabricate a GitHub review or change protections. Production requirements remain unchanged. This supersedes conflicting reviewer-mechanism clauses below without adding a new gate.
+
 | Field | Value |
 |---|---|
 | Document ID | WORKFLOW |
@@ -34,15 +36,11 @@ Capability owners are not assigned yet; until they are, the Orchestrator reviews
 
 ## 3. Branches, environments and releases
 
-The target release flow keeps `develop`, milestone release PRs into `main`, and protected semantic tags.
-M0-13 implements approval-gated staging and immutable release promotion.
-[ADR-0004](../architecture/adr/0004-azure-topology-and-subscription-layout.md#delivery-and-access-control)
+The release flow remains feature branch → PR to develop → GitHub Actions CI → merge to develop → S2 staging → release tag → promote to main → production. Under [ADR-0017](../architecture/adr/0017-s2-on-demand-and-application-gitops.md), S2 operates on demand; historical session/time approvals are superseded. GitHub Actions validates and publishes images, and Argo CD reconciles the published desired state (staging automatic, production manual Sync). Production reuses the exact staging-tested image digests.
 
 ```
-feature/<change-id> ──PR (Gate 2)──► develop ──CI──► immutable GHCR release
-immutable GHCR release ──approved staging deployment──► STAGING ──► smoke-test evidence
-develop ──milestone release PR──► main ──► tag referencing the validated release
-tag referencing the validated release ──approved promotion──► PRODUCTION
+feature branch → PR to develop → CI → merge to develop → S2 staging
+S2 verified release → release tag → promote to main → production manual Sync
 ```
 
 - For OpenSpec implementation, use one `feature/<change-id>` branch from `develop` and one git worktree per agent session.
@@ -63,7 +61,7 @@ This lifecycle applies to OpenSpec implementation changes. [ADR-only changes fol
 | 5 | Apply in sessions following the `AGENTS.md` protocol; update `progress.md` each session | Change owner + agent | OpenSpec apply | All tasks ticked with evidence; CI green |
 | 6 | Cross-agent review: the **other** agent reviews the diff against the delta spec (Claude Code reviews Codex work and vice versa) | Change owner | Claude Code / Codex | Findings fixed or answered in the PR |
 | 7 | **Gate 2 — PR review** (PR template checklist) | Reviewer | GitHub | Approved; CI green |
-| 8 | Merge to `develop` → CI and immutable release publication. Deploy and smoke-test during an approved staging session after deployment approval (planned: M0-13). | Pipeline | GitHub Actions | Release published and staging validation recorded |
+| 8 | Merge to `develop` → immutable image publication → automatic Argo staging reconciliation and application smoke check; no S2 time/session gate. | Pipeline | GitHub Actions | Release published and staging validation recorded |
 | 9 | Archive the change (specs updated) in a follow-up commit on `develop` | Change owner | OpenSpec archive | `openspec/specs` reflects the change |
 | 10 | Close the issue | Change owner | GitHub | — |
 

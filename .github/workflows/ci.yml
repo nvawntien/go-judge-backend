@@ -32,6 +32,7 @@ jobs:
           - services/problem
           - services/submission
           - services/notification
+          - services/learning
           - workers/judge
     steps:
       - name: Check out repository
@@ -98,7 +99,7 @@ jobs:
   notification-contracts:
     name: Notification foundation contracts
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -122,6 +123,10 @@ jobs:
         run: npm install -g @fission-ai/openspec@1.13.0
       - name: Permanent contracts, lifecycle and isolated archive verification
         run: bash scripts/notification/check-contracts.sh
+      - name: Repository quick verification
+        run: make test-quick
+      - name: Repository full verification
+        run: make test
 
   frontend:
     name: Frontend checks
@@ -253,6 +258,9 @@ jobs:
         with:
           ref: ${{ inputs.git_ref || github.sha }}
 
+      - name: Install pinned offline release tooling
+        run: bash scripts/release/tools.sh
+
       - name: Verify S4 receipt probe regressions
         run: python3 -B scripts/release/test_verify_receipts.py -v
 
@@ -273,8 +281,14 @@ jobs:
           bash -n infra/kafka/kafka-init.sh
           python3 scripts/deploy-release-transition_test.py
           python3 -B scripts/release/test_policy.py
+          python3 -B scripts/release/test_gitops.py
+          python3 -B scripts/release/test_notification_gateway.py
+          python3 -B infra/kubernetes/tests/test-native-telemetry.py
+          PYTHONPATH=infra/azure/lifecycle:scripts/release python3 -B scripts/release/test_notification_release.py
+          PYTHONPATH=infra/azure/lifecycle:scripts/release python3 -B scripts/release/test_v3_compatibility.py
           python3 -B scripts/release/test_delivery.py
           python3 -B infra/azure/environment/tests/test_reviewed_apply.py
+          python3 -B infra/postgres/managed/tests/test_gitops_migrate.py
           bash -n infra/azure/cloud-init/install-k3s.sh
           python3 -B infra/azure/cloud-init/tests/host_fixtures.py -v
           PYTHONPATH=infra/azure/lifecycle:infra/postgres/managed:scripts/release python3 -B -m unittest discover -s infra/azure/lifecycle -p 'test_*.py'
@@ -475,7 +489,7 @@ jobs:
             esac
             case "$path" in
               .github/workflows/*|.github/actions/*) exit 0 ;;
-              *.md|docs/assets/*.svg) ;;
+              *.md|docs/assets/*.svg|infra/kubernetes/gitops/*) ;;
               *) exit 0 ;;
             esac
           done <"$changes"
@@ -484,7 +498,7 @@ jobs:
   images:
     name: Build image (${{ matrix.image }})
     needs: image-scope
-    # Keep all six required checks, including when classification is unavailable.
+    # Keep all seven required checks, including when classification is unavailable.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     strategy:
@@ -494,6 +508,9 @@ jobs:
           - image: website
             context: ./website
             dockerfile: ./website/Dockerfile
+          - image: notification-service
+            context: .
+            dockerfile: ./services/notification/Dockerfile
           - image: auth-service
             context: .
             dockerfile: ./services/auth/Dockerfile
@@ -550,6 +567,7 @@ jobs:
     if: >-
       !cancelled() && inputs.git_ref != '' &&
       needs.go.result == 'success' &&
+      needs.notification-contracts.result == 'success' &&
       needs.postgres-integration.result == 'success' &&
       needs.frontend.result == 'success' &&
       needs.edge.result == 'success' &&
@@ -557,7 +575,7 @@ jobs:
       needs.deployment-scripts.result == 'success' &&
       needs.judge-benchmark.result == 'success' &&
       needs.images.result == 'success'
-    needs: [go, postgres-integration, frontend, edge, compose, deployment-scripts, judge-benchmark, images]
+    needs: [go, notification-contracts, postgres-integration, frontend, edge, compose, deployment-scripts, judge-benchmark, images]
     runs-on: ubuntu-24.04
     steps:
       - name: Record successful module and image checks
@@ -571,7 +589,7 @@ jobs:
           assert re.fullmatch('[a-f0-9]{40}',os.environ['SOURCE'])
           checks={k:v['result'] for k,v in json.loads(os.environ['RESULTS']).items()}
           assert set(checks.values())=={'success'}
-          Path('ci.json').write_text(json.dumps(dict(source=os.environ['SOURCE'],run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],checks=checks,repository=os.environ['GITHUB_REPOSITORY'],run_url='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']+'/attempts/'+os.environ['GITHUB_RUN_ATTEMPT'])))
+          Path('ci.json').write_text(json.dumps(dict(contract_version=3,source=os.environ['SOURCE'],run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],checks=checks,repository=os.environ['GITHUB_REPOSITORY'],run_url='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']+'/attempts/'+os.environ['GITHUB_RUN_ATTEMPT'])))
           PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

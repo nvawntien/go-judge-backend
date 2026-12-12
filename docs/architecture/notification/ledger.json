@@ -1,9 +1,9 @@
 {
   "milestone": "M1-10",
-  "status": "Foundation acceptance 7/9; F08/F09 pending focused shared delivery-path review/implementation; all 43 feature tasks unchecked",
+  "status": "Foundation F01-F09 source acceptance complete9/9; independent technical Gate2 accepted at f437e1b6; formal protected review/merge and staging/archive/publication pending. Member task accounting remains on child PRs.",
   "reviewed_checkpoint": "a354bac37ce7df7d97c6add5e12407d38d73b90a",
   "develop_baseline": "0855e6bb8cf66af1484294952048c0170c427dc7",
-  "authority": "F01\u2013F09 only; other child Apply and Gate 2 unapproved",
+  "authority": "Foundation F01-F09 source acceptance complete; child Apply/owner approvals remain scoped to their independently recorded authorizations; no merge/staging/archive/activation authorization",
   "foundation": {
     "ready_commit": null,
     "merge_commit": null,
@@ -13,18 +13,29 @@
     "published": false,
     "publication_evidence": null,
     "contract_refs": {},
-    "candidate_commit": "b67b4c102454e74628715ee74a60874becea0eda",
-    "candidate_ci_evidence": "foundation-candidate-ci",
-    "candidate_status": "superseded pending R09/R10/R11 acceptance",
+    "candidate_commit": "8467bacae6f60e6bd3000b54562e14c5ece3877a",
+    "candidate_ci_evidence": "foundation-r10-ci-8467baca",
+    "candidate_status": "9/9 source acceptance complete; independent technical Gate2 accepted at f437e1b6; formal GitHub review/last-push approval still required; F-READY unpublished",
     "new_sql_acceptance": "passed at df327d26828dee69b9206d44ab3bd3ea1ae5343c; one authorized 14.813992s run, observed resources and cleanup verified",
-    "staging_path_status": "pending reviewed platform/release contract extension",
-    "corrected_sql_evidence": "docs/architecture/notification/evidence/add-notifications-core/owning-sql-corrected.json"
+    "staging_path_status": "source and bounded local image/role acceptance passed; protected executor promotion and actual managed staging remain separately gated",
+    "corrected_sql_evidence": "docs/architecture/notification/evidence/add-notifications-core/owning-sql-corrected.json",
+    "managed_sql_evidence": "docs/architecture/notification/evidence/add-notifications-core/managed-sql-run-3.json",
+    "application_image_evidence": "docs/architecture/notification/evidence/add-notifications-core/notification-image.json",
+    "migration_image_evidence": "docs/architecture/notification/evidence/add-notifications-core/migration-image-verification.json",
+    "completion_evidence": "docs/architecture/notification/evidence/add-notifications-core/foundation-completion-8467baca.json",
+    "technical_gate2_evidence": "foundation-technical-gate2-f437e1b6",
+    "reviewed_checkpoint": "f437e1b6f2b46205b9fc078a279753d16b66badb",
+    "reviewed_checkpoint_ci_evidence": "foundation-ci-f437e1b6"
   },
   "governance": {
     "topology": "seven single-owner functional changes plus separate SMTP refactor, develop-targeting",
     "shared_staging_dependency_interpretation": "GOV-01 approved narrowly for M1-10; no staging/archive waiver",
     "general_staging_exemption": false,
-    "gov01_evidence": "policy-GOV-01"
+    "gov01_evidence": "policy-GOV-01",
+    "early_I03_credential_scope_authorization": "early-I03-credential-source-authorization",
+    "early_I03_credential_scope_correction": "early-I03-scoped-request-correction-authorization",
+    "member_standing_authorization": "member-standing-local-development",
+    "early_I03_A04_AUTH_R01_correction": "early-I03-A04-AUTH-R01-authorization"
   },
   "children": [
     {
@@ -168,6 +179,19 @@
           "evidence": "foundation-focused-corrections",
           "at": "2026-12-06T16:32:07.728267Z",
           "reviewed_sha": "83bea89e4ce665e4c3da39a97599ce6cb419320d"
+        },
+        {
+          "from": "Implementing",
+          "to": "Implemented",
+          "evidence": "foundation.F09.8467bacae6f6",
+          "at": "2026-12-08T07:57:38Z"
+        },
+        {
+          "from": "Implemented",
+          "to": "Implementing",
+          "evidence": "foundation-effect-target-insert-correction",
+          "at": "2026-12-10T17:23:36Z",
+          "reviewed_sha": "49c510288c2febb0ce2744d32c7ace3dd31f5ef2"
         }
       ],
       "receipts": {
@@ -857,8 +881,8 @@
       "prerequisites": [],
       "requirement_ids": [],
       "skip_specs": true,
-      "status": "Proposed",
-      "gate1": "pending",
+      "status": "Implemented",
+      "gate1": "approved",
       "gate2": "pending",
       "merge_commit": null,
       "archive_commit": null,
@@ -904,7 +928,7 @@
           "id": "S05",
           "title": "Publish refactor evidence and normal lifecycle gates",
           "owned_files": "own docs/progress/PR",
-          "acceptance": "pkg/Auth tests/race/vet/full/CI and owner review; controlled staging Auth mail verification before archive; no managed email/resources authorized now",
+          "acceptance": "Pre-merge: S01\u2013S04 acceptance, focused corrections independently re-reviewed, pkg/Auth regressions/race/vet/quick/full/exact-head CI, genuine technical PASS and Auth-owner implementation acceptance. Gate2, protected merge, authorized staging/archive and postmerge remain separately mandatory lifecycle receipts",
           "parent_cards": [
             "T08"
           ]
@@ -919,17 +943,36 @@
         "archive": "tasks/evidence complete, actual applicable approved staging, separate archive authorization, official CLI and canonical/contract/postmerge checks",
         "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
       },
-      "head_sha": null,
-      "gate1_sha": null,
-      "history": [],
+      "head_sha": "0290bc72c8969a57631e15a8022594a31ec3ceaa",
+      "gate1_sha": "f69ffeadf02363830749ea4c82b7e50f00ae4fd4",
+      "history": [
+        {
+          "from": "Proposed",
+          "to": "Gate1Approved",
+          "evidence": "smtp-gate1-technical",
+          "at": "2026-12-07T17:03:46.452648Z"
+        },
+        {
+          "from": "Gate1Approved",
+          "to": "Implementing",
+          "evidence": "smtp-apply-authorization",
+          "at": "2026-12-07T17:05:37.338062Z"
+        },
+        {
+          "from": "Implementing",
+          "to": "Implemented",
+          "evidence": "smtp.S05.0290bc72c896",
+          "at": "2026-12-08T16:31:35.467759Z"
+        }
+      ],
       "receipts": {
-        "gate1": null,
+        "gate1": "smtp-gate1-technical",
         "gate2": null,
         "ci": null,
         "merge": null,
         "staging": null,
         "archive": null,
-        "apply_authorization": null,
+        "apply_authorization": "smtp-apply-authorization",
         "archive_authorization": null
       },
       "contract_refs": {},
@@ -1158,6 +1201,440 @@
         "realtime"
       ]
     },
+    "auth-email-owner-source-review": {
+      "kind": "native_review",
+      "subject_sha": "c4173e9526c25917baed01435dcd5bebe3f7927a",
+      "reference": "https://github.com/nvawntien/astracode/issues/107#issuecomment-7624503332",
+      "verified_by": "Codex1 reading actual Auth-owner decision via gh",
+      "verified_at": "2026-12-11T15:10:12.978531Z",
+      "verification_method": "owner_verified_hosted",
+      "result": "approved",
+      "scope": "Exact Auth-owned native/source-policy acceptance only. No independent technical PASS, Platform/cross-tool approval, server implementation or operational activation acceptance. Original candidate comments preserved.",
+      "author": "Codex4 (original Foundation candidate); Codex1 (unchanged promotion)",
+      "reviewer": "Codex9, assigned Auth owner",
+      "artifact_hashes": {
+        "@repo:proto/auth/v1/notification_recipient.proto": "c436abbb023f16b4ebeb3585c68fb4cb9dccf76766fc52a3980d0818741f2847"
+      },
+      "approved_original_source": "docs/architecture/contracts/notification/proto/auth/v1/notification_recipient.proto",
+      "synthetic": false
+    },
+    "auth-email-source-generation": {
+      "kind": "native_generation",
+      "subject_sha": "c4173e9526c25917baed01435dcd5bebe3f7927a",
+      "reference": "openspec/changes/integrate-notifications-core/progress.md",
+      "verified_by": "Codex1 executing scoped pinned generation and compile",
+      "verified_at": "2026-12-11T15:10:39.454344Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Exact promoted auth-email proto and two generated files only; base subject SHA identifies candidate ancestry. No server/client implementation, runtime activation, Platform or independent technical PASS.",
+      "source_hashes": {
+        "@repo:proto/auth/v1/notification_recipient.proto": "c436abbb023f16b4ebeb3585c68fb4cb9dccf76766fc52a3980d0818741f2847"
+      },
+      "generated_sha256": {
+        "pkg/pb/auth/v1/notification_recipient.pb.go": "39bf8162449e17c22c4edfd27bceefdfabdac779641a273737be7272e41f1094",
+        "pkg/pb/auth/v1/notification_recipient_grpc.pb.go": "cf1dff7672b5d6a53d9d3cfa7fe5fc9723bc43a067a98b257bdb1529ebcd9bd8"
+      },
+      "toolchain": {
+        "go": "1.25.8",
+        "protoc": "36.1",
+        "protoc_zip_sha256": "c4bc672d9d49214dc8cafdceadf4df92182d6ca8e3ec65a56b2d7de5602669b4",
+        "protoc-gen-go": "v1.36.11",
+        "protoc-gen-go-grpc": "1.6.2"
+      },
+      "commands": [
+        "PATH=/tmp/astracode-notification-protoc36.1/bin:$PATH GOTOOLCHAIN=go1.25.8 python3 scripts/notification/generate-contracts.py --set auth-email",
+        "PATH=/tmp/astracode-notification-protoc36.1/bin:$PATH GOTOOLCHAIN=go1.25.8 python3 scripts/notification/generate-contracts.py --set auth-email --check",
+        "cd pkg && GOTOOLCHAIN=go1.25.8 GOWORK=off go test ./pb/auth/v1",
+        "cd pkg && GOTOOLCHAIN=go1.25.8 GOWORK=off go vet ./pb/auth/v1"
+      ],
+      "synthetic": false
+    },
+    "foundation-r10-ci-4492385": {
+      "kind": "hosted_ci",
+      "subject_sha": "44923851af385232a2c67440828286413dcae732",
+      "reference": "https://github.com/nvawntien/astracode/actions/runs/47838668920",
+      "verified_by": "Codex 4 inspecting actual exact-head hosted checks",
+      "verified_at": "2026-12-07T14:19:43.714181+00:00",
+      "verification_method": "owner_verified_hosted",
+      "result": "passed",
+      "conclusion": "success",
+      "required_checks_passed": true,
+      "scope": "R10 source checkpoint: 22 successful checks and three intentional skips; not acceptance of subsequent source edits or managed runtime readiness",
+      "openspec_reference": "https://github.com/nvawntien/astracode/actions/runs/47838668954",
+      "synthetic": false
+    },
+    "foundation-r10-ci-8467baca": {
+      "kind": "hosted_ci",
+      "subject_sha": "8467bacae6f60e6bd3000b54562e14c5ece3877a",
+      "change_id": "add-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/actions/runs/47989282021",
+      "verified_by": "Codex4 inspecting exact hosted PR95 head/run and completed jobs",
+      "verified_at": "2026-12-08T07:57:38Z",
+      "verification_method": "owner_verified_hosted",
+      "result": "passed",
+      "scope": "Foundation exact source CI; no staging or F-READY acceptance",
+      "conclusion": "success",
+      "required_checks_passed": true,
+      "successful_jobs": 22,
+      "intentional_skips": 3,
+      "synthetic": false
+    },
+    "foundation-technical-gate2-f437e1b6": {
+      "kind": "technical_gate2_review",
+      "subject_sha": "f437e1b6f2b46205b9fc078a279753d16b66badb",
+      "change_id": "add-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/pull/95#issuecomment-7511076151",
+      "verified_by": "Codex4 recording explicit Orchestrator acceptance of reported independent technical review",
+      "verified_at": "2026-12-08T08:35:28.727831Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "F01-F09 source acceptance and focused technical closeout only; no formal GitHub approval, named reviewer, merge, staging, archive or F-READY claim",
+      "synthetic": false
+    },
+    "foundation-ci-f437e1b6": {
+      "kind": "hosted_ci",
+      "subject_sha": "f437e1b6f2b46205b9fc078a279753d16b66badb",
+      "change_id": "add-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/actions/runs/48015726137",
+      "verified_by": "Codex4 inspecting exact PR95 head/completed hosted jobs",
+      "verified_at": "2026-12-08T08:35:28.727831Z",
+      "verification_method": "owner_verified_hosted",
+      "result": "passed",
+      "scope": "Reviewed receipt-only Foundation head;22 successful checks/3 intentional skips; strict OpenSpec also successful",
+      "conclusion": "success",
+      "required_checks_passed": true,
+      "successful_jobs": 22,
+      "intentional_skips": 3,
+      "synthetic": false
+    },
+    "early-I03-credential-source-authorization": {
+      "kind": "scoped_apply_authorization",
+      "subject_sha": "796ab2af5bc79c1a0b1e75fdd6b616f7880f18f2",
+      "change_id": "integrate-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/pull/95#issuecomment-7513291278",
+      "verified_by": "Codex4 recording actual Orchestrator early-I03 and bounded browser-mechanism decisions",
+      "verified_at": "2026-12-08T10:11:29Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "Only existing AuthProvider/lib-api credential source and regression tests; browser mechanism limited to cooperating app tabs, shared nonsecret epoch/Web Locks and fail-closed revalidation. No Notification UI, public route, full Integration Apply/completion, merge or deployment.",
+      "synthetic": false
+    },
+    "early-I03-credential-source-local-tests": {
+      "kind": "scoped_implementation_verification",
+      "subject_sha": "6ca46d06af48d056387b900944f2781206e08f2b",
+      "change_id": "integrate-notifications-core",
+      "reference": "openspec/changes/integrate-notifications-core/progress.md",
+      "verified_by": "Codex4 executing local checks; author, not independent implementation reviewer",
+      "verified_at": "2026-12-08T10:11:29Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "commands": [
+        "GOTOOLCHAIN=go1.25.8 make test-quick",
+        "GOTOOLCHAIN=go1.25.8 make test",
+        "npm run lint (website)",
+        "npm run typecheck (website)",
+        "npm test (website)",
+        "npm run build (website)"
+      ],
+      "scope": "Early I03 shared Auth source only: 644 frontend tests, 76 planning/lifecycle tests, 206 event tests and archive-independence, strict OpenSpec21/21; six existing lint warnings. No real multi-browser, remote, managed or UI feature acceptance. I03 remains incomplete.",
+      "synthetic": false
+    },
+    "early-I03-scoped-request-correction-authorization": {
+      "kind": "correction_authorization",
+      "subject_sha": "6ca46d06af48d056387b900944f2781206e08f2b",
+      "change_id": "integrate-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/pull/95#issuecomment-7517200228",
+      "verified_by": "Codex4 recording actual Orchestrator-supplied independent verdict and focused continuation",
+      "verified_at": "2026-12-08T12:40:00Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "review_verdict": "REQUEST_CHANGES",
+      "scope": "Narrow shared Auth correction: scoped request COOKIE_LOCK admission/headers, scoped refresh admission revalidation and asymmetric publication-failure evidence/limitation. No reviewer identity or formal GitHub approval supplied. I03 and live/browser activation acceptance remain pending.",
+      "synthetic": false
+    },
+    "early-I03-scoped-request-local-tests": {
+      "kind": "scoped_implementation_verification",
+      "subject_sha": "e4da164f5a67e2170a7814f2ee3e00c1ca68711d",
+      "change_id": "integrate-notifications-core",
+      "reference": "openspec/changes/integrate-notifications-core/progress.md",
+      "verified_by": "Codex4 executing deterministic tests; author, not independent implementation reviewer",
+      "verified_at": "2026-12-08T12:40:00Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "commands": [
+        "npm test -- --run tests/notification-credential-source.test.ts tests/auth-provider.test.ts tests/auth-login-workspace.test.ts tests/api-url.test.ts (website)",
+        "npm run typecheck (website)",
+        "npx eslint src/lib/api.ts src/components/AuthProvider.tsx tests/notification-credential-source.test.ts (website)"
+      ],
+      "scope": "48 passing focused tests, typecheck and changed-source lint. Asymmetric write failure test demonstrates missing global coverage, not safety acceptance. Full builds/integration/resource execution deferred to hosted CI during M0-14 priority window. No real-browser/runtime/lifecycle acceptance.",
+      "synthetic": false
+    },
+    "digest-directory-r2-owner-review": {
+      "kind": "native_review",
+      "subject_sha": "ac49e47d13bb2d7e094f019df9e9f6e60cbf1270",
+      "reference": "https://github.com/nvawntien/astracode/pull/104#issuecomment-7511774502",
+      "verified_by": "Codex4 recording supplied Orchestrator review/owner instruction",
+      "verified_at": "2026-12-08T09:07:48.652980Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "Exact r2 source owner/security contract approval and reported independent technical PASS; no generated/server/runtime acceptance",
+      "synthetic": false,
+      "artifact_hashes": {
+        "@repo:proto/auth/v1/moderator_directory.proto": "6e7ba2f37e40c150c4ebed91557930c37084c30c87737e7b8b59f7d141274257"
+      },
+      "approved_original_source": "docs/architecture/contracts/notification/proto/auth/v1/moderator_directory.proto",
+      "author": "Codex4",
+      "reviewer": "Orchestrator acting as accountable Auth/architecture/Platform-security owner"
+    },
+    "digest-counts-r2-owner-review": {
+      "kind": "native_review",
+      "subject_sha": "ac49e47d13bb2d7e094f019df9e9f6e60cbf1270",
+      "reference": "https://github.com/nvawntien/astracode/pull/104#issuecomment-7511774502",
+      "verified_by": "Codex4 recording supplied Orchestrator review/owner instruction",
+      "verified_at": "2026-12-08T09:07:48.652980Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "Exact r2 source owner/security contract approval and reported independent technical PASS; no generated/server/runtime acceptance",
+      "synthetic": false,
+      "artifact_hashes": {
+        "@repo:proto/problem/v1/review_digest.proto": "f8d4cc0a3f57b592eac6b7859bbfa93117c5c8861dfa45dae628dd6d0f7a3d8e"
+      },
+      "approved_original_source": "docs/architecture/contracts/notification/proto/problem/v1/review_digest.proto",
+      "author": "Codex4",
+      "reviewer": "Orchestrator acting as accountable Problem-Quiz/Platform-security owner"
+    },
+    "adr15-human-acceptance-r2": {
+      "kind": "adr_acceptance",
+      "subject_sha": "ac49e47d13bb2d7e094f019df9e9f6e60cbf1270",
+      "reference": "https://github.com/nvawntien/astracode/pull/104#issuecomment-7511844810",
+      "verified_by": "Codex4 recording supplied Orchestrator review/owner instruction",
+      "verified_at": "2026-12-08T09:07:48.652980Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "Explicit Orchestrator human architecture acceptance only; runtime/managed/lifecycle gates preserved",
+      "synthetic": false,
+      "artifact_sha256": "6ee710cfb3412329ddf30f4ce549c5a520f1c025fe230047dcf7599e41a4f7de",
+      "reviewed_source_sha256": "1d445132c3ab1046826a5816c81f8ed4aeec68fd482f0c7105329345e9ac2cda"
+    },
+    "adr15-architecture-r2": {
+      "kind": "architecture_review",
+      "subject_sha": "ac49e47d13bb2d7e094f019df9e9f6e60cbf1270",
+      "reference": "https://github.com/nvawntien/astracode/pull/104#issuecomment-7511844810",
+      "verified_by": "Codex4 recording supplied Orchestrator review/owner instruction",
+      "verified_at": "2026-12-08T09:07:48.652980Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "Accepted copy of the identical reviewed decision semantics; source review hash recorded separately, no formal GitHub or runtime approval",
+      "synthetic": false,
+      "artifact_sha256": "6ee710cfb3412329ddf30f4ce549c5a520f1c025fe230047dcf7599e41a4f7de",
+      "reviewed_source_sha256": "1d445132c3ab1046826a5816c81f8ed4aeec68fd482f0c7105329345e9ac2cda",
+      "author": "Codex4",
+      "reviewer": "ChatGPT (independent cross-tool technical reviewer, supplied by Orchestrator)"
+    },
+    "digest-counts-r2-generation": {
+      "kind": "native_generation",
+      "subject_sha": "ac49e47d13bb2d7e094f019df9e9f6e60cbf1270",
+      "reference": "https://github.com/nvawntien/astracode/pull/104#issuecomment-7511844810",
+      "verified_by": "Codex4 executing existing pinned generation command on approved source bytes",
+      "verified_at": "2026-12-08T09:08:22.023760Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Approved r2 generated client/stub: initial generation, deterministic --check regeneration and Go1.25.8 compilation/race/in-memory wire probes/vet PASS; no owning server, method ACL/TLS, capacity or managed readiness evidence",
+      "source_hashes": {
+        "@repo:proto/problem/v1/review_digest.proto": "f8d4cc0a3f57b592eac6b7859bbfa93117c5c8861dfa45dae628dd6d0f7a3d8e"
+      },
+      "commands": [
+        "PATH=<verified protoc36.1>/bin:$PATH python scripts/notification/generate-contracts.py --set digest-counts",
+        "PATH=<verified protoc36.1>/bin:$PATH python scripts/notification/generate-contracts.py --set digest-counts --check",
+        "GOTOOLCHAIN=go1.25.8 go test -race -count=1 ./pkg/pb/...",
+        "GOTOOLCHAIN=go1.25.8 go vet ./pkg/pb/..."
+      ],
+      "synthetic": false,
+      "generated_sha256": {
+        "pkg/pb/problem/v1/review_digest_grpc.pb.go": "f190ae97210446fd039cfa98b4edd25913324d868762c80cc06dc89db4fa5b3a",
+        "pkg/pb/problem/v1/review_digest.pb.go": "4b719ff1ebd4484c0f4e1f5d1710721b137c4fa64fb3cbba27142c67bc9eee4e"
+      },
+      "toolchain": {
+        "protoc": "36.1",
+        "protoc_zip_sha256": "c4bc672d9d49214dc8cafdceadf4df92182d6ca8e3ec65a56b2d7de5602669b4",
+        "protoc-gen-go": "v1.36.11",
+        "protoc-gen-go-grpc": "1.6.2",
+        "go": "1.25.8"
+      },
+      "wire_probe_sha256": "16ec9dcf1403453bc56172bf81afeeaa84e13069f79ee9364f1c290b4235b800",
+      "test_log_sha256": "b73c679c8cb30ef57fac8169bc818a47c84e52a9ba85f864edbd0604b23a4605"
+    },
+    "digest-directory-r2-generation": {
+      "kind": "native_generation",
+      "subject_sha": "ac49e47d13bb2d7e094f019df9e9f6e60cbf1270",
+      "reference": "https://github.com/nvawntien/astracode/pull/104#issuecomment-7511844810",
+      "verified_by": "Codex4 executing existing pinned generation command on approved source bytes",
+      "verified_at": "2026-12-08T09:08:22.023760Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Approved r2 generated client/stub: initial generation, deterministic --check regeneration and Go1.25.8 compilation/race/in-memory wire probes/vet PASS; no owning server, method ACL/TLS, capacity or managed readiness evidence",
+      "source_hashes": {
+        "@repo:proto/auth/v1/moderator_directory.proto": "6e7ba2f37e40c150c4ebed91557930c37084c30c87737e7b8b59f7d141274257"
+      },
+      "commands": [
+        "PATH=<verified protoc36.1>/bin:$PATH python scripts/notification/generate-contracts.py --set digest-directory",
+        "PATH=<verified protoc36.1>/bin:$PATH python scripts/notification/generate-contracts.py --set digest-directory --check",
+        "GOTOOLCHAIN=go1.25.8 go test -race -count=1 ./pkg/pb/...",
+        "GOTOOLCHAIN=go1.25.8 go vet ./pkg/pb/..."
+      ],
+      "synthetic": false,
+      "generated_sha256": {
+        "pkg/pb/auth/v1/moderator_directory_grpc.pb.go": "ee47322281d294983afc245e8a8be9f5895d88cb4d47ce67e93d7fc4661a0efb",
+        "pkg/pb/auth/v1/moderator_directory.pb.go": "b6577b8e590ebbcb6b34692d3927d537ea673fab02992fe3f3615ef3eabcb353"
+      },
+      "toolchain": {
+        "protoc": "36.1",
+        "protoc_zip_sha256": "c4bc672d9d49214dc8cafdceadf4df92182d6ca8e3ec65a56b2d7de5602669b4",
+        "protoc-gen-go": "v1.36.11",
+        "protoc-gen-go-grpc": "1.6.2",
+        "go": "1.25.8"
+      },
+      "wire_probe_sha256": "16ec9dcf1403453bc56172bf81afeeaa84e13069f79ee9364f1c290b4235b800",
+      "test_log_sha256": "b73c679c8cb30ef57fac8169bc818a47c84e52a9ba85f864edbd0604b23a4605"
+    },
+    "adr15-auth-owner-r2": {
+      "kind": "auth_owner_review",
+      "subject_sha": "ac49e47d13bb2d7e094f019df9e9f6e60cbf1270",
+      "reference": "https://github.com/nvawntien/astracode/pull/104#issuecomment-7511844810",
+      "verified_by": "Codex4 recording supplied Orchestrator review/owner instruction",
+      "verified_at": "2026-12-08T09:07:48.652980Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "Accepted copy of the identical reviewed decision semantics; source review hash recorded separately, no formal GitHub or runtime approval",
+      "synthetic": false,
+      "artifact_sha256": "6ee710cfb3412329ddf30f4ce549c5a520f1c025fe230047dcf7599e41a4f7de",
+      "reviewed_source_sha256": "1d445132c3ab1046826a5816c81f8ed4aeec68fd482f0c7105329345e9ac2cda",
+      "author": "Codex4",
+      "reviewer": "Orchestrator acting as accountable Auth owner"
+    },
+    "member-standing-local-development": {
+      "kind": "orchestrator_policy",
+      "subject_sha": "b058120a8845833122b91b5f9778e4873cd7ba8a",
+      "reference": "https://github.com/nvawntien/astracode/pull/95#issuecomment-7519537848",
+      "verified_by": "Codex4 recording actual Orchestrator standing-development direction for assigned members",
+      "verified_at": "2026-12-08T14:11:34.361535Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "synthetic": false,
+      "scope": "DEV-READY exception for all19 assigned local implementation/test tasks; registered isolated fixtures on independent contributor machines only. Existing child Gate1/ownership, external approvals, task acceptance and lifecycle/activation gates remain. No per-task or per-ordinary-run Orchestrator approval required.",
+      "allowed_tasks": {
+        "inbox": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06"
+        ],
+        "moderation": [
+          "B01",
+          "B02",
+          "B03",
+          "B04",
+          "B05",
+          "B06",
+          "B07"
+        ],
+        "realtime": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06"
+        ]
+      },
+      "machines": "independent_contributor_machines",
+      "shared_host_authorized": false,
+      "fixture_limits": {
+        "containers": 1,
+        "cpus": 1,
+        "memory_bytes": 536870912,
+        "seconds_including_cleanup": 300,
+        "storage": "tmpfs_only",
+        "network": "local_loopback"
+      },
+      "preserved_gates": [
+        "independent_reviews",
+        "external_owners",
+        "schema_promotion",
+        "foundation_lifecycle",
+        "merge",
+        "staging_archive",
+        "deployment_activation"
+      ],
+      "automatic_retry": false
+    },
+    "early-I03-A04-AUTH-R01-authorization": {
+      "kind": "scoped_apply_authorization",
+      "subject_sha": "f1a586982ba3138c322e05c67903b5d28108b638",
+      "change_id": "integrate-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/pull/95#issuecomment-7538459701",
+      "verified_by": "Codex4 recording actual Orchestrator A04-AUTH-R01 implementation directive; not an independent reviewer",
+      "verified_at": "2026-12-09T02:45:05Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "Only shared Auth Core scope-invalidation versus hard cancellation correction, deterministic regressions and corrected consumer contract. No Member4 UI/branch/evidence, broader Integration Apply, I03 completion, resource fixture, route/activation/merge/deployment authority.",
+      "synthetic": false
+    },
+    "foundation-effect-target-insert-correction": {
+      "kind": "correction_authorization",
+      "subject_sha": "49c510288c2febb0ce2744d32c7ace3dd31f5ef2",
+      "reference": "https://github.com/nvawntien/astracode/pull/95#issuecomment-7594037192",
+      "verified_by": "Codex2 recording the actual Orchestrator-supplied independent ChatGPT REQUEST_CHANGES and focused correction instruction",
+      "verified_at": "2026-12-10T17:23:36Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "review_verdict": "REQUEST_CHANGES",
+      "scope": "F02 effect target reverse INSERT exclusivity and relevant concurrency only; no active migration allocation, frozen hash/pin change or resource execution approval",
+      "synthetic": false,
+      "change_id": "add-notifications-core"
+    },
+    "smtp-gate1-technical": {
+      "kind": "gate1_review",
+      "subject_sha": "f69ffeadf02363830749ea4c82b7e50f00ae4fd4",
+      "reference": "https://github.com/nvawntien/astracode/pull/102#issuecomment-7489686568",
+      "verified_by": "Codex recording explicit Orchestrator instruction",
+      "verified_at": "2026-12-07T17:03:46.452648Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "Independent technical Gate 1 PASS as reported by Orchestrator; Auth-owner approval and effective Apply remain pending",
+      "synthetic": false,
+      "change_id": "extract-shared-smtp-transport",
+      "author": "Codex 4 proposal author",
+      "reviewer": "Orchestrator reporting independent technical review PASS; reviewer identity not supplied"
+    },
+    "smtp-auth-owner-approval": {
+      "kind": "auth_owner_review",
+      "subject_sha": "f69ffeadf02363830749ea4c82b7e50f00ae4fd4",
+      "reference": "https://github.com/nvawntien/astracode/pull/102#issuecomment-7489742961",
+      "verified_by": "Codex recording explicit accountable Auth-owner instruction",
+      "verified_at": "2026-12-07T17:05:37.338062Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "Auth-owner approval and bounded isolated S01\u2013S04 source Apply; no other owner readiness, GitHub approval, merge or deployment",
+      "synthetic": false,
+      "change_id": "extract-shared-smtp-transport",
+      "author": "Codex 4 proposal author",
+      "reviewer": "Orchestrator explicitly acting as accountable Auth owner"
+    },
+    "smtp-apply-authorization": {
+      "kind": "apply_authorization",
+      "subject_sha": "f69ffeadf02363830749ea4c82b7e50f00ae4fd4",
+      "reference": "https://github.com/nvawntien/astracode/pull/102#issuecomment-7489742961",
+      "verified_by": "Codex recording explicit accountable Auth-owner instruction",
+      "verified_at": "2026-12-07T17:05:37.338062Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "Auth-owner approval and bounded isolated S01\u2013S04 source Apply; no other owner readiness, GitHub approval, merge or deployment",
+      "synthetic": false,
+      "change_id": "extract-shared-smtp-transport"
+    },
     "reminder.native-r2-generation": {
       "kind": "native_generation",
       "change_id": "add-contest-reminder-client",
@@ -1198,11 +1675,11 @@
   },
   "adrs": {
     "ADR-0015": {
-      "status": "Proposed",
-      "architecture_review": null,
-      "auth_owner_review": null,
-      "acceptance_evidence": null,
-      "accepted_sha256": null
+      "status": "Accepted",
+      "architecture_review": "adr15-architecture-r2",
+      "auth_owner_review": "adr15-auth-owner-r2",
+      "acceptance_evidence": "adr15-human-acceptance-r2",
+      "accepted_sha256": "6ee710cfb3412329ddf30f4ce549c5a520f1c025fe230047dcf7599e41a4f7de"
     }
   }
 }

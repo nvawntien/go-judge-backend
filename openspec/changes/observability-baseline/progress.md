@@ -1,26 +1,29 @@
 # progress.md — observability-baseline
 
 ## Verified state
-- Branch `feature/observability-baseline`, draft PR84. Tasks1.1,2.1,2.2,3.1,4.1,5.1 and6.1 complete: **7/8 offline handoff**. Task6.2 actual canonical S2 acceptance OPEN. Independent Gate2 approval, protected merge/publication, host install, deployment and archive are separate gates, not self-approved.
-- Accepted rebaseline at2a398370619b4d6fdc1d2e3d71a866b388a0eacb retained. Offline30-minute characterization DEFERRED / NOT VERIFIED in `harden-observability-reliability-and-capacity`; actual S2>=15minute observation remains mandatory. Original5/8 history and all failures remain in committed evidence.
+- Branch/worktree: docs/native-observability-acceptance; dedicated Codex2 closeout checkout.
+- **8/8 complete. Task6.2 actual operational PASS**, sourceb8c8d343, publication48937497333, stagingbot32db1e88, receipt9f805fd7. See docs/evidence/m0-14-native-gitops-acceptance.md for full identities/results.
+- Four monitoring replicas1/1; every storage init/approved template pins published migration9219a40b. Retained UUID/full64-bit filesystem ID/exact size and four December9 Retain PVC bindings verified; no reset.
+- Central actual submission8 ACCEPTED chain: Attempt6c864950-9923-416e-9470-7d0a02257153, canonical correlation48120a6c-6be2-485e-a4da-a8190cc9d531. App/Judge creation→Outbox→execution→result→persisted verdict queried through authenticated Grafana Explore.
+- Actual public HTTPS/default Chromium143 overh2:905.049seconds/478successful queries, both dashboards/time-service filters/Explore field filters; non-admin Editor, anonymous401, native revocation606ms, no asset rejection.
+- Overlapping actual resource interval900.067seconds/37samples; all8targets/all6core Ready; no restarts/OOMs. Peak working-set MiB:Alloy42.53/VictoriaLogs10.79/Prometheus54.46/Grafana323.03. Series1263/6000; storage392425472bytes/4GiB; private queryp9534.7ms. Native ingress bounds retained; actual public oversized request413; publicmetrics404/private200/up1.
+- Accepted offline tasks1.1–6.1/43scenario evidence reused. Earlier failed/unexecuted records remain unchanged. No archive or canonical-spec edit performed.
 
 ## Last session
-- Exact owner-approved b25c671a0310a53b8c6c3ab67664b8a8fb23d3bc executed once in renewed exclusive window2026-12-08 14:10:00–14:55:00UTC. Essential baseline runner PASS: current clock/identity, private operator access and authoritative revocation, physical retirement/core continuity, same-data retained restart, exact fresh post-resume scrape, real ingestion and normal resource observations.
-- Actual67.71016538second observation:1214series; appended samples803->2017; telemetry391983104->392572928bytes; parentfree12418105344bytes; no observedOOM, eviction or unexpected restart. CPU/RSS/working-set/log/WAL/source observations preserved. This is ordinary synthetic activity, not sustained capacity or real S2 application traffic.
-- Independent cleanup PASS14:14:38.972131UTC; original owner/resources/loops/cgroups/private work absent, both image references preserved, measurement lock independently reacquired/released; window released. Actual77-file archive hash3dd2f3cc85dca46b12b74a7f1f9fb6f42caab58fd066504583ffacf363f22df7. See `docs/evidence/m0-14-normal-native-acceptance.md`.
-- Task6.1 required `make test` PASS (module tests/vet/race, benchmark/JWK, frontend typecheck/tests/build, Compose/OpenSpec). Additional156observability tests PASS;88lifecycle tests PASS with6 intentional skips;40release tests PASS;9frozen-contract tests PASS; strict testing/staging render/schema PASS. Commands, outputs, failed initial release test invocation and corrected result in `docs/evidence/m0-14-gate2-checks/`. No actual runtime failure was overwritten.
-- Complete43-scenario matrix and focused architecture/codebase/contracts/Kubernetes/release/lifecycle docs finalized. Independent read-only cross-agent audit verified exact scenario names, cited tests and principal links; no material findings. This does not substitute designated Gate2/GitHub approval.
-- Reader42unique input/50member bytes match sealed8967a88503a02024f7542b260008d4e4d37ca8d3, package796f1f6267799f88d7cc1cb09f89431a0f2253800a8fd72f00e270ebc767da24. Maintenance patch9a437f4cf5a945dcf932bae63ecb67cfcb18120591ccdad2378d27161889d108 apply-checks current mainb58ebf414dcf399957d6abd69062488ea418393b. No rebuild/relabel/installation required or performed.
-- Integrated develop ancestorc7a56ee341887652702c9eeed287a7920b60ad08; currentdevelop0855e6bb8cf66af1484294952048c0170c427dc7 differs only by archived notification docs/spec. Application/shared/Worker/Envoy/proto inputs match accepted PhaseB; earlier actual owningDB/Kafka evidence reused in its verified scope. Final exact source and actual hosted tested merge are reported in PR84 and consolidated response after commit.
+- Merged accepted159/166/172/176;186exact6b0343c4 PASS/all17required green→5794c5c9. Retained native Traefik config/file now advertise8HTTP2streams per connection, preserving existing upstream8/body/timeouts/auth/TLS; rollout and website/Argo availability verified.
+- Actual source187f7d1d357 PASS/all17required green→bf6b44bd after protected credential preparation. Notification schema3 retained; restricted runtime login/verified TLS and dedicated certificates/ticket/readonlyRedis credential prepared. Backend publication/deployment remains separate.
+- Finite observation cleanup restored native automaticSync=true/prune=false. Argo readback Synced/Healthy; old generated ConfigMaps retained with accepted IgnoreExtraneous metadata. No old session grants, VM shutdown ceremony or competing CD restored.
 
 ## Broken or unverified
-- Actual canonical S2 Task6.2 remains open. PR92 verified S3 installed boot-unit cycle does not establish S2 defect or safeS2 state; S2 installed units require protected readback under separately approved startup. Host-reader package does not repair these units.
-- Exact canonical v2 digest/receipt exists only after authorized protected publication. Host off-time/current states, disk reserve/operation histories, operator hostname/certificates/roster/source approval and quiet-host reader/storage install remain real prerequisites. NoAzureoperation performed for this handoff.
-- M0-13/S2-FU-01–09 failed/deferred obligations preserved. M1-13 Task2.6 remains withheld pending its corrected committed review; no provisional metric/dashboard semantics adopted.
+- New bf6b44bd publication48946190079 failed required SMTP parent_SIGKILL test (smtp_test.go910, read/proc/status ESRCH). Codex9 owning correction requested in Issue107comment7647466744; no rerun-until-green or failed-CI bypass. Current deployed acceptance remainsb8c8d343.
+- PR187 backend readiness/retainedRedis reload proof and subsequent gateway/frontend activation are not yet deployed/demo verified. Codex1/Codex8 retain paused consumer/migration/producer ownership; external Email/privateAuth/moderation consumers remain off.
+- Production manual/unreleased, destination/release readiness unproven;S3deferred. No sustained-capacity/benchmark claim.
 
 ## Next action
-- Designated independent Gate2 and formal GitHub approval of exact final source. Separately review/authorize compatible protected-main maintenance, then protected implementation merge and canonical v2 publication. Obtain one consolidated S2 startup/budget/quiet-host install/exact deployment/operator/15minute observation/shutdown authorization using `docs/evidence/m0-14-s2-acceptance-plan.md`.
-- Complete6.2 only on actual canonical evidence and required review. Then follow established archive/sync workflow; no premature archive.
+- Commit/validate this minimal acceptance record; follow Codex9 correction and legitimate latest develop publication, then verify private backend before gateway/frontend opt-in. Stop infrastructure expansion.
+- Do not touch frozen schemas/contracts, historical evidence, canonical specs, production safeguards, retained data or other owners' source.
 
 ## Notes for the reviewer
-- Primary handoff: `docs/evidence/m0-14-gate2-handoff.md`; exact43scenario dispositions in `m0-14-scenario-matrix.md`. All prior native/PhaseC failures, correction provenance and accepted review history remain committed. Final CI status must be checked for the pushed head; independent acceptance remains distinct from offline completion.
+- Runtime acceptance binds actual deployed receipt/resources/browser/query interval; it is not inferred from CI or source. Exact-head CI/technical reviews for implementation remain accepted. Current unrelated SMTP failure is explicitly retained.
+
+Latest integration checkpoint: legitimately superseding cd01531e passed all publication48947257161 checks and selected staging9839ce5c. Actual private backend rollout verification is underway; intermittent SMTP test diagnosis remains with Codex9. No rerun of the failed publication or CI bypass.

@@ -38,7 +38,7 @@ def operation(value):
         if (
             set(recovery) != {"operation", "versions"}
             or not re.fullmatch(r"[a-f0-9-]{36}", recovery["operation"])
-            or set(recovery["versions"]) != {"auth", "problem", "submission"}
+            or set(recovery["versions"]) not in ({"auth", "problem", "submission"},{"auth", "problem", "submission","notification"})
             or any(type(v) is not int or v < 0 for v in recovery["versions"].values())
         ):
             raise Refused(

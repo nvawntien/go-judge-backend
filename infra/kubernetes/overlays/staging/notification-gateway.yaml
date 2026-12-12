@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: envoy
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: envoy
+        volumeMounts:
+        - name: notification-upstream
+          mountPath: /etc/envoy/secrets/notification-upstream
+          readOnly: true
+        - name: notification-gateway
+          mountPath: /etc/envoy/secrets/notification-gateway
+          readOnly: true
+      volumes:
+      - name: notification-upstream
+        secret:
+          secretName: notification-upstream-ca
+          defaultMode: 288
+      - name: notification-gateway
+        secret:
+          secretName: notification-gateway-tls
+          defaultMode: 288
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-envoy
+  namespace: astracode-app
+template:
+  spec:
+    containers:
+    - name: envoy
+      volumeMounts:
+      - name: notification-upstream
+        mountPath: /etc/envoy/secrets/notification-upstream
+        readOnly: true
+      - name: notification-gateway
+        mountPath: /etc/envoy/secrets/notification-gateway
+        readOnly: true
+    volumes:
+    - name: notification-upstream
+      secret:
+        secretName: notification-upstream-ca
+        defaultMode: 288
+    - name: notification-gateway
+      secret:
+        secretName: notification-gateway-tls
+        defaultMode: 288

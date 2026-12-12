@@ -1,0 +1,246 @@
+openapi: 3.1.0
+info:
+  title: M1-07 coordinated moderation-detail handoff draft
+  version: 0.1.0
+  description: NON-BREAKING candidate, justified by approved D04/F-21. Problem owner
+    must review endpoint/fields/security before frontend binds it. Not M1-10 server
+    scope.
+x-planning-only: true
+x-owning-milestone: M1-07/M1-08
+paths:
+  /api/v1/content-reviews/{review_id}/decisions/{decision_id}:
+    get:
+      operationId: getAuthorizedModerationDecision
+      x-owner: Problem
+      x-compatibility: NON-BREAKING coordinated draft only
+      security:
+      - AccessJWT: []
+      description: No recipient override. Authenticated current author owning this
+        content OR authorized Moderator/Admin. Bind review/decision/content/history;
+        current visibility and supported-track entitlement checks remain independent.
+        Missing/foreign/invisible ->404; owner lacking required track access ->403.
+        Plain text reason/comment; no title/source/testcase. Same immutable historical
+        decision on repeated GET; no mutation. Gateway validates JWT, strips spoofed
+        headers; direct listener private. Errors safe; gateway may return non-JSON.
+      parameters:
+      - name: review_id
+        in: path
+        required: true
+        schema: &id001
+          type: string
+          format: uuid
+      - name: decision_id
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: 200/20000 only after all owner/staff/visibility/TrackAccess
+            checks. Historical immutable decision, no content body or staff personal
+            data.
+          headers:
+            Cache-Control:
+              description: Never persist/cache details in Notification
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationDetailResponse'
+              example:
+                status: success
+                code: 20000
+                msg: ''
+                data:
+                  review_id: 22222222-2222-4222-8222-222222222222
+                  decision_id: 33333333-3333-4333-8333-333333333333
+                  content_kind: problem
+                  subject: '9223372036854775807'
+                  decision: rejected
+                  reason_category: quality
+                  reason: Needs a documented edge case.
+                  comment: null
+                  decided_at: '2026-12-06T02:00:00Z'
+        '400':
+          description: 400/40000. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                code: 40000
+                msg: invalid request
+        '401':
+          description: 401/40100. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                code: 40100
+                msg: authentication required
+        '403':
+          description: 403/40300. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                code: 40300
+                msg: forbidden
+        '404':
+          description: 404/40400. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                code: 40400
+                msg: review decision not found
+        '500':
+          description: 500/50000. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                code: 50000
+                msg: internal error
+        '503':
+          description: 503/50300. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                code: 50300
+                msg: temporarily unavailable
+      x-request-examples:
+        positive:
+          method: GET
+          path: /api/v1/content-reviews/22222222-2222-4222-8222-222222222222/decisions/33333333-3333-4333-8333-333333333333
+          actor: current owning author with required access or authorized staff
+        negative:
+          actor: foreign author, revoked staff or unsupported/inaccessible track
+          expected: no reason/comment disclosed; 404/403 as specified
+components:
+  securitySchemes:
+    AccessJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Envoy validates and strips/replaces identity headers; no direct
+        untrusted service access.
+  schemas:
+    Error:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+        msg:
+          type: string
+          maxLength: 200
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: false
+    ModerationDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        review_id: *id001
+        decision_id: *id001
+        content_kind:
+          enum:
+          - problem
+          - quiz
+        subject:
+          type: string
+          minLength: 1
+        decision:
+          enum:
+          - approved
+          - changes_requested
+          - rejected
+        reason_category:
+          enum:
+          - broken
+          - quality
+          - duplicate
+          - policy
+          - other
+        reason:
+          type:
+          - string
+          - 'null'
+        comment:
+          type:
+          - string
+          - 'null'
+        decided_at:
+          type: string
+          format: date-time
+          pattern: Z$
+      required:
+      - review_id
+      - decision_id
+      - content_kind
+      - subject
+      - decision
+      - reason
+      - comment
+      - decided_at
+      allOf:
+      - if:
+          properties:
+            decision:
+              const: changes_requested
+        then:
+          properties:
+            comment:
+              type: string
+              minLength: 1
+      - if:
+          properties:
+            decision:
+              const: rejected
+        then:
+          properties:
+            reason:
+              type: string
+              minLength: 1
+          required:
+          - reason_category
+    ModerationDetailResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - msg
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20000
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/ModerationDetail'

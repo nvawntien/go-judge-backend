@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "certificate": {
+    "identity": "astra-node-judge",
+    "not_after": "2026-12-09T14:11:59+00:00",
+    "subject": "CN=astra-node-judge",
+    "public_key_unchanged": true,
+    "file_mode_owner_unchanged": true
+  },
+  "checks": {
+    "identity": "astra-node-judge",
+    "positive_and_negative_checks": 4,
+    "status": "PASS"
+  },
+  "node_observer_started": true
+}

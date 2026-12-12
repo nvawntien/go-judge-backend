@@ -1,0 +1,241 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auth-service\n\
+    \  namespace: astracode-app\n  annotations:\n    argocd.argoproj.io/sync-wave:\
+    \ '1'\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n     \
+    \ - name: auth-service\n        command:\n        - /app/app\n        args: []\n\
+    \        volumeMounts:\n        - name: guard\n          $patch: delete\n    \
+    \      mountPath: /platform/launch-guard\n        - name: auth-service-permits\n\
+    \          $patch: delete\n          mountPath: /run/astra/permits\n      volumes:\n\
+    \      - name: guard\n        $patch: delete\n      - name: auth-service-permits\n\
+    \        $patch: delete\n"
+- patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-auth-service\n\
+    \  namespace: astracode-app\n  annotations:\n    astracode.io/activation: authorized\n\
+    \    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n    containers:\n\
+    \    - name: auth-service\n      command:\n      - /app/app\n      args: []\n\
+    \      volumeMounts:\n      - name: guard\n        $patch: delete\n        mountPath:\
+    \ /platform/launch-guard\n      - name: auth-service-permits\n        $patch:\
+    \ delete\n        mountPath: /run/astra/permits\n    volumes:\n    - name: guard\n\
+    \      $patch: delete\n    - name: auth-service-permits\n      $patch: delete\n"
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: problem-service\n\
+    \  namespace: astracode-app\n  annotations:\n    argocd.argoproj.io/sync-wave:\
+    \ '1'\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n     \
+    \ - name: problem-service\n        command:\n        - /app/app\n        args:\
+    \ []\n        volumeMounts:\n        - name: guard\n          $patch: delete\n\
+    \          mountPath: /platform/launch-guard\n        - name: problem-service-permits\n\
+    \          $patch: delete\n          mountPath: /run/astra/permits\n      volumes:\n\
+    \      - name: guard\n        $patch: delete\n      - name: problem-service-permits\n\
+    \        $patch: delete\n"
+- patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-problem-service\n\
+    \  namespace: astracode-app\n  annotations:\n    astracode.io/activation: authorized\n\
+    \    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n    containers:\n\
+    \    - name: problem-service\n      command:\n      - /app/app\n      args: []\n\
+    \      volumeMounts:\n      - name: guard\n        $patch: delete\n        mountPath:\
+    \ /platform/launch-guard\n      - name: problem-service-permits\n        $patch:\
+    \ delete\n        mountPath: /run/astra/permits\n    volumes:\n    - name: guard\n\
+    \      $patch: delete\n    - name: problem-service-permits\n      $patch: delete\n"
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: submission-service\n\
+    \  namespace: astracode-app\n  annotations:\n    argocd.argoproj.io/sync-wave:\
+    \ '1'\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n     \
+    \ - name: submission-service\n        command:\n        - /app/app\n        args:\
+    \ []\n        volumeMounts:\n        - name: guard\n          $patch: delete\n\
+    \          mountPath: /platform/launch-guard\n        - name: submission-service-permits\n\
+    \          $patch: delete\n          mountPath: /run/astra/permits\n      volumes:\n\
+    \      - name: guard\n        $patch: delete\n      - name: submission-service-permits\n\
+    \        $patch: delete\n"
+- patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-submission-service\n\
+    \  namespace: astracode-app\n  annotations:\n    astracode.io/activation: authorized\n\
+    \    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n    containers:\n\
+    \    - name: submission-service\n      command:\n      - /app/app\n      args:\
+    \ []\n      volumeMounts:\n      - name: guard\n        $patch: delete\n     \
+    \   mountPath: /platform/launch-guard\n      - name: submission-service-permits\n\
+    \        $patch: delete\n        mountPath: /run/astra/permits\n    volumes:\n\
+    \    - name: guard\n      $patch: delete\n    - name: submission-service-permits\n\
+    \      $patch: delete\n"
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: website\n  namespace:\
+    \ astracode-app\n  annotations:\n    argocd.argoproj.io/sync-wave: '1'\nspec:\n\
+    \  replicas: 1\n  template:\n    spec:\n      containers:\n      - name: website\n\
+    \        command:\n        - node\n        args:\n        - server.js\n      \
+    \  volumeMounts:\n        - name: guard\n          $patch: delete\n          mountPath:\
+    \ /platform/launch-guard\n        - name: website-permits\n          $patch: delete\n\
+    \          mountPath: /run/astra/permits\n      volumes:\n      - name: guard\n\
+    \        $patch: delete\n      - name: website-permits\n        $patch: delete\n"
+- patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-website\n\
+    \  namespace: astracode-app\n  annotations:\n    astracode.io/activation: authorized\n\
+    \    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n    containers:\n\
+    \    - name: website\n      command:\n      - node\n      args:\n      - server.js\n\
+    \      volumeMounts:\n      - name: guard\n        $patch: delete\n        mountPath:\
+    \ /platform/launch-guard\n      - name: website-permits\n        $patch: delete\n\
+    \        mountPath: /run/astra/permits\n    volumes:\n    - name: guard\n    \
+    \  $patch: delete\n    - name: website-permits\n      $patch: delete\n"
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: envoy\n  namespace:\
+    \ astracode-app\n  annotations:\n    argocd.argoproj.io/sync-wave: '1'\nspec:\n\
+    \  replicas: 1\n  template:\n    spec:\n      containers:\n      - name: envoy\n\
+    \        command:\n        - envoy\n        args:\n        - -c\n        - /etc/envoy/envoy.yaml\n\
+    \        - --log-level\n        - warn\n        volumeMounts:\n        - name:\
+    \ guard\n          $patch: delete\n          mountPath: /platform/launch-guard\n\
+    \        - name: envoy-permits\n          $patch: delete\n          mountPath:\
+    \ /run/astra/permits\n      volumes:\n      - name: guard\n        $patch: delete\n\
+    \      - name: envoy-permits\n        $patch: delete\n"
+- patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-envoy\n \
+    \ namespace: astracode-app\n  annotations:\n    astracode.io/activation: authorized\n\
+    \    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n    containers:\n\
+    \    - name: envoy\n      command:\n      - envoy\n      args:\n      - -c\n \
+    \     - /etc/envoy/envoy.yaml\n      - --log-level\n      - warn\n      volumeMounts:\n\
+    \      - name: guard\n        $patch: delete\n        mountPath: /platform/launch-guard\n\
+    \      - name: envoy-permits\n        $patch: delete\n        mountPath: /run/astra/permits\n\
+    \    volumes:\n    - name: guard\n      $patch: delete\n    - name: envoy-permits\n\
+    \      $patch: delete\n"
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: judge-worker\n\
+    \  namespace: astracode-judge\n  annotations:\n    argocd.argoproj.io/sync-wave:\
+    \ '1'\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n     \
+    \ - name: judge-worker\n        command:\n        - /app/app\n        args: []\n\
+    \        volumeMounts:\n        - name: guard\n          $patch: delete\n    \
+    \      mountPath: /platform/launch-guard\n        - name: judge-worker-permits\n\
+    \          $patch: delete\n          mountPath: /run/astra/permits\n      - name:\
+    \ go-judge\n        command:\n        - /opt/executorserver\n        args: []\n\
+    \        volumeMounts:\n        - name: guard\n          $patch: delete\n    \
+    \      mountPath: /platform/launch-guard\n        - name: go-judge-permits\n \
+    \         $patch: delete\n          mountPath: /run/astra/permits\n      volumes:\n\
+    \      - name: guard\n        $patch: delete\n      - name: judge-worker-permits\n\
+    \        $patch: delete\n      - name: go-judge-permits\n        $patch: delete\n"
+- patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-judge-worker\n\
+    \  namespace: astracode-judge\n  annotations:\n    astracode.io/activation: authorized\n\
+    \    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n    containers:\n\
+    \    - name: judge-worker\n      command:\n      - /app/app\n      args: []\n\
+    \      volumeMounts:\n      - name: guard\n        $patch: delete\n        mountPath:\
+    \ /platform/launch-guard\n      - name: judge-worker-permits\n        $patch:\
+    \ delete\n        mountPath: /run/astra/permits\n    - name: go-judge\n      command:\n\
+    \      - /opt/executorserver\n      args: []\n      volumeMounts:\n      - name:\
+    \ guard\n        $patch: delete\n        mountPath: /platform/launch-guard\n \
+    \     - name: go-judge-permits\n        $patch: delete\n        mountPath: /run/astra/permits\n\
+    \    volumes:\n    - name: guard\n      $patch: delete\n    - name: judge-worker-permits\n\
+    \      $patch: delete\n    - name: go-judge-permits\n      $patch: delete\n"
+- target:
+    kind: Job
+    name: migrate
+  patch: "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: migrate\n  namespace:\
+    \ astracode-app\n  labels:\n    app.kubernetes.io/name: migrate\n    astracode.io/template:\
+    \ migrate\n  annotations:\n    argocd.argoproj.io/hook: Sync\n    argocd.argoproj.io/hook-delete-policy:\
+    \ BeforeHookCreation\n    argocd.argoproj.io/sync-wave: '-2'\nspec:\n  suspend:\
+    \ false\n  template:\n    spec:\n      serviceAccountName: migrate\n      automountServiceAccountToken:\
+    \ false\n      enableServiceLinks: false\n      affinity:\n        nodeAffinity:\n\
+    \          requiredDuringSchedulingIgnoredDuringExecution:\n            nodeSelectorTerms:\n\
+    \            - matchExpressions:\n              - key: astracode.io/node-role\n\
+    \                operator: In\n                values:\n                - app\n\
+    \      containers:\n      - name: migrate\n        image: offline.invalid/astracode/migrate@sha256:1cf318e5d2c054d5c7915eefdd52edfb71c146b18bcfeba21bb38a672a404d2b\n\
+    \        resources:\n          requests:\n            cpu: 50m\n            memory:\
+    \ 64Mi\n          limits:\n            cpu: '1'\n            memory: 512Mi\n \
+    \       securityContext:\n          allowPrivilegeEscalation: false\n        \
+    \  capabilities:\n            drop:\n            - ALL\n          seccompProfile:\n\
+    \            type: RuntimeDefault\n          readOnlyRootFilesystem: true\n  \
+    \        runAsNonRoot: true\n          runAsUser: 65532\n        volumeMounts:\n\
+    \        - name: control\n          mountPath: /run/astra/control\n          readOnly:\
+    \ true\n        - name: api\n          mountPath: /run/astra/api\n          readOnly:\
+    \ true\n        - name: tmp\n          mountPath: /tmp\n        - name: postgres-ca\n\
+    \          mountPath: /run/astra/pg-ca\n          readOnly: true\n        - name:\
+    \ postgres-ca\n          mountPath: /etc/astracode/postgres-ca.crt\n         \
+    \ subPath: ca.crt\n          readOnly: true\n        command:\n        - python3\n\
+    \        - /platform/gitops-migrate.py\n        env:\n        - name: ASTRA_POD_UID\n\
+    \          valueFrom:\n            fieldRef:\n              fieldPath: metadata.uid\n\
+    \        - name: PGSERVICEFILE\n          value: /run/astra/control/pg_service.conf\n\
+    \        - name: ASTRA_RELEASE_SOURCE\n          valueFrom:\n            configMapKeyRef:\n\
+    \              name: native-release\n              key: source\n        - name:\
+    \ PYTHONDONTWRITEBYTECODE\n          value: '1'\n        - name: ASTRA_RELEASE_FORMAT\n\
+    \          valueFrom:\n            configMapKeyRef:\n              name: native-release\n\
+    \              key: release_format\n      volumes:\n      - name: control\n  \
+    \      secret:\n          secretName: migrate-control\n          defaultMode:\
+    \ 288\n      - name: api\n        projected:\n          defaultMode: 288\n   \
+    \       sources:\n          - serviceAccountToken:\n              path: token\n\
+    \              expirationSeconds: 600\n          - configMap:\n              name:\
+    \ kube-root-ca.crt\n              items:\n              - key: ca.crt\n      \
+    \          path: ca.crt\n      - name: tmp\n        emptyDir:\n          sizeLimit:\
+    \ 32Mi\n      - name: postgres-ca\n        secret:\n          secretName: postgres-public-ca\n\
+    \          defaultMode: 292\n      imagePullSecrets:\n      - name: release-pull\n\
+    \      tolerations:\n      - key: node.kubernetes.io/not-ready\n        operator:\
+    \ Exists\n        effect: NoExecute\n        tolerationSeconds: 300\n      - key:\
+    \ node.kubernetes.io/unreachable\n        operator: Exists\n        effect: NoExecute\n\
+    \        tolerationSeconds: 300\n      restartPolicy: Never\n      securityContext:\n\
+    \        fsGroup: 65532\n        runAsNonRoot: true\n      $patch: replace\n"
+- target:
+    kind: PodTemplate
+    name: approved-migrate
+  patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-migrate\n\
+    \  namespace: astracode-app\n  annotations:\n    astracode.io/activation: authorized\n\
+    \    argocd.argoproj.io/sync-wave: '-5'\ntemplate:\n  spec:\n    serviceAccountName:\
+    \ migrate\n    automountServiceAccountToken: false\n    enableServiceLinks: false\n\
+    \    affinity:\n      nodeAffinity:\n        requiredDuringSchedulingIgnoredDuringExecution:\n\
+    \          nodeSelectorTerms:\n          - matchExpressions:\n            - key:\
+    \ astracode.io/node-role\n              operator: In\n              values:\n\
+    \              - app\n    containers:\n    - name: migrate\n      image: offline.invalid/astracode/migrate@sha256:1cf318e5d2c054d5c7915eefdd52edfb71c146b18bcfeba21bb38a672a404d2b\n\
+    \      resources:\n        requests:\n          cpu: 50m\n          memory: 64Mi\n\
+    \        limits:\n          cpu: '1'\n          memory: 512Mi\n      securityContext:\n\
+    \        allowPrivilegeEscalation: false\n        capabilities:\n          drop:\n\
+    \          - ALL\n        seccompProfile:\n          type: RuntimeDefault\n  \
+    \      readOnlyRootFilesystem: true\n        runAsNonRoot: true\n        runAsUser:\
+    \ 65532\n      volumeMounts:\n      - name: control\n        mountPath: /run/astra/control\n\
+    \        readOnly: true\n      - name: api\n        mountPath: /run/astra/api\n\
+    \        readOnly: true\n      - name: tmp\n        mountPath: /tmp\n      - name:\
+    \ postgres-ca\n        mountPath: /run/astra/pg-ca\n        readOnly: true\n \
+    \     - name: postgres-ca\n        mountPath: /etc/astracode/postgres-ca.crt\n\
+    \        subPath: ca.crt\n        readOnly: true\n      command:\n      - python3\n\
+    \      - /platform/gitops-migrate.py\n      env:\n      - name: ASTRA_POD_UID\n\
+    \        valueFrom:\n          fieldRef:\n            fieldPath: metadata.uid\n\
+    \      - name: PGSERVICEFILE\n        value: /run/astra/control/pg_service.conf\n\
+    \      - name: ASTRA_RELEASE_SOURCE\n        valueFrom:\n          configMapKeyRef:\n\
+    \            name: native-release\n            key: source\n      - name: PYTHONDONTWRITEBYTECODE\n\
+    \        value: '1'\n      - name: ASTRA_RELEASE_FORMAT\n        valueFrom:\n\
+    \          configMapKeyRef:\n            name: native-release\n            key:\
+    \ release_format\n    volumes:\n    - name: control\n      secret:\n        secretName:\
+    \ migrate-control\n        defaultMode: 288\n    - name: api\n      projected:\n\
+    \        defaultMode: 288\n        sources:\n        - serviceAccountToken:\n\
+    \            path: token\n            expirationSeconds: 600\n        - configMap:\n\
+    \            name: kube-root-ca.crt\n            items:\n            - key: ca.crt\n\
+    \              path: ca.crt\n    - name: tmp\n      emptyDir:\n        sizeLimit:\
+    \ 32Mi\n    - name: postgres-ca\n      secret:\n        secretName: postgres-public-ca\n\
+    \        defaultMode: 292\n    imagePullSecrets:\n    - name: release-pull\n \
+    \   tolerations:\n    - key: node.kubernetes.io/not-ready\n      operator: Exists\n\
+    \      effect: NoExecute\n      tolerationSeconds: 300\n    - key: node.kubernetes.io/unreachable\n\
+    \      operator: Exists\n      effect: NoExecute\n      tolerationSeconds: 300\n\
+    \    restartPolicy: Never\n    securityContext:\n      fsGroup: 65532\n      runAsNonRoot:\
+    \ true\n    $patch: replace\n"
+- target:
+    kind: Job
+    name: kafka-init
+  patch: "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: kafka-init\n  namespace:\
+    \ astracode-app\n  annotations:\n    argocd.argoproj.io/hook: Sync\n    argocd.argoproj.io/hook-delete-policy:\
+    \ BeforeHookCreation\n    argocd.argoproj.io/sync-wave: '-3'\nspec:\n  suspend:\
+    \ false\n"
+- target:
+    kind: PodTemplate
+  patch: '[{"op": "add", "path": "/metadata/annotations/argocd.argoproj.io~1sync-wave",
+    "value": "-5"}]'
+- target:
+    kind: Namespace|ConfigMap|Secret|ServiceAccount|Role|RoleBinding|ClusterRole|ClusterRoleBinding|NetworkPolicy|StorageClass|PersistentVolume|PersistentVolumeClaim|ValidatingAdmissionPolicy|ValidatingAdmissionPolicyBinding
+  patch: '[{"op": "add", "path": "/metadata/annotations", "value": {"argocd.argoproj.io/sync-wave":
+    "-5"}}]'
+- target:
+    kind: Deployment
+    name: postgres|redis|kafka|minio
+  patch: '[{"op": "add", "path": "/metadata/annotations", "value": {"argocd.argoproj.io/sync-wave":
+    "-4"}}]'
+- target:
+    kind: Deployment
+    name: auth-service|problem-service|submission-service|website|judge-worker
+  patch: '[{"op": "add", "path": "/metadata/annotations", "value": {"argocd.argoproj.io/sync-wave":
+    "0"}}]'
+- target:
+    kind: ConfigMap
+  patch: '[{"op": "add", "path": "/metadata/annotations/argocd.argoproj.io~1compare-options",
+    "value": "IgnoreExtraneous"}]'
+- path: observability.yaml
+- target:
+    kind: ValidatingAdmissionPolicy
+    name: astracode-workloads
+  patch: '[{"op": "replace", "path": "/spec/validations/13/expression", "value": "variables.label
+    in [\"alloy\", \"victorialogs\", \"prometheus\", \"grafana\"] ? has(variables.p.initContainers)
+    && variables.p.initContainers == variables.approved.initContainers : !has(variables.p.initContainers)"}]'
+resources:
+- migration-rbac.yaml
+- observability-access.yaml

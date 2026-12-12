@@ -107,3 +107,26 @@ server's missing field and must start after upgraded Problem servers. Submission
 also guards admission before any Judge execution or durable transaction. History,
 SSE, rejudge and aggregates retain existing DSA rules under the DSA-only invariant.
 [Cutover and handoff](../../openspec/changes/add-content-tracks/design.md)
+
+## Standalone Contest runtime
+
+`services/contest/cmd/server` composes the Contest-owned application, PostgreSQL,
+HTTP and Sarama adapters. This optional service is not yet registered in root
+Compose/gateway/deployment configuration. It requires owning Goose00001 in
+`contest_db` before startup; runtime verifies the ledger read-only. Configuration
+is environment-based; see [Contest runtime](../../services/contest/README.md).
+
+Public list/detail/standings and trusted-gateway registration/Admin handlers reuse
+the existing response, claims and Redis revocation contracts. Actual peer CIDRs
+bound header trust; forwarded identity alone cannot authenticate a direct caller.
+Management also checks Admin role in the application. Configured Kafka uses the
+existing shared supervised Outbox and durable judged-fact projection; no new bus,
+ranking store or scheduler framework. A bounded ticker reconciles ended contests.
+
+Problem/Submission native adapters are injected at the runtime composition seam.
+The standalone binary supplies neither pending adapter: scheduling returns503,
+admitted finalization stays pending, and submission/reminder capabilities remain
+disabled. Every finalization, including an empty admitted set, requires one
+Submission-owned immutable complete snapshot after durable admission closure.
+The matching frontend is independently owned by Codex3; gateway/native deployment
+registration remains with Codex1/Codex2. No cross-service table access is added.

@@ -10,7 +10,8 @@ import tempfile
 import yaml
 
 from build import DOCKERFILES, ROOT, assemble, source_tree
-from policy import CHECKS, Refused, envelope, verify_record
+from policy import ARTIFACT, ARTIFACT_V2, ARTIFACT_V3, CHECKS, Refused, envelope, verify_record
+import release_profile as profiles
 
 sys.path.insert(0, str(ROOT / "infra/azure/lifecycle"))
 sys.path.insert(0, str(ROOT / "infra/postgres/managed"))
@@ -60,12 +61,18 @@ def main(package):
         for c in obj["spec"]["template"]["spec"]["containers"]
         if c["name"] in DOCKERFILES
     }
+    profile=int((package/'release.version').read_text()) if (package/'release.version').exists() else 1
+    if profile==3:
+        stage=list(yaml.safe_load_all(subprocess.check_output(['kustomize','build','infra/kubernetes/overlays/staging'],cwd=ROOT)))
+        notify=next(o for o in stage if o['kind']=='Deployment' and o['metadata']['name']=='notification-service')
+        images['notification-service']=notify['spec']['template']['spec']['containers'][0]['image']
     sha = "a" * 40
     ci = dict(
+        **({"contract_version":3} if profile==3 else {}),
         source=sha,
         run="0",
         attempt="1",
-        checks=dict.fromkeys(CHECKS, "success"),
+        checks=dict.fromkeys(profiles.checks(profile), "success"),
         repository="fixture/repo",
         run_url="https://github.com/fixture/repo/actions/runs/0/attempts/1",
     )
@@ -81,12 +88,18 @@ def main(package):
             return record
 
     catalog = Catalog(Controller(), images["go-judge"].split("@")[1])
+    # This is an offline package-content probe; actual installed reader proofs
+    # remain mandatory in runtime admission and separate installation tests.
+    from unittest.mock import patch
+    capability_patch=patch('reader_capabilities.require_v3' if profile==3 else 'reader_capabilities.require_v2',return_value={})
+    capability_patch.start()
     release = catalog.verified_bundle(record["bundle"], "s3")
     payload = json.loads(base64.b64decode(record["payload"]))
     payload["source"] = payload["configuration_revision"] = "b" * 40
     payload["ci"]["source"] = payload["merge"]["source"] = "b" * 40
     payload["images"]["website"] = "ghcr.io/fixture/website@sha256:" + "2" * 64
-    successor = envelope(payload)
+    media=ARTIFACT_V3 if profile==3 else ARTIFACT_V2 if "observability" in payload else ARTIFACT
+    successor = envelope(payload,media)
 
     class SuccessorController:
         operation = "offline-successor"
@@ -102,7 +115,7 @@ def main(package):
     assert next_release["migration_package"] == release["migration_package"]
     with tempfile.TemporaryDirectory() as tmp:
         unpack_migrations(release, tmp)
-        prefixes = inspect_package(Path(tmp), release["migration_files"])
+        prefixes = inspect_package(Path(tmp), release["migration_files"],profile)
         assert {o: len(p) - 1 for o, p in prefixes.items()} == release["versions"]
     try:
         catalog.verified_bundle(record["bundle"], "s2")
@@ -110,6 +123,7 @@ def main(package):
         pass
     else:
         raise Refused("fixture rehearsal accepted by S2")
+    capability_patch.stop()
     print(
         "PASS offline package: sealed Git context excludes credentials, real overlays/SQL match host reader, S2 rejects rehearsal; CI evidence is synthetic"
     )

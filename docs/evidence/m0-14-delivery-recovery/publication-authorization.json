@@ -1,0 +1,18 @@
+{
+  "approved_at": "2026-12-09T10:29:07.149197+00:00",
+  "approval": "Explicit owner response: Approve this exact publication scope",
+  "source": "0855e6bb8cf66af1484294952048c0170c427dc7",
+  "run": 47650595178,
+  "original_attempt": 1,
+  "maximum_invocations": 1,
+  "main": "ec92d937f024acf8a7858a2a72ab4a3fcb72edbb",
+  "scope": "single all-jobs rerun through existing protected canonical workflow; owner-account Environment approval; reuse executor; adopt-or-publish and verify actual identities; restore flagsfalse",
+  "excluded": [
+    "VM startup",
+    "deployment",
+    "protected merge",
+    "bulk reconciliation",
+    "V2 republication",
+    "automatic retry"
+  ]
+}

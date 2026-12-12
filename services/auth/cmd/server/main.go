@@ -1,10 +1,13 @@
 package main
 
 import (
+	"context"
 	"go-judge-system/pkg/config"
 	pkglogger "go-judge-system/pkg/logger"
 	"go-judge-system/services/auth/internal/adapter/outbound/mail"
+	"go-judge-system/services/auth/internal/container"
 	"go.uber.org/zap"
+	"os"
 )
 
 // Build metadata is set by the Auth image build for release traceability.
@@ -27,11 +30,17 @@ func main() {
 
 	pkglogger.ConfigureIdentity(cfg, "auth-service", version)
 	bootstrap = pkglogger.NewLogger(cfg.Logger, "release")
+	private, closePrivate, err := container.NewPrivateRuntime(context.Background(), cfg.Database.User, os.Getenv)
+	if err != nil {
+		bootstrap.Fatal("Service initialization failed", zap.String("error_type", "private_configuration"))
+	}
+	defer closePrivate()
 	app, err := InitializeApp(cfg)
 	if err != nil {
 		bootstrap.Fatal("Service initialization failed", zap.String("error_type", "configuration"))
 	}
 
+	app.PrivateGRPC = private
 	if err := app.Run(); err != nil {
 		app.Logger.Fatal("Service stopped with failure", zap.String("error_type", "runtime"))
 	}

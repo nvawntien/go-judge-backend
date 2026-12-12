@@ -1,5 +1,7 @@
 # AstraCode staging delivery
 
+> Current owner-directed policy: [ADR-0017](adr/0017-s2-on-demand-and-application-gitops.md) supersedes all S2 time-window, off-time, session-authorization and mandatory shutdown clauses below. S2 operates on demand through Azure Portal, including 24/7 within credits/budget. S3 is deferred until features and production are complete. GitHub Actions CI/publication → Argo CD application CD is being implemented; the historical path below does not establish a completed cutover. Use [current S2 operations](s2-operations.md).
+
 ## Azure topology
 
 ADR-0004 defines separate App and Judge VMs for S2 Staging and temporary S3 Testing. Terraform state, release receipts and environment data have separate scopes. The S2/S3 candidate uses Korea Central and Ubuntu 24.04 x64. App runs the k3s control plane, ingress, application services and backing stores on `Standard_B4s_v2` with 4 vCPUs and 16 GiB RAM. Judge runs the k3s agent and judging workloads on `Standard_B2ls_v2` with 2 vCPUs and 4 GiB RAM. Each node has a 64 GiB Standard SSD LRS OS disk. App has a separate retained 64 GiB data disk. Korea Central is also the S4 storage candidate. [ADR-0004](adr/0004-azure-topology-and-subscription-layout.md) · [Preflight observations](../evidence/m0-13-phase-a.md#azure-preflight-observations)

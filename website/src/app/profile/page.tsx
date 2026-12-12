@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { useAuth } from '@/components/AuthProvider';
+import { ProfileRatings } from '@/features/contests/ratings/RatingViews';
 import {
   OwnProfileActions,
   ProfileActivity,
@@ -69,6 +70,7 @@ export default function ProfilePage() {
     <AppShell maxWidth={1240}>
       <div className="ac-profile-page ac-profile-own">
         <ProfileHero profile={user} actions={<OwnProfileActions />} />
+        <ProfileRatings key={user.id} userId={user.id} />
 
         {statsLoading ? <ProfileStatsLoading /> : statsError || !profileStats ? (
           <ProfileSectionError

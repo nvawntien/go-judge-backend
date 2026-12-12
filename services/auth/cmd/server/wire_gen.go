@@ -20,6 +20,7 @@ import (
 	"go-judge-system/services/auth/internal/adapter/inbound/http/handler"
 	admin2 "go-judge-system/services/auth/internal/adapter/inbound/http/handler/admin"
 	auth2 "go-judge-system/services/auth/internal/adapter/inbound/http/handler/auth"
+	membership2 "go-judge-system/services/auth/internal/adapter/inbound/http/handler/membership"
 	user2 "go-judge-system/services/auth/internal/adapter/inbound/http/handler/user"
 	"go-judge-system/services/auth/internal/adapter/outbound/cache/redis"
 	"go-judge-system/services/auth/internal/adapter/outbound/crypto"
@@ -30,6 +31,7 @@ import (
 	minio2 "go-judge-system/services/auth/internal/adapter/outbound/storage/minio"
 	"go-judge-system/services/auth/internal/application/usecase/admin"
 	"go-judge-system/services/auth/internal/application/usecase/auth"
+	"go-judge-system/services/auth/internal/application/usecase/membership"
 	"go-judge-system/services/auth/internal/application/usecase/user"
 	"go-judge-system/services/auth/internal/container"
 )
@@ -112,7 +114,10 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	adminHandler := handler.NewAdminHandler(assignRoleHandler, adminUsersHandler)
 	handlerFunc := middleware.NewAuthMiddleware(logoutAllIATStore)
 	registry := metrics.Provide(loggerConfig)
-	router := http.NewRouterWithMetrics(authHandler, userHandler, adminHandler, handlerFunc, zapLogger, registry)
+	membershipRepository := postgres.NewMembershipRepository(db)
+	membershipUseCase := membership.NewService(membershipRepository, jwtProvider, logoutAllIATStore)
+	membershipHandler := membership2.NewHandler(membershipUseCase)
+	router := http.NewRouterWithMembership(authHandler, userHandler, adminHandler, handlerFunc, zapLogger, registry, membershipHandler)
 	resolvePublicUserUseCase := user.NewResolvePublicUserUseCase(userRepository)
 	resolvePublicUserHandler := handler2.NewResolvePublicUserHandler(resolvePublicUserUseCase)
 	publicUserServer := grpc.NewPublicUserServer(resolvePublicUserHandler)

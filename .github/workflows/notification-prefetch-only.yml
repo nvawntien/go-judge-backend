@@ -1,0 +1,218 @@
+name: Notification three-profile preflight only
+
+on:
+  push:
+    branches:
+      - campaign/notification-prefetch-three-profiles-once
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: notification-prefetch-three-profiles-once
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Three frozen profiles preparation only
+    if: >-
+      github.repository == 'nvawntien/astracode' &&
+      github.ref == 'refs/heads/campaign/notification-prefetch-three-profiles-once' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CONTROL_MANIFEST_SHA256: CONTROL_MANIFEST_SHA
+      COORDINATION_SOURCE_SHA: ad1259589eebe443fd6405c6d4d68b44ffafaae5
+      COORDINATION_INPUT_MANIFEST_SHA256: 6e76943f2e337b3e8e9350fb71fe60059effcb0744f6979eb52147f1f8f7ab2a
+      DIRECTORY_SOURCE_SHA: aae00850ccc897f1bd4e698d7bfc9d21af62826e
+      DIRECTORY_INPUT_MANIFEST_SHA256: e104ca4a50d32fb32e83dbface14ef138e62348e57d7e62930ca84c7a6c6e3af
+      EMAIL_SOURCE_SHA: NEW_EMAIL_FIXTURE_SHA
+      EMAIL_INPUT_MANIFEST_SHA256: NEW_EMAIL_INPUT_MANIFEST_SHA
+      GOMAXPROCS: '1'
+      GOMEMLIMIT: '256MiB'
+      GOFLAGS: '-p=1'
+    steps:
+      - name: Check out reviewed controller
+        timeout-minutes: 1
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+
+      - name: Check out frozen Coordination profile
+        timeout-minutes: 1
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.COORDINATION_SOURCE_SHA }}
+          path: sources/coordination
+          persist-credentials: false
+
+      - name: Check out frozen Directory profile
+        timeout-minutes: 1
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.DIRECTORY_SOURCE_SHA }}
+          path: sources/directory
+          persist-credentials: false
+
+      - name: Check out new frozen Email profile
+        timeout-minutes: 1
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.EMAIL_SOURCE_SHA }}
+          path: sources/email
+          persist-credentials: false
+
+      - name: Verify exact controller and frozen input manifests
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(uname -m)" = x86_64
+          test "$(git -C control rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git -C control status --porcelain)"
+          mkdir -m 700 "$RUNNER_TEMP/prefetch-evidence"
+          python3 - <<'PINS'
+          import hashlib,json,os,re,subprocess
+          from pathlib import Path
+          def checked_manifest(root, manifest, expected):
+              if not re.fullmatch(r'[0-9a-f]{64}',expected):raise SystemExit('Unbound manifest digest')
+              raw=manifest.read_bytes()
+              if hashlib.sha256(raw).hexdigest()!=expected:raise SystemExit('Manifest digest differs')
+              seen=set()
+              for line in raw.decode('ascii').splitlines():
+                  match=re.fullmatch(r'([0-9a-f]{64})  ([A-Za-z0-9_./-]+)',line)
+                  if not match:raise SystemExit('Invalid manifest entry')
+                  digest,name=match.groups();relative=Path(name)
+                  if relative.is_absolute() or '..' in relative.parts or name in seen:raise SystemExit('Unsafe/duplicate manifest entry')
+                  target=root/relative
+                  if not target.is_file() or target.resolve()!=target.absolute() or not target.resolve().is_relative_to(root.resolve()):raise SystemExit('Unsafe manifest input')
+                  if hashlib.sha256(target.read_bytes()).hexdigest()!=digest:raise SystemExit('Frozen input digest differs')
+                  seen.add(name)
+              if not seen:raise SystemExit('Empty manifest denied')
+              return seen
+          workspace=Path(os.environ['GITHUB_WORKSPACE']);control=workspace/'control'
+          manifest_root=control/'scripts/notification/prefetch-inputs'
+          controlled=checked_manifest(control,manifest_root/'control.sha256',os.environ['CONTROL_MANIFEST_SHA256'])
+          needed={'scripts/notification/prefetch.sh','scripts/notification/image_identity.py',
+                  'scripts/notification/testdata/postgres-15.6/index.json','scripts/notification/testdata/postgres-15.6/manifest.json',
+                  'scripts/notification/testdata/postgres-15.6/config.json'}
+          if not needed.issubset(controlled):raise SystemExit('Control manifest omits execution inputs')
+          expected={'branch':'campaign/notification-prefetch-three-profiles-once','control_manifest_sha256':os.environ['CONTROL_MANIFEST_SHA256']}
+          for profile in ('coordination','directory','email'):
+              prefix=profile.upper();source=os.environ[prefix+'_SOURCE_SHA'];digest=os.environ[prefix+'_INPUT_MANIFEST_SHA256']
+              if not re.fullmatch(r'[0-9a-f]{40}',source):raise SystemExit('Unbound frozen source')
+              root=workspace/'sources'/profile
+              if subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()!=source:raise SystemExit('Frozen checkout differs')
+              if subprocess.check_output(['git','-C',str(root),'status','--porcelain'],text=True):raise SystemExit('Frozen checkout dirty')
+              checked_manifest(root,manifest_root/(profile+'.sha256'),digest)
+              expected[profile+'_source']=source;expected[profile+'_input_manifest_sha256']=digest
+          (Path(os.environ['RUNNER_TEMP'])/'prefetch-bindings.json').write_text(json.dumps(expected,sort_keys=True)+'\n')
+          print('Exact control and three frozen input manifests verified; no preparation admitted yet')
+          PINS
+
+      - name: Verify actual preflight-only owner authorization
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CREATION_MESSAGE: ${{ github.event.head_commit.message }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'TRAILER'
+          import os,re
+          from pathlib import Path
+          matches=re.findall(r'^Notification-Prefetch-Authorization: (https://github[.]com/nvawntien/astracode/pull/104#issuecomment-([0-9]+))$',os.environ['CREATION_MESSAGE'],re.MULTILINE)
+          if len(matches)!=1:raise SystemExit('Exactly one actual PR104 preflight authorization trailer required')
+          folder=Path(os.environ['RUNNER_TEMP'])
+          (folder/'prefetch-auth-ref').write_text(matches[0][0]);(folder/'prefetch-auth-id').write_text(matches[0][1])
+          TRAILER
+          gh api "repos/nvawntien/astracode/issues/comments/$(cat "$RUNNER_TEMP/prefetch-auth-id")" > "$RUNNER_TEMP/prefetch-approval.json"
+          gh api "repos/nvawntien/astracode/contents/.github/workflows/notification-prefetch-only.yml?ref=$WORKFLOW_SHA" --jq .content | base64 --decode > "$RUNNER_TEMP/prefetch-reviewed-workflow.yml"
+          python3 - <<'AUTHORIZATION'
+          import hashlib,json,os,re
+          from pathlib import Path
+          def verify_approval(approval,auth_url,workflow,expected):
+              if approval.get('html_url')!=auth_url or approval.get('user',{}).get('login')!='nvawntien' or approval.get('author_association')!='OWNER':raise ValueError('Actual accountable owner record required')
+              lines=approval.get('body','').splitlines()
+              if not lines or lines[0].strip()!='NOTIFICATION_PREFLIGHT_ONLY_APPROVED':raise ValueError('Separate preflight-only authority required')
+              bindings=dict(expected,workflow_sha256=hashlib.sha256(workflow).hexdigest())
+              for key,value in bindings.items():
+                  matching=[line for line in lines if line.startswith(key+'=')]
+                  if matching!=[key+'='+value]:raise ValueError('Missing, duplicate or conflicting exact approval binding: '+key)
+              return bindings
+          folder=Path(os.environ['RUNNER_TEMP'])
+          approved=verify_approval(json.loads((folder/'prefetch-approval.json').read_text()),(folder/'prefetch-auth-ref').read_text(),(folder/'prefetch-reviewed-workflow.yml').read_bytes(),json.loads((folder/'prefetch-bindings.json').read_text()))
+          local=Path(os.environ['GITHUB_WORKSPACE'])/'control/.github/workflows/notification-prefetch-only.yml'
+          if local.read_bytes()!=(folder/'prefetch-reviewed-workflow.yml').read_bytes():raise SystemExit('Executing controller differs from approved workflow')
+          (folder/'prefetch-evidence/authorization.json').write_text(json.dumps(dict(approved,authorization=(folder/'prefetch-auth-ref').read_text()),sort_keys=True)+'\n')
+          print('Preflight-only owner authority verified for exact workflow/control/three sources/input manifests/new branch')
+          AUTHORIZATION
+
+      - name: Prepare pinned Go toolchain once
+        timeout-minutes: 2
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.25.8'
+          cache: false
+
+      - name: Prepare Coordination profile only
+        timeout-minutes: 1
+        working-directory: sources/coordination
+        env:
+          PREFETCH_TARGET_MODULE: notification
+          PREFETCH_WORKSPACE_MODE: workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PREFETCH_CONTROL_DIR="$GITHUB_WORKSPACE/control/scripts/notification"
+          export PREFETCH_STATE_DIR="$RUNNER_TEMP/prefetch-state/coordination"
+          export PREFETCH_EVIDENCE_DIR="$RUNNER_TEMP/prefetch-evidence/coordination"
+          export GOWORK="$PWD/go.work"
+          timeout --signal=TERM --kill-after=5s 55s bash "$PREFETCH_CONTROL_DIR/prefetch.sh"
+
+      - name: Prepare Directory profile only
+        timeout-minutes: 1
+        working-directory: sources/directory
+        env:
+          PREFETCH_TARGET_MODULE: auth
+          PREFETCH_WORKSPACE_MODE: workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PREFETCH_CONTROL_DIR="$GITHUB_WORKSPACE/control/scripts/notification"
+          export PREFETCH_STATE_DIR="$RUNNER_TEMP/prefetch-state/directory"
+          export PREFETCH_EVIDENCE_DIR="$RUNNER_TEMP/prefetch-evidence/directory"
+          export GOWORK="$PWD/go.work"
+          timeout --signal=TERM --kill-after=5s 55s bash "$PREFETCH_CONTROL_DIR/prefetch.sh"
+
+      - name: Prepare Email profile only
+        timeout-minutes: 1
+        working-directory: sources/email
+        env:
+          PREFETCH_TARGET_MODULE: notification
+          PREFETCH_WORKSPACE_MODE: module
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PREFETCH_CONTROL_DIR="$GITHUB_WORKSPACE/control/scripts/notification"
+          export PREFETCH_STATE_DIR="$RUNNER_TEMP/prefetch-state/email"
+          export PREFETCH_EVIDENCE_DIR="$RUNNER_TEMP/prefetch-evidence/email"
+          export GOWORK=off
+          timeout --signal=TERM --kill-after=5s 55s bash "$PREFETCH_CONTROL_DIR/prefetch.sh"
+
+      - name: Retain available preparation evidence only
+        if: always()
+        timeout-minutes: 1
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: notification-prefetch-three-profiles-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/prefetch-evidence/
+          if-no-files-found: warn
+          retention-days: 7

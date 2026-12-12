@@ -48,7 +48,7 @@ variable "network" {
       try(tonumber(split("/", var.network.vnet_cidr)[1]) <= 24, false) &&
       alltrue([for cidr in var.network.tester_ipv4 : can(cidrnetmask(cidr)) && !endswith(cidr, "/0")])
     )
-    error_message = "Use an IPv4 VNet of /24 or larger and explicit IPv4 tester CIDRs."
+    error_message = "Use an IPv4 VNet of /24 or larger. Legacy tester CIDRs must be explicit IPv4 ranges; S2 public HTTPS is configured independently under ADR-0017."
   }
 }
 
@@ -87,11 +87,11 @@ variable "compute" {
 }
 
 variable "operations" {
-  description = "Owner-approved daily shutdown and identities for independent operations."
+  description = "Independent operator identities; legacy timing inputs apply only to S3. S2 operates on demand under ADR-0017."
   type = object({
-    approved           = string
-    earliest_start     = string
-    shutdown           = string
+    approved           = optional(string, "s2-on-demand-adr-0017")
+    earliest_start     = optional(string, "0000")
+    shutdown           = optional(string, "2359")
     alert_email        = string
     emergency_id       = string
     deployment_subject = optional(string)
@@ -99,7 +99,7 @@ variable "operations" {
   })
 
   validation {
-    condition = try(
+    condition = var.target.slot == "S2" ? can(regex("^[^@ ]+@[^@ ]+$", var.operations.alert_email)) : try(
       trimspace(var.operations.approved) != "" &&
       can(regex("^([01][0-9]|2[0-3])[0-5][0-9]$", var.operations.earliest_start)) &&
       can(regex("^([01][0-9]|2[0-3])[0-5][0-9]$", var.operations.shutdown)) &&
@@ -114,7 +114,7 @@ variable "operations" {
       can(regex("^[^@ ]+@[^@ ]+$", var.operations.alert_email)),
       false
     )
-    error_message = "Set an approved same-day UTC window up to 11h30m, leaving a 30-minute margin above the 12-hour off-time floor."
+    error_message = "Provide an operations alert email. Legacy S3 inputs require a same-day UTC window up to 11h30m; no timing restriction applies to S2."
   }
 }
 

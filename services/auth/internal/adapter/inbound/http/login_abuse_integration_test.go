@@ -283,10 +283,10 @@ func (integrationPassword) ComparePasswords(hash string, plain []byte) bool {
 
 type integrationJWT struct{}
 
-func (integrationJWT) GenerateAccessToken(context.Context, string, string, rbac.Role) (string, int, error) {
+func (integrationJWT) GenerateAccessToken(context.Context, string, string, rbac.Role, time.Time, ...int64) (string, int, error) {
 	return "access", 60, nil
 }
-func (integrationJWT) GenerateRefreshToken(context.Context, string, string, rbac.Role) (string, int, error) {
+func (integrationJWT) GenerateRefreshToken(context.Context, string, string, rbac.Role, time.Time, ...int64) (string, int, error) {
 	return "refresh", 60, nil
 }
 func (integrationJWT) VerifyAccessToken(context.Context, string) (string, string, rbac.Role, error) {

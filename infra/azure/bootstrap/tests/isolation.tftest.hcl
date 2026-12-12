@@ -22,17 +22,19 @@ run "separate_storage_and_principals" {
         account.default_to_oauth_authentication &&
         toset(one(account.network_rules).bypass) == toset(["None"])
       ]) &&
-      alltrue([for purpose in ["state", "backup"] :
+      alltrue([for purpose in ["backup"] :
         one(azurerm_storage_account.shared[purpose].network_rules).default_action == "Deny" &&
         toset(one(azurerm_storage_account.shared[purpose].network_rules).ip_rules) ==
         toset([for cidr in var.access.operator_ipv4 : trimsuffix(cidr, "/32")]) &&
         length(one(azurerm_storage_account.shared[purpose].network_rules).virtual_network_subnet_ids) == 0
       ]) &&
+      one(azurerm_storage_account.shared["state"].network_rules).default_action == "Allow" &&
+      length(one(azurerm_storage_account.shared["state"].network_rules).ip_rules) == 0 &&
       one(azurerm_storage_account.shared["receipts"].network_rules).default_action == "Allow" &&
       length(one(azurerm_storage_account.shared["receipts"].network_rules).ip_rules) == 0 &&
       length(one(azurerm_storage_account.shared["receipts"].network_rules).virtual_network_subnet_ids) == 0
     )
-    error_message = "Only authenticated receipt access can use ordinary Internet egress. State and backup must allow only the operator firewall ranges."
+    error_message = "State and receipts require authenticated Internet access with empty IP allowlists; backup alone retains its operator firewall ranges."
   }
 
   assert {
@@ -63,8 +65,8 @@ run "state_operator_move_preserves_backup_and_receipts" {
 
   assert {
     condition = (
-      toset(one(azurerm_storage_account.shared["state"].network_rules).ip_rules) == toset(["198.51.100.71"]) &&
-      one(azurerm_storage_account.shared["state"].network_rules).default_action == "Deny" &&
+      length(one(azurerm_storage_account.shared["state"].network_rules).ip_rules) == 0 &&
+      one(azurerm_storage_account.shared["state"].network_rules).default_action == "Allow" &&
       toset(one(azurerm_storage_account.shared["backup"].network_rules).ip_rules) ==
       toset([for cidr in var.access.operator_ipv4 : trimsuffix(cidr, "/32")]) &&
       one(azurerm_storage_account.shared["backup"].network_rules).default_action == "Deny" &&
@@ -78,12 +80,21 @@ run "state_operator_move_preserves_backup_and_receipts" {
   }
 }
 
-run "reject_unrestricted_state_override" {
+run "legacy_state_override_cannot_change_network_policy" {
   command = plan
   variables {
     access = merge(var.access, { state_operator_ipv4 = ["0.0.0.0/0"] })
   }
-  expect_failures = [var.access]
+  assert {
+    condition = (
+      one(azurerm_storage_account.shared["state"].network_rules).default_action == "Allow" &&
+      length(one(azurerm_storage_account.shared["state"].network_rules).ip_rules) == 0 &&
+      one(azurerm_storage_account.shared["backup"].network_rules).default_action == "Deny" &&
+      !azurerm_storage_account.shared["state"].shared_access_key_enabled &&
+      !azurerm_storage_account.shared["state"].allow_nested_items_to_be_public
+    )
+    error_message = "Legacy state network inputs must not restore source restrictions or weaken backup and authentication policy."
+  }
 }
 
 run "reject_wrong_subscription" {

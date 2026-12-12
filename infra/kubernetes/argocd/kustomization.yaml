@@ -1,0 +1,206 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+- namespace.yaml
+- https://raw.githubusercontent.com/argoproj/argo-cd/3d73af9026d331c8f939192cf76d7114dd39d8b7/manifests/install.yaml
+- ingress.yaml
+patches:
+- target:
+    group: apiextensions.k8s.io
+    version: v1
+    kind: CustomResourceDefinition
+    name: applicationsets.argoproj.io
+  patch: "$patch: delete\napiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\n\
+    metadata:\n  name: applicationsets.argoproj.io\n"
+- target:
+    group: ''
+    version: v1
+    kind: ServiceAccount
+    name: argocd-applicationset-controller
+  patch: "$patch: delete\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name:\
+    \ argocd-applicationset-controller\n"
+- target:
+    group: ''
+    version: v1
+    kind: ServiceAccount
+    name: argocd-dex-server
+  patch: "$patch: delete\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name:\
+    \ argocd-dex-server\n"
+- target:
+    group: ''
+    version: v1
+    kind: ServiceAccount
+    name: argocd-notifications-controller
+  patch: "$patch: delete\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name:\
+    \ argocd-notifications-controller\n"
+- target:
+    group: rbac.authorization.k8s.io
+    version: v1
+    kind: Role
+    name: argocd-applicationset-controller
+  patch: "$patch: delete\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n\
+    \  name: argocd-applicationset-controller\n"
+- target:
+    group: rbac.authorization.k8s.io
+    version: v1
+    kind: Role
+    name: argocd-dex-server
+  patch: "$patch: delete\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n\
+    \  name: argocd-dex-server\n"
+- target:
+    group: rbac.authorization.k8s.io
+    version: v1
+    kind: Role
+    name: argocd-notifications-controller
+  patch: "$patch: delete\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n\
+    \  name: argocd-notifications-controller\n"
+- target:
+    group: rbac.authorization.k8s.io
+    version: v1
+    kind: ClusterRole
+    name: argocd-applicationset-controller
+  patch: "$patch: delete\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\n\
+    metadata:\n  name: argocd-applicationset-controller\n"
+- target:
+    group: rbac.authorization.k8s.io
+    version: v1
+    kind: RoleBinding
+    name: argocd-applicationset-controller
+  patch: "$patch: delete\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\n\
+    metadata:\n  name: argocd-applicationset-controller\n"
+- target:
+    group: rbac.authorization.k8s.io
+    version: v1
+    kind: RoleBinding
+    name: argocd-dex-server
+  patch: "$patch: delete\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\n\
+    metadata:\n  name: argocd-dex-server\n"
+- target:
+    group: rbac.authorization.k8s.io
+    version: v1
+    kind: RoleBinding
+    name: argocd-notifications-controller
+  patch: "$patch: delete\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\n\
+    metadata:\n  name: argocd-notifications-controller\n"
+- target:
+    group: rbac.authorization.k8s.io
+    version: v1
+    kind: ClusterRoleBinding
+    name: argocd-applicationset-controller
+  patch: "$patch: delete\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\n\
+    metadata:\n  name: argocd-applicationset-controller\n"
+- target:
+    group: ''
+    version: v1
+    kind: ConfigMap
+    name: argocd-notifications-cm
+  patch: "$patch: delete\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: argocd-notifications-cm\n"
+- target:
+    group: ''
+    version: v1
+    kind: Secret
+    name: argocd-notifications-secret
+  patch: "$patch: delete\napiVersion: v1\nkind: Secret\nmetadata:\n  name: argocd-notifications-secret\n"
+- target:
+    group: ''
+    version: v1
+    kind: Service
+    name: argocd-applicationset-controller
+  patch: "$patch: delete\napiVersion: v1\nkind: Service\nmetadata:\n  name: argocd-applicationset-controller\n"
+- target:
+    group: ''
+    version: v1
+    kind: Service
+    name: argocd-dex-server
+  patch: "$patch: delete\napiVersion: v1\nkind: Service\nmetadata:\n  name: argocd-dex-server\n"
+- target:
+    group: ''
+    version: v1
+    kind: Service
+    name: argocd-notifications-controller-metrics
+  patch: "$patch: delete\napiVersion: v1\nkind: Service\nmetadata:\n  name: argocd-notifications-controller-metrics\n"
+- target:
+    group: apps
+    version: v1
+    kind: Deployment
+    name: argocd-applicationset-controller
+  patch: "$patch: delete\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name:\
+    \ argocd-applicationset-controller\n"
+- target:
+    group: apps
+    version: v1
+    kind: Deployment
+    name: argocd-dex-server
+  patch: "$patch: delete\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name:\
+    \ argocd-dex-server\n"
+- target:
+    group: apps
+    version: v1
+    kind: Deployment
+    name: argocd-notifications-controller
+  patch: "$patch: delete\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name:\
+    \ argocd-notifications-controller\n"
+- target:
+    group: networking.k8s.io
+    version: v1
+    kind: NetworkPolicy
+    name: argocd-applicationset-controller-network-policy
+  patch: "$patch: delete\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\n\
+    metadata:\n  name: argocd-applicationset-controller-network-policy\n"
+- target:
+    group: networking.k8s.io
+    version: v1
+    kind: NetworkPolicy
+    name: argocd-dex-server-network-policy
+  patch: "$patch: delete\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\n\
+    metadata:\n  name: argocd-dex-server-network-policy\n"
+- target:
+    group: networking.k8s.io
+    version: v1
+    kind: NetworkPolicy
+    name: argocd-notifications-controller-network-policy
+  patch: "$patch: delete\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\n\
+    metadata:\n  name: argocd-notifications-controller-network-policy\n"
+- target:
+    kind: Deployment
+  patch: '[{"op": "add", "path": "/spec/template/spec/nodeSelector/astracode.io~1node-role",
+    "value": "app"}]'
+- target:
+    kind: StatefulSet
+  patch: '[{"op": "add", "path": "/spec/template/spec/nodeSelector/astracode.io~1node-role",
+    "value": "app"}]'
+- target:
+    kind: StatefulSet
+    name: argocd-application-controller
+  patch: '[{"op": "add", "path": "/spec/template/spec/containers/0/resources", "value":
+    {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "1", "memory":
+    "1Gi"}}}]'
+- target:
+    kind: Deployment
+    name: argocd-server
+  patch: '[{"op": "add", "path": "/spec/template/spec/containers/0/resources", "value":
+    {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory":
+    "256Mi"}}}]'
+- target:
+    kind: Deployment
+    name: argocd-repo-server
+  patch: '[{"op": "add", "path": "/spec/template/spec/containers/0/resources", "value":
+    {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "1", "memory":
+    "512Mi"}}}]'
+- target:
+    kind: Deployment
+    name: argocd-redis
+  patch: '[{"op": "add", "path": "/spec/template/spec/containers/0/resources", "value":
+    {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory":
+    "256Mi"}}}]'
+- patch: "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: argocd-cmd-params-cm\n\
+    data:\n  server.insecure: 'true'\n  server.rootpath: /argocd\n  server.basehref:\
+    \ /argocd\n"
+- patch: "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: argocd-cm\ndata:\n \
+    \ url: https://staging.astracode.app/argocd\n  users.anonymous.enabled: 'false'\n\
+    \  exec.enabled: 'false'\n  admin.enabled: 'false'\n  accounts.deployer: login\n"
+- patch: "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: argocd-rbac-cm\ndata:\n\
+    \  policy.default: role:readonly\n  policy.csv: 'p, role:deployer, applications,\
+    \ sync, astracode/*, allow\n\n    p, role:deployer, logs, get, astracode/*, allow\n\
+    \n    g, deployer, role:deployer\n\n    '\n  scopes: '[groups]'\n"
