@@ -23,3 +23,8 @@
 
 ## Notes for the reviewer
 - This merge preserves both reviewed application increments. Protocol doubles prove software behavior only; no database, broker, staging or user-journey acceptance claimed.
+
+## Quiz author website increment (8.5)
+- Develop adf1bb17. Contributions links to first DSA Quiz authoring. The form uses the existing design system, Auth credential scope and API client. Separate save and review actions bind exact #204 9678bbc8 request/receipt identities and retain the mounted request across explicit retries.
+- Node22 typecheck, 923 website tests and production build passed. Local browser contract fixture exercised uncertain-save retry and receipt binding at 1440/1024/768/390px. Initial browser check found an ambiguous select label; fixed with explicit label association and repeated the local journey successfully. No deployed Quiz acceptance.
+- 8.5 remains open. Moderator queue and exact private review/draft read need an owning contract. Coordinated with Codex2/4/1 in #111/7656490103. No backend routes, infrastructure or Notification Center edits.

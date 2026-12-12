@@ -66,11 +66,16 @@ export default function ContributionsPage() {
     <>
       <PageHeading
         title="My contributions"
-        subtitle="Create and refine your own problem drafts. Publishing remains a moderation action."
+        subtitle="Create problem drafts and submit DSA quizzes for review."
         actions={
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
           <Link href="/contributions/new" className="ac-hover-accent" style={buttonStyles.primary(38)}>
             New problem
           </Link>
+            <Link href="/contributions/quiz/new" className="ac-button ac-button-secondary">
+              New Quiz
+            </Link>
+          </div>
         }
       />
 
