@@ -207,6 +207,12 @@ BEGIN
            ON public.digest_requests TO notification_runtime;
          GRANT UPDATE(calls,window_started_at,window_calls) ON public.digest_rpc_operations TO notification_runtime;
         END IF;
+        IF to_regclass('public.notification_email_candidate_state') IS NOT NULL THEN
+            GRANT INSERT(attempt_id), UPDATE(decision,outcome)
+                ON public.notification_email_candidate_state TO notification_runtime;
+            GRANT UPDATE(outcome_revision,contest_committed_at,report_pending,report_next_at)
+                ON public.attempt_evidence TO notification_runtime;
+        END IF;
         RETURN;
     END IF;
     -- Problem lifecycle runtime grants for the authoritative version-8 prefix.
