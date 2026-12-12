@@ -27,5 +27,32 @@
       "evidence": null
     }
   },
-  "evidence": {}
+  "evidence": {
+    "realtime.C04.76269f81-owning-sql": {
+      "kind": "owning_sql_acceptance",
+      "change_id": "add-notification-realtime",
+      "task_id": "C04",
+      "subject_sha": "76269f81bdda6d6c47bdf421f87bda4785978639",
+      "reference": "https://github.com/nvawntien/astracode/issues/98#issuecomment-7655335923",
+      "resource_authorization_ref": "https://github.com/nvawntien/astracode/issues/98#issuecomment-7655289567",
+      "result": "passed",
+      "scope": "owning_db",
+      "commands": [
+        "make test-notification-db SLICE=realtime",
+        "TestRealtimeReplicaAcceptance"
+      ],
+      "verified_at": "2026-12-12T16:12:31.852886Z",
+      "verification_method": "authorized_local_owning_fixture",
+      "verified_by": "Codex12; Codex11 independently verified Docker inventory absence",
+      "cleanup_verified": true,
+      "elapsed_seconds": 85.986489,
+      "test_seconds": 58.08,
+      "member_assertion_seconds": 58.01,
+      "postgres_major_minor": "15.6",
+      "notification_schema": 3,
+      "receipt_sha256": "145c70b569fc09904136a43d6ff20bf536b03d5ab2d35a3bc5c39fc1d6f29125",
+      "test_log_sha256": "dcbc69a6b4a1edc071376773aa1c2abfb4ef8856e6d13391db80e3a49d991775",
+      "synthetic": false
+    }
+  }
 }

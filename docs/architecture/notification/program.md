@@ -24,7 +24,7 @@ design, tasks and progress, and exclusive behavioral delta or explicit structura
 | integration / integrate-notifications-core | Central integration | Reviewed feature merges; approved GOV-01 timing if archives pending | NC-01/06/09 | I01–I07 |
 | smtp / extract-shared-smtp-transport | Central Auth/shared transport | Own Gate 1; Auth regression boundary | Structural refactor, skip_specs | S01–S05 |
 
-**Foundation F01–F09 source acceptance is9/9; independent technical Gate2 accepted at f437e1b6. Formal protected review/merge and staging/archive/F-READY remain pending. Member progress remains authoritative in child PRs.** Twelve requirement identifiers and T01–T14 program-card identifiers remain
+**Foundation F01–F09 source acceptance is 9/9. The reviewed Foundation [PR95](https://github.com/nvawntien/astracode/pull/95) merged as `e0cca3ab`. F-READY remains unpublished. Member progress remains authoritative in child PRs.** Twelve requirement identifiers and T01–T14 program-card identifiers remain
 stable. Proposals are under `openspec/changes/<change-id>`; after official archive their dated locations are
 resolved by change ID, not hardcoded active-directory links. The planning checker supports either location.
 There is no copied behavioral requirement in two child deltas. Canonical specs/Accepted ADRs/events are untouched.
@@ -143,8 +143,7 @@ its task checkbox and its exclusive `children/<change-id>.json` record. The cent
 scope and gate/lifecycle receipts; child owners submit task evidence without a shared-ledger edit. Commit the
 two child-owned paths together; permanent CI rejects partial or foreign updates. See the validation README.
 
-Foundation source acceptance is complete, but F-READY remains unpublished and formal protected Gate2,
-merge, staging, archive and post-merge verification are still pending. See [Foundation implementation](../../../services/notification/README.md).
+The merged Foundation schema 3 was verified in the [integrated S2 release](https://github.com/nvawntien/astracode/issues/94#issuecomment-7655253040). The canonical Foundation record still needs reconciled lifecycle transitions, mapped independent staging evidence, an actual archive receipt and post-archive publication verification. See [Foundation implementation](../../../services/notification/README.md).
 
 ## Focused Gate 2 corrections
 
@@ -233,9 +232,7 @@ prerequisite, not a repeated Orchestrator authorization gate. Larger/managed cam
   incident holds the position, no automatic acknowledgement/skip. B03/B05 candidate sourceac49e47d has actual
   SQL evidence; source-only promotion/catalog/grants/startup and Member3's concrete BatchStore agreement
   remain central/affected-owner work before schema/helper adoption. Never edit00001/00002 or fabricate that agreement.
-- F01–F09 source acceptance remains9/9, not F-READY. Protected formal review/last-push approval, merge,
-  authorized staging/archive and postmerge publication remain real lifecycle blockers, not blockers to the
-  standing local member work. ready_commit stays null. Managed email and all unproven workers stay disabled.
+- The reviewed Foundation merge exists; the canonical independent staging, archive and post-archive publication receipts remain open. The F-READY commit stays null. The authorized C04 schema 3 fixture passed in 58.08 s, with 85.986489 s total and independently verified removal. Its exact evidence is in the Realtime child record and [Issue98](https://github.com/nvawntien/astracode/issues/98#issuecomment-7655335923).
 
 Members record blockers and exact test evidence in their own progress.md and namespaced child record;
 central owns shared ledger/migrations/interfaces/generation/selectors. Share actual committed test names and
