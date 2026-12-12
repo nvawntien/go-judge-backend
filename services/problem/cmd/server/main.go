@@ -3,12 +3,15 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -17,6 +20,7 @@ import (
 	"go-judge-system/pkg/outbox"
 	"go-judge-system/services/problem/internal/container"
 
+	"github.com/IBM/sarama"
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 )
@@ -36,7 +40,7 @@ const (
 // owning schema and authenticated Kafka profile are enrolled.
 type moderationBinding struct {
 	verifyGrants  func(context.Context, *sql.DB) error
-	brokerProfile json.RawMessage
+	brokerProfile config.KafkaConfig
 	owner         string
 }
 
@@ -57,13 +61,75 @@ func main() {
 	}
 }
 
-func executeProblem(args []string, in io.Reader, out io.Writer, loadModeration func(*config.Config) (*moderationBinding, error), factory func(json.RawMessage) (outbox.Transport, error)) error {
-	// The factory and binding are supplied together when the owning authenticated
-	// profile and schema are enrolled. Legacy startup uses no moderation binding.
-	if loadModeration != nil && factory == nil {
+func executeProblem(args []string, in io.Reader, out io.Writer, loadModeration func(*config.Config) (*moderationBinding, error), configure func(*sarama.Config, config.KafkaConfig) error) error {
+	if loadModeration != nil && configure == nil {
 		return errors.New("authenticated moderation sender is not enrolled")
 	}
-	return runCommand(args, in, out, factory, func() error { return runServer(loadModeration) })
+	var factory func(json.RawMessage) (outbox.Transport, error)
+	if configure != nil {
+		factory = func(raw json.RawMessage) (outbox.Transport, error) {
+			profile, err := decodeModerationBrokerProfile(raw)
+			if err != nil {
+				return nil, err
+			}
+			brokers, client, err := configureModerationBroker(profile, configure)
+			if err != nil {
+				return nil, err
+			}
+			return outbox.NewSaramaTransport(brokers, client)
+		}
+	}
+	return runCommand(args, in, out, factory, func() error { return runServer(loadModeration, configure) })
+}
+
+func decodeModerationBrokerProfile(raw json.RawMessage) (config.KafkaConfig, error) {
+	var profile *config.KafkaConfig
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&profile); err != nil || profile == nil {
+		return config.KafkaConfig{}, errors.New("invalid moderation broker profile")
+	}
+	if err := decoder.Decode(new(json.RawMessage)); err != io.EOF {
+		return config.KafkaConfig{}, errors.New("invalid moderation broker profile")
+	}
+	// The matching parent always sends this struct's canonical JSON. Comparing
+	// the encoded form also rejects duplicate and case-folded keys, which Go's
+	// decoder accepts even with DisallowUnknownFields enabled.
+	canonical, err := json.Marshal(profile)
+	if err != nil || !bytes.Equal(bytes.TrimSpace(raw), canonical) {
+		return config.KafkaConfig{}, errors.New("invalid moderation broker profile")
+	}
+	return *profile, nil
+}
+
+// Use Codex2's shared Kafka configuration to construct verified client TLS.
+// Check the resulting transport so legacy plaintext defaults cannot enable
+// moderation in either the parent or the re-executed sender.
+func configureModerationBroker(profile config.KafkaConfig, configure func(*sarama.Config, config.KafkaConfig) error) ([]string, *sarama.Config, error) {
+	brokers := strings.Split(profile.Brokers, ",")
+	for i, broker := range brokers {
+		brokers[i] = strings.TrimSpace(broker)
+		host, port, err := net.SplitHostPort(brokers[i])
+		if err != nil || host == "" || port == "" {
+			return nil, nil, errors.New("invalid moderation broker endpoints")
+		}
+	}
+	client := sarama.NewConfig()
+	client.Version = sarama.V3_7_0_0
+	client.Net.DialTimeout = 5 * time.Second
+	client.Net.ReadTimeout = 10 * time.Second
+	client.Net.WriteTimeout = 10 * time.Second
+	client.Producer.Timeout = 10 * time.Second
+	if configure == nil || configure(client, profile) != nil {
+		return nil, nil, errors.New("moderation broker profile validation failed")
+	}
+	transport := client.Net.TLS.Config
+	if !client.Net.TLS.Enable || transport == nil || transport.InsecureSkipVerify ||
+		transport.MinVersion < tls.VersionTLS12 || transport.RootCAs == nil || transport.ServerName == "" ||
+		(len(transport.Certificates) == 0 && transport.GetClientCertificate == nil) {
+		return nil, nil, errors.New("moderation requires verified Kafka workload TLS")
+	}
+	return brokers, client, nil
 }
 
 func runCommand(args []string, in io.Reader, out io.Writer, factory func(json.RawMessage) (outbox.Transport, error), start func() error) error {
@@ -76,7 +142,7 @@ func runCommand(args []string, in io.Reader, out io.Writer, factory func(json.Ra
 	return outbox.ServeSender(in, out, moderationFrameLimit, factory)
 }
 
-func runServer(loadModeration func(*config.Config) (*moderationBinding, error)) error {
+func runServer(loadModeration func(*config.Config) (*moderationBinding, error), configure func(*sarama.Config, config.KafkaConfig) error) error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	cfg, err := config.LoadServerConfig()
@@ -99,14 +165,14 @@ func runServer(loadModeration func(*config.Config) (*moderationBinding, error)) 
 		return err
 	}
 
-	if err := server.run(ctx, moderation); err != nil && err != ctx.Err() {
+	if err := server.run(ctx, moderation, configure); err != nil && err != ctx.Err() {
 		return err
 	}
 	server.app.Logger.Info("Service shutdown completed", zap.String("event", "service.shutdown.completed"))
 	return nil
 }
 
-func (s *problemServer) run(ctx context.Context, moderation *moderationBinding) (err error) {
+func (s *problemServer) run(ctx context.Context, moderation *moderationBinding, configure func(*sarama.Config, config.KafkaConfig) error) (err error) {
 	if moderation == nil {
 		return s.app.RunContext(ctx)
 	}
@@ -118,9 +184,12 @@ func (s *problemServer) run(ctx context.Context, moderation *moderationBinding) 
 	if err := verifyModerationGrants(ctx, primary, moderation.verifyGrants); err != nil {
 		return err
 	}
-	profile := bytes.TrimSpace(moderation.brokerProfile)
-	if len(profile) == 0 || profile[0] != '{' || !json.Valid(profile) || moderation.owner == "" {
-		return errors.New("moderation broker profile or worker identity is missing")
+	if _, _, err := configureModerationBroker(moderation.brokerProfile, configure); err != nil {
+		return err
+	}
+	profile, err := json.Marshal(moderation.brokerProfile)
+	if err != nil {
+		return errors.New("could not encode moderation broker profile")
 	}
 
 	executable, err := os.Executable()
