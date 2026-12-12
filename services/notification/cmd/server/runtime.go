@@ -72,7 +72,7 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool) (*container.App, fu
 	if os.Getenv("NOTIFICATION_ENABLE_MODERATION") == "true" {
 		brokerStartup, stopBrokerStartup := context.WithTimeout(ctx, 5*time.Second)
 		defer stopBrokerStartup()
-		group, openErr := notificationKafka.OpenModerationGroup(brokerStartup, os.Getenv("KAFKA_BROKERS"))
+		group, openErr := notificationKafka.OpenModerationGroup(brokerStartup, moderationBrokerProfile(os.Getenv))
 		if openErr != nil {
 			if app.Close(context.Background()) != nil {
 				// Main must terminate; do not release shared dependencies under a live worker.
@@ -102,9 +102,22 @@ func validateModerationSelection(getenv func(string) string) error {
 	case "", "false":
 		return nil
 	case "true":
-		if getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" {
+		if getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" && getenv("KAFKA_TLS_ENABLED") == "true" {
 			return nil
 		}
 	}
-	return errors.New("Notification moderation requires enabled Inbox/Realtime and explicit supported selection")
+	return errors.New("Notification moderation requires Inbox/Realtime and authenticated Kafka")
+}
+
+func moderationBrokerProfile(getenv func(string) string) config.KafkaConfig {
+	return config.KafkaConfig{
+		Brokers: getenv("KAFKA_BROKERS"),
+		TLS: config.KafkaTLSConfig{
+			Enabled:    getenv("KAFKA_TLS_ENABLED") == "true",
+			CAFile:     getenv("KAFKA_TLS_CA_FILE"),
+			CertFile:   getenv("KAFKA_TLS_CERT_FILE"),
+			KeyFile:    getenv("KAFKA_TLS_KEY_FILE"),
+			ServerName: getenv("KAFKA_TLS_SERVER_NAME"),
+		},
+	}
 }
