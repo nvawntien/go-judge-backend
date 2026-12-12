@@ -7,8 +7,12 @@ trap 'rm -rf "$TEMP_DIR"' EXIT
 
 readonly MOCK_COMMAND="$TEMP_DIR/kafka-topics-mock"
 readonly MOCK_LOG="$TEMP_DIR/arguments.log"
+readonly TIMEOUT_LOG="$TEMP_DIR/timeout-arguments.log"
 readonly INIT_SCRIPT="$TEMP_DIR/kafka-init.sh"
 readonly COMMAND_CONFIG="$TEMP_DIR/client.properties"
+readonly MOCK_BIN="$TEMP_DIR/bin"
+
+mkdir -p "$MOCK_BIN"
 
 cat >"$MOCK_COMMAND" <<'MOCK'
 #!/usr/bin/env bash
@@ -21,6 +25,26 @@ printf '\n' >> "$KAFKA_MOCK_LOG"
 MOCK
 chmod +x "$MOCK_COMMAND"
 
+cat >"$MOCK_BIN/timeout" <<'MOCK'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'TIMEOUT' >> "$KAFKA_TIMEOUT_LOG"
+for arg in "$@"; do
+  printf '|%s' "$arg" >> "$KAFKA_TIMEOUT_LOG"
+done
+printf '\n' >> "$KAFKA_TIMEOUT_LOG"
+if [[ "$#" -lt 4 || "$1" != -k || "$2" != 2s || "$3" != 15s ]]; then
+  exit 125
+fi
+calls=$(wc -l <"$KAFKA_TIMEOUT_LOG")
+if [[ "${KAFKA_MOCK_TIMEOUT_FAIL_ON:-}" == "$calls" ]]; then
+  exit 124
+fi
+shift 3
+exec "$@"
+MOCK
+chmod +x "$MOCK_BIN/timeout"
+
 sed "s|readonly KAFKA_TOPICS_COMMAND=\"/opt/bitnami/kafka/bin/kafka-topics.sh\"|readonly KAFKA_TOPICS_COMMAND=\"$MOCK_COMMAND\"|" \
   "$SCRIPT_DIR/kafka-init.sh" >"$INIT_SCRIPT"
 chmod +x "$INIT_SCRIPT"
@@ -31,12 +55,15 @@ fail() {
 }
 
 run_init() {
-  KAFKA_MOCK_LOG="$MOCK_LOG" "$@" bash "$INIT_SCRIPT"
+  PATH="$MOCK_BIN:$PATH" KAFKA_MOCK_LOG="$MOCK_LOG" KAFKA_TIMEOUT_LOG="$TIMEOUT_LOG" "$@" bash "$INIT_SCRIPT"
 }
 
 : >"$MOCK_LOG"
+: >"$TIMEOUT_LOG"
 run_init env -u KAFKA_TLS_ENABLED -u KAFKA_COMMAND_CONFIG || fail "plaintext compatibility run failed"
 [[ $(wc -l <"$MOCK_LOG") -eq 5 ]] || fail "plaintext run did not issue five CLI calls"
+[[ $(wc -l <"$TIMEOUT_LOG") -eq 5 ]] || fail "plaintext run did not bound all five CLI calls"
+awk -F'|' '$1 != "TIMEOUT" || $2 != "-k" || $3 != "2s" || $4 != "15s" { exit 1 } END { if (NR != 5) exit 1 }' "$TIMEOUT_LOG" || fail "CLI timeout bounds differ from -k 2s 15s"
 if grep -q -- '--command-config' "$MOCK_LOG"; then
   fail "plaintext run unexpectedly passed a command config"
 fi
@@ -49,10 +76,14 @@ cat >"$COMMAND_CONFIG" <<'PROPERTIES'
 security.protocol=SSL
 ssl.truststore.location=/fixture/ca.p12
 ssl.keystore.location=/fixture/client.p12
+ssl.endpoint.identification.algorithm=https
 PROPERTIES
 : >"$MOCK_LOG"
+: >"$TIMEOUT_LOG"
 run_init env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$COMMAND_CONFIG" || fail "TLS run failed"
 [[ $(wc -l <"$MOCK_LOG") -eq 5 ]] || fail "TLS run did not issue five CLI calls"
+[[ $(wc -l <"$TIMEOUT_LOG") -eq 5 ]] || fail "TLS run did not bound all five CLI calls"
+awk -F'|' '$1 != "TIMEOUT" || $2 != "-k" || $3 != "2s" || $4 != "15s" { exit 1 } END { if (NR != 5) exit 1 }' "$TIMEOUT_LOG" || fail "TLS CLI timeout bounds differ from -k 2s 15s"
 awk -F'|' -v config="$COMMAND_CONFIG" '
   $1 != "CALL" { exit 1 }
   {
@@ -79,5 +110,21 @@ expect_rejected_before_cli malformed-boolean env KAFKA_TLS_ENABLED=yes -u KAFKA_
 expect_rejected_before_cli disabled-profile env KAFKA_TLS_ENABLED=false KAFKA_COMMAND_CONFIG="$COMMAND_CONFIG"
 printf 'security.protocol=PLAINTEXT\n' >"$TEMP_DIR/invalid.properties"
 expect_rejected_before_cli invalid-client-config env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$TEMP_DIR/invalid.properties"
+cat >"$TEMP_DIR/verification-disabled.properties" <<'PROPERTIES'
+security.protocol=SSL
+ssl.truststore.location=/fixture/ca.p12
+ssl.keystore.location=/fixture/client.p12
+ssl.endpoint.identification.algorithm=none
+PROPERTIES
+expect_rejected_before_cli endpoint-verification-disabled env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$TEMP_DIR/verification-disabled.properties"
 
-echo "PASS: kafka-init plaintext compatibility, TLS CLI propagation, and fail-closed validation"
+: >"$MOCK_LOG"
+: >"$TIMEOUT_LOG"
+if run_init env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$COMMAND_CONFIG" KAFKA_MOCK_TIMEOUT_FAIL_ON=2 >"$TEMP_DIR/timeout-failure.out" 2>&1; then
+  fail "simulated bounded CLI timeout was ignored"
+fi
+[[ $(wc -l <"$TIMEOUT_LOG") -eq 2 ]] || fail "simulated timeout did not reach the first topic operation"
+[[ $(wc -l <"$MOCK_LOG") -eq 1 ]] || fail "script continued after the first timed-out topic operation"
+grep -Fq 'CALL|--bootstrap-server|kafka:9092|--command-config|'"$COMMAND_CONFIG"'|--list' "$MOCK_LOG" || fail "timeout regression did not preserve readiness invocation"
+
+echo "PASS: kafka-init TLS verification, bounded CLI calls, plaintext compatibility, and fail-closed validation"

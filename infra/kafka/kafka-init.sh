@@ -4,7 +4,8 @@ set -euo pipefail
 readonly KAFKA_BOOTSTRAP_SERVER="${KAFKA_BOOTSTRAP_SERVER:-kafka:9092}"
 readonly KAFKA_TOPICS_COMMAND="/opt/bitnami/kafka/bin/kafka-topics.sh"
 readonly KAFKA_COMMAND_CONFIG="${KAFKA_COMMAND_CONFIG:-}"
-readonly KAFKA_READY_MAX_ATTEMPTS=30
+# Leave margin under kafka-init's 600-second Job deadline, including timeout kill grace.
+readonly KAFKA_READY_MAX_ATTEMPTS=25
 readonly KAFKA_READY_RETRY_SECONDS=2
 
 kafka_tls_enabled=false
@@ -34,14 +35,31 @@ property_has_value() {
   ' "$KAFKA_COMMAND_CONFIG"
 }
 
+property_is_https() {
+  awk -F= '
+    /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+    {
+      key = $1
+      value = substr($0, index($0, "=") + 1)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", key)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+      if (key == "ssl.endpoint.identification.algorithm") {
+        count++
+        if (tolower(value) == "https") found = 1
+      }
+    }
+    END { exit !(count == 1 && found) }
+  ' "$KAFKA_COMMAND_CONFIG"
+}
+
 if [[ "$kafka_tls_enabled" == true ]]; then
   if [[ -z "$KAFKA_COMMAND_CONFIG" || ! -f "$KAFKA_COMMAND_CONFIG" || ! -r "$KAFKA_COMMAND_CONFIG" || ! -s "$KAFKA_COMMAND_CONFIG" ]]; then
     echo "TLS requires a readable, nonempty KAFKA_COMMAND_CONFIG file." >&2
     exit 1
   fi
   if ! property_has_value security.protocol || ! grep -Eq '^[[:space:]]*security\.protocol[[:space:]]*=[[:space:]]*SSL[[:space:]]*$' "$KAFKA_COMMAND_CONFIG" ||
-    ! property_has_value ssl.truststore.location || ! property_has_value ssl.keystore.location; then
-    echo "KAFKA_COMMAND_CONFIG must define SSL protocol and client truststore/keystore locations." >&2
+    ! property_has_value ssl.truststore.location || ! property_has_value ssl.keystore.location || ! property_is_https; then
+    echo "KAFKA_COMMAND_CONFIG must define SSL, client truststore/keystore locations, and HTTPS endpoint verification." >&2
     exit 1
   fi
 elif [[ -n "$KAFKA_COMMAND_CONFIG" ]]; then
@@ -54,7 +72,7 @@ kafka_topics() {
   if [[ -n "$KAFKA_COMMAND_CONFIG" ]]; then
     args+=(--command-config "$KAFKA_COMMAND_CONFIG")
   fi
-  "$KAFKA_TOPICS_COMMAND" "${args[@]}" "$@"
+  timeout -k 2s 15s "$KAFKA_TOPICS_COMMAND" "${args[@]}" "$@"
 }
 
 wait_for_kafka_protocol() {
