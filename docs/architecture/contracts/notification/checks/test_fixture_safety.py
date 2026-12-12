@@ -447,6 +447,21 @@ class Safety(unittest.TestCase):
         self.assertNotIn('-tags=notification_fixture',compile)
         self.assertFalse(any('down' in a or 'version_rejection' in a for a,_ in f.calls))
         catalog=next(a for a,_ in f.calls if any('FROM pg_tables' in part for part in a))
-        self.assertIn('count(*)=12',' '.join(catalog))
+        expected=20 if (ROOT/'services/notification/migrations/00004_digest_coordination.sql').exists() else 12
+        self.assertIn('count(*)='+str(expected),' '.join(catalog))
         self.assertIn('notification_db',catalog)
         self.assertIn('image_identity',s.receipt)
+
+    def test_coordination_runs_managed_setup_only_after_ordinary_sql_groups(self):
+        code,s,f=self.execute(plan='coordination')
+        self.assertEqual(code,0)
+        stages=[c['stage'] for c in s.receipt['commands']]
+        ordinary=['TestDigestNumberedPrefixFanoutSQL','TestCoordinationRuntimePrivilegesSQL',
+                  'TestModerationSQLAtomicity','TestModerationSQLReplayAndConflict','TestModerationSQLPrivacy']
+        self.assertEqual([stage for stage in stages if stage.startswith('Test')],ordinary+['TestManagedRuntimeRoleSQL'])
+        self.assertLess(stages.index(ordinary[-1]),stages.index('managed_identities'))
+        self.assertLess(stages.index('managed_grants'),stages.index('TestManagedRuntimeRoleSQL'))
+        self.assertIn('infra/postgres/managed/owner.sql',s.receipt['artifact_sha256'])
+        catalog=next(a for a,_ in f.calls if any('FROM pg_tables' in part for part in a))
+        self.assertIn('count(*)=20',' '.join(catalog))
+        self.assertTrue(s.receipt['cleanup_verified'])
