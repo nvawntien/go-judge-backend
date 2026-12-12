@@ -260,6 +260,14 @@ func (r *problemRepository) Create(ctx context.Context, problem *entity.Problem)
 		return err
 	}
 
+	// Keep legacy catalog creation in the authoritative census. This anchor
+	// records identity only; ordinary creation creates no review or evidence.
+	if err := tx.Exec(`INSERT INTO public.review_contents(id,kind,problem_id,author_id,track)
+  VALUES (pg_catalog.gen_random_uuid(),'problem',?,?::uuid,?)`, dao.ID, dao.AuthorID, dao.Track).Error; err != nil {
+		tx.Rollback()
+		return err
+	}
+
 	if err := syncProblemTags(tx, dao.ID, problem.Tags); err != nil {
 		tx.Rollback()
 		return err

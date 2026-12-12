@@ -126,7 +126,7 @@ func runProblemRace(t *testing.T, ctx context.Context, db *gorm.DB, repo outboun
 func TestProblemMutationPostgresConcurrency(t *testing.T) {
 	db, repo, tags := mutationFixture(t)
 	packages := postgres.NewTestCaseRepository(db)
-	owner := auth.Claims{UserID: "owner", Role: rbac.RoleUser}
+	owner := auth.Claims{UserID: "7987fc78-ff02-42b8-b5ae-afac7a346b54", Role: rbac.RoleUser}
 	staff := auth.Claims{UserID: "staff", Role: rbac.RoleModerator}
 	tag := &entity.Tag{Name: "Race fixture", Slug: "race-fixture", IsActive: true}
 	requireMutation(t, tags.Create(context.Background(), tag))
@@ -147,9 +147,15 @@ func TestProblemMutationPostgresConcurrency(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
 			slug := strings.ReplaceAll(tc.name, " ", "-")
-			p := entity.NewProblem("Original", slug, "description", "input", "output", entity.Easy, nil, nil, nil, nil, 1000, 256, "owner")
+			p := entity.NewProblem("Original", slug, "description", "input", "output", entity.Easy, nil, nil, nil, nil, 1000, 256, owner.UserID)
 			p.IsHidden = true
 			requireMutation(t, repo.Create(ctx, p))
+			var tracked bool
+			requireMutation(t, db.WithContext(ctx).Raw(`SELECT EXISTS (SELECT 1 FROM public.review_contents
+      WHERE problem_id=? AND kind='problem' AND author_id::text=? AND current_review_id IS NULL)`, p.ID, owner.UserID).Scan(&tracked).Error)
+			if !tracked {
+				t.Fatal("created Problem lacks its census anchor")
+			}
 			if tc.first == "delete" {
 				requireMutation(t, packages.Upsert(ctx, entity.NewTestCase(p.ID, "original.zip", 1, 1)))
 			}

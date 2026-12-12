@@ -18,6 +18,7 @@ import (
 	problemv1 "go-judge-system/pkg/pb/problem/v1"
 	"go-judge-system/services/problem/internal/domain/reviewdigest"
 
+	"go.uber.org/zap"
 	googlegrpc "google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -180,3 +181,54 @@ func (ca digestConformanceCA) roots() *x509.CertPool {
 }
 
 func digestCertificatePointer(cert tls.Certificate) *tls.Certificate { return &cert }
+
+func TestRuntimeDigestListenerRequiresVerifiedPeerAndExposesOnlyDigest(t *testing.T) {
+	ca := newDigestConformanceCA(t, 20)
+	serverCert := ca.issue(t, 21, "", false, false)
+	clientCert := ca.issue(t, 22, digestTestIdentity, true, false)
+	roots := ca.roots()
+	handler := digestTestServer(t, func(_ context.Context, _ string, _ reviewdigest.Instant, caller string) (reviewdigest.Snapshot, error) {
+		if caller != digestTestIdentity {
+			t.Error("Digest did not bind the verified certificate caller")
+			return reviewdigest.Snapshot{}, reviewdigest.ErrUnavailable
+		}
+		return digestTestSnapshot(), nil
+	})
+	trust := &tls.Config{
+		Certificates: []tls.Certificate{serverCert}, ClientCAs: roots, MinVersion: tls.VersionTLS13,
+		Time: func() time.Time { return digestTestNow },
+	}
+	if _, err := NewPrivateReviewDigestServer("127.0.0.1:0", handler, trust, nil, nil); err == nil {
+		t.Fatal("private Digest server accepted optional client verification")
+	}
+	trust.ClientAuth = tls.RequireAndVerifyClientCert
+	server, err := NewPrivateReviewDigestServer("127.0.0.1:0", handler, trust, zap.NewNop(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire := bufconn.Listen(64 * 1024)
+	done := make(chan struct{})
+	go func() { defer close(done); _ = server.server.Serve(wire) }()
+	t.Cleanup(func() { server.server.Stop(); _ = wire.Close(); <-done })
+	client, err := googlegrpc.NewClient("passthrough:///problem-digest-runtime",
+		googlegrpc.WithTransportCredentials(credentials.NewTLS(&tls.Config{
+			Certificates: []tls.Certificate{clientCert}, RootCAs: roots, ServerName: "digest.problem.test",
+			MinVersion: tls.VersionTLS13, Time: func() time.Time { return digestTestNow },
+		})),
+		googlegrpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return wire.DialContext(ctx) }),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	result, err := problemv1.NewReviewDigestServiceClient(client).GetWaitingReviewCounts(ctx, digestTestRequest())
+	if err != nil || result.GetSnapshotId() != digestTestSnapshot().ID {
+		t.Fatalf("wired Digest RPC result=%v err=%v", result, err)
+	}
+	err = client.Invoke(ctx, "/problem.v1.ProblemService/GetProblem", digestTestRequest(), &problemv1.GetWaitingReviewCountsResponse{})
+	if status.Code(err) != codes.Unimplemented {
+		t.Fatalf("public Problem method registered on Digest listener: %v", err)
+	}
+}

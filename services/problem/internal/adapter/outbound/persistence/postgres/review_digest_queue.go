@@ -7,9 +7,8 @@ import (
 	digest "go-judge-system/services/problem/internal/domain/reviewdigest"
 )
 
-// This observer is deliberately unregistered. The public constructor still
-// returns UNAVAILABLE. Data audit is necessary but cannot establish writer,
-// backfill, schema/grant or external-authority acceptance by itself.
+// The private Digest runtime selects this observer after schema enrollment.
+// Its per-call audit protects the result against missing or inconsistent rows.
 // One statement observes both populations and every current authority witness;
 // malformed rows never vanish through an inner join or become successful zeros.
 const reviewLifecycleQueueSQL = `WITH observed AS MATERIALIZED (

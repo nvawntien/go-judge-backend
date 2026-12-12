@@ -173,7 +173,7 @@ func runServer(loadModeration func(*config.Config) (*moderationBinding, error), 
 		return err
 	}
 
-	if err := server.run(ctx, moderation, configure); err != nil && err != ctx.Err() {
+	if err := server.runWithDigest(ctx, moderation, configure); err != nil && err != ctx.Err() {
 		return err
 	}
 	server.app.Logger.Info("Service shutdown completed", zap.String("event", "service.shutdown.completed"))
