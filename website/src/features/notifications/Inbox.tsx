@@ -37,7 +37,8 @@ export function InboxView({
   const [paginationRequest, setPaginationRequest] = useState<{ scope: object | null } | null>(null);
   const loadingMore = paginationRequest !== null && paginationRequest.scope === state.scopeKey;
   const canLoadMore = state.page < state.totalPages;
-  const expired = state.error?.kind === 'unauthorized';
+  const errorKind = state.streamStatus === 'unauthorized' ? 'unauthorized' : state.error?.kind;
+  const expired = errorKind === 'unauthorized';
   const showItems = state.items.length > 0 && !expired;
   const refresh = () => void inbox.refresh();
 
@@ -95,13 +96,16 @@ export function InboxView({
         tabIndex={showItems ? 0 : undefined}
       >
         <p className={styles.connection} role="status">
-          {!expired && state.streamStatus === 'reconnecting'
-            ? 'Reconnecting live updates…'
-            : !expired && state.streamStatus === 'unavailable'
-              ? 'Live updates are unavailable. Refresh to check for notifications.'
-              : null}
+          {!expired &&
+            (state.streamStatus === 'reconnecting'
+              ? 'Reconnecting live updates…'
+              : state.streamStatus === 'unavailable'
+                ? 'Live updates are unavailable. Refresh to check for notifications.'
+                : state.streamStatus === 'forbidden'
+                  ? 'Your account cannot receive live updates. You can refresh to check your inbox.'
+                  : null)}
         </p>
-        {!state.error && state.status === 'loading' && (
+        {!errorKind && state.status === 'loading' && (
           <div className={styles.feedback} role="status" aria-busy="true">
             <p>Loading notifications…</p>
             <div className={styles.skeleton} aria-hidden="true">
@@ -110,12 +114,12 @@ export function InboxView({
             </div>
           </div>
         )}
-        {!state.error && state.status === 'idle' && (
+        {!errorKind && state.status === 'idle' && (
           <div className={styles.feedback} role="status">
             <h3>Sign in to view notifications.</h3>
           </div>
         )}
-        {!state.error && state.status === 'empty' && (
+        {!errorKind && state.status === 'empty' && (
           <div className={styles.feedback} role="status">
             <span className={styles.emptyIcon}>
               <Icon.Bell size={22} />
@@ -124,8 +128,8 @@ export function InboxView({
             <p>New notifications will appear here.</p>
           </div>
         )}
-        {state.error && (
-          <NotificationFeedback error={state.error} onRetry={refresh} showItems={showItems} />
+        {errorKind && (
+          <NotificationFeedback kind={errorKind} onRetry={refresh} showItems={showItems} />
         )}
         {state.conflictError && state.error?.kind !== 'version_conflict' && !expired && (
           <p className={styles.conflict} role="alert">
@@ -241,24 +245,24 @@ function NotificationItem({
 }
 
 function NotificationFeedback({
-  error,
+  kind,
   onRetry,
   showItems,
 }: {
-  error: NotificationError;
+  kind: NotificationError['kind'];
   onRetry: () => void;
   showItems: boolean;
 }) {
   const [title, message] =
-    error.kind === 'unauthorized'
+    kind === 'unauthorized'
       ? ['Your session expired', 'Sign in again to view your notifications.']
-      : error.kind === 'forbidden'
+      : kind === 'forbidden'
         ? ['Notifications are unavailable', 'Your account cannot access notifications.']
-        : error.kind === 'unavailable'
+        : kind === 'unavailable'
           ? ['Notifications are temporarily unavailable', 'Please try again in a moment.']
-          : error.kind === 'network'
+          : kind === 'network'
             ? ['Could not connect to notifications', 'Check your connection and try again.']
-            : error.kind === 'version_conflict'
+            : kind === 'version_conflict'
               ? ['Notifications changed while loading', 'Refresh to sync the latest version.']
               : showItems
                 ? [
@@ -273,12 +277,12 @@ function NotificationFeedback({
         <h3>{title}</h3>
         <p>{message}</p>
       </div>
-      {error.kind === 'unauthorized' ? (
+      {kind === 'unauthorized' ? (
         <a href="/login" className={`ac-button ac-button-secondary ${styles.actionButton}`}>
           Sign in
         </a>
       ) : (
-        error.kind !== 'forbidden' && (
+        kind !== 'forbidden' && (
           <button
             type="button"
             className={`ac-button ac-button-secondary ${styles.actionButton}`}

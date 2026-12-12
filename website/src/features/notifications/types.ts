@@ -191,7 +191,7 @@ export interface NotificationInboxState {
   pendingReadIds: Readonly<Record<string, true>>;
   error: NotificationError | null;
   conflictError: NotificationError | null;
-  streamStatus?: 'reconnecting' | 'unavailable';
+  streamStatus?: 'reconnecting' | 'unavailable' | 'unauthorized' | 'forbidden';
 }
 
 export interface NotificationInvalidationSubscription {

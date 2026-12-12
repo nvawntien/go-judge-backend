@@ -3,6 +3,8 @@
 import { act, createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AppShell } from '../src/components/AppShell';
+import { ApiError } from '../src/lib/api';
+import { createNotificationInvalidationAdapter } from '../src/features/notifications/stream';
 import type {
   NotificationCredentialSource,
   ScopedNotificationApi,
@@ -207,17 +209,95 @@ it('announces stream recovery independently of REST and does not discard authori
   expect(dialog()?.textContent).toContain('Reconnecting live updates');
   expect(dialog()?.textContent).toContain('Contribution approved');
   expect(dialog()?.querySelector('[role="alert"]')).toBeNull();
-  await act(async () => subscriptions[0].onError?.(outage, false));
-  expect(dialog()?.textContent).toContain('Live updates are unavailable');
   await act(async () =>
     subscriptions[0].onEvent({
       type: 'notification.snapshot',
       data: { version: '1', unread_count: 1 },
     }),
   );
-  expect(dialog()?.textContent).not.toContain('Live updates are unavailable');
+  expect(dialog()?.textContent).not.toContain('Reconnecting live updates');
+  await act(async () => subscriptions[0].onError?.(outage, false));
+  expect(dialog()?.textContent).toContain('Live updates are unavailable');
   expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (1 unread)');
 });
+
+it.each([401, 403])(
+  'handles terminal ticket HTTP %i with an existing Inbox snapshot',
+  async (status) => {
+    vi.useFakeTimers();
+    const ticket = deferred<unknown>();
+    const requestTicket = vi.fn(() => new Promise(() => {})).mockReturnValueOnce(ticket.promise);
+    const stream = createNotificationInvalidationAdapter(auth.useAuth().notificationCredentials, {
+      requestTicket,
+    });
+    const callbacks: Subscription[] = [];
+    adapter = {
+      subscribe(options) {
+        callbacks.push(options);
+        return stream.subscribe(options);
+      },
+    };
+    view = await renderReact(tree(true));
+    await act(async () => notificationButton().click());
+    expect(dialog()?.textContent).toContain('Contribution approved');
+
+    await act(async () => ticket.reject(new ApiError('private fixture', status, 1)));
+    const refresh = dialog()!.querySelector<HTMLButtonElement>(
+      '[aria-label="Refresh notifications"]',
+    )!;
+    if (status === 401) {
+      expect(dialog()?.textContent).toContain('Your session expired');
+      expect(dialog()?.textContent).not.toContain('Contribution approved');
+      expect(notificationButton().getAttribute('aria-label')).toBe('Notifications');
+      expect(refresh.disabled).toBe(true);
+    } else {
+      expect(dialog()?.textContent).toContain('Your account cannot receive live updates');
+      vi.mocked(api.listMyNotifications).mockResolvedValueOnce(page('2', 0, readAt));
+      await act(async () => refresh.click());
+      expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (0 unread)');
+      expect(dialog()?.textContent).toContain('Your account cannot receive live updates');
+    }
+    expect(dialog()?.textContent).not.toContain('Reconnecting live updates');
+    expect(dialog()?.textContent).not.toContain('private fixture');
+    await act(async () => vi.advanceTimersByTimeAsync(60000));
+    expect(requestTicket).toHaveBeenCalledOnce();
+    expect(EventSource).not.toHaveBeenCalled();
+
+    const staleCallbacks = callbacks[0];
+    const lateCallbacks = async () => {
+      staleCallbacks.onEvent({
+        type: 'notification.snapshot',
+        data: { version: '999', unread_count: 99 },
+      });
+      staleCallbacks.onReconnect?.();
+      staleCallbacks.onError?.({ kind: 'network', message: 'fixture', retryable: true }, true);
+    };
+    const beforeRetirement = vi.mocked(api.listMyNotifications).mock.calls.length;
+    await act(lateCallbacks);
+    expect(api.listMyNotifications).toHaveBeenCalledTimes(beforeRetirement);
+    expect(dialog()?.textContent).not.toContain('99 unread');
+    expect(dialog()?.textContent).toContain(
+      status === 401 ? 'Your session expired' : 'Your account cannot receive live updates',
+    );
+
+    vi.mocked(api.listMyNotifications).mockResolvedValueOnce({
+      ...page('1', 0),
+      items: [],
+      total: 0,
+      total_pages: 0,
+    });
+    await act(async () => {
+      scope = {};
+      for (const listener of listeners) listener();
+    });
+    const afterRetirement = vi.mocked(api.listMyNotifications).mock.calls.length;
+    await act(lateCallbacks);
+    expect(api.listMyNotifications).toHaveBeenCalledTimes(afterRetirement);
+    expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (0 unread)');
+    expect(dialog()?.textContent).not.toContain('Contribution approved');
+    expect(dialog()?.textContent).toContain('You’re all caught up');
+  },
+);
 
 it('uses one controller for the Header badge and popup read action without a second inbox request', async () => {
   const read = deferred<ReadState>();
