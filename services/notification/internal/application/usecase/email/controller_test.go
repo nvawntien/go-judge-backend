@@ -338,6 +338,30 @@ func TestDecisionCategoryAndDeadlineValidation(t *testing.T) {
 	}
 }
 
+func TestEmailR2DeferredDecisionsRemainAdvisory(t *testing.T) {
+	decision := grantAt(time.Now())
+	decision.Decision = entity.DecisionDeferred
+	decision.Grant = nil
+	for _, category := range []entity.DecisionCategory{entity.EligibilityUncertain, entity.TriggerPending, entity.RetryBlocked} {
+		t.Run(string(category), func(t *testing.T) {
+			d := decision
+			d.Category = category
+			inside := d.Binding.StartsAt.Add(-time.Nanosecond)
+			d.RetryAfter = &inside
+			if err := ValidateDecision(d); err != nil {
+				t.Fatalf("rejected the approved r2 deferred category: %v", err)
+			}
+			if err := ValidateGranted(d); err != domain.ErrConflict {
+				t.Fatalf("deferred evidence was accepted as a grant: %v", err)
+			}
+			d.RetryAfter = &d.Binding.StartsAt
+			if err := ValidateDecision(d); err != domain.ErrConflict {
+				t.Fatalf("accepted a retry hint at the exclusive start: %v", err)
+			}
+		})
+	}
+}
+
 func TestLocalAndCallerDeadlinesDoNotRewriteAuthoritativeGrant(t *testing.T) {
 	for _, callerShorter := range []bool{false, true} {
 		t.Run(map[bool]string{false: "configured", true: "caller"}[callerShorter], func(t *testing.T) {
