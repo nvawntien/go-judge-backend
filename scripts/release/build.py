@@ -219,6 +219,11 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
                 "BUILD_TIME=" + timestamp,
                 "--build-arg",
                 "SOURCE_DATE_EPOCH=" + epoch,
+                *(
+                    ["--build-arg", "NEXT_PUBLIC_NOTIFICATIONS_ENABLED=true"]
+                    if name == "website" and kind == "canonical"
+                    else []
+                ),
                 "--file",
                 dockerfile,
                 context,
