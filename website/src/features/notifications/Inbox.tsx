@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type ComponentType } from 'react';
+import { useId, useRef, useState, type ComponentType } from 'react';
 import { AdminIcon } from '@/components/admin/AdminIcons';
 import { Icon, SkeletonBar } from '@/components/ui';
 import { timeAgo } from '@/lib/format';
@@ -34,6 +34,7 @@ export function InboxView({
 }) {
   const { state } = inbox;
   const titleId = useId();
+  const title = useRef<HTMLHeadingElement>(null);
   const [paginationRequest, setPaginationRequest] = useState<{ scope: object | null } | null>(null);
   const loadingMore = paginationRequest !== null && paginationRequest.scope === state.scopeKey;
   const canLoadMore = state.page < state.totalPages;
@@ -41,6 +42,10 @@ export function InboxView({
   const expired = errorKind === 'unauthorized';
   const showItems = state.items.length > 0 && !expired;
   const refresh = () => void inbox.refresh();
+  const retry = () => {
+    title.current?.focus();
+    refresh();
+  };
 
   const loadMore = async () => {
     if (loadingMore || !canLoadMore) return;
@@ -59,7 +64,9 @@ export function InboxView({
     <section className={styles.inbox} aria-labelledby={titleId}>
       <header className={styles.header}>
         <div>
-          <Heading id={titleId}>Notifications</Heading>
+          <Heading id={titleId} ref={title} tabIndex={-1}>
+            Notifications
+          </Heading>
           <p className={styles.summary} role="status" aria-atomic="true">
             {!expired && state.unreadCount !== null ? `${state.unreadCount} unread` : null}
           </p>
@@ -129,7 +136,7 @@ export function InboxView({
           </div>
         )}
         {errorKind && (
-          <NotificationFeedback kind={errorKind} onRetry={refresh} showItems={showItems} />
+          <NotificationFeedback kind={errorKind} onRetry={retry} showItems={showItems} />
         )}
         {state.conflictError && state.error?.kind !== 'version_conflict' && !expired && (
           <p className={styles.conflict} role="alert">
