@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -191,57 +192,6 @@ func TestPrimaryCommunityProducerConstructsWithoutSQLAndCanceledRunDoesNoWork(t 
 	}
 }
 
-func TestPrimaryCommunityProducerWaitForReadyCancellation(t *testing.T) {
-	for _, closed := range []bool{false, true} {
-		name := "unready"
-		if closed {
-			name = "ready closed"
-		}
-		t.Run(name, func(t *testing.T) {
-			db, mock := primaryCommunityProducerPool(t)
-			sender := &primaryCommunityFakeSender{}
-			producer, err := ProvidePrimaryCommunityProducer(db, sender, "problem-readiness-test")
-			if err != nil {
-				t.Fatal(err)
-			}
-			ready := make(chan struct{})
-			ctx, cancel := context.WithCancel(context.Background())
-			defer cancel()
-			if closed {
-				close(ready)
-				cancel()
-			}
-			done := make(chan error, 1)
-			go func() { done <- producer.runWhenReady(ctx, ready) }()
-			if !closed {
-				select {
-				case err := <-done:
-					t.Fatalf("relay returned before readiness or cancellation: %v", err)
-				case <-time.After(25 * time.Millisecond):
-				}
-				if sender.calls.Load() != 0 {
-					t.Fatal("unready relay invoked sender")
-				}
-				cancel()
-			}
-			select {
-			case err := <-done:
-				if !errors.Is(err, context.Canceled) {
-					t.Fatalf("readiness cancellation: %v", err)
-				}
-			case <-time.After(2 * time.Second):
-				t.Fatal("readiness wait failed to join after cancellation")
-			}
-			if sender.calls.Load() != 0 {
-				t.Fatal("canceled readiness wait invoked sender")
-			}
-			if err := mock.ExpectationsWereMet(); err != nil {
-				t.Fatal(err)
-			}
-		})
-	}
-}
-
 func TestPrimaryCommunityProducerRegistration(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	for _, name := range []string{"nil app", "nil router", "nil component", "missing relay", "missing handler", "duplicate", "valid"} {
@@ -293,5 +243,39 @@ func TestPrimaryCommunityProducerRegistration(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+func TestPrimaryCommunityProducerOwnsSupervisedSender(t *testing.T) {
+	db, mock := primaryCommunityProducerPool(t)
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	policy := sharedoutbox.DefaultPolicy()
+	sender, err := sharedoutbox.NewProcessSender(sharedoutbox.ProcessConfig{
+		Path: executable, Capacity: policy.Capacity, MaxFrame: 1 << 20,
+		Deadline: policy.SendTimeout, Cleanup: policy.CleanupTimeout,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	defer sender.Close(ctx)
+	if _, err := ProvidePrimaryCommunityProducer(db, sender, "problem-relay"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ProvidePrimaryCommunityProducer(db, sender, "second-runner"); !errors.Is(err, sharedoutbox.ErrInvalid) {
+		t.Fatalf("second runner reused the process sender: %v", err)
+	}
+	if err := sender.Close(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if stats := sender.Stats(); stats.Starts != 0 || stats.Reaped != 0 || sender.Active() != 0 {
+		t.Fatalf("idle composition launched a sender process: %+v", stats)
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatal(err)
 	}
 }

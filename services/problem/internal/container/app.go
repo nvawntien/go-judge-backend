@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	nethttp "net/http"
-	"os"
 	"os/signal"
 	"syscall"
 	"time"
@@ -39,89 +38,109 @@ func NewApp(
 }
 
 func (a *App) Run() error {
-	startupCtx, startupCancel := context.WithCancel(context.Background())
-	defer startupCancel()
-	metrics.Start(startupCtx, a.Metrics, a.Logger)
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	metrics.Start(ctx, a.Metrics, a.Logger)
 	defer a.Metrics.Close()
-	pkglogger.ServiceStarted(startupCtx, a.Logger, a.Router.Ready(), a.GRPC.Ready())
+	pkglogger.ServiceStarted(ctx, a.Logger, a.Router.Ready(), a.GRPC.Ready())
 	a.Router.SetupRoutes()
 
-	// Stop and join the existing bounded relay on every HTTP/gRPC exit path.
-	// No producer is started by the default, unregistered application.
-	producerCtx, stopProducer := context.WithCancel(startupCtx)
-	producerErrCh := make(chan error, 1)
-	producerDone := make(chan struct{})
+	var runProducer func(context.Context) error
 	if a.communityProducer != nil {
-		go func() {
-			defer close(producerDone)
-			producerErrCh <- a.communityProducer.runWhenReady(producerCtx, a.Router.Ready())
-		}()
-		defer func() { stopProducer(); <-producerDone }()
-	} else {
-		defer stopProducer()
+		runProducer = a.communityProducer.Run
 	}
-
-	httpPort := fmt.Sprintf("%d", a.Config.Server.Port)
-	grpcPort := fmt.Sprintf("%d", a.Config.Server.GRPCPort)
-	httpErrCh := make(chan error, 1)
-	grpcErrCh := make(chan error, 1)
-
-	go func() {
-		a.Logger.Info("Starting Problem Service HTTP server", zap.String("port", httpPort))
-		httpErrCh <- a.Router.Start(a.Config.Server.ListenAddress(a.Config.Server.Port))
-	}()
-
-	go func() {
-		a.Logger.Info("Starting Problem Service gRPC server", zap.String("port", grpcPort))
-		grpcErrCh <- a.GRPC.Start()
-	}()
-
-	signalCh := make(chan os.Signal, 1)
-	signal.Notify(signalCh, syscall.SIGINT, syscall.SIGTERM)
-	defer signal.Stop(signalCh)
-
-	select {
-	case err := <-producerErrCh:
-		if err == nil {
-			err = errors.New("moderation relay stopped")
-		}
-		// A stopped/unhealthy relay is a service failure, never a silent loss of
-		// publication progress while moderation continues accepting new commands.
-		return errors.Join(fmt.Errorf("moderation relay stopped: %w", err), a.shutdownHTTP(httpErrCh, grpcErrCh))
-	case err := <-httpErrCh:
-		a.GRPC.Stop()
-		grpcErr := <-grpcErrCh
-		if err != nil && !errors.Is(err, nethttp.ErrServerClosed) {
-			return errors.Join(fmt.Errorf("start HTTP server: %w", err), grpcErr)
-		}
-		return grpcErr
-	case err := <-grpcErrCh:
-		if err == nil {
-			err = errors.New("gRPC server stopped")
-		}
-		return errors.Join(fmt.Errorf("start gRPC server: %w", err), a.shutdownHTTP(httpErrCh, nil))
-	case sig := <-signalCh:
-		a.Logger.Info("shutdown signal received", zap.String("signal", sig.String()))
-		return a.shutdownHTTP(httpErrCh, grpcErrCh)
-	}
+	return a.runServers(ctx, 10*time.Second, runProducer)
 }
 
-func (a *App) shutdownHTTP(serverErrCh <-chan error, grpcErrCh <-chan error) error {
-	a.GRPC.Stop()
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+func (a *App) runServers(ctx context.Context, shutdownBudget time.Duration, runProducer func(context.Context) error) error {
+	workerCtx, stopWorker := context.WithCancel(ctx)
+	defer stopWorker()
+	var producerErr <-chan error
+	if runProducer != nil {
+		result := make(chan error, 1)
+		done := make(chan struct{})
+		producerErr = result
+		go func() {
+			defer close(done)
+			// A bind failure must not start the relay or leave it waiting for readiness.
+			for _, ready := range []<-chan struct{}{a.Router.Ready(), a.GRPC.Ready()} {
+				select {
+				case <-ready:
+				case <-workerCtx.Done():
+					return
+				}
+			}
+			if workerCtx.Err() == nil {
+				result <- runProducer(workerCtx)
+			}
+		}()
+		defer func() { stopWorker(); <-done }()
+	}
+
+	httpDone := make(chan error, 1)
+	grpcDone := make(chan error, 1)
+	go func() {
+		a.Logger.Info("Starting Problem Service HTTP server", zap.Int("port", a.Config.Server.Port))
+		httpDone <- a.Router.Start(a.Config.Server.ListenAddress(a.Config.Server.Port))
+	}()
+	go func() {
+		a.Logger.Info("Starting Problem Service gRPC server", zap.Int("port", a.Config.Server.GRPCPort))
+		grpcDone <- a.GRPC.Start()
+	}()
+
+	var cause error
+	select {
+	case err := <-producerErr:
+		if err == nil {
+			err = errors.New("unexpected relay exit")
+		}
+		cause = fmt.Errorf("moderation relay stopped: %w", err)
+	case err := <-httpDone:
+		httpDone = nil
+		cause = httpServerError(err)
+	case err := <-grpcDone:
+		grpcDone = nil
+		if err == nil {
+			err = errors.New("unexpected gRPC exit")
+		}
+		cause = fmt.Errorf("gRPC server stopped: %w", err)
+	case <-ctx.Done():
+		a.Logger.Info("Problem Service shutdown requested")
+	}
+	stopWorker()
+	return errors.Join(cause, a.shutdownServers(shutdownBudget, httpDone, grpcDone))
+}
+
+func (a *App) shutdownServers(budget time.Duration, httpDone, grpcDone <-chan error) error {
+	ctx, cancel := context.WithTimeout(context.Background(), budget)
 	defer cancel()
-
-	shutdownErr := a.Router.Shutdown(ctx)
-	serverErr := <-serverErrCh
-	if serverErr != nil && !errors.Is(serverErr, nethttp.ErrServerClosed) {
-		serverErr = fmt.Errorf("stop HTTP server: %w", serverErr)
-	} else {
-		serverErr = nil
+	grpcShutdown := make(chan error, 1)
+	go func() { grpcShutdown <- a.GRPC.Shutdown(ctx) }()
+	// Shutdown closes the listener and idle connections before draining
+	// admitted HTTP requests. An unrelated RPC cannot hold HTTP admission open.
+	shutdownErr := errors.Join(a.Router.Shutdown(ctx), <-grpcShutdown)
+	if httpDone != nil {
+		select {
+		case err := <-httpDone:
+			shutdownErr = errors.Join(shutdownErr, httpServerError(err))
+		case <-ctx.Done():
+			shutdownErr = errors.Join(shutdownErr, ctx.Err())
+		}
 	}
-
-	var grpcErr error
-	if grpcErrCh != nil {
-		grpcErr = <-grpcErrCh
+	if grpcDone != nil {
+		select {
+		case err := <-grpcDone:
+			shutdownErr = errors.Join(shutdownErr, err)
+		case <-ctx.Done():
+			shutdownErr = errors.Join(shutdownErr, ctx.Err())
+		}
 	}
-	return errors.Join(shutdownErr, serverErr, grpcErr)
+	return shutdownErr
+}
+
+func httpServerError(err error) error {
+	if err == nil || errors.Is(err, nethttp.ErrServerClosed) {
+		return nil
+	}
+	return fmt.Errorf("HTTP server stopped: %w", err)
 }

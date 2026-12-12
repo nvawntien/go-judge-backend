@@ -91,15 +91,3 @@ func (a *App) RegisterCommunityProducer(p *CommunityProducer) error {
 	a.communityProducer = p
 	return nil
 }
-
-// Router readiness is published after its server and listener exist. Waiting
-// here prevents an early relay failure from initiating shutdown before Start.
-// Cancellation also releases this wait when the HTTP listener fails to start.
-func (p *CommunityProducer) runWhenReady(ctx context.Context, ready <-chan struct{}) error {
-	select {
-	case <-ready:
-		return p.Run(ctx)
-	case <-ctx.Done():
-		return ctx.Err()
-	}
-}
