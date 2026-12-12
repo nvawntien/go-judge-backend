@@ -127,3 +127,5 @@ Task10/CM35–36 are reserved by170; preserve that independent delta when integr
 ## 12. Owner-transferred Moderator read slice (Community8.5)
 
 - [x] 12.1 Reuse accepted owning lifecycle/Claim/Decide; implement staff-only current Quiz queue and frozen submitted-revision detail, exact claim/capability projection, bounded keyset pagination, no-store, formal NON-BREAKING OpenAPI and authorization/privacy/lifecycle regressions. Preserve sealed migration/witness/Digest inputs. Task8.5 remains open until genuine integrated browser/runtime acceptance.
+
+- [x] 12.2 Audit complete Community layer/transport/authorization/composition boundaries against ADR0005/0007 and repository conventions; preserve03261e3f, coordinate cross-scope permanent contract/history findings with Codex5, and prepare real owning PostgreSQL negative/concurrent-claim/stale-state/frozen-content/receipt-retry integration tests. Compile/race validation is source evidence only; Codex5 retains actual SQL acceptance, PR/runtime/gateway adoption and genuine E2E.
