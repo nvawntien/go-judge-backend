@@ -607,9 +607,10 @@ export function useNotificationInbox({
       },
       onError(error, retrying = error.retryable) {
         if (!streamIsCurrent()) return;
-        const denied = error.kind === 'unauthorized' || error.kind === 'forbidden';
+        const { kind } = error;
+        const denied = kind === 'unauthorized' || kind === 'forbidden';
         streamTerminated = denied || !retrying;
-        const streamStatus = denied ? error.kind : retrying ? 'reconnecting' : 'unavailable';
+        const streamStatus = denied ? kind : retrying ? 'reconnecting' : 'unavailable';
         commit((current) => ({ ...current, streamStatus }));
       },
       onReconnect() {
