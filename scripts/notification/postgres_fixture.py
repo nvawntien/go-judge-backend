@@ -28,7 +28,9 @@ KAFKA_IMAGE='bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d
 EFFECT_TARGET_CANDIDATE='openspec/changes/add-notifications-core/contracts/effect-target-insert-guard.candidate.sql'
 EMAIL_CANDIDATE=Path('openspec/changes/add-notification-email-delivery/contracts')
 PLANS={
- 'email-delivery':(POSTGRES_PACKAGE,[],{'TestOfficialEmailDeliverySQL':'email_delivery_official_live_test.go'}),
+ 'email-delivery':(POSTGRES_PACKAGE,[],{
+  'TestReminderIntakeExactAliasesSQL':'reminder_intake_live_test.go',
+  'TestOfficialEmailDeliverySQL':'email_delivery_official_live_test.go'}),
  'email-candidate':(POSTGRES_PACKAGE,[],{
   'TestEmailCandidateSQLPostLockDeadline':'email_delivery_candidate_sql_test.go',
   'TestEmailCandidateSQLDurableInvariants':'email_delivery_campaign_sql_test.go'}),
