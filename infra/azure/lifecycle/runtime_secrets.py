@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from urllib.parse import urlsplit
 
 import release_profile as profiles
 from redis_acl import render
@@ -43,6 +44,17 @@ KEYS = {
     "minio-runtime": {"MINIO_ROOT_USER", "MINIO_ROOT_PASSWORD"},
     "postgres-runtime": {"POSTGRES_PASSWORD"},
 }
+AUTH_PRIVATE_DSN_ROLES = {
+    "AUTH_PRIVATE_DATABASE_URL": "auth_email_recipient_service",
+    "AUTH_PRIVATE_REVIEW_DATABASE_URL": "auth_review_account_service",
+    "AUTH_PRIVATE_DIRECTORY_DATABASE_URL": "auth_directory_service",
+}
+AUTH_PRIVATE_SECRET = "auth-private-runtime"
+AUTH_PRIVATE_KEYS = set(AUTH_PRIVATE_DSN_ROLES) | {
+    "AUTH_PRIVATE_NOTIFICATION_URI", "AUTH_PRIVATE_PROBLEM_URI",
+    "tls.crt", "tls.key", "client-ca.crt", "directory-signing-key",
+}
+
 OBSERVABILITY_KEYS = {
     "grafana-runtime": {"GF_SECURITY_ADMIN_USER", "GF_SECURITY_ADMIN_PASSWORD"},
     "observability-operator-ca": {"ca.crt"},
@@ -158,6 +170,48 @@ def deliver_runtime(settings, access):
     deliver_data(data)
 
 
+def generate_auth_private(values, public_password):
+    if set(values) != AUTH_PRIVATE_KEYS or any(not isinstance(v, str) or not v or "\0" in v for v in values.values()):
+        raise ValueError("unexpected Auth private secret fields")
+    passwords = {public_password}
+    for key, role in AUTH_PRIVATE_DSN_ROLES.items():
+        pairs = [item.split("=", 1) for item in values[key].split()]
+        if any(len(pair) != 2 for pair in pairs) or len({pair[0] for pair in pairs}) != len(pairs):
+            raise ValueError("duplicate or invalid Auth private DSN field")
+        dsn = dict(pairs)
+        expected = {"host": "postgres.astracode-app.svc", "port": "5432", "dbname": "auth_db",
+                    "user": role, "sslmode": "verify-full", "sslrootcert": "/run/astra/pg-ca/ca.crt"}
+        password = dsn.get("password", "")
+        if (set(dsn) != set(expected) | {"password"} or
+                any(dsn.get(key) != value for key, value in expected.items()) or
+                not re.fullmatch("[a-f0-9]{64}", password) or password in passwords):
+            raise ValueError("Auth private role, target or credential mismatch")
+        passwords.add(password)
+    identities = {values[key] for key in ("AUTH_PRIVATE_NOTIFICATION_URI", "AUTH_PRIVATE_PROBLEM_URI")}
+    if len(identities) != 2:
+        raise ValueError("distinct Auth private caller identities required")
+    for identity in identities:
+        uri = urlsplit(identity)
+        if (len(identity) > 256 or uri.scheme != "spiffe" or not uri.hostname or not uri.path or
+                uri.username is not None or uri.port is not None or "?" in identity or "#" in identity):
+            raise ValueError("invalid Auth private workload identity")
+    for key in ("tls.crt", "client-ca.crt"):
+        if not values[key].startswith("-----BEGIN CERTIFICATE-----"):
+            raise ValueError("Auth private TLS certificates required")
+    if "PRIVATE KEY-----" not in values["tls.key"]:
+        raise ValueError("Auth private TLS key required")
+    encoded = values["directory-signing-key"].strip()
+    if len(encoded) != 44 or len(base64.b64decode(encoded, validate=True)) != 32:
+        raise ValueError("invalid Auth Directory signing key")
+    return {AUTH_PRIVATE_SECRET: values}
+
+
+def deliver_auth_private(settings, access):
+    public = read_vault(settings["vault_host"], "auth-service-runtime", access)
+    values = read_vault(settings["vault_host"], AUTH_PRIVATE_SECRET, access, {AUTH_PRIVATE_SECRET})
+    deliver_data(generate_auth_private(values, public["DATABASE_PASSWORD"]))
+
+
 def deliver_observability(settings, access):
     # Separate explicit operation. Missing telemetry credentials never prevent
     # the existing core secret delivery/startup path.
@@ -210,8 +264,11 @@ if __name__ == "__main__":
     from host_services import identity_token
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--observability", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--observability", action="store_true")
+    mode.add_argument("--auth-private", action="store_true")
     args = parser.parse_args()
     settings = json.loads(Path("/etc/astracode/secret-loader.json").read_text())
     access = identity_token(settings["loader_client_id"], "https://vault.azure.net")
-    (deliver_observability if args.observability else deliver_runtime)(settings, access)
+    deliver = deliver_auth_private if args.auth_private else deliver_observability if args.observability else deliver_runtime
+    deliver(settings, access)
