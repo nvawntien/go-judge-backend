@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"go-judge-system/pkg/config"
+	"go-judge-system/pkg/kafka"
 	pkglogger "go-judge-system/pkg/logger"
 	"go-judge-system/pkg/outbox"
 	"go-judge-system/services/problem/internal/container"
@@ -54,9 +55,12 @@ func newProblemServer(app *container.App, primary *gorm.DB) *problemServer {
 }
 
 func main() {
-	if err := executeProblem(os.Args[1:], os.Stdin, os.Stdout, nil, nil); err != nil {
-		pkglogger.NewLogger(config.LoggerConfig{Service: "problem-service", Version: version}, "release").
-			Error("Problem Service stopped with failure", zap.String("error_type", "runtime"))
+	if err := executeProblem(os.Args[1:], os.Stdin, os.Stdout, nil, kafka.ConfigureTransport); err != nil {
+		// The supervised child's stdout carries frames only.
+		if len(os.Args) == 1 {
+			pkglogger.NewLogger(config.LoggerConfig{Service: "problem-service", Version: version}, "release").
+				Error("Problem Service stopped with failure", zap.String("error_type", "runtime"))
+		}
 		os.Exit(1)
 	}
 }
