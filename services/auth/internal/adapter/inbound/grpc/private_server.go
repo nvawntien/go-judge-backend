@@ -45,10 +45,10 @@ type PrivateServer struct {
 }
 
 // NewPrivateServer requires static server credentials, verified client roots and
-// TLS 1.2 or newer. Directory registration is optional until its dependency is promoted.
+// TLS 1.2 or newer. It registers the independently enabled Auth services.
 func NewPrivateServer(address string, transport *tls.Config, email *handler.EmailRecipientHandler, directory *handler.ModeratorDirectoryHandler) (*PrivateServer, error) {
-	if strings.TrimSpace(address) == "" || email == nil {
-		return nil, errors.New("private Auth listener requires an address and email handler")
+	if strings.TrimSpace(address) == "" || (email == nil && directory == nil) {
+		return nil, errors.New("private Auth listener requires an address and at least one handler")
 	}
 	if transport == nil || transport.MinVersion < tls.VersionTLS12 || transport.MinVersion > tls.VersionTLS13 ||
 		(transport.MaxVersion != 0 && (transport.MaxVersion < transport.MinVersion || transport.MaxVersion > tls.VersionTLS13)) ||
@@ -111,7 +111,9 @@ func NewPrivateServer(address string, transport *tls.Config, email *handler.Emai
 		googlegrpc.ConnectionTimeout(privateHandshakeTimeout),
 		googlegrpc.UnaryInterceptor(private.admit),
 	)
-	authv1.RegisterNotificationRecipientServiceServer(server, email)
+	if email != nil {
+		authv1.RegisterNotificationRecipientServiceServer(server, email)
+	}
 	if directory != nil {
 		authv1.RegisterModeratorDirectoryServiceServer(server, directory)
 	}
