@@ -22,12 +22,14 @@ spec:
       prune: false
       selfHeal: true
     syncOptions:
+      - FailOnSharedResource=true
       - ServerSideApply=true
       - ClientSideApplyMigration=false
       - RespectIgnoreDifferences=true
       - PrunePropagationPolicy=background
     retry:
       limit: 2
+      refresh: true
   ignoreDifferences:
     - group: ''
       kind: Secret
