@@ -174,7 +174,6 @@ acl() {
     bin acls --bootstrap-server "$endpoint" --command-config /fixture/admin.properties --add "$@" >/dev/null
 }
 acl --allow-principal User:CN=problem --operation Write --topic "$topic"
-acl --allow-principal User:CN=problem --operation IdempotentWrite --cluster
 acl --allow-principal User:CN=notification --operation Read --topic "$topic"
 acl --allow-principal User:CN=notification --operation Read --group "$group"
 acl --allow-principal User:CN=submission --operation Write --topic judge.submission.jobs
@@ -183,9 +182,6 @@ acl --allow-principal User:CN=submission --operation Read --group submission-ser
 acl --allow-principal User:CN=judge --operation Read --topic judge.submission.jobs
 acl --allow-principal User:CN=judge --operation Read --group judge-worker-v1
 acl --allow-principal User:CN=judge --operation Write --topic judge.submission.results --topic judge.submission.jobs.dlt
-for client in submission judge; do
-    acl --allow-principal "User:CN=$client" --operation IdempotentWrite --cluster
-done
 produce() {
     bin console-producer --bootstrap-server "$endpoint" --topic "$2" \
         --producer.config "/fixture/$1.properties" --producer-property enable.idempotence=true \
