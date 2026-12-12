@@ -3,11 +3,12 @@ package kafka
 import (
 	"context"
 	"errors"
+	"math"
+	"time"
+
 	"github.com/IBM/sarama"
 	"go-judge-system/pkg/config"
 	"go-judge-system/pkg/metrics"
-	"math"
-	"time"
 )
 
 // CommittedLag treats missing/uninitialized/ahead-of-log offsets as unknown.
@@ -50,6 +51,9 @@ func ReadOwnLag(ctx context.Context, cfg config.KafkaConfig, topic string) (metr
 	options.Net.ReadTimeout = time.Second
 	options.Net.WriteTimeout = time.Second
 	options.Admin.Timeout = time.Second
+	if err := ConfigureTransport(options, cfg); err != nil {
+		return metrics.Sample{}, err
+	}
 	client, err := sarama.NewClient(parseBrokers(cfg.Brokers), options)
 	if err != nil {
 		return metrics.Sample{}, err
