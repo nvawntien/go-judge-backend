@@ -212,3 +212,18 @@ Verified contributors SHALL save immutable Quiz drafts through the owning author
 #### Scenario: Unauthorized or stale authoring
 - **WHEN** a caller lacks verified authority, changes a frozen revision or attempts an invalid owning transition
 - **THEN** the operation is rejected without bypassing owning transaction, reservation or publication rules
+
+### Requirement: CM-39 Staff current Quiz review inspection
+The system SHALL expose an authorized Moderator/Admin-only bounded current Quiz Pending/Claimed queue and exact immutable submitted-revision detail through the existing Problem Gin/application/owning persistence layers. Every service response SHALL forbid caching before authentication. Reads SHALL validate current canonical Quiz binding, DSA containment, deletion and independent hide state in one consistent owning observation. Queue summaries SHALL omit Quiz payload and other staff identities. Detail SHALL disclose the frozen Quiz payload only for current Pending/Claimed work; current Decided reconciliation SHALL return the original decision identity without Quiz or private decision text. Caller-relative claim status and permitted actions SHALL be advisory and SHALL preserve existing locked Claim/Decide command authorization and retry identities. Keyset pagination SHALL preserve exact timestamp/ID order without claiming a retained membership snapshot or fabricated total.
+
+#### Scenario: Moderator inspects and claims submitted Quiz
+- **WHEN** verified moderation staff inspects an eligible current submitted Quiz and claims it through the existing command
+- **THEN** detail contains the exact submitted revision and a fresh read identifies the caller-owned claim and permits existing decision actions
+
+#### Scenario: Private or retired content is requested
+- **WHEN** a nonstaff caller requests these reads, or the Quiz is deleted, independently hidden, non-DSA or no longer the current review
+- **THEN** access is denied without revealing the frozen Quiz payload or staff personal data
+
+#### Scenario: Decision response is uncertain
+- **WHEN** the existing Decide command commits but its response is uncertain and its review remains current
+- **THEN** a staff read returns the original committed decision identity, terminal state and no Quiz payload; retirement never proves command failure
