@@ -34,16 +34,17 @@ class NotificationFoundation(unittest.TestCase):
  def test_snapshot_schema_is_exact_supported_integer_and_guard_is_private(self):
   sample=dict(schema_version=2,role='notification_service',features_disabled=True,listen_address='127.0.0.1:8084',counts=dict.fromkeys(TABLES,0),fingerprints=dict.fromkeys(TABLES,'a'*32))
   self.assertEqual(len(TABLES),11)
-  for expected in (2,3):
+  for expected in (2,3,4):
    value=copy.deepcopy(sample);value['schema_version']=expected;verify_snapshot(value,expected)
-   for actual in (5-expected,True,False,2.0,3.0,4,None):
+   for actual in (*(n for n in (2,3,4) if n!=expected),True,False,2.0,3.0,4.0,5,None):
     value=copy.deepcopy(sample);value['schema_version']=actual
     with self.subTest(expected=expected,actual=actual),self.assertRaises(RecoveryRequired):verify_snapshot(value,expected)
    for field in ('counts','fingerprints'):
     value=copy.deepcopy(sample);value['schema_version']=expected;value[field]['notification_effect_target_guards']=0 if field=='counts' else 'a'*32
     with self.subTest(expected=expected,private_inventory=field),self.assertRaises(RecoveryRequired):verify_snapshot(value,expected)
-  for expected in (True,2.0,3.0,4,None):
-   with self.subTest(invalid_expected=expected),self.assertRaises(RecoveryRequired):verify_snapshot(sample,expected)
+  for expected in (True,2.0,3.0,4.0,5,None):
+   value=copy.deepcopy(sample);value['schema_version']=expected
+   with self.subTest(invalid_expected=expected),self.assertRaises(RecoveryRequired):verify_snapshot(value,expected)
  def test_staging_render_and_testing_isolation(self):
   renders={s:list(yaml.safe_load_all(subprocess.check_output(['kustomize','build','infra/kubernetes/overlays/'+s],cwd=ROOT))) for s in ['staging','testing']}
   self.assertFalse(any(o['metadata']['name']=='notification-service' for o in renders['testing']))
@@ -112,7 +113,7 @@ class SmokeRecovery(unittest.TestCase):
      self.assertEqual(effects.snapshots,phase)
  def test_missing_future_or_noninteger_release_schema_fails_before_effects(self):
   from notification_smoke import run
-  for schema in ('missing',None,True,False,2.0,3.0,4):
+  for schema in ('missing',None,True,False,2.0,3.0,4.0,5):
    with self.subTest(schema=schema):
     clock=Clock();effects=LocalEffect()
     if schema=='missing':del effects.release['versions']

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"os"
 	"reflect"
 	"testing"
 )
@@ -83,12 +84,12 @@ func TestManagedRuntimeRolePolicy(t *testing.T) {
 			case "local_fixture":
 				role = "notification_app"
 			}
-			fake := &schemaFake{rows: []schemaRow{{values: []any{db, role, version, true}}, {values: []any{safe}}, {values: []any{true}}, {values: []any{membership}, err: queryErr}}}
+			fake := &schemaFake{rows: []schemaRow{{values: []any{db, role, version, true}}, {values: []any{safe}}, {values: []any{true}}, {values: []any{true}}, {values: []any{membership}, err: queryErr}}}
 			err := verifySchema(context.Background(), fake)
 			if (err == nil) != (name == "valid" || name == "local_fixture") {
 				t.Fatalf("unexpected role result %v", err)
 			}
-			if name == "local_fixture" && len(fake.queries) != 3 {
+			if name == "local_fixture" && len(fake.queries) != 4 {
 				t.Fatal("legacy local role verification changed")
 			}
 		})
@@ -104,11 +105,12 @@ func TestEffectTargetGuardStartupPolicy(t *testing.T) {
 			queryErr error
 			valid    bool
 		}{
-			{"schema3_private", 3, true, nil, true},
+			{"current_schema_private", SchemaVersion, true, nil, true},
 			{"schema2_rejected", 2, true, nil, false},
-			{"future_schema_rejected", 4, true, nil, false},
-			{"unsafe_guard", 3, false, nil, false},
-			{"unavailable_guard_evidence", 3, true, errors.New("catalog unavailable"), false},
+			{"schema3_rejected", 3, true, nil, false},
+			{"future_schema_rejected", SchemaVersion + 1, true, nil, false},
+			{"unsafe_guard", SchemaVersion, false, nil, false},
+			{"unavailable_guard_evidence", SchemaVersion, true, errors.New("catalog unavailable"), false},
 		} {
 			t.Run(role+"/"+test.name, func(t *testing.T) {
 				fake := &schemaFake{rows: []schemaRow{
@@ -116,13 +118,14 @@ func TestEffectTargetGuardStartupPolicy(t *testing.T) {
 					{values: []any{true}},
 					{values: []any{test.private}, err: test.queryErr},
 					{values: []any{true}},
+					{values: []any{true}},
 				}}
 				err := verifySchema(context.Background(), fake)
 				if (err == nil) != test.valid {
 					t.Fatalf("unexpected guard policy result: %v", err)
 				}
 				var unavailable schemaEvidenceUnavailable
-				if test.version == 3 && errors.As(err, &unavailable) != (test.queryErr != nil) {
+				if test.version == SchemaVersion && errors.As(err, &unavailable) != (test.queryErr != nil) {
 					t.Fatalf("wrong evidence error: %v", err)
 				}
 			})
@@ -133,6 +136,10 @@ func TestEffectTargetGuardStartupPolicy(t *testing.T) {
 // Reuses the owning fixture; ordinary unit runs never start PostgreSQL.
 func TestEffectTargetGuardStartupACL(t *testing.T) {
 	ctx, pool := invariantPool(t, true)
+	expected := SchemaVersion
+	if os.Getenv("NOTIFICATION_EFFECT_TARGET_CANDIDATE_ALLOW") == "1" {
+		expected = 3 // The frozen effect-target selector installs only the original repair prefix.
+	}
 	for _, test := range []struct{ name, change string }{
 		{"private_guard", ""},
 		{"public_select", "GRANT SELECT ON notification_effect_target_guards TO PUBLIC"},
@@ -170,7 +177,7 @@ func TestEffectTargetGuardStartupACL(t *testing.T) {
 			if _, err = tx.Exec(ctx, `SET LOCAL ROLE notification_app`); err != nil {
 				t.Fatal(err)
 			}
-			err = verifySchema(ctx, tx)
+			err = verifySchemaVersion(ctx, tx, expected)
 			var unavailable schemaEvidenceUnavailable
 			if errors.As(err, &unavailable) {
 				t.Fatalf("catalog failure is not ACL rejection: %v", err)
@@ -181,6 +188,34 @@ func TestEffectTargetGuardStartupACL(t *testing.T) {
 				}
 			} else if err == nil || err.Error() != "Notification effect target guard is not owner-private" {
 				t.Fatalf("expected specific guard ACL rejection: %v", err)
+			}
+		})
+	}
+}
+
+func TestCoordinationStartupPolicy(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		safe bool
+		err  error
+	}{
+		{name: "scoped_privileges", safe: true},
+		{name: "unsafe_privileges"},
+		{name: "unavailable_evidence", err: errors.New("catalog unavailable")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &schemaFake{rows: []schemaRow{
+				{values: []any{"notification_db", "notification_app", SchemaVersion, true}},
+				{values: []any{true}},
+				{values: []any{true}},
+				{values: []any{tc.safe}, err: tc.err},
+			}}
+			err := verifySchema(context.Background(), fake)
+			if (err == nil) != tc.safe {
+				t.Fatalf("Coordination privilege check returned %v", err)
+			}
+			if tc.err != nil && !errors.Is(err, tc.err) {
+				t.Fatalf("Coordination evidence error was lost: %v", err)
 			}
 		})
 	}

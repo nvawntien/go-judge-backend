@@ -195,6 +195,18 @@ BEGIN
         GRANT UPDATE(read_at) ON public.inbox_items TO notification_runtime;
         GRANT UPDATE ON public.channel_deliveries,public.delivery_attempts,public.digest_batches,public.digest_recipients TO notification_runtime;
         GRANT UPDATE(category) ON public.transport_dispositions TO notification_runtime;
+        IF to_regclass('public.notification_position_guards') IS NOT NULL THEN
+         REVOKE ALL ON public.notification_position_guards FROM notification_runtime;
+         REVOKE ALL (topic,partition,offset_value) ON public.notification_position_guards FROM notification_runtime;
+         GRANT EXECUTE ON FUNCTION public.notification_lock_position(text,integer,bigint) TO notification_runtime;
+         GRANT INSERT ON public.event_conflict_incidents,public.digest_run_state,public.digest_requests,
+           public.digest_rpc_operations,public.digest_directory_members,public.digest_effect_attempts TO notification_runtime;
+         GRANT UPDATE(first_seen_at) ON public.event_conflict_incidents TO notification_runtime;
+         GRANT UPDATE(generation,run_id) ON public.digest_run_state TO notification_runtime;
+         GRANT UPDATE(snapshot_id,observed_at,observed_at_submicro,expires_at,frozen_at,problem_count,quiz_count,directory_sealed)
+           ON public.digest_requests TO notification_runtime;
+         GRANT UPDATE(calls,window_started_at,window_calls) ON public.digest_rpc_operations TO notification_runtime;
+        END IF;
         RETURN;
     END IF;
     FOR rel IN SELECT oid::regclass AS obj, relkind, relname FROM pg_class
