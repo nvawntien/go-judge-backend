@@ -23,3 +23,8 @@
 
 ## Notes for the reviewer
 - This merge preserves both reviewed application increments. Protocol doubles prove software behavior only; no database, broker, staging or user-journey acceptance claimed.
+
+## Quiz moderator website (8.5)
+- Staff Admin → Quiz reviews lists bounded cursor pages and loads the bound immutable Quiz revision before actions. The source uses the existing Claim/Decide contract and the implementing read wire in #127/7656693816, confirmed #127/7656731771. Exact command IDs and logical input survive an explicit uncertain retry on the mounted review. Terminal data omits the private Quiz.
+- Node22 typecheck and four focused tests passed. Local Chromium contract fixture exercised queue → inspection → claim → decision503 → identical retry → terminal receipt, with 1440/1024/768/390 layouts and keyboard focus. Fixture evidence is local only.
+- 8.5 remains open until Codex8 owning queue/detail readiness, accepted placement, real paired deployment and genuine moderation plus Notification persistence/replay/isolation acceptance. Sealed #204/#162 and the separate author commit 5c4e05e2 were preserved.
