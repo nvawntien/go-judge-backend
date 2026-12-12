@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"slices"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -77,7 +78,7 @@ func openDirectorySQLFixture(t *testing.T) *directorySQLFixtureState {
 	if err := f.app.Raw("SELECT current_database(),current_user,shobj_description((SELECT oid FROM pg_database WHERE datname=current_database()),'pg_database')").Row().Scan(&database, &role, &marker); err != nil || database != "auth_db" || role != "auth_directory_fixture" || marker != "AstraCode disposable Auth directory candidate:"+source {
 		t.Fatal("foreign owning fixture or identity")
 	}
-	if err := f.app.Raw("SELECT version_id FROM goose_db_version WHERE is_applied ORDER BY id DESC LIMIT 1").Scan(&version).Error; err != nil || version != 2 {
+	if err := f.app.Raw("SELECT version_id FROM goose_db_version WHERE is_applied ORDER BY id DESC LIMIT 1").Scan(&version).Error; err != nil || version != 3 {
 		t.Fatal("candidate migration not enrolled")
 	}
 	f.store = f.newStore(t, 4, 1024)
@@ -134,6 +135,33 @@ func (f *directorySQLFixtureState) count(t *testing.T, query string, args ...any
 
 func TestAuthDirectoryCandidateSQLPopulationBounds(t *testing.T) {
 	f := openDirectorySQLFixture(t)
+	t.Run("roleChangesAffectOnlyFreshSnapshots", func(t *testing.T) {
+		f.seed(t, 1)
+		ctx := context.Background()
+		original := f.binding()
+		before, err := f.store.Snapshot(ctx, original, true)
+		if err != nil || len(before.Members) != 1 {
+			t.Fatal("expected one eligible account before role changes", err)
+		}
+
+		formerModerator := before.Members[0]
+		var newModerator uuid.UUID
+		if err := f.owner.Raw("SELECT id FROM users WHERE role='user' AND is_active AND NOT is_suspended ORDER BY id LIMIT 1").Row().Scan(&newModerator); err != nil {
+			t.Fatal("eligible promotion candidate missing from fixture", err)
+		}
+		if err := f.owner.Exec("UPDATE users SET role = CASE WHEN id = ? THEN 'user' ELSE 'moderator' END WHERE id IN (?,?)", formerModerator, formerModerator, newModerator).Error; err != nil {
+			t.Fatal("synthetic role changes failed", err)
+		}
+
+		replayed, err := f.store.Snapshot(ctx, original, true)
+		if err != nil || replayed.ID != before.ID || len(replayed.Members) != 1 || replayed.Members[0] != formerModerator {
+			t.Fatal("role changes altered frozen membership", err)
+		}
+		fresh, err := f.store.Snapshot(ctx, f.binding(), true)
+		if err != nil || fresh.ID == before.ID || len(fresh.Members) != 1 || fresh.Members[0] != newModerator {
+			t.Fatal("fresh directory did not reflect the current roles", err)
+		}
+	})
 	for _, tc := range []struct {
 		size, count int
 		ok          bool
@@ -289,7 +317,16 @@ func TestAuthDirectoryCandidateSQLPrivilegeAndMinimization(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, query := range []string{"SELECT email FROM users", "UPDATE auth_moderator_snapshots SET caller='other'", "DELETE FROM auth_moderator_snapshots", "TRUNCATE auth_moderator_snapshots", "SELECT auth_directory_minimize_expired(10)", "SET ROLE auth_directory_maintenance"} {
+	for _, query := range []string{
+		"SELECT email FROM users",
+		"SELECT premium_until FROM users",
+		"SELECT id FROM membership_audit",
+		"UPDATE auth_moderator_snapshots SET caller='other'",
+		"DELETE FROM auth_moderator_snapshots",
+		"TRUNCATE auth_moderator_snapshots",
+		"SELECT auth_directory_minimize_expired(10)",
+		"SET ROLE auth_directory_maintenance",
+	} {
 		if err := f.app.Exec(query).Error; err == nil {
 			t.Fatal("private runtime privilege escaped")
 		}
@@ -403,7 +440,13 @@ func TestAuthDirectoryCandidateSQLExpiryCapacityAndSigning(t *testing.T) {
 func TestAuthDirectoryCandidateSQLCancellationAndCatalog(t *testing.T) {
 	f := openDirectorySQLFixture(t)
 	f.seed(t, 1)
-	if f.count(t, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename<>'goose_db_version'") != 2 {
+	var tables []string
+	if err := f.owner.Raw(`SELECT tablename FROM pg_tables
+		WHERE schemaname='public' AND tablename<>'goose_db_version'
+		ORDER BY tablename`).Scan(&tables).Error; err != nil {
+		t.Fatal("owning catalog could not be read", err)
+	}
+	if !slices.Equal(tables, []string{"auth_moderator_snapshots", "membership_audit", "users"}) {
 		t.Fatal("owning catalog differs")
 	}
 	var realNow time.Time

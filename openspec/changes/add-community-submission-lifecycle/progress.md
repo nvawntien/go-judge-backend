@@ -21,5 +21,13 @@
 ## Next action
 - Verify unchanged reviewed source, focused/full checks and current hosted CI; integrate through authorized workflow. Consume owning authority/writer/native prerequisites and run real Quiz moderation/answer journeys when available.
 
+## Moderator Digest upstream authority
+
+- Issue #94 transfers counts authority to Codex6. Branch `codex6/moderator-digest-authority` imports the 15 Digest-only files byte-for-byte from PR #114 at `9eb664ed` on develop `ea9faef3`. The production observer still returns unavailable.
+- Reused the Auth directory already on develop. Added a PostgreSQL role-change regression, asserted Goose 3 and the exact current Auth candidate catalog, and added Membership column and audit-table denial checks. The existing fixture groups compile and skip pending the shared supervisor update and exact-source enrollment.
+- Go 1.25.8 `make test-quick` passed on develop. Focused Auth and Problem race tests and vet passed. `TestReviewDigestPrivateServerConformance` passed under race with real TLS, including four rejected client cases. This fixture uses a controlled counts response.
+- The full suite passed after rebasing and before the final test-only catalog assertions, using `NODE_OPTIONS=--no-experimental-webstorage` for Node 25. This included 915 frontend tests, the production build and 40 strict OpenSpec validations. The release render suite passed all 5 tests using the repository-pinned Kustomize.
+- Issue #97 carries the registration hunks for Codex4 and Codex11, catalog requirements and joint verification dependencies. Task 6.5 remains open pending canonical writers and backfill for both kinds, owning SQL, and actual composed private RPC verification.
+
 ## Notes for the reviewer
 - This merge preserves both reviewed application increments. Protocol doubles prove software behavior only; no database, broker, staging or user-journey acceptance claimed.
