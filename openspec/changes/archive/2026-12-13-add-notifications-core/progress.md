@@ -28,3 +28,13 @@
 
 ## Notes for reviewer
 - Existing source/task acceptance stays historical; no consumed hosted campaign replay or old-grant transfer. Detailed actual local receipts remain under /tmp/codex1-f02-{baseline,repair,startup,promoted,promoted-fixed}-*.
+
+## 2026-12-13 — Foundation staging and lifecycle
+
+PR95 merged at `e0cca3ab9e8d2e6b22a9a7ee52f835714a724e0a` after the [designated review](https://github.com/nvawntien/astracode/pull/95#issuecomment-7625023759) and [hosted CI](https://github.com/nvawntien/astracode/actions/runs/48811818114). The central ledger adopts the retained Foundation receipts from `fedca729`. All nine source tasks were already complete.
+
+The [first trial](https://github.com/nvawntien/astracode/pull/220#issuecomment-7668346466) did not establish acceptance. The disabled Pod started twice before observation. Its deleted container log was unavailable. The [corrected operator](https://github.com/nvawntien/astracode/pull/220#issuecomment-7668367585) bound the Ready container identity and restart count before and after each snapshot. Both grants are consumed. PR220 must never merge.
+
+The [S2 receipt](https://github.com/nvawntien/astracode/pull/220#issuecomment-7668410085) records the canonical digest, reviewed profile, three matching snapshots covering 11 tables at schema 4, clean shutdown and automatic replacement. Restoration completed at 71 seconds on `e7251dd4de8e2449e227b84a070fa10a2509c35a`. All 33 Core samples passed. Both Applications recovered with automation enabled, pruning disabled, unchanged histories and Kafka offsets. Authenticated Inbox, unread count and SSE matched after restoration. No delivery, activation or populated Inbox claim follows from this smoke.
+
+Archive baseline `make test-quick` passed with 40 strict checks. The change declares `skip_specs: true` and has no delta specs. Archive placement and F-READY publication require separate postmerge evidence.
