@@ -146,7 +146,7 @@ spec:
             secretKeyRef:
               key: NOTIFICATION_REDIS_URL
               name: notification-service-runtime
-        image: ghcr.io/nvawntien/astracode/notification-service@sha256:c86ef1069c7b790d18faf1aac9207cae77181ac68c806703a3accc28462dd6ea
+        image: ghcr.io/nvawntien/astracode/notification-service@sha256:c7edd4da7ffd18f4e069af29fc1565b2acf4abf80b7a0143cf92436123cb7c5a
         livenessProbe:
           exec:
             command:
@@ -506,7 +506,7 @@ template:
           secretKeyRef:
             key: NOTIFICATION_REDIS_URL
             name: notification-service-runtime
-      image: ghcr.io/nvawntien/astracode/notification-service@sha256:c86ef1069c7b790d18faf1aac9207cae77181ac68c806703a3accc28462dd6ea
+      image: ghcr.io/nvawntien/astracode/notification-service@sha256:c7edd4da7ffd18f4e069af29fc1565b2acf4abf80b7a0143cf92436123cb7c5a
       livenessProbe:
         exec:
           command:
@@ -653,17 +653,17 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: source
-              name: notification-native-release-bgm58m4h67
+              name: notification-native-release-k5md899g4f
         - name: PYTHONDONTWRITEBYTECODE
           value: '1'
         - name: ASTRA_RELEASE_FORMAT
           valueFrom:
             configMapKeyRef:
               key: release_format
-              name: notification-native-release-bgm58m4h67
+              name: notification-native-release-k5md899g4f
         - name: ASTRA_MIGRATION_SCOPE
           value: notification
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:142ca75158ab6a192dcb68b0068b1daecb6c560293add7f4403ae0191d40348c
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:68ac9024dd85040731518d04736cd7053feb133747275304db649d1437adcbb8
         name: migrate
         resources:
           limits:
@@ -781,17 +781,17 @@ template:
         valueFrom:
           configMapKeyRef:
             key: source
-            name: notification-native-release-bgm58m4h67
+            name: notification-native-release-k5md899g4f
       - name: PYTHONDONTWRITEBYTECODE
         value: '1'
       - name: ASTRA_RELEASE_FORMAT
         valueFrom:
           configMapKeyRef:
             key: release_format
-            name: notification-native-release-bgm58m4h67
+            name: notification-native-release-k5md899g4f
       - name: ASTRA_MIGRATION_SCOPE
         value: notification
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:142ca75158ab6a192dcb68b0068b1daecb6c560293add7f4403ae0191d40348c
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:68ac9024dd85040731518d04736cd7053feb133747275304db649d1437adcbb8
       name: migrate
       resources:
         limits:
@@ -1027,9 +1027,9 @@ spec:
 ---
 apiVersion: v1
 data:
-  bundle: sha256:95f552e47a1ee68772995af2ebe4c8070292158e30448d2f048d143aec2c39bf
+  bundle: sha256:82ccb2a3214cd5926d692dc9a3c04c27c0cf14d55ec84d3b1567f13463d2d34f
   release_format: application/vnd.astracode.release.v3+json
-  source: d7d2276b265cc5b7a14fc4a7a1388d1d4b0170fc
+  source: 30fb48adc68a5974c5d4ca9807642c643fc42007
 immutable: true
 kind: ConfigMap
 metadata:
@@ -1038,5 +1038,5 @@ metadata:
     argocd.argoproj.io/sync-wave: '-5'
   labels:
     astracode.io/environment: s2
-  name: notification-native-release-bgm58m4h67
+  name: notification-native-release-k5md899g4f
   namespace: astracode-app
