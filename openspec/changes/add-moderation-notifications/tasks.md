@@ -5,7 +5,7 @@ Use the [developer workflow](../../../docs/process/workflow.md) for implementati
 DEV-READY and Gate1/Apply references below describe the original scope. The shared-host hold
 and resource limits remain in force. Use only registered fixtures within the approved scope.
 
-- [ ] 1.1 B01 Implement author outcome mapping from accepted facts. Verify: Problem/Quiz approval/changes/rejection/failed-precheck only; safe controlled references; passed/system_error has no failure notice. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.1 B01 Implement author outcome mapping from accepted facts. Verify: Problem/Quiz approval/changes/rejection/failed-precheck only; safe controlled references; passed/system_error has no failure notice. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-03 author/precheck scenarios. Accepted two Problem-owned event schemas and Foundation decoder; no live server needed. DEV-READY eligible after child Gate1/Apply.
 
@@ -14,7 +14,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Both problem numeric IDs (including>2^53/int64max) and quiz UUID; approved/changes_requested/rejected with rejection category; failed precheck only, passed/system_error no failure notice. Distinct historical decisions remain separate. Unknown optional values tolerated via shared decoder; routing/unsupported/malformed delegated; no raw text/PII projected or logged.
 
 
-- [ ] 1.2 B02 Apply atomic receipts/effects through shared partition infrastructure. Verify: Concurrent duplicate/version replay/commit-offset gap; known-field conflict quarantine; no direct MarkMessage on a later unresolved partition record. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.2 B02 Apply atomic receipts/effects through shared partition infrastructure. Verify: Concurrent duplicate/version replay/commit-offset gap; known-field conflict quarantine; no direct MarkMessage on a later unresolved partition record. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-03 plus Foundation at-most-once/partition invariants, NFR-R04. B01 and frozen EffectUnitOfWork/Store/Frontier. Full actual transaction/broker proof remains separately gated.
 

@@ -381,8 +381,8 @@
         "NC-04"
       ],
       "skip_specs": false,
-      "status": "Proposed",
-      "gate1": "pending",
+      "status": "Implementing",
+      "gate1": "approved",
       "gate2": "pending",
       "merge_commit": null,
       "archive_commit": null,
@@ -472,16 +472,29 @@
         "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
       },
       "head_sha": null,
-      "gate1_sha": null,
-      "history": [],
+      "gate1_sha": "82fbd5d6cfe145b08bda97242300cbc3e636bbd0",
+      "history": [
+        {
+          "from": "Proposed",
+          "to": "Gate1Approved",
+          "evidence": "moderation-gate1",
+          "at": "2026-12-07T15:37:06.828760Z"
+        },
+        {
+          "from": "Gate1Approved",
+          "to": "Implementing",
+          "evidence": "moderation-apply",
+          "at": "2026-12-07T15:37:06.828760Z"
+        }
+      ],
       "receipts": {
-        "gate1": null,
+        "gate1": "moderation-gate1",
         "gate2": null,
         "ci": null,
         "merge": null,
         "staging": null,
         "archive": null,
-        "apply_authorization": null,
+        "apply_authorization": "moderation-apply",
         "archive_authorization": null
       },
       "contract_refs": {},
@@ -1737,6 +1750,32 @@
       "reviewed_source_sha256": "1d445132c3ab1046826a5816c81f8ed4aeec68fd482f0c7105329345e9ac2cda",
       "author": "Codex4",
       "reviewer": "Orchestrator acting as accountable Auth owner"
+    },
+    "moderation-gate1": {
+      "kind": "gate1_review",
+      "subject_sha": "82fbd5d6cfe145b08bda97242300cbc3e636bbd0",
+      "reference": "https://github.com/nvawntien/astracode/pull/100#issuecomment-7487201892",
+      "verified_by": "Codex recording explicit Orchestrator instruction",
+      "verified_at": "2026-12-07T15:37:06.828760Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "B01/B02 local implementation; B03/B05 internal logic and deterministic doubles only; independent reviewer identity not supplied; not a GitHub approval",
+      "synthetic": false,
+      "change_id": "add-moderation-notifications",
+      "author": "Codex 4 (proposal checkpoint)",
+      "reviewer": "Orchestrator reporting independent technical review PASS; reviewer identity not supplied"
+    },
+    "moderation-apply": {
+      "kind": "apply_authorization",
+      "subject_sha": "82fbd5d6cfe145b08bda97242300cbc3e636bbd0",
+      "reference": "https://github.com/nvawntien/astracode/pull/100#issuecomment-7487201892",
+      "verified_by": "Codex recording explicit Orchestrator instruction",
+      "verified_at": "2026-12-07T15:37:06.828760Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "B01/B02 local implementation; B03/B05 internal logic and deterministic doubles only; independent reviewer identity not supplied; not a GitHub approval",
+      "synthetic": false,
+      "change_id": "add-moderation-notifications"
     },
     "member-standing-local-development": {
       "kind": "orchestrator_policy",

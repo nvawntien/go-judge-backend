@@ -3,12 +3,12 @@
   "change_id": "add-moderation-notifications",
   "tasks": {
     "B01": {
-      "status": "pending",
-      "evidence": null
+      "status": "complete",
+      "evidence": "moderation.B01.436c7336c513"
     },
     "B02": {
-      "status": "pending",
-      "evidence": null
+      "status": "complete",
+      "evidence": "moderation.B02.b3ce9615489b"
     },
     "B03": {
       "status": "pending",
@@ -31,5 +31,46 @@
       "evidence": null
     }
   },
-  "evidence": {}
+  "evidence": {
+    "moderation.B01.436c7336c513": {
+      "kind": "task_acceptance",
+      "task_id": "B01",
+      "change_id": "add-moderation-notifications",
+      "subject_sha": "436c7336c513a33432c47fa333359365f10f5700",
+      "reference": "openspec/changes/add-moderation-notifications/progress.md",
+      "verified_by": "Codex executing and inspecting the local B01 checks",
+      "verified_at": "2026-12-07T17:35:37Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "B01 pure outcome mapping against accepted event contracts and the Foundation decoder",
+      "commands": [
+        "Windows Go 1.25.8, services/notification: go test -count=1 ./... (PASS before and after B01)",
+        "Windows Go 1.25.8, services/notification: go vet ./... (PASS)",
+        "Windows Go 1.25.8, services/notification: go test -race -count=1 ./... (PASS; separately gated Foundation SQL fixtures skipped)",
+        "Windows Go 1.25.8, services/notification: go test -race -count=1 ./internal/application/usecase/moderation/... ./internal/adapter/inbound/kafka/... ./internal/contracttest/moderation (PASS; no B01 skips)",
+        "OpenSpec 1.13.0: openspec validate add-moderation-notifications --strict --no-interactive (PASS)",
+        "OpenSpec 1.13.0: openspec validate --all --strict --no-interactive (21 passed)"
+      ],
+      "synthetic": false
+    },
+    "moderation.B02.b3ce9615489b": {
+      "kind": "task_acceptance",
+      "task_id": "B02",
+      "change_id": "add-moderation-notifications",
+      "subject_sha": "b3ce9615489b914992a50048c8307c8e6375fdc0",
+      "reference": "openspec/changes/add-moderation-notifications/progress.md",
+      "verified_by": "Notification integration owner executing the registered fixtures",
+      "verified_at": "2026-12-13T05:06:55Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "NC-03 atomic receipt, effects, version, replay and partition acknowledgement. Approved conflict policy https://github.com/nvawntien/astracode/pull/104#issuecomment-7512524123. Separate disposable PostgreSQL and Kafka runs, no staging claim.",
+      "commands": [
+        "Go 1.25.8 go test -race -count=1 -run \"TestPartitionFrontier|TestModerationClaim\" ./internal/adapter/inbound/kafka/... PASS for numeric gaps, stale generations, durable prefix, commit without offset and replay.",
+        "make test-notification-db SLICE=coordination PASS including TestModerationSQLAtomicity (20 concurrent duplicates, writer and deferred commit failure, rollback), TestModerationSQLReplayAndConflict (empty effect, unsupported, malformed, unselected and conflicting known fields), TestModerationSQLPrivacy and TestManagedRuntimeRoleSQL. No skips.",
+        "bash scripts/test-notification-kafka.sh PASS TestModerationKafkaRebalanceReplayAndHold including production_runtime_binding. No skips."
+      ],
+      "synthetic": false
+    }
+  },
+  "implementation_base": "b058120a8845833122b91b5f9778e4873cd7ba8a"
 }

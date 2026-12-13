@@ -1,32 +1,26 @@
 # progress.md — add-moderation-notifications
 
 ## Verified state
-
-- Codex13 adopted the existing Digest source selectively onto develop d0bd9de1 under the ownership decision in Issue #94 comment 7654378948.
-- Scheduler and fanout are the nine unchanged feature files retained by PR #126 from PR #100. Digest gRPC adapters and tests come from PR #100 at 63143596 and use the existing Notification gRPC package. They share the retained sanitized RPC error mapping.
-- Digest coordination helper and store come from PR #104 and PR #126 at 0affa17a. The nil-preserving digest error mapping moves with its caller. Conflict quarantine and the shared fact transaction are outside this Digest increment.
-- Go 1.25.8 baseline `make test-quick` passed on d0bd9de1. Digest, gRPC and PostgreSQL package race tests passed, including TestDigestClientsUseVerifiedMTLSAndScopedMethods and the retained bridge/precision cases. Notification module vet and full `make test` passed, including frontend checks/build, Compose and strict OpenSpec 40/40.
+- PR100 feature/add-moderation-notifications, first parent 63143596ef40d3f7b275f32f7a51b22f8bcbfe89 contains original receipts, source references and the NC-03/NC-04 evidence matrix. Reconciled against develop 182d4a4a47d09362b68ce717d34e76686c90843e.
+- B01 retains the original 436c733 mapping evidence and 44fd2d2 task receipt. B02 completed on b3ce9615489b914992a50048c8307c8e6375fdc0. B03–B07 remain unchecked pending current acceptance and dependencies.
 
 ## Last session
+- PR104, PR126 and PR177 adopted the PostgreSQL coordination, Digest bridge and moderation consumer. Kept current gRPC directory and counts adapters, serial wake loop, broker binding, privacy coverage, runtime group test and central fixture selectors. No second adapter or scheduler.
+- Recovered only this child's independent Gate 1, Apply and B01 receipts into the current ledger. The source and contracts remain identical to develop.
+- Go 1.25.8 make test-notification-unit SLICE=moderation and uncached race tests passed for Digest use cases, gRPC adapters, Kafka intake, PostgreSQL adapters and container. The lifecycle audit passed for eight children and 52 tasks. Ordinary race tests exclude real enrolled resources.
 
-- The current-compatible PR #177 consumer tree 73c9482b retains the exact develop Outbox fixture and the accepted 11451d31 moderation bytes. Notification module race and vet passed in the exported tree. Existing PostgreSQL/Kafka receipts remain tied to their historical source. See PR #177 comment 7654518116 and Issue #111 comment 7654409117.
-- No numbered schema, frozen evidence, shared contract, runtime configuration or task receipt changed. B01–B07 remain open on this integrated branch.
-
-- Added `TestDigestNumberedPrefixFanoutSQL` for the installed Goose 00004 prefix. It uses the existing enrolled runtime role, scheduler and real batch store, with bounded authority doubles and the existing test timing seam. It covers authoritative zero, each unavailable authority, rollback after a real Inbox insert, immutable snapshots, and one recipient revision on replay.
-- Focused Go 1.25.8 persistence race/vet passed for the compiled source and bridge tests. The numbered-prefix SQL group skipped before opening a connection because no accepted 00004 fixture was enrolled. No SQL result is claimed for this group.
-
-- `Fanout.Run` now invokes the existing scheduler on startup and on each runtime wake, serially. Focused Digest race/vet passed, including outage deferral until the next wake and cancellation of an in-flight authority call before joining and releasing the lease.
-
-- Applied the retained Digest composition patch at commit 9b391b36 after #177 merged. It matched SHA-256 `a29c5f34c0b285faba96a2826500c3aed980cd20f19cbbb6dab5bf087b551d86`. Digest now has an opt-in server entrypoint, independent cancellation/join, private client cleanup, and a dedicated fatal signal for unexpected exit.
-- Promoted Coordination as 00004 from the retained Codex11 handover, SHA-256 `30e8d53b441064d26575db2d2e7256f5e9afd6ce5bf667ce02fcf129e93b5a8b`. Frozen migrations 00001–00003 and the accepted Kafka worker match develop. Managed and local runtime grants keep the guard table owner-private and allow only the reviewed lock-function execution and scoped evidence writes.
-- Go 1.25.8 Notification module race and vet passed with the new runtime/version/grant source. Frozen contract check, strict child OpenSpec and whitespace checks passed. New SQL cases `TestDigestNumberedPrefixFanoutSQL` and `TestCoordinationRuntimePrivilegesSQL` require a new official-prefix fixture. Prior schema-3 moderation evidence remains historical for that prefix.
+- Local fixture correction only. At 8847a592 the guard owner check failed because managed setup ran before the test transferred ownership. At 36f24117 the separate ordinary login still had position-lock EXECUTE. Both failures were cleaned independently. Moved both existing setup steps before allow_runtime and after the ordinary tests. No production grants, owner checks or migrations changed.
+- B02 follows the [approved conflict policy](https://github.com/nvawntien/astracode/pull/104#issuecomment-7512524123). Focused TestPartitionFrontier and TestModerationClaim race tests passed, including stale generation, numeric gaps and replay. All 46 fixture safety tests passed. Go 1.25.8 / Node 22.24.0 make test passed, including strict 40/40.
+- At b3ce9615, registered coordination SQL passed six groups in 15.119242s including TestDigestNumberedPrefixFanoutSQL, TestCoordinationRuntimePrivilegesSQL, TestModerationSQLAtomicity, TestModerationSQLReplayAndConflict, TestModerationSQLPrivacy and TestManagedRuntimeRoleSQL. Receipt SHA256 bc0ccb3cb0fc3a9c745d811ca2559b2afcaa1674fdb9d9df6c1846da1cf24ea1.
+- At the same source, registered TestModerationKafkaRebalanceReplayAndHold including production_runtime_binding passed in a 28.573188s supervisor window. Receipt SHA256 e509acf24e86368302d5b02d950fb7344c0ad7015235a9d19b71b99f4b4eeaef. No skips, cleanup verified for both. Separate PostgreSQL and Kafka fixtures do not establish a paired staging flow.
 
 ## Broken or unverified
-
-- The official 00004 candidate and Digest composition are on the owning branch. Exact-source supervisor enrollment, schema-4 PostgreSQL acceptance, shared release-reader support and protected merge remain pending.
-- Auth's directory source is dormant. Problem/Quiz Counts still requires an owning authoritative runtime with complete queue writer coverage. The tested mTLS clients use local fixture servers.
-- Genuine moderation delivery requires the existing Problem writer, owning schema, relay and staging Kafka connectivity. The consumer alone does not establish this path.
+- PR162 still owns the combined executable and paired delivery review. No new business activation or populated browser acceptance.
+- The retained Problem census integration d6f800cb depends on the owning executable. Community 6.5 requires both-kind writer and backfill evidence. Preserve unavailable counts until authoritative. Real Auth Directory, snapshot-fenced fanout, restart and cutoff acceptance remain open.
+- No full child acceptance, canonical publication or archive.
 
 ## Next action
+- Reconcile the retained census with the reviewed executable and prove private authority behavior before enabling Digest.
 
-- Run the exact authorized official-prefix fixture when Codex7 registers it, including all three moderation SQL groups and the restricted managed role check. Keep Digest disabled until both native authorities are verified. P0 moderation activation stays independent of Digest completion.
+## Notes for the reviewer
+- The historical member checkpoint at c56bba1f covered the earlier SQL prefix. Treat its evidence separately from current runtime and deployment.
