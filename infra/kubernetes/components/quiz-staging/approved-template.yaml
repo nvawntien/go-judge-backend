@@ -1,0 +1,24 @@
+- source:
+    kind: Deployment
+    name: auth-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=auth-service].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-auth-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=auth-service].env
+- source:
+    kind: Deployment
+    name: auth-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.volumes
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-auth-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.volumes

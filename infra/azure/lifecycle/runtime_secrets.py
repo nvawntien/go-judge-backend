@@ -221,6 +221,20 @@ def generate_auth_private(values, public_password):
     return {AUTH_PRIVATE_SECRET: values}
 
 
+def deliver_auth_review(settings, access):
+    public = read_vault(settings["vault_host"], "auth-service-runtime", access)
+    values = read_vault(settings["vault_host"], AUTH_PRIVATE_SECRET, access, {AUTH_PRIVATE_SECRET})
+    key = "AUTH_PRIVATE_REVIEW_DATABASE_URL"
+    if set(values) != {key, "AUTH_PRIVATE_PROBLEM_URI", "tls.crt", "tls.key", "client-ca.crt"} or any(
+            not isinstance(v, str) or not v or "\0" in v for v in values.values()):
+        raise ValueError("unexpected review-only Auth fields")
+    if private_database_password(values[key], "auth_db", AUTH_PRIVATE_DSN_ROLES[key]) == public["DATABASE_PASSWORD"]:
+        raise ValueError("review login must be distinct")
+    validate_private_identity(values["AUTH_PRIVATE_PROBLEM_URI"])
+    validate_private_tls(values)
+    deliver_data({AUTH_PRIVATE_SECRET: values}, preserve_extra=True)
+
+
 def deliver_auth_private(settings, access):
     public = read_vault(settings["vault_host"], "auth-service-runtime", access)
     values = read_vault(settings["vault_host"], AUTH_PRIVATE_SECRET, access, {AUTH_PRIVATE_SECRET})
@@ -260,7 +274,7 @@ def deliver_observability(settings, access):
     deliver_data(generate_observability(values))
 
 
-def deliver_data(data):
+def deliver_data(data, *, preserve_extra=False):
     for name, fields in data.items():
         argv = [
             "/usr/local/bin/k3s",
@@ -274,6 +288,8 @@ def deliver_data(data):
             [*argv, "get", "secret/" + name, "-o", "json"], timeout=8
         )
         old = json.loads(get)
+        if preserve_extra and (old.get("data") or {}).keys() - fields.keys():
+            raise ValueError("refuse to replace a broader private binding")
         encoded = {k: base64.b64encode(v.encode()).decode() for k, v in fields.items()}
         if encoded == (old.get("data") or {}):
             continue
@@ -306,12 +322,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--observability", action="store_true")
+    mode.add_argument("--auth-review", action="store_true")
     mode.add_argument("--auth-private", action="store_true")
     mode.add_argument("--submission-review", action="store_true")
     args = parser.parse_args()
     settings = json.loads(Path("/etc/astracode/secret-loader.json").read_text())
     access = identity_token(settings["loader_client_id"], "https://vault.azure.net")
-    if args.auth_private:
+    if args.auth_review:
+        deliver = deliver_auth_review
+    elif args.auth_private:
         deliver = deliver_auth_private
     elif args.submission_review:
         deliver = deliver_submission_review

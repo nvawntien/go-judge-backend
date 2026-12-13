@@ -57,6 +57,37 @@ class PrivateDelivery(unittest.TestCase):
             with self.assertRaises(ValueError):
                 loader.generate_auth_private(fields | {key: fields[key].replace("auth_db", "submission_db")}, "f"*64)
 
+    def test_review_only_bootstrap_and_secret_do_not_replace_other_authorities(self):
+        bootstrap = runpy.run_path(Path(__file__).resolve().parents[2] / "postgres/managed/bootstrap-host.py")["bootstrap"]
+        with tempfile.TemporaryDirectory() as directory, patch("subprocess.run") as execute:
+            root = Path(directory)
+            for name, digit in (("auth", "a"), ("auth-review-account", "b")):
+                (root / name).write_text(digit * 64)
+                (root / name).chmod(0o600)
+            with self.assertRaises(ValueError):
+                bootstrap("42", root, auth_private=True, review_only=True)
+            bootstrap("42", root, review_only=True)
+            execute.assert_called_once()
+            self.assertIn("private_login=auth_review_account_service", execute.call_args.args[0])
+            self.assertIn("service=astra_bootstrap_auth", execute.call_args.args[0])
+        values = dict(self.tls, AUTH_PRIVATE_REVIEW_DATABASE_URL=database("auth", "auth_review_account_service", "b"),
+                      AUTH_PRIVATE_PROBLEM_URI="spiffe://fixture/problem")
+        for changes in ({}, {"AUTH_PRIVATE_DATABASE_URL": "extra"},
+                        {"AUTH_PRIVATE_REVIEW_DATABASE_URL": database("auth", "auth_review_account_service", "a")}):
+            with patch.object(loader, "read_vault", side_effect=[{"DATABASE_PASSWORD": "a"*64}, values | changes]), \
+                    patch.object(loader, "deliver_data") as send:
+                if changes:
+                    with self.assertRaises(ValueError):
+                        loader.deliver_auth_review({"vault_host": "fixture"}, "unused")
+                    send.assert_not_called()
+                else:
+                    loader.deliver_auth_review({"vault_host": "fixture"}, "unused")
+                    send.assert_called_once_with({"auth-private-runtime": values}, preserve_extra=True)
+        with patch("subprocess.check_output", return_value=b'{"data":{"directory-signing-key":"existing"}}'), \
+                patch("subprocess.run") as execute, self.assertRaises(ValueError):
+            loader.deliver_data({"auth-private-runtime": values}, preserve_extra=True)
+        execute.assert_not_called()
+
     def test_bootstrap_scopes_role_and_keeps_credentials_out_of_argv(self):
         bootstrap = runpy.run_path(Path(__file__).resolve().parents[2] / "postgres/managed/bootstrap-host.py")["bootstrap"]
         with tempfile.TemporaryDirectory() as directory, patch("subprocess.run") as execute:

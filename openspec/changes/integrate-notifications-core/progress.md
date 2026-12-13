@@ -88,3 +88,25 @@
   examples and 14 API cases. Lifecycle checked 50 scenarios. See the
   [selection and rollback procedure](release-acceptance.md#quiz-moderation-release-preparation-on-schema-five).
   I04–I07 remain open pending integrated review and outstanding readiness checks.
+
+## Minimal Quiz release candidate
+
+- #242 merged at 17d9c857 with 17 required checks and independent PASS.
+  [One staging handoff](release-acceptance.md#single-handoff-for-the-minimal-staging-profile)
+  covers the remaining release, owner, authority and broker work. The selected
+  source input remains absent. I04–I07 are open.
+- The temporary canonical assembly used synthetic CI and placeholder images,
+  real V3 migration files and catalogs from the 503174c7 release, exact
+  source comparison and the GitOps split in a disposable repository. The
+  first package test used an offline Grafana name rejected by policy. The
+  corrected test uses a synthetic derived image under the required registry.
+  Production checks are unchanged. Eight release gateway and six private
+  provisioning tests passed. Disposable Kubernetes API admission was skipped
+  without FIXTURE_KUBECONFIG.
+- On isolated PostgreSQL 15.6 the owning bootstrap, Goose 3/8/1/5 and
+  allow_runtime grants passed quiz-readiness.sql with only the two review
+  logins added to the service roles. The checks rejected pre-grant state,
+  excess Auth email access, missing Submission status, missing Problem decision
+  INSERT and missing Notification report_pending UPDATE. Containers removed.
+  No retained target was queried. No publication, migration promotion or
+  activation was executed by the rehearsal.

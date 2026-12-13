@@ -2,6 +2,7 @@
 
 import importlib.util
 import copy
+import hashlib
 import os
 import shutil
 from pathlib import Path
@@ -16,6 +17,9 @@ import yaml
 
 import build
 import gitops
+import quiz
+import quiz_candidate
+from policy import Refused
 from test_notification_release import v3
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -204,6 +208,43 @@ class NotificationGateway(unittest.TestCase):
         routes(baseline).clear()
         self.assertEqual(bound, baseline)
 
+    def test_quiz_candidate_requires_matching_gateway_and_migrations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for folder in ("base", "components", "observability", "overlays"):
+                relative = Path("infra/kubernetes") / folder
+                shutil.copytree(ROOT / relative, root / relative)
+            for relative in ["infra/kafka", *(f"services/{o}/migrations" for o in quiz.VERSIONS)]:
+                shutil.copytree(ROOT / relative, root / relative)
+            (root / "envoy").mkdir()
+            for name in ("generate.py", "routes.json", "kustomization.yaml", "envoy.prod.yaml", "edge.lua"):
+                shutil.copyfile(ROOT / "envoy" / name, root / "envoy" / name)
+            self.assertFalse(quiz.selected(root))
+            files = quiz_candidate.rehearse(root, self.sha)
+            migrations = {o + "/" + f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+                          for o in quiz.VERSIONS for f in (root / "services" / o / "migrations").glob("*.sql")}
+            payload = dict(kind="canonical", configuration_revision=self.sha, versions=quiz.VERSIONS,
+                           migration_files=migrations, environments={"s2": {"files": {"envoy": files}}})
+            quiz.check_release(root, self.sha, payload)
+            for change in (dict(configuration_revision="0" * 40), dict(kind="rehearsal"),
+                           dict(versions=dict(quiz.VERSIONS, notification=6)), dict(migration_files={})):
+                with self.assertRaises(Refused):
+                    quiz.check_release(root, self.sha, dict(payload, **change))
+            with self.assertRaises(Refused):
+                quiz.check_gateway(root, self.sha, dict(files, **{"edge.lua": ""}))
+            with self.assertRaises(Refused):
+                quiz.check_gateway(root, self.sha, dict(files, **{"envoy.yaml": (root / quiz.OVERLAY).read_text()}))
+            with self.assertRaises(Refused):
+                build.render_bound(root, "testing", "s3", self.sha, moderation=True)
+            extra = root / "services/notification/migrations/00006_unselected.sql"
+            extra.touch()
+            with self.assertRaises(Refused):
+                quiz.selected(root)
+            extra.unlink()
+            (root / quiz.BOOTSTRAP).write_text("unreviewed")
+            with self.assertRaises(Refused):
+                quiz.selected(root)
+
     def test_testing_and_default_gateway_remain_off(self):
         default = generator.build(True)
         self.assertEqual(routes(self.envoy(self.testing)), routes(default))
@@ -234,9 +275,10 @@ class NotificationGateway(unittest.TestCase):
         # execute the publisher's actual command construction and CI validation.
         grafana = ModuleType("grafana")
         grafana.prepare = lambda *args: None
-        for kind, name, enabled in (("canonical", "website", True),
-                                    ("rehearsal", "website", False),
-                                    ("canonical", "auth-service", False)):
+        for kind, name, enabled, moderation in (("canonical", "website", True, False),
+                                                ("canonical", "website", True, True),
+                                                ("rehearsal", "website", False, True),
+                                                ("canonical", "auth-service", False, True)):
             commands = []
             def run(command, **kwargs):
                 if command[0] == "curl":
@@ -248,6 +290,7 @@ class NotificationGateway(unittest.TestCase):
             with self.subTest(kind=kind, image=name), tempfile.TemporaryDirectory() as directory:
                 with patch.dict(os.environ, {"GITHUB_RUN_ID": ci["run"], "GITHUB_RUN_ATTEMPT": ci["attempt"]}), \
                         patch.dict(sys.modules, {"grafana": grafana}), \
+                        patch.object(quiz, "selected", return_value=moderation), \
                         patch.object(build, "output", side_effect=output), \
                         patch.object(build, "source_tree", return_value=ROOT), \
                         patch.object(build, "DOCKERFILES", {name: build.DOCKERFILES[name]}), \
@@ -257,6 +300,7 @@ class NotificationGateway(unittest.TestCase):
                                     "synthetic/astracode", Path(directory))
                 self.assertEqual(len(commands), 1)
                 self.assertEqual("NEXT_PUBLIC_NOTIFICATIONS_ENABLED=true" in commands[0], enabled)
+                self.assertEqual("NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS=true" in commands[0], enabled and moderation)
                 self.assertIn("--push", commands[0])
                 self.assertIn("VERSION=sha-" + sha, commands[0])
 
