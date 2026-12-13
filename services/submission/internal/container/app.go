@@ -25,6 +25,8 @@ import (
 )
 
 type App struct {
+	registry       *metrics.Registry
+	reviewSolves   *reviewSolveRuntime
 	Metrics        *metrics.Server
 	Config         *config.Config
 	Database       *gorm.DB
@@ -50,9 +52,10 @@ func NewApp(
 	consumer sarama.ConsumerGroup,
 	problemConn *googlegrpc.ClientConn,
 	authConn AuthClientConn,
-	judgeConn JudgeClientConn, metricsServer *metrics.Server,
+	judgeConn JudgeClientConn, metricsServer *metrics.Server, registry *metrics.Registry,
 ) *App {
 	return &App{
+		registry:       registry,
 		Metrics:        metricsServer,
 		Config:         cfg,
 		Database:       database,
@@ -68,7 +71,18 @@ func NewApp(
 	}
 }
 
-func (a *App) Run() error {
+func (a *App) Run() (runErr error) {
+	var privateErrCh <-chan error
+	if private := a.reviewSolves; private != nil {
+		exit := make(chan error, 1)
+		privateErrCh = exit
+		go func() { exit <- private.server.Serve(private.socket) }()
+		defer func() {
+			if private.close() != nil {
+				runErr = errors.Join(runErr, errReviewSolveRuntime)
+			}
+		}()
+	}
 	startupCtx, startupCancel := context.WithCancel(context.Background())
 	defer startupCancel()
 	metrics.Start(startupCtx, a.Metrics, a.Logger)
@@ -119,6 +133,10 @@ func (a *App) Run() error {
 			err = errors.New("judge result consumer stopped unexpectedly")
 		}
 		return a.shutdownGracefully(err, serverErrCh, workerCancel, outboxErrCh)
+	case <-privateErrCh:
+		err := a.shutdownGracefully(errReviewSolveRuntime, serverErrCh, workerCancel, outboxErrCh)
+		<-resultErrCh
+		return err
 	case sig := <-signalCh:
 		a.Logger.Info("shutdown signal received", zap.String("signal", sig.String()))
 	}
@@ -163,6 +181,12 @@ func (a *App) shutdownGracefully(cause error, serverErrCh <-chan error, workerCa
 
 func (a *App) Close() error {
 	var closeErr error
+
+	if a.reviewSolves != nil {
+		if a.reviewSolves.close() != nil {
+			closeErr = errReviewSolveRuntime
+		}
+	}
 
 	if a.ProblemConn != nil {
 		if err := a.ProblemConn.Close(); err != nil {

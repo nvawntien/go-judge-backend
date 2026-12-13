@@ -18,10 +18,26 @@ import uuid
 from coordinator import GateError, Session, reconcile
 import release_profile as profiles
 
-APPLICATIONS = {
-    "astracode-app": ("auth-service", "problem-service", "submission-service", "website", "envoy"),
-    "astracode-judge": ("judge-worker",),
+# Problem metadata is read by Submission admission and Judge testcase loading.
+# Conservatively freeze both consumers while the owning schema changes.
+OWNER_WORKLOADS = {
+    "auth": {"astracode-app": ("auth-service",)},
+    "problem": {"astracode-app": ("problem-service", "submission-service"),
+                "astracode-judge": ("judge-worker",)},
+    "submission": {"astracode-app": ("submission-service",)},
+    "notification": {"astracode-app": ("notification-service",)},
 }
+
+
+def migration_owners(scope, profile):
+    inventory = profiles.owners(profile)
+    if scope == "all":
+        return inventory
+    if scope == "core":
+        return tuple(owner for owner in inventory if owner != "notification")
+    if scope == "notification" and "notification" in inventory:
+        return ("notification",)
+    raise GateError("invalid migration scope for release profile")
 
 
 def api(path, body=None):
@@ -61,11 +77,19 @@ def verify_first_notification_install(package, system_id):
 
 
 def quiesce(request=api, *, timeout=120, pause=time.sleep, notification=False,
-            first_notification_install=None):
+            first_notification_install=None, owners=None):
+    if owners is None:
+        owners = profiles.owners(3 if notification else 1)
+    if len(set(owners)) != len(owners) or not set(owners) <= set(OWNER_WORKLOADS):
+        raise GateError("invalid quiescence owner selection")
+    applications = {}
+    for owner in owners:
+        for namespace, names in OWNER_WORKLOADS[owner].items():
+            selected = applications.setdefault(namespace, [])
+            selected.extend(name for name in names if name not in selected)
+    if not applications:
+        return
     ready_nodes(request)
-    applications = dict(APPLICATIONS)
-    if notification:
-        applications["astracode-app"] += ("notification-service",)
     for namespace, names in applications.items():
         for name in names:
             if name == "notification-service":
@@ -103,14 +127,47 @@ def quiesce(request=api, *, timeout=120, pause=time.sleep, notification=False,
         pause(1)
 
 
+# Same pinned Goose, claim and role boundary as astra-migrate, with only the
+# coordinator's selected one-use logins. No credential is passed in argv.
+SCOPED_GOOSE = r"""
+export PGHOST=postgres.astracode-app.svc PGPORT=5432 PGCONNECT_TIMEOUT=5
+export PGSSLMODE=verify-full PGSSLROOTCERT=/run/astra/pg-ca/ca.crt
+[ "$(cat /migrations/release.version)" = 3 ]
+[ -r "$PGSSLROOTCERT" ]
+cd /migrations
+sha256sum -c sha256sums
+test "$(goose -version 2>&1)" = 'goose version: v3.30.0'
+credentials=$ASTRA_MIGRATION_CREDENTIAL_DIR
+attempt=$(cat "$credentials/operation")
+printf '%s\n' "$attempt" | grep -Eq '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+for owner do
+    export PGDATABASE="${owner}_db"
+    export PGUSER="${owner}_m_$(printf %s "$attempt" | tr -d '-')"
+    PGPASSWORD=$(cat "$credentials/$owner")
+    export PGPASSWORD
+    unset PGOPTIONS
+    psql -Xq --set ON_ERROR_STOP=1 -v attempt="$attempt" <<'SQL'
+SELECT astra_control.claim(:'attempt'::uuid);
+SQL
+    export PGOPTIONS="-c role=${owner}_owner -c search_path=public -c lock_timeout=3s -c statement_timeout=60s"
+    goose -dir "/migrations/$owner" postgres "dbname=$PGDATABASE" up-to "$(cat "/migrations/$owner.version")"
+done
+"""
+
+
 def run_goose(attempt, passwords, renew):
+    selected = tuple(passwords)
+    if not selected or not set(selected) <= set(OWNER_WORKLOADS):
+        raise GateError("invalid Goose owner selection")
     with tempfile.TemporaryDirectory(prefix="astra-migrate-") as directory:
         root = Path(directory)
         for name, value in dict(passwords, operation=attempt).items():
             path = root / name
             path.write_text(value)
             path.chmod(0o600)
-        process = subprocess.Popen(["/usr/local/bin/astra-migrate"],
+        # Keep the native runner self-contained: the legacy astra-migrate entrypoint
+        # intentionally still runs every owner for historical host callers.
+        process = subprocess.Popen(["sh", "-ec", SCOPED_GOOSE, "astra-scoped-goose", *selected],
             env=dict(os.environ, ASTRA_MIGRATION_CREDENTIAL_DIR=directory), start_new_session=True)
         try:
             while True:
@@ -146,6 +203,7 @@ def main():
         digest, name = line.split(maxsplit=1)
         files[name] = digest
     versions = {owner: int((package / (owner + ".version")).read_text()) for owner in profiles.owners(profile)}
+    owners = migration_owners(os.environ.get("ASTRA_MIGRATION_SCOPE", "all"), profile)
     system_id = Path("/run/astra/control/system_id").read_text().strip()
 
     def lease():
@@ -157,15 +215,27 @@ def main():
         raise GateError("migration Job terminated; durable fence retained")
 
     signal.signal(signal.SIGTERM, terminated)
-    print("Quiescing previous application Pods.", flush=True)
-    quiesce(notification=profile == 3,
-            first_notification_install=lambda: verify_first_notification_install(package, system_id))
+
+    def before_migrate(changed, before, targets):
+        print("Verified schema plan:", json.dumps({owner: {"before": before[owner],
+              "target": targets[owner]} for owner in before}, sort_keys=True), flush=True)
+        print("Quiescing schema upgrade dependencies:", ",".join(changed), flush=True)
+
+        def first_notification_install():
+            # The coordinator already checked this exact catalog/history/hash
+            # under the same still-held owner lock; never open a competing session.
+            if before.get("notification") != 0:
+                raise GateError("missing established Notification Deployment")
+
+        quiesce(owners=changed, first_notification_install=first_notification_install)
+
     operation = dict(id=str(uuid.UUID(os.environ["ASTRA_POD_UID"])), action="deploy",
         contract_version=profile,
         deadline=deadline.isoformat(), recovery_point=source, system_id=system_id,
         migration_files=files, target_versions=versions, rollback_versions=versions)
     print("Verifying and migrating owning schemas with fenced Goose.", flush=True)
-    result = reconcile(operation, package, run_goose, lease)
+    result = reconcile(operation, package, run_goose, lease,
+                       owners=owners, before_migrate=before_migrate)
     print("Owning schemas verified:", json.dumps(result, sort_keys=True))
 
 

@@ -33,7 +33,7 @@ class GitOps(unittest.TestCase):
         record = self.record()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            with patch.object(gitops, "latest_source", return_value=record["source"]), patch.object(gitops, "render", return_value="fixture snapshot\n"):
+            with patch.object(gitops, "latest_source", return_value=record["source"]), patch.object(gitops, "render", return_value="fixture snapshot\n"), patch.object(gitops, "split_snapshot", return_value=("fixture snapshot\n", "optional snapshot\n")):
                 self.assertTrue(gitops.select(root, record, record["source"]))
             selected = json.loads((root / gitops.VERSION_PATH / "release.json").read_text())
             payload = verify_record(record)
@@ -41,6 +41,7 @@ class GitOps(unittest.TestCase):
             for key in ("source", "images", "versions", "configuration_revision"):
                 self.assertEqual(selected[key], payload[key])
             self.assertEqual((root / gitops.VERSION_PATH / "workloads.yaml").read_text(), "fixture snapshot\n")
+            self.assertEqual((root / gitops.VERSION_PATH / "notification.yaml").read_text(), "optional snapshot\n")
             self.assertFalse((root / gitops.VERSION_PATH / "kustomization.yaml").exists())
             k = gitops.manifests(record, record["source"])
             self.assertTrue(all(x["digest"].startswith("sha256:") for x in k["images"]))
@@ -77,6 +78,9 @@ class GitOps(unittest.TestCase):
         record["bundle"] = "sha256:" + "0" * 64
         with self.assertRaises(Refused):
             gitops.manifests(record, record["source"])
+
+
+from test_gitops_split import Split, NativeAdmission  # Included by the existing explicit CI entrypoint.
 
 
 if __name__ == "__main__":

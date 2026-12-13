@@ -1,31 +1,31 @@
 {
-  "bundle": "sha256:b4a898ef590e7a9dab009b88b0efa1b2e179fa7890a5863352443f8c8675f2e0",
-  "configuration_revision": "7f703c21bde76b1a1de53d0471e3cd069302dda7",
+  "bundle": "sha256:70ab42bc2d6f729ed272e5b5dae4bc19709fb4a13263318783b970076b10859f",
+  "configuration_revision": "b1ac290cd00845e820365bf7b96cd129365eed3a",
   "images": {
     "alloy": "docker.io/grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
-    "auth-service": "ghcr.io/nvawntien/astracode/auth-service@sha256:82126e3b2057c65ea3ddd8fb8514dfbc5e1d574e312e32e4a50912913b00d4a4",
+    "auth-service": "ghcr.io/nvawntien/astracode/auth-service@sha256:ed594a172d8348456860674967ab148108ba254ec2c289b210da97e91cf4fa9c",
     "envoy": "docker.io/envoyproxy/envoy@sha256:daca6a3f353ba289cc786d2162d13d4ec2b16d921c6c3f2fc57ce6f7900ab3d9",
     "go-judge": "ghcr.io/nvawntien/astracode/go-judge@sha256:203df472ee2db09f46b1c8f90085e0bb52aa0c998565d7c84bb509c22d4f6f0e",
-    "grafana": "ghcr.io/nvawntien/astracode/grafana@sha256:0dc7513b3b90916df7a72a8d0d5205c02efa850d06bf08a1371d41b4730eb55f",
-    "judge-worker": "ghcr.io/nvawntien/astracode/judge-worker@sha256:824c79e1774a073acf5752932f4188ec5dd27ff3898ecd4d91fa16565b2466d6",
+    "grafana": "ghcr.io/nvawntien/astracode/grafana@sha256:954bdc80da532c530eac8691e41570f61d6d7a8d4a0b529b85b450425817bc88",
+    "judge-worker": "ghcr.io/nvawntien/astracode/judge-worker@sha256:6b3f7d26286160babd476721a8d18122e09b110894cd13453f3a4f108c1bc539",
     "kafka": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
     "kafka-init": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
-    "migrate": "ghcr.io/nvawntien/astracode/migrate@sha256:1658b07688d427fa1940be32fb63c7964862b5c7c4593448c6bbdd4f0fb689d4",
+    "migrate": "ghcr.io/nvawntien/astracode/migrate@sha256:3df6bbe138736f7d402fc87dbc25258f6f6c0db9902a0adc689ccc8e8dfeef8d",
     "minio": "ghcr.io/nvawntien/astracode/dependencies/minio@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2",
-    "notification-service": "ghcr.io/nvawntien/astracode/notification-service@sha256:25a964ef089d26dc930aeb30f42f8f6f7c17f484da19fdbc1b1d2753a3101586",
+    "notification-service": "ghcr.io/nvawntien/astracode/notification-service@sha256:c5f861045be0e336b268299b8b0e6530ba5f72d387743d35ccbe19678723e4ed",
     "postgres": "docker.io/library/postgres@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
-    "problem-service": "ghcr.io/nvawntien/astracode/problem-service@sha256:7dd133efcf09d889590acab910fd6b873a019ef8b3849ab8c4b6588c4b5e86d3",
+    "problem-service": "ghcr.io/nvawntien/astracode/problem-service@sha256:33f126a570c42a9533d8e83f5d70b155b39aedbec0cc67280fc423c4b5c32818",
     "prometheus": "docker.io/prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
     "redis": "docker.io/library/redis@sha256:dfa18828cbc07b3ae6a95ec7343f6c214fdee2d836197b4be8e9904420762cd8",
-    "submission-service": "ghcr.io/nvawntien/astracode/submission-service@sha256:9068209902116339a6c39253b33aa310dcf45a293fffbd29412bb4c7573142d8",
+    "submission-service": "ghcr.io/nvawntien/astracode/submission-service@sha256:76b881187eaf6e04deb88d73c4d8e714b58a31037a8e73fe2f117221bccb8204",
     "victorialogs": "docker.io/victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1",
-    "website": "ghcr.io/nvawntien/astracode/website@sha256:aee53fb3af1740a7eb75a6a74dcf2ecbab77e00fe26f6cfac6159ecf5e675ca1"
+    "website": "ghcr.io/nvawntien/astracode/website@sha256:b2ba3768ab17fe952d14064b6ce40200ee0f5f3d5ee3c4c983ed975da3776229"
   },
-  "source": "7f703c21bde76b1a1de53d0471e3cd069302dda7",
+  "source": "b1ac290cd00845e820365bf7b96cd129365eed3a",
   "versions": {
-    "auth": 2,
-    "notification": 3,
-    "problem": 2,
+    "auth": 3,
+    "notification": 4,
+    "problem": 8,
     "submission": 1
   }
 }

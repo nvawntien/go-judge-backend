@@ -104,3 +104,22 @@ Task10/CM35–36 are reserved by170; preserve that independent delta when integr
 - [x] 11.1 Publish NON-BREAKING exact Claim/Decide HTTP contracts and implement thin handlers over existing Moderation.Claim/Decide: verified staff before body reads, canonical IDs, bounded strict JSON, no browser actor/author/recipient override, no-store, private-text/error secrecy and cancellation/uncertain-commit retry safety.
 - [x] 11.2 Prepare existing Problem Router registration and application-provider factory using canonical lookup/existing UoW/Publications only; default Wire/gateway unchanged until owning schema/ports/relay readiness. Preserve approved guard, rejection/change-request semantics and canonical author notification.
 - [x] 11.3 Verify handler/parser/real-application protocol/router/auth cases, focused race/vet and full checks; publish exact source/contract handoff to Codex1/8 without rerunning unchanged accepted SQL campaigns or claiming a synthetic demo.
+
+## 13. Quiz admission application integration
+- [x] 13.1 Connect the actual199 admission writer and draft resolver through a narrow consuming adapter and application operation. Verify current actor/IDs, committed recovery before mutable observations, original evidence forwarding, denial/unavailability and uncertain-response retry without another write. Preserve owning database lock/recheck/publication rules.
+- [x] 13.2 Run focused/race/vet and applicable full/OpenSpec checks, preserve unchanged owning PG evidence and publish exact consumer source/review handoff. Keep actual authorities/native activation and8.4/8.5 open.
+
+## 14. Existing contributor runtime journey
+- [x] 14.1 Implement authenticated draft-save and review-submit handlers over actual198/199/194, with strict bounded contracts, same-primary composition, stable retry IDs and no success before structural precheck commits. Preserve existing162 moderation and Quiz evaluation/recovery.
+- [x] 14.2 Verify application sequence/retry/cancellation, handler auth/privacy/input rejection, router session/no-store/default-off and provider policy/dependency failures; run relevant race/vet/OpenSpec and full verification after owning SMTP correction. Request focused review in existing204 only.
+
+## 15. Architecture correction within existing204
+- [x] 15.1 Move precheck author/Quiz/kind/revision authorization and lookup orchestration from the persistence bridge into QuizAuthoring through existing ReviewLookup. Keep adapter translation-only and preserve owning locked state/replay/publication enforcement. Move denial tests to application and verify canonical forwarding, cancellation and uncertain retry.
+- [x] 15.2 Run focused/race/vet, strict OpenSpec and final full verification; record ARCH-01–08 scope evidence in existing204 and request exact-head independent architecture review. No architecture-document waiver, new PR or feature extension.
+- [x] 15.3 Publish the two existing contributor operations in owning Problem OpenAPI per ADR0005, preserving original operations/schemas. Extend the existing contract validator for 17 implemented versus 15 historical-draft operations and synthetic authoring schema examples; do not add runtime endpoints or change public behavior.
+
+## 16. Genuine Quiz contribution for Notification P0
+
+- [x] 16.1 Reuse the Submission observation and connect a dedicated Problem-only verified mTLS D02 method using the current primary, distinct Accepted count, original request binding/time, and configured shared observability. Keep default-off and verify native transport/race/vet.
+- [ ] 16.2 Accept the exact official numbered Problem prefix and managed runtime grants. Prove retained-data backfill and rollback, catalog and restricted runtime privileges, and actual startup rejection on incompatible schema. The first witness uses 00008 Quiz visibility; learner attempt storage and recovery remain separate.
+- [ ] 16.3 Compose both real authorities and existing authoring/moderation/relay in the owning executable. Verify the actual User draft, Pending, separate Moderator changes-requested/rejected decision, stable retry and committed event through authenticated Kafka, Inbox, SSE and browser.
