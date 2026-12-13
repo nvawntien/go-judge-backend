@@ -57,6 +57,19 @@ function initialState(scopeKey: object | null): NotificationInboxState {
   };
 }
 
+// Both a reconnect snapshot and an in-flight mutation can arrive below a
+// version already announced by notification.changed while REST catches up.
+function isStaleCount(
+  version: NotificationVersion,
+  applied: NotificationVersion | null,
+  announced: NotificationVersion | null,
+) {
+  return (
+    (applied !== null && compareNotificationVersions(version, applied) < 0) ||
+    (announced !== null && compareNotificationVersions(version, announced) < 0)
+  );
+}
+
 function sortPageItems(items: readonly Notification[]): Notification[] {
   return [...items].sort((a, b) => {
     const dateOrder = compareUtcTimestamps(b.created_at, a.created_at);
@@ -138,9 +151,15 @@ export function useNotificationInbox({
     ) => {
       if (!mounted.current) return;
       let value = typeof next === 'function' ? next(stateRef.current) : next;
-      // A REST denial invalidates cached rows, including any open private review.
-      // Keep the version floor for a later authorized refresh. A ticket-only 403 is separate.
-      if (value.error?.kind === 'unauthorized' || value.error?.kind === 'forbidden') {
+      // Reject stale work after a REST denial or a revoked session. A ticket-only
+      // 403 leaves the separately authorized REST inbox available.
+      if (
+        value.streamStatus === 'unauthorized' ||
+        value.error?.kind === 'unauthorized' ||
+        value.error?.kind === 'forbidden'
+      ) {
+        if (invalidationRetryTimer.current !== null) clearTimeout(invalidationRetryTimer.current);
+        invalidationRetryTimer.current = null;
         pageGeneration.current++;
         for (const invalidation of activeInvalidations.current) invalidation.invalidate();
         activeInvalidations.current.clear();
@@ -178,7 +197,11 @@ export function useNotificationInbox({
       const previous =
         stateRef.current.scopeKey === capturedKey ? stateRef.current : initialState(capturedKey);
 
-      if (!previous.watermarkVersion || previous.status === 'error') {
+      if (
+        !previous.watermarkVersion ||
+        previous.status === 'error' ||
+        (previous.status === 'empty' && minimumVersion !== null)
+      ) {
         commit({ ...previous, status: 'loading', error: null });
       } else {
         commit({ ...previous, error: null });
@@ -418,10 +441,7 @@ export function useNotificationInbox({
 
   const applyReadState = useCallback(
     (current: NotificationInboxState, read: ReadState): NotificationInboxState => {
-      if (
-        current.watermarkVersion &&
-        compareNotificationVersions(read.version, current.watermarkVersion) < 0
-      ) {
+      if (isStaleCount(read.version, current.watermarkVersion, invalidationVersion.current)) {
         return current;
       }
       if (
@@ -573,10 +593,7 @@ export function useNotificationInbox({
           return;
         }
         const current = stateRef.current;
-        if (
-          current.watermarkVersion &&
-          compareNotificationVersions(event.data.version, current.watermarkVersion) < 0
-        )
+        if (isStaleCount(event.data.version, current.watermarkVersion, invalidationVersion.current))
           return;
         if (
           current.watermarkVersion &&
