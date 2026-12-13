@@ -2,7 +2,7 @@
 
 Contributor-executable Foundation: module/CI, migration harness, shared authorization/offset/native interfaces and A/B/C probes before feature code.
 
-Reviewed packet edc70e5 is the historical program proposal; this child is now concrete and exclusively owns no added behavioral delta. Read the permanent [supported architecture](../../../docs/architecture/notification/design.md), [shared actor policy](../../../docs/architecture/notification/authorization.md), [persistence/native contracts](../../../docs/architecture/notification/persistence.md) and [program ledger](../../../docs/architecture/notification/program.md).
+Reviewed packet edc70e5 is the historical program proposal; this child is now concrete and exclusively owns no added behavioral delta. Read the permanent [supported architecture](../../../../docs/architecture/notification/design.md), [shared actor policy](../../../../docs/architecture/notification/authorization.md), [persistence/native contracts](../../../../docs/architecture/notification/persistence.md) and [program ledger](../../../../docs/architecture/notification/program.md).
 
 ## Goals / Non-Goals
 
@@ -40,15 +40,15 @@ Future only: additive owning Goose versions centrally allocated, flags off and n
 
 ## Lifecycle and gates
 
-Own independent Gate 1 before Apply, independent cross-tool/human Gate 2 and exact-head checks before merge to develop. Merge alone is not completion. Normal approved staging validation, explicit official archive authorization and postmerge CI remain required; managed activation has separate owner gates. GOV-01 explicitly approves M1-10 joint staged-evidence/dependency timing; it waives no staging, review, CI, external evidence, archive or activation requirement. See [per-child lifecycle](../../../docs/architecture/notification/program.md#lifecycle-and-governance). No merge/staging/archive is authorized in this checkpoint.
+Own independent Gate 1 before Apply, independent cross-tool/human Gate 2 and exact-head checks before merge to develop. Merge alone is not completion. Normal approved staging validation, explicit official archive authorization and postmerge CI remain required; managed activation has separate owner gates. GOV-01 explicitly approves M1-10 joint staged-evidence/dependency timing; it waives no staging, review, CI, external evidence, archive or activation requirement. See [per-child lifecycle](../../../../docs/architecture/notification/program.md#lifecycle-and-governance). No merge/staging/archive is authorized in this checkpoint.
 
 Foundation F08 runs permanent contract/lifecycle commands and synthetic lifecycle fixtures. The proposal-only snapshot validator is deliberately excluded from implementation CI. Shared REST draft stays with Final Integration; Foundation archives retain the stable permanent contract index and published revision/hash.
 
 ## Focused Gate 2 acceptance corrections
 
-R09–R11 reopen F02/F04/F07/F08/F09. [NULL/identity SQL cases](../../../docs/architecture/notification/evidence/add-notifications-core/sql-reproductions.md)
+R09–R11 reopen F02/F04/F07/F08/F09. [NULL/identity SQL cases](../../../../docs/architecture/notification/evidence/add-notifications-core/sql-reproductions.md)
 and a hardened single-supervisor fixture require new separately authorized SQL acceptance. The self-owned package
-and [bounded staging extension proposal](../../../docs/architecture/notification/delivery/README.md) establish the exact additional Platform/release
+and [bounded staging extension proposal](../../../../docs/architecture/notification/delivery/README.md) establish the exact additional Platform/release
 approval dependency. Shared delivery wiring is not implemented without it. No staging exemption or feature scope expansion.
 
 ## Authorized R10 source execution
@@ -58,7 +58,7 @@ is now authorized within F08/F09. Historical records remain untouched. The earli
 merged M0-14 monitoring V2. The Orchestrator explicitly reassigns accountable V3 Platform/Foundation technical ownership to Codex1 and
 authorizes source-only runtime Apply and semantic reconciliation. Codex1 accepts the unchanged independent
 technical-PASS direction33ddf57a; exact-source independent implementation review and protected Gate2 remain
-required. Preserve historical V1/V2 exactly. See the [proposed V3 compatibility contract](../../../docs/architecture/notification/delivery/README.md#v3-compatibility-contract--source-apply-authorized). Notification remains S2-only and inactive. Protected-main executor promotion, OCI publication,
+required. Preserve historical V1/V2 exactly. See the [proposed V3 compatibility contract](../../../../docs/architecture/notification/delivery/README.md#v3-compatibility-contract--source-apply-authorized). Notification remains S2-only and inactive. Protected-main executor promotion, OCI publication,
 managed bootstrap/migrations, actual certificates/role/fencing/admission/shutdown/staging and normal lifecycle
 remain separately gated. DEV-READY is separately approved for local A/B/C after each own Gate1/Apply, with
 no feature merge/staging/archive/activation before required Foundation dependencies. See permanent onboarding.
@@ -263,7 +263,7 @@ and successful historical SQL/image receipts are untouched; no shared runtime co
 
 Independent ChatGPT review of701480ade0c43bb3f07c640913a0149a05388d78 returned REQUEST CHANGES:
 first V3 cannot use a three-owner V2 fallback under existing exact map guards. The revised existing
-[delivery contract](../../../docs/architecture/notification/delivery/README.md#first-v3-admission-failure-recovery-and-backward-boundary-v3-r01)
+[delivery contract](../../../../docs/architecture/notification/delivery/README.md#first-v3-admission-failure-recovery-and-backward-boundary-v3-r01)
 requires a genuine separately reviewed V3 forward fallback with the same four-owner target/prefix/catalog
 map; actual separately authorized fourth-owner bootstrap/observations; retained markers/forward recovery
 for incomplete migration; and rejects direct V3-to-legacy rollback. Historical V1/V2 receipts and strict

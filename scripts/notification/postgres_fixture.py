@@ -31,7 +31,7 @@ COMBINED_TESTS={
             'TestReviewLifecycleSQLAuthenticatedBroker','review_broker_sql_test.go'),
  'notification':(POSTGRES_PACKAGE,'TestCommittedModerationBrokerDurability','moderation_committed_broker_live_test.go'),
 }
-EFFECT_TARGET_CANDIDATE='openspec/changes/add-notifications-core/contracts/effect-target-insert-guard.candidate.sql'
+EFFECT_TARGET_CANDIDATE='openspec/changes/archive/2026-12-13-add-notifications-core/contracts/effect-target-insert-guard.candidate.sql'
 EMAIL_CANDIDATE=Path('openspec/changes/add-notification-email-delivery/contracts')
 PLANS={
  'problem-prefix':('./services/problem/internal/adapter/outbound/persistence/postgres',[],{
