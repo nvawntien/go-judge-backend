@@ -111,6 +111,8 @@ requires a pass without any skipped suite for
 
 GitHub Actions workflows in `.github/workflows/`:
 
+Current final-sprint direction is [ADR-0017](../architecture/adr/0017-s2-on-demand-and-application-gitops.md): S2 operates on demand without session/time gates; S3 Azure Testing is deferred. Argo CD application cutover is in progress. `ARGOCD_ENABLED=true` disables the legacy staging workflow's guest path after cutover; ordinary CI/tests remain required. See [actual S2 status](../architecture/s2-operations.md).
+
 | Workflow | Trigger | Purpose |
 | --- | --- | --- |
 | `ci.yml` | pull requests, pushes to `main`, called by release automation | Go test/vet/race, PostgreSQL integration suites (`postgres-integration` job), judge benchmark and collector checks, website typecheck/lint/tooling format/unit tests/gateway client contract/build, Envoy checks, development and production Compose validation, deployment-script checks, image builds |

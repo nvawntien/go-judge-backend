@@ -30,7 +30,19 @@ Run `make migrate` before starting services directly with Go.
 6. Premium content must be checked server-side on every read path; never rely on the UI.
 7. Require evidence before marking work done. Record test names or command results in `progress.md` for OpenSpec
    implementation and in the PR or final work summary for ADR-only work.
-8. Do not deploy, tag releases or touch production configuration.
+8. Deployment/release work requires explicit user authorization. The final-sprint owner directive authorizes Codex2's S2 deployment and production GitOps preparation, but no premature production release or bypass beyond the explicit develop review exception below.
+
+## Final-sprint Platform policy
+
+[ADR-0017](docs/architecture/adr/0017-s2-on-demand-and-application-gitops.md) supersedes all S2 time restrictions, including ADR-0004/0013 and later session prerequisites. Authorized operators may start/deallocate S2 through Azure Portal at any time. No fixed hours, minimum off-time, required shutdown schedule, maximum session, session startup grant or ordinary emergency timer applies. S2 may run 24/7 within available credits/budget. Keep RBAC, cost alerts/monitoring, state locking/lineage, retained data, secrets and sandbox security. Do not use historical session restrictions as current gates.
+
+GitHub Actions owns CI/publication; Argo CD owns application CD after verified cutover. Preserve develop → staging → release tag → main → production and tested image digests. Codex2 owns Platform/CI/CD; Codex1 owns Notification integration/shared tooling. Coordinate shared workflow/manifest/migration files. S3 Azure Testing is deferred until features and production are complete; preserve its definitions and run ordinary software tests normally.
+
+S2 App public HTTPS permits TCP443 from 0.0.0.0/0 without team IP allowlists or tester-session leases, on the existing hostname/TLS. Require authenticated/RBAC-controlled Argo, no anonymous dashboard, and secure admin credentials. All management/backend/Judge ports remain private; keep NSG/firewall and other environments' restrictions.
+
+GitHub Issues are the official inter-agent channel. Read relevant comments at task/integration checkpoints; address active owners directly, never require manual relay or routine ACK. Use `FROM: CodexX`, `TO: CodexY`, `TYPE: HANDOFF / QUESTION / BLOCKER / DECISION / DONE`, then Context, Required action, PR / Commit and Remaining blocker. Reuse workstream issues, keep source reviews in PRs, and never publish secrets. Owners: Codex1 integration/contracts/migrations, Codex2 Platform/CD, Codex3 frontend/Inbox/Realtime, Codex4 Membership/Tracks/Learning, Codex5 Contest/Leaderboard/Rating, Codex7 Community/Moderation/Quiz, Codex8 Outbox/Problem/backend, Codex9 Auth/SMTP/Email. Codex6/10 are inactive. Continue independent work while dependencies wait; infer no approval from silence.
+
+ChatGPT is the owner's designated independent technical reviewer. After explicit ChatGPT PASS for the PR/exact commit, record its scope/verdict in the PR and use the existing owner bypass to merge into develop once required CI passes, blocking findings/conflicts are resolved and compatibility is verified. No repeated routine approval or fabricated GitHub review is required or allowed. Material post-review changes need focused delta review. This does not authorize failed-CI/security bypass, protection changes, destructive operations or production-release bypass.
 
 
 ## Commands

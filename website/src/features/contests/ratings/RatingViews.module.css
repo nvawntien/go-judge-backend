@@ -1,0 +1,115 @@
+.panel {
+  padding: 20px;
+  min-width: 0;
+  margin-top: 20px;
+}
+.results {
+  min-width: 0;
+}
+.results :global([aria-label='Contest standings']) table {
+  min-width: 680px;
+}
+.results :global([aria-label='Contest standings']) th[scope='col'] {
+  padding: 12px 8px;
+}
+.scrollHint {
+  display: none;
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+.heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.actions button,
+.heading button {
+  min-height: 44px;
+}
+.scroll {
+  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 16px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.table th {
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.table caption {
+  text-align: left;
+  margin-bottom: 12px;
+  color: var(--text2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.identity {
+  min-width: 180px;
+  overflow-wrap: anywhere;
+}
+.number {
+  white-space: nowrap;
+  text-align: right;
+}
+.current {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: baseline;
+  margin: 16px 0;
+}
+.current strong {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
+.muted {
+  color: var(--text2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.positive {
+  color: var(--success);
+}
+.negative {
+  color: var(--error);
+}
+@media (max-width: 600px) {
+  .scrollHint {
+    display: block;
+    color: var(--text2);
+    font-size: 13px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .table th,
+  .table td {
+    padding: 10px 8px;
+  }
+  .identity {
+    min-width: 150px;
+  }
+}

@@ -2,6 +2,7 @@ package http
 
 import (
 	"context"
+	"errors"
 	"go-judge-system/pkg/metrics"
 	"net"
 	"net/http"
@@ -48,6 +49,7 @@ func NewRouterWithMetrics(userHandler *handler.UserHandler,
 		metrics:        registry,
 		ready:          make(chan struct{}),
 		engine:         r,
+		server:         &http.Server{Handler: r},
 		userHandler:    userHandler,
 		adminHandler:   adminHandler,
 		authMiddleware: authMiddleware,
@@ -103,11 +105,6 @@ func (r *Router) SetupRoutes() {
 }
 
 func (r *Router) Start(address string) error {
-	r.server = &http.Server{
-		Addr:    address,
-		Handler: r.engine,
-	}
-
 	listener, err := net.Listen("tcp", address)
 	if err != nil {
 		return err
@@ -125,7 +122,10 @@ func (r *Router) Shutdown(ctx context.Context) error {
 		return nil
 	}
 
-	return r.server.Shutdown(ctx)
+	if err := r.server.Shutdown(ctx); err != nil {
+		return errors.Join(err, r.server.Close())
+	}
+	return nil
 }
 
 func (r *Router) Ready() <-chan struct{} { return r.ready }

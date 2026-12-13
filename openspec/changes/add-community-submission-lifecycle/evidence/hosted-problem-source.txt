@@ -1,0 +1,31 @@
+Source fc487c0514f64347fb98955e0e586d3505df475f; CI48283340825 Problem job148231617625.
+Sanitized selected checkout/command/package results only; complete log linked in verification-results.md.
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:41.7386076Z   ref: c4850c5f4d0802e533dc59d6e4589787a40de6ff
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:42.1305695Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin c4850c5f4d0802e533dc59d6e4589787a40de6ff
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:43.0184384Z  * branch            c4850c5f4d0802e533dc59d6e4589787a40de6ff -> FETCH_HEAD
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:43.0193144Z [command]/usr/bin/git rev-parse --verify --quiet c4850c5f4d0802e533dc59d6e4589787a40de6ff^{object}
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:43.0221774Z c4850c5f4d0802e533dc59d6e4589787a40de6ff
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:43.0320555Z [command]/usr/bin/git checkout --progress --force c4850c5f4d0802e533dc59d6e4589787a40de6ff
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:43.2607062Z Note: switching to 'c4850c5f4d0802e533dc59d6e4589787a40de6ff'.
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:43.2631118Z HEAD is now at c4850c5 Merge fc487c0514f64347fb98955e0e586d3505df475f into 93dd209ebc9eef85680711887c3d43d8b678e8b8
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:43.2708641Z c4850c5f4d0802e533dc59d6e4589787a40de6ff
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:50.1503389Z ##[group]Run go test ./...
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:39:50.1503735Z ^[[36;1mgo test ./...^[[0m
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:40:48.2527254Z ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc	2.031s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:40:48.2528348Z ?   	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler	[no test files]
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:40:48.2529413Z ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/problem	0.007s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:40:48.2530513Z ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/worker/testcase	0.010s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:40:49.8864801Z ok  	go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres	0.028s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:40:52.8059578Z ok  	go-judge-system/services/problem/internal/application/usecase/reviewdigest	0.006s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:40:52.8063753Z ok  	go-judge-system/services/problem/internal/domain/reviewdigest	0.004s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:40:53.1538736Z ##[group]Run go vet ./...
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:40:53.1539046Z ^[[36;1mgo vet ./...^[[0m
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:41:00.7751402Z ##[group]Run go test -race ./...
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:41:00.7751737Z ^[[36;1mgo test -race ./...^[[0m
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:42:00.8055644Z ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc	3.048s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:42:00.8056908Z ?   	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler	[no test files]
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:42:00.8058212Z ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/problem	1.025s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:42:00.8067497Z ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/worker/testcase	1.025s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:42:05.8993603Z ok  	go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres	1.116s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:42:10.0604961Z ok  	go-judge-system/services/problem/internal/application/usecase/reviewdigest	1.016s
+Go checks (services/problem)	UNKNOWN STEP	2026-12-09T10:42:11.8038858Z ok  	go-judge-system/services/problem/internal/domain/reviewdigest	1.016s

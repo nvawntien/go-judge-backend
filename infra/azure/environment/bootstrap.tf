@@ -109,9 +109,15 @@ locals {
         kind       = "HelmChartConfig"
         metadata   = { name = "traefik", namespace = "kube-system" }
         spec = {
-          valuesContent = yamlencode({
+          valuesContent = yamlencode(merge({
             nodeSelector = { "astracode.io/node-role" = "app" }
-          })
+            }, var.target.slot == "S2" ? {
+            # Queue a cold browser's multiplexed assets before the existing
+            # eight-request Grafana middleware; do not raise its upstream cap.
+            additionalArguments = [
+              "--entryPoints.websecure.http2.maxConcurrentStreams=8"
+            ]
+          } : {}))
         }
       }), "0644",
     ]

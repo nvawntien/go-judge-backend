@@ -1115,16 +1115,16 @@ spec:
     expression: object.metadata.labels["astracode.io/template"]
   validations:
   - expression: (object.metadata.namespace == "astracode-app" && variables.label in ["auth-service", "envoy", "kafka",
-      "minio", "kafka-init", "migrate", "postgres", "problem-service", "redis", "submission-service", "website",
+      "minio", "kafka-init", "migrate", "migrate-notification", "postgres", "problem-service", "redis", "submission-service", "website",
       "alloy", "victorialogs", "prometheus", "grafana"] || object.metadata.namespace == "astracode-judge" && variables.label
       in ["judge-worker"])
   - expression: object.kind == "Pod" || object.spec.template.metadata.labels["astracode.io/template"] == variables.label
   - expression: object.kind != "Deployment" || object.metadata.name == variables.label
   - expression: object.kind == "Deployment" || object.metadata.labels["app.kubernetes.io/name"] == variables.label
-  - expression: object.kind != "Job" || (variables.label in ["kafka-init","migrate"] && object.metadata.name ==
+  - expression: object.kind != "Job" || (variables.label in ["kafka-init","migrate","migrate-notification"] && object.metadata.name ==
       variables.label && object.spec.parallelism == 1 && object.spec.completions == 1 && object.spec.backoffLimit
       == 0 && object.spec.activeDeadlineSeconds <= 600)
-  - expression: object.kind != "Deployment" || !(variables.label in ["kafka-init","migrate"])
+  - expression: object.kind != "Deployment" || !(variables.label in ["kafka-init","migrate","migrate-notification"])
   - expression: object.kind != "Job" || request.userInfo.username != "astra-poller" || variables.label == "migrate"
 ---
 apiVersion: admissionregistration.k8s.io/v1
@@ -1149,10 +1149,10 @@ spec:
   # The Deployment controller must retire its unchanged, previously admitted
   # ReplicaSet after the approved immutable configuration moves forward.
   # This never authorizes a new Pod, scale-up or any changed workload bytes.
-  - name: unchanged-monitoring-replicaset-retirement
+  - name: unchanged-replicaset-retirement
     expression: >-
       !(request.operation == "UPDATE" && object.kind == "ReplicaSet"
-      && object.metadata.labels["astracode.io/template"] in ["alloy", "victorialogs", "prometheus", "grafana"]
+      && object.metadata.labels["astracode.io/template"] in ["auth-service", "problem-service", "submission-service", "website", "envoy", "judge-worker", "postgres", "redis", "kafka", "minio", "alloy", "victorialogs", "prometheus", "grafana", "notification-service"]
       && object.metadata.labels == oldObject.metadata.labels
       && has(object.metadata.ownerReferences) && has(oldObject.metadata.ownerReferences)
       && object.metadata.ownerReferences == oldObject.metadata.ownerReferences
@@ -1215,9 +1215,9 @@ spec:
   - expression: '!(variables.label in ["alloy", "victorialogs", "prometheus", "grafana"]) || object.kind == "Pod" || object.spec.replicas in [0, 1]'
   - expression: params.template.metadata.labels["astracode.io/template"] == variables.label
   - expression: params.metadata.annotations["astracode.io/activation"] in ["backing", "authorized"] || (object.kind
-      == "Deployment" && object.spec.replicas == 0) || (object.kind == "Job" && has(object.spec.suspend) && object.spec.suspend)
+      in ["Deployment", "ReplicaSet"] && object.spec.replicas == 0) || (object.kind == "Job" && has(object.spec.suspend) && object.spec.suspend)
   - expression: variables.p.containers == variables.approved.containers
-  - expression: variables.p.volumes == variables.approved.volumes
+  - expression: has(variables.p.volumes) == has(variables.approved.volumes) && (!has(variables.p.volumes) || variables.p.volumes == variables.approved.volumes)
   - expression: variables.p.serviceAccountName == variables.approved.serviceAccountName
   - expression: has(variables.p.automountServiceAccountToken) && !variables.p.automountServiceAccountToken
   - expression: '!has(variables.p.nodeName) || (request.operation == "UPDATE" && object.kind == "Pod" && variables.p.nodeName
@@ -1861,3 +1861,23 @@ spec:
   policyName: astra-release-configmaps
   validationActions:
   - Deny
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: astracode-workloads-migrate-notification
+spec:
+  policyName: astracode-workloads
+  validationActions:
+  - Deny
+  paramRef:
+    name: approved-migrate-notification
+    namespace: astracode-app
+    parameterNotFoundAction: Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: astracode-app
+    objectSelector:
+      matchLabels:
+        astracode.io/template: migrate-notification

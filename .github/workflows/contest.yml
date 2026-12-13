@@ -1,0 +1,63 @@
+name: Contest source checks
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/contest.yml'
+      - 'services/contest/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contest-source-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  source:
+    name: Contest Go and SQL test source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: services/contest
+    env:
+      GOWORK: 'off'
+      GOTOOLCHAIN: 'local'
+    steps:
+      - name: Check out tested pull request merge
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Record tested source
+        env:
+          CONTEST_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf 'PR head %s\n' "$CONTEST_PR_HEAD"
+          printf 'Tested merge %s\n' "$(git rev-parse HEAD)"
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.25.8'
+          cache-dependency-path: services/contest/go.sum
+
+      - name: Test
+        run: go test -mod=readonly ./...
+
+      - name: Race test
+        run: go test -mod=readonly -race ./...
+
+      - name: Vet
+        run: go vet -mod=readonly ./...
+
+      - name: Compile and list tagged PostgreSQL test
+        run: |
+          go test -mod=readonly -tags=contest_sql -list '^TestAuthorityPostgreSQL' ./internal/adapter/outbound/postgres |
+            tee "$RUNNER_TEMP/contest-sql-tests.txt"
+          grep -Fx 'TestAuthorityPostgreSQLRecoversGrantOutcomeAndSeal' "$RUNNER_TEMP/contest-sql-tests.txt"
+
+      - name: Verify module metadata stayed unchanged
+        run: git diff --exit-code -- go.mod go.sum

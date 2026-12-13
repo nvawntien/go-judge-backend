@@ -10,12 +10,13 @@ export PGSSLMODE=verify-full PGSSLROOTCERT=/run/astra/pg-ca/ca.crt
 cd /migrations
 sha256sum -c sha256sums
 test "$(goose -version 2>&1)" = 'goose version: v3.30.0'
-attempt=$(cat /run/astra/db/operation)
+credentials=${ASTRA_MIGRATION_CREDENTIAL_DIR:-/run/astra/db}
+attempt=$(cat "$credentials/operation")
 printf '%s\n' "$attempt" | grep -Eq '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
 for owner in auth problem submission notification; do
     PGDATABASE="${owner}_db"
     PGUSER="${owner}_m_$(printf %s "$attempt" | tr -d '-')"
-    PGPASSWORD=$(cat "/run/astra/db/$owner")
+    PGPASSWORD=$(cat "$credentials/$owner")
     export PGDATABASE PGUSER PGPASSWORD
     unset PGOPTIONS
     psql -Xq --set ON_ERROR_STOP=1 -v attempt="$attempt" <<'SQL'

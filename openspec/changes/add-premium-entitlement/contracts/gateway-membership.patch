@@ -1,0 +1,51 @@
+--- a/envoy/generate.py
++++ b/envoy/generate.py
+@@ -130 +130 @@
+-                    [("sub", "x-user-id"), ("role", "x-role"), ("username", "x-username"), ("iat", "x-token-iat"), ("exp", "x-token-exp")]]}
++                    [("sub", "x-user-id"), ("role", "x-role"), ("username", "x-username"), ("iat", "x-token-iat"), ("exp", "x-token-exp"), ("premium_until", "x-user-premium-until")]]}
+@@ -157 +157 @@
+-                           "x-user-id", "x-role", "x-username", "x-token-iat", "x-token-exp", "x-client-ip",
++                           "x-user-id", "x-role", "x-username", "x-token-iat", "x-token-exp", "x-user-premium-until", "x-client-ip",
+@@ -219,0 +220,2 @@
++The optional signed premium_until string maps to X-User-Premium-Until after input
++sanitation. Missing/malformed expiry provides no entitlement.
+--- a/envoy/edge.lua
++++ b/envoy/edge.lua
+@@ -62 +62 @@
+-  for _, name in ipairs({"x-user-id", "x-role", "x-username", "x-token-iat", "x-token-exp",
++  for _, name in ipairs({"x-user-id", "x-role", "x-username", "x-token-iat", "x-token-exp", "x-user-premium-until",
+--- a/envoy/routes.json
++++ b/envoy/routes.json
+@@ -51 +51,6 @@
+-  {"method": "GET", "path": "/api/v1/users/{username}/profile-stats", "service": "submission-service", "upstream": "/api/v1/users/{username}/profile-stats", "auth": false, "query": [], "headers": ["*"], "timeout": "3s", "upload": false, "authorization": "Public"}
++  {"method": "GET", "path": "/api/v1/users/{username}/profile-stats", "service": "submission-service", "upstream": "/api/v1/users/{username}/profile-stats", "auth": false, "query": [], "headers": ["*"], "timeout": "3s", "upload": false, "authorization": "Public"},
++  {"method": "GET", "path": "/api/v1/me/membership", "service": "auth-service", "upstream": "/api/v1/me/membership", "auth": true, "query": [], "headers": ["*"], "timeout": "3s", "upload": false, "authorization": "Authenticated; own membership"},
++  {"method": "POST", "path": "/api/v1/me/membership/checkout", "service": "auth-service", "upstream": "/api/v1/me/membership/checkout", "auth": true, "query": [], "headers": ["*"], "timeout": "3s", "upload": false, "authorization": "Authenticated; own confirmed mock checkout"},
++  {"method": "GET", "path": "/api/v1/admin/users/{user_id}/membership", "service": "auth-service", "upstream": "/api/v1/admin/users/{user_id}/membership", "auth": true, "query": [], "headers": ["*"], "timeout": "3s", "upload": false, "authorization": "Admin"},
++  {"method": "POST", "path": "/api/v1/admin/users/{user_id}/membership", "service": "auth-service", "upstream": "/api/v1/admin/users/{user_id}/membership", "auth": true, "query": [], "headers": ["*"], "timeout": "3s", "upload": false, "authorization": "Admin"},
++  {"method": "DELETE", "path": "/api/v1/admin/users/{user_id}/membership", "service": "auth-service", "upstream": "/api/v1/admin/users/{user_id}/membership", "auth": true, "query": [], "headers": ["*"], "timeout": "3s", "upload": false, "authorization": "Admin"}
+--- a/envoy/tests/integration.py
++++ b/envoy/tests/integration.py
+@@ -348 +348 @@
+-        self.assertEqual(len(routes), 50)
++        self.assertEqual(len(routes), 55)
+@@ -371,0 +372,19 @@
++
++    def test_membership_verified_premium_header(self):
++        for mode in ("dev", "prod", "managed-dev", "managed-prod"):
++            for source in ("cookie", "bearer"):
++                for expiry in (None, "1797033600", "100", "malformed"):
++                    with self.subTest(mode=mode, source=source, expiry=expiry):
++                        token = self.token({"premium_until": expiry})
++                        credential = ("Cookie", "access_token=" + token) if source == "cookie" else ("Authorization", "Bearer " + token)
++                        status, body = self.raw_request([credential, ("X-User-Premium-Until", "999999999999"), ("X-User-Premium-Until", "888888888888")], mode, "/api/v1/me/membership")
++                        self.assertEqual(status, 200)
++                        received = {k.lower(): v for k, v in json.loads(body)["headers"].items()}
++                        if expiry is None:
++                            self.assertNotIn("x-user-premium-until", received)
++                        else:
++                            self.assertEqual(received["x-user-premium-until"], expiry)
++            self.assertEqual(self.request("GET", "/api/v1/me/membership", {"X-User-Premium-Until": "999999999999"}, mode=mode)[0], 401)
++            status, _, body = self.request("GET", "/api/v1/users/sample/profile", {"Cookie": "access_token=" + self.token({"premium_until": "1797033600"}), "X-User-Premium-Until": "999999999999"}, mode=mode)
++            self.assertEqual(status, 200)
++            self.assertNotIn("x-user-premium-until", {k.lower(): v for k, v in json.loads(body)["headers"].items()})

@@ -1,0 +1,15 @@
+Exact source b1f31afba9c675d4b94f7138e8e38ca31af86801
+Problem job https://github.com/nvawntien/astracode/actions/runs/48589267356/job/149304454844
+Actual merge dd3c899c0f2e5d961b4b75db6060ca9ab1fedde8
+Base9b3c1f7c8d50c3232a1ebafde2b6aee426d8beb6
+Selected sanitized checkout/toolchain/commands/results from downloaded job log:
+2026-12-10T16:10:18.8521877Z HEAD is now at dd3c899 Merge b1f31afba9c675d4b94f7138e8e38ca31af86801 into 9b3c1f7c8d50c3232a1ebafde2b6aee426d8beb6
+2026-12-10T16:10:18.8847100Z   go-version: 1.25.8
+2026-12-10T16:10:30.2754871Z go version go1.25.8 linux/amd64
+2026-12-10T16:10:30.3020249Z ##[group]Run go test ./...
+2026-12-10T16:10:35.9083261Z ok  	go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres	0.012s
+2026-12-10T16:10:35.9093053Z ok  	go-judge-system/services/problem/internal/domain/reviewlifecycle	0.003s
+2026-12-10T16:10:35.9635505Z ##[group]Run go vet ./...
+2026-12-10T16:10:36.8238817Z ##[group]Run go test -race ./...
+2026-12-10T16:10:43.5605235Z ok  	go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres	1.076s
+2026-12-10T16:10:45.9079007Z ok  	go-judge-system/services/problem/internal/domain/reviewlifecycle	1.011s

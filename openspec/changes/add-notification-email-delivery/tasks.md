@@ -11,3 +11,15 @@
 - [ ] 1.5 D05 Verify physical fencing/privacy/isolation under approved fixtures. Verify: Native doubles first; actual controlled transcripts and SQL/process proof with resource approval; no addresses/body/raw errors in telemetry. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
 - [ ] 1.6 D06 Publish disabled-mode acceptance and readiness ledger. Verify: CI + Auth regression; security/quota/reserved Auth capacity/managed acceptance remain pending until real evidence, never inferred from mocks. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+
+## Evidence and execution boundary
+
+Task IDs/checkboxes above are unchanged. Each task uses the existing central owner, file scope and
+prerequisite/test table in design.md and permanent ledger. Complete a task only after its real tests and
+source evidence pass, using the existing namespaced record-task helper and one checkbox/receipt changeset.
+Do not edit another child's record. No implementation task is completed during Propose.
+
+Current proposal verification: `openspec validate add-notification-email-delivery --strict --no-interactive`, permanent
+`validate-contracts.py` and `validate-lifecycle.py`, documentation links/anchors and `git diff --check`.
+Go/runtime/SQL/SMTP/browser and remote acceptance commands in design are future Apply obligations;
+source must exist, actual selectors must be registered and resource authority must apply before execution.

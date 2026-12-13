@@ -1,33 +1,24 @@
 # progress.md — add-community-submission-lifecycle
 
-## Verified state
-- Branch codex7/community-submission-business from develop9b3c1f7c. No Notification/Platform/Azure/Kubernetes/release source inherited.
-- Dependency commit409b2cdd reuses14 selected files byte-for-byte from PR11479fe83b9 and PR125d57c90bc (including one unchanged base file); original source/contributor provenance retained.
-- Tasks1.1–1.3 source criteria PASS. Existing PR11420/23 task receipts remain in PR114, not replaced by this increment.
-- Go1.25.8 make test-quick and final make test PASS; full run covers Go/vet/race, website627tests/build23pages, Compose and strict OpenSpec16/16. No benchmark execution.
-- Focused community/reviewlifecycle/contenttrack race and Community vet PASS. Strict child OpenSpec and whitespace PASS.
+## Current checkpoint
+- Codex7 is Notification Tech Lead per Issue94/7655619905. P0 is the real Quiz draft, admission, Pending, moderation decision and author Notification. Codex4 owns the Problem executable/producer; Codex15 owns deployment; Codex2 owns authenticated Kafka.
+- PR204 retained contributor/PG source, corrected D01, existing OpenAPI and reviewed history. Reused exact Submission observer source 794a17bb via c7ce08ba. D02 transport/client/server and dedicated Submission startup are included via babc4eef; no production routes are enabled.
+- Protected read-only readback Issue94/7655700851 proved Problem Goose history 0–2. Codex4 retired unused Membership 00008 reservation Issue94/7655674276. Source prefix 5b87f322 retains released 1/2 and lifecycle 3–7, uses atomic owner-only backfill in 00007 and adds the existing Quiz visibility line at 00008. Attempt storage 00009 and recovery 00010 stay separate.
+- Existing draft validation and immutable frozen Quiz-v1 binding make a terminal structural failure unreachable for canonical valid input. Operational failures roll back completion, preserving the reservation and stable commands. Issue97/7655543545 records the distinction from full Digest and Problem Judge coverage.
 
-## Last session
-- Implemented bound eligibility policy with five-distinct-Accepted threshold, missing/expired evidence refusal, current TrackAccess/DSA containment and reused cross-kind reservation/replay policy.
-- Implemented canonical staff Claim/Decide use cases, exact command/private-text hash, owning transaction/publication composition, database decision time, safe references and same-command commit uncertainty.
-- PASS TestCommunityClaimCanonicalBindingAndReplay, TestCommunityDecisionAtomicPublicationAndPrivacy, TestCommunityDecisionRollbackAndUnavailableApproval, TestCommunityClaimAccessAndCanonicalLookup, TestCommunityCommitUncertaintyIsRetainedAndReplayDoesNotMutate, TestCommunitySubmissionEligibility.
-- Focused active helper review reports no actionable findings after comparison with actual PR114 UoW/publication adapters; no cross-tool/human or actual SQL acceptance inferred.
-- Official communication: Issues127Community,128Quiz,124TrackAccess,94Digest. Codex1 confirmed Notification Foundation00003/Coordination00004/Delivery00005 and owns successor promotion; PR126 stays draft, historical bytes unchanged.
+## Verification
+- Focused Go1.25.8 D01/D02 auth/binding/mTLS/runtime tests, race and vet passed. Generated D02 with protoc36.1, protoc-gen-go1.36.11, protoc-gen-go-grpc1.6.2; regenerated Submission Wire v0.7.0. Problem migration guard compiles and focused Problem tests passed.
+- Integrated e394dc07 make test PASS (920 frontend tests, production build, Go/race/vet, Compose, 40 strict OpenSpec). Hosted PostgreSQL job150711753108 applied Problem 00001–00008 successfully and passed the general Problem concurrency suites. It then exposed the legacy content-track inventory fixture's unbounded migration setup. That fixture is now pinned to its original Problem2/Submission1 contract; no inventory policy was weakened.
+- Draft source and combined review scopes remain separate from archived historical SQL. No new managed SQL, authoritative grant verification, staging Quiz or genuine event acceptance is claimed.
 
-## Broken or unverified
-- New application tests use transaction doubles; no actual owning SQL or trusted remote authority PASS claimed. No public endpoints or service wiring added.
-- Task1.4 needs Codex8 initial admission/precheck completion/approval publication operations plus owner D01/D02/D04/D06 evidence. Existing Reserve expects an admitted cycle; existing approval intentionally remains unavailable pending canonical cutover.
-- Task1.5 queue/UI remain incomplete. Private reasons/comments are never projected into notification publications.
-- PR131 implementation8eadd4a3 hosted CI:19SUCCESS/3conditionalSKIPPED, no failed/pending checks. Source/handoff published in Issue127; task1.6 source verification complete. Existing baseline publication/runtime behavior preserved; no schema, env, gateway, feature flag or deployment change.
+## Remaining
+- Review actual numbered prefix, managed catalog/grants and retained 2→8 data/rollback under exact authorized fixture. Shared owner.sql slot and independent service-specific hunks are recorded in Issue94/7655817826.
+- Bind the Problem executable, authenticated D01/D02 and producer with Codex4, then Codex15 deploys through existing immutable release path when the authenticated broker and Notification consumer are ready.
+- Verify normal User has genuinely earned five distinct current Accepted Problems; use a separate Moderator and track the same committed decision through Outbox, Kafka, Inbox, SSE and browser. Keep 8.4/8.5, Quiz7.2 and runtime acceptance open.
 
-## Next action
-- Publish the small Community source increment and exact issue handoff; continue independent Quiz read/answer contract and evaluation on codex7/quiz-access-evaluation.
-- Adopt actual owning source as dependencies arrive; keep dependency-sensitive runtime activation disabled. Do not duplicate Outbox or edit another owner's shared files.
+## PR139 private authority integration, task 16.3
 
-## Owning dependency increment — Codex8
-- PR139 source794a17bbb95fd2eb0515bd8f950e80ccd0776c59: revieweligibility.Execute + ReviewSolveObserver return bound current DISTINCT Accepted count/database statement time;2s context/cancel guards, sanitized unavailable. No account/entitlement/eligibility/valid_until inferred.
-- Actual TestReviewSolveObservationPostgres PASS0.02s:real0/5, duplicates/foreign/status filtering, current rejudge/historical-attempt exclusion, uncommitted MVCC visibility and corrupt numeric ID refusal. PG15.6/official Goose3.30.0/restricted nonowner fixture3s removed, absence verified.
-- Go1.25.8 Submission test/race/vet and root make test PASS698website tests/build,25strict OpenSpec; hosted source794a17bb22SUCCESS/3conditionalSKIPPED. Independent scoped Codexpeer PASS is not designated ChatGPT verdict.
-- Initial shared/tmp baseline EDQUOT preserved; private home compiler scratch restored green baseline before implementation. No source/gate workaround.
-- PR142f77081d8 remains canonical six-artifact reconciliation; original25lines above describe prior Community application checkpoint. This receipt changes no task status or candidate blob. Exact contract/smoke:contracts/submission-solve-observation.md.
-- No migration/env/route/registration/deployment change. Trusted Problem workload transport/freshness and D01/D04/D06 remain separate; full admission/approval/Counts incomplete. Official coordination Issue1277626282813.
+- The original Submission observer at 794a17bb and its tests already match develop 5e565d51 byte for byte. Keep the extended private RPC contract and PR204 evidence. Original PR139 receipt 16347a06 records TestReviewSolveObservationPostgres passing against an isolated PostgreSQL 15.6 non-owner fixture with official Submission 00001. No replay or expansion of that evidence.
+- Reconciled the retained d7729361 provisioning, scoped Secret loader and unselected Submission review-solve profile after PR162. The three shared files matched the retained pre-change base 47afd43c exactly. The Problem client now receives separate Auth and Submission trust roots and names, using its dedicated workload certificate. Neither the component nor Community is enabled by default. No schema, route, wire or business-logic changes.
+- Baseline and integrated make test-quick passed. Full make test passed on the reconciled code with Go 1.25.8, Node 22.24.0, 921 frontend tests and strict OpenSpec 40/40. Five new offline tests passed. With pinned Kustomize 5.7.1 on PATH, lifecycle discovery ran 138 with 10 protected filesystem skips and GitOps ran 17 with one skip. First lifecycle run lacked Kustomize. The combined offline render using release 005be8a2 and the candidate components verified 217 distinct identities, template parity and secret projections. No generated staging snapshot was changed.
+- Actual S2 readback found the three Auth private logins and Submission review-solve login absent. Protected provisioning, mTLS certificate checks, release-bound permissions, authenticated Kafka maintenance and real dual-authority observations remain prerequisites. Keep the new profile unselected. No managed writes, live D02 result, 16.3 closure or activation inferred.

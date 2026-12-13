@@ -225,3 +225,37 @@ the retained bundle/tag and independent backup; this is not crash-atomic or a
 distributed transaction. App/Judge and database compatibility remain release
 responsibilities. No schema/data rollback is included. Repeat authentication/SSE
 smoke tests; actual production cutover and recovery remain NOT VERIFIED.
+
+### Notification opt-in profile
+
+The canonical bootstraps retain the existing 50 routes with Notification off.
+After source acceptance, render the existing generator's Notification profile into
+a separate directory for Codex2's ConfigMap/deployment preparation:
+
+```sh
+python3 envoy/generate.py --notifications --output-dir /tmp/notification-envoy
+python3 envoy/generate.py --notifications --output-dir /tmp/notification-envoy --check
+```
+
+This adds only the four JWT Inbox/ticket operations and the ticket-authenticated
+`GET /events/notifications`. Query bytes, including duplicate/unknown fields, reach
+the existing strict handlers. SSE has timeout0/idle75s, no buffering filter, and
+retains backend no-cache/no-transform behavior. Existing identity sanitation,
+verified JWT propagation and core routes are unchanged. No Auth private RPC route
+is added. Rendering this profile does not activate a deployment.
+
+The `notification-service` cluster uses HTTP/1.1 over verified TLS to
+`notification-service:8084`, SNI and required DNS SAN `notification-service`,
+minimum TLS1.2. Codex2 must mount these read-only files in Envoy:
+
+- `/etc/envoy/secrets/notification-upstream/ca.crt`: Notification server CA.
+- `/etc/envoy/secrets/notification-gateway/tls.crt` and `tls.key`: dedicated gateway
+  client certificate/key, clientAuth usage and URI SAN matching backend
+  `NOTIFICATION_GATEWAY_URI` (recommended `spiffe://astracode/gateway`).
+
+There is no plaintext or unverified upstream fallback. Missing/invalid credentials
+prevent the enabled bootstrap from validating or serving the upstream. Actual
+Secret names, service/network policies, profile selection, certificate issuance
+and Argo rollout remain Codex2-owned. Default-off canonical rendering reads none
+of these files. Frontend publication must pass the existing builder argument
+`NEXT_PUBLIC_NOTIFICATIONS_ENABLED=true` before `npm run build`; default is false.

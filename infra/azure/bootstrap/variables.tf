@@ -15,9 +15,10 @@ variable "target" {
 }
 
 variable "access" {
-  description = "Approved state and backup operator networks and per-purpose Entra object IDs."
+  description = "Approved backup operator networks and per-purpose Entra object IDs. State access uses Entra/RBAC without an IP allowlist."
   type = object({
-    operator_ipv4          = set(string)
+    operator_ipv4 = set(string)
+    # Deprecated compatibility input; ignored by the authenticated-public state policy.
     state_operator_ipv4    = optional(set(string))
     state_operator_ids     = map(string)
     backup_operator_id     = optional(string)
@@ -34,19 +35,9 @@ variable "access" {
         !endswith(cidr, "/0") && !endswith(cidr, "/31")
       ])
     )
-    error_message = "Set explicit state and backup operator networks. Use individual IPv4 addresses or /1–/30 ranges. /32 inputs are normalized to individual addresses."
+    error_message = "Set explicit backup operator networks. Use individual IPv4 addresses or /1–/30 ranges. /32 inputs are normalized to individual addresses."
   }
 
-  validation {
-    condition = var.access.state_operator_ipv4 == null ? true : (
-      length(var.access.state_operator_ipv4) > 0 &&
-      alltrue([for cidr in var.access.state_operator_ipv4 :
-        can(cidrnetmask(strcontains(cidr, "/") ? cidr : "${cidr}/32")) &&
-        !endswith(cidr, "/0") && !endswith(cidr, "/31")
-      ])
-    )
-    error_message = "An optional state-only operator network must use explicit IPv4 ranges, with the same restrictions as the backup operator network."
-  }
 
   validation {
     condition = (

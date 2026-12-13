@@ -1,28 +1,29 @@
 # progress.md — observability-baseline
 
 ## Verified state
-- **7/8 accepted; Task6.2 OPEN. No8/8 or archive.** Implementation, native acceptance,43-scenario matrix and Task6.1 remain accepted and unchanged.
-- Canonical C source55d867396df0a3d3a1d5d6f961d7ed1f860d9214 / V2 bundle sha256:21ed38e2b8d33414d1edabed2b19f3bc169e4f69ead6fdcae486d436da1bdb6e unchanged. Mainec92d937f024acf8a7858a2a72ab4a3fcb72edbb unchanged; no republication.
-- PR115 accepted headcb47482ef4b6097aa9078a6ff5e59a8683d3fbc2 merged at596f65f87255a6c98dd5faaa9c767a42d0668b3f,12:10:54UTC. Actual/reviewed trees identical; prior exact-head19successful/three intentional skips, tested mergea998c3f61b21bacdedae8d5450113f0b8911cd30. No fabricated GitHub approval; owner-delegated merge/review decisions retained.
-- Both VMs independently confirmed deallocated2026-12-09T13:12:46.099105Z. Native1100 schedules/notifications, host settings, five original kubeconfigs, both flagsfalse and original NSG inventory restored. Owned CSRs and temporary operator secrets/roster removed/restored; retained data/readers preserved.
+- Branch/worktree: docs/native-observability-acceptance; dedicated Codex2 closeout checkout.
+- **8/8 complete. Task6.2 actual operational PASS**, sourceb8c8d343, publication48937497333, stagingbot32db1e88, receipt9f805fd7. See docs/evidence/m0-14-native-gitops-acceptance.md for full identities/results.
+- Four monitoring replicas1/1; every storage init/approved template pins published migration9219a40b. Retained UUID/full64-bit filesystem ID/exact size and four December9 Retain PVC bindings verified; no reset.
+- Central actual submission8 ACCEPTED chain: Attempt6c864950-9923-416e-9470-7d0a02257153, canonical correlation48120a6c-6be2-485e-a4da-a8190cc9d531. App/Judge creation→Outbox→execution→result→persisted verdict queried through authenticated Grafana Explore.
+- Actual public HTTPS/default Chromium143 overh2:905.049seconds/478successful queries, both dashboards/time-service filters/Explore field filters; non-admin Editor, anonymous401, native revocation606ms, no asset rejection.
+- Overlapping actual resource interval900.067seconds/37samples; all8targets/all6core Ready; no restarts/OOMs. Peak working-set MiB:Alloy42.53/VictoriaLogs10.79/Prometheus54.46/Grafana323.03. Series1263/6000; storage392425472bytes/4GiB; private queryp9534.7ms. Native ingress bounds retained; actual public oversized request413; publicmetrics404/private200/up1.
+- Accepted offline tasks1.1–6.1/43scenario evidence reused. Earlier failed/unexecuted records remain unchanged. No archive or canonical-spec edit performed.
 
 ## Last session
-- Owner explicitly waived only12-hour off-time for one immediate session and approved bounded source refresh with one/32 active. Actual single startup per role12:25:03.886844UTC; hard cutoff14:25:03.886844UTC. No further startup, reboot or runtime retry.
-- Quick repository baseline PASS. Existing boot graphs, new readers1a8bebcc…/79cd19a0…, retained4GiB mount,20 scoped client permission checks and fresh both-role observations PASS. All A/B/C exact receipts now actually retrieved by the existing App identity; private MinIO/C registry checks PASS. B's previously outstanding separate post-publication S4 GET passed.
-- Protected recover-A run48306264555/attempt1 accepted exact retainedaff6… then failed. New operationb0734585-2821-401f-8d5f-54dae1ea2bb1 is retained recovery-required/in_flight. No B/C deployment, schema advance or operator grant. Final owning histories remain1/1/1; authoritative clean drain remainsfalse.
-- Confirmed preparation defect: broad public C apply overwrote retained core approved PodTemplates with unbound render images/config. Actual scoped server dry-run reproduces Judge scale-to-zero VAP container-equality denial. Admission correctly failed closed; no production policy was weakened. Codex owns the preparation error.
-- Focused offline selector preserves retained core templates/controllers and live permit/observation maps;5 actual-packet regressions PASS. Exact A receipt/source/render-derivedseven-reference restoration plan prepared/reproduced, SHA256ce36777d4c0f8d73c99fcfb6e236bb36d09cd696d9def4b82c5a84607ead5fdf. Neither correction was executed on S2.
-- Normal guest OS shutdown observed, followed by independently verified deallocation. Conservative runtime0.795059pair-hours; compute estimateUSD0.2067, actual billing unverified. OS shutdown is not a successful application-drain claim.
+- Merged accepted159/166/172/176;186exact6b0343c4 PASS/all17required green→5794c5c9. Retained native Traefik config/file now advertise8HTTP2streams per connection, preserving existing upstream8/body/timeouts/auth/TLS; rollout and website/Argo availability verified.
+- Actual source187f7d1d357 PASS/all17required green→bf6b44bd after protected credential preparation. Notification schema3 retained; restricted runtime login/verified TLS and dedicated certificates/ticket/readonlyRedis credential prepared. Backend publication/deployment remains separate.
+- Finite observation cleanup restored native automaticSync=true/prune=false. Argo readback Synced/Healthy; old generated ConfigMaps retained with accepted IgnoreExtraneous metadata. No old session grants, VM shutdown ceremony or competing CD restored.
 
 ## Broken or unverified
-- Persisted core reference restoration is NOT RUN. Before any later approved window: review exact A-bound packet, verify current identity/state, conditional scoped closed-template patches, all required retirement server dry-runs. Preserve failed operation and require existing new-boot recovery; never edit the journal or bypass admission.
-- B compatible/published but not runtime verified. C canonical deployment, submission-to-verdict correlation, HTTP/RPC metrics, both dashboards/Explore, operator expiry,>=15-minute observations and authoritative normal drain are NOT PASSED.
-- No further S2 startup or corrective campaign is authorized by this completed session. The one-time off-time exception does not transfer automatically.
+- New bf6b44bd publication48946190079 failed required SMTP parent_SIGKILL test (smtp_test.go910, read/proc/status ESRCH). Codex9 owning correction requested in Issue107comment7647466744; no rerun-until-green or failed-CI bypass. Current deployed acceptance remainsb8c8d343.
+- PR187 backend readiness/retainedRedis reload proof and subsequent gateway/frontend activation are not yet deployed/demo verified. Codex1/Codex8 retain paused consumer/migration/producer ownership; external Email/privateAuth/moderation consumers remain off.
+- Production manual/unreleased, destination/release readiness unproven;S3deferred. No sustained-capacity/benchmark claim.
 
 ## Next action
-- Review this actual failure/correction checkpoint and exact A restoration packet. Any new live execution needs a concrete fresh bounded authorization and current-state checks; no automatic retry or archive.
-- Keep implementation, canonical release, native acceptance and deferred characterization frozen. Do not repeat accepted campaigns or perform Notification work.
+- Commit/validate this minimal acceptance record; follow Codex9 correction and legitimate latest develop publication, then verify private backend before gateway/frontend opt-in. Stop infrastructure expansion.
+- Do not touch frozen schemas/contracts, historical evidence, canonical specs, production safeguards, retained data or other owners' source.
 
 ## Notes for the reviewer
-- Primary record: docs/evidence/m0-14-immediate-s2.md and its sanitized evidence directory. Prior PR113/PR115 manifests, release identities, reader archives and execution evidence are preserved unchanged.
-- All historical failures, M0-13/S2-FU-01–09 obligations, owner review exceptions and deferred reliability/capacity work retain their recorded scope; no inherited handoff approval or fabricated completion.
+- Runtime acceptance binds actual deployed receipt/resources/browser/query interval; it is not inferred from CI or source. Exact-head CI/technical reviews for implementation remain accepted. Current unrelated SMTP failure is explicitly retained.
+
+Latest integration checkpoint: legitimately superseding cd01531e passed all publication48947257161 checks and selected staging9839ce5c. Actual private backend rollout verification is underway; intermittent SMTP test diagnosis remains with Codex9. No rerun of the failed publication or CI bypass.

@@ -178,9 +178,20 @@ export function ContestDetail({ id }: { id: string }) {
         </div>
       )}
       {contest.problem_ids.length > 0 && (
-        <p>Contest problems: {contest.problem_ids.map((problem) => `#${problem}`).join(', ')}</p>
+        <section aria-label="Contest problems">
+          <h3>Contest problems</h3>
+          <ul>
+            {contest.problem_ids.map((problem, i) => (
+              <li key={problem}>
+                <Link href={`/contests/${id}/problems/${problem}`}>
+                  Problem {i + 1} · #{problem}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-      {contest.state === 'running' && registered && (
+      {contest.state === 'running' && registered && !contest.capabilities.submission && (
         <p>Contest submissions are not available yet.</p>
       )}
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 24 }}>

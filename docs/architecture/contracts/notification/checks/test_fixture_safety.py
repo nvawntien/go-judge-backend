@@ -21,7 +21,7 @@ class Clock:
     def __init__(self):self.value=0
     def __call__(self):return self.value
 class Fake:
-    def __init__(self,clock):self.clock=clock;self.calls=[];self.supervisor=None;self.exists=False;self.fail=None;self.started=False;self.foreign=False;self.timeout=None;self.create_uncertain_absent=False;self.create_args=[];self.test_envs=[]
+    def __init__(self,clock):self.clock=clock;self.calls=[];self.supervisor=None;self.exists=False;self.fail=None;self.started=False;self.foreign=False;self.timeout=None;self.create_uncertain_absent=False;self.create_args=[];self.test_envs=[];self.image_observation=None
     def __call__(self,args,*,timeout,env,cwd,input=None):
         self.calls.append((args,timeout));self.clock.value+=0.1
         if len(args)>2 and args[1]=='-c' and 'C06 test process still exists' in args[2] and self.fail=='c06_cleanup':raise module.FixtureFailure('synthetic live C06 process')
@@ -43,7 +43,11 @@ class Fake:
         if command=='container':return json.dumps({'ID':'b'*64}) if self.exists else ''
         if command=='inspect':
             return json.dumps([{'Config':{'Labels':{'astracode.notification.owner':'foreign' if self.foreign else self.supervisor.token,'astracode.notification.fixture':'a'*40}},'HostConfig':{'NanoCpus':1000000000,'Memory':536870912,'MemorySwap':536870912,'Tmpfs':dict([self.create_args[self.create_args.index('--tmpfs')+1].split(':',1)]),'Binds':None,'PidsLimit':128,'ShmSize':67108864},'Mounts':[{'Type':'tmpfs'}]}])
-        if command=='image':return json.dumps([{'Id':module.C06_POSTGRES_IMAGE_ID if self.supervisor.performance and self.fail!='c06_image' else 'sha256:'+'c'*64}])
+        if command=='image':
+            if module.KAFKA_IMAGE in args:return json.dumps([{'Id':'sha256:'+'c'*64}])
+            if self.image_observation is not None:return json.dumps(self.image_observation)
+            if self.supervisor.performance and self.fail=='c06_image':return json.dumps([{'Id':'sha256:'+'c'*64}])
+            return json.dumps([json.loads((ROOT/'scripts/notification/testdata/postgres-15.6/index-inspect.json').read_text())])
         if command=='port':return '127.0.0.1:'+('54322' if self.fail=='port' else '54321')
         if command=='rm':
             if self.fail=='cleanup':raise module.FixtureFailure('synthetic removal failure')
@@ -65,9 +69,10 @@ class Fake:
             return (synthetic_c06_log() if name=='TestRealtimePerformanceAcceptance' else '')+'--- PASS: '+name+' (0.01s)\n'
         return ''
 class Safety(unittest.TestCase):
-    def execute(self,fail=None,timeout=None,foreign=False,uncertain=False,plan="foundation",root=ROOT):
-        temp=tempfile.TemporaryDirectory(prefix='m110-supervisor-unit-');self.addCleanup(temp.cleanup);p=Path(temp.name);clock=Clock();fake=Fake(clock);fake.fail=fail;fake.timeout=timeout;fake.foreign=foreign;fake.create_uncertain_absent=uncertain
+    def execute(self,fail=None,timeout=None,foreign=False,uncertain=False,plan="foundation",root=ROOT,image=None):
+        temp=tempfile.TemporaryDirectory(prefix='m110-supervisor-unit-');self.addCleanup(temp.cleanup);p=Path(temp.name);clock=Clock();fake=Fake(clock);fake.fail=fail;fake.timeout=timeout;fake.foreign=foreign;fake.create_uncertain_absent=uncertain;fake.image_observation=image
         env={'NOTIFICATION_FIXTURE_ALLOW':'1','NOTIFICATION_RESOURCE_AUTH_REF':'synthetic-test-only','SLICE':plan}
+        if plan=='auth-directory-candidate':env.update(AUTH_DIRECTORY_FIXTURE_ALLOW='1',AUTH_DIRECTORY_RESOURCE_AUTH_REF='synthetic-test-only')
         if plan=='realtime-performance':env.update(NOTIFICATION_C06_MEASUREMENT_ALLOW='1',NOTIFICATION_C06_MEASUREMENT_AUTH_REF='synthetic-test-only')
         supervisor=module.Supervisor(env,runner=fake,clock=clock,state=p/'evidence',lock_path=p/'lock',root=root);fake.supervisor=supervisor
         with mock.patch.object(module,'local_broker_port',return_value='54321'):code=supervisor.run()
@@ -141,7 +146,7 @@ class Safety(unittest.TestCase):
         if plan=='realtime':
             (root/package/'replica_live_fixture_test.go').write_text('package fixture\nfunc runC04OwningReplicaFixture(t *testing.T) {}\n')
             (root/package/'replica_live_transport_test.go').write_text('package fixture\n')
-        for path in ['scripts/notification/postgres_fixture.py','scripts/test-notification-kafka.sh','scripts/notification/fixture-roles.sql',*[str(p.relative_to(ROOT)) for p in (ROOT/'services/notification/migrations').glob('*.sql')]]:
+        for path in ['scripts/notification/image_identity.py',*[str(p.relative_to(ROOT)) for p in (ROOT/'scripts/notification/testdata/postgres-15.6').glob('*.json')],'scripts/notification/postgres_fixture.py','scripts/test-notification-kafka.sh','scripts/notification/fixture-roles.sql',*[str(p.relative_to(ROOT)) for p in (ROOT/'services/notification/migrations').glob('*.sql')]]:
             target=root/path;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/path,target)
         return root
 
@@ -173,7 +178,7 @@ class Safety(unittest.TestCase):
         self.assertEqual(s.env['SLICE'],'realtime')
 
     def test_missing_feature_source_rejected_before_engine_or_lock(self):
-        for plan in ['inbox','realtime','realtime-revision','moderation','moderation-kafka','realtime-performance']:
+        for plan in ['inbox','inbox-realtime','realtime','realtime-revision','moderation','moderation-kafka','realtime-performance']:
             root=self.feature_root(plan);package,_,groups=module.PLANS[plan];(root/package/next(iter(groups.values()))).unlink()
             calls=[];s=module.Supervisor({'SLICE':plan,'NOTIFICATION_FIXTURE_ALLOW':'1','NOTIFICATION_RESOURCE_AUTH_REF':'synthetic'},root=root,runner=lambda *a,**k:calls.append(a))
             with self.assertRaisesRegex(module.FixtureFailure,'Missing actual'):s.run()
@@ -382,3 +387,566 @@ class Safety(unittest.TestCase):
         self.assertEqual(module.c06_observations(three)['p95_ns'],2000000000)
         four=log.replace(sample,'latency=11s commit_ack=1ms',4).replace('over_target=0','over_target=4').replace('p95=2s','p95=11s')
         with self.assertRaises(module.FixtureFailure):module.c06_observations(four)
+
+    def test_auth_candidate_requires_separate_authority_before_engine(self):
+        for extra in [{},{'AUTH_DIRECTORY_FIXTURE_ALLOW':'1','AUTH_DIRECTORY_RESOURCE_AUTH_REF':'wrong'}]:
+            calls=[];env={'NOTIFICATION_FIXTURE_ALLOW':'1','NOTIFICATION_RESOURCE_AUTH_REF':'synthetic','SLICE':'auth-directory-candidate',**extra}
+            s=module.Supervisor(env,runner=lambda *a,**k:calls.append(a))
+            with self.assertRaisesRegex(module.FixtureFailure,'Separate exact-source Auth'):s.run()
+            self.assertEqual(calls,[])
+
+    def test_auth_candidate_missing_named_source_never_falls_back(self):
+        calls=[];env={'NOTIFICATION_FIXTURE_ALLOW':'1','NOTIFICATION_RESOURCE_AUTH_REF':'synthetic','AUTH_DIRECTORY_FIXTURE_ALLOW':'1','AUTH_DIRECTORY_RESOURCE_AUTH_REF':'synthetic','SLICE':'auth-directory-candidate'}
+        from unittest import mock
+        with mock.patch.dict(module.PLANS,{'auth-directory-candidate':('./services/auth/internal/adapter/outbound/persistence/postgres',[],{'TestMissingAuthOwnerSQL':'moderator_directory_live_test.go'})}):
+            with self.assertRaisesRegex(module.FixtureFailure,'Missing actual auth-directory-candidate'):module.Supervisor(env,runner=lambda *a,**k:calls.append(a)).run()
+        self.assertEqual(calls,[])
+
+    def test_auth_candidate_isolated_db_groups_and_temporary_migration_only(self):
+        code,s,f=self.execute(plan='auth-directory-candidate');self.assertEqual(code,0);self.assertTrue(s.receipt['cleanup_verified'])
+        tests=[a[a.index('-test.run')+1].strip('^$') for a,_ in f.calls if '-test.run' in a]
+        self.assertEqual(tests,module.AUTH_DIRECTORY_TESTS);self.assertTrue(s.receipt['candidate_only'])
+        compile=next(a for a,_ in f.calls if a[:2]==['go','test']);self.assertEqual(compile[-1],'./services/auth/internal/adapter/outbound/persistence/postgres')
+        self.assertFalse(any('notification_db' in a or 'down' in a or 'pull' in a or 'build' in a for a,_ in f.calls))
+        self.assertEqual((s.state/'auth-candidate-migrations/00002_moderator_snapshots.sql').read_bytes(),(ROOT/module.AUTH_DIRECTORY_CANDIDATE/'00002_moderator_snapshots.candidate.sql').read_bytes())
+        self.assertIn(str(module.AUTH_DIRECTORY_CANDIDATE/'fixture-grants.candidate.sql'),s.receipt['artifact_sha256'])
+        self.assertLessEqual(s.receipt['elapsed_seconds'],300)
+
+    def test_auth_candidate_failure_and_timeout_cleanup_without_retry(self):
+        for options in [{'fail':'test'},{'timeout':'-test.timeout=90s'}]:
+            code,s,f=self.execute(plan='auth-directory-candidate',**options);self.assertNotEqual(code,0);self.assertTrue(s.receipt['cleanup_verified']);self.assertFalse(f.exists)
+            self.assertEqual(sum(a[:4]==['docker','--context','default','create'] for a,_ in f.calls),1)
+            self.assertLessEqual(s.receipt['elapsed_seconds'],300)
+
+    def test_image_observation_count_and_graph_reject_before_fixture_or_compile(self):
+        actual=json.loads((ROOT/'scripts/notification/testdata/postgres-15.6/index-inspect.json').read_text())
+        for image in [[],[actual,actual],actual,[{'Id':actual['Id']}]]:
+            with self.subTest(shape=type(image).__name__):
+                code,s,f=self.execute(image=image)
+                self.assertNotEqual(code,0)
+                self.assertTrue(s.receipt['cleanup_verified'])
+                self.assertFalse(any(c[:4]==['docker','--context','default','create'] or c[:2]==['go','test'] for c,_ in f.calls))
+
+    def test_common_image_call_preserves_actual_index_id_in_create_and_receipt(self):
+        code,s,f=self.execute()
+        self.assertEqual(code,0)
+        identity=s.receipt['image_identity']
+        self.assertEqual(identity['representation'],'index_backed')
+        self.assertEqual(identity['observed_id'],s.receipt['image_id'])
+        self.assertNotEqual(identity['observed_id'],identity['verified_config'])
+        create=next(c for c,_ in f.calls if c[:4]==['docker','--context','default','create'])
+        self.assertEqual(create[-1],identity['observed_id'])
+
+    def test_joint_inbox_realtime_selects_only_actual_committed_flow(self):
+        code,s,f=self.execute(plan='inbox-realtime')
+        self.assertEqual(code,0);self.assertTrue(s.receipt['cleanup_verified'])
+        names=[a[a.index('-test.run')+1] for a,_ in f.calls if '-test.run' in a]
+        self.assertEqual(names,['^TestInboxRealtimeCommittedFlow$'])
+        compile=next(a for a,_ in f.calls if a[:2]==['go','test'])
+        self.assertEqual(compile[-1],module.POSTGRES_PACKAGE)
+        self.assertNotIn('-tags=notification_fixture',compile)
+        self.assertFalse(any('down' in a or 'version_rejection' in a for a,_ in f.calls))
+        catalog=next(a for a,_ in f.calls if any('FROM pg_tables' in part for part in a))
+        expected=20 if (ROOT/'services/notification/migrations/00004_digest_coordination.sql').exists() else 12
+        self.assertIn('count(*)='+str(expected),' '.join(catalog))
+        self.assertIn('notification_db',catalog)
+        self.assertIn('image_identity',s.receipt)
+
+    def test_coordination_runs_managed_setup_only_after_ordinary_sql_groups(self):
+        code,s,f=self.execute(plan='coordination')
+        self.assertEqual(code,0)
+        stages=[c['stage'] for c in s.receipt['commands']]
+        ordinary=['TestDigestNumberedPrefixFanoutSQL','TestCoordinationRuntimePrivilegesSQL',
+                  'TestModerationSQLAtomicity','TestModerationSQLReplayAndConflict','TestModerationSQLPrivacy']
+        self.assertEqual([stage for stage in stages if stage.startswith('Test')],ordinary+['TestManagedRuntimeRoleSQL'])
+        self.assertLess(stages.index(ordinary[-1]),stages.index('managed_identities'))
+        self.assertLess(stages.index('managed_grants'),stages.index('TestManagedRuntimeRoleSQL'))
+        self.assertIn('infra/postgres/managed/owner.sql',s.receipt['artifact_sha256'])
+        catalog=next(a for a,_ in f.calls if any('FROM pg_tables' in part for part in a))
+        self.assertIn('count(*)=20',' '.join(catalog))
+        self.assertTrue(s.receipt['cleanup_verified'])
+
+
+class CombinedFake:
+    ARTIFACT_BYTES={
+        'problem-postgres.test':b'synthetic problem SQL test binary',
+        'notification-postgres.test':b'synthetic notification SQL test binary',
+        'problem-service':b'synthetic Problem sender binary',
+    }
+    def __init__(self,clock):
+        self.clock=clock;self.supervisor=None;self.label='';self.cleanup=False
+        self.calls=[];self.resources={'postgres':False,'kafka':False}
+        self.cleanup_removed=[];self.inspect_order=[];self.fail_remove_for=None;self.foreign=False
+        self.postgres_mounts=[];self.postgres_args=None;self.pg_inspection=None
+        self.history='0,1,2,3,4';self.paired_output=None;self.paired_failure=False;self.proof_fault=None
+        self.source_sha='a'*40;self.tree_sha='b'*40;self.go_version='go version go1.25.8 linux/amd64\n'
+        self.dirty_after_compile=False
+
+    def __call__(self,args,*,timeout,env,cwd,input=None):
+        args=list(args);self.clock.value+=0.1
+        call={'label':self.label,'args':args,'timeout':timeout,'env':dict(env),
+              'input':input,'cleanup':self.cleanup,'cwd':cwd}
+        self.calls.append(call)
+        if args[:3]==['git','rev-parse','HEAD']:return self.source_sha+'\n'
+        if args[:3]==['git','rev-parse','HEAD^{tree}']:return self.tree_sha+'\n'
+        if self.label=='event_inventory':
+            return subprocess.check_output(['git','ls-tree','-r','-z','HEAD','--','docs/architecture/contracts/events'],cwd=ROOT,text=True)
+        if self.label=='source_clean_after_compile' and self.dirty_after_compile:return ' M services/problem/go.sum\n'
+        if args[:3]==['git','status','--porcelain','--untracked-files=normal']:return ''
+        if args[:3]==['docker','context','inspect']:return 'unix:///var/run/docker.sock\n'
+        if args[:3]==['docker','--context','default']:
+            command=args[3] if len(args)>3 else ''
+            if command=='ps':return ''
+            if command=='image' and self.label=='image_kafka':return json.dumps([{'Id':'sha256:'+'c'*64}])
+            if command=='image' and self.label=='image_postgres':
+                observation=json.loads((ROOT/'scripts/notification/testdata/postgres-15.6/index-inspect.json').read_text())
+                return json.dumps([observation])
+            if command=='create' and self.label=='postgres_create':
+                self.resources['postgres']=True;self.postgres_args=args
+                goose_arg=args[args.index('--mount')+1]
+                migrations=[args[i+1] for i,value in enumerate(args) if value=='--mount']
+                self.postgres_mounts=[{'Type':'bind','Source':value.split('source=',1)[1].split(',target=',1)[0],
+                    'Destination':value.split(',target=',1)[1].split(',readonly',1)[0],'RW':False} for value in migrations]
+                return 'f'*64
+            if command=='container':
+                match=next((resource for resource,name in [('postgres',self.supervisor.name),('kafka',self.supervisor.kafka_name)]
+                    if 'name=^/'+name+'$' in ' '.join(args)),None)
+                if match is None:raise AssertionError('unexpected container-name selector: '+repr(args))
+                self.inspect_order.append(match) if self.cleanup and self.label.endswith('_inspect') else None
+                return json.dumps({'ID':self.PG_ID if match=='postgres' else self.KAFKA_ID})+'\n' if self.resources[match] else ''
+            if command=='inspect':
+                name=args[-1]
+                resource='kafka' if name==self.supervisor.kafka_name else 'postgres'
+                source=self.supervisor.receipt.get('source_sha') or self.supervisor.env.get('PROBLEM_MODERATION_COMBINED_SOURCE_SHA')
+                labels={'astracode.notification.owner':('foreign-token' if self.foreign else self.supervisor.token),
+                        'astracode.notification.fixture':source}
+                record={'Id':self.KAFKA_ID if resource=='kafka' else self.PG_ID,'Image':self.PG_IMAGE,
+                    'Config':{'Labels':labels},'HostConfig':{'NanoCpus':1000000000,'Memory':536870912,
+                    'MemorySwap':536870912,'Tmpfs':{'/var/lib/postgresql/data':'rw,nosuid,nodev,size=268435456'},
+                    'NetworkMode':'none','Binds':None,'PortBindings':None,'PidsLimit':128,'ShmSize':67108864},
+                    'Mounts':self.postgres_mounts if resource=='postgres' else []}
+                if resource=='postgres':self.pg_inspection=record
+                return json.dumps([record])
+            if command=='rm':
+                resource='kafka' if self.label=='cleanup_kafka_remove' else 'postgres'
+                if self.fail_remove_for==resource:raise module.FixtureFailure('synthetic '+resource+' removal failure')
+                self.resources[resource]=False;self.cleanup_removed.append({'name':resource,'id':args[-1]});return ''
+        if args[:2]==['go','version']:return self.go_version
+        if args[:2]==['go','-C'] and '-o' in args:
+            output=Path(args[args.index('-o')+1]);output.write_bytes(self.ARTIFACT_BYTES[output.name])
+            return ''
+        if len(args)>1 and args[1]=='-test.list':return args[2].strip('^$')+'\n'
+        if self.label=='notification_history':return self.history+'\n'
+        if self.label=='paired_authenticated_kafka':
+            self.resources['kafka']=True
+            if self.paired_output is not None:return self.paired_output
+            output=self.paired_proof_output()
+            if self.paired_failure:raise module.CommandFailure(1,output+'--- SKIP: synthetic selector\n','synthetic selector failure')
+            return output
+        return ''
+
+    def paired_proof_output(self):
+        assets=self.supervisor.kafka_work/'events'
+        asset_files=sorted(path for path in assets.rglob('*') if path.is_file())
+        event_manifest=''.join(hashlib.sha256(path.read_bytes()).hexdigest()+'  ./'+str(path.relative_to(assets))+'\n' for path in asset_files)
+        binary_manifest=''.join(self.supervisor.receipt['artifact_binaries'][name]+'  '+name+'\n'
+            for name in ('problem-postgres.test','notification-postgres.test','problem-service'))
+        resource={'container_id':self.KAFKA_ID,'name':self.supervisor.kafka_name,
+            'image_id':self.supervisor.receipt['kafka_image_id'],'network_mode':'container:'+self.PG_ID,
+            'nano_cpus':1000000000,'memory_bytes':536870912,'memory_swap_bytes':536870912,'pids_limit':128,'shm_size':67108864,
+            'tmpfs':{'/bitnami/kafka':'rw,nosuid,nodev,size=192m,uid=1001,gid=1001'},
+            'published_ports':0,'read_only_mounts':sorted(['/fixture-input','/fixture/clients',
+                '/fixture/committed-moderation.json','/fixture-artifacts',
+                '/go-judge-system/docs/architecture/contracts/events']),'uid':1001}
+        asset_proof={'uid':1001,'event_manifest_sha256':hashlib.sha256(event_manifest.encode()).hexdigest(),
+            'binary_manifest_sha256':hashlib.sha256(binary_manifest.encode()).hexdigest()}
+        if self.proof_fault=='tampered-resource':resource['published_ports']=1
+        if self.proof_fault=='tampered-pids':resource['pids_limit']=0
+        resource_line='' if self.proof_fault=='missing-resource' else 'KAFKA_FIXTURE_RESOURCES='+json.dumps(resource)+'\n'
+        if self.proof_fault=='duplicate-resource':resource_line+=resource_line
+        if self.proof_fault=='tampered-assets':asset_proof['event_manifest_sha256']='0'*64
+        if self.proof_fault=='tampered-binaries':asset_proof['binary_manifest_sha256']='0'*64
+        assets_line='' if self.proof_fault=='missing-assets' else 'KAFKA_FIXTURE_ASSETS='+json.dumps(asset_proof)+'\n'
+        witness='not-a-sha256' if self.proof_fault=='tampered-witness' else '1'*64
+        witness_line='' if self.proof_fault=='missing-witness' else 'KAFKA_FIXTURE_WITNESS_SHA256='+witness+'\n'
+        accepted='PASS exact Problem producer witness and Notification durable replay selectors\n'
+        if self.proof_fault=='missing-pass':accepted='--- SKIP: synthetic exact selector\n'
+        if self.proof_fault=='duplicate-pass':accepted+=accepted
+        created='KAFKA_FIXTURE_CREATED='+self.supervisor.kafka_name+'\n'
+        if self.proof_fault=='duplicate-created':created+=created
+        return created+resource_line+assets_line+witness_line+accepted
+
+    PG_ID='f'*64
+    KAFKA_ID='e'*64
+    PG_IMAGE='sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec'
+
+
+class CombinedSafety(unittest.TestCase):
+    SOURCE='a'*40
+    TREE='b'*40
+    PG_ID='d'*64
+    KAFKA_ID='e'*64
+    PG_IMAGE='sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec'
+
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory(prefix='notification-paired-synthetic-')
+        self.addCleanup(self.temp.cleanup)
+        self.state=Path(self.temp.name)/'state'
+        self.clock=Clock()
+        self.runner=CombinedFake(self.clock)
+        self.env={
+            'SLICE':'moderation-combined',
+            'NOTIFICATION_FIXTURE_ALLOW':'1',
+            'NOTIFICATION_RESOURCE_AUTH_REF':'synthetic-auth-ref',
+            'PROBLEM_MODERATION_COMBINED_ALLOW':'1',
+            'PROBLEM_MODERATION_COMBINED_RESOURCE_AUTH_REF':'synthetic-auth-ref',
+            'PROBLEM_MODERATION_COMBINED_SOURCE_SHA':self.SOURCE,
+            'PROBLEM_MODERATION_COMBINED_GOOSE':'/synthetic/goose',
+            'GOPROXY':'off','GOSUMDB':'off',
+        }
+        seal_env={
+            'problem-postgres.test':'PROBLEM_MODERATION_COMBINED_PROBLEM_TEST_SHA256',
+            'notification-postgres.test':'PROBLEM_MODERATION_COMBINED_NOTIFICATION_TEST_SHA256',
+            'problem-service':'PROBLEM_MODERATION_COMBINED_PROBLEM_BINARY_SHA256',
+        }
+        for name,key in seal_env.items():
+            self.env[key]=hashlib.sha256(CombinedFake.ARTIFACT_BYTES[name]).hexdigest()
+        self.supervisor=module.Supervisor(self.env,runner=self.runner,clock=self.clock,
+            root=ROOT,state=self.state,lock_path=Path(self.temp.name)/'fixture.lock')
+        self.runner.supervisor=self.supervisor
+        self.bind_runner(self.supervisor,self.runner)
+        self.goose=Path(self.temp.name)/'synthetic-goose'
+        self.goose.write_bytes(b'synthetic Goose bytes; never executable')
+        self.env['PROBLEM_MODERATION_COMBINED_GOOSE']=str(self.goose)
+        self.supervisor.env['PROBLEM_MODERATION_COMBINED_GOOSE']=str(self.goose)
+
+    @staticmethod
+    def bind_runner(supervisor,runner):
+        original=supervisor.command
+        def record(label,args,**kwargs):
+            runner.label=label;runner.cleanup=kwargs.get('cleanup',False)
+            return original(label,args,**kwargs)
+        supervisor.command=record
+
+    def run_with_synthetic_goose_digest(self):
+        digest=hashlib.sha256(self.goose.read_bytes()).hexdigest()
+        with mock.patch.object(module,'GOOSE_330_SHA256',digest):
+            return self.supervisor.run()
+
+    def test_event_mount_matches_only_regular_committed_blobs(self):
+        source=self.state/'docs/architecture/contracts/events'
+        (source/'checks/node_modules').mkdir(parents=True)
+        (source/'checks/node_modules/ignored').write_bytes(b'not enrolled')
+        inventory=''
+        for name in ('registry.json','envelope.schema.json','checks/test.json'):
+            path=source/name
+            path.write_bytes(b'{}')
+            oid=hashlib.sha1(b'blob 2\0{}',usedforsecurity=False).hexdigest()
+            inventory+=f'100644 blob {oid}\t{path.relative_to(self.state)}\0'
+        target=self.state/'mounted'
+        hashes=module.stage_event_assets(self.state,target,inventory)
+        self.assertEqual(len(hashes),3)
+        self.assertFalse((target/'checks/node_modules').exists())
+        self.assertEqual((target/'checks').stat().st_mode & 0o777,0o750)
+        self.assertEqual((target/'checks/test.json').stat().st_mode & 0o777,0o640)
+        (source/'registry.json').write_bytes(b'changed')
+        with self.assertRaises(module.FixtureFailure):
+            module.stage_event_assets(self.state,self.state/'changed',inventory)
+        with self.assertRaises(module.FixtureFailure):
+            module.stage_event_assets(self.state,self.state/'symlink',inventory.replace('100644','120000'))
+
+    def test_combined_kafka_launch_enforces_observed_limits(self):
+        import shlex
+        script=(ROOT/'infra/kubernetes/tests/test-kafka-auth-profile.sh').read_text()
+        args=next(line.strip() for line in script.splitlines()
+                  if line.strip().startswith('container_args=(--memory-swap '))
+        flags=shlex.split(args.removeprefix('container_args=(').removesuffix(')'))
+        self.assertEqual(flags, ['--memory-swap','512m','--pids-limit','128','--shm-size','64m','--user','1001'])
+        launch=next(line for line in script.splitlines() if line.startswith('container=$('))
+        self.assertIn('"${container_args[@]}" --cpus 1 --memory 512m',launch)
+
+    def test_combined_resolve_plan_binds_two_exact_owner_selectors(self):
+        packages,flags,names,files=module.resolve_plan(ROOT,'moderation-combined')
+        self.assertEqual(packages,(module.COMBINED_TESTS['problem'][0],module.COMBINED_TESTS['notification'][0]))
+        self.assertEqual(flags,[])
+        self.assertEqual(names,[module.COMBINED_TESTS[k][1] for k in ('problem','notification')])
+        self.assertEqual([p.name for p in files],[module.COMBINED_TESTS[k][2] for k in ('problem','notification')])
+        for path,test in zip(files,names):
+            self.assertRegex(path.read_text(),r'(?m)^func '+test+r'\(',msg=str(path))
+
+    def test_run_dispatches_combined_mode_to_combined_authority_path(self):
+        marker=object()
+        with mock.patch.object(module.Supervisor,'run_moderation_combined',return_value=marker) as paired, \
+             mock.patch.object(module,'resolve_plan',side_effect=AssertionError('legacy plan reached')):
+            result=self.supervisor.run()
+        self.assertIs(result,marker)
+        paired.assert_called_once_with()
+
+    def test_missing_or_nonmatching_paired_authority_fails_before_any_runner_call(self):
+        for changes in (
+            {'PROBLEM_MODERATION_COMBINED_ALLOW':None},
+            {'PROBLEM_MODERATION_COMBINED_RESOURCE_AUTH_REF':'other-ref'},
+            {'PROBLEM_MODERATION_COMBINED_SOURCE_SHA':None},
+        ):
+            with self.subTest(changes=changes):
+                env=dict(self.env)
+                for key,value in changes.items():
+                    if value is None:env.pop(key,None)
+                    else:env[key]=value
+                calls=[]
+                supervisor=module.Supervisor(env,runner=lambda *a,**k:calls.append((a,k)),
+                    clock=self.clock,root=ROOT,state=Path(self.temp.name)/'preflight',
+                    lock_path=Path(self.temp.name)/'preflight.lock')
+                with self.assertRaises(module.FixtureFailure):supervisor.run()
+                self.assertEqual(calls,[])
+
+    def test_external_binary_seals_are_required_and_well_formed_before_engine_access(self):
+        keys=('PROBLEM_MODERATION_COMBINED_PROBLEM_TEST_SHA256',
+              'PROBLEM_MODERATION_COMBINED_NOTIFICATION_TEST_SHA256',
+              'PROBLEM_MODERATION_COMBINED_PROBLEM_BINARY_SHA256')
+        for key in keys:
+            original=self.supervisor.env[key]
+            for invalid in (None,'A'*64,'g'*64,'short'):
+                with self.subTest(key=key,value=invalid):
+                    if invalid is None:self.supervisor.env.pop(key,None)
+                    else:self.supervisor.env[key]=invalid
+                    with self.assertRaisesRegex(module.FixtureFailure,'externally sealed paired artifact'):
+                        self.supervisor.run()
+                    self.assertEqual(self.runner.calls,[])
+                    self.supervisor.env[key]=original
+
+    def test_each_artifact_hash_must_match_operator_seal_before_intent_or_create(self):
+        bindings={
+            'problem-postgres.test':'PROBLEM_MODERATION_COMBINED_PROBLEM_TEST_SHA256',
+            'notification-postgres.test':'PROBLEM_MODERATION_COMBINED_NOTIFICATION_TEST_SHA256',
+            'problem-service':'PROBLEM_MODERATION_COMBINED_PROBLEM_BINARY_SHA256',
+        }
+        for name,key in bindings.items():
+            with self.subTest(artifact=name):
+                case=CombinedSafety();case.setUp()
+                try:
+                    case.supervisor.env[key]='0'*64
+                    code=case.run_with_synthetic_goose_digest()
+                    self.assertNotEqual(code,0)
+                    self.assertEqual(case.supervisor.receipt['fixture_result'],'failed')
+                    seal=case.supervisor.receipt['artifact_hash_seal']
+                    self.assertEqual(seal['expected'][name],'0'*64)
+                    self.assertEqual(seal['actual'][name],hashlib.sha256(CombinedFake.ARTIFACT_BYTES[name]).hexdigest())
+                    self.assertFalse((case.state/'intent.json').exists())
+                    self.assertFalse(any(call['label']=='postgres_create' for call in case.runner.calls))
+                finally:case.doCleanups()
+
+    def test_run_rejects_wrong_source_binding_before_docker(self):
+        self.env['PROBLEM_MODERATION_COMBINED_SOURCE_SHA']='0'*40
+        self.supervisor.env['PROBLEM_MODERATION_COMBINED_SOURCE_SHA']='0'*40
+        code=self.run_with_synthetic_goose_digest()
+        self.assertNotEqual(code,0)
+        self.assertEqual(self.supervisor.receipt['fixture_result'],'failed')
+        self.assertFalse(any(call['args'][:3]==['docker','--context','default'] or call['args'][:3]==['docker','context','inspect'] for call in self.runner.calls))
+
+    def test_invalid_tree_and_host_toolchain_fail_before_docker(self):
+        for fault in ('tree','toolchain'):
+            with self.subTest(fault=fault):
+                case=CombinedSafety();case.setUp()
+                try:
+                    if fault=='tree':case.runner.tree_sha='not-a-tree'
+                    else:case.runner.go_version='go version go1.27.0 linux/amd64\n'
+                    code=case.run_with_synthetic_goose_digest()
+                    self.assertNotEqual(code,0)
+                    self.assertEqual(case.supervisor.receipt['fixture_result'],'failed')
+                    self.assertFalse(any(call['args'][:3]==['docker','--context','default'] or call['args'][:3]==['docker','context','inspect'] for call in case.runner.calls))
+                finally:case.doCleanups()
+
+    def test_compile_that_dirties_workspace_fails_before_container_create(self):
+        self.runner.dirty_after_compile=True
+        code=self.run_with_synthetic_goose_digest()
+        self.assertNotEqual(code,0)
+        self.assertEqual(self.supervisor.receipt['fixture_result'],'failed')
+        self.assertTrue(any(call['label']=='source_clean_after_compile' for call in self.runner.calls))
+        self.assertFalse(any(call['label']=='postgres_create' for call in self.runner.calls))
+
+    def test_paired_success_uses_exact_artifacts_secrets_ro_mounts_and_acceptance(self):
+        code=self.run_with_synthetic_goose_digest()
+        receipt=self.supervisor.receipt
+        self.assertEqual(code,0)
+        self.assertEqual(receipt['fixture_result'],'passed')
+        self.assertEqual(receipt['result'],'passed')
+        self.assertTrue(receipt['cleanup_verified'])
+        self.assertTrue(receipt['kafka_temp_cleanup_verified'])
+        self.assertEqual(receipt['source_sha'],self.SOURCE)
+        self.assertRegex(receipt['source_tree'],r'^[0-9a-f]{40}$')
+        self.assertEqual(receipt['compilation_scope'],'source_bound_workspace_readonly')
+        for path in ('go.work','go.work.sum','pkg/go.mod','pkg/go.sum'):
+            self.assertIn(path,receipt['artifact_sha256'])
+        labels=[call['label'] for call in self.runner.calls]
+        self.assertIn('source_clean_after_compile',labels)
+        compiled=[call for call in self.runner.calls if call['label'].startswith('compile_')]
+        self.assertEqual(len(compiled),3)
+        for call in compiled:
+            self.assertEqual(call['env']['GOTOOLCHAIN'],'local')
+            self.assertEqual(call['env']['GOWORK'],str(ROOT/'go.work'))
+            self.assertEqual(call['env']['GOENV'],'off')
+            self.assertEqual(call['env']['GOSUMDB'],'off')
+        self.assertIn('-mod=readonly',next(call for call in compiled if call['label']=='compile_problem_test')['args'])
+        self.assertEqual(receipt['artifact_hash_seal']['expected'],receipt['artifact_hash_seal']['actual'])
+        self.assertEqual(receipt['goose_sha256'],hashlib.sha256(self.goose.read_bytes()).hexdigest())
+        self.assertEqual(receipt['test_selectors'],{
+            'problem':'^TestReviewLifecycleSQLAuthenticatedBroker$',
+            'notification':'^TestCommittedModerationBrokerDurability$',
+        })
+        self.assertEqual(receipt['test_results']['problem'],'passed_exact_selector')
+        self.assertEqual(receipt['test_results']['notification'],'passed_exact_selector')
+        self.assertEqual(receipt['kafka_resource_observation']['published_ports'],0)
+        self.assertEqual(receipt['asset_observation']['uid'],1001)
+        self.assertRegex(receipt['committed_witness_sha256'],r'^[0-9a-f]{64}$')
+        self.assertEqual(receipt['container_states']['postgres']['created_confirmed'],True)
+        self.assertEqual(receipt['container_states']['kafka']['created_confirmed'],True)
+        self.assertEqual(receipt['postgres_resource_observation']['Image'],receipt['postgres_image_identity']['observed_id'])
+        self.assertEqual(receipt['postgres_resource_observation']['Mounts'],self.runner.postgres_mounts)
+        self.assertIn(self.runner.pg_inspection['HostConfig']['PortBindings'],(None,{}))
+        self.assertEqual(receipt['postgres_resource_observation']['NetworkMode'],'none')
+        expected_mounts={
+            (str(self.state/'paired-kafka-work'/'goose'),'/fixture/goose'),
+            (str(ROOT/'services/problem/migrations'),'/fixture/problem-migrations'),
+            (str(ROOT/'services/notification/migrations'),'/fixture/notification-migrations'),
+        }
+        self.assertEqual({(mount['Source'],mount['Destination']) for mount in self.runner.pg_inspection['Mounts']},expected_mounts)
+        self.assertTrue(all(mount['Type']=='bind' and mount['RW'] is False for mount in self.runner.pg_inspection['Mounts']))
+        history=next(call for call in self.runner.calls if call['label']=='notification_history')
+        self.assertEqual(self.runner.history,'0,1,2,3,4')
+        create=next(call for call in self.runner.calls if call['label']=='postgres_create')
+        argv=create['args']
+        self.assertIn('--pull',argv);self.assertEqual(argv[argv.index('--pull')+1],'never')
+        self.assertEqual(argv[-1],receipt['postgres_image_identity']['observed_id'])
+        self.assertNotIn('5432:5432',' '.join(argv))
+        self.assertEqual(argv[argv.index('-e')+1],'POSTGRES_PASSWORD')
+        self.assertNotIn(self.supervisor.env['POSTGRES_PASSWORD'],argv)
+        role=next(call for call in self.runner.calls if call['label']=='notification_runtime_role')
+        self.assertIn('\\getenv pw NOTIFICATION_TEST_PASSWORD',role['input'])
+        self.assertIn('marker=AstraCode disposable Notification fixture:'+self.SOURCE,role['args'])
+        self.assertIn("COMMENT ON DATABASE notification_db IS :'marker'",role['input'])
+        self.assertNotIn(self.supervisor.env['NOTIFICATION_TEST_PASSWORD'],role['input'])
+        self.assertIn('-e',role['args']);self.assertIn('NOTIFICATION_TEST_PASSWORD',role['args'])
+        self.assertNotIn(self.supervisor.env['NOTIFICATION_TEST_PASSWORD'],role['args'])
+        kafka=next(call for call in self.runner.calls if call['label']=='paired_authenticated_kafka')
+        self.assertEqual(kafka['env']['ASTRACODE_REVIEW_KAFKA_COMBINED'],'1')
+        self.assertEqual(kafka['env']['ASTRACODE_REVIEW_SOURCE_SHA'],self.SOURCE)
+        self.assertNotIn(self.supervisor.env['NOTIFICATION_TEST_PASSWORD'],kafka['args'])
+        self.assertNotIn('KAFKA_BOOTSTRAP_SERVER',kafka['env'])
+        self.assertNotIn('ASTRACODE_KAFKA_FIXTURE_BROKERS',kafka['env'])
+        labels=[i for i,v in enumerate(argv) if v=='--label']
+        self.assertTrue(labels)
+        self.assertEqual([c['name'] for c in self.runner.cleanup_removed],['kafka','postgres'])
+        self.assertLessEqual(receipt['elapsed_seconds'],module.TOTAL_SECONDS)
+
+    def test_selector_skip_without_required_pass_cannot_be_recorded_as_success(self):
+        self.runner.proof_fault='missing-pass'
+        code=self.run_with_synthetic_goose_digest()
+        self.assertNotEqual(code,0)
+        self.assertEqual(self.supervisor.receipt['fixture_result'],'failed')
+        self.assertEqual(self.supervisor.receipt['failure_category'],'FixtureFailure')
+        self.assertTrue(self.supervisor.receipt['cleanup_verified'])
+        self.assertEqual([item['name'] for item in self.runner.cleanup_removed],['kafka','postgres'])
+
+    def test_paired_success_records_resource_asset_and_witness_proofs(self):
+        code=self.run_with_synthetic_goose_digest()
+        self.assertEqual(code,0)
+        receipt=self.supervisor.receipt
+        self.assertEqual(receipt['kafka_resource_observation']['container_id'],CombinedFake.KAFKA_ID)
+        self.assertEqual(receipt['kafka_resource_observation']['published_ports'],0)
+        self.assertEqual(receipt['kafka_resource_observation']['uid'],1001)
+        self.assertEqual(receipt['asset_observation']['uid'],1001)
+        self.assertRegex(receipt['committed_witness_sha256'],r'^[0-9a-f]{64}$')
+
+    def test_missing_or_tampered_paired_proofs_fail_and_cleanup(self):
+        faults=('missing-resource','tampered-resource','duplicate-resource','missing-assets',
+                'tampered-assets','tampered-binaries','missing-witness','tampered-witness',
+                'duplicate-created','duplicate-pass')
+        for fault in faults:
+            with self.subTest(fault=fault):
+                case=CombinedSafety();case.setUp()
+                try:
+                    case.runner.proof_fault=fault
+                    code=case.run_with_synthetic_goose_digest()
+                    self.assertNotEqual(code,0)
+                    self.assertEqual(case.supervisor.receipt['fixture_result'],'failed')
+                    self.assertTrue(case.supervisor.receipt['cleanup_verified'])
+                    self.assertEqual([item['name'] for item in case.runner.cleanup_removed],['kafka','postgres'])
+                finally:case.doCleanups()
+
+    def test_shell_skip_failure_retains_root_and_independently_cleans_both(self):
+        self.runner.paired_failure=True
+        code=self.run_with_synthetic_goose_digest()
+        self.assertNotEqual(code,0)
+        self.assertEqual(self.supervisor.receipt['fixture_result'],'failed')
+        self.assertEqual(self.supervisor.receipt['failure_category'],'CommandFailure')
+        command=next(row for row in self.supervisor.receipt['commands'] if row['stage']=='paired_authenticated_kafka')
+        self.assertEqual(command['result'],'failed')
+        diagnostic=command['diagnostics']
+        captured=(self.supervisor.state/diagnostic['path']).read_text()
+        self.assertIn('--- SKIP: synthetic selector',captured)
+        self.assertIn('PASS exact Problem producer witness',captured)
+        self.assertTrue(self.supervisor.receipt['cleanup_verified'])
+        self.assertEqual([item['name'] for item in self.runner.cleanup_removed],['kafka','postgres'])
+
+    def test_unexpected_notification_goose_history_fails_and_cleans_postgres(self):
+        self.runner.history='0,1,2,4'
+        code=self.run_with_synthetic_goose_digest()
+        self.assertNotEqual(code,0)
+        self.assertEqual(self.supervisor.receipt['fixture_result'],'failed')
+        self.assertTrue(self.supervisor.receipt['cleanup_verified'])
+        self.assertEqual([item['name'] for item in self.runner.cleanup_removed],['postgres'])
+        self.assertFalse(self.supervisor.receipt['container_states']['kafka']['requested'])
+
+    def test_independent_cleanup_attempts_both_resources_after_first_failure(self):
+        self.supervisor.combined=True
+        self.supervisor.started=0
+        self.supervisor.deadline=module.TOTAL_SECONDS
+        self.supervisor.requested=True;self.supervisor.created=True
+        self.supervisor.kafka_requested=True;self.supervisor.kafka_created=True
+        self.supervisor.receipt.update(source_sha=self.SOURCE)
+        self.runner.resources={'postgres':True,'kafka':True}
+        self.runner.fail_remove_for='kafka'
+        self.supervisor.cleanup()
+        self.assertEqual(self.runner.inspect_order,['kafka','postgres'])
+        self.assertEqual([item['name'] for item in self.runner.cleanup_removed],['postgres'])
+        self.assertFalse(self.supervisor.receipt['cleanup_verified'])
+        self.assertEqual(self.supervisor.receipt['cleanup_proofs']['kafka'],'cleanup_failed:FixtureFailure')
+        self.assertEqual(self.supervisor.receipt['cleanup_proofs']['postgres'],'removed_and_absence_verified')
+
+    def test_foreign_and_uncertain_create_cleanup_are_rejected_without_removal(self):
+        for mode in ('foreign','uncertain'):
+            with self.subTest(mode=mode):
+                runner=CombinedFake(self.clock);runner.supervisor=self.supervisor
+                self.supervisor.runner=runner;self.supervisor.combined=True
+                self.bind_runner(self.supervisor,runner)
+                self.supervisor.started=0;self.supervisor.deadline=module.TOTAL_SECONDS
+                self.supervisor.requested=True;self.supervisor.created=(mode=='foreign')
+                self.supervisor.kafka_requested=False;self.supervisor.receipt.update(source_sha=self.SOURCE)
+                runner.resources={'postgres':mode=='foreign'}
+                runner.foreign=(mode=='foreign')
+                self.supervisor.cleanup()
+                self.assertFalse(self.supervisor.receipt['cleanup_verified'])
+                self.assertEqual(runner.cleanup_removed,[])
+                expected='foreign_identity_not_removed' if mode=='foreign' else 'create_response_uncertain_absence_not_proof'
+                self.assertEqual(self.supervisor.receipt['cleanup_proofs']['postgres'],expected)
+
+    def test_cleanup_budget_is_independent_and_bounded_for_each_container(self):
+        self.supervisor.combined=True
+        self.supervisor.started=0;self.supervisor.deadline=module.TOTAL_SECONDS
+        self.supervisor.requested=True;self.supervisor.created=True
+        self.supervisor.kafka_requested=True;self.supervisor.kafka_created=True
+        self.supervisor.receipt.update(source_sha=self.SOURCE)
+        self.runner.resources={'postgres':True,'kafka':True}
+        self.supervisor.cleanup()
+        cleanup_calls=[call for call in self.runner.calls if call['cleanup']]
+        self.assertTrue(cleanup_calls)
+        by_container={'kafka':[],'postgres':[]}
+        for call in cleanup_calls:
+            name='kafka' if call['label'].startswith('cleanup_kafka') else 'postgres'
+            by_container[name].append(call['timeout'])
+        for name,budgets in by_container.items():
+            self.assertTrue(budgets,msg=name)
+            self.assertLessEqual(max(budgets),12)
+            self.assertTrue(all(limit<=cap for limit,cap in zip(budgets,(2,2,4,2))),msg=(name,budgets))
+        self.assertEqual(self.runner.inspect_order,['kafka','postgres'])

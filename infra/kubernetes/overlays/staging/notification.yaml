@@ -12,8 +12,10 @@ metadata:
   namespace: astracode-app
   labels:
     astracode.io/template: notification-service
+  annotations:
+    argocd.argoproj.io/sync-wave: '0'
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -33,15 +35,13 @@ spec:
         runAsNonRoot: true
         runAsUser: 65532
         runAsGroup: 65532
+        fsGroup: 65532
       containers:
       - name: notification-service
         image: offline.invalid/astracode/notification-service@sha256:0000000000000000000000000000000000000000000000000000000000000000
         command:
-        - /platform/launch-guard
-        args:
-        - notification-service
-        - --
         - /app/notification
+        args: []
         env:
         - name: NOTIFICATION_DATABASE_URL
           valueFrom:
@@ -52,6 +52,37 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
+        - name: NOTIFICATION_ENABLE_FEATURES
+          value: inbox,realtime
+        - name: NOTIFICATION_LISTEN_ADDRESS
+          value: :8084
+        - name: NOTIFICATION_TLS_CERT_FILE
+          value: /run/astra/notification-server/tls.crt
+        - name: NOTIFICATION_TLS_KEY_FILE
+          value: /run/astra/notification-server/tls.key
+        - name: NOTIFICATION_GATEWAY_CA_FILE
+          value: /run/astra/notification-ca/ca.crt
+        - name: NOTIFICATION_GATEWAY_URI
+          value: spiffe://astracode/gateway
+        - name: NOTIFICATION_ALLOWED_ORIGIN
+          value: https://staging.astracode.app
+        - name: NOTIFICATION_TICKET_KEY_FILE
+          value: /run/astra/notification-ticket/key
+        - name: NOTIFICATION_TICKET_KEY_ID
+          value: s2-notification-v1
+        - name: NOTIFICATION_HEALTH_URL
+          value: https://localhost:8084/healthz
+        - name: NOTIFICATION_HEALTH_CA_FILE
+          value: /run/astra/notification-ca/ca.crt
+        - name: NOTIFICATION_HEALTH_CERT_FILE
+          value: /run/astra/notification-health/tls.crt
+        - name: NOTIFICATION_HEALTH_KEY_FILE
+          value: /run/astra/notification-health/tls.key
+        - name: NOTIFICATION_REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: notification-service-runtime
+              key: NOTIFICATION_REDIS_URL
         resources:
           requests:
             cpu: 50m
@@ -88,15 +119,24 @@ spec:
           periodSeconds: 20
           failureThreshold: 3
         volumeMounts:
-        - name: guard
-          mountPath: /platform/launch-guard
-          readOnly: true
-        - name: notification-permits
-          mountPath: /run/astra/permits
-          readOnly: true
         - name: postgres-ca
           mountPath: /run/astra/pg-ca
           readOnly: true
+        - name: notification-server
+          mountPath: /run/astra/notification-server
+          readOnly: true
+        - name: notification-ca
+          mountPath: /run/astra/notification-ca
+          readOnly: true
+        - name: notification-health
+          mountPath: /run/astra/notification-health
+          readOnly: true
+        - name: notification-ticket
+          mountPath: /run/astra/notification-ticket
+          readOnly: true
+        ports:
+        - name: https
+          containerPort: 8084
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -109,18 +149,35 @@ spec:
       imagePullSecrets:
       - name: release-pull
       volumes:
-      - name: guard
-        hostPath:
-          path: /usr/local/libexec/astra/launch-guard
-          type: File
-      - name: notification-permits
-        hostPath:
-          path: /run/astracode/permits/notification-service
-          type: Directory
       - name: postgres-ca
         secret:
           secretName: postgres-public-ca
           defaultMode: 292
+      - name: notification-server
+        secret:
+          secretName: notification-server-tls
+          defaultMode: 288
+      - name: notification-ca
+        secret:
+          secretName: notification-upstream-ca
+          defaultMode: 288
+      - name: notification-health
+        secret:
+          secretName: notification-health-tls
+          defaultMode: 288
+      - name: notification-ticket
+        secret:
+          secretName: notification-ticket-key
+          defaultMode: 288
+      tolerations:
+      - key: node.kubernetes.io/not-ready
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 300
+      - key: node.kubernetes.io/unreachable
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 300
 ---
 apiVersion: v1
 kind: PodTemplate
@@ -128,7 +185,7 @@ metadata:
   name: approved-notification-service
   namespace: astracode-app
   annotations:
-    astracode.io/activation: closed
+    astracode.io/activation: authorized
 template:
   metadata:
     labels:
@@ -143,15 +200,13 @@ template:
       runAsNonRoot: true
       runAsUser: 65532
       runAsGroup: 65532
+      fsGroup: 65532
     containers:
     - name: notification-service
       image: offline.invalid/astracode/notification-service@sha256:0000000000000000000000000000000000000000000000000000000000000000
       command:
-      - /platform/launch-guard
-      args:
-      - notification-service
-      - --
       - /app/notification
+      args: []
       env:
       - name: NOTIFICATION_DATABASE_URL
         valueFrom:
@@ -162,6 +217,37 @@ template:
         valueFrom:
           fieldRef:
             fieldPath: metadata.uid
+      - name: NOTIFICATION_ENABLE_FEATURES
+        value: inbox,realtime
+      - name: NOTIFICATION_LISTEN_ADDRESS
+        value: :8084
+      - name: NOTIFICATION_TLS_CERT_FILE
+        value: /run/astra/notification-server/tls.crt
+      - name: NOTIFICATION_TLS_KEY_FILE
+        value: /run/astra/notification-server/tls.key
+      - name: NOTIFICATION_GATEWAY_CA_FILE
+        value: /run/astra/notification-ca/ca.crt
+      - name: NOTIFICATION_GATEWAY_URI
+        value: spiffe://astracode/gateway
+      - name: NOTIFICATION_ALLOWED_ORIGIN
+        value: https://staging.astracode.app
+      - name: NOTIFICATION_TICKET_KEY_FILE
+        value: /run/astra/notification-ticket/key
+      - name: NOTIFICATION_TICKET_KEY_ID
+        value: s2-notification-v1
+      - name: NOTIFICATION_HEALTH_URL
+        value: https://localhost:8084/healthz
+      - name: NOTIFICATION_HEALTH_CA_FILE
+        value: /run/astra/notification-ca/ca.crt
+      - name: NOTIFICATION_HEALTH_CERT_FILE
+        value: /run/astra/notification-health/tls.crt
+      - name: NOTIFICATION_HEALTH_KEY_FILE
+        value: /run/astra/notification-health/tls.key
+      - name: NOTIFICATION_REDIS_URL
+        valueFrom:
+          secretKeyRef:
+            name: notification-service-runtime
+            key: NOTIFICATION_REDIS_URL
       resources:
         requests:
           cpu: 50m
@@ -198,15 +284,24 @@ template:
         periodSeconds: 20
         failureThreshold: 3
       volumeMounts:
-      - name: guard
-        mountPath: /platform/launch-guard
-        readOnly: true
-      - name: notification-permits
-        mountPath: /run/astra/permits
-        readOnly: true
       - name: postgres-ca
         mountPath: /run/astra/pg-ca
         readOnly: true
+      - name: notification-server
+        mountPath: /run/astra/notification-server
+        readOnly: true
+      - name: notification-ca
+        mountPath: /run/astra/notification-ca
+        readOnly: true
+      - name: notification-health
+        mountPath: /run/astra/notification-health
+        readOnly: true
+      - name: notification-ticket
+        mountPath: /run/astra/notification-ticket
+        readOnly: true
+      ports:
+      - name: https
+        containerPort: 8084
     affinity:
       nodeAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
@@ -219,18 +314,35 @@ template:
     imagePullSecrets:
     - name: release-pull
     volumes:
-    - name: guard
-      hostPath:
-        path: /usr/local/libexec/astra/launch-guard
-        type: File
-    - name: notification-permits
-      hostPath:
-        path: /run/astracode/permits/notification-service
-        type: Directory
     - name: postgres-ca
       secret:
         secretName: postgres-public-ca
         defaultMode: 292
+    - name: notification-server
+      secret:
+        secretName: notification-server-tls
+        defaultMode: 288
+    - name: notification-ca
+      secret:
+        secretName: notification-upstream-ca
+        defaultMode: 288
+    - name: notification-health
+      secret:
+        secretName: notification-health-tls
+        defaultMode: 288
+    - name: notification-ticket
+      secret:
+        secretName: notification-ticket-key
+        defaultMode: 288
+    tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 300
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 300
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding
@@ -264,7 +376,14 @@ spec:
   policyTypes:
   - Ingress
   - Egress
-  ingress: []
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: envoy
+    ports:
+    - protocol: TCP
+      port: 8084
   egress:
   - to:
     - podSelector:
@@ -285,6 +404,13 @@ spec:
       port: 53
     - protocol: TCP
       port: 53
+  - to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: redis
+    ports:
+    - protocol: TCP
+      port: 6379
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -362,11 +488,9 @@ spec:
     expression: request.userInfo.username == "astra-poller"
   validations:
   - expression: request.namespace == "astracode-app" && request.name.startsWith("notification-service-")
-      && object.container == "notification-service" && object.command == ["/app/healthcheck",
-      "--snapshot"] && (!has(object.stdin) || !object.stdin) && (!has(object.tty)
-      || !object.tty)
-    message: Protected poller may execute only the fixed read-only Notification evidence
-      probe.
+      && object.container == "notification-service" && object.command == ["/app/healthcheck", "--snapshot"]
+      && (!has(object.stdin) || !object.stdin) && (!has(object.tty) || !object.tty)
+    message: Protected poller may execute only the fixed read-only Notification evidence probe.
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding
@@ -376,3 +500,37 @@ spec:
   policyName: notification-probe-command
   validationActions:
   - Deny
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: astracode-app
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: notification-service
+  ports:
+  - name: https
+    port: 8084
+    targetPort: https
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: redis-from-notification
+  namespace: astracode-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: notification-service
+    ports:
+    - protocol: TCP
+      port: 6379

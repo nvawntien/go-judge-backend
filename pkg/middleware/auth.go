@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"strconv"
+	"time"
 
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/rbac"
@@ -53,10 +54,19 @@ func NewAuthMiddleware(logoutAllStore auth.LogoutAllIATStore) gin.HandlerFunc {
 			Username:      c.GetHeader("X-Username"),
 			Role:          role,
 			TokenIssuedAt: tokenIAT,
+			PremiumUntil:  premiumUntil(c),
 		})
 
 		c.Next()
 	}
+}
+
+func premiumUntil(c *gin.Context) time.Time {
+	values := c.Request.Header.Values("X-User-Premium-Until")
+	if len(values) != 1 {
+		return time.Time{}
+	}
+	return auth.ParsePremiumUntil(values[0])
 }
 
 func parseTokenIAT(raw string) (int64, bool) {

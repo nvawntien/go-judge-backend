@@ -16,6 +16,14 @@ run "prepare_without_compute_or_schedules" {
   command = plan
 
   assert {
+    condition = yamldecode(yamldecode(one([
+      for f in yamldecode(local.cloud_config.app).write_files : f.content
+      if f.path == "/var/lib/rancher/k3s/server/manifests/traefik-config.yaml"
+    ])).spec.valuesContent).additionalArguments == ["--entryPoints.websecure.http2.maxConcurrentStreams=8"]
+    error_message = "S2 HTTPS must advertise at most eight concurrent HTTP/2 streams without raising Grafana's upstream limit."
+  }
+
+  assert {
     condition = (
       length(azurerm_linux_virtual_machine.node) == 0 &&
       length(azurerm_virtual_machine_data_disk_attachment.app) == 0 &&
@@ -52,6 +60,17 @@ run "prepare_without_compute_or_schedules" {
       !azurerm_key_vault.runtime.public_network_access_enabled
     )
     error_message = "Keep egress explicit, Judge ingress private and Key Vault network restricted."
+  }
+
+  assert {
+    condition = length([for rule in azurerm_network_security_group.node["app"].security_rule : rule
+      if rule.direction == "Inbound" && rule.access == "Allow" &&
+      rule.source_address_prefix == "0.0.0.0/0" && rule.destination_port_range == "443" && rule.protocol == "Tcp"
+      ]) == 1 && alltrue([for rule in azurerm_network_security_group.node["app"].security_rule :
+      rule.direction != "Inbound" || rule.access != "Allow" ||
+      rule.source_address_prefix != "0.0.0.0/0" || rule.destination_port_range == "443"
+    ])
+    error_message = "Only S2 App HTTPS may be public; no public management or backend ports."
   }
 
   assert {
@@ -108,8 +127,19 @@ run "s3_stays_in_separate_state" {
   }
 
   assert {
+    condition = !contains(keys(yamldecode(yamldecode(one([
+      for f in yamldecode(local.cloud_config.app).write_files : f.content
+      if f.path == "/var/lib/rancher/k3s/server/manifests/traefik-config.yaml"
+    ])).spec.valuesContent)), "additionalArguments")
+    error_message = "The S2 browser scheduling correction must not change S3 ingress."
+  }
+
+  assert {
     condition = (
       output.plan_target.state_container == "s3-tfstate" &&
+      alltrue([for rule in azurerm_network_security_group.node["app"].security_rule :
+        rule.direction != "Inbound" || rule.access != "Allow" || rule.source_address_prefix != "0.0.0.0/0"
+      ]) &&
       length(azurerm_dev_test_global_vm_shutdown_schedule.node) == 0 &&
       length(azurerm_role_assignment.delivery) == 0
     )
@@ -222,6 +252,9 @@ run "plan_only_the_approved_vm_pair" {
       length(azurerm_virtual_machine_data_disk_attachment.app) == 1 &&
       length(azurerm_linux_virtual_machine.node["app"].identity) == 1 &&
       length(azurerm_linux_virtual_machine.node["judge"].identity) == 0 &&
+      alltrue([for schedule in azurerm_dev_test_global_vm_shutdown_schedule.node :
+        !schedule.enabled && !one(schedule.notification_settings).enabled
+      ]) &&
       alltrue([for vm in azurerm_linux_virtual_machine.node :
         length(vm.boot_diagnostics) == 1 && one(vm.boot_diagnostics).storage_account_uri == null
       ])
@@ -230,12 +263,15 @@ run "plan_only_the_approved_vm_pair" {
   }
 }
 
-run "reject_window_without_off_time_margin" {
+run "s2_has_no_window_or_off_time_requirement" {
   command = plan
   variables {
     operations = merge(var.operations, { earliest_start = "0600", shutdown = "1830" })
   }
-  expect_failures = [var.operations]
+  assert {
+    condition     = var.target.slot == "S2"
+    error_message = "S2 accepts operating times without a minimum off-time under ADR-0017."
+  }
 }
 
 run "delivery_role_cannot_start_or_deallocate" {

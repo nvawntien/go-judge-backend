@@ -105,7 +105,12 @@ def verify(path, validators, slot):
                 continue
             expected = "testing" if slot == "s3" else "staging"
             prefix = "smoke." if obj["metadata"]["name"] == "smoke" else ""
-            assert obj["spec"]["routes"][0]["match"] == f"Host(`{prefix}{expected}.invalid`)"
+            if slot == "s2" and obj["metadata"]["name"] == "tester":
+                assert obj["spec"]["routes"][0]["match"] == "Host(`staging.astracode.app`)"
+                assert "middlewares" not in obj["spec"]["routes"][0]
+                assert "options" not in obj["spec"]["tls"]
+            else:
+                assert obj["spec"]["routes"][0]["match"] == f"Host(`{prefix}{expected}.invalid`)"
     assert len(images) == (18 if slot=="s2" else 17)
     assert ("notification-service" in images)==(slot=="s2")
     if slot=="s2":
@@ -148,4 +153,7 @@ def verify(path, validators, slot):
 if __name__ == "__main__":
     k8s, crds, testing, staging = map(Path, sys.argv[1:])
     validators = {key: Draft4Validator(schema) for key, schema in schemas(k8s, crds).items()}
-    assert verify(testing, validators, "s3") == verify(staging, validators, "s2")
+    testing_images = verify(testing, validators, "s3")
+    staging_images = verify(staging, validators, "s2")
+    assert testing_images == {name: image for name, image in staging_images.items()
+                              if name != "notification-service"}

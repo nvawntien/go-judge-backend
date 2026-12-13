@@ -28,12 +28,16 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: main
+          fetch-depth: 0
           persist-credentials: false
       - name: Validate the caller and exact revision
         env:
           SOURCE: ${{ inputs.source }}
           KIND: ${{ inputs.kind }}
         run: |
+          if [[ "$KIND" == canonical ]]; then
+            git merge-base --is-ancestor "$SOURCE" origin/develop
+          fi
           python3 - <<'PY'
           import os,sys
           sys.path.insert(0,'scripts/release')
@@ -45,14 +49,14 @@ jobs:
           PY
   verify:
     needs: context
-    uses: nvawntien/astracode/.github/workflows/ci.yml@fe7c521f57b2918d55a29e5831e3fcc8a7810c89
+    uses: nvawntien/astracode/.github/workflows/ci.yml@develop
     with:
       git_ref: ${{ inputs.source }}
     permissions:
       contents: read
   strict:
     needs: context
-    uses: nvawntien/astracode/.github/workflows/openspec.yml@fe7c521f57b2918d55a29e5831e3fcc8a7810c89
+    uses: nvawntien/astracode/.github/workflows/openspec.yml@develop
     with:
       git_ref: ${{ inputs.source }}
     permissions:
@@ -80,7 +84,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: main
+          ref: ${{ inputs.kind == 'canonical' && inputs.source || 'main' }}
           path: platform
           fetch-depth: 0
           persist-credentials: false
@@ -141,7 +145,6 @@ jobs:
         if: steps.receipt.outputs.adopted != 'true'
         run: python3 platform/scripts/release/catalog.py publish --root platform --kind "$KIND" --sha "$SOURCE" --file "$RUNNER_TEMP/release.json"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: steps.receipt.outputs.adopted != 'true'
         with:
           name: release-${{ inputs.kind }}-${{ inputs.source }}
           path: ${{ runner.temp }}/release.json
@@ -149,8 +152,11 @@ jobs:
   probe-receipt:
     if: >-
       inputs.verify_receipts && inputs.kind == 'canonical' && inputs.source == github.sha &&
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
-      github.workflow_ref == 'nvawntien/astracode/.github/workflows/reconcile-releases.yml@refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' &&
+      ((github.ref == 'refs/heads/main' &&
+        github.workflow_ref == 'nvawntien/astracode/.github/workflows/reconcile-releases.yml@refs/heads/main') ||
+       (github.ref == 'refs/heads/develop' &&
+        github.workflow_ref == 'nvawntien/astracode/.github/workflows/publish-canonical.yml@refs/heads/develop')) &&
       github.actor == 'nvawntien' && github.triggering_actor == 'nvawntien' &&
       vars.M013_PUBLICATION_ENABLED != 'true' && vars.M013_DELIVERY_ENABLED != 'true'
     runs-on: ubuntu-24.04
@@ -158,6 +164,7 @@ jobs:
     environment: canonical-publication
     permissions:
       contents: read
+      packages: read
       id-token: write
     env:
       RECEIPT_PUBLISHER_CLIENT_ID: ${{ vars.RECEIPT_PUBLISHER_CLIENT_ID }}
@@ -165,6 +172,33 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ github.sha }}
+          ref: main
           persist-credentials: false
-      - run: python3 -B scripts/release/verify_receipts.py publisher
+      - name: Verify only the approved receipt context
+        env:
+          PROBE_MODE: ${{ github.ref == 'refs/heads/develop' && 'publisher-develop' || 'publisher' }}
+        run: python3 -B scripts/release/verify_receipts.py "$PROBE_MODE"
+      - name: Pull the approved MinIO dependency with the workflow token
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOCKER_CONFIG: ${{ runner.temp }}/minio-probe-docker
+          MINIO_IMAGE: ghcr.io/nvawntien/astracode/dependencies/minio@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2
+        run: |
+          set -euo pipefail
+          set +x
+          umask 077
+          mkdir -p "$DOCKER_CONFIG"
+          trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          unset GH_TOKEN
+          docker pull --platform=linux/amd64 "$MINIO_IMAGE"
+          docker image inspect "$MINIO_IMAGE" > "$RUNNER_TEMP/minio-probe-image.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          image, = json.loads((Path(os.environ['RUNNER_TEMP']) / 'minio-probe-image.json').read_text())
+          assert image['Os'] == 'linux' and image['Architecture'] == 'amd64'
+          assert os.environ['MINIO_IMAGE'] in image['RepoDigests']
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('PASS: actual workflow GITHUB_TOKEN pulled the approved immutable linux/amd64 MinIO manifest and layers. No publication or container execution.\n')
+          PY

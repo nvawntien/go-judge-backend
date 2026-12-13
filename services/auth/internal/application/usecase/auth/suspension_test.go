@@ -152,12 +152,12 @@ type sessionJWT struct {
 	issuedRefreshRole rbac.Role
 }
 
-func (j *sessionJWT) GenerateAccessToken(_ context.Context, _, _ string, role rbac.Role) (string, int, error) {
+func (j *sessionJWT) GenerateAccessToken(_ context.Context, _, _ string, role rbac.Role, _ time.Time, _ ...int64) (string, int, error) {
 	j.accessCalls++
 	j.issuedAccessRole = role
 	return "access", 60, nil
 }
-func (j *sessionJWT) GenerateRefreshToken(_ context.Context, _, _ string, role rbac.Role) (string, int, error) {
+func (j *sessionJWT) GenerateRefreshToken(_ context.Context, _, _ string, role rbac.Role, _ time.Time, _ ...int64) (string, int, error) {
 	j.issuedRefreshRole = role
 	return "refresh", 60, nil
 }

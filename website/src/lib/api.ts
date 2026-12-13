@@ -110,6 +110,9 @@ export class CredentialScopeInvalidation {
 }
 
 interface RequestOptions {
+  /** Opt-in wire codecs for owning contracts with exact numeric identities. */
+  parseJson?: (text: string) => unknown;
+  serializeBody?: (body: unknown) => string;
   method?: string;
   query?: Query;
   body?: unknown;
@@ -448,7 +451,7 @@ async function rawRequest(path: string, options: RequestOptions): Promise<Respon
     body = options.formData;
   } else if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json';
-    body = JSON.stringify(options.body);
+    body = (options.serializeBody ?? JSON.stringify)(options.body);
   }
 
   try {
@@ -574,7 +577,7 @@ async function performApiRequest<T>(
   let payload: ApiEnvelope<T> | null = null;
   if (text) {
     try {
-      payload = JSON.parse(text) as ApiEnvelope<T>;
+      payload = (options.parseJson ?? JSON.parse)(text) as ApiEnvelope<T>;
     } catch {
       payload = null;
     }
@@ -596,6 +599,25 @@ async function performApiRequest<T>(
 /* ------------------------------------------------------------------ auth */
 
 export const authApi = {
+  mockCheckout: async <T>(
+    requestId: string,
+    signal?: AbortSignal,
+    expectedActorId?: string,
+  ): Promise<T> => {
+    if (signal?.aborted)
+      throw new DOMException('Checkout cancelled before admission', 'AbortError');
+    let result!: T;
+    await changeSession(async () => {
+      // Once admitted, finish the cookie write even if its UI scope retires.
+      // The existing coordinator serializes it with login/logout across tabs.
+      result = await apiRequest<T>('/api/v1/me/membership/checkout', {
+        method: 'POST',
+        body: { request_id: requestId, confirm: true, expected_actor_id: expectedActorId },
+        noRetry: true,
+      });
+    });
+    return result;
+  },
   login: (body: LoginRequest) =>
     changeSession(() =>
       apiRequest<void>('/api/v1/auth/login', { method: 'POST', body, noRetry: true }),

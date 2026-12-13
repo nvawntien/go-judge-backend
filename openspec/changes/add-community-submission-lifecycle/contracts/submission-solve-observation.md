@@ -11,3 +11,18 @@ This is a current observation, not durable admission or a frozen command receipt
 Verification: Go1.25.8 Submission go test/race/vet PASS. Actual TestReviewSolveObservationPostgres PASS0.02s on existing authorized PG15.6 fixture, released Submission00001 through official Goose3.30.0, restricted nonowner role. Covers real0 and5, distinct/foreign/status filters, duplicate/rejudge semantics, old attempt exclusion, uncommitted MVCC visibility and corrupt identifier refusal. Fixture elapsed3s,1CPU/512MiB/256MiB tmpfs; container absence verified. Logs remain task-local outside the repository. Initial root baseline hit shared/tmp quota; moving only compiler/test scratch to the owning home-cache filesystem restored green baseline before implementation, without weakening checks. Focused independent Codex peer review PASS; not a designated ChatGPT verdict or runtime deployment acceptance.
 
 Smoke: seed synthetic accepted submissions for five distinct Problem IDs, call the private application method with full canonical binding, assert count5; rejudge the final Accepted row for one Problem, observe count4; make storage unavailable and require unavailable with no fabricated count. Authenticate the future real private transport before exposing this method.
+
+## NON-BREAKING private gRPC binding
+
+`submission.v1.ReviewSolveService/ObserveSolves` exposes this same owning observation
+on a dedicated verified mTLS listener. The server checks the exact configured
+Problem workload URI before inspecting request content. Only this method is
+registered. The client requires verified Submission server identity and Problem
+client credentials. Both sides use shared private RPC observability, one call
+without retry and a two-second ceiling that preserves earlier cancellation/deadlines.
+The response echoes the whole binding, nonnegative `distinct_accepted` and the
+original database timestamp without rounding. Invalid requests, unavailable reads,
+wrong identities and tampered responses cannot become authoritative zero counts.
+This binding adds no public gateway route, event or database contract. Activation
+requires a dedicated private listener and bounded read-only Submission primary
+pool with only the owning observation's column read privileges.

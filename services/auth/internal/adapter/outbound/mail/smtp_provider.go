@@ -3,19 +3,16 @@ package mail
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"html/template"
-	"net"
 	"net/mail"
-	"net/smtp"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 
 	"go-judge-system/pkg/config"
+	"go-judge-system/pkg/mailtransport"
 	"go-judge-system/services/auth/internal/application/port/outbound"
 
 	"go.uber.org/zap"
@@ -191,64 +188,16 @@ func (s *smtpProvider) sendMail(ctx context.Context, toEmail, subject string, ht
 	msg.WriteString("\r\n")
 	msg.Write(htmlBody)
 
-	addr := net.JoinHostPort(s.smtpCfg.Host, strconv.Itoa(s.smtpCfg.Port))
-
-	dialer := net.Dialer{Timeout: s.smtpCfg.Timeout}
-	conn, err := dialer.DialContext(ctx, "tcp", addr)
-	if err != nil {
-		return fmt.Errorf("failed to connect to SMTP server: %w", err)
+	result := mailtransport.Send(ctx, mailtransport.Config{Host: s.smtpCfg.Host, Port: s.smtpCfg.Port, Security: s.smtpCfg.Security, Username: s.smtpCfg.Username, Password: s.smtpCfg.Password, Timeout: s.smtpCfg.Timeout}, mailtransport.Envelope{From: s.smtpCfg.From, To: toEmail}, msg.Bytes())
+	// Auth's application errors are logged by HTTP middleware. Do not wrap the
+	// transport cause: SMTP replies (including QUIT) may echo private message data.
+	if result.Err != nil {
+		return errors.New("SMTP delivery failed")
 	}
-	if err := conn.SetDeadline(time.Now().Add(s.smtpCfg.Timeout)); err != nil {
-		conn.Close()
-		return fmt.Errorf("set SMTP connection deadline: %w", err)
+	if result.QuitErr != nil {
+		return errors.New("SMTP QUIT failed after DATA acceptance")
 	}
-
-	if s.smtpCfg.Security == "tls" {
-		conn = tls.Client(conn, &tls.Config{ServerName: s.smtpCfg.Host, MinVersion: tls.VersionTLS12})
-	}
-
-	client, err := smtp.NewClient(conn, s.smtpCfg.Host)
-	if err != nil {
-		conn.Close()
-		return fmt.Errorf("failed to create SMTP client: %w", err)
-	}
-	defer client.Close()
-
-	if s.smtpCfg.Security == "starttls" {
-		if ok, _ := client.Extension("STARTTLS"); !ok {
-			return errors.New("SMTP server does not support STARTTLS")
-		}
-		if err = client.StartTLS(&tls.Config{ServerName: s.smtpCfg.Host, MinVersion: tls.VersionTLS12}); err != nil {
-			return fmt.Errorf("STARTTLS failed: %w", err)
-		}
-	}
-
-	if s.smtpCfg.Username != "" && s.smtpCfg.Password != "" {
-		auth := smtp.PlainAuth("", s.smtpCfg.Username, s.smtpCfg.Password, s.smtpCfg.Host)
-		if err = client.Auth(auth); err != nil {
-			return fmt.Errorf("SMTP auth failed: %w", err)
-		}
-	}
-
-	if err = client.Mail(s.smtpCfg.From); err != nil {
-		return fmt.Errorf("MAIL FROM failed: %w", err)
-	}
-	if err = client.Rcpt(toEmail); err != nil {
-		return fmt.Errorf("RCPT TO failed: %w", err)
-	}
-
-	w, err := client.Data()
-	if err != nil {
-		return fmt.Errorf("DATA command failed: %w", err)
-	}
-	if _, err = w.Write(msg.Bytes()); err != nil {
-		return fmt.Errorf("failed to write email body: %w", err)
-	}
-	if err = w.Close(); err != nil {
-		return fmt.Errorf("failed to close email body: %w", err)
-	}
-
-	return client.Quit()
+	return nil
 }
 
 // ValidateConfig rejects unsafe or incomplete email settings before Auth starts.

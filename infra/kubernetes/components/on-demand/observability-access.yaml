@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: telemetry-storage-identity
+  namespace: astracode-app
+type: Opaque
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: grafana-on-demand
+  namespace: astracode-app
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - kind: Rule
+    match: Host(`staging.astracode.app`) && PathPrefix(`/grafana`) && !PathPrefix(`/grafana/metrics`) && !PathPrefix(`/grafana/api/live`)
+      && !HeaderRegexp(`Upgrade`, `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`)
+    middlewares:
+    - name: observability-operator-concurrency
+    - name: observability-operator-buffer
+    services:
+    - name: grafana
+      port: 3000
+      serversTransport: observability-operator-timeouts
+  tls:
+    secretName: tester-tls
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: alloy-api-endpoint
+  namespace: astracode-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: alloy
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 10.43.0.1/32
+    ports:
+    - protocol: TCP
+      port: 443
+  - to:
+    - ipBlock:
+        cidr: 10.72.0.4/32
+    ports:
+    - protocol: TCP
+      port: 6443

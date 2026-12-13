@@ -1,0 +1,131 @@
+.workspace {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.workspace :global(.ac-button) {
+  min-height: 44px;
+}
+.workspace input:not([type='checkbox']),
+.workspace select,
+.workspace textarea {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.workspace input:not([type='checkbox']),
+.workspace select {
+  min-height: 44px;
+}
+.workspace textarea {
+  padding: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.workspace label {
+  display: grid;
+  gap: 6px;
+  font-weight: 550;
+}
+.workspace fieldset {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+.workspace legend {
+  font-weight: 650;
+  padding: 0 6px;
+}
+.panel {
+  padding: 20px;
+  min-width: 0;
+}
+.grid {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.editor {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.outline {
+  display: grid;
+  gap: 8px;
+}
+.outline button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.outline button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-fg);
+  border-color: var(--accent-mid);
+}
+.fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.reading {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.preview {
+  overflow-wrap: anywhere;
+  background: var(--surface2);
+  padding: 16px;
+  border-radius: 8px;
+  min-width: 0;
+}
+.check {
+  display: flex !important;
+  align-items: center;
+  gap: 8px !important;
+  min-height: 44px;
+  font-weight: 400 !important;
+}
+.check input {
+  accent-color: var(--accent);
+}
+.hint {
+  color: var(--text2);
+  font-size: 13px;
+  margin: 4px 0;
+}
+.error {
+  color: var(--error);
+  padding: 12px;
+  background: var(--error-bg);
+  border-radius: 8px;
+}
+@media (max-width: 1100px) {
+  .reading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    padding: 16px;
+  }
+  .workspace input,
+  .workspace textarea,
+  .workspace select {
+    font-size: 16px;
+  }
+}

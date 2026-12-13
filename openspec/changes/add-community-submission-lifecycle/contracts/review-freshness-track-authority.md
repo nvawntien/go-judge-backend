@@ -1,0 +1,20 @@
+# D04 — proposed bounded freshness and TrackAccess authority
+
+Status: **PROPOSED, NON-BREAKING additive private admission evidence**. Owners: Auth/Submission/Problem for observation freshness; Auth/Problem/M1-04 owner and Platform/security for TrackAccess. Codex2/Codex9 coordinate actual owner decisions. D03/D05/D07/D08 business decisions and dormant D09 approval are preserved, not requested again.
+
+Source inspected at `9b3c1f7c8d50c3232a1ebafde2b6aee426d8beb6`: `pkg/contenttrack/track.go` only parses `dsa`/`beyond-leetcode`; it grants no entitlement. `openspec/changes/add-content-tracks/design.md` explicitly implements no TrackAccess, keeps DSA-only CHECK/action guards, and preserves M1-04 rule-6 prerequisites. No `premium_until` authority or review TrackAccess implementation was found in these inspected committed sources. An owner-supplied accepted equivalent immutable handoff supersedes this gap; no source from another database may be read directly.
+
+## Concrete freshness proposal for owner acceptance
+
+- Each D01/D02/TrackAccess response binds canonical request/author/review/revision and applicable track/purpose. Observation time is sampled at the owning authoritative read; it is not caller time or RPC completion. Proposed maximum evidence age **5 seconds** and maximum individual RPC **2 seconds**, both subject to explicit owner/security acceptance.
+- `valid_until = observed_at + 5s`; Problem requires each observation no later than its admission validation time and strictly before its expiry, and requires all observed times within the same accepted5s budget. Clock disagreement/future observation/expired or missing evidence fails unavailable. Exact native timestamp validation and trusted clock/skew policy must be accepted before success; no silent skew allowance is introduced.
+- Problem obtains external observations before its owning author/content/review transaction, then rechecks expiry under the serialized admission lock immediately before the conditional admission write. Slow lock acquisition causes re-observation outside the transaction or sanitized unavailable, never commit with known-expired evidence. Review identity/frozen revision are rechecked under lock. Final context and local time are checked before success.
+- This is bounded observed-state admission, not a distributed transaction or guarantee against suspension/rejudge/revocation immediately after observation. Owners must explicitly accept that availability/consistency boundary. Later account/entitlement changes do not become a digest-time filter (P0-R01); any cancellation is an explicit owning lifecycle transition. A committed admission replay resolves its retained command outcome rather than silently using new eligibility facts.
+
+## TrackAccess contract prerequisite
+
+Minimum proposed outcome: authoritative canonical actor/review/revision/track/action=`review-admission` binding, allowed boolean, observation/expiry/policy evidence, and sanitized denied/unavailable distinction. Current actor verification/role alone does not supply supported premium access, hidden visibility or moderation permission. Every actual new content read still needs independent current authorization/visibility/TrackAccess; admission evidence does not authorize future reads.
+
+Until an accepted M1-04 design/runtime handoff or explicitly accepted equivalent narrow DSA admission policy exists, the TrackAccess dependency remains unavailable. **Do not derive an accepted grant merely from stored DSA classification or the absence of premium rows.** Preserve current DSA-only storage/admission containment and deny unsupported/reserved tracks. No premium creation, JWT claim, entitlement schema or gateway change is part of this contract draft.
+
+Requested exact owner disposition: accept/amend5s evidence/2s call budgets and observed-state race boundary; supply trusted clock/skew policy; name accepted TrackAccess source/interface/runtime readiness or approve a precisely bounded DSA-only authority equivalent. No resource invocation, schema promotion or relaxation of existing containment is requested.

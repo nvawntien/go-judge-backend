@@ -58,14 +58,16 @@ function timestamp(value: unknown): string {
     return invalid();
   return value;
 }
-function contest(raw: unknown, expectedId?: string): Contest {
+function contest(raw: unknown, expectedId?: string, administration = false): Contest {
   const value = record(raw);
   const id = uuid(value.contest_id);
   if (expectedId && expectedId !== id) return invalid();
   if (typeof value.title !== 'string' || !value.title.trim() || [...value.title].length > 200)
     return invalid();
-  if (!['upcoming', 'running', 'reconciling', 'finished'].includes(value.state as string))
-    return invalid();
+  const states = administration
+    ? ['draft', 'scheduling', 'upcoming', 'running', 'reconciling', 'finished']
+    : ['upcoming', 'running', 'reconciling', 'finished'];
+  if (!states.includes(value.state as string)) return invalid();
   const starts = timestamp(value.starts_at),
     ends = timestamp(value.ends_at);
   if (Date.parse(ends) <= Date.parse(starts)) return invalid();
@@ -73,7 +75,7 @@ function contest(raw: unknown, expectedId?: string): Contest {
   const problems = value.problem_ids.map((id) => decimal(id));
   if (
     new Set(problems).size !== problems.length ||
-    (value.state === 'upcoming' ? problems.length !== 0 : problems.length !== 4)
+    (!administration && value.state === 'upcoming' ? problems.length !== 0 : problems.length !== 4)
   )
     return invalid();
   const capabilities = record(value.capabilities);
@@ -83,7 +85,7 @@ function contest(raw: unknown, expectedId?: string): Contest {
     title: value.title,
     starts_at: starts,
     ends_at: ends,
-    schedule_revision: decimal(value.schedule_revision),
+    schedule_revision: decimal(value.schedule_revision, administration),
     state: value.state as Contest['state'],
     problem_ids: problems,
     capabilities: {
@@ -93,7 +95,16 @@ function contest(raw: unknown, expectedId?: string): Contest {
     },
   };
 }
-function registration(raw: unknown): ContestRegistration {
+
+/** Private endpoint projection only; public calls retain the strict default above. */
+export function parseAdminContest(raw: unknown, expectedId: string): Contest {
+  return contest(raw, expectedId, true);
+}
+
+export function parseContestInteger(value: unknown, zero = false): string {
+  return decimal(value, zero);
+}
+export function parseContestRegistration(raw: unknown): ContestRegistration {
   const value = record(raw),
     registered = boolean(value.registered);
   if (!registered && value.registration_id !== null) return invalid();
@@ -154,7 +165,7 @@ export const contestApi = {
     canRetry: () => boolean,
   ): Promise<ContestRegistration> {
     uuid(id);
-    return registration(
+    return parseContestRegistration(
       await apiRequest<unknown>(`/api/v1/contests/${id}/registration`, { signal, canRetry }),
     );
   },
@@ -164,7 +175,7 @@ export const contestApi = {
     canRetry: () => boolean,
   ): Promise<ContestRegistration> {
     uuid(id);
-    const result = registration(
+    const result = parseContestRegistration(
       await apiRequest<unknown>(`/api/v1/contests/${id}/registrations`, {
         method: 'POST',
         body: {},

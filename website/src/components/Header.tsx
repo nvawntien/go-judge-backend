@@ -13,9 +13,11 @@ import type { Me, Problem, PublicUserSearchItem } from '@/lib/types';
 import { Icon, Logo, Wordmark, buttonStyles } from './ui';
 import { ADMIN_CONSOLE_MIN_ROLE } from './admin/AdminNavigation';
 import { isContributionsWorkspaceUser, roleAtLeast } from './admin/roles';
+import { NotificationMenu } from '@/features/notifications/NotificationMenu';
 
 const NAV_ITEMS = [
   { label: 'Problems', href: '/problems' },
+  { label: 'Library', href: '/library' },
   { label: 'Contests', href: '/contests' },
   { label: 'Leaderboard', href: '/leaderboard' },
   { label: 'Discussions', href: '/discuss' },
@@ -42,7 +44,7 @@ export function Header() {
   // The desktop navigation, search, and account controls no longer fit reliably
   // at tablet widths. Privileged navigation needs one extra item, so it moves
   // to the compact menu slightly earlier to prevent page-level overflow.
-  const isMobile = width < (canAccessAdminConsole ? 1240 : canAccessContributions ? 1060 : 960);
+  const isMobile = width < (canAccessAdminConsole ? 1320 : canAccessContributions ? 1140 : 1040);
 
   const [menu, setMenu] = useState<'notif' | 'user' | 'mobile' | null>(null);
   const [query, setQuery] = useState('');
@@ -59,7 +61,6 @@ export function Header() {
     setSearchOpen(false);
     setActiveSearchIndex(-1);
   }, []);
-  const notifRef = useDismissable<HTMLDivElement>(menu === 'notif', close);
   const userRef = useDismissable<HTMLDivElement>(menu === 'user', close);
   const searchRef = useDismissable<HTMLDivElement>(searchOpen, closeSearch);
 
@@ -297,43 +298,11 @@ export function Header() {
             {resolved === 'dark' ? <Icon.Sun /> : <Icon.Moon />}
           </button>
 
-          <div style={{ position: 'relative' }} ref={notifRef}>
-            <button
-              type="button"
-              onClick={() => setMenu(menu === 'notif' ? null : 'notif')}
-              aria-label="Notifications"
-              aria-expanded={menu === 'notif'}
-              className="ac-hover-surface2-text"
-              style={buttonStyles.iconButton(isMobile ? 44 : 36)}
-            >
-              <Icon.Bell />
-            </button>
-            {menu === 'notif' && (
-              <div
-                role="menu"
-                aria-label="Notifications"
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: 44,
-                  width: 320,
-                  background: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 12,
-                  boxShadow: 'var(--shadow-lg)',
-                  padding: 6,
-                  animation: 'acPop .15s ease',
-                }}
-              >
-                <div style={{ padding: '8px 10px 6px' }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>Notifications</span>
-                </div>
-                <p style={{ margin: 0, padding: '4px 10px 12px', fontSize: 12.5, color: 'var(--text3)' }}>
-                  No notifications yet.
-                </p>
-              </div>
-            )}
-          </div>
+          <NotificationMenu
+            open={menu === 'notif'}
+            onToggle={() => setMenu(menu === 'notif' ? null : 'notif')}
+            onDismiss={close}
+          />
 
           {user ? (
             <div style={{ position: 'relative' }} ref={userRef}>
@@ -404,6 +373,15 @@ export function Header() {
                         @{user.username}
                       </span>
                     </span>
+                  </Link>
+                  <Link
+                    role="menuitem"
+                    href="/membership"
+                    onClick={() => setMenu(null)}
+                    className="ac-hover-surface2"
+                    style={{ display: 'block', padding: '9px 10px', borderRadius: 8, color: 'var(--text)', textDecoration: 'none' }}
+                  >
+                    Membership
                   </Link>
                   <div aria-hidden="true" style={{ height: 1, margin: '4px 0', background: 'var(--border)' }} />
                   <button
