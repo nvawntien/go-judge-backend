@@ -28,7 +28,7 @@ image=astracode-migrations:integration
 run_suite() {
     local suite=$1 owner database password port variable state
     case "$suite" in
-        TestMembershipPostgresFlow|TestKPISourcePostgresCounts)
+        TestMembershipPostgresFlow|TestKPISourcePostgresCounts|TestReviewAccountObservationPostgres)
             owner=auth database=auth_membership_test password=membership_fixture
             variable=ASTRACODE_MEMBERSHIP_TEST_PGPORT ;;
         TestProblemMutationPostgresConcurrency|TestTestcaseMutationPostgresConcurrency|TestContentTrackPostgresAccessMatrix)
@@ -175,8 +175,8 @@ PYREPORT
     if [[ "$owner" == auth ]]; then
         if PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
             --entrypoint goose "$image" -dir /migrations/auth postgres \
-            "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" down >"$state/guarded-down.log" 2>&1; then
-            echo "Membership downgrade unexpectedly deleted retained data." >&2
+            "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" down-to 1 >"$state/guarded-down.log" 2>&1; then
+            echo "Membership downgrade unexpectedly reached schema 1." >&2
             return 1
         fi
         grep -q 'membership data exists; use a forward fix' "$state/guarded-down.log"

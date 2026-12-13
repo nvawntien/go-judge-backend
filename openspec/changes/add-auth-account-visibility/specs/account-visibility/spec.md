@@ -28,3 +28,16 @@ The system SHALL accept only canonical nonzero account identifiers,bound lookup 
 #### Scenario: State changes between requests
 - **WHEN** an account becomes suspended after a successful visibility read
 - **THEN** the next read observes current suspension without using a cached eligible result
+
+### Requirement: Bound review-admission current account observation
+The system SHALL implement the existing private review-admission account authority semantics with canonical nonzero RequestID,AuthorID,ReviewID,RevisionID and fixed purpose review-admission-v1. It SHALL return the exact request binding,current owning eligibility,and an authoritative database observation timestamp from one primary read. Missing,inactive,suspended or NULL-eligible state SHALL produce ineligible;source failure SHALL produce sanitized unavailable and no observation. No account profile,role or mailbox SHALL cross this port. The earlier caller deadline or two seconds SHALL bound each uncached observation. Private transport SHALL authenticate the Problem workload before invoking it;binding identifiers SHALL NOT confer authorization.
+
+#### Scenario: Exact bound eligible observation
+- **WHEN** an authorized private adapter requests an active explicitly unsuspended account for a valid bound review request
+- **THEN** the response retains every request field and the owning primary read timestamp with eligible true
+
+#### Scenario: Negative observation and source outage remain distinct
+- **WHEN** the account is absent or currently ineligible
+- **THEN** the response is a bound authoritative ineligible observation
+- **WHEN** the source or deadline prevents observation
+- **THEN** no successful observation or false eligibility substitute is returned

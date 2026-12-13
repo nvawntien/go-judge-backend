@@ -31,8 +31,8 @@ class Profiles(unittest.TestCase):
   self.assertTrue(golden['synthetic']);self.assertEqual(envelope(fixture()),golden['record']);verify_record(golden['record'])
  def test_v3_is_explicit_and_staging_only(self):
   p=v3();self.assertEqual(verify_record(envelope(p,ARTIFACT_V3)),p);self.assertEqual(profiles.artifact(p),'application/vnd.astracode.release.v3+json');self.assertNotIn('notification-service',p['environments']['s3']['workloads'])
- def test_schema2_and_schema3_keep_exact_package_and_record_binding(self):
-  for schema in (2,3):
+ def test_supported_schemas_keep_exact_package_and_record_binding(self):
+  for schema in (2,3,4):
    with self.subTest(schema=schema):
     p=v3(schema);self.assertEqual(verify_record(envelope(p,ARTIFACT_V3)),p)
     for fault in ('wrong_version','missing_migration','wrong_hash','missing_catalog'):
@@ -42,9 +42,9 @@ class Profiles(unittest.TestCase):
      elif fault=='wrong_hash':broken['migration_package'][f'notification/{schema:05d}_fixture.sql']=base64.b64encode(b'SELECT 2;').decode()
      elif fault=='missing_catalog':del broken['migration_package'][f'notification.{schema}.catalog']
      with self.subTest(fault=fault),self.assertRaises(ValueError):validate_payload(broken,ARTIFACT_V3)
- def test_schema3_support_does_not_accept_future_bool_or_float_versions(self):
-  with self.assertRaises(Refused):validate_payload(v3(4),ARTIFACT_V3)
-  for schema in (True,False,2.0,3.0,None):
+ def test_schema4_support_does_not_accept_future_bool_or_float_versions(self):
+  with self.assertRaises(Refused):validate_payload(v3(5),ARTIFACT_V3)
+  for schema in (True,False,2.0,3.0,4.0,None):
    p=v3();p['versions']['notification']=schema
    with self.subTest(schema=schema),self.assertRaises(Refused):validate_payload(p,ARTIFACT_V3)
  def test_mixed_incomplete_or_unexpected_inventory(self):

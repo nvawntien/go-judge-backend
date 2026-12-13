@@ -123,7 +123,7 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	publicUserServer := grpc.NewPublicUserServer(resolvePublicUserHandler)
 	server := grpc.NewServerWithMetrics(serverConfig, publicUserServer, zapLogger, registry)
 	metricsServer := metrics.NewServer(cfg, registry)
-	app := container.NewApp(cfg, router, server, zapLogger, metricsServer)
+	app := container.NewApp(cfg, router, server, zapLogger, metricsServer, registry)
 	return app, nil
 }
 

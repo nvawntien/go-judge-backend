@@ -14,9 +14,6 @@ rules:
   - auth-service
   - problem-service
   - submission-service
-  - website
-  - envoy
-  - notification-service
   verbs:
   - get
   - patch
