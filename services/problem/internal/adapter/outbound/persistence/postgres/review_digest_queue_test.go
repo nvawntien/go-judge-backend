@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"go-judge-system/pkg/schema"
 	digest "go-judge-system/services/problem/internal/domain/reviewdigest"
 )
 
@@ -50,5 +51,53 @@ func TestReviewQueueAuditCannotReturnPartialOrFabricatedZero(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+func TestReviewDigestRuntimeRequiresLifecycleAndScopedGrants(t *testing.T) {
+	for _, tc := range []struct {
+		name              string
+		community, grants bool
+	}{
+		{"lifecycle unavailable", false, true},
+		{"incomplete or broad grants", true, false},
+		{"validated", true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, m, err := sqlmock.New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			m.ExpectQuery("SELECT current_database").WillReturnRows(sqlmock.NewRows([]string{"database", "version", "applied"}).AddRow("problem_db", schema.ProblemVersion, true))
+			m.ExpectQuery(regexp.QuoteMeta(communityRuntimeCatalogSQL)).WillReturnRows(sqlmock.NewRows([]string{"valid"}).AddRow(tc.community))
+			if tc.community {
+				m.ExpectQuery(regexp.QuoteMeta(reviewDigestRuntimeSQL)).WillReturnRows(sqlmock.NewRows([]string{"valid"}).AddRow(tc.grants))
+			}
+			if err := VerifyReviewDigestRuntimeSchema(t.Context(), db); (err == nil) != (tc.community && tc.grants) {
+				t.Fatalf("incorrect startup result: %v", err)
+			}
+			if err := m.ExpectationsWereMet(); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestReviewDigestMissingCensusCannotFreezeZero(t *testing.T) {
+	original, m, clock := reviewDigestMock(t)
+	repo := NewAuditedReviewDigestRepository(original.db, clock)
+	binding := reviewDigestTestBinding()
+	reviewDigestExpectBind(m, binding, clock.at, "prepared", nil)
+	m.ExpectBegin()
+	reviewDigestExpectRead(m, binding, "prepared", nil)
+	reviewDigestExpectNow(m, clock.at)
+	// An uncovered source row yields a violation and nulls for both counts.
+	// The request stays prepared, without a frozen zero or partial population.
+	m.ExpectQuery(regexp.QuoteMeta(reviewLifecycleQueueSQL)).WillReturnRows(sqlmock.NewRows([]string{"audit", "problems", "quizzes", "started_s", "started_n", "observed_s", "observed_n", "mvcc"}).AddRow(1, nil, nil, clock.at.Unix(), 0, clock.at.Unix(), 0, "1:2:"))
+	m.ExpectRollback()
+	got, err := repo.GetOrCreate(t.Context(), binding)
+	if !errors.Is(err, digest.ErrUnavailable) || got != (digest.Snapshot{}) {
+		t.Fatal("absence of authoritative coverage returned a snapshot")
 	}
 }

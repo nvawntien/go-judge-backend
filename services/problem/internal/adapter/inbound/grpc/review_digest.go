@@ -30,8 +30,8 @@ type ReviewDigestUseCase interface {
 	Execute(context.Context, string, reviewdigest.Instant, string) (reviewdigest.Snapshot, error)
 }
 
-// ReviewDigestServer is dormant: constructing it neither registers a service nor
-// opens a listener. Activation requires an independently established private
+// ReviewDigestServer is registered only on the dedicated private transport.
+// Activation requires an independently established private
 // mTLS listener, trust policy, capacity and exact workload identity assignment.
 // It deliberately has no logger: raw errors, identities, metadata and content
 // cannot accidentally become digest telemetry through this adapter.
@@ -47,7 +47,7 @@ var _ problemv1.ReviewDigestServiceServer = (*ReviewDigestServer)(nil)
 
 // NewReviewDigestServer accepts trusted composition inputs only. The exact URI
 // SAN allowlist applies to GetWaitingReviewCounts alone; it is not a role or a
-// generic service-wide authorization grant. No runtime listener uses it yet.
+// generic service-wide authorization grant.
 func NewReviewDigestServer(usecase ReviewDigestUseCase, workloadURI string, admission int, clock reviewdigest.Clock) (*ReviewDigestServer, error) {
 	identity, err := url.Parse(workloadURI)
 	if err != nil || identity == nil || !identity.IsAbs() || identity.Host == "" || identity.User != nil || identity.RawQuery != "" || identity.Fragment != "" || identity.String() != workloadURI || usecase == nil || clock == nil || admission <= 0 || admission > maxReviewDigestAdmission {

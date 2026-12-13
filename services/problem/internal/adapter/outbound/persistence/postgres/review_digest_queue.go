@@ -101,3 +101,36 @@ func observeReviewLifecycleQueue(ctx context.Context, tx *sql.Tx, _ digest.Bindi
 	result.QuizCount = quizzes.Int64
 	return result, nil
 }
+
+// VerifyReviewDigestRuntimeSchema rejects incomplete source visibility and
+// request grants that could rewrite a binding or delete its durable outcome.
+func VerifyReviewDigestRuntimeSchema(ctx context.Context, db *sql.DB) error {
+	if err := VerifyCommunityRuntimeSchema(ctx, db); err != nil {
+		return err
+	}
+	var ok bool
+	if err := db.QueryRowContext(ctx, reviewDigestRuntimeSQL).Scan(&ok); err != nil || !ok {
+		return digest.ErrUnavailable
+	}
+	return nil
+}
+
+const reviewDigestRuntimeSQL = `WITH sources(tab) AS (VALUES
+ ('problems'),('quizzes'),('review_contents'),('content_reviews'),('content_revisions'),
+ ('problem_review_revisions'),('quiz_revisions'),('review_admissions'),('review_prechecks'),
+ ('review_decisions'),('review_reservations'),('review_digest_requests')
+), grants(col,bind) AS (VALUES
+ ('request_id',true),('caller',true),('purpose',true),('due_seconds',true),('due_nanos',true),
+ ('expires_seconds',true),('expires_nanos',true),('state',false),('snapshot_id',false),
+ ('statement_seconds',false),('statement_nanos',false),('observed_seconds',false),
+ ('observed_nanos',false),('problem_count',false),('quiz_count',false),('mvcc_snapshot',false)
+)
+SELECT NOT EXISTS (SELECT FROM sources WHERE row_security_active('public.'||tab)
+  OR NOT has_table_privilege(current_user,'public.'||tab,'SELECT'))
+ AND NOT has_table_privilege(current_user,'public.review_digest_requests','INSERT,UPDATE,DELETE')
+ AND NOT EXISTS (SELECT FROM grants WHERE
+  has_column_privilege(current_user,'public.review_digest_requests',col,'INSERT') IS DISTINCT FROM bind
+  OR has_column_privilege(current_user,'public.review_digest_requests',col,'UPDATE') IS DISTINCT FROM (NOT bind))
+ AND (SELECT count(*)=2 FROM pg_trigger WHERE tgrelid='public.review_digest_requests'::regclass
+  AND tgname IN ('review_digest_request_immutable','review_digest_request_no_truncate')
+  AND tgenabled IN ('O','A'))`

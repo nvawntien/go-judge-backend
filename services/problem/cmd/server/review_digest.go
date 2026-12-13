@@ -20,7 +20,7 @@ type reviewDigestClock struct{}
 
 func (reviewDigestClock) Now() time.Time { return time.Now() }
 
-func (s *problemServer) newDigestListener() (*inboundgrpc.Server, error) {
+func (s *problemServer) newDigestListener(ctx context.Context) (*inboundgrpc.Server, error) {
 	flag, configured := os.LookupEnv("PROBLEM_DIGEST_ENABLED")
 	if !configured {
 		return nil, nil
@@ -46,6 +46,11 @@ func (s *problemServer) newDigestListener() (*inboundgrpc.Server, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Digest can be selected independently of the Kafka producer. It must
+	// verify the primary, lifecycle schema and scoped grants before listening.
+	if err := verifyModerationGrants(ctx, primary, postgres.VerifyReviewDigestRuntimeSchema); err != nil {
+		return nil, err
+	}
 	clock := reviewDigestClock{}
 	service := digestapp.New(postgres.NewAuditedReviewDigestRepository(primary, clock), clock)
 	handler, err := inboundgrpc.NewReviewDigestServer(service, os.Getenv("PROBLEM_DIGEST_NOTIFICATION_URI"), 8, clock)
@@ -57,7 +62,7 @@ func (s *problemServer) newDigestListener() (*inboundgrpc.Server, error) {
 }
 
 func (s *problemServer) runWithDigest(ctx context.Context, moderation *moderationBinding, configure func(*sarama.Config, config.KafkaConfig) error) (err error) {
-	listener, err := s.newDigestListener()
+	listener, err := s.newDigestListener(ctx)
 	if err != nil {
 		return err
 	}
