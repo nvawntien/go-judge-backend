@@ -19,3 +19,6 @@ The owner requires usable on-demand S2 during the final sprint. Session timing a
 ## Impact
 
 Scope: deployment workflows, existing Azure/Kubernetes configuration, deployment runbooks and agent instructions. No service behavior, API/event/gateway contract, production release, infrastructure replacement or database reset. Historical evidence and accepted ADRs remain intact. ADR-0017 is authored directly; these artifacts scope the implementation, not permission to write the ADR.
+
+## Owner-directed emergency recovery
+The owner authorizes necessary S2 source and operational corrections for service-scoped migrations, independent core/optional Notification Argo reconciliation, managed guard grants, credential recovery/rotation and actual retained-state acceptance. This NON-BREAKING application/API change changes only staging delivery boundaries, preserving immutable publication, schema history, migration locks/fences, restricted roles and native admission. It does not authorize production, S3, deallocation, released migration rewrites or fabricated review/runtime acceptance.

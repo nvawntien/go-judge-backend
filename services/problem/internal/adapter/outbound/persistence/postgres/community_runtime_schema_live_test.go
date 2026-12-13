@@ -129,14 +129,22 @@ func communityRuntimeFixtureLogin(t *testing.T, ctx context.Context, port uint16
 	db := sql.OpenDB(stdlib.GetConnector(*config))
 	db.SetMaxOpenConns(2)
 	t.Cleanup(func() { _ = db.Close() })
-	var database, user, sessionUser, address, marker string
+	var database, user, sessionUser string
+	var address, marker sql.NullString
 	err = db.QueryRowContext(ctx, `
 SELECT current_database(), current_user, session_user, host(inet_server_addr()),
        shobj_description(oid, 'pg_database')
 FROM pg_database WHERE datname=current_database()`).Scan(&database, &user, &sessionUser, &address, &marker)
-	if err != nil || database != "problem_db" || user != role || sessionUser != role ||
-		!net.ParseIP(address).IsLoopback() || marker != "astra-problem-prefix:"+source {
-		t.Fatalf("refusing unexpected PostgreSQL fixture identity for %s", role)
+	if err != nil {
+		t.Fatal("PostgreSQL fixture identity query failed")
+	}
+	databaseOK := database == "problem_db"
+	currentRoleOK, sessionRoleOK := user == role, sessionUser == role
+	loopbackOK := address.Valid && net.ParseIP(address.String).IsLoopback()
+	markerOK := marker.Valid && marker.String == "astra-problem-prefix:"+source
+	if !databaseOK || !currentRoleOK || !sessionRoleOK || !loopbackOK || !markerOK {
+		t.Fatalf("PostgreSQL fixture identity mismatch: database=%t current_role=%t session_role=%t server_loopback=%t source_marker=%t",
+			databaseOK, currentRoleOK, sessionRoleOK, loopbackOK, markerOK)
 	}
 	return db
 }
@@ -275,7 +283,7 @@ WHERE t.tgrelid='public.review_legacy_publications'::regclass
 
 	var fingerprint string
 	if err := owner.QueryRowContext(ctx, `
-SELECT md5(jsonb_agg(to_jsonb(l) ORDER BY problem_id)::text) FROM public.review_legacy_publications`).Scan(&fingerprint); err != nil {
+SELECT md5(jsonb_agg(to_jsonb(l) ORDER BY l.problem_id)::text) FROM public.review_legacy_publications AS l`).Scan(&fingerprint); err != nil {
 		t.Fatal("retained publication fingerprint unavailable")
 	}
 	t.Logf("retained publication fingerprint %s", fingerprint)

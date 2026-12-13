@@ -39,10 +39,44 @@ type committedBrokerStore struct {
 	outcome  chan entity.CommitResult
 }
 
+// The real producer drains the successful pre-check before publishing the
+// decision. Commit its receipt normally, without stopping the consumer.
+func (w committedBrokerEvent) precedingPrecheck(f entity.Fact, effects []entity.Effect, d entity.Disposition) bool {
+	return f.Source == "astracode/problem-service" && f.Type == "astracode.problem.pre-check-completed.v1" &&
+		f.ID != uuid.Nil && f.ID != w.EventID && f.Subject == w.Subject && len(effects) == 0 &&
+		d.Category == "completed" && d.Position.Topic == kafka.ModerationTopic && d.Position.Partition == w.Partition &&
+		d.Position.Offset >= 0 && d.Position.Offset < w.Offset
+}
+
+func TestCommittedBrokerPrecheckBoundary(t *testing.T) {
+	w := committedBrokerEvent{EventID: uuid.New(), Subject: uuid.NewString(), Offset: 3}
+	f := entity.Fact{Source: "astracode/problem-service", Type: "astracode.problem.pre-check-completed.v1", ID: uuid.New(), Subject: w.Subject}
+	d := entity.Disposition{Category: "completed", Position: entity.Position{Topic: kafka.ModerationTopic, Offset: 1}}
+	if !w.precedingPrecheck(f, nil, d) || w.precedingPrecheck(f, []entity.Effect{{}}, d) {
+		t.Fatal("only a no-effect predecessor may continue")
+	}
+	for _, mutate := range []func(*entity.Fact, *entity.Disposition){
+		func(f *entity.Fact, d *entity.Disposition) { f.Subject = "other" },
+		func(f *entity.Fact, d *entity.Disposition) { f.Type = "astracode.problem.moderation-decided.v1" },
+		func(f *entity.Fact, d *entity.Disposition) { f.ID = w.EventID },
+		func(f *entity.Fact, d *entity.Disposition) { d.Position.Partition++ },
+		func(f *entity.Fact, d *entity.Disposition) { d.Position.Offset = w.Offset },
+	} {
+		changed, pos := f, d
+		mutate(&changed, &pos)
+		if w.precedingPrecheck(changed, nil, pos) {
+			t.Fatal("accepted unrelated or out-of-order event")
+		}
+	}
+}
+
 func (s committedBrokerStore) ApplyFactOnce(ctx context.Context, fact entity.Fact, effects []entity.Effect, disposition entity.Disposition) (entity.CommitResult, error) {
 	w := s.expected
-	if fact.ID != w.EventID || fact.Subject != w.Subject || disposition.Position != (entity.Position{Topic: kafka.ModerationTopic, Partition: w.Partition, Offset: w.Offset}) ||
-		hex.EncodeToString(disposition.Digest[:]) != w.Digest || len(effects) != 1 || effects[0].RecipientID != w.Recipient {
+	if w.precedingPrecheck(fact, effects, disposition) {
+		return s.ModerationStore.ApplyFactOnce(ctx, fact, effects, disposition)
+	}
+	if fact.Source != "astracode/problem-service" || fact.Type != "astracode.problem.moderation-decided.v1" || fact.ID != w.EventID || fact.Subject != w.Subject || disposition.Position != (entity.Position{Topic: kafka.ModerationTopic, Partition: w.Partition, Offset: w.Offset}) ||
+		hex.EncodeToString(disposition.Digest[:]) != w.Digest || len(effects) != 1 || effects[0].RecipientID != w.Recipient || effects[0].Kind != entity.ModerationChangesRequested {
 		return entity.CommitResult{}, errors.New("unexpected moderation effect in isolated broker")
 	}
 	result, err := s.ModerationStore.ApplyFactOnce(ctx, fact, effects, disposition)
@@ -104,6 +138,13 @@ func TestCommittedModerationBrokerDurability(t *testing.T) {
 			t.Fatalf("durable state mismatch: inbox=%d events=%d effects=%d disposition=%d version=%d want=%d error=%v", inbox, events, effects, disposition, version, want, err)
 		}
 		if want == 1 {
+			var predecessors, unexpected int
+			if err := pool.QueryRow(ctx, `SELECT count(*),count(e.event_id)
+ FROM event_receipts r LEFT JOIN effect_receipts e USING(source,event_id)
+ WHERE r.source='astracode/problem-service' AND r.subject=$1 AND r.event_type='astracode.problem.pre-check-completed.v1'`, witness.Subject).Scan(&predecessors, &unexpected); err != nil || predecessors != 1 || unexpected != 0 {
+				t.Fatal("successful pre-check must have one durable receipt and no effect")
+			}
+
 			if err := pool.QueryRow(ctx, `SELECT id FROM inbox_items WHERE source='astracode/problem-service' AND event_id=$1 AND recipient_id=$2`,
 				witness.EventID, witness.Recipient).Scan(&target); err != nil {
 				t.Fatal("committed Inbox item is not owned by the intended recipient")

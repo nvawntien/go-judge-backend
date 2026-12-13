@@ -14,7 +14,7 @@ import (
 )
 
 func main() {
-	if validateModerationSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
+	if validateModerationSelection(os.Getenv) != nil || validateDigestSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
 		log.Fatal("Notification requires owning runtime database and supported feature selection")
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -67,6 +67,13 @@ func main() {
 		}
 		<-done
 		log.Fatal("Notification consumer stopped; unresolved position retained")
+	case <-app.DigestErrors:
+		log.Print("Notification Digest worker stopped unexpectedly")
+		if app.Close(context.Background()) != nil {
+			log.Fatal("Notification worker failed to join; terminating before dependency cleanup")
+		}
+		<-done
+		log.Fatal("Notification runtime stopped after Digest worker failure")
 	case err = <-done:
 		if !errors.Is(err, http.ErrServerClosed) {
 			log.Print("Notification listener failed")
