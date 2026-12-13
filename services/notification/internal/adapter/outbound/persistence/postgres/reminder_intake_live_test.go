@@ -104,6 +104,51 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 		if err != nil || created || f != a.f {
 			t.Fatalf("lease expiry replaced binding: %v", err)
 		}
+		t.Run("persist_and_recover_authoritative_seal", func(t *testing.T) {
+			b := entity.ReminderBinding{Fence: f, ContestID: contest, ScheduleRevision: normal.ScheduleRevision, ReminderID: normal.ReminderID, RecipientID: recipient, StartsAt: due, Channel: entity.InApp, Kind: entity.ThirtyMinute}
+			if err := store.CheckInAppBinding(ctx, mutated, b); err != domain.ErrStaleFence {
+				t.Fatalf("mismatched alias: %v", err)
+			}
+			if err := store.CheckInAppBinding(ctx, catchup, b); err != nil {
+				t.Fatal(err)
+			}
+			d := entity.ReminderDecision{Binding: b, Decision: entity.DecisionDeferred, Category: entity.ScheduleUnconfirmed, Revision: 1, ObservedAt: now}
+			if err := store.StoreDecisionCAS(ctx, f, d); err != nil {
+				t.Fatal(err)
+			}
+			unknown := entity.ReminderDecision{Binding: b, Decision: entity.DecisionUnknown, Category: entity.RecoveryUnknown}
+			if err := store.StoreDecisionCAS(ctx, f, unknown); err != domain.ErrUnavailable {
+				t.Fatalf("UNKNOWN displaced evidence: %v", err)
+			}
+			closed := entity.ReminderDecision{Binding: b, Decision: entity.DecisionClosed, Category: entity.Sealed, Revision: 2, ObservedAt: now.Add(time.Microsecond)}
+			if err := store.StoreDecisionCAS(ctx, f, closed); err != nil {
+				t.Fatal(err)
+			}
+			restarted := InAppAdmission{Pool: pool}
+			recovered, newAttempt, err := restarted.AdmitFirst(ctx, normal, uuid.New())
+			if err != nil || newAttempt || recovered != f {
+				t.Fatalf("replacement after seal: %v", err)
+			}
+			if err := restarted.StoreDecisionCAS(ctx, f, closed); err != nil {
+				t.Fatalf("identical seal replay: %v", err)
+			}
+			if err := restarted.StoreDecisionCAS(ctx, f, d); err != domain.ErrConflict {
+				t.Fatalf("late deferral regressed seal: %v", err)
+			}
+			forged := closed
+			forged.Binding.StartsAt = due.Add(time.Nanosecond)
+			if err := restarted.StoreDecisionCAS(ctx, f, forged); err != domain.ErrStaleFence {
+				t.Fatalf("captured start changed: %v", err)
+			}
+			grant := entity.ReminderDecision{Binding: b, Decision: entity.DecisionGranted, Category: entity.Eligible, Revision: 3, ObservedAt: now, Grant: &entity.Grant{ID: uuid.New(), AuthorizedAt: now, StartsAt: due, NotAfter: now.Add(30 * time.Second)}}
+			if err := restarted.StoreDecisionCAS(ctx, f, grant); err != domain.ErrConflict {
+				t.Fatalf("terminal seal overwritten: %v", err)
+			}
+			var sealed bool
+			if err := pool.QueryRow(ctx, `SELECT decision='closed_no_grant' AND decision_revision=2 AND authorization_id IS NULL AND launch_intent_at IS NULL FROM delivery_attempts WHERE id=$1`, f.AttemptID).Scan(&sealed); err != nil || !sealed {
+				t.Fatalf("seal not preserved: %v", err)
+			}
+		})
 		var attempts, spent, effects int
 		err = pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM delivery_attempts WHERE recipient_id=$1),
  (SELECT sum(2-retry_budget) FROM channel_deliveries WHERE recipient_id=$1),

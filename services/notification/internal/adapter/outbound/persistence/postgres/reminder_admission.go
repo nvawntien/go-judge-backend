@@ -38,23 +38,9 @@ func (s InAppAdmission) AdmitFirst(ctx context.Context, fact reminder.LogicalRem
 }
 
 func admitFirstLocked(ctx context.Context, tx pgx.Tx, fact reminder.LogicalReminder, id, owner uuid.UUID) (entity.Fence, bool, error) {
-	var state string
-	err := tx.QueryRow(ctx, `SELECT d.state FROM public.channel_deliveries d
- JOIN public.reminder_fact_aliases a ON a.delivery_id=d.id AND a.channel=d.channel
- JOIN public.event_receipts r USING(source,event_id)
- JOIN public.effect_receipts x ON x.source=a.source AND x.event_id=a.event_id
- AND x.target_id=d.id AND x.recipient_id=d.recipient_id AND x.effect_kind=d.channel
- WHERE current_database()='notification_db' AND NOT pg_is_in_recovery()
- AND current_setting('transaction_read_only')='off'
- AND d.id=$1 AND d.channel='in_app' AND d.contest_id=$2 AND d.recipient_id=$3
- AND d.schedule_revision=$4 AND d.reminder_id=$5 AND d.reminder_kind='starting_soon_30m'
- AND d.starts_at=$6 AND d.starts_at_submicro_ns=$7 AND a.event_id=$8
- AND a.source='astracode/contest-service' AND r.known_digest=$9
- AND r.event_type='astracode.contest.starting-soon.v1' AND r.subject=$10
- FOR UPDATE OF d`, id, fact.ContestID, fact.RecipientID, fact.ScheduleRevision, fact.ReminderID,
-		fact.StartsAt.UTC().Truncate(time.Microsecond), int16(fact.StartsAt.Nanosecond()%1000), fact.Fact.ID, fact.Fact.Digest[:], fact.ContestID.String()).Scan(&state)
+	state, err := lockInAppDelivery(ctx, tx, fact, id)
 	if err != nil {
-		return entity.Fence{}, false, admissionError(err)
+		return entity.Fence{}, false, err
 	}
 	// Use a fresh statement after the lock wait for both the clock and the
 	// previous transaction's attempt. An expired lease never resets the fence.
@@ -80,7 +66,7 @@ func admitFirstLocked(ctx context.Context, tx pgx.Tx, fact reminder.LogicalRemin
  JOIN public.channel_deliveries d ON d.id=a.delivery_id
  WHERE d.id=$1 AND d.fence=1 AND a.worker_fence=d.fence AND a.owner_id=d.owner_id
  AND a.ordinal=1 AND a.predecessor_id IS NULL AND a.starts_at=d.starts_at
- AND a.decision IS NULL AND a.launch_intent_at IS NULL
+ AND a.launch_intent_at IS NULL
  AND NOT EXISTS (SELECT 1 FROM public.attempt_evidence WHERE attempt_id=a.id)
  FOR UPDATE OF a`, id).Scan(&f.AttemptID, &f.OwnerID)
 	default:
@@ -100,4 +86,26 @@ func admissionError(err error) error {
 		return domain.ErrStaleFence
 	}
 	return domain.ErrUnavailable
+}
+
+func lockInAppDelivery(ctx context.Context, tx pgx.Tx, fact reminder.LogicalReminder, id uuid.UUID) (string, error) {
+	var state string
+	err := tx.QueryRow(ctx, `SELECT d.state FROM public.channel_deliveries d
+ JOIN public.reminder_fact_aliases a ON a.delivery_id=d.id AND a.channel=d.channel
+ JOIN public.event_receipts r USING(source,event_id)
+ JOIN public.effect_receipts x ON x.source=a.source AND x.event_id=a.event_id
+ AND x.target_id=d.id AND x.recipient_id=d.recipient_id AND x.effect_kind=d.channel
+ WHERE current_database()='notification_db' AND NOT pg_is_in_recovery()
+ AND current_setting('transaction_read_only')='off'
+ AND d.id=$1 AND d.channel='in_app' AND d.contest_id=$2 AND d.recipient_id=$3
+ AND d.schedule_revision=$4 AND d.reminder_id=$5 AND d.reminder_kind='starting_soon_30m'
+ AND d.starts_at=$6 AND d.starts_at_submicro_ns=$7 AND a.event_id=$8
+ AND a.source='astracode/contest-service' AND r.known_digest=$9
+ AND r.event_type='astracode.contest.starting-soon.v1' AND r.subject=$10
+ FOR UPDATE OF d`, id, fact.ContestID, fact.RecipientID, fact.ScheduleRevision, fact.ReminderID,
+		fact.StartsAt.UTC().Truncate(time.Microsecond), int16(fact.StartsAt.Nanosecond()%1000), fact.Fact.ID, fact.Fact.Digest[:], fact.ContestID.String()).Scan(&state)
+	if err != nil {
+		return "", admissionError(err)
+	}
+	return state, nil
 }
