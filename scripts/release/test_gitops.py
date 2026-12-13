@@ -90,6 +90,10 @@ class GitOps(unittest.TestCase):
                 self.assertTrue(mount["readOnly"])
                 settings = {e["name"]: e.get("value") for e in after["env"]}
                 self.assertNotIn("NOTIFICATION_ENABLE_MODERATION", settings)
+                if identity in {"problem", "notification"}:
+                    self.assertNotIn("PROBLEM_COMMUNITY_ENABLED", settings)
+                    self.assertEqual(settings["KAFKA_BROKERS"], "kafka.astracode-app.svc:9092")
+                    self.assertNotIn("KAFKA_BROKERS", {entry["name"] for entry in before["env"]})
                 if identity not in {"broker", "topic-init"}:
                     self.assertEqual(settings["KAFKA_TLS_ENABLED"], "true")
                     self.assertEqual(settings["KAFKA_TLS_SERVER_NAME"], "kafka.astracode-app.svc")

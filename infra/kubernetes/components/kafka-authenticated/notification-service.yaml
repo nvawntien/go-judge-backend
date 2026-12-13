@@ -9,6 +9,8 @@ spec:
       containers:
       - name: notification-service
         env:
+        - name: KAFKA_BROKERS
+          value: kafka.astracode-app.svc:9092
         - name: KAFKA_TLS_ENABLED
           value: 'true'
         - name: KAFKA_TLS_CA_FILE

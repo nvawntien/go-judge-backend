@@ -670,3 +670,16 @@ new-role PostgreSQL grant acceptance is claimed; actual dedicated-role privilege
 real runtime composition/pool isolation and operational activation remain owning
 acceptance limits. Parent owns final wiring, #204 adoption, source review and
 deployment handoff. No production activation, new PASS or task closure is inferred.
+
+### I04 Quiz transport configuration (NON-BREAKING)
+
+The authenticated Kafka component supplies the existing broker address to
+Problem and Notification. Selecting transport alone must not enable Community
+or moderation. The configuration loader must honor KAFKA_BROKERS even when
+the mounted YAML has no Kafka section. A missing address stays empty unless
+configured in YAML. Keep the existing TLS, identity, ACL and approval checks.
+
+For local browser acceptance, allow HTTPS on localhost port 3000 with a
+trusted local CA. The Notification runtime requires HTTPS. Retain the exact
+staging target and reject other hosts, credentials in origins and insecure
+origins. No change to the API, event schema or selected release.

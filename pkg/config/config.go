@@ -227,6 +227,7 @@ func LoadConfig(path string) (*Config, error) {
 	v.AutomaticEnv()
 	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	for _, key := range []string{
+		"kafka.brokers",
 		"kafka.tls.enabled",
 		"kafka.tls.ca_file",
 		"kafka.tls.cert_file",

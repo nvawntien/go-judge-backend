@@ -11,12 +11,7 @@
 - Go 1.25.8 make test-notification-unit SLICE=inbox and persistence package go test -race passed. Website notifications suite passed 102 tests across seven files. Lifecycle validation passed for eight children and 52 tasks.
 - Go 1.25.8 / Node 22.24.0 make test passed, including 958 frontend tests, production build and strict OpenSpec 40/40. First invocation used umask 077 which masked deliberately permissive benchmark fixtures. Both tests passed under normal 022. Font fetch timeout was isolated to address selection. Full run used NODE_OPTIONS=--dns-result-order=ipv4first --no-network-family-autoselection.
 
-## Broken or unverified
-- A04–A06 remain open for live credential changes, authorized historical detail and populated Inbox delivery. The scoped adapter now rejects mismatched pagination and the UI explains unavailable details. The 190 notification tests include the new malformed-page and fallback cases.
-- Foundation merged via PR95. F-READY remains unpublished. The current PR99 head still requires CI and independent review.
-
-## Next action
-- Run bounded SQL verification on the committed integration. Verify actual populated pagination, committed SSE, reconnect, read persistence and idempotence, cross-account isolation and logout with genuine moderation. Record NC-02 evidence before Gate 2.
-
-## Notes for the reviewer
-- The ledger delta restores only the recorded Inbox Gate 1 and Apply evidence. No release, migration, gateway or canonical contract changes.
+## Integrated Inbox
+- A04 combines the credential replacement, owner, role, stale version, pagination and unavailable detail cases from notifications-state, notifications-api and notification-credential-source with the actual [local Quiz run](../integrate-notifications-core/progress.md#local-quiz-journey). The browser verified populated delivery, private detail, persistence after reload and logout from a second tab. The role transition was exercised by component tests.
+- A05 reuses TestInboxSnapshotConsistency and TestReadRetryAfterMutation on PR99 at 6a41e7a6 (both passed, cleanup verified in 12.87 seconds), TestHandlersAuthVisibilityAndStrictParsing, TestInboxFrozenRESTConformance (41 examples) and make test-notification-unit SLICE=inbox. The local moderator could not mark the contributor's item read. The contributor saw the original read timestamp after reload and a 401 after logout.
+- Foundation F-READY is published in PR223. A06 remains open for final integrated review and documentation. No staging acceptance or archive is claimed.
