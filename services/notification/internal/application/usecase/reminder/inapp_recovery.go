@@ -97,12 +97,9 @@ func validateInApp(b entity.ReminderBinding, s entity.AttemptState) error {
 	return nil
 }
 
-// ExecuteInApp validates local admission but deliberately remains disabled. The
-// frozen DeadlineBarrier returns a duration, not an enforceable physical COMMIT
-// barrier or a bounded primary/fence recovery proof. Calling CommitAuthorized on
-// this evidence would violate ADR-0014 even with a successful fake, context
-// deadline, statement_timeout or local clock check. No launch intent is written.
-// A reviewed physical-deadline adapter/contract is required before enabling it.
+// ExecuteInApp remains disabled until reviewed schema promotion, trusted
+// clock health and separate activation. Only the owning routine can decide
+// admission. A scheduling estimate cannot authorize an effect.
 func ExecuteInApp(ctx context.Context, b entity.ReminderBinding, durable entity.AttemptState, now time.Time, barrier outbound.DeadlineBarrier, executor outbound.InAppExecutor) (entity.OutcomeEvidence, error) {
 	if err := ctx.Err(); err != nil {
 		return entity.OutcomeEvidence{}, err

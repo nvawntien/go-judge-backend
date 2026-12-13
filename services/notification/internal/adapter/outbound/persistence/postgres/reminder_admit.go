@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go-judge-system/services/notification/internal/application/port/outbound"
 	"go-judge-system/services/notification/internal/application/usecase/reminder"
 	"go-judge-system/services/notification/internal/domain"
 	"go-judge-system/services/notification/internal/domain/entity"
@@ -41,10 +42,10 @@ func (h AdmissionClock) bounds(now, deadline time.Time) (time.Duration, error) {
 const admitInAppSQL = `SELECT inbox_id, admitted_at, cutoff FROM public.notification_admit_inapp(
  $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`
 
-// AdmitInApp is not wired into runtime execution. The dedicated pool only has
+// admitInApp is not wired into runtime execution. The dedicated pool only has
 // EXECUTE on the schema-six routine. The server performs the final admission.
 // A failed COMMIT response always requires recovery on the original fence.
-func AdmitInApp(ctx context.Context, writer *pgxpool.Pool, fact reminder.LogicalReminder, d entity.ReminderDecision, owner uuid.UUID, h AdmissionClock) (AdmissionResult, error) {
+func admitInApp(ctx context.Context, writer *pgxpool.Pool, fact reminder.LogicalReminder, d entity.ReminderDecision, owner uuid.UUID, h AdmissionClock) (AdmissionResult, error) {
 	var zero AdmissionResult
 	if err := ctx.Err(); err != nil {
 		return zero, err
@@ -117,4 +118,83 @@ func admissionFailure(ctx context.Context, err error) error {
 		}
 	}
 	return domain.ErrUnavailable
+}
+
+// SerializedInApp binds both ports to one immutable decision. Neither the
+// probe nor a recovered grant can extend the caller's admission window.
+type SerializedInApp struct {
+	writer *pgxpool.Pool
+	reader *InAppPrimaryReader
+	fact   reminder.LogicalReminder
+	health AdmissionClock
+}
+
+var _ outbound.InAppExecutor = (*SerializedInApp)(nil)
+var _ outbound.DeadlineBarrier = (*SerializedInApp)(nil)
+
+func NewSerializedInApp(primary, writer *pgxpool.Pool, fact reminder.LogicalReminder, decision entity.ReminderDecision, owner uuid.UUID, health AdmissionClock) (*SerializedInApp, error) {
+	if writer == nil || writer == primary {
+		return nil, domain.ErrUnapproved
+	}
+	reader, err := NewInAppPrimaryReader(primary, fact, decision)
+	if err != nil {
+		return nil, err
+	}
+	b := reader.decision.Binding
+	if b.Fence.OwnerID != owner || b.Fence.Generation != 1 || b.PredecessorID != uuid.Nil {
+		return nil, domain.ErrStaleFence
+	}
+	return &SerializedInApp{writer: writer, reader: reader, fact: fact, health: health}, nil
+}
+
+// Admit provides conservative scheduling headroom only. The routine rechecks
+// the lease, clock and all deadlines after serializing the database writes.
+func (s *SerializedInApp) Admit(ctx context.Context, cutoff time.Time) (time.Duration, error) {
+	if s == nil || s.reader == nil {
+		return 0, domain.ErrUnapproved
+	}
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+	d := s.reader.decision
+	now := time.Now()
+	limit := earlierDeadline(cutoff, d.Grant.NotAfter, d.Binding.StartsAt, s.health.ValidUntil)
+	if end, ok := ctx.Deadline(); ok {
+		limit = earlierDeadline(limit, end)
+	}
+	limit = limit.UTC().Truncate(time.Microsecond)
+	skew, err := s.health.bounds(now, limit)
+	if err != nil {
+		return 0, err
+	}
+	return limit.Sub(now) - skew, nil
+}
+
+func (s *SerializedInApp) CommitAuthorized(ctx context.Context, b entity.ReminderBinding, g entity.Grant, cutoff time.Time) (entity.OutcomeEvidence, error) {
+	var zero entity.OutcomeEvidence
+	if s == nil || s.reader == nil {
+		return zero, domain.ErrUnapproved
+	}
+	d := s.reader.decision
+	if b != d.Binding || g != *d.Grant {
+		return zero, domain.ErrConflict
+	}
+	if _, err := s.Admit(ctx, cutoff); err != nil {
+		return zero, err
+	}
+	bounded, cancel := context.WithDeadline(ctx, cutoff)
+	defer cancel()
+	if _, err := admitInApp(bounded, s.writer, s.fact, d, b.Fence.OwnerID, s.health); err != nil {
+		return zero, err
+	}
+	// Returning success requires the durable linked winner. On uncertainty only
+	// primary recovery or ResumeInAppReport may proceed on the original fence.
+	state, err := s.reader.RecoverPrimary(ctx, b.Fence)
+	if err != nil {
+		return zero, err
+	}
+	if state.Outcome == nil || state.Outcome.Outcome != entity.EffectCommitted {
+		return zero, domain.ErrUnavailable
+	}
+	return *state.Outcome, nil
 }
