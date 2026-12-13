@@ -594,7 +594,9 @@ COMMENT ON DATABASE problem_db IS :'marker';
                     ownership="""DO $$ DECLARE item record; BEGIN
  FOR item IN SELECT oid::regclass AS name FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='r' LOOP EXECUTE format('ALTER TABLE %s OWNER TO notification_owner',item.name); END LOOP;
  FOR item IN SELECT oid::regprocedure AS name FROM pg_proc WHERE pronamespace='public'::regnamespace LOOP EXECUTE format('ALTER FUNCTION %s OWNER TO notification_owner',item.name); END LOOP;
- END $$;"""
+ END $$;
+-- The ordinary loopback role is no longer used during managed verification.
+REVOKE EXECUTE ON FUNCTION public.notification_lock_position(text,integer,bigint) FROM notification_app;"""
                     self.docker('managed_ownership','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c',ownership,limit=5)
                     self.docker('managed_grants','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c','SELECT astra_control.allow_runtime()',limit=5)
                 text=self.command(name,[str(self.state/'tests'),'-test.run','^'+name+'$','-test.v','-test.timeout='+('220s' if self.performance else '90s')],env=test_env,limit=C06_TEST_SECONDS if self.performance else 95)

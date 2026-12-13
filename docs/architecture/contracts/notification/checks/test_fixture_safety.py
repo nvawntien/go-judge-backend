@@ -465,6 +465,7 @@ class Safety(unittest.TestCase):
         ownership=next(a[-1] for a,_ in f.calls if 'ALTER TABLE %s OWNER TO notification_owner' in a[-1])
         self.assertEqual(ownership.count("'public'::regnamespace"),2)
         self.assertIn('ALTER FUNCTION %s OWNER TO notification_owner',ownership)
+        self.assertIn('REVOKE EXECUTE ON FUNCTION public.notification_lock_position(text,integer,bigint) FROM notification_app',ownership)
         self.assertLess(stages.index('managed_grants'),stages.index('TestManagedRuntimeRoleSQL'))
         self.assertIn('infra/postgres/managed/owner.sql',s.receipt['artifact_sha256'])
         catalog=next(a for a,_ in f.calls if any('FROM pg_tables' in part for part in a))

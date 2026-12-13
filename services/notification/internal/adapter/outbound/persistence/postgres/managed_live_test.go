@@ -42,11 +42,6 @@ func TestManagedRuntimeRoleSQL(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer tx.Rollback(ctx)
-			// The fixture also has a separate loopback login. Managed startup
-			// accepts only the owning runtime group's execute grant.
-			if _, err = tx.Exec(ctx, "REVOKE EXECUTE ON FUNCTION notification_lock_position(text,integer,bigint) FROM notification_app"); err != nil {
-				t.Fatal(err)
-			}
 			if test.change != "" {
 				if _, err = tx.Exec(ctx, test.change); err != nil {
 					t.Fatal(err)
