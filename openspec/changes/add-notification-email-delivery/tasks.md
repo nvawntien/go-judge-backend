@@ -8,9 +8,9 @@
 
 - [x] 1.4 D04 Implement only proven-safe retry and recipient refresh. Verify: Reliable transient non-acceptance only; new eligible address/claim/grant within budgets; no automatic resend after accepted/indeterminate. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-- [ ] 1.5 D05 Verify physical fencing/privacy/isolation under approved fixtures. Verify: Native doubles first; actual controlled transcripts and SQL/process proof with resource approval; no addresses/body/raw errors in telemetry. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.5 D05 Verify physical fencing/privacy/isolation under approved fixtures. Verify: Native doubles first; actual controlled transcripts and SQL/process proof with resource approval; no addresses/body/raw errors in telemetry. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-- [ ] 1.6 D06 Verify disabled mode and report readiness in the PR. Verify: CI + Auth regression; security/quota/reserved Auth capacity/managed acceptance remain pending until real evidence, never inferred from mocks. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.6 D06 Verify disabled mode and report readiness in the PR. Verify: CI + Auth regression; security/quota/reserved Auth capacity/managed acceptance remain pending until real evidence, never inferred from mocks. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
 ## Evidence and execution boundary
 

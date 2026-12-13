@@ -20,6 +20,91 @@ func TestOfficialEmailDeliverySQL(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Run("abandoned_launch_report_only", func(t *testing.T) {
+		var now time.Time
+		if err := runtime.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); err != nil {
+			t.Fatal(err)
+		}
+		start := now.Add(3*time.Second + 789*time.Nanosecond).UTC()
+		contest := uuid.New()
+		input := reminder.LogicalReminder{
+			Fact: entity.Fact{Source: "astracode/contest-service", ID: uuid.New(), Type: "astracode.contest.starting-soon.v1",
+				Subject: contest.String(), Digest: [32]byte{3}, OccurredAt: now},
+			ReminderID: uuid.New(), ContestID: contest, RecipientID: uuid.New(), ScheduleRevision: 1,
+			StartsAt: start, ExpiresAt: start, RemindAt: start.Add(-30 * time.Minute),
+		}
+		disposition := entity.Disposition{Position: entity.Position{Topic: "astracode.contest.events", Partition: 13}, Digest: [32]byte{4}, SeenAt: now, Category: "completed"}
+		if _, err := store.IntakeEmailReminder(ctx, input, now, disposition); err != nil {
+			t.Fatal(err)
+		}
+		ids, err := store.DueEmailIDs(ctx, 10)
+		if err != nil || len(ids) != 1 {
+			t.Fatalf("new delivery count=%d err=%v", len(ids), err)
+		}
+		fence, err := store.Claim(ctx, ids[0], now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		binding, err := store.ClaimedEmailBinding(ctx, fence)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d := entity.ReminderDecision{Binding: binding, Decision: entity.DecisionGranted, Category: entity.Eligible, Revision: 1, ObservedAt: now,
+			Grant: &entity.Grant{ID: uuid.New(), AuthorizedAt: now, StartsAt: start, NotAfter: start}}
+		if err := store.StoreDecisionCAS(ctx, fence, d); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.BeginLaunchCAS(ctx, fence, now); err != nil {
+			t.Fatal(err)
+		}
+		restarted, err := NewEmailDeliveryStore(runtime, uuid.New())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := restarted.ClaimedEmailBinding(ctx, fence); !errors.Is(err, domain.ErrConflict) {
+			t.Fatalf("active launch reentered: %v", err)
+		}
+		deadline := time.NewTimer(5 * time.Second)
+		defer deadline.Stop()
+		for {
+			fences, err := restarted.RecoverableEmailFences(ctx, 10)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(fences) == 1 && fences[0] == fence {
+				break
+			}
+			select {
+			case <-deadline.C:
+				t.Fatal("abandoned launch not selected")
+			case <-ctx.Done():
+				t.Fatal(ctx.Err())
+			case <-time.After(100 * time.Millisecond):
+			}
+		}
+		var evidence entity.OutcomeEvidence
+		for range 2 {
+			if _, err := restarted.ClaimedEmailBinding(ctx, fence); err != nil {
+				t.Fatal(err)
+			}
+			state, err := restarted.ReadClaimedAttempt(ctx, binding)
+			if err != nil || state.Outcome == nil || state.Outcome.Outcome != entity.Indeterminate ||
+				state.Outcome.RecordedAt.Before(start) || (evidence.ID != uuid.Nil && state.Outcome.ID != evidence.ID) {
+				t.Fatalf("missing or changed indeterminate evidence: %v", err)
+			}
+			evidence = *state.Outcome
+		}
+		if err := restarted.BeginLaunchCAS(ctx, fence, start); !errors.Is(err, domain.ErrConflict) {
+			t.Fatalf("relaunch: %v", err)
+		}
+		evidence.ContestCommittedAt, evidence.OutcomeRevision = evidence.RecordedAt.Add(time.Second), 1
+		if err := restarted.AcknowledgeEmailReport(ctx, evidence); err != nil {
+			t.Fatal(err)
+		}
+		if found, err := restarted.RecoverableEmailFences(ctx, 10); err != nil || len(found) != 0 {
+			t.Fatalf("terminal work remained due: %v", err)
+		}
+	})
 	var now time.Time
 	if err := runtime.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); err != nil {
 		t.Fatal(err)

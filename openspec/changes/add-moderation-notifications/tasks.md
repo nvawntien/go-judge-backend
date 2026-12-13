@@ -59,7 +59,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Actual fact/effect/version atomicity and all duplicate/conflict/offset/daily uniqueness/lock/snapshot/recovery races; non-skipped SQL and least privilege. Capture storage/log/metric output: no raw body/comment/diagnostic/address/premium content or high-cardinality private labels. Record source/limits/cleanup. Queue/eligibility/security/producer readiness needs real owners, not doubles.
 
 
-- [ ] 1.7 B07 Publish evidence and source-readiness gates. Verify: CI and scenario coverage pass; real Problem counts/details/quiz producer/Auth directory remain explicit activation gates, not fabricated from doubles; normal lifecycle receipts required. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.7 B07 Publish evidence and source-readiness gates. Verify: CI and scenario coverage pass; real Problem counts/details/quiz producer/Auth directory remain explicit activation gates, not fabricated from doubles; normal lifecycle receipts required. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** Actual B01–B06 criteria, exact contracts/source/CI; pending gates remain pending in a partial checkpoint.
 

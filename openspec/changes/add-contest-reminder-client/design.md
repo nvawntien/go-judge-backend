@@ -164,3 +164,64 @@ observations, inconsistent clocks or exhausted time. The probe takes no write
 action and never calls an executor. It releases the locks and returns only an
 observation. It cannot establish a future transaction's commit time. Keep E04
 open until commit and cancellation enforcement and abort proof are demonstrated.
+
+### E02 restart after local outcome (NON-BREAKING)
+
+ResumeInAppReport takes the original logical fact and an owning report store.
+Load the first attempt fence only from a linked, terminal InApp delivery with
+durable evidence on the writable primary. Release all locks before OBSERVE.
+Use that original binding to recover the complete Contest decision. Read the
+local outcome again under the exact grant and alias. If Contest already has
+the same outcome, reconcile its independent revision and acknowledge locally
+without sending another report. Otherwise report only the durable outcome.
+A missing or contradictory decision, outcome or acknowledgement cannot enable
+execution or replacement. Bound the whole operation to five seconds.
+
+A committed effect requires its matching Inbox winner. An aborted effect
+requires an existing effect_not_committed delivery and matching immutable
+attempt evidence with no Inbox winner. Absence alone is never proof. The
+reader and acknowledgement paths cannot create either outcome. This adds
+no wire method, migration, worker selection or authority to execute.
+
+### E04 atomic effect and rollback closure (NON-BREAKING, disabled)
+
+The Notification adapter uses only the original validated grant, first-attempt
+fence and immutable alias. Lock recipient state before delivery and attempt to
+match intake. Recheck the grant, lease, owner, start, alias and absence of any
+winner after lock waits. A single SQL statement stages the unique Inbox item,
+recipient version increment, terminal delivery state and linked outcome. All
+four writes must succeed. There is no production path to commit this effect.
+
+An explicit successful rollback of that exact transaction permits a separate
+closure transaction. Reacquire the same locks on the writable primary, then use
+a fresh READ COMMITTED statement to check for any competing winner or evidence.
+Only matching claimed state can become effect_not_committed. Persist its
+attempt evidence atomically while holding those locks. Every writer must acquire
+the same locks and reject terminal states. A competing committed winner takes
+precedence and must be recovered through the original primary reader. A lost
+rollback response, failed closure or ambiguous commit leaves the attempt in
+recovery until linked evidence is available. Absence alone never closes it.
+
+#### Proposed ADR-0014 amendment for owner review
+
+The current deployment provides no guaranteed upper bound on the interval from
+the last SQL clock check through PostgreSQL WAL durability. A paused backend or
+storage stall can cross the cutoff after all checks. Cancelling the client does
+not revoke a commit already in progress. The existing strict durability rule
+continues to apply until an amendment is accepted.
+
+For in-app only, consider defining eligibility at the **last serialized database
+decision** of a transaction that eventually commits. Keep the existing
+exclusive minimum of grant, start, caller and lease deadlines. Use a future
+owning migration to encapsulate the writes in a restricted database routine
+and store an immutable admission timestamp, cutoff and grant ID with the
+outcome. After all row locks, writes and immediate constraint checks, perform a
+final database clock comparison with the verified skew margin and abort on
+equality, lateness or invalid clock health. Deny direct execution by other roles.
+A committed decision could become visible after cutoff, including after contest
+start. An uncertain response stays in recovery. Monitor late acknowledgements,
+preserve the original winner and never renew its grant or retry the effect.
+This changes the product guarantee and requires explicit ADR and OpenSpec
+approval plus real lock, cancellation, WAL-stall, restart and failover tests
+before activation. If strict durability remains mandatory, require a database
+commit primitive that enforces the cutoff at durable commit or leave delivery off.

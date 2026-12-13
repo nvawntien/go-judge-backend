@@ -11,10 +11,12 @@
 ## Deferred reevaluation and reporting
 - TestReevaluationRequiresObservedDeferredDecisionAndOriginalWorker and TestReportAndAcknowledgeRecoversLostLocalCommit passed with race detection. The first run exposed a retry deadline being collapsed into unavailable. The caller now preserves that safe local result. The SQL case uses synthetic existing outcome history. It does not test physical execution, the E04 deadline barrier or a remote Contest server.
 
-- At f138120f all three PostgreSQL groups passed, including deferred_to_grant_and_durable_report. The owner accepted this scope in PR #231. A real paired recovery remains open.
+- At f138120f all three PostgreSQL groups passed, including deferred_to_grant_and_durable_report. The owner accepted this scope in PR #231. The paired recovery results follow below.
 
-## E04 primary clock
-- TestDeadlineHeadroom and TestDeadlineProbeRefusesUnboundedOrCancelledCall passed under race detection. TestInAppExecutionDisabledEvenWithPositiveBarrier still rejects execution. The SQL probe cases require the isolated schema-five fixture. No measured commit or cancellation guarantee exists yet. E02 and E04–E06 remain open.
+## E04 atomic effect and primary recovery
+- TestReminderCommitRequiresAcknowledgedRollbackAndFreshFence passed nine race-tested cases with transaction doubles. The schema-five fixture helper stages all four writes, rolls back the Inbox effect and checks fenced abort closure. The registered PostgreSQL 15.6 fixture at 2feebb16 passed rollback_only_effect and deferred_to_grant_and_durable_report with restart acknowledgement on each. All three groups passed and cleanup was verified in 14.41 seconds. No positive commit path is exposed. [Proposed deadline semantics](design.md#proposed-adr-0014-amendment-for-owner-review) require an explicit decision. The strict ADR-0014 rule remains in force.
+
+- TestDeadlineHeadroom and TestDeadlineProbeRefusesUnboundedOrCancelledCall passed under race detection. TestInAppExecutionDisabledEvenWithPositiveBarrier still rejects execution. The SQL probe cases require the isolated schema-five fixture. No measured commit or cancellation guarantee exists yet. E04–E06 remain open.
 
 ## Historical source checkpoints
 - Accepted E02/E05 runtime d07bf16d (REM-R01 PASS), E03/E04/E05 f2437072 (independent PR1107548834793), later6b6f286c/CI48494863267 (21successes/3conditional skips) and concurrence f2436c5f preserved.
@@ -49,3 +51,8 @@
 - Go 1.25.8 race passed for Notification reminder, outbound gRPC, inbound Kafka and domain entity. Contest requires GOWORK=off outside the root workspace. Its standalone readonly race suite and vet passed.
 - Disposable TestPairedR2 / TestR2Client overlay crossed actual client and server binaries via loopback mTLS for both channels. Unknown, authorization, same-grant resolution, repeat NOT_STARTED report and evidence recovery passed with an in-memory transaction double.
 - Full make test passed with 921 website tests and strict OpenSpec 40/40. Permanent contracts and lifecycle passed. No durable deployment, real clock bound, authorization to activate or E01–E06 completion inferred. Retain handoff.md and all disabled channels pending full prerequisites.
+
+## E02 restart with a durable local outcome
+- At 106c41eb the isolated TestDurablePair and TestRecoveredClient overlays used the real Contest authority and Notification report path over mTLS with separate PostgreSQL databases. One reply was discarded after Contest stored the result. One OBSERVE recovered that outcome. A restarted client reloaded its original binding and observed the stored result without another report. One attempt, one synthetic Inbox winner and one durable acknowledgement remained. Cleanup verified. The fixture reconstructed the binding explicitly and did not execute a physical effect.
+- ResumeInAppReport now performs that restart lookup using the original fact and locked attempt, with no new authorization. TestResumeInAppReport passed twelve race-tested cases including conflicting history and uncertain acknowledgement. Abort recovery accepts only a recorded, linked negative outcome. E04 execution remains disabled.
+- E02 combines the above with the retained joint lost-grant recovery at a9c5e450, TestAttemptDeferredReevaluationAndSealRace, TestAttemptLostSealRecoversSameAttempt, TestAttemptBindingMismatchEveryFieldFailsClosed and TestAttemptOutcomeRevisionIsIndependentAndReplayExact. Recovery never allocates a successor. E05 and E06 still depend on E04.
