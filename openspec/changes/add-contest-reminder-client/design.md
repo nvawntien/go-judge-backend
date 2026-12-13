@@ -120,3 +120,18 @@ after a restart. A failed or uncertain database commit returns no usable fence. 
 with the same delivery under the primary lock. Lease expiry never permits replacement.
 An observed grant still needs decision persistence and the E04 barrier before execution.
 No new wire method, schema, active listener or worker is introduced.
+
+### E02 decision persistence and explicit seal (NON-BREAKING)
+
+The internal first-attempt port also implements the existing StoreDecisionCAS contract.
+RecoverInApp takes the original fact, worker fence and an explicit seal intent. It must verify
+the previously committed binding on the owning primary before any Resolve. It cannot allocate.
+A lost seal reply permits OBSERVE of that attempt only. A racing grant wins. Neither a timeout
+nor UNKNOWN proves closure. Never expose a decision after an uncertain local commit.
+
+Schema 5 stores the decision class, revision and grant identity and times on delivery_attempts.
+The original start retains its nanosecond remainder on channel_deliveries. Re-read the full
+decision from Contest on restart, including observation, reason and retry hint. Never fabricate
+these fields from the SQL projection or use the projection alone for execution or replacement.
+A deferred decision may advance only at a higher revision. Terminal evidence is immutable.
+Outcomes, launch and successor allocation remain separate. No migration or route changes.
