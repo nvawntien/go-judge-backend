@@ -88,3 +88,29 @@ test('a writer without shared storage cannot dispatch a cookie mutation', async 
     assert.equal(calls, 0);
   } finally { globalThis.fetch = original; }
 });
+
+for (const [method, endpoint] of [
+  ['post', 'auth/login'],
+  ['post', 'auth/logout'],
+  ['post', 'auth/refresh-token'],
+  ['post', 'me/membership/checkout'],
+  ['post', 'auth/logout-all'],
+  ['put', 'auth/password/change'],
+  ['post', 'auth/password/reset'],
+  ['pOsT', 'auth/logout'],
+  ['PuT', 'auth/password/change'],
+]) {
+  test(`storage denial blocks direct ${method} ${endpoint} before Fetch`, async () => {
+    const api = await client({ writable: false });
+    const original = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = async () => { calls++; return new Response(); };
+    try {
+      await assert.rejects(api.apiRequest('/api/v1/' + endpoint, { method }),
+        api.SessionCoordinationError);
+    } finally {
+      globalThis.fetch = original;
+      assert.equal(calls, 0);
+    }
+  });
+}

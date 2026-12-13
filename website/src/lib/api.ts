@@ -520,6 +520,13 @@ async function requestWithCredentialBoundary(
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  // Snapshot the method once. Fetch normalizes these ASCII methods even
+  // when the caller supplies mixed case. Extension methods retain their case.
+  const method = options.method ?? 'GET';
+  options = {
+    ...options,
+    method: /^(delete|get|head|options|post|put)$/i.test(method) ? method.toUpperCase() : method,
+  };
   if (!options.credentialScope && options.credentialInvalidation)
     throw new TypeError('Credential invalidation requires credentialScope');
   // Route cookie writers here so a direct API call cannot skip the same
