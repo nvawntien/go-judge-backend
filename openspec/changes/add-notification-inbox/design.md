@@ -82,8 +82,10 @@ Reuse existing apiRequest/buildApiUrl/ApiError/NetworkError, AuthProvider and Vi
 editing their shared files or adding an authentication framework. Feature-local types mirror r1. Bind each
 request and canRetry callback to an injected opaque credential-scope generation plus owner/role identity;
 AbortSignal and response-discarding alone cannot stop cross-scope automatic retry. HttpOnly cookies are not
-readable JWT storage. The live credential-generation signal is not yet exposed by AuthProvider: test an
-injected boundary now; central must provide the reviewed live signal before full scope-transition acceptance.
+readable JWT storage. AuthProvider exposes its existing opaque generation through notificationCredentials.
+The shared Auth owner enforces the [credential boundary](../integrate-notifications-core/design.md#a04-credential-scope-and-canretry)
+in lib/api.ts before sending any cooperating session change. Read-only identity reconciliation stays available
+when coordination fails. A blocked sign-out must alert the user and reconcile the session.
 
 Maintain exact version watermarks per scope, with query/request generation for pages. Reject old-scope replies
 regardless of version and lower same-scope versions; surface equal-version contradictions in the same snapshot
@@ -94,9 +96,9 @@ may shift rows; deduplicate UUIDs and refetch rather than treating pages as immu
 Render loading/empty/populated/error/unavailable/pending-read states and controlled templates for approved
 kinds/references only. No event HTML, premium text, arbitrary URL or persisted detail/ticket cache. An injected
 invalidation client uses notification.snapshot(version,unread_count) and changed(version) only; reconnect gets
-current state, not Last-Event-ID replay. Backend Realtime is separately owned. Problem's historical detail
-contract remains a proposed cross-owner candidate: do not call a guessed route or cache comments. Without an
-approved adapter, preserve the notice and show safe unavailable details. Central owns actual page/shell/provider
+current state, not Last-Event-ID replay. Backend Realtime is separately owned. Only the explicitly selected
+Problem-owned historical detail adapter may fetch feedback. Never cache comments. When disabled, preserve
+the notice and show safe unavailable details. Central owns actual page/shell/provider
 wiring. UI reports blockers in Issue96; the accountable owner maintains the single child progress.md.
 
 ## Risks / Trade-offs

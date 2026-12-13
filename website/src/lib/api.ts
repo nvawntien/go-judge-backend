@@ -73,6 +73,15 @@ export class ApiError extends Error {
   }
 }
 
+export class SessionCoordinationError extends Error {
+  constructor() {
+    super(
+      'Session change blocked. Allow site storage and use a secure browser connection, then try again.',
+    );
+    this.name = 'SessionCoordinationError';
+  }
+}
+
 export class NetworkError extends Error {
   constructor(message = 'Network unreachable') {
     super(message);
@@ -227,8 +236,9 @@ function writeCredentialMarker(value: CredentialMarker) {
   } catch {
     coordinationFault = true;
   }
-  readCredentialState();
+  const state = readCredentialState();
   signalCredentialChange();
+  return state.coordinated && observedMarker === JSON.stringify(value);
 }
 function storageCredentialChange(event: StorageEvent) {
   if (event.key !== CREDENTIAL_KEY && event.key !== null) return;
@@ -282,42 +292,52 @@ export const authCredentialLifecycle = {
   },
 };
 
+function announceCredentialWrite() {
+  try {
+    if (coordinationAvailable()) {
+      const nonce = crypto.randomUUID();
+      if (writeCredentialMarker({ nonce, phase: 'changing' })) return nonce;
+    }
+  } catch {
+    // Browser capability or nonce generation failed before admission.
+  }
+  coordinationFault = true;
+  readCredentialState();
+  signalCredentialChange();
+  return null;
+}
+
 function prepareCredentialWrite(alreadyLocked = false) {
   const intent = {};
   credentialWrites.add(intent);
-  if (coordinationAvailable()) {
-    writeCredentialMarker({ nonce: crypto.randomUUID(), phase: 'changing' });
-  } else {
-    readCredentialState();
-    signalCredentialChange();
-  }
+  // Retire scopes as soon as this intent queues. Another writer or locked
+  // reconciliation may replace this hint before our own admission.
+  const announced = announceCredentialWrite();
   return async (request: () => Promise<void>) => {
-    let nonce: string | null = null;
     const execute = async () => {
-      if (coordinationAvailable()) {
-        nonce = crypto.randomUUID();
-        writeCredentialMarker({ nonce, phase: 'changing' });
-      }
+      // No await between this verified, lock-held publication and dispatch.
+      const nonce = announceCredentialWrite();
+      if (!nonce) throw new SessionCoordinationError();
       try {
         await request();
       } finally {
         credentialWrites.delete(intent);
-        if (nonce && coordinationAvailable()) {
-          try {
-            if (marker(window.localStorage.getItem(CREDENTIAL_KEY))?.nonce === nonce) {
-              writeCredentialMarker({ nonce, phase: 'settled' });
-            }
-          } catch {}
+        try {
+          if (marker(window.localStorage.getItem(CREDENTIAL_KEY))?.nonce === nonce) {
+            writeCredentialMarker({ nonce, phase: 'settled' });
+          }
+        } catch {
+          // Leave the changing marker for locked recovery. Never replay the write.
+          coordinationFault = true;
         }
-        readCredentialState();
-        signalCredentialChange();
       }
     };
     try {
+      if (!announced) throw new SessionCoordinationError();
       if (alreadyLocked) {
         // Only scoped refresh admission calls this, while holding COOKIE_LOCK.
         await execute();
-      } else if (coordinationAvailable()) {
+      } else {
         let started = false;
         try {
           await navigator.locks.request(COOKIE_LOCK, () => {
@@ -326,12 +346,10 @@ function prepareCredentialWrite(alreadyLocked = false) {
           });
         } catch (error) {
           if (started) throw error;
-          // No protocol I/O started. Preserve Auth availability; Notification fails
-          // closed in this unsupported coordination context, with no retry.
           coordinationFault = true;
-          await request();
+          throw new SessionCoordinationError();
         }
-      } else await execute();
+      }
     } finally {
       credentialWrites.delete(intent);
       readCredentialState();
@@ -478,14 +496,15 @@ async function requestWithCredentialBoundary(
   expected: AuthCredentialState,
 ) {
   const method = options.method ?? 'GET';
+  const endpoint = new URL(path, 'http://same-origin.invalid').pathname;
   const changesAuthority =
-    (path === '/api/v1/auth/logout-all' && method === 'POST') ||
-    (path === '/api/v1/auth/password/change' && method === 'PUT') ||
-    (path === '/api/v1/auth/password/reset' && method === 'POST');
+    (endpoint === '/api/v1/auth/logout-all' && method === 'POST') ||
+    (endpoint === '/api/v1/auth/password/change' && method === 'PUT') ||
+    (endpoint === '/api/v1/auth/password/reset' && method === 'POST');
   if (options.credentialScope) {
     // Avoid nested writer locks and accidental scoped Auth operations. Existing
     // Auth callers do not opt in and preserve their original behavior.
-    if (path.startsWith('/api/v1/auth/'))
+    if (endpoint.startsWith('/api/v1/auth/'))
       throw new TypeError('Credential-scoped requests cannot invoke Auth operations');
     return withinCredentialScope(options, expected, () => rawRequest(path, options));
   }
@@ -501,11 +520,27 @@ async function requestWithCredentialBoundary(
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  if (!options.credentialScope) {
-    if (options.credentialInvalidation)
-      throw new TypeError('Credential invalidation requires credentialScope');
-    return performApiRequest<T>(path, options);
+  if (!options.credentialScope && options.credentialInvalidation)
+    throw new TypeError('Credential invalidation requires credentialScope');
+  // Route cookie writers here so a direct API call cannot skip the same
+  // serialization and admission used by the Auth helpers.
+  if (options.method === 'POST') {
+    const endpoint = new URL(path, 'http://same-origin.invalid').pathname;
+    if (
+      endpoint === '/api/v1/auth/login' ||
+      endpoint === '/api/v1/auth/logout' ||
+      endpoint === '/api/v1/auth/refresh-token' ||
+      endpoint === '/api/v1/me/membership/checkout'
+    ) {
+      if (options.credentialScope) throw new TypeError('Credential-scoped cookie write');
+      let result!: T;
+      await changeSession(async () => {
+        result = await performApiRequest<T>(path, { ...options, noRetry: true });
+      });
+      return result;
+    }
   }
+  if (!options.credentialScope) return performApiRequest<T>(path, options);
   // One hard caller/deadline bound governs the complete operation, including
   // joined refresh cleanup. The business signal additionally observes retirement.
   const controller = new AbortController();
@@ -606,28 +641,20 @@ export const authApi = {
   ): Promise<T> => {
     if (signal?.aborted)
       throw new DOMException('Checkout cancelled before admission', 'AbortError');
-    let result!: T;
-    await changeSession(async () => {
-      // Once admitted, finish the cookie write even if its UI scope retires.
-      // The existing coordinator serializes it with login/logout across tabs.
-      result = await apiRequest<T>('/api/v1/me/membership/checkout', {
-        method: 'POST',
-        body: { request_id: requestId, confirm: true, expected_actor_id: expectedActorId },
-        noRetry: true,
-      });
+    // Once admitted, finish the cookie write even if its UI scope retires.
+    return apiRequest<T>('/api/v1/me/membership/checkout', {
+      method: 'POST',
+      body: { request_id: requestId, confirm: true, expected_actor_id: expectedActorId },
+      noRetry: true,
     });
-    return result;
   },
   login: (body: LoginRequest) =>
-    changeSession(() =>
-      apiRequest<void>('/api/v1/auth/login', { method: 'POST', body, noRetry: true }),
-    ),
+    apiRequest<void>('/api/v1/auth/login', { method: 'POST', body, noRetry: true }),
 
   register: (body: RegisterRequest) =>
     apiRequest<void>('/api/v1/auth/register', { method: 'POST', body, noRetry: true }),
 
-  logout: () =>
-    changeSession(() => apiRequest<void>('/api/v1/auth/logout', { method: 'POST', noRetry: true })),
+  logout: () => apiRequest<void>('/api/v1/auth/logout', { method: 'POST', noRetry: true }),
 
   logoutAll: () => apiRequest<void>('/api/v1/auth/logout-all', { method: 'POST' }),
 

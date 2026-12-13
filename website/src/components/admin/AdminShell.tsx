@@ -80,7 +80,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 
   const onSignOut = useCallback(async () => {
-    await logout();
+    try {
+      await logout();
+    } catch {
+      showToast('Sign-out failed. Check site storage and your connection, then try again.', 'error');
+      return;
+    }
     showToast('Signed out', 'info');
     router.push('/login?next=/admin');
   }, [logout, router, showToast]);

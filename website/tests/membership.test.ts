@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { stubCookieLock } from './helpers/cookie-lock';
 import { act, createElement, StrictMode, useLayoutEffect, useRef } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MembershipPage } from '../src/features/membership/MembershipPage';
@@ -25,6 +26,7 @@ let calls: Call[];
 let view: Awaited<ReturnType<typeof renderReact>> | undefined;
 
 beforeEach(() => {
+  stubCookieLock();
   calls = [];
   session.user = { id: '12345678-1234-4234-8234-123456789abc', role: 'user' };
   session.loading = false;

@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { useTheme } from '@/components/ThemeProvider';
 import { useToast } from '@/components/ToastProvider';
-import { ApiError, NetworkError, authApi } from '@/lib/api';
+import { ApiError, NetworkError, SessionCoordinationError, authApi } from '@/lib/api';
 import { Icon, Logo, Spinner, Wordmark } from '@/components/ui';
 
 type Mode = 'login' | 'register' | 'forgot';
@@ -118,6 +118,8 @@ function AuthCard() {
     } catch (err) {
       if (err instanceof NetworkError) {
         showToast('AstraCode is temporarily unreachable. Check your connection and try again.', 'error');
+      } else if (err instanceof SessionCoordinationError) {
+        showToast(err.message, 'error');
       } else if (err instanceof ApiError) {
         const message = err.message || 'Request failed';
         if (mode === 'login' && err.httpStatus === 401) {

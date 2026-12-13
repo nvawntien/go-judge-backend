@@ -27,3 +27,11 @@ The system SHALL let an authenticated user list only their own eligible notifica
 #### Scenario: Out-of-order or old-scope frontend response
 - **WHEN** an older version or previous session/owner response arrives after newer state
 - **THEN** it cannot regress the displayed version/count or disclose the previous actor state
+
+#### Scenario: Cooperating Auth writer cannot announce a session change
+- **WHEN** another tab still holds a settled Inbox scope and an app-controlled credential writer cannot obtain the shared cookie lock or publish and read back a fresh changing marker under that lock
+- **THEN** the writer SHALL reject the operation before sending the credential-changing request, including any automatic refresh, and SHALL NOT retry outside the lock or report a successful sign-out
+
+#### Scenario: Settlement fails after a coordinated cookie change
+- **WHEN** a writer announced its change before dispatch but cannot settle the marker after the response
+- **THEN** old Notification requests and streams SHALL remain retired and a fresh scope SHALL require locked recovery and verified session reconciliation, without replaying the mutation or accepting storage as identity
