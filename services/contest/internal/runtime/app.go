@@ -91,6 +91,11 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 	if err := postgres.VerifySchema(startup, db); err != nil {
 		return errors.New("contest_db requires Goose schema1 before startup")
 	}
+	if c.reminder != nil {
+		if err := postgres.VerifyWritablePrimary(startup, db); err != nil {
+			return err
+		}
+	}
 	newID := func() (string, error) { return uuid.NewString(), nil }
 	publisher, err := postgres.NewPublisher(db, newID)
 	if err != nil {

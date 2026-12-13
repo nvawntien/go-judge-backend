@@ -48,6 +48,11 @@ func (s *Store) Transact(ctx context.Context, contestID string, fn func(applicat
 		return application.ErrUnavailable
 	}
 
+	// A standby can also acquire advisory locks. Never observe a stale attempt.
+	if err := VerifyWritablePrimary(ctx, dbtx); err != nil {
+		return err
+	}
+
 	owned := &transaction{ctx: ctx, tx: dbtx, contestID: contestID, publish: s.publishRegistration, publishReminder: s.publishReminder, publishFinalization: s.publishFinalization}
 	if err := fn(owned); err != nil {
 		switch {
