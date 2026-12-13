@@ -12,7 +12,7 @@
 - Go 1.25.8 / Node 22.24.0 make test passed, including 958 frontend tests, production build and strict OpenSpec 40/40. First invocation used umask 077 which masked deliberately permissive benchmark fixtures. Both tests passed under normal 022. Font fetch timeout was isolated to address selection. Full run used NODE_OPTIONS=--dns-result-order=ipv4first --no-network-family-autoselection.
 
 ## Broken or unverified
-- A04–A06 remain open. Tests with doubles cannot prove live detail authorization, credential isolation or delivery. No new staging or archive receipt.
+- A04–A06 remain open for live credential changes, authorized historical detail and populated Inbox delivery. The scoped adapter now rejects mismatched pagination and the UI explains unavailable details. The 190 notification tests include the new malformed-page and fallback cases.
 - Foundation merged via PR95. F-READY remains unpublished. The current PR99 head still requires CI and independent review.
 
 ## Next action
