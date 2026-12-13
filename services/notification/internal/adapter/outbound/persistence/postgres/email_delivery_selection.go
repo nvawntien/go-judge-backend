@@ -37,7 +37,8 @@ func (s *EmailDeliveryCandidate) DueEmailIDs(ctx context.Context, limit int) ([]
 }
 
 // ClaimedEmailBinding reconstructs the exact binding from the owning primary
-// under the same fence. It never rounds or regenerates native identities.
+// under the same fence. Before dispatch, an abandoned launch is terminalized
+// for outcome reporting only. A still-live launch must not reenter processing.
 func (s *EmailDeliveryCandidate) ClaimedEmailBinding(ctx context.Context, fence entity.Fence) (entity.ReminderBinding, error) {
 	if s == nil || !s.schema5 {
 		return entity.ReminderBinding{}, domain.ErrUnapproved
@@ -59,6 +60,23 @@ func (s *EmailDeliveryCandidate) ClaimedEmailBinding(ctx context.Context, fence 
 	if row.predecessor != nil {
 		binding.PredecessorID = *row.predecessor
 	}
+	if row.launch != nil && row.outcome == nil {
+		// The selector is only a hint. Recheck the exact native grant after
+		// taking all locks, since SQL timestamps truncate submicroseconds.
+		// Expiry proves neither physical closure nor non-acceptance.
+		grant := row.decision.Grant
+		if row.state != "claimed" || grant == nil || row.lease.IsZero() ||
+			row.now.Before(row.lease) || row.now.Before(grant.NotAfter) {
+			return entity.ReminderBinding{}, domain.ErrConflict
+		}
+		evidence := entity.OutcomeEvidence{
+			ID: uuid.New(), Binding: binding, GrantID: grant.ID,
+			Outcome: entity.Indeterminate, RecordedAt: row.now.UTC(),
+		}
+		if err := recordEmailOutcome(ctx, tx, fence, row, evidence); err != nil {
+			return entity.ReminderBinding{}, err
+		}
+	}
 	if err := emailCommit(ctx, tx); err != nil {
 		return entity.ReminderBinding{}, err
 	}
@@ -66,8 +84,8 @@ func (s *EmailDeliveryCandidate) ClaimedEmailBinding(ctx context.Context, fence 
 }
 
 // RecoverableEmailFences locates original attempts after a worker restart.
-// A launched attempt without an outcome remains unresolved. It is never
-// selected as a replacement send. Durable outcomes can be reported after expiry.
+// Expired launches without evidence are selected only for indeterminate
+// recovery. No launched attempt is eligible for a replacement send.
 func (s *EmailDeliveryCandidate) RecoverableEmailFences(ctx context.Context, limit int) ([]entity.Fence, error) {
 	if s == nil || !s.schema5 || limit < 1 || limit > 100 {
 		return nil, domain.ErrUnapproved
@@ -79,6 +97,8 @@ func (s *EmailDeliveryCandidate) RecoverableEmailFences(ctx context.Context, lim
  LEFT JOIN attempt_evidence e ON e.attempt_id=a.id
  WHERE d.channel='email' AND d.starts_at_submicro_ns IS NOT NULL AND (
  (e.report_pending AND (e.report_next_at IS NULL OR e.report_next_at <= statement_timestamp()))
+ OR (d.state='claimed' AND a.launch_intent_at IS NOT NULL AND e.attempt_id IS NULL
+ AND c.outcome IS NULL AND d.lease_until<=statement_timestamp() AND a.not_after<=statement_timestamp())
  OR (NOT e.report_pending AND e.outcome_revision IS NOT NULL
  AND d.state='transient_not_accepted' AND d.retry_budget>0 AND d.expires_at>statement_timestamp())
  OR (d.state='claimed' AND d.lease_until>statement_timestamp() AND d.expires_at>statement_timestamp()

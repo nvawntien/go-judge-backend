@@ -309,42 +309,47 @@ func (s *EmailDeliveryCandidate) BeginLaunchCAS(ctx context.Context, f entity.Fe
 }
 func (s *EmailDeliveryCandidate) RecordOutcomeCAS(ctx context.Context, f entity.Fence, e entity.OutcomeEvidence) error {
 	return s.mutate(ctx, f, func(tx emailCandidateTx, r emailLocked) error {
-		if emailcase.ValidateEvidence(r.decision, e) != nil {
-			return domain.ErrConflict
-		}
-		if r.outcome != nil {
-			prior, _ := json.Marshal(r.outcome)
-			next, _ := json.Marshal(e)
-			if string(prior) != string(next) {
-				return domain.ErrConflict
-			}
-			return nil
-		}
-		if r.launch == nil && e.Outcome != entity.NotStarted {
-			return domain.ErrConflict
-		}
-		if r.launch != nil && e.Outcome == entity.NotStarted {
-			return domain.ErrConflict
-		}
-		if err := emailExec(ctx, tx, `INSERT INTO attempt_evidence(id,attempt_id,channel,decision_revision,authorization_id,outcome,recorded_at)
- VALUES($1,$2,'email',$3,$4,$5,$6)`, e.ID, f.AttemptID, r.decision.Revision, e.GrantID, e.Outcome, e.RecordedAt); err != nil {
-			return err
-		}
-		raw, err := json.Marshal(e)
-		if err != nil {
-			return domain.ErrConflict
-		}
-		if err = emailExec(ctx, tx, `UPDATE notification_email_candidate_state SET outcome=$2::jsonb WHERE attempt_id=$1`, f.AttemptID, string(raw)); err != nil {
-			return err
-		}
-		state := string(e.Outcome)
-		if e.Outcome == entity.NotStarted {
-			// schema2 has no NOT_STARTED channel projection. Keep the exact legal
-			// outcome, hold the delivery and grant no automatic retry capability.
-			state = "recovering"
-		}
-		return emailExec(ctx, tx, `UPDATE channel_deliveries SET state=$2 WHERE id=$1`, f.DeliveryID, state)
+		return recordEmailOutcome(ctx, tx, f, r, e)
 	})
+}
+
+// recordEmailOutcome uses the already locked delivery, attempt and evidence rows.
+func recordEmailOutcome(ctx context.Context, tx emailCandidateTx, f entity.Fence, r emailLocked, e entity.OutcomeEvidence) error {
+	if emailcase.ValidateEvidence(r.decision, e) != nil {
+		return domain.ErrConflict
+	}
+	if r.outcome != nil {
+		prior, _ := json.Marshal(r.outcome)
+		next, _ := json.Marshal(e)
+		if string(prior) != string(next) {
+			return domain.ErrConflict
+		}
+		return nil
+	}
+	if r.launch == nil && e.Outcome != entity.NotStarted {
+		return domain.ErrConflict
+	}
+	if r.launch != nil && e.Outcome == entity.NotStarted {
+		return domain.ErrConflict
+	}
+	if err := emailExec(ctx, tx, `INSERT INTO attempt_evidence(id,attempt_id,channel,decision_revision,authorization_id,outcome,recorded_at)
+ VALUES($1,$2,'email',$3,$4,$5,$6)`, e.ID, f.AttemptID, r.decision.Revision, e.GrantID, e.Outcome, e.RecordedAt); err != nil {
+		return err
+	}
+	raw, err := json.Marshal(e)
+	if err != nil {
+		return domain.ErrConflict
+	}
+	if err = emailExec(ctx, tx, `UPDATE notification_email_candidate_state SET outcome=$2::jsonb WHERE attempt_id=$1`, f.AttemptID, string(raw)); err != nil {
+		return err
+	}
+	state := string(e.Outcome)
+	if e.Outcome == entity.NotStarted {
+		// schema2 has no NOT_STARTED channel projection. Keep the exact legal
+		// outcome, hold the delivery and grant no automatic retry capability.
+		state = "recovering"
+	}
+	return emailExec(ctx, tx, `UPDATE channel_deliveries SET state=$2 WHERE id=$1`, f.DeliveryID, state)
 }
 func (s *EmailDeliveryCandidate) RecoverPrimary(ctx context.Context, f entity.Fence) (entity.AttemptState, error) {
 	tx, err := s.begin(ctx)

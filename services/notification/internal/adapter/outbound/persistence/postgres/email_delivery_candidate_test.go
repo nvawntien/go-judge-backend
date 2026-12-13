@@ -370,3 +370,49 @@ func TestEmailCandidateTerminalEvidenceSurvivesPostLockExpiry(t *testing.T) {
 		})
 	}
 }
+
+func TestEmailCandidateAbandonedLaunchRequiresBothDeadlines(t *testing.T) {
+	d := candidateDecision()
+	launch := d.Grant.AuthorizedAt
+	end := d.Grant.NotAfter
+	before := end.Add(-time.Nanosecond)
+	for _, tc := range []struct {
+		name       string
+		now, lease time.Time
+		accepted   bool
+		want       error
+	}{
+		{"live_grant_expired_lease", before, before, false, domain.ErrConflict},
+		{"live_lease_expired_grant", end, end.Add(time.Second), false, domain.ErrConflict},
+		{"both_expired", end, end, false, nil},
+		{"accepted_is_immutable", end, end, true, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var prior *entity.OutcomeEvidence
+			state := "claimed"
+			if tc.accepted {
+				accepted := candidateEvidence(d, entity.RelayAccepted)
+				prior, state = &accepted, string(entity.RelayAccepted)
+			}
+			lock := lockStep(t, d, prior, &launch, state)
+			lock.values[1], lock.postLockTime = tc.lease, nil
+			var remainder int16
+			script := &emailScript{t: t, steps: []emailStep{lock,
+				{contains: "starts_at_submicro_ns", values: []any{&remainder}},
+				{contains: "SELECT clock_timestamp()", values: []any{tc.now}},
+			}}
+			if tc.want == nil && !tc.accepted {
+				script.steps = append(script.steps,
+					emailStep{contains: "INSERT INTO attempt_evidence", tag: "INSERT 0 1"},
+					emailStep{contains: "UPDATE notification_email_candidate_state SET outcome", tag: "UPDATE 1"},
+					emailStep{contains: "UPDATE channel_deliveries SET state", tag: "UPDATE 1"})
+			}
+			store := &EmailDeliveryCandidate{db: script, schema5: true}
+			binding, err := store.ClaimedEmailBinding(t.Context(), d.Binding.Fence)
+			if !errors.Is(err, tc.want) || script.committed != (tc.want == nil) || (err == nil && !emailcase.EqualBinding(binding, d.Binding)) {
+				t.Fatalf("commit=%t err=%v", script.committed, err)
+			}
+			script.done()
+		})
+	}
+}
