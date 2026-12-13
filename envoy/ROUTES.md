@@ -87,6 +87,8 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | DELETE | `/api/v1/admin/users/{user_id}/membership` | auth-service | Required | Admin | None | 3s | Default off; S2 Membership profile |
 | PUT | `/api/v1/quizzes/{quiz_id}/draft` | problem-service | Required | Authenticated; current Quiz author | None | 3s | Default off; S2 Quiz moderation profile |
 | POST | `/api/v1/quizzes/{quiz_id}/reviews` | problem-service | Required | Authenticated; current Quiz author and eligible contributor | None | 3s | Default off; S2 Quiz moderation profile |
+| GET | `/api/v1/content-reviews` | problem-service | Required | Moderator/Admin; current moderation access | * | 3s | Default off; S2 Quiz moderation profile |
+| GET | `/api/v1/content-reviews/{review_id}` | problem-service | Required | Moderator/Admin; current moderation access | * | 3s | Default off; S2 Quiz moderation profile |
 | POST | `/api/v1/content-reviews/{review_id}/claim` | problem-service | Required | Moderator/Admin; current moderation access | None | 3s | Default off; S2 Quiz moderation profile |
 | POST | `/api/v1/content-reviews/{review_id}/decisions` | problem-service | Required | Moderator/Admin; current moderation access and claim | None | 3s | Default off; S2 Quiz moderation profile |
 

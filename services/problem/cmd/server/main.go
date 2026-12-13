@@ -256,6 +256,13 @@ func (s *problemServer) run(ctx context.Context, moderation *moderationBinding, 
 	if err != nil {
 		return err
 	}
+	reads, err := container.ProvideCommunityModeratorReadHandler(s.primary)
+	if err != nil {
+		return err
+	}
+	if err := s.app.Router.RegisterCommunityModeratorReadRoutes(reads); err != nil {
+		return err
+	}
 	if err := s.app.Router.RegisterQuizAuthoringRoutes(authoring); err != nil {
 		return err
 	}

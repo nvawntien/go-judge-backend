@@ -86,10 +86,12 @@ class NotificationRoutes(unittest.TestCase):
         denied = subprocess.run(['python3', str(ROOT / 'generate.py'), '--membership'], capture_output=True)
         self.assertNotEqual(denied.returncode, 0)
 
-    def test_quiz_moderation_adds_only_the_four_protected_problem_operations(self):
+    def test_quiz_moderation_adds_only_the_six_protected_problem_operations(self):
         expected = {
             'PUT /api/v1/quizzes/{quiz_id}/draft': '/api/v1/quizzes/[^/]+/draft',
             'POST /api/v1/quizzes/{quiz_id}/reviews': '/api/v1/quizzes/[^/]+/reviews',
+            'GET /api/v1/content-reviews': '/api/v1/content-reviews',
+            'GET /api/v1/content-reviews/{review_id}': r'/api/v1/content\-reviews/[^/]+',
             'POST /api/v1/content-reviews/{review_id}/claim': r'/api/v1/content\-reviews/[^/]+/claim',
             'POST /api/v1/content-reviews/{review_id}/decisions': r'/api/v1/content\-reviews/[^/]+/decisions',
         }
@@ -105,7 +107,14 @@ class NotificationRoutes(unittest.TestCase):
                 with self.subTest(profile=profile, route=name):
                     route = after[name]
                     method = name.split()[0]
-                    self.assertEqual(route['match']['safe_regex']['regex'], path_regex)
+                    queue = name == 'GET /api/v1/content-reviews'
+                    if queue:
+                        self.assertEqual(route['match']['path'], path_regex)
+                    else:
+                        self.assertEqual(route['match']['safe_regex']['regex'], path_regex)
+                    metadata = route['metadata']['filter_metadata']['envoy.filters.http.lua']
+                    # Let the owning handler reject unknown, repeated and malformed queries.
+                    self.assertEqual(metadata['query'], ['*'] if method == 'GET' else [])
                     self.assertEqual(route['match']['headers'],
                                      [{'name': ':method', 'string_match': {'exact': method}}])
                     self.assertEqual(route['route'], {'cluster': 'problem-service', 'timeout': '3s'})
