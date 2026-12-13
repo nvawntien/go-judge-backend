@@ -15,9 +15,9 @@ const DeliverySchemaVersion = 5
 // ExpectedSchemaVersion binds the executable to an explicit managed migration version.
 func ExpectedSchemaVersion(value string) (int, error) {
 	switch value {
-	case "", "4":
+	case "4":
 		return SchemaVersion, nil
-	case "5":
+	case "", "5":
 		return DeliverySchemaVersion, nil
 	default:
 		return 0, errors.New("unsupported Notification schema version")

@@ -108,3 +108,43 @@ func TestOfficialEmailDeliverySQL(t *testing.T) {
 		t.Fatal("runtime erased immutable outcome")
 	}
 }
+
+func TestDeliveryReleaseSchemaPin(t *testing.T) {
+	for input, want := range map[string]int{"": 5, "4": 4, "5": 5} {
+		if got, err := ExpectedSchemaVersion(input); err != nil || got != want {
+			t.Fatalf("schema %q got %d, %v", input, got, err)
+		}
+	}
+}
+
+func TestManagedDeliveryRoleSQL(t *testing.T) {
+	ctx, pool := invariantPool(t, true)
+	for _, tc := range []struct{ name, change string }{
+		{"reviewed_grants", ""},
+		{"missing_read", "REVOKE SELECT ON notification_email_candidate_state FROM notification_runtime"},
+		{"missing_report", "REVOKE UPDATE(report_pending) ON attempt_evidence FROM notification_runtime"},
+		{"broad_insert", "GRANT INSERT ON notification_email_candidate_state TO notification_runtime"},
+		{"mutable_binding", "GRANT UPDATE(attempt_id) ON notification_email_candidate_state TO notification_runtime"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tx, err := pool.Begin(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer tx.Rollback(ctx)
+			if tc.change != "" {
+				if _, err = tx.Exec(ctx, tc.change); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err = tx.Exec(ctx, "SET LOCAL ROLE notification_service"); err != nil {
+				t.Fatal(err)
+			}
+			err = verifySchemaVersion(ctx, tx, DeliverySchemaVersion)
+			var unavailable schemaEvidenceUnavailable
+			if errors.As(err, &unavailable) || (err == nil) != (tc.change == "") {
+				t.Fatalf("unexpected managed delivery privilege result %v", err)
+			}
+		})
+	}
+}

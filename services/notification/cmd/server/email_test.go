@@ -21,7 +21,7 @@ func TestEmailSelectionRequiresExplicitDeliverySchema(t *testing.T) {
 		{"true", "6", "inbox,realtime", false},
 		{"TRUE", "5", "inbox,realtime", false},
 	} {
-		env := map[string]string{"NOTIFICATION_ENABLE_EMAIL": trial.flag, "NOTIFICATION_ENABLE_FEATURES": trial.features}
+		env := map[string]string{"NOTIFICATION_SCHEMA_VERSION": trial.schema, "NOTIFICATION_ENABLE_EMAIL": trial.flag, "NOTIFICATION_ENABLE_FEATURES": trial.features}
 		version, err := postgres.ExpectedSchemaVersion(trial.schema)
 		if err == nil {
 			err = validateEmailSelection(func(key string) string { return env[key] }, version)

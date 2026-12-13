@@ -17,7 +17,7 @@ func validateEmailSelection(getenv func(string) string, version int) error {
 	case "", "false":
 		return nil
 	case "true":
-		if getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" && version == postgres.DeliverySchemaVersion {
+		if getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" && getenv("NOTIFICATION_SCHEMA_VERSION") == "5" && version == postgres.DeliverySchemaVersion {
 			return nil
 		}
 	}
