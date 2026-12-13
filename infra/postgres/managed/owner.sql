@@ -328,6 +328,25 @@ BEGIN
             EXECUTE format('GRANT SELECT ON %s TO %I',rel.obj,runtime);
         ELSIF rel.relname='goose_db_version_id_seq' THEN
             CONTINUE;
+        ELSIF runtime='auth_runtime' AND rel.relname IN (
+            'auth_account_state_coverage','auth_account_state_heads','auth_account_state_facts','auth_rating_account_snapshots'
+        ) THEN
+            -- Only the owning trigger writes history. The optional reader may
+            -- freeze evidence but cannot revise it or mutate account state.
+            EXECUTE format('REVOKE ALL ON %s FROM auth_runtime, PUBLIC',rel.obj);
+            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='auth_rating_reader') THEN
+                GRANT CONNECT ON DATABASE auth_db TO auth_rating_reader;
+                GRANT USAGE ON SCHEMA public TO auth_rating_reader;
+                GRANT SELECT ON public.goose_db_version TO auth_rating_reader;
+                GRANT SELECT (id,is_active,is_suspended) ON public.users TO auth_rating_reader;
+                EXECUTE format('REVOKE ALL ON %s FROM auth_rating_reader',rel.obj);
+                IF rel.relname <> 'auth_account_state_heads' THEN
+                    EXECUTE format('GRANT SELECT ON %s TO auth_rating_reader',rel.obj);
+                END IF;
+                IF rel.relname='auth_rating_account_snapshots' THEN
+                    GRANT INSERT ON public.auth_rating_account_snapshots TO auth_rating_reader;
+                END IF;
+            END IF;
         ELSIF runtime='auth_runtime' AND rel.relname='auth_moderator_snapshots' THEN
             REVOKE ALL ON public.auth_moderator_snapshots FROM auth_runtime, PUBLIC;
             REVOKE ALL (request_id,snapshot_id,caller,due_at,page_size,signing_key_id,observed_at,expires_at,
