@@ -12,14 +12,6 @@ func TestManagedRuntimeRoleSQL(t *testing.T) {
 		t.Skip("separate owning fixture window required")
 	}
 	ctx, pool := invariantPool(t, true)
-	// Model the owning migrator's object identity; astra_control remains protected bootstrap-owned.
-	_, err := pool.Exec(ctx, `DO $$ DECLARE item record; BEGIN
- FOR item IN SELECT oid::regclass AS name FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='r' LOOP EXECUTE format('ALTER TABLE %s OWNER TO notification_owner',item.name); END LOOP;
- FOR item IN SELECT oid::regprocedure AS name FROM pg_proc WHERE pronamespace='public'::regnamespace LOOP EXECUTE format('ALTER FUNCTION %s OWNER TO notification_owner',item.name); END LOOP;
- END $$;`)
-	if err != nil {
-		t.Fatal(err)
-	}
 	for _, test := range []struct {
 		name, change string
 		valid        bool

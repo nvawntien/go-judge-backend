@@ -589,6 +589,13 @@ COMMENT ON DATABASE problem_db IS :'marker';
                     self.docker('managed_identities','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c',roles,limit=5)
                     definition=(self.root/'infra/postgres/managed/owner.sql').read_text()
                     self.docker('managed_control','exec','-i',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-v','owner=notification_owner','-v','runtime=notification_runtime',input=definition,limit=10)
+                    # Model the migrator before allow_runtime validates guard ownership.
+                    # Keep bootstrap objects in astra_control under the control role.
+                    ownership="""DO $$ DECLARE item record; BEGIN
+ FOR item IN SELECT oid::regclass AS name FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='r' LOOP EXECUTE format('ALTER TABLE %s OWNER TO notification_owner',item.name); END LOOP;
+ FOR item IN SELECT oid::regprocedure AS name FROM pg_proc WHERE pronamespace='public'::regnamespace LOOP EXECUTE format('ALTER FUNCTION %s OWNER TO notification_owner',item.name); END LOOP;
+ END $$;"""
+                    self.docker('managed_ownership','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c',ownership,limit=5)
                     self.docker('managed_grants','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-c','SELECT astra_control.allow_runtime()',limit=5)
                 text=self.command(name,[str(self.state/'tests'),'-test.run','^'+name+'$','-test.v','-test.timeout='+('220s' if self.performance else '90s')],env=test_env,limit=C06_TEST_SECONDS if self.performance else 95)
                 (self.state/(name+'.log')).write_text(text)
