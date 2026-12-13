@@ -232,7 +232,7 @@ def deliver_auth_review(settings, access):
         raise ValueError("review login must be distinct")
     validate_private_identity(values["AUTH_PRIVATE_PROBLEM_URI"])
     validate_private_tls(values)
-    deliver_data({AUTH_PRIVATE_SECRET: values}, preserve_extra=True)
+    deliver_data({AUTH_PRIVATE_SECRET: values}, initial_only=True)
 
 
 def deliver_auth_private(settings, access):
@@ -263,7 +263,7 @@ def generate_submission_review(values, public_password):
 def deliver_submission_review(settings, access):
     public = read_vault(settings["vault_host"], "submission-service-runtime", access)
     values = read_vault(settings["vault_host"], SUBMISSION_REVIEW_SECRET, access, {SUBMISSION_REVIEW_SECRET})
-    deliver_data(generate_submission_review(values, public["DATABASE_PASSWORD"]))
+    deliver_data(generate_submission_review(values, public["DATABASE_PASSWORD"]), initial_only=True)
 
 
 def deliver_observability(settings, access):
@@ -274,25 +274,70 @@ def deliver_observability(settings, access):
     deliver_data(generate_observability(values))
 
 
-def deliver_data(data, *, preserve_extra=False):
+QUIZ_TLS = {
+    "problem-community-client-tls": {"tls.crt", "tls.key", "auth-ca.crt", "submission-ca.crt"},
+    "kafka-broker-tls": {"broker.p12", "client-ca.p12", "broker.properties"},
+    "kafka-topic-init-tls": {"keystore.p12", "truststore.p12", "client.properties"},
+    **{"kafka-" + client + "-tls": {"tls.crt", "tls.key", "ca.crt"}
+       for client in ("notification", "problem", "submission", "judge")},
+}
+
+
+def deliver_quiz_tls(settings, access, name):
+    expected = QUIZ_TLS[name]
+    values = read_vault(settings["vault_host"], name, access, {name})
+    if not isinstance(values, dict) or set(values) != expected:
+        raise ValueError("unexpected TLS binding fields")
+    fields = {}
+    for key, value in values.items():
+        if not isinstance(value, str) or not value.strip() or "\0" in value:
+            raise ValueError("invalid TLS binding")
+        if key.endswith(".p12"):
+            binary = base64.b64decode(value, validate=True)
+            if base64.b64encode(binary).decode() != value:
+                raise ValueError("noncanonical PKCS12 encoding")
+            fields[key] = binary
+        else:
+            if key.endswith(".crt") and not value.startswith("-----BEGIN CERTIFICATE-----"):
+                raise ValueError("expected certificate")
+            if (key == "tls.key") != ("PRIVATE KEY-----" in value):
+                raise ValueError("unexpected private key placement")
+            fields[key] = value
+    deliver_data({name: fields}, initial_only=True)
+
+
+def deliver_data(data, *, initial_only=False):
     for name, fields in data.items():
+        namespace = "astracode-judge" if name == "kafka-judge-tls" else "astracode-app"
         argv = [
             "/usr/local/bin/k3s",
             "kubectl",
             "--kubeconfig=/etc/astracode/secret-loader.kubeconfig",
             "--request-timeout=5s",
             "-n",
-            "astracode-app",
+            namespace,
         ]
-        get = subprocess.check_output(
-            [*argv, "get", "secret/" + name, "-o", "json"], timeout=8
-        )
-        old = json.loads(get)
-        if preserve_extra and (old.get("data") or {}).keys() - fields.keys():
-            raise ValueError("refuse to replace a broader private binding")
-        encoded = {k: base64.b64encode(v.encode()).decode() for k, v in fields.items()}
+
+        def read_secret():
+            raw = subprocess.check_output(
+                [*argv, "get", "secret/" + name, "-o", "json"], stderr=subprocess.DEVNULL, timeout=8
+            )
+            obj = json.loads(raw)
+            if initial_only:
+                meta = obj.get("metadata", {})
+                if (obj.get("type") != "Opaque" or meta.get("name") != name or
+                        meta.get("namespace") != namespace or not meta.get("resourceVersion") or
+                        not meta.get("uid") or meta.get("ownerReferences") or meta.get("deletionTimestamp")):
+                    raise ValueError("unexpected Secret ownership")
+            return obj
+
+        old = read_secret()
+        encoded = {k: base64.b64encode(v if isinstance(v, bytes) else v.encode()).decode()
+                   for k, v in fields.items()}
         if encoded == (old.get("data") or {}):
             continue
+        if initial_only and old.get("data"):
+            raise ValueError("refuse to replace an existing binding")
         patch = {
             "metadata": {"resourceVersion": old["metadata"]["resourceVersion"]},
             "data": dict(dict.fromkeys((old.get("data") or {}).keys()), **encoded),
@@ -314,6 +359,11 @@ def deliver_data(data, *, preserve_extra=False):
             timeout=8,
         )
 
+        if initial_only:
+            current = read_secret()
+            if current["metadata"]["uid"] != old["metadata"]["uid"] or current.get("data") != encoded:
+                raise RuntimeError("Secret readback mismatch")
+
 
 if __name__ == "__main__":
     import argparse
@@ -325,9 +375,13 @@ if __name__ == "__main__":
     mode.add_argument("--auth-review", action="store_true")
     mode.add_argument("--auth-private", action="store_true")
     mode.add_argument("--submission-review", action="store_true")
+    mode.add_argument("--quiz-tls", choices=sorted(QUIZ_TLS))
     args = parser.parse_args()
     settings = json.loads(Path("/etc/astracode/secret-loader.json").read_text())
     access = identity_token(settings["loader_client_id"], "https://vault.azure.net")
+    if args.quiz_tls:
+        deliver_quiz_tls(settings, access, args.quiz_tls)
+        raise SystemExit(0)
     if args.auth_review:
         deliver = deliver_auth_review
     elif args.auth_private:

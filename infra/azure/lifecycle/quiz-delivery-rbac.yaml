@@ -1,0 +1,58 @@
+# Temporary operator scope only. Apply during the S2 hold, remove after readback.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: quiz-secret-delivery
+  namespace: astracode-app
+rules:
+- apiGroups: [""]
+  resources: [secrets]
+  verbs: [get, patch]
+  resourceNames:
+  - auth-private-runtime
+  - submission-review-solve-runtime
+  - problem-community-client-tls
+  - kafka-broker-tls
+  - kafka-topic-init-tls
+  - kafka-submission-tls
+  - kafka-problem-tls
+  - kafka-notification-tls
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: quiz-secret-delivery
+  namespace: astracode-app
+subjects:
+- kind: User
+  name: astra-secret-loader
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: quiz-secret-delivery
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: quiz-secret-delivery
+  namespace: astracode-judge
+rules:
+- apiGroups: [""]
+  resources: [secrets]
+  verbs: [get, patch]
+  resourceNames: [kafka-judge-tls]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: quiz-secret-delivery
+  namespace: astracode-judge
+subjects:
+- kind: User
+  name: astra-secret-loader
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: quiz-secret-delivery
+  apiGroup: rbac.authorization.k8s.io

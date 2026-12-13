@@ -1,4 +1,37 @@
 # progress.md — integrate-notifications-core
+## Integrated acceptance after #243
+
+- I04 complete for the owned stack. #162 exercised the real decision/outbox,
+  broker denial and replay path. #233–234 delivered one real Quiz decision
+  through Kafka to the browser, including feedback, durable Read and logout.
+  #238 resolved asymmetric credential coordination. The separate #242 run
+  covered two local replicas, 40 browser observations and revocation. #235
+  exercised Auth lookup, the loopback SMTP relay and uncertain launch recovery.
+  #236 covered Digest recipient recovery. #237–241 covered original-fence
+  recovery, admission, delayed visibility and report reconciliation. These
+  accepted executions cover NC-01, NC-06 and NC-09 locally. Synthetic histories,
+  relay responses and identities retain their original limits. Managed capacity,
+  real mail delivery and multi-replica operation are outside this result.
+- I06 complete for pre-publication verification. #241 checked both registered
+  layouts and rejected drift. #242–243 reviewed the [API and child mapping](release-acceptance.md#integrated-api-and-feature-checks-before-publication)
+  and [publication sequence](release-acceptance.md#integrated-startup-and-publication-preparation).
+  The validators cover 40 examples, 14 API cases and 50 lifecycle scenarios.
+  The only r1 draft retains SHA-256
+  `84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340`.
+  Actual publication follows staging. No canonical artifact changed.
+- I05 remains open for retained grants, scoped credential delivery, live private
+  method checks, Kafka maintenance and readiness. #243 merged at f6286591.
+  The retained Problem ACL correction passed locked verification and separate
+  readback. Keep the managed replica count at one, schema five and Email,
+  Digest and Reminder workers off. I07 still needs I05, independent review
+  of this delivery change and green CI on the integrated candidate.
+- The existing loader could not deliver binary PKCS#12 or address Judge.
+  `test_quiz_delivery`, `test_submission_private` and `test_notification_gateway`
+  passed all 19 cases, including binary roundtrip, namespace scoping,
+  occupied targets, CAS rejection and readback. Use the temporary
+  [operator roles](../../../infra/azure/lifecycle/quiz-delivery-rbac.yaml)
+  only during protected delivery. Remove them after checking all nine targets.
+
 
 ## Current source integration
 - I02 uses the approved Auth contracts and directory SQL coverage from issue 97, comment 7655962701. Eleven private transport tests passed under race detection, including TestPrivateServerDirectoryLoopbackMTLS and TestPrivateAdmissionBoundsConcurrencyAndDeadline. I03 uses the reviewed gateway, scoped shell and historical detail integration through PR225 with five gateway and 974 website tests. I01 combines reviewed feature merges through PR227 at d7d2276b. The merged tree matches the tested preview 077ed106 with race coverage for composition, intake, persistence, Digest and Reminder. Runtime switches remain unchanged. I04–I07 require integrated acceptance, publication and review.

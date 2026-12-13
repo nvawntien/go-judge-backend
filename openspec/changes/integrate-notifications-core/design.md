@@ -737,3 +737,16 @@ Project only that database binding, the Problem identity and mTLS files. Only
 Problem may call this listener. Leave the shared three-method profile intact
 for other consumers. Use an exclusive review-only bootstrap mode so this
 candidate never needs to provision unrelated private credentials.
+
+### I04/I05 protected Quiz credential delivery (NON-BREAKING)
+
+The S2 operator pre-creates empty Opaque Secrets at the nine reviewed workload
+references during the maintenance hold. The App loader gets and patches only
+named bindings. Judge's Kafka identity belongs only in astracode-judge. The
+seven certificate bundles supplement the two existing private review modes.
+Use exact JSON field sets, text PEM and properties, and canonical base64 for
+binary PKCS#12 fields. Decode binary fields once before Kubernetes encoding.
+An occupied binding must already match exactly. Reject unexpected ownership,
+stale resource versions and failed readback. Keep CA signing keys outside these
+bindings. Issuer, chain, expiry, login and ACL verification remain mandatory.
+This mode does not create Secrets, affect the default profile or start clients.
