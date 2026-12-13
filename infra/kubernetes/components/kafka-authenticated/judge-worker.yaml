@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: judge-worker
+  namespace: astracode-judge
+spec:
+  template:
+    spec:
+      containers:
+      - name: judge-worker
+        env:
+        - name: KAFKA_TLS_ENABLED
+          value: 'true'
+        - name: KAFKA_TLS_CA_FILE
+          value: /run/astra/kafka/ca.crt
+        - name: KAFKA_TLS_CERT_FILE
+          value: /run/astra/kafka/tls.crt
+        - name: KAFKA_TLS_KEY_FILE
+          value: /run/astra/kafka/tls.key
+        - name: KAFKA_TLS_SERVER_NAME
+          value: kafka.astracode-app.svc
+        volumeMounts:
+        - name: kafka-tls
+          mountPath: /run/astra/kafka
+          readOnly: true
+      volumes:
+      - name: kafka-tls
+        secret:
+          secretName: kafka-judge-tls
+          defaultMode: 288
+          items:
+          - key: ca.crt
+            path: ca.crt
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key

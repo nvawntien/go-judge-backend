@@ -1,0 +1,1042 @@
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: notification-service
+  namespace: astracode-app
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: notification-probe
+  namespace: astracode-app
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+- apiGroups:
+  - ''
+  resources:
+  - pods/exec
+  verbs:
+  - get
+  - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: notification-probe
+  namespace: astracode-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: notification-probe
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: User
+  name: astra-poller
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    astracode.io/environment: s2
+  name: notification-service
+  namespace: astracode-app
+spec:
+  ports:
+  - name: https
+    port: 8084
+    targetPort: https
+  selector:
+    app.kubernetes.io/name: notification-service
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '0'
+  labels:
+    astracode.io/environment: s2
+    astracode.io/template: notification-service
+  name: notification-service
+  namespace: astracode-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: notification-service
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: notification-service
+        astracode.io/template: notification-service
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: astracode.io/node-role
+                operator: In
+                values:
+                - app
+      automountServiceAccountToken: false
+      containers:
+      - args: []
+        command:
+        - /app/notification
+        env:
+        - name: NOTIFICATION_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: NOTIFICATION_DATABASE_URL
+              name: notification-service-runtime
+        - name: ASTRA_POD_UID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+        - name: NOTIFICATION_ENABLE_FEATURES
+          value: inbox,realtime
+        - name: NOTIFICATION_LISTEN_ADDRESS
+          value: :8084
+        - name: NOTIFICATION_TLS_CERT_FILE
+          value: /run/astra/notification-server/tls.crt
+        - name: NOTIFICATION_TLS_KEY_FILE
+          value: /run/astra/notification-server/tls.key
+        - name: NOTIFICATION_GATEWAY_CA_FILE
+          value: /run/astra/notification-ca/ca.crt
+        - name: NOTIFICATION_GATEWAY_URI
+          value: spiffe://astracode/gateway
+        - name: NOTIFICATION_ALLOWED_ORIGIN
+          value: https://staging.astracode.app
+        - name: NOTIFICATION_TICKET_KEY_FILE
+          value: /run/astra/notification-ticket/key
+        - name: NOTIFICATION_TICKET_KEY_ID
+          value: s2-notification-v1
+        - name: NOTIFICATION_HEALTH_URL
+          value: https://localhost:8084/healthz
+        - name: NOTIFICATION_HEALTH_CA_FILE
+          value: /run/astra/notification-ca/ca.crt
+        - name: NOTIFICATION_HEALTH_CERT_FILE
+          value: /run/astra/notification-health/tls.crt
+        - name: NOTIFICATION_HEALTH_KEY_FILE
+          value: /run/astra/notification-health/tls.key
+        - name: NOTIFICATION_REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              key: NOTIFICATION_REDIS_URL
+              name: notification-service-runtime
+        image: ghcr.io/nvawntien/astracode/notification-service@sha256:14fd411295e39107d4458b46400f56f64d2f6f3bec58d1120b9995207720025f
+        livenessProbe:
+          exec:
+            command:
+            - /app/healthcheck
+          failureThreshold: 3
+          periodSeconds: 20
+          timeoutSeconds: 5
+        name: notification-service
+        ports:
+        - containerPort: 8084
+          name: https
+        readinessProbe:
+          exec:
+            command:
+            - /app/healthcheck
+          periodSeconds: 10
+          timeoutSeconds: 5
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          exec:
+            command:
+            - /app/healthcheck
+          failureThreshold: 12
+          periodSeconds: 5
+          timeoutSeconds: 5
+        volumeMounts:
+        - mountPath: /run/astra/pg-ca
+          name: postgres-ca
+          readOnly: true
+        - mountPath: /run/astra/notification-server
+          name: notification-server
+          readOnly: true
+        - mountPath: /run/astra/notification-ca
+          name: notification-ca
+          readOnly: true
+        - mountPath: /run/astra/notification-health
+          name: notification-health
+          readOnly: true
+        - mountPath: /run/astra/notification-ticket
+          name: notification-ticket
+          readOnly: true
+      enableServiceLinks: false
+      imagePullSecrets:
+      - name: release-pull
+      securityContext:
+        fsGroup: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+      serviceAccountName: notification-service
+      terminationGracePeriodSeconds: 10
+      tolerations:
+      - effect: NoExecute
+        key: node.kubernetes.io/not-ready
+        operator: Exists
+        tolerationSeconds: 300
+      - effect: NoExecute
+        key: node.kubernetes.io/unreachable
+        operator: Exists
+        tolerationSeconds: 300
+      volumes:
+      - name: postgres-ca
+        secret:
+          defaultMode: 292
+          secretName: postgres-public-ca
+      - name: notification-server
+        secret:
+          defaultMode: 288
+          secretName: notification-server-tls
+      - name: notification-ca
+        secret:
+          defaultMode: 288
+          secretName: notification-upstream-ca
+      - name: notification-health
+        secret:
+          defaultMode: 288
+          secretName: notification-health-tls
+      - name: notification-ticket
+        secret:
+          defaultMode: 288
+          secretName: notification-ticket-key
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: notification-probe-command
+spec:
+  failurePolicy: Fail
+  matchConditions:
+  - expression: request.userInfo.username == "astra-poller"
+    name: protected-poller
+  matchConstraints:
+    resourceRules:
+    - apiGroups:
+      - ''
+      apiVersions:
+      - v1
+      operations:
+      - CONNECT
+      resources:
+      - pods/exec
+  validations:
+  - expression: request.namespace == "astracode-app" && request.name.startsWith("notification-service-")
+      && object.container == "notification-service" && object.command == ["/app/healthcheck",
+      "--snapshot"] && (!has(object.stdin) || !object.stdin) && (!has(object.tty)
+      || !object.tty)
+    message: Protected poller may execute only the fixed read-only Notification evidence
+      probe.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: astracode-workloads-migrate-notification
+spec:
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: astracode-app
+    objectSelector:
+      matchLabels:
+        astracode.io/template: migrate-notification
+  paramRef:
+    name: approved-migrate-notification
+    namespace: astracode-app
+    parameterNotFoundAction: Deny
+  policyName: astracode-workloads
+  validationActions:
+  - Deny
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: astracode-workloads-notification-service
+spec:
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: astracode-app
+    objectSelector:
+      matchLabels:
+        astracode.io/template: notification-service
+  paramRef:
+    name: approved-notification-service
+    namespace: astracode-app
+    parameterNotFoundAction: Deny
+  policyName: astracode-workloads
+  validationActions:
+  - Deny
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: notification-probe-command
+spec:
+  policyName: notification-probe-command
+  validationActions:
+  - Deny
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: notification-isolated
+  namespace: astracode-app
+spec:
+  egress:
+  - ports:
+    - port: 5432
+      protocol: TCP
+    to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: postgres
+  - ports:
+    - port: 53
+      protocol: UDP
+    - port: 53
+      protocol: TCP
+    to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+  - ports:
+    - port: 6379
+      protocol: TCP
+    to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: redis
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: envoy
+    ports:
+    - port: 8084
+      protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: notification-service
+  policyTypes:
+  - Ingress
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: postgres-from-notification
+  namespace: astracode-app
+spec:
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: notification-service
+    ports:
+    - port: 5432
+      protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  policyTypes:
+  - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: redis-from-notification
+  namespace: astracode-app
+spec:
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: notification-service
+    ports:
+    - port: 6379
+      protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+  policyTypes:
+  - Ingress
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+    astracode.io/activation: authorized
+  labels:
+    astracode.io/environment: s2
+  name: approved-notification-service
+  namespace: astracode-app
+template:
+  metadata:
+    labels:
+      app.kubernetes.io/name: notification-service
+      astracode.io/template: notification-service
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: astracode.io/node-role
+              operator: In
+              values:
+              - app
+    automountServiceAccountToken: false
+    containers:
+    - args: []
+      command:
+      - /app/notification
+      env:
+      - name: NOTIFICATION_DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            key: NOTIFICATION_DATABASE_URL
+            name: notification-service-runtime
+      - name: ASTRA_POD_UID
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.uid
+      - name: NOTIFICATION_ENABLE_FEATURES
+        value: inbox,realtime
+      - name: NOTIFICATION_LISTEN_ADDRESS
+        value: :8084
+      - name: NOTIFICATION_TLS_CERT_FILE
+        value: /run/astra/notification-server/tls.crt
+      - name: NOTIFICATION_TLS_KEY_FILE
+        value: /run/astra/notification-server/tls.key
+      - name: NOTIFICATION_GATEWAY_CA_FILE
+        value: /run/astra/notification-ca/ca.crt
+      - name: NOTIFICATION_GATEWAY_URI
+        value: spiffe://astracode/gateway
+      - name: NOTIFICATION_ALLOWED_ORIGIN
+        value: https://staging.astracode.app
+      - name: NOTIFICATION_TICKET_KEY_FILE
+        value: /run/astra/notification-ticket/key
+      - name: NOTIFICATION_TICKET_KEY_ID
+        value: s2-notification-v1
+      - name: NOTIFICATION_HEALTH_URL
+        value: https://localhost:8084/healthz
+      - name: NOTIFICATION_HEALTH_CA_FILE
+        value: /run/astra/notification-ca/ca.crt
+      - name: NOTIFICATION_HEALTH_CERT_FILE
+        value: /run/astra/notification-health/tls.crt
+      - name: NOTIFICATION_HEALTH_KEY_FILE
+        value: /run/astra/notification-health/tls.key
+      - name: NOTIFICATION_REDIS_URL
+        valueFrom:
+          secretKeyRef:
+            key: NOTIFICATION_REDIS_URL
+            name: notification-service-runtime
+      image: ghcr.io/nvawntien/astracode/notification-service@sha256:14fd411295e39107d4458b46400f56f64d2f6f3bec58d1120b9995207720025f
+      livenessProbe:
+        exec:
+          command:
+          - /app/healthcheck
+        failureThreshold: 3
+        periodSeconds: 20
+        timeoutSeconds: 5
+      name: notification-service
+      ports:
+      - containerPort: 8084
+        name: https
+      readinessProbe:
+        exec:
+          command:
+          - /app/healthcheck
+        periodSeconds: 10
+        timeoutSeconds: 5
+      resources:
+        limits:
+          cpu: '1'
+          memory: 512Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        readOnlyRootFilesystem: true
+        seccompProfile:
+          type: RuntimeDefault
+      startupProbe:
+        exec:
+          command:
+          - /app/healthcheck
+        failureThreshold: 12
+        periodSeconds: 5
+        timeoutSeconds: 5
+      volumeMounts:
+      - mountPath: /run/astra/pg-ca
+        name: postgres-ca
+        readOnly: true
+      - mountPath: /run/astra/notification-server
+        name: notification-server
+        readOnly: true
+      - mountPath: /run/astra/notification-ca
+        name: notification-ca
+        readOnly: true
+      - mountPath: /run/astra/notification-health
+        name: notification-health
+        readOnly: true
+      - mountPath: /run/astra/notification-ticket
+        name: notification-ticket
+        readOnly: true
+    enableServiceLinks: false
+    imagePullSecrets:
+    - name: release-pull
+    securityContext:
+      fsGroup: 65532
+      runAsGroup: 65532
+      runAsNonRoot: true
+      runAsUser: 65532
+    serviceAccountName: notification-service
+    terminationGracePeriodSeconds: 10
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: postgres-ca
+      secret:
+        defaultMode: 292
+        secretName: postgres-public-ca
+    - name: notification-server
+      secret:
+        defaultMode: 288
+        secretName: notification-server-tls
+    - name: notification-ca
+      secret:
+        defaultMode: 288
+        secretName: notification-upstream-ca
+    - name: notification-health
+      secret:
+        defaultMode: 288
+        secretName: notification-health-tls
+    - name: notification-ticket
+      secret:
+        defaultMode: 288
+        secretName: notification-ticket-key
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: '-2'
+  labels:
+    app.kubernetes.io/name: migrate-notification
+    astracode.io/environment: s2
+    astracode.io/template: migrate-notification
+  name: migrate-notification
+  namespace: astracode-app
+spec:
+  activeDeadlineSeconds: 600
+  backoffLimit: 0
+  completions: 1
+  parallelism: 1
+  suspend: false
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: migrate-notification
+        astracode.io/template: migrate-notification
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: astracode.io/node-role
+                operator: In
+                values:
+                - app
+      automountServiceAccountToken: false
+      containers:
+      - command:
+        - python3
+        - /platform/gitops-migrate.py
+        env:
+        - name: ASTRA_POD_UID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+        - name: PGSERVICEFILE
+          value: /run/astra/control/pg_service.conf
+        - name: ASTRA_RELEASE_SOURCE
+          valueFrom:
+            configMapKeyRef:
+              key: source
+              name: notification-native-release-f7g4bfm9t4
+        - name: PYTHONDONTWRITEBYTECODE
+          value: '1'
+        - name: ASTRA_RELEASE_FORMAT
+          valueFrom:
+            configMapKeyRef:
+              key: release_format
+              name: notification-native-release-f7g4bfm9t4
+        - name: ASTRA_MIGRATION_SCOPE
+          value: notification
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:b1db95280ef7db0163a15635abfda9edd58535311c64684f451efa6ce77ad9b5
+        name: migrate
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 65532
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /run/astra/control
+          name: control
+          readOnly: true
+        - mountPath: /run/astra/api
+          name: api
+          readOnly: true
+        - mountPath: /tmp
+          name: tmp
+        - mountPath: /run/astra/pg-ca
+          name: postgres-ca
+          readOnly: true
+        - mountPath: /etc/astracode/postgres-ca.crt
+          name: postgres-ca
+          readOnly: true
+          subPath: ca.crt
+      enableServiceLinks: false
+      imagePullSecrets:
+      - name: release-pull
+      restartPolicy: Never
+      securityContext:
+        fsGroup: 65532
+        runAsNonRoot: true
+      serviceAccountName: migrate-notification
+      tolerations:
+      - effect: NoExecute
+        key: node.kubernetes.io/not-ready
+        operator: Exists
+        tolerationSeconds: 300
+      - effect: NoExecute
+        key: node.kubernetes.io/unreachable
+        operator: Exists
+        tolerationSeconds: 300
+      volumes:
+      - name: control
+        secret:
+          defaultMode: 288
+          secretName: migrate-control
+      - name: api
+        projected:
+          defaultMode: 288
+          sources:
+          - serviceAccountToken:
+              expirationSeconds: 600
+              path: token
+          - configMap:
+              items:
+              - key: ca.crt
+                path: ca.crt
+              name: kube-root-ca.crt
+      - emptyDir:
+          sizeLimit: 32Mi
+        name: tmp
+      - name: postgres-ca
+        secret:
+          defaultMode: 292
+          secretName: postgres-public-ca
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+    astracode.io/activation: authorized
+  labels:
+    astracode.io/environment: s2
+  name: approved-migrate-notification
+  namespace: astracode-app
+template:
+  metadata:
+    labels:
+      app.kubernetes.io/name: migrate-notification
+      astracode.io/template: migrate-notification
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: astracode.io/node-role
+              operator: In
+              values:
+              - app
+    automountServiceAccountToken: false
+    containers:
+    - command:
+      - python3
+      - /platform/gitops-migrate.py
+      env:
+      - name: ASTRA_POD_UID
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.uid
+      - name: PGSERVICEFILE
+        value: /run/astra/control/pg_service.conf
+      - name: ASTRA_RELEASE_SOURCE
+        valueFrom:
+          configMapKeyRef:
+            key: source
+            name: notification-native-release-f7g4bfm9t4
+      - name: PYTHONDONTWRITEBYTECODE
+        value: '1'
+      - name: ASTRA_RELEASE_FORMAT
+        valueFrom:
+          configMapKeyRef:
+            key: release_format
+            name: notification-native-release-f7g4bfm9t4
+      - name: ASTRA_MIGRATION_SCOPE
+        value: notification
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:b1db95280ef7db0163a15635abfda9edd58535311c64684f451efa6ce77ad9b5
+      name: migrate
+      resources:
+        limits:
+          cpu: '1'
+          memory: 512Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      volumeMounts:
+      - mountPath: /run/astra/control
+        name: control
+        readOnly: true
+      - mountPath: /run/astra/api
+        name: api
+        readOnly: true
+      - mountPath: /tmp
+        name: tmp
+      - mountPath: /run/astra/pg-ca
+        name: postgres-ca
+        readOnly: true
+      - mountPath: /etc/astracode/postgres-ca.crt
+        name: postgres-ca
+        readOnly: true
+        subPath: ca.crt
+    enableServiceLinks: false
+    imagePullSecrets:
+    - name: release-pull
+    restartPolicy: Never
+    securityContext:
+      fsGroup: 65532
+      runAsNonRoot: true
+    serviceAccountName: migrate-notification
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: control
+      secret:
+        defaultMode: 288
+        secretName: migrate-control
+    - name: api
+      projected:
+        defaultMode: 288
+        sources:
+        - serviceAccountToken:
+            expirationSeconds: 600
+            path: token
+        - configMap:
+            items:
+            - key: ca.crt
+              path: ca.crt
+            name: kube-root-ca.crt
+    - emptyDir:
+        sizeLimit: 32Mi
+      name: tmp
+    - name: postgres-ca
+      secret:
+        defaultMode: 292
+        secretName: postgres-public-ca
+---
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: migrate-notification
+  namespace: astracode-app
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  name: migration-notification-quiesce
+  namespace: astracode-app
+rules:
+- apiGroups:
+  - apps
+  resourceNames:
+  - notification-service
+  resources:
+  - deployments/scale
+  verbs:
+  - get
+  - patch
+- apiGroups:
+  - ''
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  name: migration-notification-quiesce
+  namespace: astracode-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: migration-notification-quiesce
+subjects:
+- kind: ServiceAccount
+  name: migrate-notification
+  namespace: astracode-app
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  name: astracode-notification-migration-node-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: astracode-migration-node-reader
+subjects:
+- kind: ServiceAccount
+  name: migrate-notification
+  namespace: astracode-app
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: migrate-notification
+  namespace: astracode-app
+spec:
+  egress:
+  - ports:
+    - port: 5432
+      protocol: TCP
+    to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: astracode-app
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: postgres
+  - ports:
+    - port: 53
+      protocol: TCP
+    - port: 53
+      protocol: UDP
+    to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+  ingress: []
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: migrate-notification
+  policyTypes:
+  - Ingress
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  name: migration-api-notification
+  namespace: astracode-app
+spec:
+  egress:
+  - ports:
+    - port: 443
+      protocol: TCP
+    - port: 6443
+      protocol: TCP
+    to:
+    - ipBlock:
+        cidr: 10.43.0.1/32
+    - ipBlock:
+        cidr: 10.72.0.4/32
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: migrate-notification
+  policyTypes:
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: postgres-from-migrate-notification
+  namespace: astracode-app
+spec:
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: migrate-notification
+    ports:
+    - port: 5432
+      protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  policyTypes:
+  - Ingress
+---
+apiVersion: v1
+data:
+  bundle: sha256:d439420805250fa2f372159405c7a53c5442c1a66132e2a38329e642aec2f5f4
+  release_format: application/vnd.astracode.release.v3+json
+  source: 00d7ac069f88bcf90a5673be577429e744aaaeb3
+immutable: true
+kind: ConfigMap
+metadata:
+  annotations:
+    argocd.argoproj.io/compare-options: IgnoreExtraneous
+    argocd.argoproj.io/sync-wave: '-5'
+  labels:
+    astracode.io/environment: s2
+  name: notification-native-release-f7g4bfm9t4
+  namespace: astracode-app

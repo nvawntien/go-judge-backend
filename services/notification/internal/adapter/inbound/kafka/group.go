@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/IBM/sarama"
+	"go-judge-system/pkg/config"
+	sharedkafka "go-judge-system/pkg/kafka"
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka/base"
 	"go-judge-system/services/notification/internal/domain"
 	"go-judge-system/services/notification/internal/domain/entity"
@@ -19,9 +21,12 @@ const ModerationGroupID = "notification-moderation-v1"
 
 // OpenModerationGroup reuses the existing broker protocol/topology. Source/topic
 // identity is additionally checked by the accepted decoder for every record.
-func OpenModerationGroup(ctx context.Context, rawBrokers string) (sarama.ConsumerGroup, error) {
+func OpenModerationGroup(ctx context.Context, profile config.KafkaConfig) (sarama.ConsumerGroup, error) {
+	if ctx.Err() != nil {
+		return nil, domain.ErrUnavailable
+	}
 	var brokers []string
-	for _, raw := range strings.Split(rawBrokers, ",") {
+	for _, raw := range strings.Split(profile.Brokers, ",") {
 		broker := strings.TrimSpace(raw)
 		if broker == "" {
 			return nil, domain.ErrUnavailable
@@ -46,7 +51,7 @@ func OpenModerationGroup(ctx context.Context, rawBrokers string) (sarama.Consume
 	cfg.Consumer.Group.Rebalance.GroupStrategies = []sarama.BalanceStrategy{sarama.NewBalanceStrategyRoundRobin()}
 	cfg.Consumer.Group.Rebalance.Timeout = 10 * time.Second
 	cfg.Consumer.Group.Rebalance.Retry.Max = 1
-	if ctx.Err() != nil {
+	if sharedkafka.ConfigureTransport(cfg, profile) != nil || ctx.Err() != nil {
 		return nil, domain.ErrUnavailable
 	}
 	type opened struct {

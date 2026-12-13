@@ -195,7 +195,7 @@ patches:
     {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory":
     "256Mi"}}}]'
 - patch: "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: argocd-cmd-params-cm\n\
-    data:\n  server.insecure: 'true'\n  server.rootpath: /argocd\n  server.basehref:\
+    data:\n  controller.sync.timeout.seconds: '900'\n  server.insecure: 'true'\n  server.rootpath: /argocd\n  server.basehref:\
     \ /argocd\n"
 - patch: "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: argocd-cm\ndata:\n \
     \ url: https://staging.astracode.app/argocd\n  users.anonymous.enabled: 'false'\n\

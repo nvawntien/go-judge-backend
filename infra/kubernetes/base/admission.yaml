@@ -1115,16 +1115,16 @@ spec:
     expression: object.metadata.labels["astracode.io/template"]
   validations:
   - expression: (object.metadata.namespace == "astracode-app" && variables.label in ["auth-service", "envoy", "kafka",
-      "minio", "kafka-init", "migrate", "postgres", "problem-service", "redis", "submission-service", "website",
+      "minio", "kafka-init", "migrate", "migrate-notification", "postgres", "problem-service", "redis", "submission-service", "website",
       "alloy", "victorialogs", "prometheus", "grafana"] || object.metadata.namespace == "astracode-judge" && variables.label
       in ["judge-worker"])
   - expression: object.kind == "Pod" || object.spec.template.metadata.labels["astracode.io/template"] == variables.label
   - expression: object.kind != "Deployment" || object.metadata.name == variables.label
   - expression: object.kind == "Deployment" || object.metadata.labels["app.kubernetes.io/name"] == variables.label
-  - expression: object.kind != "Job" || (variables.label in ["kafka-init","migrate"] && object.metadata.name ==
+  - expression: object.kind != "Job" || (variables.label in ["kafka-init","migrate","migrate-notification"] && object.metadata.name ==
       variables.label && object.spec.parallelism == 1 && object.spec.completions == 1 && object.spec.backoffLimit
       == 0 && object.spec.activeDeadlineSeconds <= 600)
-  - expression: object.kind != "Deployment" || !(variables.label in ["kafka-init","migrate"])
+  - expression: object.kind != "Deployment" || !(variables.label in ["kafka-init","migrate","migrate-notification"])
   - expression: object.kind != "Job" || request.userInfo.username != "astra-poller" || variables.label == "migrate"
 ---
 apiVersion: admissionregistration.k8s.io/v1
@@ -1861,3 +1861,23 @@ spec:
   policyName: astra-release-configmaps
   validationActions:
   - Deny
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: astracode-workloads-migrate-notification
+spec:
+  policyName: astracode-workloads
+  validationActions:
+  - Deny
+  paramRef:
+    name: approved-migrate-notification
+    namespace: astracode-app
+    parameterNotFoundAction: Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: astracode-app
+    objectSelector:
+      matchLabels:
+        astracode.io/template: migrate-notification
