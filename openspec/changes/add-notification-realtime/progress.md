@@ -10,11 +10,13 @@
 - Go 1.25.8 make test-notification-unit SLICE=realtime, go test -race for the Realtime handler and PostgreSQL adapter, and tagged notification_fixture race compilation passed. Lifecycle consistency passed for eight children and 52 tasks.
 - Go 1.25.8 and Node 22.24.0 make test passed with IPv4-first networking, including 921 frontend tests, production build and strict OpenSpec 40/40.
 
+- At 8b97c46e516f7aa7c19a560ac310f25fe36085d6, make test-notification-db SLICE=realtime-revision passed TestRevisionLiveSnapshotIsolation, TestRevisionLiveCommittedPolling, TestRevisionLiveVisibilityAndAuthorization and TestRevisionLiveCanceledSnapshotReleasesConnection (19.865746s supervisor). SLICE=realtime passed TestRealtimeReplicaAcceptance including member_feature_assertions (66.250775s supervisor). Both used the registered local PostgreSQL 15.6 fixture, zero skips, verified cleanup. Receipt ordering keeps the independent PR99 ledger delta mergeable.
+
 ## Broken or unverified
 - C05 requires genuine Foundation readiness. C06 requires accepted C05, published F-READY and separately authorized measurement on the final pinned artifacts. No C06 run, capacity claim, live delivery or lifecycle acceptance.
 
 ## Next action
-- Verify the registered revision and two-replica scenarios against the committed schema 4 integration. Obtain independent review and current hosted CI. Verify genuine committed events, reconnect and logout through staging.
+- Obtain independent review and current hosted CI. Verify genuine committed events, reconnect and logout through staging.
 
 ## Notes for the reviewer
 - PR212 owns current HTTP composition. PR99 separately preserves the Inbox evidence. This delta changes only Realtime tests and lifecycle records.

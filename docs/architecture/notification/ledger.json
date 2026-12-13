@@ -1613,6 +1613,32 @@
       "synthetic": false,
       "change_id": "add-notifications-core"
     },
+    "realtime-gate1": {
+      "kind": "gate1_review",
+      "subject_sha": "4e62933fb2f292262908b4a757a635773caf55f6",
+      "reference": "https://github.com/nvawntien/astracode/pull/101#issuecomment-7487202711",
+      "verified_by": "Codex recording explicit Orchestrator instruction",
+      "verified_at": "2026-12-07T15:37:08.643764Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "C01\u2013C04 local implementation and deterministic fixtures only; independent reviewer identity not supplied; not a GitHub approval",
+      "synthetic": false,
+      "change_id": "add-notification-realtime",
+      "author": "Codex 4 (proposal checkpoint)",
+      "reviewer": "Orchestrator reporting independent technical review PASS; reviewer identity not supplied"
+    },
+    "realtime-apply": {
+      "kind": "apply_authorization",
+      "subject_sha": "4e62933fb2f292262908b4a757a635773caf55f6",
+      "reference": "https://github.com/nvawntien/astracode/pull/101#issuecomment-7487202711",
+      "verified_by": "Codex recording explicit Orchestrator instruction",
+      "verified_at": "2026-12-07T15:37:08.643764Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "C01\u2013C04 local implementation and deterministic fixtures only; independent reviewer identity not supplied; not a GitHub approval",
+      "synthetic": false,
+      "change_id": "add-notification-realtime"
+    },
     "smtp-gate1-technical": {
       "kind": "gate1_review",
       "subject_sha": "f69ffeadf02363830749ea4c82b7e50f00ae4fd4",
@@ -1652,32 +1678,6 @@
       "scope": "Auth-owner approval and bounded isolated S01\u2013S04 source Apply; no other owner readiness, GitHub approval, merge or deployment",
       "synthetic": false,
       "change_id": "extract-shared-smtp-transport"
-    },
-    "realtime-gate1": {
-      "kind": "gate1_review",
-      "subject_sha": "4e62933fb2f292262908b4a757a635773caf55f6",
-      "reference": "https://github.com/nvawntien/astracode/pull/101#issuecomment-7487202711",
-      "verified_by": "Codex recording explicit Orchestrator instruction",
-      "verified_at": "2026-12-07T15:37:08.643764Z",
-      "verification_method": "orchestrator_instruction",
-      "result": "approved",
-      "scope": "C01\u2013C04 local implementation and deterministic fixtures only; independent reviewer identity not supplied; not a GitHub approval",
-      "synthetic": false,
-      "change_id": "add-notification-realtime",
-      "author": "Codex 4 (proposal checkpoint)",
-      "reviewer": "Orchestrator reporting independent technical review PASS; reviewer identity not supplied"
-    },
-    "realtime-apply": {
-      "kind": "apply_authorization",
-      "subject_sha": "4e62933fb2f292262908b4a757a635773caf55f6",
-      "reference": "https://github.com/nvawntien/astracode/pull/101#issuecomment-7487202711",
-      "verified_by": "Codex recording explicit Orchestrator instruction",
-      "verified_at": "2026-12-07T15:37:08.643764Z",
-      "verification_method": "orchestrator_instruction",
-      "result": "approved",
-      "scope": "C01\u2013C04 local implementation and deterministic fixtures only; independent reviewer identity not supplied; not a GitHub approval",
-      "synthetic": false,
-      "change_id": "add-notification-realtime"
     }
   },
   "adrs": {
