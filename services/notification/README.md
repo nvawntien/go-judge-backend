@@ -76,15 +76,15 @@ route activation remain integration/platform gates. The Foundation server does n
 
 Permanent evidence: [Apply authority](../../docs/architecture/notification/foundation-apply-evidence.md),
 [authorized SQL result](../../docs/architecture/notification/evidence/add-notifications-core/owning-sql.json).
-F-READY stays unpublished until independent Gate2, normal merge/staging/archive/post-merge CI and accountable
-publication. A later publication commit records a verified ancestor `ready_commit`; members branch from a verified
-develop commit containing that record, checked by `scripts/notification/member-baseline.py`, not the earlier
-pre-publication checkpoint. No deployment, activation, merge or archive is authorized by this README.
+The [Foundation ledger](../../docs/architecture/notification/ledger.json) records the protected merge,
+accepted staging trial, official archive and F-READY baseline `c3790d870170f7f60c027bb4a6162cdac66bed09`.
+Use `scripts/notification/member-baseline.py` to verify a develop commit containing this publication.
+Each feature keeps its own activation requirements.
 
-## Disabled staging dependency
+## Historical disabled staging dependency
 
 The owning Dockerfile and local exec health/schema probe are registered in the combined V3 release
-inventory and the protected S2 staging render. Notification remains at zero replicas, default-disabled,
+inventory and the protected S2 staging render. The original profile kept Notification at zero replicas, default-disabled,
 with no public Service/Ingress/route or business worker. Historical V1 and M0-14 V2 retain their own exact
 inventories; V3 adds Notification/schema2 as the fourth database owner and preserves monitoring behavior.
 See the [release compatibility contract](../../docs/architecture/notification/delivery/README.md).
@@ -96,8 +96,7 @@ New packages default to complete reader format2; historical format1 artifacts re
 incompatible current-source format1 emission rejects. No host package or protected executor was installed.
 
 F01–F09 historical source acceptance remains9/9; the new reconciliation has [Codex10 technical PASS](https://github.com/nvawntien/astracode/pull/95#issuecomment-7592830408).
-Required cross-tool/human review and protected Gate2 remain outstanding. Actual managed identities/TLS, bootstrap, same-map V3 fallback,
-reader/executor promotion, disabled staging, archive/postmerge and F-READY publication remain separately gated.
+The later schema 4 trial and its restoration are recorded separately in the Foundation ledger.
 Source checks and image builds do not prove managed or staging acceptance. No old resource grant is reused.
 
 ## Effect-target repair schema3

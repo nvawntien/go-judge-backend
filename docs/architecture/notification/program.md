@@ -24,14 +24,21 @@ design, tasks and progress, and exclusive behavioral delta or explicit structura
 | integration / integrate-notifications-core | Central integration | Reviewed feature merges; approved GOV-01 timing if archives pending | NC-01/06/09 | I01–I07 |
 | smtp / extract-shared-smtp-transport | Central Auth/shared transport | Own Gate 1; Auth regression boundary | Structural refactor, skip_specs | S01–S05 |
 
-**Foundation F01–F09 source acceptance is9/9; independent technical Gate2 accepted at f437e1b6. Formal protected review/merge and staging/archive/F-READY remain pending. Member progress remains authoritative in child PRs.** Twelve requirement identifiers and T01–T14 program-card identifiers remain
+**Foundation F01–F09 are complete and archived. Member progress remains authoritative in child PRs.** Twelve requirement identifiers and T01–T14 program-card identifiers remain
 stable. Proposals are under `openspec/changes/<change-id>`; after official archive their dated locations are
 resolved by change ID, not hardcoded active-directory links. The planning checker supports either location.
 There is no copied behavioral requirement in two child deltas. Canonical specs/Accepted ADRs/events are untouched.
 
 ## Foundation Ready
 
-**Actual F-READY commit: UNPUBLISHED (`null` in ledger). Do not branch implementation from the proposal head.**
+**F-READY is published at [`c3790d870170f7f60c027bb4a6162cdac66bed09`](https://github.com/nvawntien/astracode/commit/c3790d870170f7f60c027bb4a6162cdac66bed09).**
+[PR95](https://github.com/nvawntien/astracode/pull/95) placed the implementation.
+The [accepted staging receipt](https://github.com/nvawntien/astracode/pull/220#issuecomment-7668410085)
+covers disabled schema 4, automatic recovery and restoration of Inbox and Realtime.
+[PR221](https://github.com/nvawntien/astracode/pull/221) placed the official archive.
+[Postmerge verification](https://github.com/nvawntien/astracode/actions/runs/49084151463) and
+the [ledger](ledger.json) bind the baseline to the reviewed REST and tool hashes.
+Use a verified develop commit containing this publication for member integration.
 
 The source-only V3 reconciliation is verified at `5060de6ca718474ac9f20cfd253e99fe3b06f3cc`
 against develop `9b3c1f7c`; all ten shared Platform conflicts are resolved. Actual
@@ -130,10 +137,7 @@ separate multi-replica gate is approved; local two-replica tests are evidence on
 
 ## Evidence and status
 
-Independent focused review at `5d60b1f851f82958e49eba6fa1215951950cf720` supports M110-R01–R06 at the design/planning level. R07 is addressed for final Foundation-only review; R08 is withdrawn. ADR-0015 is Accepted and exact directory/counts-r2 owner decisions are recorded; other owner/readiness gates remain pending; digest direction, realtime/client sequencing and narrow GOV-01 are now approved. Foundation Gate 1/Apply are explicitly approved; independent technical Foundation Gate2 is accepted atf437e1b6; formal GitHub review/last-push approval and normal lifecycle remain pending. Current actual
-verification and exact pushed head are recorded in PR #95 and [refinement disposition](review-refinement.md).
-This Foundation PR records central work and shared receipts; actual member implementation/task evidence remains separately owned on child PRs. No deployment or managed email.
-
+Independent focused review at `5d60b1f851f82958e49eba6fa1215951950cf720` supports M110-R01–R06 at the design/planning level. R07 is addressed for final Foundation-only review; R08 is withdrawn. ADR-0015 is Accepted and exact directory/counts-r2 owner decisions are recorded; other owner/readiness gates remain pending; digest direction, realtime/client sequencing and narrow GOV-01 are now approved. The [refinement disposition](review-refinement.md) preserves the original Foundation review history.
 
 ## Foundation Apply checkpoint
 
@@ -143,8 +147,7 @@ its task checkbox and its exclusive `children/<change-id>.json` record. The cent
 scope and gate/lifecycle receipts; child owners submit task evidence without a shared-ledger edit. Commit the
 two child-owned paths together; permanent CI rejects partial or foreign updates. See the validation README.
 
-Foundation source acceptance is complete, but F-READY remains unpublished and formal protected Gate2,
-merge, staging, archive and post-merge verification are still pending. See [Foundation implementation](../../../services/notification/README.md).
+The archived Foundation evidence remains available through the ledger. See [Foundation implementation](../../../services/notification/README.md).
 
 ## Focused Gate 2 corrections
 
@@ -160,8 +163,7 @@ native-owner gates and member ownership remain unchanged.
 The [provisional manifest](dev-ready.json) and [onboarding](onboarding.md#approved-limited-dev-ready-fallback)
 pin an independently reviewable local candidate at b058120. The Orchestrator approved limited local use; it is **not F-READY or lifecycle completion**.
 It does not alter F-READY, task accounting or Gate1. The validator permits only explicitly bound A/B/C local
-implementation after each child Gate1/Apply and rejects provisional merge/staging/archive. Feature merge/staging/archive/activation stay blocked
-until actual Foundation dependencies. R10 implementation continues independently.
+implementation after each child Gate1/Apply and rejects provisional merge/staging/archive. The verified F-READY publication supersedes this provisional baseline.
 
 ## Assignment and implementation references
 
@@ -233,9 +235,7 @@ prerequisite, not a repeated Orchestrator authorization gate. Larger/managed cam
   incident holds the position, no automatic acknowledgement/skip. B03/B05 candidate sourceac49e47d has actual
   SQL evidence; source-only promotion/catalog/grants/startup and Member3's concrete BatchStore agreement
   remain central/affected-owner work before schema/helper adoption. Never edit00001/00002 or fabricate that agreement.
-- F01–F09 source acceptance remains9/9, not F-READY. Protected formal review/last-push approval, merge,
-  authorized staging/archive and postmerge publication remain real lifecycle blockers, not blockers to the
-  standing local member work. ready_commit stays null. Managed email and all unproven workers stay disabled.
+- All eight provisional hashes matched the F-READY baseline. Managed email and unproven workers stay disabled.
 
 Members record blockers and exact test evidence in their own progress.md and namespaced child record;
 central owns shared ledger/migrations/interfaces/generation/selectors. Share actual committed test names and
