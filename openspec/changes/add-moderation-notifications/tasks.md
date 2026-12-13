@@ -16,7 +16,7 @@ review/merge/activation waiver. Partial work/evidence never completes a whole ta
 
   **Completion evidence:** Committed implementation ancestor, actual commands/test names/results/skips and owned diff; update this checkbox and existing namespaced child receipt together only when all criteria pass. Record partial/blocker state in progress.md.
 
-- [ ] 1.2 B02 Apply atomic receipts/effects through shared partition infrastructure. Verify: Concurrent duplicate/version replay/commit-offset gap; known-field conflict quarantine; no direct MarkMessage on a later unresolved partition record. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.2 B02 Apply atomic receipts/effects through shared partition infrastructure. Verify: Concurrent duplicate/version replay/commit-offset gap; known-field conflict quarantine; no direct MarkMessage on a later unresolved partition record. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-03 plus Foundation at-most-once/partition invariants, NFR-R04. B01 and frozen EffectUnitOfWork/Store/Frontier. Full actual transaction/broker proof remains separately gated.
 

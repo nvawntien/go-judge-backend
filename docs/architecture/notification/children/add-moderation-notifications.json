@@ -7,8 +7,8 @@
       "evidence": "moderation.B01.436c7336c513"
     },
     "B02": {
-      "status": "pending",
-      "evidence": null
+      "status": "complete",
+      "evidence": "moderation.B02.b3ce9615489b"
     },
     "B03": {
       "status": "pending",
@@ -50,6 +50,24 @@
         "Windows Go 1.25.8, services/notification: go test -race -count=1 ./internal/application/usecase/moderation/... ./internal/adapter/inbound/kafka/... ./internal/contracttest/moderation (PASS; no B01 skips)",
         "OpenSpec 1.13.0: openspec validate add-moderation-notifications --strict --no-interactive (PASS)",
         "OpenSpec 1.13.0: openspec validate --all --strict --no-interactive (21 passed)"
+      ],
+      "synthetic": false
+    },
+    "moderation.B02.b3ce9615489b": {
+      "kind": "task_acceptance",
+      "task_id": "B02",
+      "change_id": "add-moderation-notifications",
+      "subject_sha": "b3ce9615489b914992a50048c8307c8e6375fdc0",
+      "reference": "openspec/changes/add-moderation-notifications/progress.md",
+      "verified_by": "Notification integration owner executing the registered fixtures",
+      "verified_at": "2026-12-13T05:06:55Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "NC-03 atomic receipt, effects, version, replay and partition acknowledgement. Approved conflict policy https://github.com/nvawntien/astracode/pull/104#issuecomment-7512524123. Separate disposable PostgreSQL and Kafka runs, no staging claim.",
+      "commands": [
+        "Go 1.25.8 go test -race -count=1 -run \"TestPartitionFrontier|TestModerationClaim\" ./internal/adapter/inbound/kafka/... PASS for numeric gaps, stale generations, durable prefix, commit without offset and replay.",
+        "make test-notification-db SLICE=coordination PASS including TestModerationSQLAtomicity (20 concurrent duplicates, writer and deferred commit failure, rollback), TestModerationSQLReplayAndConflict (empty effect, unsupported, malformed, unselected and conflicting known fields), TestModerationSQLPrivacy and TestManagedRuntimeRoleSQL. No skips.",
+        "bash scripts/test-notification-kafka.sh PASS TestModerationKafkaRebalanceReplayAndHold including production_runtime_binding. No skips."
       ],
       "synthetic": false
     }
