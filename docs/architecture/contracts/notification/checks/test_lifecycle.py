@@ -59,7 +59,8 @@ class Fixture:
         self.adr()
         for s in self.m['native']['sets']:
             s['state']='approved';s['approved_hashes']=self.m['native_hashes'][s['id']]
-            s['review_evidence']=self.ev('native_review',artifact_hashes=s['approved_hashes']);s['generation_evidence']=self.ev('native_generation',source_hashes=s['approved_hashes'])
+            s['review_evidence']=self.ev('native_review',artifact_hashes=s['approved_hashes'])
+            if s['id']!='notification-core':s['generation_evidence']=self.ev('native_generation',source_hashes=s['approved_hashes'])
     def publication(self):
         self.foundation();self.natives()
         self.approve('smtp');self.start('smtp');self.complete('smtp');self.merge('smtp');self.stage('smtp');self.prepare_archive('smtp');self.archive('smtp')
@@ -83,8 +84,17 @@ class ProductDelivery(unittest.TestCase):
             from lifecycle import validate_assembly
             with self.assertRaisesRegex(ValueError,'missing assembly source'):validate_assembly(f.m)
             del f.m['root']
-        f.m['native']['sets'][0]['generation_evidence']=None
+        next(s for s in f.m['native']['sets'] if s['id']=='auth-email')['generation_evidence']=None
         with self.assertRaisesRegex(ValueError,'approved native generation'):f.check()
+
+    def test_assembly_accepts_rest_only_core_and_rejects_wrong_pin(self):
+        f=Fixture();f.foundation();f.natives()
+        core=next(s for s in f.m['native']['sets'] if s['id']=='notification-core')
+        self.assertIsNone(core.get('generation_evidence'))
+        f.m['task_states']['integration']['I01']=True
+        f.check()
+        core['approved_hashes']={'@notification-rest':'0'*64}
+        with self.assertRaisesRegex(ValueError,'approved REST core'):f.check()
 
     def test_c05_operational_record_without_gate_history(self):
         f=Fixture();f.foundation();f.task('realtime',4);f.check()

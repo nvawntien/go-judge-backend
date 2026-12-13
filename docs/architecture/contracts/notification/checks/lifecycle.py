@@ -153,9 +153,13 @@ def validate_assembly(model):
     # Review, CI and placement on develop are checked by GitHub. Offline, check
     # the candidate tree and pinned contracts, never infer ancestry from files.
     need(model['ledger']['foundation']['published'],'assembly requires F-READY')
-    need(model['rest']['contracts']['notification-rest']['state'] in ('reviewed','published'),'assembly requires reviewed REST')
+    rest=model['rest']['contracts']['notification-rest']
+    core=next((s for s in model['native']['sets'] if s['id']=='notification-core'),None)
+    need(rest['state'] in ('reviewed','published') and core and core['state']=='approved'
+         and core['approved_hashes']=={'@notification-rest':rest['sha256']},'assembly requires approved REST core')
+    contract_ref(model,'notification-rest',{'revision':rest['revision'],'sha256':rest['sha256']})
     approved={s['id'] for s in model['native']['sets'] if s['state']=='approved' and s.get('generation_evidence')}
-    need({'notification-core','digest-directory','digest-counts','contest-reminder','auth-email'}<=approved,
+    need({'digest-directory','digest-counts','contest-reminder','auth-email'}<=approved,
          'assembly requires approved native generation')
     if 'root' in model:
         service=model['root']/'services/notification'
