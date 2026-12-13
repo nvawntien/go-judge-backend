@@ -29,6 +29,53 @@ def nodes(ready=True):
         for role in ("app", "judge")]}
 
 
+class ControlSessionDiagnostics(unittest.TestCase):
+    def session(self, program):
+        from coordinator import Session
+        popen = subprocess.Popen
+        def child(argv, **kwargs):
+            self.assertEqual(argv[0], "psql")
+            return popen([sys.executable, "-c", program], **kwargs)
+        with patch("coordinator.subprocess.Popen", side_effect=child):
+            session = Session("auth")
+        self.addCleanup(session.close)
+        return session
+
+    def test_failure_reports_only_fixed_class(self):
+        for marker, expected in (
+            ("service file", "service-file"), ("could not translate host name", "dns"),
+            ("root certificate", "tls"), ("password authentication failed", "authentication"),
+            ("permission denied", "authorization"), ("Connection refused", "transport"),
+            ("could not look up local user", "identity"), ("ERROR: syntax error", "sql"),
+            ("unrecognized", "unknown"),
+        ):
+            with self.subTest(expected=expected):
+                session = self.session(
+                    "import sys; sys.stdin.readline(); "
+                    f"sys.stderr.write('psql: error: {marker} PRIVATE_MARKER')"
+                    if expected != "unknown" else
+                    "import sys; sys.stdin.readline(); sys.stderr.write('PRIVATE_MARKER')"
+                )
+                with self.assertRaises(GateError) as error:
+                    session.query("SELECT 1")
+                self.assertEqual(str(error.exception), f"auth control session failed ({expected})")
+                self.assertFalse(session._reader.is_alive())
+
+    def test_drain_large_non_utf8_diagnostic_and_preserve_query_protocol(self):
+        session = self.session(
+            "import sys; sys.stdin.readline(); "
+            "sys.stderr.buffer.write(bytes([255]) * 262144); "
+            "print('ok'); print(sys.stdin.readline().split()[1], flush=True)"
+        )
+        self.assertEqual(session.query("SELECT 1"), "ok")
+
+    def test_child_exit_before_write_stays_sanitized(self):
+        session = self.session("import sys; sys.stderr.write('PRIVATE_MARKER')")
+        session.child.wait(timeout=5)
+        with self.assertRaisesRegex(GateError, r"^auth control session failed \(unknown\)$"):
+            session.query("SELECT 1")
+
+
 class NativeMigration(unittest.TestCase):
     def test_first_v3_rollout_requires_verified_zero_schema_and_no_pods(self):
         for fault in (None, "established", "pods", "permission", "transport", "node-loss", "missing-core", "uncertain-404"):
