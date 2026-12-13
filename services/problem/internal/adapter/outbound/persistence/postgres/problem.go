@@ -177,8 +177,13 @@ func (r *problemRepository) WithLockedProblem(ctx context.Context, id int64, mut
 			return domain.ErrInternalServer.Wrap(err)
 		}
 		txCtx := context.WithValue(ctx, problemTxKey{}, tx)
+		publicationFailure := &reviewFailure{}
+		txCtx = context.WithValue(txCtx, reviewFailureKey{}, publicationFailure)
 		if err := mutate(txCtx, toProblemEntity(&row, tags[id])); err != nil {
 			return err
+		}
+		if publicationFailure.err != nil {
+			return publicationFailure.err
 		}
 		readyToCommit = true
 		return nil

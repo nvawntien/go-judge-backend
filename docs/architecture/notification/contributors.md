@@ -1,7 +1,7 @@
 # Contributor ownership and stable program cards
 
 The Orchestrator directs A: Inbox/UI, B: Moderation/Digest and C: Realtime as initial human streams.
-Foundation, SMTP refactor, complex delivery/authorization and integration stay central. No named assignment.
+Foundation, SMTP refactor, complex delivery/authorization and integration stay central. Assignment authority is GitHub Issues [96](https://github.com/nvawntien/astracode/issues/96), [97](https://github.com/nvawntien/astracode/issues/97), and [98](https://github.com/nvawntien/astracode/issues/98); the generic roles below are not per-person assignment records. Each child design/tasks/progress owns its implementation plan, verification and current blockers; no personal prompts or duplicate Gate1 checklists are published here.
 Read [program and actual child map](program.md), [onboarding](onboarding.md), [ledger](ledger.json),
 [shared Actor policy](authorization.md), [design](design.md), [persistence](persistence.md),
 [contracts](../contracts/notification/README.md) and [decisions](decisions.md).

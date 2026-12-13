@@ -29,7 +29,7 @@ def update(message):
     attempt = str(uuid.UUID(message["attempt"]))
     values = message["passwords"]
     if values is not None and (
-        set(values) != set(OWNERS)
+        set(values) not in (set(OWNERS),set(OWNERS)|{"notification"})
         or not all(
             isinstance(p, str) and re.fullmatch("[a-f0-9]{64}", p)
             for p in values.values()
@@ -56,7 +56,7 @@ def update(message):
         raise ValueError("another migration attempt requires reconciliation")
     if values is None and not previous:
         return
-    data = {name: None for name in (*OWNERS, "operation")}
+    data = {name: None for name in (*OWNERS,"notification", "operation")}
     if values is not None:
         data.update(
             {name: base64.b64encode(p.encode()).decode() for name, p in values.items()}

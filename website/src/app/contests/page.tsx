@@ -1,14 +1,13 @@
 'use client';
 
-import { ComingSoon } from '@/components/ComingSoon';
+import { AppShell, PageHeading } from '@/components/AppShell';
+import { ContestCatalog } from '@/features/contests/ContestCatalog';
 
 export default function ContestsPage() {
   return (
-    <ComingSoon
-      title="Contests"
-      subtitle="Rated rounds and contest history"
-      heading="Contests are not available yet"
-      body="No contest service is deployed behind the gateway — there is no endpoint to list rounds, register, or compute standings. Rated rounds will appear here once one exists."
-    />
+    <AppShell>
+      <PageHeading title="Contests" subtitle="Upcoming rounds and contest history" />
+      <ContestCatalog />
+    </AppShell>
   );
 }

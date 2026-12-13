@@ -180,7 +180,7 @@ describe('deterministic Inbox REST and invalidation composition', () => {
     expect(markRead).not.toBeNull();
     await act(async () => (markRead as HTMLButtonElement).click());
     expect(authView.container.textContent).toContain('0 unread');
-    expect(authView.container.querySelector('span[aria-label="Read"]')).not.toBeNull();
+    expect(authView.container.querySelector('li[data-unread="false"]')).not.toBeNull();
 
     await act(async () =>
       emit({

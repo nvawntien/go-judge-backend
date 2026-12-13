@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-12-09T12:52:20.202222+00:00",
+  "fresh_observations": {
+    "app": {
+      "reported_at": 1796820739,
+      "reader_source": "1a8bebcc5e8214e9a048244e06bdd44ccfe9d307",
+      "fields": [
+        "epoch",
+        "containers",
+        "backing",
+        "boot_id",
+        "exited",
+        "reported_at",
+        "reader",
+        "telemetry"
+      ]
+    },
+    "judge": {
+      "reported_at": 1796820739,
+      "reader_source": "1a8bebcc5e8214e9a048244e06bdd44ccfe9d307",
+      "fields": [
+        "epoch",
+        "containers",
+        "backing",
+        "boot_id",
+        "exited",
+        "reported_at",
+        "reader"
+      ]
+    }
+  },
+  "window": {
+    "closes_at": "2026-12-09T14:12:00+00:00",
+    "shutdown_at": "2026-12-09T14:14:00+00:00"
+  },
+  "renewal_checks": "All five identities;20 scoped positive/negative checks passed; no RBAC changed"
+}

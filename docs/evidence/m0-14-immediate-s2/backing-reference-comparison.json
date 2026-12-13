@@ -1,0 +1,27 @@
+{
+  "approved-postgres": {
+    "unchanged": true,
+    "A_sha256": "9cf5d795e501cef2a91e40d4063666e6900530b55508912e71c8ed76bc5f3438",
+    "C_sha256": "9cf5d795e501cef2a91e40d4063666e6900530b55508912e71c8ed76bc5f3438"
+  },
+  "approved-redis": {
+    "unchanged": true,
+    "A_sha256": "e93780ed7481a2ac26531653f398da0ac2865861ceb2baed1584238107a6490a",
+    "C_sha256": "e93780ed7481a2ac26531653f398da0ac2865861ceb2baed1584238107a6490a"
+  },
+  "approved-kafka": {
+    "unchanged": true,
+    "A_sha256": "da86a0f3d17f227104ffcb80bcd53ec557b675760dacdfb4dcd18dc45c213bfe",
+    "C_sha256": "da86a0f3d17f227104ffcb80bcd53ec557b675760dacdfb4dcd18dc45c213bfe"
+  },
+  "approved-minio": {
+    "unchanged": true,
+    "A_sha256": "27f05e3f6a6479f63f49a72062be67b0d38ef5c8e4a01e19e47ebee8f857e5ae",
+    "C_sha256": "27f05e3f6a6479f63f49a72062be67b0d38ef5c8e4a01e19e47ebee8f857e5ae"
+  },
+  "approved-kafka-init": {
+    "unchanged": true,
+    "A_sha256": "2f36bef48a50e6f20cfbe4f866cb30534f7a2ec71798acf127cd1b85030f9a83",
+    "C_sha256": "2f36bef48a50e6f20cfbe4f866cb30534f7a2ec71798acf127cd1b85030f9a83"
+  }
+}

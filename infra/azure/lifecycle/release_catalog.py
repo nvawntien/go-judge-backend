@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 
+import release_profile as profiles
 from configuration import content_digest
 from kube_rollout import APP, EXECUTION
 from node_state import RecoveryRequired
@@ -19,6 +20,7 @@ WORKLOADS = (
 )
 ARTIFACT = "application/vnd.astracode.release.v1+json"
 ARTIFACT_V2 = "application/vnd.astracode.release.v2+json"
+ARTIFACT_V3 = "application/vnd.astracode.release.v3+json"
 MONITORING = {"alloy", "victorialogs", "prometheus", "grafana"}
 
 
@@ -41,9 +43,12 @@ class Catalog:
         # operation. Independent hash checks bind the decoded bytes to that ID.
         key = (self.control.operation, requested, slot)
         if key in self.cache:
-            if self.cache[key].get("release_format") == ARTIFACT_V2:
+            if profiles.monitoring(self.cache[key].get("release_format")):
                 from reader_capabilities import require_v2
-                require_v2()
+                if self.cache[key]["release_format"] == ARTIFACT_V2:require_v2()
+                else:
+                    from reader_capabilities import require_v3
+                    require_v3()
             return self.cache[key]
         record = self.control.call(
             "bundle", operation=self.control.operation, digest=requested
@@ -54,7 +59,7 @@ class Catalog:
             raise RecoveryRequired("release manifest digest differs")
         oci = json.loads(manifest)
         media_type = oci.get("artifactType")
-        if not isinstance(media_type, str) or media_type not in {ARTIFACT, ARTIFACT_V2}:
+        if not isinstance(media_type, str) or media_type not in {ARTIFACT, ARTIFACT_V2, ARTIFACT_V3}:
             raise RecoveryRequired("unsupported release descriptor")
         if (
             oci["schemaVersion"] != 2
@@ -68,21 +73,22 @@ class Catalog:
         ):
             raise RecoveryRequired("invalid OCI release descriptor")
         payload = json.loads(document)
-        if media_type == ARTIFACT_V2:
+        if profiles.monitoring(media_type):
             from policy import Refused, validate_payload
             try:
-                validate_payload(payload, ARTIFACT_V2)
+                validate_payload(payload, media_type)
             except (Refused, ValueError, KeyError, TypeError) as error:
                 raise RecoveryRequired("invalid expanded release inventory") from error
-        additional = MONITORING if media_type == ARTIFACT_V2 else set()
+        profile = profiles.version({"release_format": media_type})
+        additional = MONITORING if profiles.monitoring(media_type) else set()
         expected = {"s2": "canonical", "s3": "rehearsal"}[slot]
         if (
             payload["kind"] != expected
             or record["origin"] != expected
-            or set(payload["images"]) != WORKLOADS | additional
+            or set(payload["images"]) != profiles.images(profile)
             or payload["images"]["go-judge"].partition("@")[2] != self.approved_executor
             or not re.fullmatch("[a-f0-9]{40}", payload["source"])
-            or set(payload["versions"]) != set(OWNERS)
+            or set(payload["versions"]) != set(profiles.owners(profile))
             or any(type(v) is not int or v < 1 for v in payload["versions"].values())
             or not all(
                 re.fullmatch(r"[a-z0-9.-]+/[a-z0-9./_-]+@sha256:[a-f0-9]{64}", p)
@@ -92,14 +98,17 @@ class Catalog:
             raise RecoveryRequired("incomplete or ineligible release")
         config = payload["environments"][slot]
         if (
-            set(config["workloads"]) != set(APP) | set(EXECUTION) | {"migrate"} | additional
+            set(config["workloads"]) != profiles.workloads(profile,slot)
             or not all(DIGEST.fullmatch(v) for v in config["workloads"].values())
             or content_digest(config["workloads"]) != config["digest"]
         ):
             raise RecoveryRequired("missing environment configuration digest")
-        if media_type == ARTIFACT_V2:
+        if profiles.monitoring(media_type):
             from reader_capabilities import require_v2
-            require_v2()
+            if media_type == ARTIFACT_V2:require_v2()
+            else:
+                from reader_capabilities import require_v3
+                require_v3()
         release = dict(payload, digest=requested, config_digest=config["digest"], release_format=media_type)
         self.cache[key] = release
         return release
@@ -119,7 +128,7 @@ def unpack_migrations(release, root):
         raise RecoveryRequired("migration package inventory differs")
     for name, value in files.items():
         if not re.fullmatch(
-            r"(auth|submission|problem)(/[0-9]{5}_[a-z0-9_]+\.sql|\.version|\.[0-9]+\.catalog)",
+            r"(auth|submission|problem|notification)(/[0-9]{5}_[a-z0-9_]+\.sql|\.version|\.[0-9]+\.catalog)",
             name,
         ):
             raise RecoveryRequired("unrecognized migration package path")

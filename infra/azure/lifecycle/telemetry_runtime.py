@@ -4,6 +4,7 @@ import time
 import uuid
 
 from configuration import MONITORING
+import release_profile as profiles
 from node_state import RecoveryRequired
 
 V2 = 'application/vnd.astracode.release.v2+json'
@@ -22,7 +23,7 @@ def mount_current(view, now=None):
 
 
 def bindings(view, release, slot, allowed, now=None):
-    if release.get('release_format') != V2 or not mount_current(view, now):
+    if not profiles.monitoring(release.get('release_format')) or not mount_current(view, now):
         return {}
     result = {}
     try:
@@ -71,7 +72,7 @@ def retire(request, cluster, authority):
 
 
 def activate(request, release, cluster, authority, check, timeout=120):
-    if release.get('release_format') != V2:
+    if not profiles.monitoring(release.get('release_format')):
         return 'retired' if retire(request, cluster, authority) else 'retirement-unconfirmed'
     try:
         check()

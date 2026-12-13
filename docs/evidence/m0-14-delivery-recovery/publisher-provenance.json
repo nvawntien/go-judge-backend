@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "observed_at": "2026-12-09T10:44:49.490763+00:00",
+  "run": 47650595178,
+  "attempt": 2,
+  "successful_jobs": 21,
+  "intentional_skips": 2,
+  "publisher_job": 148228327680,
+  "actual_checked_out_sources": [
+    "ec92d937f024acf8a7858a2a72ab4a3fcb72edbb",
+    "0855e6bb8cf66af1484294952048c0170c427dc7"
+  ],
+  "canonical_publish_step_completed": true,
+  "publisher_verified_oci_bundle_and_all_images": true,
+  "s4_conditional_receipt_write_acknowledged": true,
+  "s4_independent_post_write_get": "NOT_PERFORMED; newly created receipt path uses conditional PUT acknowledgment; actual App managed-reader GET is live pre-admission requirement",
+  "no_second_workflow_invocation": true,
+  "owner_approval": "Actual owner-delegated canonical-publication Environment approval; not independent technical review",
+  "flags": {
+    "M013_PUBLICATION_ENABLED": "false",
+    "M013_DELIVERY_ENABLED": "false"
+  }
+}

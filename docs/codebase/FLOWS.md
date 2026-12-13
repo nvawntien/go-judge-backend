@@ -40,7 +40,7 @@ Code trace:
 
 ## Self profile statistics
 
-`GET /api/v1/me/profile-stats` follows gateway-derived authenticated claims to a Submission-only use case. It issues a fixed set of PostgreSQL aggregate/group queries over the caller's `submissions` rows for totals, distinct attempted problems, current terminal verdicts, languages, and the last 365 UTC submission days. It has no Auth/Problem dependency and does not load paginated submission history into the application.
+`GET /api/v1/me/profile-stats` follows gateway-derived authenticated claims to a Submission-only use case. It issues a fixed set of PostgreSQL aggregate/group queries in one owning read-only repeatable-read transaction over the caller's `submissions` rows for totals, distinct attempted problems, current terminal verdicts, languages, and the last 365 UTC submission days. A concurrent submission or rejudge cannot mix observations across totals, verdicts, languages and activity. Failed or canceled reads return no partial aggregates. Unverified enclosing transactions are refused rather than silently using weaker isolation. It has no Auth/Problem dependency and does not load paginated submission history into the application.
 
 ## Public competitive profile statistics
 
@@ -98,3 +98,40 @@ Completion/SSE/probe records and private metrics are bounded observations; their
 availability does not authorize processing or decide core readiness/clean drain.
 See [baseline operations](../architecture/reliability-observability.md) for field,
 privacy, query, freshness and deployment boundaries.
+
+## Contest lifecycle and results
+
+Admin creation persists an idempotent draft with four numeric DSA problem IDs and
+a90-minute window. Confirming or rescheduling records a recoverable intent before
+the authenticated Problem reservation call and confirms only complete matching
+evidence. That private adapter is pending; missing dependencies return503 and
+never create a fake confirmed schedule. Public reads hide draft details and
+pre-start problem IDs. Registration stores one identity and its required shared
+outbox publication in the same Contest transaction.
+
+The pending Submission bridge retains an operation/submission identity before
+Contest admission, obtains Problem-owned admitted metadata, and commits its own
+submission/AttemptID/judge outbox atomically. Contest admission uses primary time
+in [start,end) and recovers immutable evidence after closure; practice stays
+independent. The standalone binary keeps submission/reminder capability disabled
+until actual private dependencies are wired.
+
+Configured Sarama judged consumption validates the permanent event, applies its
+current contribution and receipt atomically, then marks the contiguous offset.
+Malformed/conflicting records are durably quarantined before acknowledgement;
+storage errors cannot advance the offset. Rejudges replace contributions rather
+than adding solves. Completion time/event arrival never supplies ranking time.
+
+Contest durably closes admission and stores a stable request UUID before calling
+Submission. Ordinary reconciliation batches of at most100 refresh live rows only;
+UNKNOWN/IN_FLIGHT/current pending work keeps completion pending. Finalization
+requires one immutable durable Submission snapshot covering the complete admitted
+set and terminal current attempts at one owning cutoff. Independent batches, even
+with matching identifiers, cannot authorize freezing. Exact snapshot inputs,
+immutable final standings and standings-finalized publication commit together.
+Lost replies/concurrent retries recover the same result. Newer local observations
+and later contradictory judgments retain explicit pending corrections referencing
+frozen standings/snapshot/rating inputs; they do not reopen results or rerate.
+Trusted Admins can list pending corrections; execution/approval UI is deferred.
+No rating/combined completion is claimed. The runtime uses its existing bounded polling/ticker
+mechanisms; no new scheduler or ranking infrastructure is introduced.

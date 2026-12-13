@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AppShell, PageHeading } from '@/components/AppShell';
 import { useAuth } from '@/components/AuthProvider';
+import { ContinueLearning } from '@/features/learning/LearningJourney';
 import { CodePath, EmptyState, ErrorState, Logo, SkeletonBar, Wordmark } from '@/components/ui';
 import { submissionApi } from '@/lib/api';
 import { greeting, languageLabel, timeAgo, verdictMeta } from '@/lib/format';
@@ -58,6 +59,7 @@ export default function HomePage() {
         actions={<Link href="/problems" className="ac-button ac-button-primary">Solve a problem</Link>}
       />
 
+      <ContinueLearning />
       <div className="ac-home-dashboard">
         <section className="ac-panel ac-home-overview" aria-labelledby="home-overview-title">
           <div className="ac-section-heading">

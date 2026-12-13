@@ -1,0 +1,89 @@
+{
+  "baseline": {
+    "command": "make test-quick",
+    "source": "93dd209ebc9eef85680711887c3d43d8b678e8b8",
+    "exit": 0
+  },
+  "checks": [
+    {
+      "command": "GOMAXPROCS=2 nice -n 10 make test",
+      "exit": 0,
+      "log": "make-test-final.log",
+      "scope": "all module test/vet/race, JWK, website typecheck/tests/build, Compose, strict OpenSpec; no native runtime"
+    },
+    {
+      "command": "unshare -Ur env PYTHONPATH=infra/azure/lifecycle:infra/postgres/managed:scripts/release python3 -B -m unittest discover -s infra/azure/lifecycle -p 'test_*.py'",
+      "exit": 0,
+      "tests": 97,
+      "skips": 1,
+      "log": "lifecycle-final.log",
+      "scope": "temporary filesystem mirrors in unprivileged root user namespace; no host config mutation"
+    },
+    {
+      "command": "PYTHONPATH=scripts/release:infra/azure/lifecycle python3 -B -m unittest discover -s scripts/release -p 'test_*.py'",
+      "exit": 0,
+      "tests": 40,
+      "log": "release-final.log"
+    },
+    {
+      "command": "maintained 15-module observability collector/preflight boundary suite from CI",
+      "exit": 0,
+      "tests": 113,
+      "log": "observability-final.log",
+      "scope": "offline unit regressions only; no Phase C or native replay"
+    },
+    {
+      "command": "PYTHONPATH=tools/observability:infra/azure/lifecycle python3 -B -m unittest test_staging_browser test_native_browser_completion",
+      "exit": 0,
+      "tests": 2,
+      "log": "staging-helpers-final.log"
+    },
+    {
+      "command": "openspec validate --all --strict --no-interactive",
+      "exit": 0,
+      "passed": 15,
+      "failed": 0,
+      "log": "openspec-final.log"
+    },
+    {
+      "command": "node --check tools/observability/staging-browser.mjs; Python AST parse new helpers; actual helper CLI --help and production delivery.operation",
+      "exit": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  ],
+  "before_fix": {
+    "log": "host-fixes-before.log",
+    "exit": 1,
+    "tests": 2,
+    "failures": 2,
+    "production_defects": [
+      "restrictive umask leaves public reader directory0700",
+      "missing cold-boot runtime parent prevents protected telemetry lock"
+    ]
+  },
+  "after_fix": {
+    "log": "host-fixes-after.log",
+    "exit": 0,
+    "tests": 10,
+    "skips": 1
+  },
+  "runtime": "NOT RUN; no new publication, protected merge, VM startup, guest execution or staging acceptance",
+  "remaining_progress": "7/8; Task6.2 OPEN",
+  "log_transport_normalization": {
+    "file": "make-test-final.log",
+    "operation": "Remove terminal carriage-return progress markers and trailing whitespace only; original command output retained privately",
+    "original_sha256": "120578c944a88b279b1f28fc59b9925418205c57b117b0153eeecfaaba7ccc78",
+    "committed_sha256": "72811ca3cef90ec056ea6d5b4c5591af98496d920b593b63c5497d7c29f2d51e"
+  },
+  "sampler_missing_data_regression": "Actual aggregate parser rejects missing, zero, NaN and infinite observations; 97-test lifecycle suite rerun after final script guard correction. Application implementation covered by unchanged full make test inputs.",
+  "publication_reconciliation": {
+    "code_delta_from": "46de835ca4656e63fb2a96685db09dd7f609a117",
+    "scope": "Documentation and actual release evidence only; runtime code/reader archive unchanged",
+    "openspec_all_strict_exit": 0,
+    "artifact_checks": "All JSON parses, exact package rebuilt from Git source and transported archive blob compared, full cumulative whitespace check",
+    "actual_new_B": "Frozen historical policy and host reader accept the real B receipt; actual SQL/catalog/version package equals C; independent OCI readback passed"
+  }
+}

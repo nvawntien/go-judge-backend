@@ -1,5 +1,7 @@
 # M0-13 Kubernetes platform templates
 
+> Current S2 policy is [ADR-0017](../../docs/architecture/adr/0017-s2-on-demand-and-application-gitops.md): on-demand Portal operations, public App HTTPS without IP/session/mTLS ingress gates, Argo application CD. The legacy session supervisors below are being retired. Native on-demand templates retain exact image/template admission, Recreate, database startup checks and judge isolation. Dedicated S3 remains Deferred; its existing fixtures are preserved. See [current status](../../docs/architecture/s2-operations.md).
+
 Build the offline environments with `kustomize build infra/kubernetes/overlays/testing` and `kustomize build infra/kubernetes/overlays/staging`. Both use Kustomize v5.7.1. The .invalid hostnames and application image repositories are deliberate offline fixtures. Application digests come from local OCI descriptors. Authorized activation requires the selected bundle and independently approved template parameters.
 
 The infrastructure operator owns namespace policies, RBAC, reference PodTemplates and admission bindings. Install platform objects and verify the API rejects negative fixtures before admitting workloads. The poller can modify named application Deployments and submit a bounded migration Job. It can read only the named `node-observation` ConfigMap in each workload namespace for drain evidence; it cannot mutate observations, read other ConfigMaps or Secrets, or list/watch ConfigMaps. It cannot modify the reference PodTemplates. Subject the trusted references and workload manifests to the same config and digest substitutions. The initial application replicas are zero and application admission parameters are closed. Backing stores can start for recovery. Kubernetes admission validates registered templates. The host launch supervisor checks each actual process start against its current permit.
@@ -20,10 +22,11 @@ static Retain PVs under the verified `/srv/astracode/telemetry` filesystem; abse
 or mismatched mounts cannot fall back to local-path/parent/OS directories. Core
 readiness and launch authority stay independent of monitoring health.
 
-Operator HTTPS uses its dedicated client-certificate trust and expiring authority
-through existing Traefik, with Grafana authentication. Preserve the committed
-pinned-version header-forwarding amendment and full negative tests. Install only
-through separately approved exact release/template/host procedures, not ad hoc
-replica or grant patches. The [baseline guide](../../docs/architecture/reliability-observability.md)
+S2 operator HTTPS uses native Grafana login/roles at `/grafana/` through existing
+Traefik and TLS, with no client certificate, IP allowlist or session grant. Keep
+the eight-request concurrency limit, body bounds and upstream timeouts. The S2
+HTTPS entrypoint advertises eight HTTP/2 streams per connection to queue browser
+asset bursts; see the [retained-installation instructions](../../docs/architecture/s2-operations.md#state-and-access).
+Install application changes through immutable publication and Argo Sync. The [baseline guide](../../docs/architecture/reliability-observability.md)
 and [scenario matrix](../../docs/evidence/m0-14-scenario-matrix.md) distinguish
 render/API checks, actual disposable runtime and pending canonical S2 evidence.

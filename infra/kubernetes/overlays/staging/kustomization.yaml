@@ -2,6 +2,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
 - ../../base
+- notification.yaml
+- notification-gateway-network.yaml
 labels:
 - pairs:
     astracode.io/environment: s2
@@ -12,7 +14,8 @@ patches:
     version: v1alpha1
     kind: IngressRoute
     name: tester
-  patch: "- op: replace\n  path: /spec/routes/0/match\n  value: Host(`staging.invalid`)"
+  patch: "- op: replace\n  path: /spec/routes/0/match\n  value: Host(`staging.astracode.app`)\n\
+    - op: remove\n  path: /spec/routes/0/middlewares\n- op: remove\n  path: /spec/tls/options"
 - target:
     group: traefik.io
     version: v1alpha1
@@ -24,16 +27,93 @@ patches:
     version: v1alpha1
     kind: IngressRoute
     name: observability-operator
-  patch: "- op: replace\n  path: /spec/routes/0/match\n  value: Host(`grafana.staging.astracode.app`) && !PathPrefix(`/api/live`) && !HeaderRegexp(`Upgrade`, `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`)\n"
+  patch: "- op: replace\n  path: /spec/routes/0/match\n  value: Host(`grafana.staging.astracode.app`)\
+    \ && !PathPrefix(`/api/live`) && !HeaderRegexp(`Upgrade`, `.+`) && !HeaderRegexp(`Connection`,\
+    \ `(?i)upgrade`)\n"
 - target:
     kind: Deployment
     name: grafana
     namespace: astracode-app
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/env/1/value\n  value: grafana.staging.astracode.app\n\
-    - op: replace\n  path: /spec/template/spec/containers/0/env/2/value\n  value: https://grafana.staging.astracode.app/\n"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/env/1/value\n  value:\
+    \ grafana.staging.astracode.app\n- op: replace\n  path: /spec/template/spec/containers/0/env/2/value\n\
+    \  value: https://grafana.staging.astracode.app/\n"
 - target:
     kind: PodTemplate
     name: approved-grafana
     namespace: astracode-app
-  patch: "- op: replace\n  path: /template/spec/containers/0/env/1/value\n  value: grafana.staging.astracode.app\n\
-    - op: replace\n  path: /template/spec/containers/0/env/2/value\n  value: https://grafana.staging.astracode.app/\n"
+  patch: "- op: replace\n  path: /template/spec/containers/0/env/1/value\n  value:\
+    \ grafana.staging.astracode.app\n- op: replace\n  path: /template/spec/containers/0/env/2/value\n\
+    \  value: https://grafana.staging.astracode.app/\n"
+- target:
+    kind: ValidatingAdmissionPolicy
+    name: astracode-workload-names
+  patch: "- op: replace\n  path: /spec/validations/0/expression\n  value: (object.metadata.namespace\
+    \ == \"astracode-app\" && variables.label in [\"auth-service\",\n    \"envoy\"\
+    , \"kafka\", \"minio\", \"kafka-init\", \"migrate\", \"postgres\", \"problem-service\"\
+    ,\n    \"redis\", \"submission-service\", \"website\", \"notification-service\"\
+    , \"alloy\", \"victorialogs\", \"prometheus\", \"grafana\"] || object.metadata.namespace\n\
+    \    == \"astracode-judge\" && variables.label in [\"judge-worker\"])\n"
+- target:
+    kind: Role
+    name: release-rollout
+    namespace: astracode-app
+  patch: "- op: add\n  path: /rules/2/resourceNames/-\n  value: notification-service\n"
+- target:
+    kind: Role
+    name: astra-activation
+    namespace: astracode-app
+  patch: "- op: add\n  path: /rules/2/resourceNames/-\n  value: approved-notification-service\n"
+- target:
+    kind: Role
+    name: migration-secret-delivery
+    namespace: astracode-app
+  patch: "- op: add\n  path: /rules/0/resourceNames/-\n  value: notification-service-runtime\n"
+- target:
+    kind: Job
+    name: migrate
+    namespace: astracode-app
+  patch: "- op: add\n  path: /spec/template/spec/volumes/-\n  value:\n    name: postgres-ca\n\
+    \    secret:\n      defaultMode: 292\n      secretName: postgres-public-ca\n-\
+    \ op: add\n  path: /spec/template/spec/containers/0/volumeMounts/-\n  value:\n\
+    \    mountPath: /run/astra/pg-ca\n    name: postgres-ca\n    readOnly: true\n"
+- target:
+    kind: PodTemplate
+    name: approved-migrate
+    namespace: astracode-app
+  patch: "- op: add\n  path: /template/spec/volumes/-\n  value:\n    name: postgres-ca\n\
+    \    secret:\n      defaultMode: 292\n      secretName: postgres-public-ca\n-\
+    \ op: add\n  path: /template/spec/containers/0/volumeMounts/-\n  value:\n    mountPath:\
+    \ /run/astra/pg-ca\n    name: postgres-ca\n    readOnly: true\n"
+- target:
+    kind: Deployment
+    name: postgres
+    namespace: astracode-app
+  patch: "- op: add\n  path: /spec/template/spec/containers/0/args\n  value:\n  -\
+    \ -c\n  - ssl=on\n  - -c\n  - ssl_cert_file=/run/astra/pg-tls/tls.crt\n  - -c\n\
+    \  - ssl_key_file=/run/astra/pg-tls/tls.key\n- op: add\n  path: /spec/template/spec/containers/0/volumeMounts/-\n\
+    \  value:\n    mountPath: /run/astra/pg-tls\n    name: postgres-tls\n    readOnly:\
+    \ true\n- op: add\n  path: /spec/template/spec/volumes/-\n  value:\n    name:\
+    \ postgres-tls\n    secret:\n      defaultMode: 288\n      secretName: postgres-server-tls\n"
+- target:
+    kind: PodTemplate
+    name: approved-postgres
+    namespace: astracode-app
+  patch: "- op: add\n  path: /template/spec/containers/0/args\n  value:\n  - -c\n\
+    \  - ssl=on\n  - -c\n  - ssl_cert_file=/run/astra/pg-tls/tls.crt\n  - -c\n  -\
+    \ ssl_key_file=/run/astra/pg-tls/tls.key\n- op: add\n  path: /template/spec/containers/0/volumeMounts/-\n\
+    \  value:\n    mountPath: /run/astra/pg-tls\n    name: postgres-tls\n    readOnly:\
+    \ true\n- op: add\n  path: /template/spec/volumes/-\n  value:\n    name: postgres-tls\n\
+    \    secret:\n      defaultMode: 288\n      secretName: postgres-server-tls\n"
+- path: redis-notification.yaml
+- path: notification-gateway.yaml
+configMapGenerator:
+- name: envoy-config
+  namespace: astracode-app
+  behavior: merge
+  files:
+  - envoy.yaml=notification-envoy.prod.yaml
+- name: prometheus-config
+  namespace: astracode-app
+  behavior: merge
+  files:
+  - prometheus.yml

@@ -1,0 +1,98 @@
+package kafka
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"go-judge-system/services/notification/internal/adapter/inbound/kafka/base"
+	"go-judge-system/services/notification/internal/application/port/outbound"
+	"go-judge-system/services/notification/internal/application/usecase/moderation"
+	"go-judge-system/services/notification/internal/domain/entity"
+)
+
+// ModerationConsumer handles one ordered stream of broker records per claim.
+type ModerationConsumer struct {
+	decoder *base.Decoder
+	effects outbound.EffectUnitOfWork
+	clock   outbound.Clock
+}
+
+func NewModerationConsumer(decoder *base.Decoder, effects outbound.EffectUnitOfWork, clock outbound.Clock) *ModerationConsumer {
+	return &ModerationConsumer{decoder: decoder, effects: effects, clock: clock}
+}
+
+// moderationSession is the part of a Sarama session used by the claim.
+type moderationSession interface {
+	Context() context.Context
+	GenerationID() int32
+	MarkOffset(topic string, partition int32, nextOffset int64, metadata string)
+}
+
+// ConsumeClaim processes consecutive observed records serially. A failed record
+// ends the claim so it can be redelivered without advancing past it.
+func (c *ModerationConsumer) ConsumeClaim(session moderationSession, topic string, partition int32, records <-chan base.Record) error {
+	ctx := session.Context()
+	generation := int64(session.GenerationID())
+	frontier := base.NewFrontier(generation, 1)
+	defer frontier.Revoke(generation)
+
+	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case record, ok := <-records:
+			if !ok {
+				return ctx.Err()
+			}
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if record.Topic != topic || record.Partition != partition {
+				return errors.New("moderation record does not belong to claim")
+			}
+			if err := frontier.Observe(generation, record.Offset); err != nil {
+				return err
+			}
+			operation, cancel := context.WithTimeout(ctx, 2*time.Second)
+			err := c.persist(operation, record)
+			cancel()
+			if err != nil {
+				return err
+			}
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if err := frontier.Durable(generation, record.Offset); err != nil {
+				return err
+			}
+			if err := frontier.Acknowledge(generation, func(nextOffset int64) {
+				if ctx.Err() == nil {
+					session.MarkOffset(topic, partition, nextOffset, "")
+				}
+			}); err != nil {
+				return err
+			}
+		}
+	}
+}
+
+func (c *ModerationConsumer) persist(ctx context.Context, record base.Record) error {
+	decoded := c.decoder.Decode(record)
+	disposition := entity.Disposition{
+		Position: record.Position,
+		Digest:   decoded.Digest,
+		Category: decoded.Category,
+		SeenAt:   c.clock.Now().UTC(),
+	}
+	if decoded.Fact != nil {
+		effects, selected := moderation.PlanAuthorOutcome(*decoded.Fact, decoded.Data)
+		if selected {
+			disposition.Category = "completed"
+			_, err := c.effects.ApplyFactOnce(ctx, *decoded.Fact, effects, disposition)
+			return err
+		}
+		disposition.Category = "unselected"
+	}
+	return c.effects.RecordDisposition(ctx, disposition)
+}

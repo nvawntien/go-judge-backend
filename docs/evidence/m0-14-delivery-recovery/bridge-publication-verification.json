@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "scope": "actual canonical publication compatibility; not runtime verified history",
+  "source": "0855e6bb8cf66af1484294952048c0170c427dc7",
+  "bundle": "sha256:b79f0f041eb1a6d86015d546371cdd552c5c381e4a2ea63bfd9b040fecd3ad78",
+  "receipt_body_sha256": "828a29223ad0b12dd8d6e671588f49796ca9958cc0602b4d2dec8eefaf997955",
+  "receipt_bytes": 509392,
+  "format": "application/vnd.astracode.release.v1+json",
+  "ci": {
+    "attempt": "2",
+    "checks": {
+      "compose": "success",
+      "deployment-scripts": "success",
+      "edge": "success",
+      "frontend": "success",
+      "go": "success",
+      "images": "success",
+      "judge-benchmark": "success",
+      "openspec": "success",
+      "postgres-integration": "success"
+    },
+    "repository": "nvawntien/astracode",
+    "run": "47650595178",
+    "run_url": "https://github.com/nvawntien/astracode/actions/runs/47650595178/attempts/2",
+    "source": "0855e6bb8cf66af1484294952048c0170c427dc7"
+  },
+  "merge": {
+    "base": "develop",
+    "pull_request": 93,
+    "source": "0855e6bb8cf66af1484294952048c0170c427dc7"
+  },
+  "versions": {
+    "auth": 1,
+    "problem": 2,
+    "submission": 1
+  },
+  "images": {
+    "auth-service": "ghcr.io/nvawntien/astracode/auth-service@sha256:8472ffe1848585e4613ba42ab554f7fbd0f6fd78f5494860a343ff080cf290bd",
+    "envoy": "docker.io/envoyproxy/envoy@sha256:daca6a3f353ba289cc786d2162d13d4ec2b16d921c6c3f2fc57ce6f7900ab3d9",
+    "go-judge": "ghcr.io/nvawntien/astracode/go-judge@sha256:203df472ee2db09f46b1c8f90085e0bb52aa0c998565d7c84bb509c22d4f6f0e",
+    "judge-worker": "ghcr.io/nvawntien/astracode/judge-worker@sha256:91bb57c5853daa9959708252284dfb631ce692b4e182ba1794955b6a638d635f",
+    "kafka": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+    "kafka-init": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+    "migrate": "ghcr.io/nvawntien/astracode/migrate@sha256:b85b9064cd965b188a12d984a000f2c9c759a5419a5b30859b0f44982cc8d0cc",
+    "minio": "ghcr.io/nvawntien/astracode/dependencies/minio@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2",
+    "postgres": "docker.io/library/postgres@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+    "problem-service": "ghcr.io/nvawntien/astracode/problem-service@sha256:927ae4b3c0f4297ee9adc8ca0074fe14ee05f8899744549f193f1fa520c2a9dd",
+    "redis": "docker.io/library/redis@sha256:dfa18828cbc07b3ae6a95ec7343f6c214fdee2d836197b4be8e9904420762cd8",
+    "submission-service": "ghcr.io/nvawntien/astracode/submission-service@sha256:4de77ee6ca01de7eb3835ef2067091f0f51883901750b57cc552228f500b296c",
+    "website": "ghcr.io/nvawntien/astracode/website@sha256:6c94d699c89ecf1ed95f9df37b0897625c8a26e363f2d83a69f30de09c6fbb4b"
+  },
+  "configuration": {
+    "s2": "sha256:eb92ff19386d5d0ade733497d01e7736575ec5481303f92d7c2ff07c6d92f8fd",
+    "s3": "sha256:eb92ff19386d5d0ade733497d01e7736575ec5481303f92d7c2ff07c6d92f8fd"
+  },
+  "migration_files": {
+    "auth/00001_initial_schema.sql": "797bd66775e92df0f7d13340e86418d5f8ebbf0cc1cfda1e1cf4779f87d2d638",
+    "problem/00001_initial_schema.sql": "af5a27fa4937f70bfe3e991f3ede5146211575e4a19f2fa494d130c6e32e9edf",
+    "problem/00002_add_content_tracks.sql": "bd85a98f68abbf40dd8c5dfe52c18d155b803ba591ff7c66dc89e1241aef5ae2",
+    "submission/00001_initial_schema.sql": "a1f85205f1f50eb4b156f473c5856b8e8a617933b319dd6b8959b74e2fc16233"
+  },
+  "migration_package_exactly_matches_candidate": true,
+  "historical_initial_sql_and_catalog_prefixes_preserved": true,
+  "executor_reused": true,
+  "canonical_candidate_unchanged": true,
+  "verified_on_s2": false
+}

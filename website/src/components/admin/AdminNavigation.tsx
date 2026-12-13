@@ -17,6 +17,8 @@ export const ADMIN_CONSOLE_MIN_ROLE: Role = 'moderator';
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { label: 'Overview', href: '/admin', icon: <AdminIcon.Dashboard />, minRole: 'moderator', readiness: 'partial' },
   { label: 'Problems', href: '/admin/problems', icon: <AdminIcon.Problems />, minRole: 'moderator', readiness: 'available' },
+  { label: 'Contests', href: '/admin/contests', icon: <AdminIcon.Problems />, minRole: 'admin', readiness: 'partial' },
+  { label: 'Learning', href: '/admin/learning', icon: <AdminIcon.Problems />, minRole: 'moderator', readiness: 'partial' },
   { label: 'Tags', href: '/admin/tags', icon: <AdminIcon.Tags />, minRole: 'moderator', readiness: 'available' },
   {
     label: 'Submissions',
@@ -26,6 +28,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     readiness: 'partial',
   },
   { label: 'Users', href: '/admin/users', icon: <AdminIcon.Users />, minRole: 'admin', readiness: 'available' },
+  { label: 'Membership', href: '/admin/membership', icon: <AdminIcon.Users />, minRole: 'admin', readiness: 'available' },
 ];
 
 export function isAdminRouteActive(pathname: string, href: string) {
@@ -41,6 +44,12 @@ export function adminNavItemForPath(pathname: string) {
 
 export function adminPageTitle(pathname: string) {
   if (pathname === '/admin') return 'Overview';
+  if (pathname.startsWith('/admin/learning/new')) return 'New roadmap';
+  if (pathname.startsWith('/admin/learning/edit/')) return 'Edit roadmap';
+  if (pathname.startsWith('/admin/learning')) return 'Learning authoring';
+  if (pathname.startsWith('/admin/contests/new')) return 'New contest';
+  if (pathname.startsWith('/admin/contests/')) return 'Contest management';
+  if (pathname.startsWith('/admin/contests')) return 'Contests';
   if (pathname.startsWith('/admin/problems/new')) return 'New problem';
   if (pathname.startsWith('/admin/problems/')) return 'Problem detail';
   if (pathname.startsWith('/admin/problems')) return 'Problems';
@@ -49,5 +58,6 @@ export function adminPageTitle(pathname: string) {
   if (pathname.startsWith('/admin/submissions')) return 'Submissions';
   if (pathname.startsWith('/admin/users/')) return 'User detail';
   if (pathname.startsWith('/admin/users')) return 'Users';
+  if (pathname.startsWith('/admin/membership')) return 'Membership';
   return 'Admin';
 }

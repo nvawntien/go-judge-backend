@@ -232,9 +232,7 @@ describe('Notification Inbox UI', () => {
     };
     view = await renderReact(createElement(InboxView, { inbox }));
     expect(view.container.querySelector('main')).toBeNull();
-    expect(
-      view.container.querySelector('section[aria-labelledby="notification-inbox-title"]'),
-    ).not.toBeNull();
+    expect(view.container.querySelector('section[aria-labelledby]')).not.toBeNull();
     const loadMore = [...view.container.querySelectorAll('button')].find(
       (button) => button.textContent === 'Load more',
     )!;
@@ -245,7 +243,23 @@ describe('Notification Inbox UI', () => {
     await act(async () => loadMore.click());
     expect(inbox.loadPage).toHaveBeenCalledExactlyOnceWith(2, true);
     expect(api.listMyNotifications).not.toHaveBeenCalled();
+
+    // A replacement account must not inherit the retired account's pending UI,
+    // and completion of that old request must not unlock the new request.
+    const replacementPending = deferred<void>();
+    const replacement = {
+      ...inbox,
+      state: { ...inbox.state, scopeKey: {} },
+      loadPage: vi.fn(() => replacementPending.promise),
+    };
+    await view.rerender(createElement(InboxView, { inbox: replacement }));
+    expect(loadMore.disabled).toBe(false);
+    await act(async () => loadMore.click());
+    expect(replacement.loadPage).toHaveBeenCalledExactlyOnceWith(2, true);
+    expect(loadMore.disabled).toBe(true);
     await act(async () => pending.resolve());
+    expect(loadMore.disabled).toBe(true);
+    await act(async () => replacementPending.resolve());
     expect(loadMore.disabled).toBe(false);
     const next = { ...inbox, state: { ...inbox.state, page: 2, unreadCount: 1 } };
     await view.rerender(createElement(InboxView, { inbox: next }));
@@ -278,16 +292,18 @@ describe('Notification Inbox UI', () => {
       'Contest starting soon',
     ])
       expect(text).toContain(expected);
-    expect(view!.container.querySelectorAll('article')).toHaveLength(6);
+    expect(
+      view!.container.querySelectorAll('ul[aria-label="Notification list"] > li'),
+    ).toHaveLength(6);
   });
 
   it('shows accessible loading, empty, unavailable, and error states', async () => {
     const pending = deferred<InboxPage>();
     vi.mocked(api.listMyNotifications).mockReturnValueOnce(pending.promise);
     await mount();
-    expect(view!.container.querySelector('[role="status"]')?.getAttribute('aria-busy')).toBe(
-      'true',
-    );
+    expect(
+      view!.container.querySelector('[role="status"][aria-busy]')?.getAttribute('aria-busy'),
+    ).toBe('true');
     await act(async () => pending.resolve(page([])));
     expect(view!.container.textContent).toContain('You’re all caught up');
 
@@ -299,7 +315,7 @@ describe('Notification Inbox UI', () => {
         .querySelector<HTMLButtonElement>('[aria-label="Refresh notifications"]')!
         .click(),
     );
-    expect(view!.container.textContent).toContain('Notifications are temporarily unavailable');
+    expect(view!.container.textContent).toContain('Could not connect to notifications');
 
     vi.mocked(api.listMyNotifications).mockRejectedValueOnce(
       new NotificationApiError({
@@ -312,6 +328,30 @@ describe('Notification Inbox UI', () => {
     expect(view!.container.textContent).toContain('Could not load notifications');
     expect(view!.container.textContent).not.toContain('internal detail');
     expect(view!.container.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it('hides cached rows on a session error and offers a sign-in action', async () => {
+    vi.mocked(api.listMyNotifications).mockResolvedValueOnce(
+      page([notification('moderation_approved', ids[0])], { unread_count: 1 }),
+    );
+    await mount();
+    expect(view!.container.textContent).toContain('Contribution approved');
+    vi.mocked(api.listMyNotifications).mockRejectedValueOnce(
+      new NotificationApiError({
+        kind: 'unauthorized',
+        message: 'private fixture',
+        retryable: false,
+      }),
+    );
+    await act(async () =>
+      view!.container
+        .querySelector<HTMLButtonElement>('[aria-label="Refresh notifications"]')!
+        .click(),
+    );
+    expect(view!.container.textContent).toContain('Your session expired');
+    expect(view!.container.textContent).not.toContain('Contribution approved');
+    expect(view!.container.textContent).not.toContain('1 unread');
+    expect(view!.container.querySelector('a[href="/login"]')?.textContent).toBe('Sign in');
   });
 
   it('renders unread/read and per-notification pending state and marks read authoritatively', async () => {
@@ -335,7 +375,7 @@ describe('Notification Inbox UI', () => {
     await act(async () => button.click());
     expect(view!.container.textContent).toContain('Marking…');
     expect(view!.container.textContent).toContain('1 unread');
-    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
     await act(async () => result.resolve(readState(id, '2', 0)));
     expect(view!.container.textContent).toContain('0 unread');
     expect(view!.container.querySelector('[aria-label="Read"]')).not.toBeNull();
@@ -427,6 +467,6 @@ describe('Notification Inbox UI', () => {
     expect(
       view!.container.querySelector('button[aria-label="Refresh notifications"]'),
     ).not.toBeNull();
-    expect(view!.container.querySelector('article[aria-label*="unread"]')).not.toBeNull();
+    expect(view!.container.querySelector('li[data-unread="true"]')).not.toBeNull();
   });
 });

@@ -1,0 +1,139 @@
+package application
+
+import (
+	"context"
+	"time"
+
+	"go-judge-system/services/contest/internal/domain"
+)
+
+type ContestView struct {
+	ID        string
+	Metadata  domain.Metadata
+	Schedule  domain.Schedule
+	Confirmed bool
+	Pending   bool
+	Now       time.Time
+	Results   domain.ResultState
+}
+
+func (v ContestView) State() string {
+	if !v.Confirmed {
+		if v.Pending {
+			return "scheduling"
+		}
+		return "draft"
+	}
+	if v.Results.Finalized {
+		return "finished"
+	}
+	if v.Now.Before(v.Schedule.StartsAt) {
+		return "upcoming"
+	}
+	if v.Now.Before(v.Schedule.EndsAt) {
+		return "running"
+	}
+	return "reconciling"
+}
+
+type ReadStore interface {
+	List(context.Context, int, int) ([]ContestView, int64, error)
+	Detail(context.Context, string, bool) (ContestView, error)
+}
+
+type Queries struct {
+	store Store
+	read  ReadStore
+}
+
+func NewQueries(store Store, read ReadStore) *Queries { return &Queries{store, read} }
+func (q *Queries) List(ctx context.Context, page, size int) ([]ContestView, int64, error) {
+	if page < 1 || page > 1000000 || size < 1 || size > 100 {
+		return nil, 0, ErrInvalid
+	}
+	return q.read.List(ctx, page, size)
+}
+func (q *Queries) Detail(ctx context.Context, id string, admin bool) (ContestView, error) {
+	if !domain.IsCanonicalUUID(id) {
+		return ContestView{}, ErrInvalid
+	}
+	return q.read.Detail(ctx, id, admin)
+}
+func (q *Queries) Registration(ctx context.Context, id, user string) (*domain.Registration, error) {
+	if !domain.IsCanonicalUUID(id) || !domain.IsCanonicalUUID(user) {
+		return nil, ErrInvalid
+	}
+	var result *domain.Registration
+	err := q.store.Transact(ctx, id, func(tx Tx) error {
+		contest, err := tx.Contest()
+		if err != nil {
+			return err
+		}
+		if contest == nil || contest.CurrentRevision == 0 {
+			return ErrNotFound
+		}
+		result, err = tx.Registration(user)
+		return err
+	})
+	if err != nil {
+		return nil, publicError(err)
+	}
+	return result, nil
+}
+
+func (r *Results) Read(ctx context.Context, id string) (domain.ResultState, error) {
+	if !domain.IsCanonicalUUID(id) {
+		return domain.ResultState{}, ErrInvalid
+	}
+	var result domain.ResultState
+	err := r.store.Transact(ctx, id, func(base Tx) error {
+		tx, ok := base.(ResultsTx)
+		if !ok {
+			return ErrUnavailable
+		}
+		state, err := tx.ResultState()
+		if err != nil {
+			return err
+		}
+		result = state
+		if state.Finalized {
+			return nil
+		}
+		contest, err := tx.Contest()
+		if err != nil {
+			return err
+		}
+		if contest == nil || contest.CurrentRevision == 0 {
+			return ErrNotFound
+		}
+		schedule, err := tx.Schedule(contest.CurrentRevision)
+		if err != nil {
+			return err
+		}
+		if schedule == nil {
+			return ErrUnavailable
+		}
+		now, err := tx.Now()
+		if err != nil {
+			return err
+		}
+		if now.Before(schedule.StartsAt) {
+			result.Rows = []domain.Standing{}
+			return nil
+		}
+		participants, err := tx.Participants()
+		if err != nil {
+			return err
+		}
+		submissions, err := tx.Projections()
+		if err != nil {
+			return err
+		}
+		result.Rows, err = domain.CalculateStandings(domain.StandingsInput{StartsAt: schedule.StartsAt, EndsAt: schedule.EndsAt, ProblemIDs: schedule.ProblemIDs, Participants: participants, Submissions: submissions})
+		return err
+	})
+	if err != nil {
+		return domain.ResultState{}, publicError(err)
+	}
+	return result, nil
+}

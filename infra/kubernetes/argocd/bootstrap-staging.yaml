@@ -1,0 +1,260 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: astracode-staging
+  namespace: argocd
+  annotations:
+    astracode.io/bootstrap-source: a72fb5ba40162e6bdba34276846125b90d73c131
+    astracode.io/bootstrap-bundle: sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
+spec:
+  project: astracode
+  source:
+    repoURL: https://github.com/nvawntien/astracode.git
+    targetRevision: 9b3c1f7c8d50c3232a1ebafde2b6aee426d8beb6
+    path: infra/kubernetes/overlays/staging
+    kustomize:
+      images:
+      - offline.invalid/astracode/auth-service=ghcr.io/nvawntien/astracode/auth-service@sha256:d1f6d1df7d644650ee3dc18a18ac451d634bbc1ea1b13341001fa9d7e57281a9
+      - envoyproxy/envoy=docker.io/envoyproxy/envoy@sha256:daca6a3f353ba289cc786d2162d13d4ec2b16d921c6c3f2fc57ce6f7900ab3d9
+      - offline.invalid/astracode/sandbox=ghcr.io/nvawntien/astracode/go-judge@sha256:203df472ee2db09f46b1c8f90085e0bb52aa0c998565d7c84bb509c22d4f6f0e
+      - offline.invalid/astracode/judge-worker=ghcr.io/nvawntien/astracode/judge-worker@sha256:b0598ec7a5c6c890489056e64d5fa538a50a6a430f26bf92d5284e46b9bbd77a
+      - bitnamilegacy/kafka=docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0
+      - offline.invalid/astracode/migrate=ghcr.io/nvawntien/astracode/migrate@sha256:e9d6e8a61d046e568c6e7970c22670cbe8967b3de222355a56ffa5fb07cb5495
+      - ghcr.io/nvawntien/astracode/dependencies/minio=ghcr.io/nvawntien/astracode/dependencies/minio@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2
+      - postgres=docker.io/library/postgres@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec
+      - offline.invalid/astracode/problem-service=ghcr.io/nvawntien/astracode/problem-service@sha256:48cbd774543f1be780a4541fc11e7d10aff3a42b018c029ddf641f461cf2ae7e
+      - redis=docker.io/library/redis@sha256:dfa18828cbc07b3ae6a95ec7343f6c214fdee2d836197b4be8e9904420762cd8
+      - offline.invalid/astracode/submission-service=ghcr.io/nvawntien/astracode/submission-service@sha256:722956080d9aca91504562b9b41c808e72bfdf8f66141c3a8ac365fa376cdca6
+      - offline.invalid/astracode/website=ghcr.io/nvawntien/astracode/website@sha256:277301ff8671d0007c27b2e0763ba23d83b75d06f0a05f625d02bb3efee0366a
+      patches:
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auth-service\n\
+          \  namespace: astracode-app\n  annotations:\n    argocd.argoproj.io/sync-wave:\
+          \ '1'\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n\
+          \      - name: auth-service\n        command:\n        - /app/app\n    \
+          \    args: []\n        volumeMounts:\n        - name: guard\n          $patch:\
+          \ delete\n          mountPath: /platform/launch-guard\n        - name: auth-service-permits\n\
+          \          $patch: delete\n          mountPath: /run/astra/permits\n   \
+          \   volumes:\n      - name: guard\n        $patch: delete\n      - name:\
+          \ auth-service-permits\n        $patch: delete\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-auth-service\n\
+          \  namespace: astracode-app\n  annotations:\n    astracode.io/activation:\
+          \ authorized\n    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n\
+          \    containers:\n    - name: auth-service\n      command:\n      - /app/app\n\
+          \      args: []\n      volumeMounts:\n      - name: guard\n        $patch:\
+          \ delete\n        mountPath: /platform/launch-guard\n      - name: auth-service-permits\n\
+          \        $patch: delete\n        mountPath: /run/astra/permits\n    volumes:\n\
+          \    - name: guard\n      $patch: delete\n    - name: auth-service-permits\n\
+          \      $patch: delete\n"
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: problem-service\n\
+          \  namespace: astracode-app\n  annotations:\n    argocd.argoproj.io/sync-wave:\
+          \ '1'\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n\
+          \      - name: problem-service\n        command:\n        - /app/app\n \
+          \       args: []\n        volumeMounts:\n        - name: guard\n       \
+          \   $patch: delete\n          mountPath: /platform/launch-guard\n      \
+          \  - name: problem-service-permits\n          $patch: delete\n         \
+          \ mountPath: /run/astra/permits\n      volumes:\n      - name: guard\n \
+          \       $patch: delete\n      - name: problem-service-permits\n        $patch:\
+          \ delete\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-problem-service\n\
+          \  namespace: astracode-app\n  annotations:\n    astracode.io/activation:\
+          \ authorized\n    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n\
+          \    containers:\n    - name: problem-service\n      command:\n      - /app/app\n\
+          \      args: []\n      volumeMounts:\n      - name: guard\n        $patch:\
+          \ delete\n        mountPath: /platform/launch-guard\n      - name: problem-service-permits\n\
+          \        $patch: delete\n        mountPath: /run/astra/permits\n    volumes:\n\
+          \    - name: guard\n      $patch: delete\n    - name: problem-service-permits\n\
+          \      $patch: delete\n"
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: submission-service\n\
+          \  namespace: astracode-app\n  annotations:\n    argocd.argoproj.io/sync-wave:\
+          \ '1'\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n\
+          \      - name: submission-service\n        command:\n        - /app/app\n\
+          \        args: []\n        volumeMounts:\n        - name: guard\n      \
+          \    $patch: delete\n          mountPath: /platform/launch-guard\n     \
+          \   - name: submission-service-permits\n          $patch: delete\n     \
+          \     mountPath: /run/astra/permits\n      volumes:\n      - name: guard\n\
+          \        $patch: delete\n      - name: submission-service-permits\n    \
+          \    $patch: delete\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-submission-service\n\
+          \  namespace: astracode-app\n  annotations:\n    astracode.io/activation:\
+          \ authorized\n    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n\
+          \    containers:\n    - name: submission-service\n      command:\n     \
+          \ - /app/app\n      args: []\n      volumeMounts:\n      - name: guard\n\
+          \        $patch: delete\n        mountPath: /platform/launch-guard\n   \
+          \   - name: submission-service-permits\n        $patch: delete\n       \
+          \ mountPath: /run/astra/permits\n    volumes:\n    - name: guard\n     \
+          \ $patch: delete\n    - name: submission-service-permits\n      $patch:\
+          \ delete\n"
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: website\n\
+          \  namespace: astracode-app\n  annotations:\n    argocd.argoproj.io/sync-wave:\
+          \ '1'\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n\
+          \      - name: website\n        command:\n        - node\n        args:\n\
+          \        - server.js\n        volumeMounts:\n        - name: guard\n   \
+          \       $patch: delete\n          mountPath: /platform/launch-guard\n  \
+          \      - name: website-permits\n          $patch: delete\n          mountPath:\
+          \ /run/astra/permits\n      volumes:\n      - name: guard\n        $patch:\
+          \ delete\n      - name: website-permits\n        $patch: delete\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-website\n\
+          \  namespace: astracode-app\n  annotations:\n    astracode.io/activation:\
+          \ authorized\n    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n\
+          \    containers:\n    - name: website\n      command:\n      - node\n  \
+          \    args:\n      - server.js\n      volumeMounts:\n      - name: guard\n\
+          \        $patch: delete\n        mountPath: /platform/launch-guard\n   \
+          \   - name: website-permits\n        $patch: delete\n        mountPath:\
+          \ /run/astra/permits\n    volumes:\n    - name: guard\n      $patch: delete\n\
+          \    - name: website-permits\n      $patch: delete\n"
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: envoy\n\
+          \  namespace: astracode-app\n  annotations:\n    argocd.argoproj.io/sync-wave:\
+          \ '1'\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n\
+          \      - name: envoy\n        command:\n        - envoy\n        args:\n\
+          \        - -c\n        - /etc/envoy/envoy.yaml\n        - --log-level\n\
+          \        - warn\n        volumeMounts:\n        - name: guard\n        \
+          \  $patch: delete\n          mountPath: /platform/launch-guard\n       \
+          \ - name: envoy-permits\n          $patch: delete\n          mountPath:\
+          \ /run/astra/permits\n      volumes:\n      - name: guard\n        $patch:\
+          \ delete\n      - name: envoy-permits\n        $patch: delete\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-envoy\n\
+          \  namespace: astracode-app\n  annotations:\n    astracode.io/activation:\
+          \ authorized\n    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n\
+          \    containers:\n    - name: envoy\n      command:\n      - envoy\n   \
+          \   args:\n      - -c\n      - /etc/envoy/envoy.yaml\n      - --log-level\n\
+          \      - warn\n      volumeMounts:\n      - name: guard\n        $patch:\
+          \ delete\n        mountPath: /platform/launch-guard\n      - name: envoy-permits\n\
+          \        $patch: delete\n        mountPath: /run/astra/permits\n    volumes:\n\
+          \    - name: guard\n      $patch: delete\n    - name: envoy-permits\n  \
+          \    $patch: delete\n"
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: judge-worker\n\
+          \  namespace: astracode-judge\n  annotations:\n    argocd.argoproj.io/sync-wave:\
+          \ '1'\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n\
+          \      - name: judge-worker\n        command:\n        - /app/app\n    \
+          \    args: []\n        volumeMounts:\n        - name: guard\n          $patch:\
+          \ delete\n          mountPath: /platform/launch-guard\n        - name: judge-worker-permits\n\
+          \          $patch: delete\n          mountPath: /run/astra/permits\n   \
+          \   - name: go-judge\n        command:\n        - /opt/executorserver\n\
+          \        args: []\n        volumeMounts:\n        - name: guard\n      \
+          \    $patch: delete\n          mountPath: /platform/launch-guard\n     \
+          \   - name: go-judge-permits\n          $patch: delete\n          mountPath:\
+          \ /run/astra/permits\n      volumes:\n      - name: guard\n        $patch:\
+          \ delete\n      - name: judge-worker-permits\n        $patch: delete\n \
+          \     - name: go-judge-permits\n        $patch: delete\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-judge-worker\n\
+          \  namespace: astracode-judge\n  annotations:\n    astracode.io/activation:\
+          \ authorized\n    argocd.argoproj.io/sync-wave: '0'\ntemplate:\n  spec:\n\
+          \    containers:\n    - name: judge-worker\n      command:\n      - /app/app\n\
+          \      args: []\n      volumeMounts:\n      - name: guard\n        $patch:\
+          \ delete\n        mountPath: /platform/launch-guard\n      - name: judge-worker-permits\n\
+          \        $patch: delete\n        mountPath: /run/astra/permits\n    - name:\
+          \ go-judge\n      command:\n      - /opt/executorserver\n      args: []\n\
+          \      volumeMounts:\n      - name: guard\n        $patch: delete\n    \
+          \    mountPath: /platform/launch-guard\n      - name: go-judge-permits\n\
+          \        $patch: delete\n        mountPath: /run/astra/permits\n    volumes:\n\
+          \    - name: guard\n      $patch: delete\n    - name: judge-worker-permits\n\
+          \      $patch: delete\n    - name: go-judge-permits\n      $patch: delete\n"
+      - target:
+          group: traefik.io
+          version: v1alpha1
+          kind: IngressRoute
+          name: tester
+        patch: '[{"op": "replace", "path": "/spec/routes/0/match", "value": "Host(`staging.astracode.app`)"},
+          {"op": "remove", "path": "/spec/routes/0/middlewares"}, {"op": "remove",
+          "path": "/spec/tls/options"}]'
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auth-service\n\
+          \  namespace: astracode-app\nspec:\n  template:\n    spec:\n      volumes:\n\
+          \      - name: config\n        configMap:\n          name: auth-service-config-mdb8bf696t\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-auth-service\n\
+          \  namespace: astracode-app\ntemplate:\n  spec:\n    volumes:\n    - name:\
+          \ config\n      configMap:\n        name: auth-service-config-mdb8bf696t\n"
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: envoy\n\
+          \  namespace: astracode-app\nspec:\n  template:\n    spec:\n      volumes:\n\
+          \      - name: config\n        configMap:\n          name: envoy-config-cg9h96h9cc\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-envoy\n\
+          \  namespace: astracode-app\ntemplate:\n  spec:\n    volumes:\n    - name:\
+          \ config\n      configMap:\n        name: envoy-config-cg9h96h9cc\n"
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: judge-worker\n\
+          \  namespace: astracode-judge\nspec:\n  template:\n    spec:\n      volumes:\n\
+          \      - name: config\n        configMap:\n          name: judge-worker-config-hfdg4m5m87\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-judge-worker\n\
+          \  namespace: astracode-judge\ntemplate:\n  spec:\n    volumes:\n    - name:\
+          \ config\n      configMap:\n        name: judge-worker-config-hfdg4m5m87\n"
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: problem-service\n\
+          \  namespace: astracode-app\nspec:\n  template:\n    spec:\n      volumes:\n\
+          \      - name: config\n        configMap:\n          name: problem-service-config-bhmchf5km8\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-problem-service\n\
+          \  namespace: astracode-app\ntemplate:\n  spec:\n    volumes:\n    - name:\
+          \ config\n      configMap:\n        name: problem-service-config-bhmchf5km8\n"
+      - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: submission-service\n\
+          \  namespace: astracode-app\nspec:\n  template:\n    spec:\n      volumes:\n\
+          \      - name: config\n        configMap:\n          name: submission-service-config-754htc588c\n"
+      - patch: "apiVersion: v1\nkind: PodTemplate\nmetadata:\n  name: approved-submission-service\n\
+          \  namespace: astracode-app\ntemplate:\n  spec:\n    volumes:\n    - name:\
+          \ config\n      configMap:\n        name: submission-service-config-754htc588c\n"
+      - target:
+          group: admissionregistration.k8s.io
+          version: v1
+          kind: ValidatingAdmissionPolicy
+          name: astracode-workloads
+        patch: '[{"op": "replace", "path": "/spec/validations/4/expression", "value":
+          "has(variables.p.volumes) == has(variables.approved.volumes) && (!has(variables.p.volumes)
+          || variables.p.volumes == variables.approved.volumes)"}]'
+      - patch: "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: migrate\n  namespace:\
+          \ astracode-app\n  annotations:\n    argocd.argoproj.io/hook: Skip\n"
+      - patch: "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: kafka-init\n \
+          \ namespace: astracode-app\n  annotations:\n    argocd.argoproj.io/hook:\
+          \ Skip\n"
+      - target:
+          group: admissionregistration.k8s.io
+          version: v1
+          kind: ValidatingAdmissionPolicy
+          name: astracode-workloads
+        patch: '[{"op": "replace", "path": "/spec/validations/2/expression", "value":
+          "params.metadata.annotations[\"astracode.io/activation\"] in [\"backing\",
+          \"authorized\"] || (object.kind in [\"Deployment\", \"ReplicaSet\"] && object.spec.replicas
+          == 0) || (object.kind == \"Job\" && has(object.spec.suspend) && object.spec.suspend)"}]'
+      - target:
+          group: admissionregistration.k8s.io
+          version: v1
+          kind: ValidatingAdmissionPolicy
+          name: astracode-workloads
+        patch: '[{"op": "replace", "path": "/spec/matchConditions/0", "value": {"name":
+          "unchanged-replicaset-retirement", "expression": "!(request.operation ==
+          \"UPDATE\" && object.kind == \"ReplicaSet\" && object.metadata.labels[\"astracode.io/template\"]
+          in [\"auth-service\", \"problem-service\", \"submission-service\", \"website\",
+          \"envoy\", \"judge-worker\", \"postgres\", \"redis\", \"kafka\", \"minio\",
+          \"alloy\", \"victorialogs\", \"prometheus\", \"grafana\"] && object.metadata.labels
+          == oldObject.metadata.labels && has(object.metadata.ownerReferences) &&
+          has(oldObject.metadata.ownerReferences) && object.metadata.ownerReferences
+          == oldObject.metadata.ownerReferences && oldObject.metadata.ownerReferences.exists(r,
+          r.kind == \"Deployment\"\n  && r.name == object.metadata.labels[\"astracode.io/template\"]
+          && has(r.controller) && r.controller)\n&& has(object.spec.replicas) && has(oldObject.spec.replicas)
+          && object.spec.replicas >= 0 && object.spec.replicas <= oldObject.spec.replicas
+          && object.spec.template == oldObject.spec.template && object.spec.selector
+          == oldObject.spec.selector && has(object.spec.minReadySeconds) == has(oldObject.spec.minReadySeconds)
+          && (!has(object.spec.minReadySeconds) || object.spec.minReadySeconds ==
+          oldObject.spec.minReadySeconds))"}}]'
+      - target:
+          kind: PodTemplate
+        patch: '[{"op": "add", "path": "/metadata/annotations/argocd.argoproj.io~1sync-wave",
+          "value": "-1"}]'
+      - target:
+          kind: ValidatingAdmissionPolicy
+        patch: '[{"op": "add", "path": "/metadata/annotations", "value": {"argocd.argoproj.io/sync-wave":
+          "-2"}}]'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: astracode-app
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+    - ServerSideApply=true
+    - RespectIgnoreDifferences=true
+    - ClientSideApplyMigration=false
+    retry:
+      limit: 2
+  ignoreDifferences:
+  - group: ''
+    kind: Secret
+    jsonPointers:
+    - /data
+    - /stringData

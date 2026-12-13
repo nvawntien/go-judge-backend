@@ -1,5 +1,7 @@
 # Observability baseline operations
 
+> Final-sprint S2 follows [ADR-0017](adr/0017-s2-on-demand-and-application-gitops.md). Native monitoring is operational and Task6.2 passed actual staging acceptance on December12: see [the measured result](../evidence/m0-14-native-gitops-acceptance.md). Historical operator windows, source-IP/client-certificate/session/launch grants and forced shutdown procedures below are superseded for ordinary S2 use. Open **https://staging.astracode.app/grafana/** with an assigned native Grafana account; roles and session revocation remain mandatory. No additional authentication service or public datasource port is used.
+
 This guide covers the M0-14 baseline implemented in this change: safe structured
 logs, diagnostic correlation, bounded private metrics, one Alloy/VictoriaLogs/
 Prometheus/Grafana instance and exactly two dashboards. It does not claim full
@@ -12,8 +14,8 @@ tracing, alerting, high availability, production capacity or a DR platform.
 | Implemented | Application instrumentation and protected deployment/storage/operator controls exist in this change. This is not installed S2 evidence. |
 | Validated | Tasks 1.1–4.1 have module and selected actual local integration evidence. The accepted five-mode runtime, accepted tag reconciliation and actual passing Auth/Prometheus pair establish focused Phase C behavior. |
 | Native baseline validated | Task 5.1 essential revocation, core continuity, retained restart, normal resource observations and independent cleanup passed. The earlier failed resource snapshot remains recorded. |
-| Pending independent acceptance | Task 6.1's complete matrix, verification and handoff must be reviewed; Gate 2 approval is a separate decision. |
-| Pending actual staging | Task 6.2 requires compatible protected main, approved merge/publication, host installation and actual canonical S2 observations under separate operational authority. |
+| Accepted offline evidence | Tasks1.1–6.1 and the43-scenario matrix retain their accepted evidence; no historical campaign was repeated. |
+| Actual S2 accepted | Task6.2 passed: four Ready retained monitors, central App/Judge chain, HTTP/RPC/Judge metrics, non-admin native browser/filters/revocation and overlapping15-minute resource/query observations. Production and dedicated S3 remain unaccepted/deferred. |
 
 See the [43-scenario matrix](../evidence/m0-14-scenario-matrix.md),
 [Phase C record](../evidence/m0-14-phase-c-pair-attempt.md) and

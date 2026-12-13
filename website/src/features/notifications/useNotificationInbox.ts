@@ -518,10 +518,18 @@ export function useNotificationInbox({
         mounted.current = false;
       };
     void loadPage(1);
+    let streamTerminated = false;
+    const streamIsCurrent = () =>
+      !streamTerminated &&
+      currentScopeKey.current === scopeKey &&
+      credentialSource.isCurrent(scopeKey);
     const subscription = invalidationAdapter?.subscribe({
       scope: scopeKey,
       onEvent(event) {
-        if (currentScopeKey.current !== scopeKey) return;
+        if (!streamIsCurrent()) return;
+        if (stateRef.current.streamStatus) {
+          commit((current) => ({ ...current, streamStatus: undefined }));
+        }
         if (event.type === 'notification.changed') {
           const current = stateRef.current;
           if (
@@ -597,25 +605,25 @@ export function useNotificationInbox({
           void loadPageRef.current(1, false, false, event.data.version);
         }
       },
-      onError(error) {
-        if (currentScopeKey.current !== scopeKey) return;
-        commit((current) => ({
-          ...current,
-          error,
-          status: current.watermarkVersion ? current.status : statusForError(error),
-        }));
+      onError(error, retrying = error.retryable) {
+        if (!streamIsCurrent()) return;
+        const { kind } = error;
+        const denied = kind === 'unauthorized' || kind === 'forbidden';
+        streamTerminated = denied || !retrying;
+        const streamStatus = denied ? kind : retrying ? 'reconnecting' : 'unavailable';
+        commit((current) => ({ ...current, streamStatus }));
       },
       onReconnect() {
-        if (currentScopeKey.current === scopeKey) {
-          invalidationRetryCount.current = 0;
-          if (invalidationRetryTimer.current !== null) clearTimeout(invalidationRetryTimer.current);
-          invalidationRetryTimer.current = null;
-          void loadPageRef.current(1, false, false, invalidationVersion.current);
-        }
+        if (!streamIsCurrent()) return;
+        invalidationRetryCount.current = 0;
+        if (invalidationRetryTimer.current !== null) clearTimeout(invalidationRetryTimer.current);
+        invalidationRetryTimer.current = null;
+        void loadPageRef.current(1, false, false, invalidationVersion.current);
       },
     });
 
     return () => {
+      streamTerminated = true;
       mounted.current = false;
       currentScopeKey.current = null;
       invalidationVersion.current = null;
@@ -624,16 +632,18 @@ export function useNotificationInbox({
       invalidationRetryTimer.current = null;
       subscription?.close();
     };
-  }, [commit, invalidationAdapter, loadPage, scopeKey]);
+  }, [commit, credentialSource, invalidationAdapter, loadPage, scopeKey]);
 
-  const visibleState = useMemo(
-    () =>
-      storedState.scopeKey === scopeKey &&
-      (scopeKey === null || credentialSource.isCurrent(scopeKey))
-        ? storedState
-        : initialState(scopeKey !== null && credentialSource.isCurrent(scopeKey) ? scopeKey : null),
-    [credentialSource, scopeKey, storedState],
-  );
+  const visibleState = useMemo((): NotificationInboxState => {
+    const current = scopeKey !== null && credentialSource.isCurrent(scopeKey) ? scopeKey : null;
+    if (storedState.scopeKey !== current) return initialState(current);
+    // A rejected session cannot display a cached REST snapshot. A ticket-specific
+    // 403 leaves the separately authorized REST inbox available.
+    if (storedState.streamStatus === 'unauthorized') {
+      return { ...initialState(current), streamStatus: 'unauthorized' };
+    }
+    return storedState;
+  }, [credentialSource, scopeKey, storedState]);
   return {
     state: visibleState,
     loadPage: (page, append = false) => loadPage(page, append),

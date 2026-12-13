@@ -28,4 +28,4 @@ if a.set:
  print('Selected approved set generated/checked; owner must record actual generation/compile evidence atomically before commit')
 else:
  need(a.check,'select approved CONTRACT_SET or --check')
- print('PASS frozen REST and shared native interfaces; external wire sets remain unapproved and ungenerated')
+ print('PASS frozen REST/shared interfaces; external generation remains limited to recorded approved sets')

@@ -1,0 +1,29 @@
+{
+  "observed_at": "2026-12-09T10:35:16.856453+00:00",
+  "source": "https://prices.azure.com/api/retail/prices",
+  "rates": {
+    "Standard_B4s_v2": {
+      "armSkuName": "Standard_B4s_v2",
+      "armRegionName": "koreacentral",
+      "retailPrice": 0.208,
+      "unitOfMeasure": "1 Hour",
+      "effectiveStartDate": "2023-09-01T00:00:00Z",
+      "currencyCode": "USD",
+      "productName": "Virtual Machines Bsv2 Series",
+      "meterName": "B4s v2"
+    },
+    "Standard_B2ls_v2": {
+      "armSkuName": "Standard_B2ls_v2",
+      "armRegionName": "koreacentral",
+      "retailPrice": 0.052,
+      "unitOfMeasure": "1 Hour",
+      "effectiveStartDate": "2023-09-01T00:00:00Z",
+      "currencyCode": "USD",
+      "productName": "Virtual Machines Bsv2 Series",
+      "meterName": "B2ls v2"
+    }
+  },
+  "pair_hour_estimate_usd": 0.26,
+  "two_pair_hour_compute_estimate_usd": 0.52,
+  "scope": "current retail Linux VM compute estimate, not actual charges; excludes existing retained resources and Cloud Services meters; not startup authority"
+}

@@ -1,0 +1,183 @@
+{
+  "preflight": {
+    "source_sha": "a9a5ab7351f4deed1c694c699c80d81974655ed9",
+    "recorded_at": "2026-12-07T13:41:17.079782Z",
+    "online_cpus": 12,
+    "mem_available_kib": 4523480,
+    "other_owning_fixture_detected": false,
+    "source_artifact_sha256": {
+      "services/notification/migrations/00001_initial_schema.sql": "e8129b378aadc48d6f7e960ad646d4e5526033ea14884967b167941337d0ea4a",
+      "services/notification/migrations/00002_enforce_authoritative_bindings.sql": "c724c3e7ef0a3df34e23d6f3a5c6ce37cc4b23ba3c7dbf8f062eedbac49d534e",
+      "services/notification/internal/adapter/outbound/persistence/postgres/schema.go": "20f7ed20d2b9a07e86699e0637229debfb45a8e12a5386023e9ee2d1d2095a0a",
+      "services/notification/internal/adapter/outbound/persistence/postgres/managed_live_test.go": "b153a066554e08c4f5a5dbce75f73f5695347dd178babe723771fc8d0b91e55d",
+      "scripts/notification/postgres_fixture.py": "43fbf58a7f4eebf682ed732759583c31693e3356ff620b77e1e9cefc09607dcd",
+      "scripts/notification/fixture-roles.sql": "056b22b66c834e9a50f0fcbf612ab099750c862d316c3acd2b3f0835b7071304",
+      "infra/postgres/managed/owner.sql": "e3dd682602707db249401cdabc9df003e587af9ec3357ba77b2cee5c37576b70",
+      "infra/postgres/managed/runtime-login.sql": "be586ca2f05d567a0b6161d761e32640c32993c5a14eb72e6976a1ab28cf9842",
+      "infra/postgres/managed/coordinator.py": "76983a6f7a29fcb095f9a2c2875ca64f3f4007d0835b66403a761e889f1734f2",
+      "infra/postgres/managed/notification-catalog.sql": "aedd2ea6008e63e2b3d5b5e389a78b5c0d5b72d1a2312649244ef2cab100a34c"
+    }
+  },
+  "supervisor_receipt": {
+    "fixture_name": "astracode-notification-6d9667322d384b9f9ba3bb3fb93f5abf",
+    "owner_token": "50e89dfaa7624e1783a64a93b2e14fdf",
+    "fixture_result": "failed",
+    "cleanup_verified": true,
+    "resource_observation": {
+      "NanoCpus": 1000000000,
+      "Memory": 536870912,
+      "MemorySwap": 536870912,
+      "Tmpfs": {
+        "/var/lib/postgresql/data": "rw,nosuid,nodev,size=268435456"
+      },
+      "Binds": null,
+      "PidsLimit": 128,
+      "ShmSize": 67108864,
+      "mount_types": []
+    },
+    "commands": [
+      {
+        "stage": "docker_context",
+        "result": "passed",
+        "elapsed_seconds": 0.008543
+      },
+      {
+        "stage": "active_fixtures",
+        "result": "passed",
+        "elapsed_seconds": 0.017997
+      },
+      {
+        "stage": "source",
+        "result": "passed",
+        "elapsed_seconds": 0.002158
+      },
+      {
+        "stage": "source_clean",
+        "result": "passed",
+        "elapsed_seconds": 0.004132
+      },
+      {
+        "stage": "image",
+        "result": "passed",
+        "elapsed_seconds": 0.05086
+      },
+      {
+        "stage": "goose_tool",
+        "result": "passed",
+        "elapsed_seconds": 21.451384
+      },
+      {
+        "stage": "compile",
+        "result": "passed",
+        "elapsed_seconds": 0.698469
+      },
+      {
+        "stage": "create",
+        "result": "passed",
+        "elapsed_seconds": 0.138229
+      },
+      {
+        "stage": "created_identity",
+        "result": "passed",
+        "elapsed_seconds": 0.015103
+      },
+      {
+        "stage": "created_identity_detail",
+        "result": "passed",
+        "elapsed_seconds": 0.010639
+      },
+      {
+        "stage": "start",
+        "result": "passed",
+        "elapsed_seconds": 0.134392
+      },
+      {
+        "stage": "readiness",
+        "result": "passed",
+        "elapsed_seconds": 1.073112
+      },
+      {
+        "stage": "port",
+        "result": "passed",
+        "elapsed_seconds": 0.011145
+      },
+      {
+        "stage": "database",
+        "result": "passed",
+        "elapsed_seconds": 0.054204
+      },
+      {
+        "stage": "migrate_up",
+        "result": "passed",
+        "elapsed_seconds": 0.068878
+      },
+      {
+        "stage": "runtime_roles",
+        "result": "passed",
+        "elapsed_seconds": 0.046341
+      },
+      {
+        "stage": "managed_identities",
+        "result": "passed",
+        "elapsed_seconds": 0.041908
+      },
+      {
+        "stage": "managed_control",
+        "result": "passed",
+        "elapsed_seconds": 0.0496
+      },
+      {
+        "stage": "managed_grants",
+        "result": "passed",
+        "elapsed_seconds": 0.041001
+      },
+      {
+        "stage": "TestManagedRuntimeRoleSQL",
+        "result": "failed",
+        "exit_code": 1,
+        "elapsed_seconds": 0.065249
+      },
+      {
+        "stage": "cleanup_inspect",
+        "result": "passed",
+        "elapsed_seconds": 0.014204
+      },
+      {
+        "stage": "cleanup_inspect_detail",
+        "result": "passed",
+        "elapsed_seconds": 0.009859
+      },
+      {
+        "stage": "cleanup_remove",
+        "result": "passed",
+        "elapsed_seconds": 1.103683
+      },
+      {
+        "stage": "cleanup_verify",
+        "result": "passed",
+        "elapsed_seconds": 0.011918
+      }
+    ],
+    "started_at": "2026-12-07T13:41:28.637237Z",
+    "resource_authorization": "docs/architecture/notification/evidence/add-notifications-core/focused-corrections.md",
+    "authorized_seconds": 300,
+    "cleanup_reserve_seconds": 30,
+    "requested_resources": {
+      "containers": 1,
+      "cpus": 1,
+      "memory_bytes": 536870912,
+      "data": "tmpfs_only"
+    },
+    "source_sha": "a9a5ab7351f4deed1c694c699c80d81974655ed9",
+    "image_id": "sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+    "failure_category": "CommandFailure",
+    "cleanup_result": "removed_and_absence_verified",
+    "finished_at": "2026-12-07T13:41:53.761829Z",
+    "elapsed_seconds": 25.124661,
+    "within_authorized_window": true,
+    "result": "failed"
+  },
+  "diagnostics_base64": "PT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwKPT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvcmV2aWV3ZWRfZ3JhbnRzCiAgICBtYW5hZ2VkX2xpdmVfdGVzdC5nbzo1MjogdW5leHBlY3RlZCBtYW5hZ2VkIHByaXZpbGVnZSBhY2NlcHRhbmNlOiBtYW5hZ2VkIE5vdGlmaWNhdGlvbiByb2xlIG1lbWJlcnNoaXAgZXhjZWVkcyBzY29wZQo9PT0gUlVOICAgVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9taXNzaW5nX2Nvbm5lY3QKPT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZXh0cmFfdGFibGVfZGVsZXRlCj09PSBSVU4gICBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2V4dHJhX3RhYmxlX3VwZGF0ZQo9PT0gUlVOICAgVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9leHRyYV9jb2x1bW5fdXBkYXRlCj09PSBSVU4gICBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2dyYW50X29wdGlvbgo9PT0gUlVOICAgVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9leHRyYV9tZW1iZXJzaGlwCj09PSBSVU4gICBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2dyb3VwX2luaGVyaXRzX2V4dHJhX3JvbGUKPT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZGF0YWJhc2VfdGVtcF9kZGwKPT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvb3duZXJfbWVtYmVyc2hpcAo9PT0gUlVOICAgVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9zY2hlbWFfZGRsCj09PSBSVU4gICBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2dvb3NlX211dGF0aW9uCi0tLSBGQUlMOiBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FMICgwLjA2cykKICAgIC0tLSBGQUlMOiBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML3Jldmlld2VkX2dyYW50cyAoMC4wMXMpCiAgICAtLS0gUEFTUzogVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9taXNzaW5nX2Nvbm5lY3QgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZXh0cmFfdGFibGVfZGVsZXRlICgwLjAwcykKICAgIC0tLSBQQVNTOiBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2V4dHJhX3RhYmxlX3VwZGF0ZSAoMC4wMHMpCiAgICAtLS0gUEFTUzogVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9leHRyYV9jb2x1bW5fdXBkYXRlICgwLjAwcykKICAgIC0tLSBQQVNTOiBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2dyYW50X29wdGlvbiAoMC4wMHMpCiAgICAtLS0gUEFTUzogVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9leHRyYV9tZW1iZXJzaGlwICgwLjAwcykKICAgIC0tLSBQQVNTOiBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2dyb3VwX2luaGVyaXRzX2V4dHJhX3JvbGUgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZGF0YWJhc2VfdGVtcF9kZGwgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvb3duZXJfbWVtYmVyc2hpcCAoMC4wMHMpCiAgICAtLS0gUEFTUzogVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9zY2hlbWFfZGRsICgwLjAwcykKICAgIC0tLSBQQVNTOiBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2dvb3NlX211dGF0aW9uICgwLjAwcykKRkFJTAoK",
+  "acceptance": "FAILED: valid-grants case rejected; negative cases not counted as independent acceptance",
+  "retry": "not authorized; cleanup independently verified"
+}

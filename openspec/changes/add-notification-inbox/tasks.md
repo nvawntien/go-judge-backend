@@ -1,10 +1,9 @@
 ## 1. Scoped implementation tasks
 
 Assignment is tracked in GitHub; [design.md](design.md) owns technical implementation guidance and file boundaries.
-Incomplete tasks remain unchecked; completed tasks have matching namespaced acceptance receipts.
-Verification commands below remain required where applicable. The [standing development policy](https://github.com/nvawntien/astracode/pull/95#issuecomment-7519537848)
-and focused-test exception recorded in progress.md govern execution; the shared M0-14 resource hold still requires current machine eligibility before fixtures or broader checks. Child Gate1/explicit Apply must
-precede feature code. DEV-READY is the approved limited exception described in design.md, not F-READY or a
+This central copy does not overwrite member task receipts. The M0-14 hold applies only to the shared host;
+ordinary work and registered bounded fixtures on independent machines use the approved standing policy.
+Each child already has its own Gate1/Apply; task completion still requires actual acceptance evidence. DEV-READY is the approved limited exception described in design.md, not F-READY or a
 review/merge/activation waiver. Partial work/evidence never completes a whole task.
 
 - [x] 1.1 A01 Implement one-snapshot page/unread/version queries. Verify: TestInboxSnapshotConsistency races insert/read/list; one shared owner/digest predicate before totals/pagination; empty page and exact decimal version. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
@@ -49,9 +48,9 @@ review/merge/activation waiver. Partial work/evidence never completes a whole ta
 
 - [ ] 1.5 A05 Verify owned SQL, authorization and frontend contracts. Verify: make test-notification-unit SLICE=inbox; authorized make test-notification-db SLICE=inbox; concurrent read/insert/retry, safe detail-unavailable and 40+ API example conformance. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-  **Requirements / prerequisites:** NC-02 all six scenarios; A01–A04 actual deliverables. The recorded standing policy supersedes the former limited DEV subset for assigned local implementation/test preparation and eligible registered fixtures; those operations do not wait for F-READY. Actual dependency, evidence and lifecycle completion prerequisites remain unchanged.
+  **Requirements / prerequisites:** NC-02 all six scenarios; A01–A04 actual deliverables. Standing DEV-READY authorizes local implementation/registered owning-SQL tests. Task completion still requires every actual scenario/prerequisite; merge/lifecycle depends on genuine Foundation readiness.
 
-  **Deliverables / ownership:** Own Inbox SQL/HTTP acceptance and coordinated UI evidence. Author inbox*_live_test.go; central owns selector registration. The adopted supervisor registers exactly TestInboxSnapshotConsistency and TestReadRetryAfterMutation for SLICE=inbox; retain actual named PASS/no-SKIP evidence rather than crediting Foundation probes.
+  **Deliverables / ownership:** Own Inbox SQL/HTTP acceptance and coordinated UI evidence. Author inbox*_live_test.go; central harness owner must register actual selectors. The central registered SLICE=inbox selects the two actual feature groups and rejects absent source; historical Foundation fallback is not Inbox acceptance.
 
   **Acceptance / tests:** Non-skipped named feature SQL for isolation, uniqueness/rollback/read/insert/retry races and least privilege; full auth/foreign/role visibility matrix, API examples and UI stale-state/error/detail-unavailable conformance. Capture actual source, authorized limits/duration and independent cleanup. A skipped fixture or unavailable Problem contract is not passed acceptance.
 
@@ -69,7 +68,7 @@ review/merge/activation waiver. Partial work/evidence never completes a whole ta
 
 ## Verification commands and final definition of done
 
-Under recorded child Apply/standing authority and applicable machine eligibility (the current shared-host focused-test exception does not authorize all commands below):
+Ordinary verification on independent machines under the already approved child/standing scope; shared-host resource-sensitive work still awaits explicit release:
 
 ```sh
 GOTOOLCHAIN=go1.25.8 make test-notification-unit SLICE=inbox
@@ -86,10 +85,10 @@ The slice probe proves Foundation contracts, not completed feature behavior. Req
 and scenarios must be recorded in each task's actual evidence. Ordinary Go1.25.8 unit probes need no Azure,
 Auth/Problem/Contest/Kafka/SMTP server. Never run the proposal-only snapshot validator in Apply CI.
 
-After reviewed feature-selector registration, use the recorded standing policy on an eligible independently owned contributor machine, or an explicit shared-host release/exception:
+After actual feature-selector registration, own-machine runs use standing authority; shared-host runs still require a separately approved current window:
 `NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=<actual-reference> GOTOOLCHAIN=go1.25.8 make test-notification-db SLICE=inbox`.
 Preserve one owning isolated resource supervisor, exact source, authorized caps and cleanup; no arbitrary/remote
-DSN or automatic retry. Each invocation requires explicit opt-in and the applicable actual authorization reference; covered manual reruns after diagnosis, committed corrections and verified cleanup need no new Orchestrator approval. This does not extend a one-invocation shared-host exception. Broker/replica fixtures require actual registered bounded runners/source and applicable machine authority; new resource budgets or uncovered performance scope require separate approval. No previous
+DSN or automatic retry. Additional broker/replica/performance fixtures need their own approval. No previous
 Foundation SQL receipt proves new feature source, no skipped fixture counts as PASS.
 
 Use existing record-task.py only after full acceptance, citing the tested source ancestor and real UTC-Z
@@ -97,8 +96,8 @@ receipts; commit child checkbox and namespaced task record together. One child o
 lines and handles actual participant evidence. Central owns the existing gate ledger; issues and draft PRs,
 not copied review packets/status strings, establish assignments and review. No self-referential SHA requirement.
 Independent cross-tool and human review plus current exact-head CI are required at Gate2. Task completion is
-not whole-child merge/staging/archive/activation permission. No such lifecycle/resource action is authorized here.
+not whole-child merge/staging/archive/activation permission. Task completion grants no lifecycle authority; registered own-machine fixtures use the standing policy, while shared-host resources remain separately gated.
 
-Member4's frontend focused verification under standing authority on an eligible machine: `(cd website && npm run typecheck && npm test -- notifications)`.
+Frontend focused verification on independent machines within standing scope (the shared-host hold remains): `(cd website && npm run typecheck && npm test -- notifications)`.
 Backend focused commands after owned packages exist: `(cd services/notification && GOTOOLCHAIN=go1.25.8 go test -race ./internal/application/usecase/inbox/... ./internal/adapter/inbound/http/handler/inbox/...)`;
 repository cases use the actual TestInbox/TestRead names in postgres. Backend owner records UI evidence; no separate UI progress/approval framework.

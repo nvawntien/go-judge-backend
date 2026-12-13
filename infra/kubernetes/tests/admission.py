@@ -53,6 +53,29 @@ def exercise(render):
     for d in docs:
         if d["kind"] in {"Deployment", "Job"}:
             check(d)
+    for monitoring in (d for d in docs if d["kind"] == "Deployment" and
+                       any(c["name"] == "verify-retained-storage" for c in d["spec"]["template"]["spec"].get("initContainers", []))):
+        changed = copy.deepcopy(monitoring)
+        changed["spec"]["template"]["spec"]["initContainers"][0]["command"] = ["/bin/true"]
+        check(changed, denied=True)
+        changed = copy.deepcopy(monitoring)
+        changed["spec"]["template"]["spec"]["initContainers"].pop(0)
+        check(changed, denied=True)
+    inactive = copy.deepcopy(worker)
+    inactive["kind"] = "ReplicaSet"
+    inactive["metadata"]["name"] = "inactive-fixture"
+    inactive["metadata"].setdefault("labels", {})["app.kubernetes.io/name"] = "judge-worker"
+    inactive["spec"].pop("strategy", None)
+    inactive["spec"]["replicas"] = 0
+    check(inactive)
+    if worker["spec"]["replicas"] == 0:
+        inactive["spec"]["replicas"] = 1
+        check(inactive, denied=True)
+    website = next(d for d in docs if d["kind"] == "Deployment" and d["metadata"]["name"] == "website")
+    if not website["spec"]["template"]["spec"].get("volumes"):
+        extra = copy.deepcopy(website)
+        extra["spec"]["template"]["spec"]["volumes"] = [{"name": "unauthorized", "hostPath": {"path": "/"}}]
+        check(extra, denied=True)
     for key, value in (("hostPID", True), ("hostNetwork", True), ("hostIPC", True),
                        ("serviceAccountName", "default"), ("nodeName", "app"), ("hostUsers", True)):
         candidate = copy.deepcopy(worker)
@@ -63,7 +86,7 @@ def exercise(render):
     for mutate in (
         lambda s: s["containers"][0].update(securityContext={"privileged": True}),
         lambda s: s["containers"][1].update(image="offline.invalid/unapproved:latest"),
-        lambda s: s["containers"][1].update(command=["/opt/executorserver"]),
+        lambda s: s["containers"][1].update(command=["/unauthorized/executorserver"]),
         lambda s: s["containers"][1]["volumeMounts"][2].update(name="config"),
         lambda s: s.update(initContainers=[{"name": "extra", "image": "offline.invalid/init:v1"}]),
         lambda s: s["volumes"].append({"name": "other", "secret": {"secretName": "other"}}),
@@ -75,7 +98,9 @@ def exercise(render):
         mutate(candidate["spec"]["template"]["spec"])
         check(candidate, denied=True)
     candidate = copy.deepcopy(worker)
-    candidate["spec"]["replicas"] = 1
+    # Closed legacy templates reject activation; on-demand templates still
+    # reject overlapping Judge replicas and every unapproved process change.
+    candidate["spec"]["replicas"] = 2 if worker["spec"]["replicas"] == 1 else 1
     check(candidate, denied=True)
     # Only the independent activation authority opens the reference template.
     kubectl("-n", "astracode-judge", "annotate", "podtemplate/approved-judge-worker",
@@ -90,6 +115,81 @@ def exercise(render):
             time.sleep(0.2)
     else:
         check(pod)
+    # Native Recreate may stop a previously admitted ReplicaSet after the
+    # approved reference moves. Only unchanged scale-down is permitted.
+    retiring = copy.deepcopy(inactive)
+    retiring["metadata"].update(name="retiring-fixture", ownerReferences=[{
+        "apiVersion": "apps/v1", "kind": "Deployment", "name": "judge-worker",
+        "uid": "00000000-0000-4000-8000-000000000001", "controller": True,
+    }])
+    retiring["spec"]["replicas"] = 1
+    kubectl("create", "-f", "-", obj=retiring)
+    current = json.loads(kubectl("-n", "astracode-judge", "get", "replicaset", "retiring-fixture", "-o", "json").stdout)
+    # Change only the reference image, then test the old ReplicaSet retirement.
+    template = json.loads(kubectl("-n", "astracode-judge", "get", "podtemplate", "approved-judge-worker", "-o", "json").stdout)
+    changed = copy.deepcopy(template)
+    changed["template"]["spec"]["containers"][0]["image"] = "offline.invalid/new-reference@sha256:" + "0" * 64
+    kubectl("replace", "-f", "-", obj=changed)
+    time.sleep(0.3)
+    candidate = copy.deepcopy(current)
+    candidate["spec"]["replicas"] = 0
+    result = kubectl("replace", "--dry-run=server", "-f", "-", obj=candidate, success=False)
+    if result.returncode:
+        raise AssertionError(result.stderr)
+    for mutate in (
+        lambda x: x["spec"].update(replicas=2),
+        lambda x: x["spec"]["template"]["spec"]["containers"][0].update(image="offline.invalid/unapproved:latest"),
+        lambda x: x["metadata"]["ownerReferences"][0].update(name="other"),
+    ):
+        invalid = copy.deepcopy(candidate)
+        mutate(invalid)
+        result = kubectl("replace", "--dry-run=server", "-f", "-", obj=invalid, success=False)
+        if not result.returncode or "ValidatingAdmissionPolicy" not in result.stderr:
+            raise AssertionError("ReplicaSet retirement admitted an unauthorized change: " + result.stderr)
+    restored = json.loads(kubectl("-n", "astracode-judge", "get", "podtemplate", "approved-judge-worker", "-o", "json").stdout)
+    restored["template"] = template["template"]
+    kubectl("replace", "-f", "-", obj=restored)
+    notification = next((d for d in docs if d["kind"] == "Deployment" and d["metadata"]["name"] == "notification-service"), None)
+    if notification is not None:
+        retiring_notification = copy.deepcopy(notification)
+        retiring_notification["kind"] = "ReplicaSet"
+        retiring_notification["metadata"].setdefault("labels", {})["app.kubernetes.io/name"] = "notification-service"
+        retiring_notification["metadata"].update(name="notification-retirement-fixture", ownerReferences=[{
+            "apiVersion": "apps/v1", "kind": "Deployment", "name": "notification-service",
+            "uid": "00000000-0000-4000-8000-000000000002", "controller": True,
+        }])
+        retiring_notification["spec"].pop("strategy", None)
+        retiring_notification["spec"]["replicas"] = 1
+        kubectl("create", "-f", "-", obj=retiring_notification)
+        current_notification = json.loads(kubectl("-n", "astracode-app", "get", "replicaset", "notification-retirement-fixture", "-o", "json").stdout)
+        approved_notification = json.loads(kubectl("-n", "astracode-app", "get", "podtemplate", "approved-notification-service", "-o", "json").stdout)
+        changed_notification = copy.deepcopy(approved_notification)
+        changed_notification["template"]["spec"]["containers"][0]["image"] = "offline.invalid/new-reference@sha256:" + "0" * 64
+        kubectl("replace", "-f", "-", obj=changed_notification)
+        old_pod = {"apiVersion": "v1", "kind": "Pod", **copy.deepcopy(notification["spec"]["template"])}
+        old_pod["metadata"].update(name="old-notification-template", namespace="astracode-app")
+        for _ in range(60):
+            result = kubectl("create", "--dry-run=server", "-f", "-", obj=old_pod, success=False)
+            if result.returncode and "ValidatingAdmissionPolicy" in result.stderr:
+                break
+            time.sleep(0.1)
+        else:
+            raise AssertionError("New approved Notification image was not enforced")
+        current_notification["spec"]["replicas"] = 0
+        kubectl("replace", "--dry-run=server", "-f", "-", obj=current_notification)
+        for mutate in (
+            lambda x: x["spec"].update(replicas=2),
+            lambda x: x["spec"]["template"]["spec"]["containers"][0].update(image="offline.invalid/unapproved:latest"),
+            lambda x: x["metadata"]["ownerReferences"][0].update(name="other"),
+        ):
+            invalid = copy.deepcopy(current_notification)
+            mutate(invalid)
+            result = kubectl("replace", "--dry-run=server", "-f", "-", obj=invalid, success=False)
+            if not result.returncode or "ValidatingAdmissionPolicy" not in result.stderr:
+                raise AssertionError("Notification retirement admitted an unauthorized change: " + result.stderr)
+        restored_notification = json.loads(kubectl("-n", "astracode-app", "get", "podtemplate", "approved-notification-service", "-o", "json").stdout)
+        restored_notification["template"] = approved_notification["template"]
+        kubectl("replace", "-f", "-", obj=restored_notification)
     pod["spec"]["containers"][0]["securityContext"] = {"privileged": True}
     check(pod, denied=True)
     for ns in ("astracode-app", "astracode-judge"):

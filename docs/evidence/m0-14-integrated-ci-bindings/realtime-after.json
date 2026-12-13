@@ -1,0 +1,40 @@
+{
+  "base_source": "a4cbf1824a42d1a0ceb73448e1d2f03cf0684f87",
+  "base_tree": "b01c0d5495b59dca46c506f79ed69bcef5a6c17c",
+  "patch_sha256": "93e4ce4490b40cd33b08a98bff005d6975db6a383a0040ca77fc39f30a095d36",
+  "patched_file_sha256": {
+    "tools/observability/test_native_phase_c.py": "fb6d54f272972b5be74f9fa9203b674716dbc33529d53b768b0707e05c68b807",
+    "tools/observability/test_native_pair.py": "b042881a13fd5e2be9843b564dbe50f78e85ba2e241788d05d5a02b13914a33d"
+  },
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "test_native_collector",
+    "test_native_preflight",
+    "test_native_archive",
+    "test_native_phase_c",
+    "test_native_baseline",
+    "test_native_references",
+    "test_native_pair",
+    "test_native_cleanup",
+    "test_native_reuse",
+    "test_native_retained",
+    "test_native_runner",
+    "test_native_retirement",
+    "test_native_permit_renewal",
+    "test_native_runtime_logs",
+    "test_native_diagnostics",
+    "-v"
+  ],
+  "env": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPATH": "tools/observability:infra/azure/lifecycle"
+  },
+  "start": "2026-12-08T15:50:49.907178+00:00",
+  "end": "2026-12-08T15:50:56.952293+00:00",
+  "exit": 0,
+  "tests_run": 113,
+  "summary": "estarted_monitoring_containers_and_failure_recorded) ... ok\n\n----------------------------------------------------------------------\nRan 113 tests in 6.831s\n\nOK\n"
+}

@@ -110,13 +110,24 @@ func (r *testCaseRepository) DeleteByProblemID(ctx context.Context, problemID in
 }
 
 func (r *testCaseRepository) ListAllZipObjectKeys(ctx context.Context) ([]string, error) {
-	var keys []string
-
-	err := r.db.WithContext(ctx).
-		Model(&TestCaseDAO{}).Distinct("zip_object_key").
-		Pluck("zip_object_key", &keys).Error
-
-	return keys, err
+	// Any partially adopted review schema requires the complete retained reader.
+	// Missing history then fails closed; it must never fall back to current-only
+	// references and let the operator delete a frozen/uncertain dataset.
+	ctx, cancel := context.WithTimeout(ctx, reviewUnitBudget)
+	defer cancel()
+	primary, err := r.db.DB()
+	if err != nil {
+		return nil, reviewUnitError(ctx, err)
+	}
+	var reviewSchema bool
+	if err = primary.QueryRowContext(ctx, reviewArtifactSchemaSQL).Scan(&reviewSchema); err != nil {
+		return nil, reviewUnitError(ctx, err)
+	}
+	query := `SELECT DISTINCT zip_object_key FROM public.test_cases`
+	if reviewSchema {
+		query = reviewArtifactReferences
+	}
+	return readTestcaseReferenceKeys(ctx, primary, query)
 }
 
 func toTestCaseDAO(tc *entity.TestCase) *TestCaseDAO {
