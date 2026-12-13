@@ -1,0 +1,56 @@
+name: Contest Reminder native generation
+
+on:
+  pull_request:
+    paths:
+      - proto/contest/v1/reminder_authorization.proto
+      - pkg/pb/contest/v1/**
+      - openspec/changes/add-contest-reminder-client/**
+      - .github/workflows/contest-reminder-native.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reminder-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generated:
+    name: Approved Reminder native generation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.25.8'
+          cache-dependency-path: pkg/go.sum
+      - name: Verify official compiler and install pinned plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/notification/prepare-protoc.py "$RUNNER_TEMP/reminder-protoc"
+          mkdir "$RUNNER_TEMP/reminder-plugins"
+          GOBIN="$RUNNER_TEMP/reminder-plugins" go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.11
+          GOBIN="$RUNNER_TEMP/reminder-plugins" go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+          echo "$RUNNER_TEMP/reminder-plugins" >> "$GITHUB_PATH"
+      - name: Reproduce and compile approved native outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 openspec/changes/add-contest-reminder-client/contracts/check-native-generation.py \
+            --protoc "$RUNNER_TEMP/reminder-protoc/bin/protoc" \
+            --output "$RUNNER_TEMP/reminder-native-outputs"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compiled-reminder-native-outputs
+          path: ${{ runner.temp }}/reminder-native-outputs
+          if-no-files-found: error
+          retention-days: 14
