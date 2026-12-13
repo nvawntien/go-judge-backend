@@ -115,37 +115,6 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
-        - name: NOTIFICATION_ENABLE_FEATURES
-          value: inbox,realtime
-        - name: NOTIFICATION_LISTEN_ADDRESS
-          value: :8084
-        - name: NOTIFICATION_TLS_CERT_FILE
-          value: /run/astra/notification-server/tls.crt
-        - name: NOTIFICATION_TLS_KEY_FILE
-          value: /run/astra/notification-server/tls.key
-        - name: NOTIFICATION_GATEWAY_CA_FILE
-          value: /run/astra/notification-ca/ca.crt
-        - name: NOTIFICATION_GATEWAY_URI
-          value: spiffe://astracode/gateway
-        - name: NOTIFICATION_ALLOWED_ORIGIN
-          value: https://staging.astracode.app
-        - name: NOTIFICATION_TICKET_KEY_FILE
-          value: /run/astra/notification-ticket/key
-        - name: NOTIFICATION_TICKET_KEY_ID
-          value: s2-notification-v1
-        - name: NOTIFICATION_HEALTH_URL
-          value: https://localhost:8084/healthz
-        - name: NOTIFICATION_HEALTH_CA_FILE
-          value: /run/astra/notification-ca/ca.crt
-        - name: NOTIFICATION_HEALTH_CERT_FILE
-          value: /run/astra/notification-health/tls.crt
-        - name: NOTIFICATION_HEALTH_KEY_FILE
-          value: /run/astra/notification-health/tls.key
-        - name: NOTIFICATION_REDIS_URL
-          valueFrom:
-            secretKeyRef:
-              key: NOTIFICATION_REDIS_URL
-              name: notification-service-runtime
         image: ghcr.io/nvawntien/astracode/notification-service@sha256:14fd411295e39107d4458b46400f56f64d2f6f3bec58d1120b9995207720025f
         livenessProbe:
           exec:
@@ -190,18 +159,6 @@ spec:
         - mountPath: /run/astra/pg-ca
           name: postgres-ca
           readOnly: true
-        - mountPath: /run/astra/notification-server
-          name: notification-server
-          readOnly: true
-        - mountPath: /run/astra/notification-ca
-          name: notification-ca
-          readOnly: true
-        - mountPath: /run/astra/notification-health
-          name: notification-health
-          readOnly: true
-        - mountPath: /run/astra/notification-ticket
-          name: notification-ticket
-          readOnly: true
       enableServiceLinks: false
       imagePullSecrets:
       - name: release-pull
@@ -226,22 +183,6 @@ spec:
         secret:
           defaultMode: 292
           secretName: postgres-public-ca
-      - name: notification-server
-        secret:
-          defaultMode: 288
-          secretName: notification-server-tls
-      - name: notification-ca
-        secret:
-          defaultMode: 288
-          secretName: notification-upstream-ca
-      - name: notification-health
-        secret:
-          defaultMode: 288
-          secretName: notification-health-tls
-      - name: notification-ticket
-        secret:
-          defaultMode: 288
-          secretName: notification-ticket-key
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
@@ -475,37 +416,6 @@ template:
         valueFrom:
           fieldRef:
             fieldPath: metadata.uid
-      - name: NOTIFICATION_ENABLE_FEATURES
-        value: inbox,realtime
-      - name: NOTIFICATION_LISTEN_ADDRESS
-        value: :8084
-      - name: NOTIFICATION_TLS_CERT_FILE
-        value: /run/astra/notification-server/tls.crt
-      - name: NOTIFICATION_TLS_KEY_FILE
-        value: /run/astra/notification-server/tls.key
-      - name: NOTIFICATION_GATEWAY_CA_FILE
-        value: /run/astra/notification-ca/ca.crt
-      - name: NOTIFICATION_GATEWAY_URI
-        value: spiffe://astracode/gateway
-      - name: NOTIFICATION_ALLOWED_ORIGIN
-        value: https://staging.astracode.app
-      - name: NOTIFICATION_TICKET_KEY_FILE
-        value: /run/astra/notification-ticket/key
-      - name: NOTIFICATION_TICKET_KEY_ID
-        value: s2-notification-v1
-      - name: NOTIFICATION_HEALTH_URL
-        value: https://localhost:8084/healthz
-      - name: NOTIFICATION_HEALTH_CA_FILE
-        value: /run/astra/notification-ca/ca.crt
-      - name: NOTIFICATION_HEALTH_CERT_FILE
-        value: /run/astra/notification-health/tls.crt
-      - name: NOTIFICATION_HEALTH_KEY_FILE
-        value: /run/astra/notification-health/tls.key
-      - name: NOTIFICATION_REDIS_URL
-        valueFrom:
-          secretKeyRef:
-            key: NOTIFICATION_REDIS_URL
-            name: notification-service-runtime
       image: ghcr.io/nvawntien/astracode/notification-service@sha256:14fd411295e39107d4458b46400f56f64d2f6f3bec58d1120b9995207720025f
       livenessProbe:
         exec:
@@ -550,18 +460,6 @@ template:
       - mountPath: /run/astra/pg-ca
         name: postgres-ca
         readOnly: true
-      - mountPath: /run/astra/notification-server
-        name: notification-server
-        readOnly: true
-      - mountPath: /run/astra/notification-ca
-        name: notification-ca
-        readOnly: true
-      - mountPath: /run/astra/notification-health
-        name: notification-health
-        readOnly: true
-      - mountPath: /run/astra/notification-ticket
-        name: notification-ticket
-        readOnly: true
     enableServiceLinks: false
     imagePullSecrets:
     - name: release-pull
@@ -586,22 +484,6 @@ template:
       secret:
         defaultMode: 292
         secretName: postgres-public-ca
-    - name: notification-server
-      secret:
-        defaultMode: 288
-        secretName: notification-server-tls
-    - name: notification-ca
-      secret:
-        defaultMode: 288
-        secretName: notification-upstream-ca
-    - name: notification-health
-      secret:
-        defaultMode: 288
-        secretName: notification-health-tls
-    - name: notification-ticket
-      secret:
-        defaultMode: 288
-        secretName: notification-ticket-key
 ---
 apiVersion: batch/v1
 kind: Job
