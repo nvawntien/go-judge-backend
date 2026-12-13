@@ -2,9 +2,12 @@ package kafka
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"go-judge-system/pkg/config"
 	pkgjudge "go-judge-system/pkg/judge"
@@ -27,6 +30,7 @@ type DLTMessage struct {
 	OriginalOffset    int64           `json:"original_offset"`
 	OriginalKey       string          `json:"original_key"`
 	OriginalValue     json.RawMessage `json:"original_value"`
+	OriginalEncoding  string          `json:"original_value_encoding,omitempty"`
 	ErrorMessage      string          `json:"error_message"`
 	RetryCount        int             `json:"retry_count"`
 }
@@ -49,6 +53,12 @@ func (p *DLTPublisher) Publish(ctx context.Context, originalMsg *sarama.Consumer
 		OriginalValue:     originalMsg.Value,
 		ErrorMessage:      errMsg,
 		RetryCount:        retryCount,
+	}
+
+	// Match the Judge DLT envelope even when the source cannot be embedded as JSON.
+	if !json.Valid(originalMsg.Value) || !utf8.Valid(originalMsg.Value) {
+		payload.OriginalValue = json.RawMessage(strconv.Quote(base64.StdEncoding.EncodeToString(originalMsg.Value)))
+		payload.OriginalEncoding = "base64"
 	}
 
 	value, err := json.Marshal(payload)
