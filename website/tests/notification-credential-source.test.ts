@@ -326,17 +326,13 @@ it('requires fresh identity after blur/focus and page restore even for the same 
   expect(auth.notificationCredentials.capture()).not.toBe(afterFocus);
 });
 
-it('preserves Auth while failing closed without Web Locks or readable coordination storage', async () => {
+it('permits read-only reconciliation without Web Locks but blocks credential writers', async () => {
   vi.stubGlobal('navigator', {});
   const source = await signedIn();
   expect(auth.user).toEqual(a);
   expect(source.capture()).toBeNull();
-  const next = await start(() => auth.login(login));
-  await reply(requests('auth/login')[0]);
-  await reply(requests('me').at(-1)!, b);
-  await next.done;
-  expect(auth.user).toEqual(b);
-  expect(source.capture()).toBeNull();
+  await expect(authApi.login(login)).rejects.toMatchObject({ name: 'SessionCoordinationError' });
+  expect(requests('auth/login')).toHaveLength(0);
 });
 
 it('fails closed on malformed or inaccessible coordination and does not replace authority from a hint', async () => {
@@ -395,21 +391,23 @@ it('does not grant a scope from an obsolete /me reply across a foreign writer', 
   expect(auth.user?.id).toBe(b.id);
 });
 
-it('fails closed on write-denied coordination while leaving Auth login usable', async () => {
-  const source = await signedIn(),
-    old = source.capture()!;
-  const denied = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-    throw new Error('denied');
-  });
-  const next = await start(() => auth.login(login));
-  expect(source.isCurrent(old)).toBe(false);
-  await reply(requests('auth/login')[0]);
-  await reply(requests('me').at(-1)!, b);
-  await next.done;
-  expect(auth.user).toEqual(b);
-  expect(source.capture()).toBeNull();
-  denied.mockRestore();
-});
+it.each(['login', 'logout'] as const)(
+  'reconciles the original identity on blocked %s',
+  async (action) => {
+    const source = await signedIn();
+    const old = source.capture()!;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('denied');
+    });
+    const next = await start(async () => (action === 'login' ? auth.login(login) : auth.logout()));
+    expect(source.isCurrent(old)).toBe(false);
+    expect(requests('auth/' + action)).toHaveLength(0);
+    await reply(requests('me')[1], a);
+    await expect(next.done).rejects.toMatchObject({ name: 'SessionCoordinationError' });
+    expect(auth.user).toEqual(a);
+    expect(auth.notificationCredentials.capture()).toBeNull();
+  },
+);
 
 it('passes cancellation to queued reconciliation and starts no identity request after unmount', async () => {
   foreign('changing');
@@ -721,27 +719,114 @@ it('rejects scoped Auth operations rather than nesting a cookie writer inside it
   expect(source.isCurrent(captured)).toBe(true);
 });
 
-it('exposes the unsupported asymmetric marker-write failure instead of claiming global fail-closed coverage', async () => {
+it('blocks a peer with asymmetric marker denial before any session mutation', async () => {
   const source = await signedIn();
   const captured = source.capture()!;
   const settledMarker = window.localStorage.getItem(key);
   vi.resetModules();
   const peer = await import('../src/lib/api');
-  const denied = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new Error('writer-only storage denial');
   });
-  const loginResult = await start(() => peer.authApi.login(login));
-  expect(source.isCurrent(captured)).toBe(true); // reader cannot observe peer's local fault
-  browserCredential = 'replacement-session';
-  await reply(requests('auth/login')[0]);
-  await loginResult.done; // Existing Auth availability is preserved, not Notification safety.
+  const change = {
+    current_password: 'synthetic',
+    new_password: 'synthetic-new',
+    confirm_password: 'synthetic-new',
+  };
+  const writes = [
+    () => peer.authApi.login(login),
+    peer.authApi.logout,
+    peer.authApi.logoutAll,
+    () => peer.authApi.changePassword(change),
+    () => peer.authApi.resetPassword({ ...change, token: 'synthetic' }),
+    () => peer.authApi.mockCheckout('fixture'),
+    () => peer.apiRequest('/api/v1/auth/login?source=website', { method: 'POST' }),
+    () => peer.apiRequest('/api/v1/auth/refresh-token', { method: 'POST' }),
+    () => peer.apiRequest('/api/v1/me/membership/checkout', { method: 'POST' }),
+  ];
+  for (const write of writes) {
+    await expect(write()).rejects.toMatchObject({ name: 'SessionCoordinationError' });
+  }
+  const ordinary = await start(() => peer.apiRequest('/api/v1/me'));
+  await reply(requests('me')[1], null, 401);
+  await expect(ordinary.done).rejects.toMatchObject({ httpStatus: 401 });
+  expect(calls.map(({ path }) => path)).toEqual(['/api/v1/me', '/api/v1/me']);
   expect(peer.authCredentialLifecycle.snapshot().coordinated).toBe(false);
   expect(window.localStorage.getItem(key)).toBe(settledMarker);
   expect(source.isCurrent(captured)).toBe(true);
+  const guarded = await start(() =>
+    apiRequest('/api/v1/notifications', { credentialScope: () => source.isCurrent(captured) }),
+  );
+  expect(requests('notifications')[0].credential).toBe('original-session');
+  await reply(requests('notifications')[0]);
+  await guarded.done;
+});
+
+it.each(['lock', 'denied', 'silent'] as const)(
+  'never falls back to dispatch when locked admission fails via %s',
+  async (failure) => {
+    const source = await signedIn();
+    const original = source.capture()!;
+    vi.resetModules();
+    const peer = await import('../src/lib/api');
+    if (failure === 'lock') locks.request.mockRejectedValueOnce(new Error('denied'));
+    else {
+      const set = Storage.prototype.setItem;
+      let writes = 0;
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+        this: Storage,
+        name,
+        value,
+      ) {
+        if (++writes === 1) return set.call(this, name, value);
+        if (failure === 'denied') throw new Error('denied');
+      });
+    }
+    const change = await start(() => peer.authApi.login(login));
+    expect(requests('auth/login')).toHaveLength(0);
+    await expect(change.done).rejects.toMatchObject({ name: 'SessionCoordinationError' });
+    expect(source.isCurrent(original)).toBe(false);
+  },
+);
+
+it('refuses scoped 401 refresh when the writer cannot publish its own changing marker', async () => {
+  const source = await signedIn();
+  const captured = source.capture()!;
+  const call = await start(() =>
+    apiRequest('/api/v1/notifications', { credentialScope: () => source.isCurrent(captured) }),
+  );
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('denied');
+  });
+  await reply(requests('notifications')[0], null, 401);
+  expect(requests('auth/refresh-token')).toHaveLength(0);
+  await expect(call.done).rejects.toMatchObject({ httpStatus: 401 });
+  expect(requests('notifications')).toHaveLength(1);
+  expect(source.isCurrent(captured)).toBe(false);
+});
+
+it('keeps readers retired after failed settlement and recovers via locked reconciliation without replay', async () => {
+  const source = await signedIn();
+  const old = source.capture()!;
+  vi.resetModules();
+  const peer = await import('../src/lib/api');
+  const result = await start(() => peer.authApi.login(login));
+  const denied = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('denied');
+  });
+  browserCredential = 'replacement-session';
+  await reply(requests('auth/login')[0]);
+  await result.done;
+  expect(JSON.parse(window.localStorage.getItem(key)!).phase).toBe('changing');
+  expect(source.isCurrent(old)).toBe(false);
   denied.mockRestore();
-  // A later scoped dispatch could use changed cookies despite the settled marker.
-  // This failure is outside the supported boundary; activation needs an explicit
-  // policy decision, not a claim that another tab can detect an unavailable signal.
+  const fresh = await start(auth.refresh);
+  await reply(requests('me').at(-1)!, b);
+  await fresh.done;
+  expect(auth.user).toEqual(b);
+  expect(auth.notificationCredentials.capture()).not.toBeNull();
+  expect(source.isCurrent(old)).toBe(false);
+  expect(requests('auth/login')).toHaveLength(1);
 });
 
 it('A04-AUTH-R01 retires all subscribers during simultaneous401s without cancelling the admitted refresh', async () => {

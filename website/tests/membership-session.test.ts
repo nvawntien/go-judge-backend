@@ -1,7 +1,10 @@
-import { afterEach, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { stubCookieLock } from './helpers/cookie-lock';
+import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { authApi } from '../src/lib/api';
 import { deferred } from './helpers/react-dom';
 
+beforeEach(stubCookieLock);
 afterEach(() => vi.unstubAllGlobals());
 
 it('rejects cancellation before admission without a cookie-write intent', async () => {

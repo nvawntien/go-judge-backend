@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { stubCookieLock } from './helpers/cookie-lock';
 import {
   act,
   createElement,
@@ -206,6 +207,7 @@ function expectNoAccountAHistory() {
 }
 
 beforeEach(async () => {
+  stubCookieLock();
   vi.clearAllMocks();
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);

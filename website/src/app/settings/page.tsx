@@ -7,7 +7,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useTheme, type ThemePreference } from '@/components/ThemeProvider';
 import { useToast } from '@/components/ToastProvider';
 import { Card, Spinner } from '@/components/ui';
-import { API_BASE_URL, ApiError, NetworkError, authApi, userApi } from '@/lib/api';
+import { API_BASE_URL, ApiError, NetworkError, SessionCoordinationError, authApi, userApi } from '@/lib/api';
 import { avatarUrl, initials } from '@/lib/format';
 import type { UpdateProfileRequest } from '@/lib/types';
 
@@ -149,7 +149,7 @@ export default function SettingsPage() {
       showToast('Password changed. Please sign in again.', 'success');
       router.replace('/login?password_changed=1');
     } catch (err) {
-      if (err instanceof ApiError) showToast(err.message || 'Could not change password', 'error');
+      if (err instanceof ApiError || err instanceof SessionCoordinationError) showToast(err.message || 'Could not change password', 'error');
       else showToast('Could not change password', 'error');
     } finally {
       setPwSaving(false);

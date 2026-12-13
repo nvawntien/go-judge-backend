@@ -32,16 +32,16 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** First/repeated/concurrent read retains same timestamp and one increment; insert or other-item read before retry yields newer current version/count without another increment; lock-wait sees latest committed state; cancellation/rollback leaves read/version atomic; uncertain COMMIT recovers on retry; invisible or expired identity cannot mutate. Actual owning SQL races must pass.
 
 
-- [ ] 1.4 A04 Build inbox/UI with scope-bound monotonic state. Verify: API-12/14; ignore lower version and previous credential-scope responses; clear state/close stream on logout/role/user switch; no blind count decrements. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.4 A04 Build inbox/UI with scope-bound monotonic state. Verify: API-12/14; ignore lower version and previous credential-scope responses; clear state/close stream on logout/role/user switch; no blind count decrements. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-02 plus existing reference/privacy contracts; API-10/12/14. UI mock work can parallel A01–A03 after Inbox Gate1/Apply; live credential-scope, Problem detail and page/shell integration remain selective gates.
 
-  **Deliverables / ownership:** UI-only files/tests in design.md; backend and UI responsibilities remain disjoint with one child owner/accounting. Reuse apiRequest, exact subject/version strings, scope-bound request/canRetry and optional invalidation adapter; no shared provider/shell/route edit.
+  **Deliverables / ownership:** UI-only files/tests in design.md; backend and UI responsibilities remain disjoint with one child owner/accounting. Reuse apiRequest, exact subject/version strings, scope-bound request/canRetry and optional invalidation adapter; shared Auth changes are limited to the authorized I03 credential boundary and recovery feedback. Verify two-tab marker failure, lock denial, delayed replies, session replacement, logout and stream retirement.
 
   **Acceptance / tests:** Loading/empty/populated/unavailable/error/read-pending; malformed/non-JSON gateway error; repeated read/no blind decrement; safe detail denial/unavailable; no unsafe HTML/URL/private cache. Concurrent lower/equal-conflicting/old-scope responses, new credential generation for same user, role/user/logout/unmount, page races, reconnect/abort and >2^53/maxint64 values. Live scope/detail criteria cannot be claimed from mocks; keep unfinished acceptance explicit.
 
 
-- [ ] 1.5 A05 Verify owned SQL, authorization and frontend contracts. Verify: make test-notification-unit SLICE=inbox; authorized make test-notification-db SLICE=inbox; concurrent read/insert/retry, safe detail-unavailable and 40+ API example conformance. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.5 A05 Verify owned SQL, authorization and frontend contracts. Verify: make test-notification-unit SLICE=inbox; authorized make test-notification-db SLICE=inbox; concurrent read/insert/retry, safe detail-unavailable and 40+ API example conformance. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-02 all six scenarios; A01–A04 actual deliverables. Standing DEV-READY authorizes local implementation/registered owning-SQL tests. Task completion still requires every actual scenario/prerequisite; merge/lifecycle depends on genuine Foundation readiness.
 
@@ -49,7 +49,7 @@ and resource limits remain in force. Use only registered fixtures within the app
 
   **Acceptance / tests:** Non-skipped named feature SQL for isolation, uniqueness/rollback/read/insert/retry races and least privilege; full auth/foreign/role visibility matrix, API examples and UI stale-state/error/detail-unavailable conformance. Capture actual source, authorized limits/duration and independent cleanup. A skipped fixture or unavailable Problem contract is not passed acceptance.
 
-- [ ] 1.6 A06 Document Inbox behaviour and request independent review. Verify: make test-quick/full, exact-head CI, scenario references and disabled/public integration status; no staging/archive/activation claim before actual receipts. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.6 A06 Document Inbox behaviour and request independent review. Verify: make test-quick/full, exact-head CI, scenario references and disabled/public integration status; no staging/archive/activation claim before actual receipts. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** All A01–A05 acceptance and current Foundation prerequisites; exact reviewed source/contract pin required. Preparing a partial checkpoint never completes this task.
 

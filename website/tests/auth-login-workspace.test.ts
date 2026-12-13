@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { stubCookieLock } from './helpers/cookie-lock';
 import { act, createElement, Profiler, useState, type ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import LoginPage from '../src/app/login/page';
@@ -93,6 +94,7 @@ async function click(label: string) {
 }
 
 beforeEach(() => {
+  stubCookieLock();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('EventSource', TestEventSource);
   vi.stubGlobal(
