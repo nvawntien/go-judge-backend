@@ -3,6 +3,7 @@
 import threading
 
 from kube_rollout import APP, EXECUTION, Cluster, Issuer
+import release_profile as profiles
 from node_state import RecoveryRequired
 from permits import qualified_image
 from configuration import MONITORING
@@ -32,9 +33,12 @@ class Authority:
 
     def verify_release(self, request, release):
         from telemetry_runtime import V2
-        if release.get('release_format') == V2:
+        if profiles.monitoring(release.get('release_format')):
             from reader_capabilities import require_v2
-            installed = require_v2()
+            if release['release_format']==V2:installed=require_v2()
+            else:
+                from reader_capabilities import require_v3
+                installed=require_v3()
             for role, client in self.clients.items():
                 expected = {key: installed[key] for key in ('source', 'package_sha256', 'formats')}
                 expected['role'] = role
@@ -105,9 +109,11 @@ class Authority:
         return bindings
 
     def admit(self, request, workload):
-        if workload not in (*APP, "judge-worker", "migrate", *MONITORING):
+        if workload not in (*APP, "notification-service", "judge-worker", "migrate", *MONITORING):
             raise RecoveryRequired("unknown workload")
         release = self.release(request["release"])
+        if workload == "notification-service" and workload not in profiles.app_workloads(release,self.slot):
+            raise RecoveryRequired("Notification is staging-V3 only")
         if workload != "migrate" and self._verified_schemas != (
             request["id"],
             release["digest"],
@@ -204,7 +210,7 @@ class Authority:
             view = client.observation()
             if view["epoch"] != self._operation[role + "_epoch"]:
                 raise RecoveryRequired("node restarted before recording evidence")
-            expected = set(APP if role == "app" else EXECUTION)
+            expected = profiles.app_workloads(release,self.slot) if role == "app" else set(EXECUTION)
             rows = {c["workload"]: c for c in view["containers"]}
             if len(rows) != len(view["containers"]) or set(rows) != expected:
                 raise RecoveryRequired("runtime inventory differs from release")

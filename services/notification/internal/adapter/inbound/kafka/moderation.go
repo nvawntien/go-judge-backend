@@ -3,6 +3,7 @@ package kafka
 import (
 	"context"
 	"errors"
+	"time"
 
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka/base"
 	"go-judge-system/services/notification/internal/application/port/outbound"
@@ -53,7 +54,10 @@ func (c *ModerationConsumer) ConsumeClaim(session moderationSession, topic strin
 			if err := frontier.Observe(generation, record.Offset); err != nil {
 				return err
 			}
-			if err := c.persist(ctx, record); err != nil {
+			operation, cancel := context.WithTimeout(ctx, 2*time.Second)
+			err := c.persist(operation, record)
+			cancel()
+			if err != nil {
 				return err
 			}
 			if err := ctx.Err(); err != nil {

@@ -35,17 +35,6 @@ relay quota/Auth reserve; real producing/remote and managed readiness. Managed e
 The Orchestrator supports the restricted moderator-directory direction, but ADR-0015 remains Proposed.
 No user-policy record below is an independent Gate 1/Gate 2 or owning-service review receipt.
 
-## Revised digest-only cutoff authorization
-
-The Orchestrator explicitly replaces the daily digest's strict physical durable-commit-before09:15 requirement:
-admit no new effect at/after09:15, cancel outstanding work, reconcile started transactions, retain an actual
-already-admitted late commit, never start replacement attempts after cutoff or invent commit timestamps.
-Daily uniqueness, advisory ownership, durable generation/retry/request recovery and no historical catch-up
-remain. This overrides the earlier digest commit-proof proposal only; Contest Reminder/email/ADR0014 deadlines
-are unchanged. Candidate SQL/helpers remain separately reviewable and unpromoted; schema2 Foundation acceptance
-and its two conditional resource authorizations are unaffected. B02 hold/incident direction is approved subject
-to applicable event-owner review. Auth/Problem/native/ADR0015/security reviews are not supplied by this decision.
-
 
 ## Exact r2 owner decisions and ADR0015 acceptance — 2026-12-08
 

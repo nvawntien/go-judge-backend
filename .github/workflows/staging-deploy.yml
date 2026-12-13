@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   request:
-    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    # ADR-0017: legacy session gates never apply after the Argo cutover.
+    if: vars.ARGOCD_ENABLED != 'true' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     runs-on: ubuntu-24.04
     outputs:
       payload: ${{ steps.frozen.outputs.payload }}
@@ -29,7 +30,7 @@ jobs:
   deploy:
     name: Deploy approved release and run smoke
     needs: request
-    if: vars.M013_DELIVERY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    if: vars.ARGOCD_ENABLED != 'true' && vars.M013_DELIVERY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: ${{ needs.request.outputs.environment }}
@@ -61,3 +62,8 @@ jobs:
         env:
           TARGET_SUBSCRIPTION_ID: ${{ vars.TARGET_SUBSCRIPTION_ID }}
         run: python3 -B scripts/release/delivery.py admit
+  argocd:
+    if: vars.ARGOCD_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "Application delivery is managed by Argo CD. S2 VM operations use Azure Portal on demand (ADR-0017)."

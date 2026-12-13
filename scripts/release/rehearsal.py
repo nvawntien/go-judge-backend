@@ -26,7 +26,7 @@ def main(args):
     else:
         raise Refused("unexpected check count")
     ci = rehearsal_evidence(
-        run, jobs, args.reviewed_source, os.environ["GITHUB_REPOSITORY"]
+        run, jobs, args.reviewed_source, os.environ["GITHUB_REPOSITORY"],args.contract_version
     )
     executor_record = (
         json.loads(args.executor_receipt.read_text()) if args.executor_receipt else None
@@ -54,6 +54,7 @@ def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--contract-version",type=int,choices=(1,2,3),default=1)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--reviewed-source", required=True)
     parser.add_argument("--run", type=int, required=True)

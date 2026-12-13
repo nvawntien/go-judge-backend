@@ -1,0 +1,304 @@
+'use client';
+
+import { useId, useRef, useState, type ComponentType } from 'react';
+import { AdminIcon } from '@/components/admin/AdminIcons';
+import { Icon, SkeletonBar } from '@/components/ui';
+import { timeAgo } from '@/lib/format';
+import type { NotificationCredentialSource, ScopedNotificationApi } from './api';
+import type { Notification, NotificationError, NotificationInvalidationAdapter } from './types';
+import { useNotificationInbox, type NotificationInboxController } from './useNotificationInbox';
+import { getNotificationTemplate } from './templates';
+import styles from './Inbox.module.css';
+
+export interface NotificationInboxProps {
+  credentialSource: NotificationCredentialSource;
+  api: ScopedNotificationApi;
+  invalidationAdapter?: NotificationInvalidationAdapter;
+}
+
+export function Inbox({ credentialSource, api, invalidationAdapter }: NotificationInboxProps) {
+  const inbox = useNotificationInbox({ credentialSource, api, invalidationAdapter });
+  return (
+    <main>
+      <InboxView inbox={inbox} />
+    </main>
+  );
+}
+
+export function InboxView({
+  inbox,
+  onDismiss,
+}: {
+  inbox: NotificationInboxController;
+  onDismiss?: () => void;
+}) {
+  const { state } = inbox;
+  const titleId = useId();
+  const title = useRef<HTMLHeadingElement>(null);
+  const [paginationRequest, setPaginationRequest] = useState<{ scope: object | null } | null>(null);
+  const loadingMore = paginationRequest !== null && paginationRequest.scope === state.scopeKey;
+  const canLoadMore = state.page < state.totalPages;
+  const errorKind = state.streamStatus === 'unauthorized' ? 'unauthorized' : state.error?.kind;
+  const expired = errorKind === 'unauthorized';
+  const showItems = state.items.length > 0 && !expired;
+  const refresh = () => void inbox.refresh();
+  const retry = () => {
+    title.current?.focus();
+    refresh();
+  };
+
+  const loadMore = async () => {
+    if (loadingMore || !canLoadMore) return;
+    const request = { scope: state.scopeKey };
+    setPaginationRequest(request);
+    try {
+      await inbox.loadPage(state.page + 1, true);
+    } finally {
+      setPaginationRequest((current) => (current === request ? null : current));
+    }
+  };
+
+  const Heading = onDismiss ? 'h2' : 'h1';
+
+  return (
+    <section className={styles.inbox} aria-labelledby={titleId}>
+      <header className={styles.header}>
+        <div>
+          <Heading id={titleId} ref={title} tabIndex={-1}>
+            Notifications
+          </Heading>
+          <p className={styles.summary} role="status" aria-atomic="true">
+            {!expired && state.unreadCount !== null ? `${state.unreadCount} unread` : null}
+          </p>
+        </div>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.iconButton}
+            onClick={refresh}
+            aria-label="Refresh notifications"
+            title="Refresh notifications"
+            disabled={expired || state.status === 'loading' || state.status === 'idle'}
+          >
+            <AdminIcon.Refresh />
+          </button>
+          {onDismiss && (
+            <button
+              type="button"
+              className={styles.iconButton}
+              onClick={onDismiss}
+              aria-label="Close notifications"
+              title="Close notifications"
+            >
+              <AdminIcon.X />
+            </button>
+          )}
+        </div>
+      </header>
+
+      <div
+        className={styles.body}
+        role="region"
+        aria-label="Notification content"
+        tabIndex={showItems ? 0 : undefined}
+      >
+        <p className={styles.connection} role="status">
+          {!expired &&
+            (state.streamStatus === 'reconnecting'
+              ? 'Reconnecting live updates…'
+              : state.streamStatus === 'unavailable'
+                ? 'Live updates are unavailable. Refresh to check for notifications.'
+                : state.streamStatus === 'forbidden'
+                  ? 'Your account cannot receive live updates. You can refresh to check your inbox.'
+                  : null)}
+        </p>
+        {!errorKind && state.status === 'loading' && (
+          <div className={styles.feedback} role="status" aria-busy="true">
+            <p>Loading notifications…</p>
+            <div className={styles.skeleton} aria-hidden="true">
+              <SkeletonBar width="65%" />
+              <SkeletonBar width="84%" />
+            </div>
+          </div>
+        )}
+        {!errorKind && state.status === 'idle' && (
+          <div className={styles.feedback} role="status">
+            <h3>Sign in to view notifications.</h3>
+          </div>
+        )}
+        {!errorKind && state.status === 'empty' && (
+          <div className={styles.feedback} role="status">
+            <span className={styles.emptyIcon}>
+              <Icon.Bell size={22} />
+            </span>
+            <h3>You’re all caught up</h3>
+            <p>New notifications will appear here.</p>
+          </div>
+        )}
+        {errorKind && (
+          <NotificationFeedback kind={errorKind} onRetry={retry} showItems={showItems} />
+        )}
+        {state.conflictError && state.error?.kind !== 'version_conflict' && !expired && (
+          <p className={styles.conflict} role="alert">
+            Notifications changed while loading. Refresh to sync the latest version.
+          </p>
+        )}
+        {showItems && (
+          <ul className={styles.list} aria-label="Notification list" aria-busy={loadingMore}>
+            {state.items.map((notification) => (
+              <NotificationItem
+                key={notification.id}
+                notification={notification}
+                pending={state.pendingReadIds[notification.id] === true}
+                onMarkRead={inbox.markRead}
+              />
+            ))}
+          </ul>
+        )}
+        {showItems && canLoadMore && (
+          <div className={styles.footer}>
+            <button
+              type="button"
+              className={`ac-button ac-button-secondary ${styles.actionButton}`}
+              disabled={loadingMore}
+              onClick={() => void loadMore()}
+              aria-busy={loadingMore}
+            >
+              {loadingMore ? 'Loading more…' : 'Load more'}
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+const categoryIcons = {
+  moderation_approved: CheckIcon,
+  moderation_changes_requested: AdminIcon.Problems,
+  moderation_rejected: AdminIcon.X,
+  precheck_failed: AdminIcon.Rejudge,
+  moderator_digest: AdminIcon.Submissions,
+  contest_starting_soon: Icon.Bell,
+} satisfies Record<Notification['kind'], ComponentType<{ size?: number }>>;
+
+function CheckIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="m5 12 4 4L19 6"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function NotificationItem({
+  notification,
+  pending,
+  onMarkRead,
+}: {
+  notification: Notification;
+  pending: boolean;
+  onMarkRead: (id: string) => Promise<void>;
+}) {
+  const { title, description, href } = getNotificationTemplate(notification);
+  const unread = notification.read_at === null;
+  const CategoryIcon = categoryIcons[notification.kind];
+  const date = new Date(notification.created_at);
+  const relativeDate = timeAgo(date);
+  const fullDate = relativeDate
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'long' }).format(date)
+    : 'Date unavailable';
+
+  return (
+    <li className={styles.row} data-unread={unread}>
+      <span className={styles.category} data-kind={notification.kind}>
+        <CategoryIcon size={17} />
+      </span>
+      <div className={styles.details}>
+        <h3>{title}</h3>
+        <p>{description}</p>
+        <div className={styles.metadata}>
+          <span className={unread ? styles.unread : undefined}>{unread ? 'Unread' : 'Read'}</span>
+          <time dateTime={notification.created_at} title={fullDate} aria-label={fullDate}>
+            {relativeDate || fullDate}
+          </time>
+          {href && <a href={href}>View contests</a>}
+        </div>
+      </div>
+      <button
+        type="button"
+        className={styles.markRead}
+        aria-label={
+          !unread ? 'Read' : pending ? `Marking ${title} as read` : `Mark ${title} as read`
+        }
+        title={unread && !pending ? 'Mark as read' : undefined}
+        tabIndex={unread ? undefined : -1}
+        aria-disabled={pending || !unread || undefined}
+        aria-busy={pending}
+        onClick={() => {
+          if (unread && !pending) void onMarkRead(notification.id);
+        }}
+      >
+        {pending ? <Icon.Dots size={16} /> : <CheckIcon />}
+        <span>{!unread ? 'Read' : pending ? 'Marking…' : 'Mark as read'}</span>
+      </button>
+    </li>
+  );
+}
+
+function NotificationFeedback({
+  kind,
+  onRetry,
+  showItems,
+}: {
+  kind: NotificationError['kind'];
+  onRetry: () => void;
+  showItems: boolean;
+}) {
+  const [title, message] =
+    kind === 'unauthorized'
+      ? ['Your session expired', 'Sign in again to view your notifications.']
+      : kind === 'forbidden'
+        ? ['Notifications are unavailable', 'Your account cannot access notifications.']
+        : kind === 'unavailable'
+          ? ['Notifications are temporarily unavailable', 'Please try again in a moment.']
+          : kind === 'network'
+            ? ['Could not connect to notifications', 'Check your connection and try again.']
+            : kind === 'version_conflict'
+              ? ['Notifications changed while loading', 'Refresh to sync the latest version.']
+              : showItems
+                ? [
+                    'Could not update notifications',
+                    'Your previously loaded notifications are shown below.',
+                  ]
+                : ['Could not load notifications', 'Try again to load your inbox.'];
+
+  return (
+    <div className={styles.error}>
+      <div role="alert">
+        <h3>{title}</h3>
+        <p>{message}</p>
+      </div>
+      {kind === 'unauthorized' ? (
+        <a href="/login" className={`ac-button ac-button-secondary ${styles.actionButton}`}>
+          Sign in
+        </a>
+      ) : (
+        kind !== 'forbidden' && (
+          <button
+            type="button"
+            className={`ac-button ac-button-secondary ${styles.actionButton}`}
+            onClick={onRetry}
+          >
+            Retry
+          </button>
+        )
+      )}
+    </div>
+  );
+}

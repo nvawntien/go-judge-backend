@@ -76,6 +76,7 @@ test-notification-unit:
 test-notification-db:
 	SLICE=$(SLICE) bash scripts/test-notification-postgres.sh
 
+# Uses the same bounded supervisor as owning PostgreSQL; never enrolls a second container.
 .PHONY: test-notification-kafka
 test-notification-kafka:
 	SLICE=$(SLICE) bash scripts/test-notification-kafka.sh

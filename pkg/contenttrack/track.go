@@ -1,4 +1,5 @@
-// Package contenttrack defines shared content classification, not entitlement.
+// Package contenttrack defines supported content classification and the shared
+// entitlement decision. Content authorization and visibility remain independent.
 package contenttrack
 
 // Track is an exact, supported content identifier. Its zero value is invalid.

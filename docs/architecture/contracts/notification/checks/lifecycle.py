@@ -14,6 +14,19 @@ def need(value,message):
 def stamp(value):
     need(isinstance(value,str) and value.endswith('Z'),'UTC evidence timestamp required')
     return datetime.fromisoformat(value.replace('Z','+00:00'))
+
+def validate_member_standing_authority(model):
+    ref=model['ledger']['governance'].get('member_standing_authorization')
+    if ref is None:return
+    policy=evidence(model,ref,'orchestrator_policy',model['dev_ready']['candidate_sha'])
+    expected={key:[prefix+str(n).zfill(2) for n in range(1,count+1)] for key,prefix,count in [('inbox','A',6),('moderation','B',7),('realtime','C',6)]}
+    need(policy.get('allowed_tasks')==expected,'standing authority exceeds assigned member tasks')
+    need(policy.get('machines')=='independent_contributor_machines' and policy.get('shared_host_authorized') is False,'standing fixtures cannot authorize the shared host')
+    need(policy.get('fixture_limits')=={'containers':1,'cpus':1,'memory_bytes':536870912,'seconds_including_cleanup':300,'storage':'tmpfs_only','network':'local_loopback'},'standing fixture budget mismatch')
+    need(policy.get('preserved_gates')==['independent_reviews','external_owners','schema_promotion','foundation_lifecycle','merge','staging_archive','deployment_activation'],'standing authority cannot waive acceptance gates')
+    need(policy.get('automatic_retry') is False,'standing permission is not automatic fixture retry')
+    need('DEV-READY' in policy['scope'],'standing scope must disclose provisional baseline exception')
+    need(model['dev_ready'].get('standing_authorization')==ref,'standing baseline reference mismatch')
 def evidence(model,ref,kind=None,subject=None,change=None):
     e=model['ledger'].get('evidence',{}).get(ref)
     need(isinstance(e,dict),'missing evidence: '+str(ref))
@@ -103,6 +116,7 @@ def validate_program(model):
         ready={k for k,v in waiting.items() if not v};need(ready,'cyclic dependencies')
         waiting={k:v-ready for k,v in waiting.items() if k not in ready}
     gov=ledger['governance'];need(not gov.get('general_staging_exemption'),'invalid staging exemption')
+    validate_member_standing_authority(model)
     g=evidence(model,gov.get('gov01_evidence'),'orchestrator_policy')
     need('GOV-01' in g.get('scope','') and g.get('result')=='approved' and g.get('verification_method')=='orchestrator_instruction','GOV-01 approval scope absent')
     allids=set();reqs=set()

@@ -74,6 +74,31 @@ func (f *Fanout) RunDue(ctx context.Context) (bool, error) {
 	return f.scheduler.RunDue(ctx, f.run)
 }
 
+// Run checks for due work at startup and on each wake from the owning runtime.
+// Calls run serially. The caller cancels and joins Run before closing its clients.
+// Failed attempts are reported and the next wake rechecks the same-day window.
+func (f *Fanout) Run(ctx context.Context, wake <-chan time.Time, report func(error)) error {
+	if wake == nil {
+		return domain.ErrUnapproved
+	}
+	for {
+		if err := context.Cause(ctx); err != nil {
+			return err
+		}
+		if _, err := f.RunDue(ctx); err != nil && ctx.Err() == nil && report != nil {
+			report(err)
+		}
+		select {
+		case <-ctx.Done():
+			return context.Cause(ctx)
+		case _, ok := <-wake:
+			if !ok {
+				return context.Cause(ctx)
+			}
+		}
+	}
+}
+
 // Recover verifies a known recipient's commit even after cutoff. It does not
 // start a run, obtain fresh source evidence, or submit a recipient effect.
 func (f *Fanout) Recover(ctx context.Context, key RecipientKey) (RecipientResult, error) {

@@ -2,6 +2,7 @@ package auth
 
 import (
 	"go-judge-system/pkg/rbac"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -11,6 +12,7 @@ type Claims struct {
 	Username      string
 	Role          rbac.Role
 	TokenIssuedAt int64
+	PremiumUntil  time.Time
 }
 
 const claimsContextKey = "auth_claims"

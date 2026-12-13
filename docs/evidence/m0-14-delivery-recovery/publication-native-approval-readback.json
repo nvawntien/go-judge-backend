@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "run": 47650595178,
+  "attempt": 2,
+  "state": "approved",
+  "account": "nvawntien",
+  "environments": [
+    "canonical-publication"
+  ],
+  "comment": "Explicit owner authorization in M0-14 session, 2026-12-09: one adopt-or-publish of exact0855e6bb8cf66af1484294952048c0170c427dc7 through main ec92d937f024acf8a7858a2a72ab4a3fcb72edbb; reuse approved executor; no VM startup/deployment/protected merge. Owner approval, not independent technical review.",
+  "classification": "Actual owner-delegated operational approval; not independent technical review or non-author PR approval"
+}

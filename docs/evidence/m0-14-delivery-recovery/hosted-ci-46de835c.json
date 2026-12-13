@@ -1,0 +1,145 @@
+{
+  "head": "46de835ca4656e63fb2a96685db09dd7f609a117",
+  "base": "93dd209ebc9eef85680711887c3d43d8b678e8b8",
+  "tested_merge": "3f1c5dcd5dfb577dd006b37d20499caaac08dcca",
+  "checkout_proof_job": 148221861875,
+  "ci_run": 48280547904,
+  "openspec_run": 48280547822,
+  "successful_checks": 19,
+  "intentional_skips": 3,
+  "required_passed": 17,
+  "checks": [
+    {
+      "name": "verify",
+      "status": "COMPLETED",
+      "conclusion": "SKIPPED",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547844/job/148221642063"
+    },
+    {
+      "name": "Go checks (pkg)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221861893"
+    },
+    {
+      "name": "openspec validate",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547822/job/148221638718"
+    },
+    {
+      "name": "Go checks (services/auth)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221861871"
+    },
+    {
+      "name": "Go checks (services/problem)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221862029"
+    },
+    {
+      "name": "Go checks (services/submission)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221862197"
+    },
+    {
+      "name": "Go checks (workers/judge)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221861932"
+    },
+    {
+      "name": "PostgreSQL integration suites",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221861865"
+    },
+    {
+      "name": "Frontend checks",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221862244"
+    },
+    {
+      "name": "Envoy routing and authentication",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221861772"
+    },
+    {
+      "name": "Compose configuration",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221862033"
+    },
+    {
+      "name": "Deployment script checks",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221861875"
+    },
+    {
+      "name": "Judge benchmark harness",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221861629"
+    },
+    {
+      "name": "Classify image build changes",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221861827"
+    },
+    {
+      "name": "Build image (website)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221971249"
+    },
+    {
+      "name": "Build image (auth-service)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221971237"
+    },
+    {
+      "name": "Build image (problem-service)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221972712"
+    },
+    {
+      "name": "Build image (submission-service)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221971452"
+    },
+    {
+      "name": "Build image (judge-worker)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221971285"
+    },
+    {
+      "name": "Build image (sandbox)",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148221971166"
+    },
+    {
+      "name": "Record exact release verification",
+      "status": "COMPLETED",
+      "conclusion": "SKIPPED",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547904/job/148223827096"
+    },
+    {
+      "name": "strict",
+      "status": "COMPLETED",
+      "conclusion": "SKIPPED",
+      "detailsUrl": "https://github.com/nvawntien/astracode/actions/runs/48280547844/job/148221640808"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "source_sha": "8467bacae6f60e6bd3000b54562e14c5ece3877a",
+  "verified_at": "2026-12-08T07:55:44Z",
+  "result": "passed",
+  "commands": {
+    "GOTOOLCHAIN=go1.25.8 make test-quick": "passed",
+    "GOTOOLCHAIN=go1.25.8 make test": "passed",
+    "GOTOOLCHAIN=go1.25.8 make test-notification-unit SLICE=inbox": "passed",
+    "GOTOOLCHAIN=go1.25.8 make test-notification-unit SLICE=moderation": "passed",
+    "GOTOOLCHAIN=go1.25.8 make test-notification-unit SLICE=realtime": "passed"
+  },
+  "logs_sha256": {
+    "test-quick.log": "fd1b51662ca031b649fa5078a79af2996dd1efa82cf7d4d113221c8c30414893",
+    "test-full.log": "0d59153444fe3e65875736402a64e0aa2b6d07b7fc66500f3d3301011caa9278",
+    "probe-inbox.log": "8a9dbc65e8d84833ad8802f03c255d764a617a5dc2d18b6e755765333abd1f59",
+    "probe-moderation.log": "c98c3f34953f9cdc9533048a49f7c285a734c02f0567fdfd90c405775b1bd3d7",
+    "probe-realtime.log": "64e9a9f3d537646a2049367df34cb74608d153bcdfa26edcc74e833f5469c5c4"
+  },
+  "hosted_ci": "https://github.com/nvawntien/astracode/actions/runs/47989282021",
+  "hosted_checks": {
+    "success": 22,
+    "skipped": 3
+  },
+  "notices": "Strict OpenSpec21/21 passed; existing long-requirement INFO notices. Ordinary fixture-gated tests skip without enrollment; they are not SQL acceptance. New actual managed-role and migration-image evidence are separate.",
+  "scope": "Foundation source acceptance only; no member features, managed staging/runtime readiness or F-READY publication",
+  "preserved_builder": {
+    "name": "buildx_buildkit_m013-s3-rehearsal0",
+    "action": "authorized stop only",
+    "container_preserved": true,
+    "volume_preserved": true,
+    "builder_state_preserved": true
+  },
+  "receipt_validation_corrections": [
+    "Removed duplicated namespaced F09 evidence from central ledger; the existing child record is authoritative and loader merges it.",
+    "Standalone system Python lacked jsonschema; used the repository locked venv entrypoint.",
+    "Initial repository-shaped archive validation omitted the ignored .log evidence; explicitly tracked this reviewed synthetic-data-only SQL output without changing ignore rules. No resource run repeated."
+  ]
+}

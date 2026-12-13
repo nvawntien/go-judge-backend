@@ -1,0 +1,14 @@
+{
+  "prepared_at": "2026-12-09T12:24:58.328168+00:00",
+  "native_shutdown": "2026-12-09T14:14:00+00:00",
+  "native_hhmm": "1414",
+  "host_start_hhmm": "1224",
+  "certificate_not_after_max": "2026-12-09T14:14:00+00:00",
+  "normal_shutdown_by": "2026-12-09T13:59:00+00:00",
+  "startup_request": "2026-12-09T12:25:03.886844+00:00",
+  "hard_cutoff": "2026-12-09T14:25:03.886844+00:00",
+  "maximum_seconds": 7200,
+  "usd_ceiling": 1,
+  "maximum_pair_hours": 2,
+  "off_time_exception": true
+}

@@ -12,6 +12,10 @@ func VerifyFixture(ctx context.Context, db *sql.DB, owner string) error {
 	var database, role, dataExists string
 	var version int
 	switch owner {
+	case "auth":
+		version = AuthVersion
+		database, role = "auth_membership_test", "membership_fixture"
+		dataExists = `SELECT EXISTS (SELECT 1 FROM public.users UNION ALL SELECT 1 FROM public.membership_audit)`
 	case "problem":
 		version = ProblemVersion
 		database, role = "problem_mutation_test", "problem_fixture"

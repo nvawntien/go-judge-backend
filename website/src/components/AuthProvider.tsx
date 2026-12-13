@@ -9,11 +9,18 @@ import {
   useRef,
   useState,
 } from 'react';
-import { authApi, userApi } from '@/lib/api';
+import { authApi, userApi, authCredentialLifecycle } from '@/lib/api';
 import type { LoginRequest, Me, RegisterRequest } from '@/lib/types';
+
+export interface NotificationCredentialSource {
+  capture(): object | null;
+  isCurrent(scope: object): boolean;
+  subscribe(onChange: () => void): () => void;
+}
 
 interface AuthContextValue {
   user: Me | null;
+  notificationCredentials: NotificationCredentialSource;
   /** True while bootstrapping or reconciling a login or logout. */
   loading: boolean;
   login: (body: LoginRequest) => Promise<Me>;
@@ -28,6 +35,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 interface AuthOperation {
   controller: AbortController;
   transitioning: boolean;
+  reading: boolean;
 }
 
 interface AuthState {
@@ -53,31 +61,149 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
   const mounted = useRef(false);
   const active = useRef<AuthOperation | null>(null);
+  const viewUserId = user?.id;
+  const viewRole = user?.role;
 
-  const begin = useCallback((transitioning: boolean) => {
-    if (!mounted.current) return null;
-    const previous = active.current;
-    const operation = { controller: new AbortController(), transitioning };
-    active.current = operation;
-    previous?.controller.abort();
-    // Retire the previous identity before the session's cookies can change.
-    if (transitioning) setState({ user: null, loading: true, owner: null });
-    return operation;
+  const identity = useRef<{ owner: AuthOperation; user: Me } | null>(null);
+  const committed = useRef<{
+    owner: AuthOperation | null;
+    userId?: string;
+    role?: string;
+    loading: boolean;
+  }>({ owner: null, loading: true });
+  const scope = useRef<{
+    token: object;
+    generation: object;
+    owner: AuthOperation;
+    userId: string;
+    role: string;
+  } | null>(null);
+  const scopeListeners = useRef(new Set<() => void>());
+  const foreground = useRef(false);
+  const reconcile = useRef<() => void>(() => {});
+  const notifyScope = useCallback(() => {
+    for (const listener of scopeListeners.current) {
+      try {
+        listener();
+      } catch {}
+    }
   }, []);
+  const retireScope = useCallback(() => {
+    scope.current = null;
+    notifyScope();
+  }, [notifyScope]);
+  const notificationCredentials = useMemo<NotificationCredentialSource>(() => {
+    const capture = () => {
+      const binding = scope.current;
+      const state = authCredentialLifecycle.snapshot();
+      const latest = identity.current;
+      return binding &&
+        mounted.current &&
+        foreground.current &&
+        state.coordinated &&
+        !state.pending &&
+        state.generation === binding.generation &&
+        active.current === binding.owner &&
+        !binding.owner.transitioning &&
+        latest?.owner === binding.owner &&
+        latest.user.id === binding.userId &&
+        latest.user.role === binding.role &&
+        owner === binding.owner &&
+        viewUserId === binding.userId &&
+        viewRole === binding.role &&
+        !loading &&
+        committed.current.owner === binding.owner &&
+        committed.current.userId === binding.userId &&
+        committed.current.role === binding.role &&
+        !committed.current.loading
+        ? binding.token
+        : null;
+    };
+    return {
+      capture,
+      isCurrent: (token) => token !== null && typeof token === 'object' && capture() === token,
+      subscribe: (listener) => {
+        const entry = () => listener();
+        scopeListeners.current.add(entry);
+        return () => {
+          scopeListeners.current.delete(entry);
+        };
+      },
+    };
+  }, [owner, viewUserId, viewRole, loading]);
 
-  const finish = useCallback((operation: AuthOperation, me: Me | null) => {
-    if (active.current !== operation) return false;
-    operation.transitioning = false;
-    // A later operation can take ownership before React processes this update.
-    setState((current) =>
-      active.current === operation ? { user: me, loading: false, owner: operation } : current,
-    );
-    return true;
-  }, []);
+  const begin = useCallback(
+    (transitioning: boolean) => {
+      if (!mounted.current) return null;
+      const previous = active.current;
+      retireScope();
+      const operation = { controller: new AbortController(), transitioning, reading: false };
+      active.current = operation;
+      previous?.controller.abort();
+      // Retire the previous identity before the session's cookies can change.
+      if (transitioning) setState({ user: null, loading: true, owner: null });
+      return operation;
+    },
+    [retireScope],
+  );
+
+  const finish = useCallback(
+    (operation: AuthOperation, me: Me | null) => {
+      if (active.current !== operation) return false;
+      operation.transitioning = false;
+      operation.reading = false;
+      identity.current = me ? { owner: operation, user: me } : null;
+      const observed = me && authCredentialLifecycle.response(me);
+      const state = authCredentialLifecycle.snapshot();
+      if (
+        me &&
+        typeof me.id === 'string' &&
+        me.id.length > 0 &&
+        ['user', 'moderator', 'admin'].includes(me.role) &&
+        mounted.current &&
+        foreground.current &&
+        state.coordinated &&
+        !state.pending &&
+        observed &&
+        !observed.pending &&
+        observed.coordinated &&
+        observed.generation === state.generation
+      ) {
+        scope.current = {
+          token: Object.freeze({}),
+          generation: state.generation,
+          owner: operation,
+          userId: me.id,
+          role: me.role,
+        };
+      } else {
+        scope.current = null;
+        if (
+          me &&
+          state.coordinated &&
+          !state.pending &&
+          observed?.generation !== state.generation
+        ) {
+          queueMicrotask(() => reconcile.current());
+        }
+      }
+      notifyScope();
+      // A later operation can take ownership before React processes this update.
+      setState((current) =>
+        active.current === operation ? { user: me, loading: false, owner: operation } : current,
+      );
+      return true;
+    },
+    [notifyScope],
+  );
 
   const readSession = useCallback(
     async (operation: AuthOperation): Promise<Me | null> => {
+      operation.reading = true;
       try {
+        const barrier = authCredentialLifecycle.beforeReconcile(operation.controller.signal);
+        if (barrier) await barrier;
+        if (active.current !== operation) return null;
         const me = await userApi.me(operation.controller.signal);
         return finish(operation, me) ? me : null;
       } catch {
@@ -98,14 +224,65 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useLayoutEffect(() => {
     mounted.current = true;
+    const listeners = scopeListeners.current;
+    foreground.current = document.visibilityState !== 'hidden' && document.hasFocus();
+    reconcile.current = () => {
+      if (
+        mounted.current &&
+        foreground.current &&
+        !active.current?.transitioning &&
+        !active.current?.reading
+      )
+        void refresh();
+    };
+    let generation = authCredentialLifecycle.snapshot().generation;
+    const unsubscribe = authCredentialLifecycle.subscribe(() => {
+      const state = authCredentialLifecycle.snapshot();
+      if (state.generation === generation) return;
+      generation = state.generation;
+      retireScope();
+      if (state.coordinated && !state.pending) queueMicrotask(() => reconcile.current());
+    });
+    const pause = () => {
+      foreground.current = false;
+      retireScope();
+    };
+    const resume = () => {
+      foreground.current = document.visibilityState !== 'hidden' && document.hasFocus();
+      retireScope();
+      if (foreground.current && !active.current?.transitioning) void refresh();
+    };
+    const visibility = () => (document.visibilityState === 'hidden' ? pause() : resume());
+    window.addEventListener('blur', pause);
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('focus', resume);
+    window.addEventListener('pageshow', resume);
+    document.addEventListener('visibilitychange', visibility);
     void refresh();
     return () => {
       mounted.current = false;
+      foreground.current = false;
+      reconcile.current = () => {};
+      retireScope();
+      listeners.clear();
+      unsubscribe();
+      window.removeEventListener('blur', pause);
+      window.removeEventListener('pagehide', pause);
+      window.removeEventListener('focus', resume);
+      window.removeEventListener('pageshow', resume);
+      document.removeEventListener('visibilitychange', visibility);
+      identity.current = null;
+      committed.current = { owner: null, loading: true };
       const operation = active.current;
       active.current = null;
       operation?.controller.abort();
     };
-  }, [refresh]);
+  }, [refresh, retireScope]);
+
+  useLayoutEffect(() => {
+    committed.current = { owner, userId: user?.id, role: user?.role, loading };
+    notifyScope();
+  }, [owner, user?.id, user?.role, loading, notifyScope]);
 
   const login = useCallback(
     async (body: LoginRequest) => {
@@ -122,7 +299,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw error;
       }
       if (active.current !== operation) throw superseded();
+      operation.reading = true;
       try {
+        const barrier = authCredentialLifecycle.beforeReconcile(operation.controller.signal);
+        if (barrier) await barrier;
+        if (active.current !== operation) throw superseded();
         const me = await userApi.me(operation.controller.signal);
         if (!finish(operation, me)) throw superseded();
         return me;
@@ -152,6 +333,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // an auth operation cannot replace or clear the new session's identity.
   const setUser = useCallback(
     (me: Me | null) => {
+      if (
+        owner &&
+        active.current === owner &&
+        identity.current?.owner === owner &&
+        (!me || me.id === identity.current.user.id)
+      ) {
+        const roleChanged = me?.role !== identity.current.user.role;
+        identity.current = me ? { owner, user: me } : null;
+        if (roleChanged) {
+          retireScope();
+          if (me) queueMicrotask(() => reconcile.current());
+        }
+      }
       setState((current) =>
         owner &&
         active.current === owner &&
@@ -161,12 +355,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           : current,
       );
     },
-    [owner],
+    [owner, retireScope],
   );
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, login, register, logout, refresh, setUser }),
-    [user, loading, login, register, logout, refresh, setUser],
+    () => ({ user, loading, login, register, logout, refresh, setUser, notificationCredentials }),
+    [user, loading, login, register, logout, refresh, setUser, notificationCredentials],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

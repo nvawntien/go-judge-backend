@@ -1,0 +1,151 @@
+name: Contest SQL campaign cf0e3b3a
+
+on:
+  push:
+    branches:
+      - campaign/contest-sql-cf0e3b3a-once
+
+permissions:
+  contents: read
+
+jobs:
+  campaign:
+    name: Frozen Contest PostgreSQL campaign
+    if: >-
+      github.repository == 'nvawntien/astracode' &&
+      github.ref == 'refs/heads/campaign/contest-sql-cf0e3b3a-once' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out approved immutable source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: cf0e3b3a05a9e3923f52196cd6ad735660b0ac1e
+          persist-credentials: false
+
+      - name: Set up approved Go version
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.25.8'
+          cache: false
+
+      - name: Verify exact campaign inputs
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = cf0e3b3a05a9e3923f52196cd6ad735660b0ac1e
+          test -z "$(git status --porcelain)"
+          sha256sum --check --quiet - <<'HASHES'
+          2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff  go.work
+          0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff  go.work.sum
+          960bc708962f4c0184a7d7228b0b641f853058a7d23d61c31e3956b334fad5a1  pkg/go.mod
+          a5cd2edee17b7b8aebaa3557cad8cc78010530da70bc1660ee48389f4d0b1d33  pkg/go.sum
+          b9d10b740fed951e2dc905e96a7ef13b70e03a55fc5f4d0fef7797e0dedc6b92  pkg/outbox/README.md
+          070277e23215658367f50d0204fc30a3402c8bdd5213c77f79c13ac37ae51661  pkg/outbox/consumer_linux_test.go
+          fe3dcc8fefc891674dfc679e8ac399e568fe21638a6a2f5dbb63a55b096b9c82  pkg/outbox/postgres/store.go
+          f6cfa17ddb67f073990486dad597010dfae8d331e32bf0faed5f5fdd474fcbac  pkg/outbox/postgres/store_integration_test.go
+          3f5b8298eb30e51a03cc2e5f3f8e25af001888ab7d90e29098276c43d8445dff  pkg/outbox/postgres/testdata/bootstrap.sql
+          028a3ae042380f32ff7f2deed30371d038956e8151b4a1c86a54f966ba6c42f3  pkg/outbox/postgres/testdata/compose.yaml
+          6b461f3e4fc269ac3c22f5107eb54b90f2acff069b87a4a10882950326c51fb9  pkg/outbox/postgres/testdata/schema.sql
+          72fa55ed78fda12be18ea5df21214702a0a876a92e07a498ddf097ccd87efba3  pkg/outbox/process_linux.go
+          6dacc2dda73e8d28a1bb0006b04f3e29c23ba21a82e4f53e1a9a43f58df66348  pkg/outbox/process_linux_test.go
+          e58be1f62d53ea73432c2b7ee30e0e2eae6b8e49297245519cde3af8d6dc3b62  pkg/outbox/publication.go
+          f7c72b33ea4a44f18275804bc224cd8c274092c350359b50b52e0cc435b8b177  pkg/outbox/relay.go
+          4f13e5b6b1187a323ae80b42f1548d057f3b7167957f73ea6f794d9747a489ee  pkg/outbox/relay_test.go
+          fe00abde3c9f45608cac48713d020f63f5f46ba8459e67fdb9d7c8650fdec64e  services/contest/candidate/campaign.md
+          ab5545b4e03374eed96b37c16fc36ae782e187ddc845d178ef242b5d8bc5c17b  services/contest/candidate/scheduler-campaign.md
+          81fa9909f25ab5c26c550e1adbfc9e02ce619bc17c7bf28811db22f9f164b7a0  services/contest/candidate/scheduler.sql
+          7ca8d0b43e5eeea16f056dc76c30d38e291d0dd54aa35ee92f6e5ba49969cd87  services/contest/candidate/schema.sql
+          60eeefc6754a3a9837aeb2811bcac5298903e436f6ee86fa63dbfafff6189742  services/contest/candidate/verify-scheduler.sh
+          1d1eb1e3289e94f54b4dbde4a4913c80d373b08cc9f7a179c169fd62471062ae  services/contest/candidate/verify.sh
+          163b64b8b32ea9bc7f1e9e0dfb979e3affe3a34b4dd662293c2c95c1a7c79deb  services/contest/candidate/verify.sql
+          1db24cc23989c50a12f19f7109df051cc1fc960bc4af757990df1b01b5061aed  services/contest/go.mod
+          55e96729ba32aab83bb97958eda5cabbda4922817b165743bc013127f961e8f5  services/contest/go.sum
+          dbbe43a871e321ac9a9424113e7337c6d5105fc333857f7969f3f893e8a34e79  services/contest/internal/adapter/outbound/postgres/authority_cutoff_sql_test.go
+          a08d02d2a44ecaa9c4322783402c82a181b1d3ecf862b939ff91609d8085ea99  services/contest/internal/adapter/outbound/postgres/authority_sql_test.go
+          b38448a39f2e9fe7f4957624b46f986419a9172b000907346a516c57e766b4fd  services/contest/internal/adapter/outbound/postgres/publication.go
+          f06fd177f7f95fe73ff87296fc69687d398d3211dc50843328e4b363b547377c  services/contest/internal/adapter/outbound/postgres/publication_test.go
+          f3d65c1aaea420a3cb204b47975c8df0275d4b310e99f04d146c378cd2a72060  services/contest/internal/adapter/outbound/postgres/scheduler.go
+          38b44150383d3de84824e44a985171e42e3ebd0f594795a2d24cf217dce5fabf  services/contest/internal/adapter/outbound/postgres/scheduler_sql_test.go
+          6bd5ad9aba30f02719a1822faf82b4e47d74caf7f0cbc53966af7bcb390f45c5  services/contest/internal/adapter/outbound/postgres/store.go
+          e7ed9c06359a7ad2b4db1bba5f04de58a9877dd2cbd0fc5e7f797d0715fb6fdf  services/contest/internal/adapter/outbound/postgres/store_test.go
+          5b97dfae469506b7bb045f0b2ea204a364641c5916792c590495f0283fab40f5  services/contest/internal/application/authority.go
+          24b8cd0445ec2197129c6a8e4fc936b23117ff7a4647c361734c7f1b6069ca6b  services/contest/internal/application/authority_test.go
+          df2216e3ec88848a0dca62e780780aba230741ee1e82f4236ca3a41fd1c4dc11  services/contest/internal/application/core.go
+          e02270dd340ed51131b5da4ffb97e7aadc0ce8da7e2f38d94d5f2fb1aa37bc74  services/contest/internal/application/core_test.go
+          52f407fd9bc40f5a89547d5af1522eb8773eef833a48319ab5e8db4a3f2464b2  services/contest/internal/application/scheduler.go
+          5d7508db9f18457ad31d0d109d30ce98fe92a526c3c1588c45b9d70ab71ff4ee  services/contest/internal/application/scheduler_test.go
+          03b30c8a47185318914e6bf419a399ab38956e9bedc5b43990a3463cc4dd4360  services/contest/internal/application/store.go
+          4588cd0117c5318fb0eb0d3809b49c78a81dfdeb2c1d1ea789589ace0de93b3e  services/contest/internal/domain/authority.go
+          fb4377e9cf32d3b65d7aadeead24adb763dcfd91468102c576c844d089f6a495  services/contest/internal/domain/contest.go
+          dc75370d91ffdf96de49af52dc5686978f3aa84ecec487d9b039eac7f1054d10  services/contest/internal/domain/identity.go
+          aa94e13db02265c8526e8660372e3e1959d73181a5d04772a20a801d645ad263  services/contest/internal/domain/scheduler.go
+          HASHES
+          printf 'Verified44 immutable source/input hashes.\n'
+
+      - name: Execute the approved recipe once and verify cleanup
+        shell: bash
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          process_group=0
+          check_cleanup() {
+            local stage=$1 process_count containers scratch_count
+            process_count=$(ps -eo pgid=,stat=,comm=,args= | awk -v group="$process_group" '
+              $2 !~ /^Z/ && (($1 == group && group != 0) ||
+                ($3 == "go" && /go test .*contest_sql/) ||
+                ($3 == "postgres.test" && /TestAuthorityPostgreSQL/)) { count++ }
+              END { print count + 0 }
+            ') || return 1
+            containers=$(timeout 10s docker --host unix:///var/run/docker.sock ps -aq               --filter label=org.astracode.contest.fixture) || return 1
+            scratch_count=$(find /tmp -maxdepth 1 -name 'astracode-contest-sql.*' -printf 'x\n' | wc -l) ||
+              return 1
+            printf '%s cleanup: processes=%s containers=%s scratch_paths=%s\n'               "$stage" "$process_count" "$(wc -w <<< "$containers")" "$scratch_count"
+            [[ $process_count == 0 && -z $containers && $scratch_count == 0 ]]
+          }
+          check_cleanup preflight
+
+          campaign_log="$RUNNER_TEMP/contest-campaign.log"
+          started=$SECONDS
+          (
+            export CONTEST_SOURCE_SHA=cf0e3b3a05a9e3923f52196cd6ad735660b0ac1e
+            export CONTEST_DISPOSABLE_SQL_FIXTURE=1
+            exec setsid timeout --kill-after=40s 8m services/contest/candidate/verify-scheduler.sh
+          ) >"$campaign_log" 2>&1 &
+          process_group=$!
+          result=0
+          wait "$process_group" || result=$?
+          printf 'Campaign elapsed_seconds=%s exit_status=%s\n' "$((SECONDS - started))" "$result"
+          cat "$campaign_log"
+
+          if ! check_cleanup postflight; then
+            printf '%s\n' 'Independent cleanup verification failed.' >&2
+            if [[ $result == 0 ]]; then result=1; fi
+          fi
+
+          expected=(
+            TestSchedulerPostgreSQLPublicationRollbackReplayAndUncertainCommit
+            TestSchedulerPostgreSQLConcurrentNormalCatchUpAndCallerTimeouts
+            TestSchedulerPostgreSQLRegistrationRollbackAndCrossTypeBarrier
+            TestAuthorityPostgreSQLLockWaitCrossingStart
+            TestAuthorityPostgreSQLRepeatedRollbackAndRecovery
+            TestAuthorityPostgreSQLRecoversGrantOutcomeAndSeal
+            TestAuthorityPostgreSQLRaceOrders
+            TestAuthorityPostgreSQLPredecessorChainR01
+          )
+          for scenario in reschedule seal competing-attempt predecessor-outcome; do
+            for ordering in false true; do
+              expected+=("TestAuthorityPostgreSQLRaceOrders/$scenario/reverse=$ordering")
+            done
+          done
+          for scenario in deferred absent cycle foreign; do
+            expected+=("TestAuthorityPostgreSQLPredecessorChainR01/$scenario")
+          done
+          for test_name in "${expected[@]}"; do
+            if ! grep -Fq -- "--- PASS: $test_name (" "$campaign_log"; then
+              printf 'Missing PASS: %s\n' "$test_name" >&2
+              if [[ $result == 0 ]]; then result=1; fi
+            fi
+          done
+          if grep -Fq -- '--- SKIP:' "$campaign_log" && [[ $result == 0 ]]; then result=1; fi
+          exit "$result"

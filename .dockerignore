@@ -5,6 +5,11 @@
 .agents
 environment
 gateway/symmetric.json
+envoy/symmetric.json
+**/__pycache__
+**/.terraform
+**/*.tfstate*
+**/*.tfplan
 website/.next
 website/node_modules
 website/.env*

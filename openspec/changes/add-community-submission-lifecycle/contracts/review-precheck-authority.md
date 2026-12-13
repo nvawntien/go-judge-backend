@@ -1,0 +1,27 @@
+# D06 — proposed trusted frozen-input precheck authority
+
+Status: **PROPOSED, NON-BREAKING private addition**. Owners: Problem owns immutable inputs/attempt/result ledger; Judge owns trusted execution; Platform/security owns identity, sandbox cancellation/termination and capacity. Codex1 coordinates Judge/Platform input without interrupting Codex4's active M0-14 execution. No new Worker database, public endpoint or infrastructure is proposed.
+
+## Existing source available for reuse
+
+Baseline `9b3c1f7c8d50c3232a1ebafde2b6aee426d8beb6`: `workers/judge/internal/application/port/outbound/judge.go` supplies OfficialTestCaseLoader, TestcaseDatasetIdentity and CodeExecutor; `process_judge_job.go` pins loader checksum into execution. Reuse those execution/ZIP/cache/sandbox protections. `proto/judge/v1/run.proto` is caller-supplied RunCode and exposes diagnostics; it is not trusted review evidence. Current Problem GetTestCase resolves mutable current metadata by numeric ProblemID; it cannot authorize an exact immutable review dataset. No existing review-specific trusted execution/result contract was found in these committed sources. Submission AttemptID/event contracts remain unchanged.
+
+## Minimum immutable binding and authorization
+
+Problem persists a canonical command/review/content/revision/author binding and a distinct nonzero UUID precheck attempt, owning dataset UUID/object/checksum/test count/policy, reference-solution revision/hash/language, execution limit-policy revision and finite deadline before dispatch. IDs have distinct purposes. Each private request/result binds that exact tuple or its canonical integrity digest. Judge must obtain dataset/source only through a certificate-authenticated, exact-operation Problem authorization for that attempt, never caller-controlled tests/current mutable metadata. Official inputs/expected outputs/source/presigned URLs are private execution material; never include them in result events, logs or Notification.
+
+Judge validates immutable byte/checksum/count identities and existing ZIP/path/symlink/execution limits. Unsupported language/policy, missing/future revision or mismatched binding is unavailable/precondition failure, never pass. Sandbox limits cannot be relaxed by request fields. Result is only bound attempt/revision/input identities, bounded outcome, policy revision and execution completion evidence. Outcomes distinguish passed, definite content failure and infrastructure/unresolved. Timeout is neither content failure nor proof sandbox work has stopped. Do not classify every failure as broken content.
+
+## Recommended durable ownership and finite recovery choice
+
+Proposed D06-A: **Problem owns the durable same-attempt outcome** in its existing owning transaction/command ledger. Judge delivers the bound completion over the accepted private response or result operation; Problem validates the verified Judge identity and seals the result once. Same-attempt exact duplicate resolves the original result; changed binding/conflicting terminal outcome is unavailable and flagged by bounded classification. A passed result may enter Pending only if the review remains current, undeleted, admitted and bound to those exact frozen inputs. Superseded/stale results cannot change membership or release another cycle's reservation.
+
+Judge may remain stateless; this does not invent a Worker database. Lost response after Problem seal is recovered from Problem primary by original attempt. Crash/lost outcome before durable seal remains unresolved; no fabricated result. Suggested finite recovery budget: at most3 read-only primary resolution attempts, each bounded2s, within30s of admission. Exhaustion returns unavailable with the durable attempt/reservation retained; no unbounded retry loop and no timeout release. Exact budget, execution deadline and result-delivery method require owner acceptance.
+
+Automatic repeated execution is **excluded from D06-A** until Judge/Platform supplies accepted proof of termination/no overlap and explicit replacement fencing. If owners instead choose bounded repeated frozen execution (D06-B), they must specify max attempts, same frozen inputs, distinct attempt lineage, current-attempt CAS, authenticated completion/termination proof, recovery deadline and exhausted-state repair. Retrying blindly with the same AttemptID or timing out a lease is not proof against duplicate active sandbox work.
+
+## Required owner handoff and acceptance
+
+Judge/Platform/Problem must accept D06-A or exact D06-B corrections, supported language/limit policy and trusted identity/method ACL, frozen dataset authorization and outcome transport. Supply immutable contract/native/server/executor source and actual applicable conformance evidence; proposed wire path names in LCQ are not an instruction to regenerate or activate them.
+
+Tests: wrong caller/method, cross-review/dataset/reference substitution, missing/deleted/superseded binding, immutable checksum/count mismatch, pass versus definite failure/infrastructure timeout, duplicate/conflicting result, crash before dispatch/result seal, lost reply after seal, stale concurrent result, caller cancellation, exhausted recovery retaining reservation, sandbox deadline/no-overlap proof, sanitized output and zero testcase/source leakage. Existing executor tests are reused as regressions, not substituted for the missing review binding/security/recovery acceptance. Any real SQL/Judge/sandbox/private fixture still needs exact separate resource authority.

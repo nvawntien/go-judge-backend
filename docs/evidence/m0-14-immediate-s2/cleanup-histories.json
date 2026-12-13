@@ -1,0 +1,32 @@
+{
+  "auth": [
+    [
+      0,
+      true
+    ],
+    [
+      1,
+      true
+    ]
+  ],
+  "problem": [
+    [
+      0,
+      true
+    ],
+    [
+      1,
+      true
+    ]
+  ],
+  "submission": [
+    [
+      0,
+      true
+    ],
+    [
+      1,
+      true
+    ]
+  ]
+}

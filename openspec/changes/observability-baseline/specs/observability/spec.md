@@ -2,6 +2,14 @@
 
 Provide safe operation correlation, centralized diagnostics and basic health and metrics visibility for AstraCode staging within its existing protected infrastructure.
 
+> Current S2 override: ADR-0017 supersedes operating windows, source-IP/client-certificate
+> ingress grants, session-start/expiry and guest-launch/shutdown prerequisites in
+> OB-11/OB-13 and their historical scenarios below. Ordinary S2 uses native Grafana
+> authentication/roles/session revocation and native Argo lifecycle; none of those
+> superseded grants gates startup or deployment. All unrelated security, storage,
+> isolation and actual-acceptance requirements remain. S3 is deferred until features
+> and production are complete. Historical evidence is preserved.
+
 ## ADDED Requirements
 
 ### Requirement: OB-01 Consistent application records

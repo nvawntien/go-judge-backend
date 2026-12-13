@@ -5,7 +5,7 @@ Read [shared design](../../../docs/architecture/notification/design.md),
 [persistence/ports](../../../docs/architecture/notification/persistence.md),
 [event integration](../../../docs/architecture/contracts/notification/README.md#event-integration),
 [accepted registry](../../../docs/architecture/contracts/events/registry.json), Accepted ADR0005/0007/0011 and
-Accepted ADR0015. NFR-R04/privacy/recovery obligations in the proposal apply; tasks.md owns verification.
+Proposed ADR0015. NFR-R04/privacy/recovery obligations in the proposal apply; tasks.md owns verification.
 Foundation decoding/transaction/native ports exist at the approved local baseline, not live Problem/Auth servers.
 
 ## Goals / Non-Goals
@@ -20,7 +20,7 @@ B01/B02 need no live directory; unavailable external native sets gate only affec
 
 Own services/notification/internal/application/usecase/moderation/ and digest/; adapter/inbound/kafka/moderation*.go;
 adapter/outbound/persistence/postgres/moderation*.go and digest*.go and matching tests. After native owner review
-only, own adapter/outbound/auth/digest_directory*.go and problem/review_counts*.go with their module dependencies. Abbreviated paths are under
+only, own adapter/outbound/auth/digest_directory*.go and problem/review_counts*.go. Abbreviated paths are under
 services/notification/internal. No shared Actor/entity/port/testkit/base-frontier/transaction/schema, migration,
 CI/harness, proto, runtime composition, UI or Auth/Problem server edits. A feature-private digest port can live
 beside its usecase, without inventing a shared wire contract or changing frozen signatures.
@@ -30,7 +30,7 @@ owning SQL within the provided pgx.Tx and never commits its caller's transaction
 base.Decoder, entity.Fact/Effect/Reference/CountsSnapshot/RecipientPage, outbound.EffectUnitOfWork,
 postgres.Store/EffectWriter, base.Frontier and testkit.Clock/MemoryTransactions/RPC/EventRecord/EventAssets.
 ReviewCountsReader.Snapshot(ctx,requestUUID,dueAt) and DigestRecipientDirectory.ListSnapshot(ctx,requestUUID,
-snapshotUUID,dueAt,pageToken) remain frozen shared ports. The digest uses feature-private readers that include the native observation timestamp.
+snapshotUUID,dueAt,pageToken) are existing internal ports, not proof of approved external protobuf.
 
 ### B01 — safe immutable fact mapping
 
@@ -59,12 +59,11 @@ Foundation Store inserts fact/effect receipts, orders recipient locks and suppli
 feature moderation EffectWriter. Writer validates in_app/kind, inserts matching inbox target/origin/reference,
 then increments recipient version in that transaction. Bind validated Fact context immutably per call if needed;
 never shared mutable lastFact or a second transaction/commit. This is independent of Inbox's unmerged reader.
-Schema2's deferred exact-target constraints remain active. Known identical duplicates recover existing effects.
-The approved conflict policy preserves the existing fact and effects, records a durable sanitized incident, and
-holds the unresolved Kafka position. Decoder recovery requires separately authorized owning maintenance identity
-and exact original evidence. The current adapter preserves the unresolved partition hold. Durable incident and
-controlled recovery wiring await the central persistence decision.
-[Exact event-owner decision](https://github.com/nvawntien/astracode/pull/104#issuecomment-7512524123).
+Schema2's deferred exact-target constraints remain active. Known identical duplicates recover existing effects;
+conflicting known fields yield ErrConflict, rollback and no overwrite. No dedicated conflict disposition exists
+in schema2: the owner-approved incident/partition-hold policy is recorded in program.md; its additive persistence/helper is still unpromoted. Do not add an enum, raw DLT or success ack.
+An unresolved observed record cannot be skipped by later records in its partition. Correlation uses only validated
+provenance. Concrete contract blockers belong in progress.md, not a guessed runtime policy.
 
 ### B03 — due window, session lock and run fencing
 
@@ -75,25 +74,24 @@ Lock loss cancels outstanding RPC/admission and prevents writes; reacquisition n
 Use feature-private lock/storage doubles for permitted local logic; never enable the production scheduler.
 
 Time before due yields no work; source/lock unavailable is deferral within the window, never authoritative zero.
-No new effect attempt starts at or after cutoff. The owning transaction checks admission after any blocking
-locks. It cancels work at cutoff and reconciles unknown outcomes on the primary. The run retains effects
-that were admitted before cutoff and later committed. Candidate persistence remains gated on central
-promotion and focused Apply authorization.
+No new effect attempt at/after cutoff. The approved digest-only correction cancels outstanding work,
+reconciles started transactions and retains an actual admitted late commit without inventing commit time or
+creating replacement attempts. Central owns the reviewed admission/generation/primary-recovery helper;
+Contest/email/ADR0014 deadlines are unchanged. Existing digest schema lacks explicit fields for all conceptual
+run-generation/request/expiry evidence; persistent mapping/additive schema review is a selective blocker, not
+permission to put opaque state in scan_position or edit frozen migrations. Do not claim fencing from memory.
 
 ### B04 — reviewed count/directory clients
 
-ADR0015 and the exact Auth directory-r2 and Problem/Quiz digest-counts-r2 contracts have owning approval.
-Local adapters use the approved generated clients from `a6f50dc24622d594d88d6e888241de7d50aa265f`.
-Auth/M1-07/M1-08 own the servers and their conformance evidence.
-[Native handoff](https://github.com/nvawntien/astracode/pull/100#issuecomment-7512203385)
-· [B04 Apply expansion](https://github.com/nvawntien/astracode/pull/100#issuecomment-7512523534).
+ADR0015 independent architecture/human acceptance and exact r2 Auth/Problem/security contract approvals are recorded. Approved generated clients are available in the scoped central handoff; actual server/security conformance remains separate. These exact approvals satisfy the contract prerequisite for local adapters; unrelated native sets remain gated. Current public Auth lookup is not that directory.
+Use only pinned scoped digest-directory/digest-counts generation after actual approval; central coordinates
+actual proto/pkg paths. Clients implement the existing internal ports; servers remain Auth/M1-07/M1-08-owned.
 
-Native UUID, int64 and Timestamp use certificate-verified private transport and method-scoped Notification
-identity. The caller reserves every RPC before I/O and caps each call at two seconds, each operation at
-three calls in five seconds, and each operation across run recovery at nine calls. Stable request/snapshot/page
-bindings recover lost replies until expiry or budget exhaustion. Auth returns ordered, unique active
-nonsuspended Moderator/Admin UUIDs. Counts cover both nondeleted Pending and claimed-undecided Problem/Quiz
-items. Unavailable or incomplete evidence leaves the batch open. No RPC runs inside an effect transaction.
+Native UUID/int64/Timestamp, certificate-verified method-scoped Notification identity,2s/call,3calls/5s operation,
+daily cutoff and finite page/batch budgets. Stable request/snapshot/page bindings recover lost responses. No
+names/emails. Zero counts differ from unavailable; expired/incomplete/mixed snapshots or unknown queue/eligible
+population fail closed, never silently replace a frozen set. Active nonsuspended Moderator/Admin and Pending+
+claimed-undecided definitions have exact r2 owner acceptance; owning servers must still implement/prove them. No network/RPC during per-recipient effect transaction.
 
 ### B05 — frozen evidence and restartable count-only fanout
 
@@ -108,31 +106,18 @@ recipient version once and commit recipient status together. No fabricated Kafka
 digest jobs, no network in this transaction. Preserve schema2 digest target FK and recover stable inbox IDs.
 Dedup/uniqueness remain necessary despite advisory locking.
 
-Lost COMMIT reply stays unresolved until the primary serializes with the in-flight transaction. After cutoff,
-recover existing effects and retain every actual pre-cutoff-admitted commit, even if first observed after cutoff.
-
-### Candidate BatchStore mapping
-
-- Bind the live lease to `DigestSession`. Map contention from `AcquireDigestSession` to a no-owner result,
-  `Load` to the two `LoadEvidence` reads, and `ResolveInRun` to the session resolver. After release, use
-  `ResolveDigestRecipient` with its recovery lock. Busy or unavailable recovery means unresolved.
-- Map `PrepareRequest` and `ReserveCall` directly with the stable source/page binding. Treat uncertain
-  preparation or reservation as no permission to send. Native evidence retains `observed_at` separately
-  from the frozen shared DTOs. Central and feature UUID derivations match.
-- Central owns generation, uniqueness, and the version increment. The feature writer inserts the typed
-  inbox row from the helper's date, recipient, target and counts. Successful `CommitRecipient` provides
-  `TargetID` and `Exists` with an empty `ObservedAt`. The two resolvers provide the primary observation,
-  including when absence is proved. No caller assigns a commit timestamp.
-- `FreezeEvidence` and `LoadEvidence` need a precision decision before adoption. Native Timestamp supports
-  nanoseconds, while the candidate's PostgreSQL `observed_at timestamptz` round trip retains microseconds.
-  `FreezeEvidence` compares exact timestamps, so a valid sub-microsecond replay can conflict with the
-  original write. This checkpoint preserves full native precision in clients and doubles.
+Lost COMMIT reply stays recovering until primary/in-flight transaction outcome is resolved/fenced. After cutoff,
+recover real committed rows only, including an admitted late commit, never create missing effects or retry
+history. Never fabricate commit timestamps or delete/reissue a real effect. Actual generation/advisory ownership,
+no-new-attempt cutoff and cancellation/primary-recovery evidence remain required; physical commit-before-cutoff
+is not the approved digest policy. Contest/email/ADR0014 deadline obligations remain unchanged.
 
 ## Risks / Trade-offs
 
-Owning server conformance, private listener identity/ACL, and capacity remain required for acceptance. The
-candidate received central SQL verification and awaits promotion. Feature SQL and Kafka evidence still require
-registered selectors and a separately approved resource window.
+Remote queue/recipient/snapshot definitions remain unapproved → gate B04/real digest only; continue moderation
+facts and internal logic. Existing schema/helpers do not themselves prove run fence/cutoff → retain explicit
+progress blockers. Foundation fixture selectors do not run new feature SQL automatically → central registration
+and actual non-skipped tests are required; mocks are not SQL, mTLS, producer or managed readiness.
 
 ## Migration Plan and lifecycle
 
@@ -151,11 +136,12 @@ framework, copy personal prompts into architecture docs or maintain a second chi
 Normal branching is feature/<change-id> from develop with one accountable owner. The Orchestrator-approved
 **DEV-READY exception** allows only limited isolated local work from
 ba3a36e152b8cfcfe0026142f94ea280f544c0fb (implementation ancestor b058120a8845833122b91b5f9778e4873cd7ba8a),
-before Foundation merge/archive/F-READY. The Orchestrator accepted independent technical Gate1 review of the
-proposal at `82fbd5d6cfe145b08bda97242300cbc3e636bbd0` and authorized bounded DEV-READY Apply. The approved review-boundary exception
-reviews the child proposal delta against the immutable DEV-READY base while disclosing inherited Foundation
-changes in the develop-targeting draft PR. Do not copy a
-current whole ledger or R10 runtime into a child to manufacture readiness. F-READY remains unpublished.
+before Foundation merge/archive/F-READY. It still needs this child's independent exact-head Gate1 and explicit
+bounded Apply. The Orchestrator explicitly approved the narrow Gate1 boundary against immutable ba3a36e,
+with inherited Foundation changes disclosed in each develop-targeting PR. Gate1 PASS/Apply already exist in
+PR99/100/101; this is no longer an unresolved branch blocker. The current standing scope is recorded in
+[program policy](../../../docs/architecture/notification/program.md#standing-member-development-and-isolated-testing).
+Do not copy a current whole ledger/R10 runtime over member evidence. F-READY remains unpublished.
 
 No per-task approval is needed for ordinary continuation inside an actually approved scope. At a blocked
 criterion, leave the task unchecked, update the single child progress.md, and continue another authorized
@@ -166,3 +152,8 @@ or archive waiver; Foundation's own lifecycle and later F-READY publication rema
 Doc impact: update this child's existing proposal/design/tasks/progress and owned feature documentation as
 implementation occurs. Final Integration owns shared router/gateway/frontend-shell and final API publication;
 accepted ADRs/event contracts, product/delivery plan, workflow and canonical specs are not rewritten here.
+
+Standing local scope extends to this child's assigned implementation/test tasks, including later verification
+preparation, on the approved DEV-READY baseline. Registered bounded own-machine fixtures use the standing
+policy reference; no per-task/per-ordinary-run Orchestrator approval is needed. This does not complete any
+acceptance criterion or waive external/shared-schema reviews, real integration evidence or lifecycle gates.

@@ -1,0 +1,40 @@
+{
+  "checked_at": "2026-12-09T12:49:41.429081+00:00",
+  "receipts": {
+    "A": {
+      "status": "PASS",
+      "sha256": "26df7e805e364cd22ff867f54c9873163f280a78833aa5d5ad717ef8e8ce7859",
+      "bytes": 507756,
+      "source": "a72fb5ba40162e6bdba34276846125b90d73c131",
+      "bundle": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179"
+    },
+    "B": {
+      "status": "PASS",
+      "sha256": "828a29223ad0b12dd8d6e671588f49796ca9958cc0602b4d2dec8eefaf997955",
+      "bytes": 509392,
+      "source": "0855e6bb8cf66af1484294952048c0170c427dc7",
+      "bundle": "sha256:b79f0f041eb1a6d86015d546371cdd552c5c381e4a2ea63bfd9b040fecd3ad78"
+    },
+    "C": {
+      "status": "PASS",
+      "sha256": "5aa2a9c00d024e35cb48eab3ecf5455a995bd7076c0c663707208cbc76a54e97",
+      "bytes": 615276,
+      "source": "55d867396df0a3d3a1d5d6f961d7ed1f860d9214",
+      "bundle": "sha256:21ed38e2b8d33414d1edabed2b19f3bc169e4f69ead6fdcae486d436da1bdb6e"
+    }
+  },
+  "private_registry": {
+    "nvawntien/astracode/dependencies/minio": {
+      "status": "PASS",
+      "digest": "sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2",
+      "bytes": 2081,
+      "identity": "existing root-only K3s runtime pull credential"
+    },
+    "nvawntien/astracode/release": {
+      "status": "PASS",
+      "digest": "sha256:21ed38e2b8d33414d1edabed2b19f3bc169e4f69ead6fdcae486d436da1bdb6e",
+      "bytes": 452,
+      "identity": "existing root-only K3s runtime pull credential"
+    }
+  }
+}

@@ -1,8 +1,9 @@
-// Healthcheck is an exec probe for the disabled loopback Foundation, not a public API.
+// Healthcheck verifies the Notification schema and private HTTP health endpoint.
 package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"os"
@@ -15,7 +16,13 @@ func check(ctx context.Context, client *http.Client, url string, schema func(con
 	if err := schema(ctx); err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	requestCtx := ctx
+	var cancel context.CancelFunc = func() {}
+	if client.Timeout > 0 {
+		requestCtx, cancel = context.WithTimeout(ctx, client.Timeout)
+	}
+	defer cancel()
+	req, err := http.NewRequestWithContext(requestCtx, http.MethodGet, url, nil)
 	if err != nil {
 		return err
 	}
@@ -27,13 +34,18 @@ func check(ctx context.Context, client *http.Client, url string, schema func(con
 	if res.StatusCode != http.StatusOK {
 		return errors.New("Foundation health unavailable")
 	}
-	return nil
+	return requestCtx.Err()
 }
 func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
+	client, healthURL, err := probeConfiguration(os.Args[1:], os.Getenv)
+	if err != nil {
+		os.Exit(1)
+	}
+	defer client.CloseIdleConnections()
 	schema := func(ctx context.Context) error {
-		if os.Getenv("NOTIFICATION_DATABASE_URL") == "" || os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" {
+		if os.Getenv("NOTIFICATION_DATABASE_URL") == "" {
 			return errors.New("disabled configuration required")
 		}
 		pool, err := postgres.OpenRuntime(ctx, os.Getenv("NOTIFICATION_DATABASE_URL"))
@@ -42,8 +54,24 @@ func main() {
 		}
 		return err
 	}
-	client := &http.Client{Timeout: 2 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	if check(ctx, client, "http://127.0.0.1:8084/healthz", schema) != nil {
+	if check(ctx, client, healthURL, schema) != nil {
 		os.Exit(1)
+	}
+	if len(os.Args) > 1 {
+		if len(os.Args) != 2 || os.Args[1] != "--snapshot" {
+			os.Exit(1)
+		}
+		pool, err := postgres.OpenRuntime(ctx, os.Getenv("NOTIFICATION_DATABASE_URL"))
+		if err != nil {
+			os.Exit(1)
+		}
+		defer pool.Close()
+		result, err := snapshot(ctx, pool)
+		if err != nil {
+			os.Exit(1)
+		}
+		if json.NewEncoder(os.Stdout).Encode(result) != nil {
+			os.Exit(1)
+		}
 	}
 }

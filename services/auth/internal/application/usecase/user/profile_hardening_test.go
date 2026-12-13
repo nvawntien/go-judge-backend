@@ -30,6 +30,7 @@ func TestGetProfileHidesNonPublicAccountStates(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			user := profileTestUser()
+			user.ID = "11111111-1111-4111-8111-111111111111"
 			user.IsActive = tt.active
 			user.IsSuspended = tt.suspend
 			repo := &profileHardeningRepository{user: user}

@@ -1,6 +1,6 @@
 # M1-10 contract drafts
 
-The unchanged self-owned Notification REST r1 is **reviewed for Foundation use**, with no implemented public API. Directory/counts r2 native sources are owner-approved and generated after ADR0015 acceptance; Auth-email, Contest and Problem-detail candidates remain gated. New REST/private RPC surfaces are NON-BREAKING additions; no existing
+The unchanged self-owned Notification REST r1 is **reviewed for Foundation use**, with no implemented public API. External native/Problem candidates remain planning-only. New REST/private RPC surfaces are NON-BREAKING additions; no existing
 wire field, judge message, event schema, route, public identity lookup or Accepted ADR is changed.
 Read [design](../../notification/design.md), [persistence](../../notification/persistence.md), [decisions](../../notification/decisions.md) and the permanent
 [event registry](../events/registry.json).
@@ -45,7 +45,7 @@ No raw ticket/query URL in logs/APM. Existing Submission streaming semantics sta
 
 ## Private RPC inventory and common rules
 
-Approved directory/counts protobuf sources are under [Auth proto](../../../../proto/auth/v1/moderator_directory.proto) and [Problem proto](../../../../proto/problem/v1/review_digest.proto); their Go clients/stubs are in pkg/pb/auth/v1 and pkg/pb/problem/v1. Other native drafts remain under [draft proto](proto). The registry records exact approved hashes and generation evidence. All methods require
+Draft native protobuf sources are under [proto](../../../../docs/architecture/contracts/notification/proto); no runtime generation occurs. All methods require
 certificate-verified encrypted transport, scoped authenticated Notification service identity and per-method
 authorization, with no gateway/public route. Existing plaintext/internal-network gRPC is NOT sufficient. New Auth methods use a separate secure listener so existing PublicUserService clients remain compatible; never silently require TLS on their current endpoint. Prefer verified client certificate URI SAN scoped to Notification, with platform-reviewed trust/rotation and no X-User metadata as service identity.
 Missing/invalid identity => Unauthenticated; authenticated wrong service => PermissionDenied; neither proves
@@ -182,6 +182,7 @@ B04 owns the separately approved directory/count sets, D01 the email set, E01 th
 approved-generation owner coordinates their distinct files. A/C and moderation-fact probes import shared
 native ports/testkit and require no unavailable external generated client. Integration only assembles already
 reviewed generated artifacts. No unapproved native schema is invented to satisfy compilation.
+
 
 ## Approved digest native handoff
 

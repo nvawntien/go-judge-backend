@@ -101,22 +101,7 @@ func (uc *loginUseCase) Execute(ctx context.Context, req dto.LoginRequest) (*dto
 		return nil, domain.ErrInvalidCredentials
 	}
 
-	accessToken, accessExpire, err := uc.jwtProvider.GenerateAccessToken(ctx, user.ID, user.Username, user.Role)
-	if err != nil {
-		return nil, domain.ErrInternalServer.Wrap(err)
-	}
-
-	refreshToken, refreshExpire, err := uc.jwtProvider.GenerateRefreshToken(ctx, user.ID, user.Username, user.Role)
-	if err != nil {
-		return nil, domain.ErrInternalServer.Wrap(err)
-	}
-
-	return &dto.LoginResponse{
-		AccessToken:   accessToken,
-		AccessExpire:  accessExpire,
-		RefreshToken:  refreshToken,
-		RefreshExpire: refreshExpire,
-	}, nil
+	return IssueCredentials(ctx, uc.jwtProvider, user.ID, user.Username, user.Role, user.PremiumExpiry())
 
 }
 

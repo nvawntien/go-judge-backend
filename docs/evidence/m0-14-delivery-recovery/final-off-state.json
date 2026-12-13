@@ -1,0 +1,10 @@
+{
+  "verified_at": "2026-12-09T10:46:40.056643+00:00",
+  "power": {
+    "app": "VM deallocated",
+    "judge": "VM deallocated"
+  },
+  "azure_scope": "read-only control-plane queries only; no startup/guest execution/NSG mutation",
+  "earliest_start": "2026-12-09T16:48:53.359347Z",
+  "future_continuous_off_time": "Requires fresh history and power verification before authorized start; not yet12 hours"
+}

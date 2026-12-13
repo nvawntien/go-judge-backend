@@ -1,0 +1,36 @@
+{
+  "phase": "recovery-required",
+  "termination": {
+    "boot": "8fc6c60f-c053-40cc-a92d-e5f48880b482",
+    "clean": false,
+    "epoch": "e8afa7a1-afab-4a9b-bf14-f29c14b1ac17",
+    "fresh": false,
+    "previous_boot": "751106dd-336e-4fa6-b18b-563b89bf4167",
+    "same_app_vm": true,
+    "sealed_recovery": null,
+    "session": "057bb60a-e508-473c-a0b8-a6eaa71c66b2",
+    "uid": "4bc78a61-6691-4e6c-bc87-99645af46292",
+    "work_reconciled": true
+  },
+  "migration": {
+    "observed_versions": {
+      "auth": 1,
+      "problem": 1,
+      "submission": 1
+    },
+    "prior_job_exit_verified": true,
+    "release": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179"
+  },
+  "keys": [
+    "before",
+    "boot",
+    "expected",
+    "migration",
+    "monitoring",
+    "phase",
+    "request",
+    "run",
+    "sources",
+    "termination"
+  ]
+}

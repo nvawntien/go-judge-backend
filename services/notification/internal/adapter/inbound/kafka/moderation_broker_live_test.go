@@ -100,6 +100,31 @@ func TestModerationKafkaRebalanceReplayAndHold(t *testing.T) {
 		t.Fatalf("broker committed offset %d, want the unresolved conflict offset %d", at, offsets[1])
 	}
 	assertCounts(t, store, 1, 1, 1)
+
+	t.Run("production_runtime_binding", func(t *testing.T) {
+		runtimeStore := testkit.NewTransactions()
+		runtimeConsumer := newConsumer(t, runtimeStore)
+		runtimeGroup, err := kafka.OpenModerationGroup(ctx, address)
+		if err != nil {
+			t.Fatal("production group construction failed")
+		}
+		ready := make(chan struct{})
+		err = kafka.RunModerationGroup(ctx, runtimeGroup, runtimeConsumer, ready)
+		if !errors.Is(err, domain.ErrConflict) {
+			t.Fatalf("runtime did not hold conflicting position: %v", err)
+		}
+		select {
+		case <-ready:
+		default:
+			t.Fatal("production group never joined")
+		}
+		assertCounts(t, runtimeStore, 1, 1, 1)
+		// A lagging committed frontier is replay-safe; advancing beyond the conflict is not.
+		at := moderationBrokerOffset(t, admin, kafka.ModerationGroupID, original.Topic)
+		if at > offsets[1] {
+			t.Fatalf("runtime acknowledged past unresolved conflict: %d", at)
+		}
+	})
 }
 
 func enrollModerationBroker(t *testing.T, topic string) (string, *sarama.Config, sarama.ClusterAdmin) {

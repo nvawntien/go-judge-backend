@@ -1,0 +1,36 @@
+{
+  "source": "44923851af385232a2c67440828286413dcae732",
+  "manifest": "sha256:11486fe6b77d80bf854bc6964aed9bbcf34aecdc05097b4e142a4cd21f12da88",
+  "config": "sha256:188e617d36e089d112e306454c5e5458eae01f7aba95ea0a7f1e0a2866217f5c",
+  "layers": [
+    "sha256:3f23d7c33f385227d3cc2b47cea6b65b01310a43586626a0ca264fb524df59ba",
+    "sha256:682887d48d675a3d5f484512045db0eacf1eb39a20c87c94a8f954d133f569d5",
+    "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1"
+  ],
+  "elf_sha256": {
+    "app/notification": "a745d4988d8c16d0c1359b9f239faf64b4b57b204722ec4d565cac66fa3eca03",
+    "app/healthcheck": "1679b851886ca45fecc6022b912fb09c154b5a69ed4f0a9353b5a77bd110cc93"
+  },
+  "trust_store_sha256": "766392c21c0baf5fa722cb309dc576b89d9fb3323dd32aa45a939dd575db6d1c",
+  "user": "65532:65532",
+  "platform": "linux/amd64",
+  "result": "passed",
+  "comparison": "two exports; second without layer cache; immutable source/time/toolchain",
+  "source_artifacts_sha256": {
+    "services/notification/Dockerfile": "f6181d87ce2dd66710862df15ba77e08660c8197d65b85e214681ca6fb506352",
+    "scripts/notification/check-image.py": "4ba24885b5989c781d4a095df40aa90bb7da22fd968dcabf22583279306c45a9"
+  },
+  "buildkit": "moby/buildkit:v0.25.1@sha256:79cc6476ab1a3371c9afd8b44e7c55610057c43e18d9b39b68e2b0c2475cc1b6",
+  "source_context": "git archive of exact source; no untracked environment, credentials or working tree files",
+  "build_arguments": "linux/amd64; VERSION=sha-<source>; COMMIT_SHA=<source>; BUILD_TIME=<commit time>; SOURCE_DATE_EPOCH=<commit epoch>; provenance=false; OCI exporter rewrite-timestamp=true; no publication",
+  "second_build": "--no-cache (dependency/compiler cache mounts retained)",
+  "builder_cleanup": "m110-oci-1796651488-65801 removed\nOwned image builder cleanup verified",
+  "local_evidence_directory": "/tmp/m110-oci.77oYWA7R",
+  "limitations": "Image was inspected, not run or published. This is the application image, not the PostgreSQL-backed migration image; not staging evidence.",
+  "build_log_sha256": {
+    "builder.log": "1566d2f16cc250387232a953f6926a8ce6ae1b49d6a54a6ba8cd23b013bd6ba3",
+    "build-1.log": "f3b8a97c5ca5ec71d288bd825e4225074af2cc8011c948fe65dc4fe49da66f1f",
+    "build-2.log": "73735f875cb3e2ba05c67a35189c357016bcfe3c757cc81e6a6c0f73883c182c",
+    "cleanup.log": "811f5392101cf79a178e4fb7efd7125d262c0a4f796d2110ce61359f25a447c7"
+  }
+}

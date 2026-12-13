@@ -47,7 +47,45 @@ class Installation(unittest.TestCase):
                 self.assertEqual(self.install(role),first)
                 self.assertEqual(timestamps,{name:(self.root/name).stat().st_mtime_ns for name in first['files']})
                 self.assertEqual(sentinel.read_bytes(),before)
-                self.assertEqual(package.capability(self.root,role)['formats'],package.FORMATS)
+                self.assertEqual(package.capability(self.root,role)['formats'],package.FORMATS_V3)
+
+    def test_restrictive_umask_keeps_public_readers_traversable_and_private_files_private(self):
+        self.role('app')
+        private = self.root/'etc/astracode/private-fixture'
+        private.write_text('synthetic private settings');private.chmod(0o600)
+        previous = os.umask(0o077)
+        try:
+            value = self.install()
+            sentinel = self.root/'private-after-install'
+            sentinel.write_text('synthetic')
+            self.assertEqual(sentinel.stat().st_mode & 0o777,0o600)
+        finally:
+            os.umask(previous)
+        directories = [self.root/package.PREFIX,
+                       *(self.root/package.PREFIX/(group+'-'+self.sha) for group in ['app','node']),
+                       *(self.root/('etc/systemd/system/'+unit+'.service.d') for unit in package.SERVICES['app'])]
+        for directory in directories:
+            for path in [directory,*directory.parents]:
+                if path==self.root:break
+                self.assertEqual(path.stat().st_mode & 0o777,0o755,str(path))
+        self.assertEqual(private.stat().st_mode & 0o777,0o600)
+        self.assertEqual(private.read_text(),'synthetic private settings')
+        self.assertEqual(package.capability(self.root,'app'),value)
+
+    def test_same_package_repairs_only_known_public_directory_modes(self):
+        self.role('app');value=self.install()
+        generation=self.root/package.PREFIX/('app-'+self.sha)
+        guard=self.root/'etc/systemd/system/astra-poller.service.d'
+        generation.chmod(0o700);guard.chmod(0o700)
+        before={name:(self.root/name).read_bytes() for name in value['files']}
+        self.assertEqual(self.install(),value)
+        self.assertEqual(generation.stat().st_mode & 0o777,0o755)
+        self.assertEqual(guard.stat().st_mode & 0o777,0o755)
+        self.assertEqual(before,{name:(self.root/name).read_bytes() for name in before})
+        generation.chmod(0o700)
+        unexpected=generation/'unexpected-private-file';unexpected.write_text('synthetic');unexpected.chmod(0o600)
+        with self.assertRaises(ValueError):self.install()
+        self.assertEqual(generation.stat().st_mode & 0o777,0o700)
 
     def test_interruptions_close_admission_and_resume_exact_package(self):
         self.role('app')

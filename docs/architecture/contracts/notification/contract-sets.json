@@ -30,14 +30,18 @@
         "D01"
       ],
       "artifacts": [
-        "proto/auth/v1/notification_recipient.proto"
+        "@repo:proto/auth/v1/notification_recipient.proto"
       ],
-      "review": "Auth native/security review pending",
+      "review": "Auth owner Codex9 accepted exact native/source policy in Issue107 comment7624503332; not Platform, independent technical PASS or operational activation approval",
       "scope": "eligible email only, independent of directory ADR",
-      "state": "draft",
-      "review_evidence": null,
-      "generation_evidence": null,
-      "approved_hashes": {}
+      "state": "approved",
+      "review_evidence": "auth-email-owner-source-review",
+      "generation_evidence": "auth-email-source-generation",
+      "approved_hashes": {
+        "@repo:proto/auth/v1/notification_recipient.proto": "c436abbb023f16b4ebeb3585c68fb4cb9dccf76766fc52a3980d0818741f2847"
+      },
+      "revision": "auth-email-v1",
+      "compatibility": "NON-BREAKING private service addition; exact accepted candidate bytes promoted unchanged"
     },
     {
       "id": "digest-directory",

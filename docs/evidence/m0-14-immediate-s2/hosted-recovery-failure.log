@@ -1,0 +1,12 @@
+2026-12-09T12:53:38.3085095Z ^[[36;1mpython3 -B scripts/release/delivery.py deploy^[[0m
+2026-12-09T12:54:14.4701842Z Traceback (most recent call last):
+2026-12-09T12:54:14.4702588Z   File "/home/runner/work/astracode/astracode/scripts/release/delivery.py", line 134, in <module>
+2026-12-09T12:54:14.4703244Z     result = dispatch(
+2026-12-09T12:54:14.4703500Z              ^^^^^^^^^
+2026-12-09T12:54:14.4704001Z   File "/home/runner/work/astracode/astracode/scripts/release/delivery.py", line 111, in dispatch
+2026-12-09T12:54:14.4710783Z     result = guest_command(slot, subscription, "submit", guest)
+2026-12-09T12:54:14.4731283Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-09T12:54:14.4732345Z   File "/home/runner/work/astracode/astracode/scripts/release/delivery.py", line 100, in guest_command
+2026-12-09T12:54:14.4732893Z     raise Refused("missing protected guest delivery result")
+2026-12-09T12:54:14.4733322Z policy.Refused: missing protected guest delivery result
+2026-12-09T12:54:14.4852104Z ##[error]Process completed with exit code 1.

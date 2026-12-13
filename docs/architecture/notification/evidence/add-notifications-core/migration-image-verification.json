@@ -1,0 +1,91 @@
+{
+  "source": "8467bacae6f60e6bd3000b54562e14c5ece3877a",
+  "result": "passed",
+  "manifest": "sha256:e3f92fba4672aa99fa2890b5d243866f5eda386c436c070c7ab7fd9bc0848195",
+  "config": "sha256:166fd71444946f2506bae5c93c69efcda867c74478aee4aa7434c752177ae87f",
+  "platform": "linux/amd64",
+  "user": "65532:65532",
+  "versions": {
+    "auth": 1,
+    "problem": 2,
+    "submission": 1,
+    "notification": 2
+  },
+  "catalogs": {
+    "auth": {
+      "0": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "1": "c64eeafe1bee8f26030434522b3d425beb0df028cd62fb4d991e6131703aa3f3"
+    },
+    "problem": {
+      "0": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "1": "d6e98152b5e13727d7389f8c5bbe3ba0c517f5536fc20f5d86f809090bd88c4c",
+      "2": "4aa7625bd34e7093bc485ecfc029a69ebb275521ce7e21ab0f007412dcfff9bd"
+    },
+    "submission": {
+      "0": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "1": "af7a4c0fd85db2566ca48bf673d6ab989e80bddb71c72248866146a11ace40a4"
+    },
+    "notification": {
+      "0": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "1": "bc45e9b85a7e2ef1b54543af8e00169cac792a50e062361a4366a978bc82ba28",
+      "2": "05e12697b8efc6c1b532207fc288e5e37f41ed76081f794cb62c3f3515180d64"
+    }
+  },
+  "migration_sha256": {
+    "auth/00001_initial_schema.sql": "797bd66775e92df0f7d13340e86418d5f8ebbf0cc1cfda1e1cf4779f87d2d638",
+    "problem/00001_initial_schema.sql": "af5a27fa4937f70bfe3e991f3ede5146211575e4a19f2fa494d130c6e32e9edf",
+    "problem/00002_add_content_tracks.sql": "bd85a98f68abbf40dd8c5dfe52c18d155b803ba591ff7c66dc89e1241aef5ae2",
+    "submission/00001_initial_schema.sql": "a1f85205f1f50eb4b156f473c5856b8e8a617933b319dd6b8959b74e2fc16233",
+    "notification/00001_initial_schema.sql": "e8129b378aadc48d6f7e960ad646d4e5526033ea14884967b167941337d0ea4a",
+    "notification/00002_enforce_authoritative_bindings.sql": "c724c3e7ef0a3df34e23d6f3a5c6ce37cc4b23ba3c7dbf8f062eedbac49d534e"
+  },
+  "goose_sha256": "cce6e6371670f0654adc0ece407b81a22e53ba51e24e17a80ff7a0e25cda8548",
+  "runner_sha256": "7118290c1f4137a76f274fe8d56b0fe79863d9cdb2bb6e583ec3943fec0b568f",
+  "limitations": "Build/OCI inspection only; no managed database, image execution, publication or staging",
+  "operation": {
+    "work_exit": 0,
+    "cleanup_exit": 0,
+    "elapsed_seconds": 95,
+    "maximum_seconds": 600,
+    "builder": "m110-migrate-1d5171e2d5d7"
+  },
+  "independent_cleanup": {
+    "work_exit": 0,
+    "cleanup_exit": 0,
+    "elapsed_seconds": 95,
+    "maximum_seconds": 600,
+    "builder": "m110-migrate-1d5171e2d5d7",
+    "independent_cleanup_verified": true,
+    "preserved_prior_builder_and_volume": true,
+    "verified_at": "2026-12-08T07:51:01.989024+00:00",
+    "inspection_note": "Initial read-only verifier did not recognize lowercase no such volume; successful container/volume inventories now independently prove absence. No build or cleanup operation was repeated."
+  },
+  "resources": {
+    "Memory": 1073741824,
+    "MemorySwap": 1073741824,
+    "CpuQuota": 100000,
+    "CpuPeriod": 100000
+  },
+  "authorization": "https://github.com/nvawntien/astracode/pull/95#issuecomment-7489450972",
+  "measurement_resolution_seconds": 1,
+  "source_context": "git archive of exact8467baca tree; no untracked/local environment files",
+  "builder_image": "moby/buildkit:v0.25.1@sha256:79cc6476ab1a3371c9afd8b44e7c55610057c43e18d9b39b68e2b0c2475cc1b6",
+  "build_command": "docker buildx build --platform linux/amd64 --provenance=false --sbom=false --label org.opencontainers.image.revision=<source> --build-arg SOURCE_DATE_EPOCH=<source commit epoch> --output type=oci,dest=<local archive>,rewrite-timestamp=true --file infra/postgres/managed/Dockerfile <sealed context>",
+  "inspection": "OCI blob size/digest/platform/config/source checked; package SQL exactly matches source; all four version/prefix inventories and sha256sums checked; Notification0/1/2 catalog hashes distinct; goose amd64 ELF and migration runner checked",
+  "source_artifacts_sha256": {
+    "infra/postgres/managed/Dockerfile": "c8c0f83323bf32eef94a521d6467731fb8f005eb5b84e2eacfd717491864af2f",
+    "infra/postgres/managed/package-prefixes.sh": "9af53a25090841483508ddb9cfb28bf8e84d3b141c49c270128362346c47272d",
+    "infra/postgres/managed/catalog.sql": "bc907d9744f68554daff315e716e0f61372211a3a0cf11e9836afa076e202a9b",
+    "infra/postgres/managed/notification-catalog.sql": "aedd2ea6008e63e2b3d5b5e389a78b5c0d5b72d1a2312649244ef2cab100a34c"
+  },
+  "execution_logs_sha256": {
+    "builder-bootstrap.log": "05bbac5d73cf1220297efa3a3d6e270f7ed04679267c2a4a38e089f0b6a7b487",
+    "migration-build.log": "c577a41a6146db5de3ce80a2089d18c64ac56959737bd907ddbbfa60581c5a88",
+    "migration-cleanup.log": "2b1a4ac2d046b6540dc0f6163321524224336f9d646e2accbc693332de97a334",
+    "migration-inspection.log": "3338e8e3bc59877e9d93ce3fce65f20c57043adc8efa035003870cc4b95000c6",
+    "migration-work.sh": "7f5da594dc2e20a2a68c0c1096b44de097d4218855b635eeb9ea21f058da0d86",
+    "migration-operation.sh": "9771d75df1f0e4ec8415fa4ce7a18e6cc18c962c9710fd31c46914bae8905c15",
+    "check-migration-oci.py": "f1e9489f357c88f358dcb73f0df7e993489c4c2babf08f5983d526cc35a2622c"
+  },
+  "local_artifact_directory": "/tmp/m110-foundation-closeout-_jsb07np"
+}

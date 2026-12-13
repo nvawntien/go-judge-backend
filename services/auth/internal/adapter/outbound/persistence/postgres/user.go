@@ -15,26 +15,27 @@ import (
 )
 
 type UserDAO struct {
-	ID              string    `gorm:"primaryKey;type:uuid"`
-	FullName        string    `gorm:"size:255"`
-	Username        string    `gorm:"uniqueIndex;not null;size:100"`
-	Email           string    `gorm:"uniqueIndex;not null;size:255"`
-	Password        string    `gorm:"not null"`
-	Role            rbac.Role `gorm:"default:'user';size:20"`
-	Rating          int       `gorm:"default:0"`
-	IsActive        bool      `gorm:"default:false"`
-	IsSuspended     bool      `gorm:"default:false"`
-	AvatarURL       *string   `gorm:"size:500"`
-	AvatarObjectKey *string   `gorm:"column:avatar_object_key;type:text"`
-	Bio             *string   `gorm:"size:500"`
-	Country         *string   `gorm:"size:100"`
-	School          *string   `gorm:"size:255"`
-	Company         *string   `gorm:"size:255"`
-	GithubURL       *string   `gorm:"size:500"`
-	WebsiteURL      *string   `gorm:"size:500"`
-	LinkedinURL     *string   `gorm:"size:500"`
-	CreatedAt       time.Time `gorm:"autoCreateTime"`
-	UpdatedAt       time.Time `gorm:"autoUpdateTime"`
+	ID              string     `gorm:"primaryKey;type:uuid"`
+	FullName        string     `gorm:"size:255"`
+	Username        string     `gorm:"uniqueIndex;not null;size:100"`
+	Email           string     `gorm:"uniqueIndex;not null;size:255"`
+	Password        string     `gorm:"not null"`
+	Role            rbac.Role  `gorm:"default:'user';size:20"`
+	Rating          int        `gorm:"default:0"`
+	IsActive        bool       `gorm:"default:false"`
+	IsSuspended     bool       `gorm:"default:false"`
+	PremiumUntil    *time.Time `gorm:"column:premium_until"`
+	AvatarURL       *string    `gorm:"size:500"`
+	AvatarObjectKey *string    `gorm:"column:avatar_object_key;type:text"`
+	Bio             *string    `gorm:"size:500"`
+	Country         *string    `gorm:"size:100"`
+	School          *string    `gorm:"size:255"`
+	Company         *string    `gorm:"size:255"`
+	GithubURL       *string    `gorm:"size:500"`
+	WebsiteURL      *string    `gorm:"size:500"`
+	LinkedinURL     *string    `gorm:"size:500"`
+	CreatedAt       time.Time  `gorm:"autoCreateTime"`
+	UpdatedAt       time.Time  `gorm:"autoUpdateTime"`
 }
 
 func (UserDAO) TableName() string {
@@ -290,6 +291,7 @@ func toUserDAO(user *entity.User) *UserDAO {
 		Rating:          user.Rating,
 		IsActive:        user.IsActive,
 		IsSuspended:     user.IsSuspended,
+		PremiumUntil:    user.PremiumUntil,
 		AvatarURL:       user.AvatarURL,
 		AvatarObjectKey: user.AvatarObjectKey,
 		Bio:             user.Bio,
@@ -316,6 +318,7 @@ func toUserEntity(dao *UserDAO) *entity.User {
 		Rating:          dao.Rating,
 		IsActive:        dao.IsActive,
 		IsSuspended:     dao.IsSuspended,
+		PremiumUntil:    dao.PremiumUntil,
 		AvatarURL:       dao.AvatarURL,
 		AvatarObjectKey: dao.AvatarObjectKey,
 		Bio:             dao.Bio,

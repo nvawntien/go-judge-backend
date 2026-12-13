@@ -1,0 +1,1394 @@
+{
+  "source": "a72fb5ba40162e6bdba34276846125b90d73c131",
+  "bundle": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179",
+  "canonical_receipt_sha256": "26df7e805e364cd22ff867f54c9873163f280a78833aa5d5ad717ef8e8ce7859",
+  "canonical_render_digest": "sha256:aa4d46c68fa3c063634fa45b9f8d72d74d20ad1c5b3d5000b0be725fa2022998",
+  "targets": [
+    {
+      "apiVersion": "v1",
+      "kind": "PodTemplate",
+      "metadata": {
+        "annotations": {
+          "astracode.io/activation": "closed"
+        },
+        "labels": {
+          "astracode.io/environment": "s2"
+        },
+        "name": "approved-auth-service",
+        "namespace": "astracode-app"
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app.kubernetes.io/name": "auth-service",
+            "astracode.io/template": "auth-service"
+          }
+        },
+        "spec": {
+          "affinity": {
+            "nodeAffinity": {
+              "requiredDuringSchedulingIgnoredDuringExecution": {
+                "nodeSelectorTerms": [
+                  {
+                    "matchExpressions": [
+                      {
+                        "key": "astracode.io/node-role",
+                        "operator": "In",
+                        "values": [
+                          "app"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "args": [
+                "auth-service",
+                "--",
+                "/app/app"
+              ],
+              "command": [
+                "/platform/launch-guard"
+              ],
+              "env": [
+                {
+                  "name": "ASTRA_POD_UID",
+                  "valueFrom": {
+                    "fieldRef": {
+                      "fieldPath": "metadata.uid"
+                    }
+                  }
+                }
+              ],
+              "envFrom": [
+                {
+                  "secretRef": {
+                    "name": "auth-service-runtime"
+                  }
+                }
+              ],
+              "image": "ghcr.io/nvawntien/astracode/auth-service@sha256:d1f6d1df7d644650ee3dc18a18ac451d634bbc1ea1b13341001fa9d7e57281a9",
+              "livenessProbe": {
+                "failureThreshold": 3,
+                "periodSeconds": 20,
+                "tcpSocket": {
+                  "port": 8081
+                }
+              },
+              "name": "auth-service",
+              "readinessProbe": {
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 8081
+                }
+              },
+              "resources": {
+                "limits": {
+                  "cpu": "1",
+                  "memory": "512Mi"
+                },
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                }
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                },
+                "seccompProfile": {
+                  "type": "RuntimeDefault"
+                }
+              },
+              "startupProbe": {
+                "failureThreshold": 120,
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 8081
+                }
+              },
+              "volumeMounts": [
+                {
+                  "mountPath": "/platform/launch-guard",
+                  "name": "guard",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/run/astra/permits",
+                  "name": "auth-service-permits",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/app/config",
+                  "name": "config",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "enableServiceLinks": false,
+          "imagePullSecrets": [
+            {
+              "name": "release-pull"
+            }
+          ],
+          "serviceAccountName": "auth-service",
+          "tolerations": [
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/not-ready",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            },
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/unreachable",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            }
+          ],
+          "volumes": [
+            {
+              "hostPath": {
+                "path": "/usr/local/libexec/astra/launch-guard",
+                "type": "File"
+              },
+              "name": "guard"
+            },
+            {
+              "hostPath": {
+                "path": "/run/astracode/permits/auth-service",
+                "type": "Directory"
+              },
+              "name": "auth-service-permits"
+            },
+            {
+              "configMap": {
+                "name": "auth-service-config-mdb8bf696t"
+              },
+              "name": "config"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PodTemplate",
+      "metadata": {
+        "annotations": {
+          "astracode.io/activation": "closed"
+        },
+        "labels": {
+          "astracode.io/environment": "s2"
+        },
+        "name": "approved-envoy",
+        "namespace": "astracode-app"
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app.kubernetes.io/name": "envoy",
+            "astracode.io/template": "envoy"
+          }
+        },
+        "spec": {
+          "affinity": {
+            "nodeAffinity": {
+              "requiredDuringSchedulingIgnoredDuringExecution": {
+                "nodeSelectorTerms": [
+                  {
+                    "matchExpressions": [
+                      {
+                        "key": "astracode.io/node-role",
+                        "operator": "In",
+                        "values": [
+                          "app"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "args": [
+                "envoy",
+                "--",
+                "envoy",
+                "-c",
+                "/etc/envoy/envoy.yaml",
+                "--log-level",
+                "warn"
+              ],
+              "command": [
+                "/platform/launch-guard"
+              ],
+              "env": [
+                {
+                  "name": "ASTRA_POD_UID",
+                  "valueFrom": {
+                    "fieldRef": {
+                      "fieldPath": "metadata.uid"
+                    }
+                  }
+                }
+              ],
+              "image": "docker.io/envoyproxy/envoy@sha256:daca6a3f353ba289cc786d2162d13d4ec2b16d921c6c3f2fc57ce6f7900ab3d9",
+              "livenessProbe": {
+                "failureThreshold": 3,
+                "periodSeconds": 20,
+                "tcpSocket": {
+                  "port": 8080
+                }
+              },
+              "name": "envoy",
+              "readinessProbe": {
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 8080
+                }
+              },
+              "resources": {
+                "limits": {
+                  "cpu": "1",
+                  "memory": "512Mi"
+                },
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                }
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                },
+                "seccompProfile": {
+                  "type": "RuntimeDefault"
+                }
+              },
+              "startupProbe": {
+                "failureThreshold": 120,
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 8080
+                }
+              },
+              "volumeMounts": [
+                {
+                  "mountPath": "/platform/launch-guard",
+                  "name": "guard",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/run/astra/permits",
+                  "name": "envoy-permits",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/etc/envoy",
+                  "name": "config",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/etc/envoy/secrets",
+                  "name": "jwk",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "enableServiceLinks": false,
+          "imagePullSecrets": [
+            {
+              "name": "release-pull"
+            }
+          ],
+          "serviceAccountName": "envoy",
+          "tolerations": [
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/not-ready",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            },
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/unreachable",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            }
+          ],
+          "volumes": [
+            {
+              "hostPath": {
+                "path": "/usr/local/libexec/astra/launch-guard",
+                "type": "File"
+              },
+              "name": "guard"
+            },
+            {
+              "hostPath": {
+                "path": "/run/astracode/permits/envoy",
+                "type": "Directory"
+              },
+              "name": "envoy-permits"
+            },
+            {
+              "configMap": {
+                "name": "envoy-config-cg9h96h9cc"
+              },
+              "name": "config"
+            },
+            {
+              "name": "jwk",
+              "secret": {
+                "defaultMode": 292,
+                "secretName": "envoy-jwk"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PodTemplate",
+      "metadata": {
+        "annotations": {
+          "astracode.io/activation": "closed"
+        },
+        "labels": {
+          "astracode.io/environment": "s2"
+        },
+        "name": "approved-migrate",
+        "namespace": "astracode-app"
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app.kubernetes.io/name": "migrate",
+            "astracode.io/template": "migrate"
+          }
+        },
+        "spec": {
+          "affinity": {
+            "nodeAffinity": {
+              "requiredDuringSchedulingIgnoredDuringExecution": {
+                "nodeSelectorTerms": [
+                  {
+                    "matchExpressions": [
+                      {
+                        "key": "astracode.io/node-role",
+                        "operator": "In",
+                        "values": [
+                          "app"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "args": [
+                "migrate",
+                "--",
+                "/usr/local/bin/astra-migrate"
+              ],
+              "command": [
+                "/platform/launch-guard"
+              ],
+              "env": [
+                {
+                  "name": "ASTRA_POD_UID",
+                  "valueFrom": {
+                    "fieldRef": {
+                      "fieldPath": "metadata.uid"
+                    }
+                  }
+                }
+              ],
+              "image": "ghcr.io/nvawntien/astracode/migrate@sha256:e9d6e8a61d046e568c6e7970c22670cbe8967b3de222355a56ffa5fb07cb5495",
+              "name": "migrate",
+              "resources": {
+                "limits": {
+                  "cpu": "1",
+                  "memory": "512Mi"
+                },
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                }
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                },
+                "seccompProfile": {
+                  "type": "RuntimeDefault"
+                }
+              },
+              "volumeMounts": [
+                {
+                  "mountPath": "/platform/launch-guard",
+                  "name": "guard",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/run/astra/permits",
+                  "name": "migrate-permits",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/run/astra/db",
+                  "name": "credentials",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "enableServiceLinks": false,
+          "imagePullSecrets": [
+            {
+              "name": "release-pull"
+            }
+          ],
+          "restartPolicy": "Never",
+          "serviceAccountName": "migrate",
+          "tolerations": [
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/not-ready",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            },
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/unreachable",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            }
+          ],
+          "volumes": [
+            {
+              "hostPath": {
+                "path": "/usr/local/libexec/astra/launch-guard",
+                "type": "File"
+              },
+              "name": "guard"
+            },
+            {
+              "hostPath": {
+                "path": "/run/astracode/permits/migrate",
+                "type": "Directory"
+              },
+              "name": "migrate-permits"
+            },
+            {
+              "name": "credentials",
+              "secret": {
+                "defaultMode": 292,
+                "secretName": "migrate-attempt"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PodTemplate",
+      "metadata": {
+        "annotations": {
+          "astracode.io/activation": "closed"
+        },
+        "labels": {
+          "astracode.io/environment": "s2"
+        },
+        "name": "approved-problem-service",
+        "namespace": "astracode-app"
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app.kubernetes.io/name": "problem-service",
+            "astracode.io/template": "problem-service"
+          }
+        },
+        "spec": {
+          "affinity": {
+            "nodeAffinity": {
+              "requiredDuringSchedulingIgnoredDuringExecution": {
+                "nodeSelectorTerms": [
+                  {
+                    "matchExpressions": [
+                      {
+                        "key": "astracode.io/node-role",
+                        "operator": "In",
+                        "values": [
+                          "app"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "args": [
+                "problem-service",
+                "--",
+                "/app/app"
+              ],
+              "command": [
+                "/platform/launch-guard"
+              ],
+              "env": [
+                {
+                  "name": "ASTRA_POD_UID",
+                  "valueFrom": {
+                    "fieldRef": {
+                      "fieldPath": "metadata.uid"
+                    }
+                  }
+                }
+              ],
+              "envFrom": [
+                {
+                  "secretRef": {
+                    "name": "problem-service-runtime"
+                  }
+                }
+              ],
+              "image": "ghcr.io/nvawntien/astracode/problem-service@sha256:48cbd774543f1be780a4541fc11e7d10aff3a42b018c029ddf641f461cf2ae7e",
+              "livenessProbe": {
+                "failureThreshold": 3,
+                "periodSeconds": 20,
+                "tcpSocket": {
+                  "port": 8082
+                }
+              },
+              "name": "problem-service",
+              "readinessProbe": {
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 8082
+                }
+              },
+              "resources": {
+                "limits": {
+                  "cpu": "1",
+                  "memory": "512Mi"
+                },
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                }
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                },
+                "seccompProfile": {
+                  "type": "RuntimeDefault"
+                }
+              },
+              "startupProbe": {
+                "failureThreshold": 120,
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 8082
+                }
+              },
+              "volumeMounts": [
+                {
+                  "mountPath": "/platform/launch-guard",
+                  "name": "guard",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/run/astra/permits",
+                  "name": "problem-service-permits",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/app/config",
+                  "name": "config",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "enableServiceLinks": false,
+          "imagePullSecrets": [
+            {
+              "name": "release-pull"
+            }
+          ],
+          "serviceAccountName": "problem-service",
+          "tolerations": [
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/not-ready",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            },
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/unreachable",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            }
+          ],
+          "volumes": [
+            {
+              "hostPath": {
+                "path": "/usr/local/libexec/astra/launch-guard",
+                "type": "File"
+              },
+              "name": "guard"
+            },
+            {
+              "hostPath": {
+                "path": "/run/astracode/permits/problem-service",
+                "type": "Directory"
+              },
+              "name": "problem-service-permits"
+            },
+            {
+              "configMap": {
+                "name": "problem-service-config-bhmchf5km8"
+              },
+              "name": "config"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PodTemplate",
+      "metadata": {
+        "annotations": {
+          "astracode.io/activation": "closed"
+        },
+        "labels": {
+          "astracode.io/environment": "s2"
+        },
+        "name": "approved-submission-service",
+        "namespace": "astracode-app"
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app.kubernetes.io/name": "submission-service",
+            "astracode.io/template": "submission-service"
+          }
+        },
+        "spec": {
+          "affinity": {
+            "nodeAffinity": {
+              "requiredDuringSchedulingIgnoredDuringExecution": {
+                "nodeSelectorTerms": [
+                  {
+                    "matchExpressions": [
+                      {
+                        "key": "astracode.io/node-role",
+                        "operator": "In",
+                        "values": [
+                          "app"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "args": [
+                "submission-service",
+                "--",
+                "/app/app"
+              ],
+              "command": [
+                "/platform/launch-guard"
+              ],
+              "env": [
+                {
+                  "name": "JUDGE_GRPC_ADDRESS",
+                  "value": "judge-worker.astracode-judge.svc:9093"
+                },
+                {
+                  "name": "ASTRA_POD_UID",
+                  "valueFrom": {
+                    "fieldRef": {
+                      "fieldPath": "metadata.uid"
+                    }
+                  }
+                }
+              ],
+              "envFrom": [
+                {
+                  "secretRef": {
+                    "name": "submission-service-runtime"
+                  }
+                }
+              ],
+              "image": "ghcr.io/nvawntien/astracode/submission-service@sha256:722956080d9aca91504562b9b41c808e72bfdf8f66141c3a8ac365fa376cdca6",
+              "livenessProbe": {
+                "failureThreshold": 3,
+                "periodSeconds": 20,
+                "tcpSocket": {
+                  "port": 8083
+                }
+              },
+              "name": "submission-service",
+              "readinessProbe": {
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 8083
+                }
+              },
+              "resources": {
+                "limits": {
+                  "cpu": "1",
+                  "memory": "512Mi"
+                },
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                }
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                },
+                "seccompProfile": {
+                  "type": "RuntimeDefault"
+                }
+              },
+              "startupProbe": {
+                "failureThreshold": 120,
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 8083
+                }
+              },
+              "volumeMounts": [
+                {
+                  "mountPath": "/platform/launch-guard",
+                  "name": "guard",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/run/astra/permits",
+                  "name": "submission-service-permits",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/app/config",
+                  "name": "config",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "enableServiceLinks": false,
+          "imagePullSecrets": [
+            {
+              "name": "release-pull"
+            }
+          ],
+          "serviceAccountName": "submission-service",
+          "tolerations": [
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/not-ready",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            },
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/unreachable",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            }
+          ],
+          "volumes": [
+            {
+              "hostPath": {
+                "path": "/usr/local/libexec/astra/launch-guard",
+                "type": "File"
+              },
+              "name": "guard"
+            },
+            {
+              "hostPath": {
+                "path": "/run/astracode/permits/submission-service",
+                "type": "Directory"
+              },
+              "name": "submission-service-permits"
+            },
+            {
+              "configMap": {
+                "name": "submission-service-config-754htc588c"
+              },
+              "name": "config"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PodTemplate",
+      "metadata": {
+        "annotations": {
+          "astracode.io/activation": "closed"
+        },
+        "labels": {
+          "astracode.io/environment": "s2"
+        },
+        "name": "approved-website",
+        "namespace": "astracode-app"
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app.kubernetes.io/name": "website",
+            "astracode.io/template": "website"
+          }
+        },
+        "spec": {
+          "affinity": {
+            "nodeAffinity": {
+              "requiredDuringSchedulingIgnoredDuringExecution": {
+                "nodeSelectorTerms": [
+                  {
+                    "matchExpressions": [
+                      {
+                        "key": "astracode.io/node-role",
+                        "operator": "In",
+                        "values": [
+                          "app"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "args": [
+                "website",
+                "--",
+                "node",
+                "server.js"
+              ],
+              "command": [
+                "/platform/launch-guard"
+              ],
+              "env": [
+                {
+                  "name": "ASTRA_POD_UID",
+                  "valueFrom": {
+                    "fieldRef": {
+                      "fieldPath": "metadata.uid"
+                    }
+                  }
+                }
+              ],
+              "image": "ghcr.io/nvawntien/astracode/website@sha256:277301ff8671d0007c27b2e0763ba23d83b75d06f0a05f625d02bb3efee0366a",
+              "livenessProbe": {
+                "failureThreshold": 3,
+                "periodSeconds": 20,
+                "tcpSocket": {
+                  "port": 3000
+                }
+              },
+              "name": "website",
+              "readinessProbe": {
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 3000
+                }
+              },
+              "resources": {
+                "limits": {
+                  "cpu": "1",
+                  "memory": "512Mi"
+                },
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                }
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                },
+                "seccompProfile": {
+                  "type": "RuntimeDefault"
+                }
+              },
+              "startupProbe": {
+                "failureThreshold": 120,
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 3000
+                }
+              },
+              "volumeMounts": [
+                {
+                  "mountPath": "/platform/launch-guard",
+                  "name": "guard",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/run/astra/permits",
+                  "name": "website-permits",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "enableServiceLinks": false,
+          "imagePullSecrets": [
+            {
+              "name": "release-pull"
+            }
+          ],
+          "serviceAccountName": "website",
+          "tolerations": [
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/not-ready",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            },
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/unreachable",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            }
+          ],
+          "volumes": [
+            {
+              "hostPath": {
+                "path": "/usr/local/libexec/astra/launch-guard",
+                "type": "File"
+              },
+              "name": "guard"
+            },
+            {
+              "hostPath": {
+                "path": "/run/astracode/permits/website",
+                "type": "Directory"
+              },
+              "name": "website-permits"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PodTemplate",
+      "metadata": {
+        "annotations": {
+          "astracode.io/activation": "closed"
+        },
+        "labels": {
+          "astracode.io/environment": "s2"
+        },
+        "name": "approved-judge-worker",
+        "namespace": "astracode-judge"
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app.kubernetes.io/name": "judge-worker",
+            "astracode.io/template": "judge-worker"
+          }
+        },
+        "spec": {
+          "affinity": {
+            "nodeAffinity": {
+              "requiredDuringSchedulingIgnoredDuringExecution": {
+                "nodeSelectorTerms": [
+                  {
+                    "matchExpressions": [
+                      {
+                        "key": "astracode.io/node-role",
+                        "operator": "In",
+                        "values": [
+                          "judge"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "args": [
+                "judge-worker",
+                "--",
+                "/app/app"
+              ],
+              "command": [
+                "/platform/launch-guard"
+              ],
+              "env": [
+                {
+                  "name": "WORKER_POOL_SIZE",
+                  "value": "1"
+                },
+                {
+                  "name": "JUDGE_EXECUTOR_GRPC_ADDRESS",
+                  "value": "127.0.0.1:5051"
+                },
+                {
+                  "name": "PROBLEM_GRPC_ADDRESS",
+                  "value": "problem-service.astracode-app.svc:9092"
+                },
+                {
+                  "name": "KAFKA_BROKERS",
+                  "value": "kafka.astracode-app.svc:9092"
+                },
+                {
+                  "name": "ASTRA_POD_UID",
+                  "valueFrom": {
+                    "fieldRef": {
+                      "fieldPath": "metadata.uid"
+                    }
+                  }
+                }
+              ],
+              "image": "ghcr.io/nvawntien/astracode/judge-worker@sha256:b0598ec7a5c6c890489056e64d5fa538a50a6a430f26bf92d5284e46b9bbd77a",
+              "livenessProbe": {
+                "failureThreshold": 3,
+                "periodSeconds": 20,
+                "tcpSocket": {
+                  "port": 9093
+                }
+              },
+              "name": "judge-worker",
+              "readinessProbe": {
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 9093
+                }
+              },
+              "resources": {
+                "limits": {
+                  "cpu": "1",
+                  "memory": "512Mi"
+                },
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                }
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                },
+                "seccompProfile": {
+                  "type": "RuntimeDefault"
+                }
+              },
+              "startupProbe": {
+                "failureThreshold": 120,
+                "periodSeconds": 5,
+                "tcpSocket": {
+                  "port": 9093
+                }
+              },
+              "volumeMounts": [
+                {
+                  "mountPath": "/platform/launch-guard",
+                  "name": "guard",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/run/astra/permits",
+                  "name": "judge-worker-permits",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/app/config",
+                  "name": "config",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/cache/testcases",
+                  "name": "testcases",
+                  "readOnly": false
+                }
+              ]
+            },
+            {
+              "args": [
+                "go-judge",
+                "--",
+                "/opt/executorserver"
+              ],
+              "command": [
+                "/platform/launch-guard"
+              ],
+              "env": [
+                {
+                  "name": "ES_ENABLE_GRPC",
+                  "value": "true"
+                },
+                {
+                  "name": "ES_GRPC_ADDR",
+                  "value": "127.0.0.1:5051"
+                },
+                {
+                  "name": "ES_HTTP_ADDR",
+                  "value": "127.0.0.1:5050"
+                },
+                {
+                  "name": "ES_MONITOR_ADDR",
+                  "value": "127.0.0.1:5052"
+                },
+                {
+                  "name": "ES_NET_SHARE",
+                  "value": "false"
+                },
+                {
+                  "name": "ES_SRC_PREFIX",
+                  "value": "/cache/testcases"
+                },
+                {
+                  "name": "ES_PARALLELISM",
+                  "value": "1"
+                },
+                {
+                  "name": "ASTRA_POD_UID",
+                  "valueFrom": {
+                    "fieldRef": {
+                      "fieldPath": "metadata.uid"
+                    }
+                  }
+                }
+              ],
+              "image": "ghcr.io/nvawntien/astracode/go-judge@sha256:203df472ee2db09f46b1c8f90085e0bb52aa0c998565d7c84bb509c22d4f6f0e",
+              "livenessProbe": {
+                "exec": {
+                  "command": [
+                    "/bin/bash",
+                    "-ec",
+                    "exec 3<>/dev/tcp/127.0.0.1/5051"
+                  ]
+                },
+                "failureThreshold": 3,
+                "periodSeconds": 20
+              },
+              "name": "go-judge",
+              "readinessProbe": {
+                "exec": {
+                  "command": [
+                    "/bin/bash",
+                    "-ec",
+                    "exec 3<>/dev/tcp/127.0.0.1/5051"
+                  ]
+                },
+                "periodSeconds": 5
+              },
+              "resources": {
+                "limits": {
+                  "cpu": "2",
+                  "memory": "2Gi"
+                },
+                "requests": {
+                  "cpu": "50m",
+                  "memory": "64Mi"
+                }
+              },
+              "securityContext": {
+                "privileged": true
+              },
+              "startupProbe": {
+                "exec": {
+                  "command": [
+                    "/bin/bash",
+                    "-ec",
+                    "exec 3<>/dev/tcp/127.0.0.1/5051"
+                  ]
+                },
+                "failureThreshold": 120,
+                "periodSeconds": 5
+              },
+              "volumeMounts": [
+                {
+                  "mountPath": "/platform/launch-guard",
+                  "name": "guard",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/run/astra/permits",
+                  "name": "go-judge-permits",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/cache/testcases",
+                  "name": "testcases",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/tmp",
+                  "name": "tmp",
+                  "readOnly": false
+                },
+                {
+                  "mountPath": "/w",
+                  "name": "work",
+                  "readOnly": false
+                }
+              ]
+            }
+          ],
+          "enableServiceLinks": false,
+          "hostUsers": false,
+          "imagePullSecrets": [
+            {
+              "name": "release-pull"
+            }
+          ],
+          "securityContext": {
+            "fsGroup": 2000
+          },
+          "serviceAccountName": "judge-worker",
+          "tolerations": [
+            {
+              "effect": "NoSchedule",
+              "key": "astracode.io/node-role",
+              "operator": "Equal",
+              "value": "judge"
+            },
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/not-ready",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            },
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/unreachable",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            }
+          ],
+          "volumes": [
+            {
+              "hostPath": {
+                "path": "/usr/local/libexec/astra/launch-guard",
+                "type": "File"
+              },
+              "name": "guard"
+            },
+            {
+              "hostPath": {
+                "path": "/run/astracode/permits/judge-worker",
+                "type": "Directory"
+              },
+              "name": "judge-worker-permits"
+            },
+            {
+              "hostPath": {
+                "path": "/run/astracode/permits/go-judge",
+                "type": "Directory"
+              },
+              "name": "go-judge-permits"
+            },
+            {
+              "configMap": {
+                "name": "judge-worker-config-hfdg4m5m87"
+              },
+              "name": "config"
+            },
+            {
+              "emptyDir": {
+                "sizeLimit": "512Mi"
+              },
+              "name": "testcases"
+            },
+            {
+              "emptyDir": {
+                "medium": "Memory",
+                "sizeLimit": "256Mi"
+              },
+              "name": "tmp"
+            },
+            {
+              "emptyDir": {
+                "medium": "Memory",
+                "sizeLimit": "512Mi"
+              },
+              "name": "work"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "execution_authorized": false,
+  "required_execution_checks": [
+    "fresh scoped activation identity; no admin credential substitution",
+    "existing reference must match the recorded failed C preparation or exact A binding",
+    "resourceVersion-conditional patch; activation stays closed",
+    "compare retained core Deployment container/spec bindings to exact A",
+    "verify unchanged backing-store references without patching them or broadening RBAC",
+    "server dry-run of all required retirement patches before opening a new delivery window",
+    "preserve failed operation; new-boot recovery remains mandatory"
+  ]
+}

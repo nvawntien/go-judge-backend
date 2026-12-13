@@ -1,0 +1,16 @@
+Actual source40e90f9efd9ed4ac227a22025a919c122caa3865; CI48600192071 / owning Problem job149343915936; ordinary opt-in SQL/private skips are not acceptance.
+2026-12-10T17:02:18.3558450Z HEAD is now at 8d35fd3 Merge 40e90f9efd9ed4ac227a22025a919c122caa3865 into 9b3c1f7c8d50c3232a1ebafde2b6aee426d8beb6
+2026-12-10T17:02:29.8994183Z go version go1.25.8 linux/amd64
+2026-12-10T17:02:30.0208025Z ##[group]Run go test ./...
+2026-12-10T17:02:40.5851135Z ok  	go-judge-system/services/problem/internal/adapter/inbound/http/handler/review	0.005s
+2026-12-10T17:02:40.5854670Z ok  	go-judge-system/services/problem/internal/adapter/outbound/outbox	0.008s
+2026-12-10T17:02:40.5855660Z ok  	go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres	0.046s
+2026-12-10T17:02:42.2292890Z ok  	go-judge-system/services/problem/internal/domain/moderationdetail	0.002s
+2026-12-10T17:02:42.2293732Z ok  	go-judge-system/services/problem/internal/domain/reviewlifecycle	0.003s
+2026-12-10T17:02:42.2757498Z ##[group]Run go vet ./...
+2026-12-10T17:02:43.9409006Z ##[group]Run go test -race ./...
+2026-12-10T17:02:55.3042221Z ok  	go-judge-system/services/problem/internal/adapter/inbound/http/handler/review	1.014s
+2026-12-10T17:02:55.3045236Z ok  	go-judge-system/services/problem/internal/adapter/outbound/outbox	1.021s
+2026-12-10T17:02:57.5535473Z ok  	go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres	1.454s
+2026-12-10T17:03:01.9703576Z ok  	go-judge-system/services/problem/internal/domain/moderationdetail	1.010s
+2026-12-10T17:03:02.4518153Z ok  	go-judge-system/services/problem/internal/domain/reviewlifecycle	1.012s

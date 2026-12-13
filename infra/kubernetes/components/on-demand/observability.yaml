@@ -1,0 +1,627 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alloy
+  namespace: astracode-app
+  labels:
+    astracode.io/template: alloy
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+      - name: alloy
+        command:
+        - /bin/alloy
+        args:
+        - run
+        - --server.http.listen-addr=0.0.0.0:12345
+        - --storage.path=/var/lib/alloy
+        - /etc/alloy/config.alloy
+        volumeMounts:
+        - name: guard
+          mountPath: /platform/launch-guard
+          $patch: delete
+        - name: alloy-permits
+          mountPath: /run/astra/permits
+          $patch: delete
+      volumes:
+      - name: guard
+        $patch: delete
+      - name: alloy-permits
+        $patch: delete
+      initContainers:
+      - name: verify-retained-storage
+        image: offline.invalid/astracode/migrate@sha256:1cf318e5d2c054d5c7915eefdd52edfb71c146b18bcfeba21bb38a672a404d2b
+        command:
+        - python3
+        - -B
+        - /platform/telemetry_storage.py
+        - verify-bound
+        - --path
+        - /verified-data
+        env:
+        - name: EXPECTED_FSID
+          valueFrom:
+            secretKeyRef:
+              name: telemetry-storage-identity
+              key: fsid
+        - name: EXPECTED_BYTES
+          valueFrom:
+            secretKeyRef:
+              name: telemetry-storage-identity
+              key: filesystem-bytes
+        volumeMounts:
+        - name: data
+          mountPath: /verified-data
+          readOnly: true
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65532
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-alloy
+  namespace: astracode-app
+  annotations:
+    astracode.io/activation: authorized
+template:
+  spec:
+    containers:
+    - name: alloy
+      command:
+      - /bin/alloy
+      args:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy
+      - /etc/alloy/config.alloy
+      volumeMounts:
+      - name: guard
+        mountPath: /platform/launch-guard
+        $patch: delete
+      - name: alloy-permits
+        mountPath: /run/astra/permits
+        $patch: delete
+    volumes:
+    - name: guard
+      $patch: delete
+    - name: alloy-permits
+      $patch: delete
+    initContainers:
+    - name: verify-retained-storage
+      image: offline.invalid/astracode/migrate@sha256:1cf318e5d2c054d5c7915eefdd52edfb71c146b18bcfeba21bb38a672a404d2b
+      command:
+      - python3
+      - -B
+      - /platform/telemetry_storage.py
+      - verify-bound
+      - --path
+      - /verified-data
+      env:
+      - name: EXPECTED_FSID
+        valueFrom:
+          secretKeyRef:
+            name: telemetry-storage-identity
+            key: fsid
+      - name: EXPECTED_BYTES
+        valueFrom:
+          secretKeyRef:
+            name: telemetry-storage-identity
+            key: filesystem-bytes
+      volumeMounts:
+      - name: data
+        mountPath: /verified-data
+        readOnly: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        seccompProfile:
+          type: RuntimeDefault
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victorialogs
+  namespace: astracode-app
+  labels:
+    astracode.io/template: victorialogs
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+      - name: victorialogs
+        command:
+        - /victoria-logs-prod
+        args:
+        - -envflag.enable=true
+        - -envflag.prefix=VL_
+        volumeMounts:
+        - name: guard
+          mountPath: /platform/launch-guard
+          $patch: delete
+        - name: victorialogs-permits
+          mountPath: /run/astra/permits
+          $patch: delete
+      volumes:
+      - name: guard
+        $patch: delete
+      - name: victorialogs-permits
+        $patch: delete
+      initContainers:
+      - name: verify-retained-storage
+        image: offline.invalid/astracode/migrate@sha256:1cf318e5d2c054d5c7915eefdd52edfb71c146b18bcfeba21bb38a672a404d2b
+        command:
+        - python3
+        - -B
+        - /platform/telemetry_storage.py
+        - verify-bound
+        - --path
+        - /verified-data
+        env:
+        - name: EXPECTED_FSID
+          valueFrom:
+            secretKeyRef:
+              name: telemetry-storage-identity
+              key: fsid
+        - name: EXPECTED_BYTES
+          valueFrom:
+            secretKeyRef:
+              name: telemetry-storage-identity
+              key: filesystem-bytes
+        volumeMounts:
+        - name: data
+          mountPath: /verified-data
+          readOnly: true
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65532
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-victorialogs
+  namespace: astracode-app
+  annotations:
+    astracode.io/activation: authorized
+template:
+  spec:
+    containers:
+    - name: victorialogs
+      command:
+      - /victoria-logs-prod
+      args:
+      - -envflag.enable=true
+      - -envflag.prefix=VL_
+      volumeMounts:
+      - name: guard
+        mountPath: /platform/launch-guard
+        $patch: delete
+      - name: victorialogs-permits
+        mountPath: /run/astra/permits
+        $patch: delete
+    volumes:
+    - name: guard
+      $patch: delete
+    - name: victorialogs-permits
+      $patch: delete
+    initContainers:
+    - name: verify-retained-storage
+      image: offline.invalid/astracode/migrate@sha256:1cf318e5d2c054d5c7915eefdd52edfb71c146b18bcfeba21bb38a672a404d2b
+      command:
+      - python3
+      - -B
+      - /platform/telemetry_storage.py
+      - verify-bound
+      - --path
+      - /verified-data
+      env:
+      - name: EXPECTED_FSID
+        valueFrom:
+          secretKeyRef:
+            name: telemetry-storage-identity
+            key: fsid
+      - name: EXPECTED_BYTES
+        valueFrom:
+          secretKeyRef:
+            name: telemetry-storage-identity
+            key: filesystem-bytes
+      volumeMounts:
+      - name: data
+        mountPath: /verified-data
+        readOnly: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        seccompProfile:
+          type: RuntimeDefault
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: astracode-app
+  labels:
+    astracode.io/template: prometheus
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+      - name: prometheus
+        command:
+        - /bin/prometheus
+        args:
+        - --config.file=/etc/prometheus/prometheus.yml
+        - --storage.tsdb.path=/prometheus
+        - --storage.tsdb.retention.time=3d
+        - --storage.tsdb.retention.size=1073741824B
+        - --web.listen-address=0.0.0.0:9090
+        volumeMounts:
+        - name: guard
+          mountPath: /platform/launch-guard
+          $patch: delete
+        - name: prometheus-permits
+          mountPath: /run/astra/permits
+          $patch: delete
+      volumes:
+      - name: guard
+        $patch: delete
+      - name: prometheus-permits
+        $patch: delete
+      initContainers:
+      - name: verify-retained-storage
+        image: offline.invalid/astracode/migrate@sha256:1cf318e5d2c054d5c7915eefdd52edfb71c146b18bcfeba21bb38a672a404d2b
+        command:
+        - python3
+        - -B
+        - /platform/telemetry_storage.py
+        - verify-bound
+        - --path
+        - /verified-data
+        env:
+        - name: EXPECTED_FSID
+          valueFrom:
+            secretKeyRef:
+              name: telemetry-storage-identity
+              key: fsid
+        - name: EXPECTED_BYTES
+          valueFrom:
+            secretKeyRef:
+              name: telemetry-storage-identity
+              key: filesystem-bytes
+        volumeMounts:
+        - name: data
+          mountPath: /verified-data
+          readOnly: true
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65532
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-prometheus
+  namespace: astracode-app
+  annotations:
+    astracode.io/activation: authorized
+template:
+  spec:
+    containers:
+    - name: prometheus
+      command:
+      - /bin/prometheus
+      args:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=3d
+      - --storage.tsdb.retention.size=1073741824B
+      - --web.listen-address=0.0.0.0:9090
+      volumeMounts:
+      - name: guard
+        mountPath: /platform/launch-guard
+        $patch: delete
+      - name: prometheus-permits
+        mountPath: /run/astra/permits
+        $patch: delete
+    volumes:
+    - name: guard
+      $patch: delete
+    - name: prometheus-permits
+      $patch: delete
+    initContainers:
+    - name: verify-retained-storage
+      image: offline.invalid/astracode/migrate@sha256:1cf318e5d2c054d5c7915eefdd52edfb71c146b18bcfeba21bb38a672a404d2b
+      command:
+      - python3
+      - -B
+      - /platform/telemetry_storage.py
+      - verify-bound
+      - --path
+      - /verified-data
+      env:
+      - name: EXPECTED_FSID
+        valueFrom:
+          secretKeyRef:
+            name: telemetry-storage-identity
+            key: fsid
+      - name: EXPECTED_BYTES
+        valueFrom:
+          secretKeyRef:
+            name: telemetry-storage-identity
+            key: filesystem-bytes
+      volumeMounts:
+      - name: data
+        mountPath: /verified-data
+        readOnly: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        seccompProfile:
+          type: RuntimeDefault
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: astracode-app
+  labels:
+    astracode.io/template: grafana
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+      - name: grafana
+        command:
+        - /run.sh
+        args: []
+        volumeMounts:
+        - name: guard
+          mountPath: /platform/launch-guard
+          $patch: delete
+        - name: grafana-permits
+          mountPath: /run/astra/permits
+          $patch: delete
+        env:
+        - name: GF_SERVER_DOMAIN
+          value: staging.astracode.app
+        - name: GF_SERVER_ROOT_URL
+          value: https://staging.astracode.app/grafana/
+        - name: GF_SERVER_SERVE_FROM_SUB_PATH
+          value: 'true'
+      volumes:
+      - name: guard
+        $patch: delete
+      - name: grafana-permits
+        $patch: delete
+      initContainers:
+      - name: verify-retained-storage
+        image: offline.invalid/astracode/migrate@sha256:1cf318e5d2c054d5c7915eefdd52edfb71c146b18bcfeba21bb38a672a404d2b
+        command:
+        - python3
+        - -B
+        - /platform/telemetry_storage.py
+        - verify-bound
+        - --path
+        - /verified-data
+        env:
+        - name: EXPECTED_FSID
+          valueFrom:
+            secretKeyRef:
+              name: telemetry-storage-identity
+              key: fsid
+        - name: EXPECTED_BYTES
+          valueFrom:
+            secretKeyRef:
+              name: telemetry-storage-identity
+              key: filesystem-bytes
+        volumeMounts:
+        - name: data
+          mountPath: /verified-data
+          readOnly: true
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65532
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+      - name: grafana-plugin
+        command:
+        - /bin/sh
+        args:
+        - -ec
+        - if test -d /target/plugins; then diff -qr /var/lib/grafana/plugins /target/plugins;
+          else test ! -e /target/.plugins.initializing; cp -a /var/lib/grafana/plugins
+          /target/.plugins.initializing; diff -qr /var/lib/grafana/plugins /target/.plugins.initializing;
+          mv /target/.plugins.initializing /target/plugins; fi; mkdir -p /target/dashboards
+        volumeMounts:
+        - name: guard
+          mountPath: /platform/launch-guard
+          $patch: delete
+        - name: grafana-permits
+          mountPath: /run/astra/permits
+          $patch: delete
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-grafana
+  namespace: astracode-app
+  annotations:
+    astracode.io/activation: authorized
+template:
+  spec:
+    containers:
+    - name: grafana
+      command:
+      - /run.sh
+      args: []
+      volumeMounts:
+      - name: guard
+        mountPath: /platform/launch-guard
+        $patch: delete
+      - name: grafana-permits
+        mountPath: /run/astra/permits
+        $patch: delete
+      env:
+      - name: GF_SERVER_DOMAIN
+        value: staging.astracode.app
+      - name: GF_SERVER_ROOT_URL
+        value: https://staging.astracode.app/grafana/
+      - name: GF_SERVER_SERVE_FROM_SUB_PATH
+        value: 'true'
+    volumes:
+    - name: guard
+      $patch: delete
+    - name: grafana-permits
+      $patch: delete
+    initContainers:
+    - name: verify-retained-storage
+      image: offline.invalid/astracode/migrate@sha256:1cf318e5d2c054d5c7915eefdd52edfb71c146b18bcfeba21bb38a672a404d2b
+      command:
+      - python3
+      - -B
+      - /platform/telemetry_storage.py
+      - verify-bound
+      - --path
+      - /verified-data
+      env:
+      - name: EXPECTED_FSID
+        valueFrom:
+          secretKeyRef:
+            name: telemetry-storage-identity
+            key: fsid
+      - name: EXPECTED_BYTES
+        valueFrom:
+          secretKeyRef:
+            name: telemetry-storage-identity
+            key: filesystem-bytes
+      volumeMounts:
+      - name: data
+        mountPath: /verified-data
+        readOnly: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        seccompProfile:
+          type: RuntimeDefault
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+    - name: grafana-plugin
+      command:
+      - /bin/sh
+      args:
+      - -ec
+      - if test -d /target/plugins; then diff -qr /var/lib/grafana/plugins /target/plugins;
+        else test ! -e /target/.plugins.initializing; cp -a /var/lib/grafana/plugins
+        /target/.plugins.initializing; diff -qr /var/lib/grafana/plugins /target/.plugins.initializing;
+        mv /target/.plugins.initializing /target/plugins; fi; mkdir -p /target/dashboards
+      volumeMounts:
+      - name: guard
+        mountPath: /platform/launch-guard
+        $patch: delete
+      - name: grafana-permits
+        mountPath: /run/astra/permits
+        $patch: delete

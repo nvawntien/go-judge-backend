@@ -1,9 +1,9 @@
 ## 1. Scoped implementation tasks
 
 Assignment is tracked in GitHub; [design.md](design.md) owns technical implementation guidance and file boundaries.
-**No local build/test/fixture is authorized on the shared host during the current M0-14 exclusive window.**
-Ordinary unit tests may run on independent contributor machines. Child Gate1/explicit Apply must
-precede feature code. DEV-READY is the approved limited exception described in design.md, not F-READY or a
+This central copy does not overwrite member task receipts. The M0-14 hold applies only to the shared host;
+ordinary work and registered bounded fixtures on independent machines use the approved standing policy.
+Each child already has its own Gate1/Apply; task completion still requires actual acceptance evidence. DEV-READY is the approved limited exception described in design.md, not F-READY or a
 review/merge/activation waiver. Partial work/evidence never completes a whole task.
 
 - [x] 1.1 B01 Implement author outcome mapping from accepted facts. Verify: Problem/Quiz approval/changes/rejection/failed-precheck only; safe controlled references; passed/system_error has no failure notice. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
@@ -28,17 +28,17 @@ review/merge/activation waiver. Partial work/evidence never completes a whole ta
 
 - [ ] 1.3 B03 Implement approved-direction daily scheduler with advisory-lock ownership. Verify: TestDigestAdvisoryLock requires dedicated session while running; loss cancels/fences writes; 09:00 due, [09:00,09:15), Pending+claimed-undecided, zero closes daily batch. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-  **Requirements / prerequisites:** NC-04 scheduled/lock/cutoff scenarios. Approved09:00/[09:00,09:15) direction. DEV-READY permits internal clock/lock logic only; persistent helper/schema and resource proof remain gated.
+  **Requirements / prerequisites:** NC-04 scheduled/lock/cutoff scenarios. Approved09:00/[09:00,09:15) direction. Standing local scope permits feature/test work; shared persistence promotion and actual resource proof remain selective gates.
 
   **Deliverables / ownership:** Own digest schedule/lock policy files as design.md; dedicated session advisory lock for real run, cancellation/fencing on lock loss. No worker activation, borrowed pooled session lock or invented migration.
 
-  **Acceptance / tests:** 08:59:59,09:00,09:14:59,exact09:15, UTC/local day boundary; two contenders one owner; lock/session loss during RPC/effect; restart/reacquisition; zero vs unavailable; no historical backlog. Owning SQL must prove fencing and pre-cutoff admission after blocking locks. Recover and retain already-admitted commits that finish after cutoff.
+  **Acceptance / tests:** 08:59:59,09:00,09:14:59,exact09:15, UTC/local day boundary; two contenders one owner; lock/session loss during RPC/effect; restart/reacquisition; zero vs unavailable; no historical backlog. Persistent run binding, generation fencing, admission cutoff and actual-commit recovery require reviewed mapping/helper and owning SQL. Retain an actual pre-cutoff-admitted late commit; never infer a physical commit deadline from BEGIN/cancellation or create a post-cutoff replacement.
 
   **Completion evidence:** Committed implementation ancestor, actual commands/test names/results/skips and owned diff; update this checkbox and existing namespaced child receipt together only when all criteria pass. Record partial/blocker state in progress.md.
 
-- [ ] 1.4 B04 Adopt generated directory-r2 and digest-counts-r2 clients and implement the local adapters. Verify pinned regeneration, lost/expired/incomplete snapshot cases, and private service identity. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [ ] 1.4 B04 Generate reviewed count/directory clients before adapter implementation. Verify: Exact digest r2 contracts/ADR0015 now have owner acceptance; adopt approved generated clients before adapters; pinned generation/diff check plus deterministic lost/expired/incomplete snapshot doubles; do not invent wire or wait for real servers to write B01/B02. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-  **Requirements / prerequisites:** NC-04 authoritative count/directory. Accepted ADR0015, exact r2 owner approvals, generated client handoff, and the focused local B04 Apply expansion are recorded. Actual owner conformance remains required for task completion.
+  **Requirements / prerequisites:** NC-04 authoritative count/directory. Requires appropriate Foundation/child authorization plus actual ADR0015 architecture/Auth acceptance and exact Auth/Problem native/security/queue reviews before generation.
 
   **Deliverables / ownership:** Only approved count/directory client sets and owned adapters; central coordinates pinned promotion/generation, manifest/hash/diff check before adapter import. Servers remain their owners; no cross-service SQL or public lookup substitution.
 
@@ -48,17 +48,17 @@ review/merge/activation waiver. Partial work/evidence never completes a whole ta
 
 - [ ] 1.5 B05 Implement frozen daily evidence and unique restartable fanout. Verify: No partial directory complete; immutable successful snapshots; daily recipient uniqueness; concurrent controller/restart/cutoff and uncertain commit recovery; no historical batch catch-up. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-  **Requirements / prerequisites:** NC-04 frozen/fanout/restart/cutoff. B03 admission policy, approved B04 clients, and the central run/request/expiry mapping. Persistence wiring requires central promotion and focused Apply authorization.
+  **Requirements / prerequisites:** NC-04 frozen/fanout/restart/cutoff. B03 policy; B04 for real adapters; central schema/run/request/expiry mapping and reviewed admission/cancellation/primary-recovery helper. Standing local work may proceed; unpromoted shared persistence must not be invented or adopted without review.
 
   **Deliverables / ownership:** Own digest private storage/fanout logic and later SQL in design.md. Freeze successful counts and COMPLETE recipient evidence, zero closes date; unique daily recipient+matching inbox+version commit atomically without a Kafka fact.
 
-  **Acceptance / tests:** Frozen nonzero/zero and complete-empty set; unavailable not zero, partial/expired/mixed snapshots no effect; changed evidence/overflow rejected. Concurrent controllers/duplicate recipients, stable target IDs, partial restart, lock loss, cutoff and uncertain commit response/primary recovery. After cutoff recover existing commits, including already-admitted late commits. Verify real unique/FK/locking/rollback and pre-cutoff admission after blocking locks.
+  **Acceptance / tests:** Frozen nonzero/zero and complete-empty set; unavailable not zero, partial/expired/mixed snapshots no effect; changed evidence/overflow rejected. Concurrent controllers/duplicate recipients, stable target IDs, partial restart, lock loss, cutoff and uncertain commit response/primary recovery. After cutoff only recover existing commits, never create/retry backlog. Real unique/FK/locking/generation/rollback/primary-recovery and no-new-attempt cutoff acceptance required; admitted late commits remain actual effects; do not manufacture absent columns.
 
   **Completion evidence:** Committed implementation ancestor, actual commands/test names/results/skips and owned diff; update this checkbox and existing namespaced child receipt together only when all criteria pass. Record partial/blocker state in progress.md.
 
 - [ ] 1.6 B06 Verify moderation/digest privacy and owning SQL races. Verify: make test-notification-unit SLICE=moderation; separately approved make test-notification-db SLICE=moderation; source outages differ from zero, no raw details/PII, owner-role/snapshot/cutoff cases. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-  **Requirements / prerequisites:** NC-03/04 privacy/owning concurrency. Requires implementation, normal Foundation dependencies and fresh explicit resource window; all old windows consumed.
+  **Requirements / prerequisites:** NC-03/04 privacy/owning concurrency. Requires actual feature implementation and registered source; independent-machine fixture execution uses standing bounds. Normal lifecycle and shared-host resource gates remain; old one-shot windows are not reused.
 
   **Deliverables / ownership:** Own moderation*_live_test.go/digest*_live_test.go and privacy tests; central registers feature selectors. SLICE=moderation baseline Foundation tests are not evidence of feature cases.
 
@@ -78,7 +78,7 @@ review/merge/activation waiver. Partial work/evidence never completes a whole ta
 
 ## Verification commands and final definition of done
 
-After actual child authorization and host release:
+Ordinary verification on independent machines under the already approved child/standing scope; shared-host resource-sensitive work still awaits explicit release:
 
 ```sh
 GOTOOLCHAIN=go1.25.8 make test-notification-unit SLICE=moderation
@@ -95,7 +95,7 @@ The slice probe proves Foundation contracts, not completed feature behavior. Req
 and scenarios must be recorded in each task's actual evidence. Ordinary Go1.25.8 unit probes need no Azure,
 Auth/Problem/Contest/Kafka/SMTP server. Never run the proposal-only snapshot validator in Apply CI.
 
-Only after a **new** explicit resource window and reviewed feature-selector registration:
+After actual feature-selector registration, own-machine runs use standing authority; shared-host runs still require a separately approved current window:
 `NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=<actual-reference> GOTOOLCHAIN=go1.25.8 make test-notification-db SLICE=moderation`.
 Preserve one owning isolated resource supervisor, exact source, authorized caps and cleanup; no arbitrary/remote
 DSN or automatic retry. Additional broker/replica/performance fixtures need their own approval. No previous
@@ -106,7 +106,7 @@ receipts; commit child checkbox and namespaced task record together. One child o
 lines and handles actual participant evidence. Central owns the existing gate ledger; issues and draft PRs,
 not copied review packets/status strings, establish assignments and review. No self-referential SHA requirement.
 Independent cross-tool and human review plus current exact-head CI are required at Gate2. Task completion is
-not whole-child merge/staging/archive/activation permission. No such lifecycle/resource action is authorized here.
+not whole-child merge/staging/archive/activation permission. Task completion grants no lifecycle authority; registered own-machine fixtures use the standing policy, while shared-host resources remain separately gated.
 
 Focused code verification after owned packages exist: `(cd services/notification && GOTOOLCHAIN=go1.25.8 go test -race ./internal/application/usecase/moderation/... ./internal/application/usecase/digest/... ./internal/adapter/inbound/kafka/...)`.
 Native generation commands are permitted only for owner-approved sets in B04; descriptor syntax or a mock port is not approval.

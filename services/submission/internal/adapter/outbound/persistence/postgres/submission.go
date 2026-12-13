@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -137,6 +138,20 @@ func (r *submissionRepository) GetUserProfileStats(
 	userID string,
 	activitySince time.Time,
 ) (outbound.UserProfileStats, error) {
+	if err := ctx.Err(); err != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("get user profile stats snapshot: %w", err)
+	}
+	// A nested GORM transaction may be only a savepoint and cannot establish
+	// repeatable-read isolation. Never reuse an unverified caller transaction.
+	if ctx.Value(txKey{}) != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("get user profile stats snapshot: enclosing transaction is not supported")
+	}
+	tx := r.db.WithContext(ctx).Begin(&sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	if tx.Error != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("begin user profile stats snapshot: %w", tx.Error)
+	}
+	defer tx.Rollback()
+
 	type summaryRow struct {
 		TotalSubmissions    int64
 		AttemptedProblems   int64
@@ -168,7 +183,7 @@ func (r *submissionRepository) GetUserProfileStats(
 	}
 
 	var summary summaryRow
-	if err := getDB(ctx, r.db).Model(&SubmissionDAO{}).Select(
+	if err := tx.Model(&SubmissionDAO{}).Select(
 		"COUNT(*) AS total_submissions, "+
 			"COUNT(DISTINCT problem_id) AS attempted_problems, "+
 			"COUNT(*) FILTER (WHERE status = ?) AS accepted_submissions, "+
@@ -180,7 +195,7 @@ func (r *submissionRepository) GetUserProfileStats(
 	}
 
 	var verdictRows []verdictRow
-	if err := getDB(ctx, r.db).Model(&SubmissionDAO{}).Select("status AS verdict, COUNT(*) AS count").
+	if err := tx.Model(&SubmissionDAO{}).Select("status AS verdict, COUNT(*) AS count").
 		Where("user_id = ? AND status IN ?", userID, terminalStatuses).
 		Group("status").
 		Order("count DESC, status ASC").
@@ -189,7 +204,7 @@ func (r *submissionRepository) GetUserProfileStats(
 	}
 
 	var languageRows []languageRow
-	if err := getDB(ctx, r.db).Model(&SubmissionDAO{}).Select("language, COUNT(*) AS count").
+	if err := tx.Model(&SubmissionDAO{}).Select("language, COUNT(*) AS count").
 		Where("user_id = ?", userID).
 		Group("language").
 		Order("count DESC, language ASC").
@@ -199,7 +214,7 @@ func (r *submissionRepository) GetUserProfileStats(
 
 	const utcDay = "(created_at AT TIME ZONE 'UTC')::date"
 	var activityRows []activityRow
-	if err := getDB(ctx, r.db).Model(&SubmissionDAO{}).Select("TO_CHAR("+utcDay+", 'YYYY-MM-DD') AS date, COUNT(*) AS count").
+	if err := tx.Model(&SubmissionDAO{}).Select("TO_CHAR("+utcDay+", 'YYYY-MM-DD') AS date, COUNT(*) AS count").
 		Where("user_id = ? AND created_at >= ?", userID, activitySince).
 		Group(utcDay).
 		Order(utcDay + " ASC").
@@ -224,6 +239,15 @@ func (r *submissionRepository) GetUserProfileStats(
 	}
 	for _, row := range activityRows {
 		stats.Activity = append(stats.Activity, outbound.ProfileStatsActivity{Date: row.Date, Count: row.Count})
+	}
+	if err := ctx.Err(); err != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("get user profile stats snapshot: %w", err)
+	}
+	if err := tx.Commit().Error; err != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("commit user profile stats snapshot: %w", err)
+	}
+	if err := ctx.Err(); err != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("get user profile stats snapshot: %w", err)
 	}
 	return stats, nil
 }

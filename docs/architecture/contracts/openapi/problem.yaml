@@ -3,8 +3,9 @@ info:
   title: Problem catalog and Submission admission operations
   version: 1.0.0
   description: NON-BREAKING wire additions; BREAKING formerly ignored track input
-    semantics. All 15 affected operations included. Extended existing response/diagnostic
-    fields remain compatible; no new routes.
+    semantics. Existing 15 catalog/admission operations retain compatible response and
+    diagnostic fields. NON-BREAKING contributor Quiz draft/review operations are
+    additionally specified below; their native registration remains default-off.
 x-planning-only: false
 paths:
   /api/v1/problems:
@@ -1245,6 +1246,290 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RunRequest'
+  /api/v1/quizzes/{quiz_id}/draft:
+    put:
+      operationId: saveCommunityQuizDraft
+      x-default-registration: false
+      description: 'Save an immutable DSA Quiz draft through the owning writer. No admission or publication.
+        Current author, anchor, expected revision, replay payload and writable state are checked under
+        owning locks. Verified User/Moderator/Admin session required; actor and DSA track are server-owned.
+        All responses use Cache-Control: no-store. Strict UTF8 JSON object, at most 131072 raw bytes,
+        rejects duplicate/unknown/null fields and trailing values. Retain exact command/revision IDs
+        and payload after uncertain failure; no automatic mutation replay. Examples are schema fixtures,
+        not published pilot content or demo evidence.'
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityQuizDraft'
+            example:
+              content_id: 10000000-0000-0000-0000-000000000010
+              revision_id: 10000000-0000-0000-0000-000000000011
+              revision_number: '1'
+              question: Which structure follows FIFO?
+              options:
+              - Queue
+              - Stack
+              - Heap
+              - Set
+              correct_option: 1
+              explanation: A queue removes items in arrival order.
+      responses:
+        '200':
+          description: 'Confirmed commit; reference-only success, no private Quiz payload. Cache-Control:
+            no-store.'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityQuizDraftSaved'
+              example:
+                status: success
+                code: 20000
+                msg: Success
+                data:
+                  quiz_id: 10000000-0000-0000-0000-000000000012
+                  revision_id: 10000000-0000-0000-0000-000000000011
+        '400':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Invalid request; shared recovery uses its existing registry response. Cache-Control:
+            no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Verified session required. Cache-Control: no-store; no private payload or driver
+            detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Current author or entitlement denied. Cache-Control: no-store; no private payload
+            or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Canonical Quiz/content absent. Cache-Control: no-store; no private payload or driver
+            detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Stale revision, changed command/payload, invalid state or review capacity reached.
+            Cache-Control: no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Existing session-store failure; no authority inferred. Cache-Control: no-store;
+            no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '503':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Authority unavailable or commit uncertain; preserve original request identity.
+            Cache-Control: no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+  /api/v1/quizzes/{quiz_id}/reviews:
+    post:
+      operationId: submitCommunityQuizReview
+      x-default-registration: false
+      description: 'Recover a committed admission before new external observations. Otherwise observe
+        verified account and distinct current Accepted Problems using community-eligibility-v1 (5s lifetime,
+        2s RPC bound), then recheck identity, DB time and three-slot capacity under owning locks. No
+        RPC inside the transaction. Resolve the exact current canonical review and run the frozen quiz-v1
+        structural precheck with separate stable IDs. Success requires confirmed admission and precheck/Pending
+        commits; approval is a separate moderator transaction. Deletion, replacement or changed caller
+        fails closed. Verified User/Moderator/Admin session required; actor and DSA track are server-owned.
+        All responses use Cache-Control: no-store. Strict UTF8 JSON object, at most 131072 raw bytes,
+        rejects duplicate/unknown/null fields and trailing values. Retain exact command/revision IDs
+        and payload after uncertain failure; no automatic mutation replay. Examples are schema fixtures,
+        not published pilot content or demo evidence.'
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityQuizReview'
+            example:
+              command_id: 10000000-0000-0000-0000-000000000001
+              request_id: 10000000-0000-0000-0000-000000000002
+              admission_id: 10000000-0000-0000-0000-000000000003
+              review_id: 10000000-0000-0000-0000-000000000004
+              revision_id: 10000000-0000-0000-0000-000000000005
+              precheck_command_id: 10000000-0000-0000-0000-000000000006
+              precheck_id: 10000000-0000-0000-0000-000000000007
+              precheck_attempt_id: 10000000-0000-0000-0000-000000000008
+      responses:
+        '200':
+          description: 'Confirmed commit; reference-only success, no private Quiz payload. Cache-Control:
+            no-store.'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityQuizReviewSubmitted'
+              example:
+                status: success
+                code: 20000
+                msg: Success
+                data:
+                  review_id: 10000000-0000-0000-0000-000000000004
+        '400':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Invalid request; shared recovery uses its existing registry response. Cache-Control:
+            no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Verified session required. Cache-Control: no-store; no private payload or driver
+            detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Current author or entitlement denied. Cache-Control: no-store; no private payload
+            or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Canonical review absent. Cache-Control: no-store; no private payload or driver
+            detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Stale revision, changed command/payload, invalid state or review capacity reached.
+            Cache-Control: no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Existing session-store failure; no authority inferred. Cache-Control: no-store;
+            no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '503':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Authority unavailable or commit uncertain; preserve original request identity.
+            Cache-Control: no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
 components:
   securitySchemes:
     gatewayCookie:
@@ -1821,3 +2106,145 @@ components:
       - source_code
       - testcases
       additionalProperties: true
+    CommunityQuizUUID:
+      type: string
+      pattern: ^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+    CommunityQuizDraft:
+      description: Structural schema constraints are necessary but not sufficient. The owning immutable
+        revision validator remains authoritative for normalized nonblank text and UTF8 byte limits.
+      x-runtime-validation: Unicode whitespace normalization, nonblank normalized text, normalized
+        option uniqueness, UTF8 byte limits (question 16384, each option 4096, explanation 65536),
+        and canonical int64 revision_number up to 9223372036854775807.
+      type: object
+      additionalProperties: false
+      required:
+      - content_id
+      - revision_id
+      - revision_number
+      - question
+      - options
+      - correct_option
+      - explanation
+      properties:
+        content_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        revision_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        revision_number:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          description: Canonical positive decimal int64 string; runtime also rejects values above 9223372036854775807.
+        expected_revision_id:
+          oneOf:
+          - $ref: '#/components/schemas/CommunityQuizUUID'
+          - const: ''
+          description: Omitted or empty for revision 1; otherwise exact prior draft revision.
+        question:
+          type: string
+          minLength: 1
+          maxLength: 16384
+          description: Required nonblank text; normalized UTF8 byte limit is 16384, enforced by immutable
+            revision validator.
+        options:
+          type: array
+          minItems: 4
+          maxItems: 4
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 4096
+          description: Four ordered distinct nonblank options, each normalized to at most 4096 UTF8 bytes
+            by the owning validator.
+        correct_option:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: One-based index; runtime JSON decoder rejects fractional/exponent integer lexemes.
+        explanation:
+          type: string
+          minLength: 1
+          maxLength: 65536
+          description: Required nonblank text, normalized UTF8 byte limit 65536. Private until committed
+            answer feedback.
+    CommunityQuizReview:
+      type: object
+      additionalProperties: false
+      required:
+      - command_id
+      - request_id
+      - admission_id
+      - review_id
+      - revision_id
+      - precheck_command_id
+      - precheck_id
+      - precheck_attempt_id
+      properties:
+        command_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        request_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        admission_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        review_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        revision_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        precheck_command_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        precheck_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        precheck_attempt_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+      description: All IDs are stable across retries. precheck_command_id must differ from command_id
+        (application-enforced cross-field constraint). No actor, track, evidence, pass flag or binding
+        override is accepted.
+    CommunityQuizDraftSaved:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - msg
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20000
+        msg:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - quiz_id
+          - revision_id
+          properties:
+            quiz_id:
+              $ref: '#/components/schemas/CommunityQuizUUID'
+            revision_id:
+              $ref: '#/components/schemas/CommunityQuizUUID'
+    CommunityQuizReviewSubmitted:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - msg
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20000
+        msg:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - review_id
+          properties:
+            review_id:
+              $ref: '#/components/schemas/CommunityQuizUUID'

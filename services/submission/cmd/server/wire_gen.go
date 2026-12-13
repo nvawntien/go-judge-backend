@@ -142,7 +142,7 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	judgeResultConsumer := kafka2.NewJudgeResultConsumer(consumerGroup, kafkaConfig, applyJudgeResultUseCase, dltPublisher, zapLogger)
 	outboxObserver := postgres.NewOutboxObserver(db)
 	server := container.ProvideMetricsServer(cfg, registry, outboxObserver)
-	app := container.NewApp(cfg, db, router, outboxRelay, judgeResultConsumer, zapLogger, syncProducer, consumerGroup, clientConn, authClientConn, judgeClientConn, server)
+	app := container.NewApp(cfg, db, router, outboxRelay, judgeResultConsumer, zapLogger, syncProducer, consumerGroup, clientConn, authClientConn, judgeClientConn, server, registry)
 	return app, nil
 }
 

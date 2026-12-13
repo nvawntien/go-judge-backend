@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      volumes:
+      - name: acl
+        secret:
+          items:
+          - key: users.acl
+            path: users.acl
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-redis
+  namespace: astracode-app
+template:
+  spec:
+    volumes:
+    - name: acl
+      secret:
+        items:
+        - key: users.acl
+          path: users.acl

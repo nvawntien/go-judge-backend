@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package submission.v1;
+option go_package = "go-judge-system/pkg/pb/submission/v1;submissionv1";
+
+import "google/protobuf/timestamp.proto";
+
+// NON-BREAKING private observation for the verified Problem workload only.
+service ReviewSolveService {
+  rpc ObserveSolves(ReviewSolveRequest) returns (ReviewSolveResponse);
+}
+
+message ReviewSolveRequest {
+  string request_id = 1;
+  string author_id = 2;
+  string review_id = 3;
+  string revision_id = 4;
+  string purpose = 5; // review-admission-v1
+}
+
+message ReviewSolveResponse {
+  ReviewSolveRequest original_request = 1;
+  int64 distinct_accepted = 2;
+  google.protobuf.Timestamp observed_at = 3;
+}

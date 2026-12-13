@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-12-09T13:10:23.379377+00:00",
+  "role": "judge",
+  "original_kubeconfig_restored": true,
+  "same_private_key_and_permissions": true,
+  "services": {
+    "astra-k3s": "inactive",
+    "astra-node-permits": "inactive"
+  }
+}

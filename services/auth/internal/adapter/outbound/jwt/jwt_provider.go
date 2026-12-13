@@ -6,6 +6,7 @@ import (
 	"go-judge-system/pkg/config"
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/auth/internal/application/port/outbound"
+	"strconv"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -28,20 +29,27 @@ func NewJWTProvider(cfg config.JWTConfig) outbound.JWTProvider {
 }
 
 type customClaims struct {
-	Role     rbac.Role `json:"role"`
-	Username string    `json:"username"`
+	PremiumUntil string    `json:"premium_until,omitempty"`
+	Role         rbac.Role `json:"role"`
+	Username     string    `json:"username"`
 	jwt.RegisteredClaims
 }
 
-func (p *jwtProvider) GenerateAccessToken(ctx context.Context, userID, username string, role rbac.Role) (string, int, error) {
+func (p *jwtProvider) GenerateAccessToken(ctx context.Context, userID, username string, role rbac.Role, premiumUntil time.Time, sessionIssuedAt ...int64) (string, int, error) {
+	now := time.Now()
+	iat, err := issuedAt(now, sessionIssuedAt)
+	if err != nil {
+		return "", 0, err
+	}
 	claims := customClaims{
-		Role:     role,
-		Username: username,
+		PremiumUntil: premiumClaim(premiumUntil),
+		Role:         role,
+		Username:     username,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    "auth-service",
 			Subject:   userID,
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(p.accessTokenTTL)),
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			ExpiresAt: jwt.NewNumericDate(now.Add(p.accessTokenTTL)),
+			IssuedAt:  jwt.NewNumericDate(iat),
 		},
 	}
 
@@ -53,15 +61,21 @@ func (p *jwtProvider) GenerateAccessToken(ctx context.Context, userID, username 
 	return token, int(p.accessTokenTTL.Seconds()), nil
 }
 
-func (p *jwtProvider) GenerateRefreshToken(ctx context.Context, userID, username string, role rbac.Role) (string, int, error) {
+func (p *jwtProvider) GenerateRefreshToken(ctx context.Context, userID, username string, role rbac.Role, premiumUntil time.Time, sessionIssuedAt ...int64) (string, int, error) {
+	now := time.Now()
+	iat, err := issuedAt(now, sessionIssuedAt)
+	if err != nil {
+		return "", 0, err
+	}
 	claims := customClaims{
-		Role:     role,
-		Username: username,
+		PremiumUntil: premiumClaim(premiumUntil),
+		Role:         role,
+		Username:     username,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    "auth-service",
 			Subject:   userID,
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(p.refreshTokenTTL)),
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			ExpiresAt: jwt.NewNumericDate(now.Add(p.refreshTokenTTL)),
+			IssuedAt:  jwt.NewNumericDate(iat),
 		},
 	}
 
@@ -71,6 +85,23 @@ func (p *jwtProvider) GenerateRefreshToken(ctx context.Context, userID, username
 	}
 
 	return token, int(p.refreshTokenTTL.Seconds()), nil
+}
+
+func premiumClaim(expiry time.Time) string {
+	if expiry.IsZero() || expiry.Unix() <= 0 {
+		return ""
+	}
+	return strconv.FormatInt(expiry.Unix(), 10)
+}
+
+func issuedAt(now time.Time, origin []int64) (time.Time, error) {
+	if len(origin) == 0 {
+		return now, nil
+	}
+	if len(origin) != 1 || origin[0] <= 0 || origin[0] > now.Unix() {
+		return time.Time{}, fmt.Errorf("invalid session issuance time")
+	}
+	return time.Unix(origin[0], 0), nil
 }
 
 func (p *jwtProvider) VerifyAccessToken(ctx context.Context, tokenStr string) (string, string, rbac.Role, error) {

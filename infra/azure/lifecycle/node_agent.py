@@ -87,6 +87,7 @@ def observe(role):
             containers.append(row)
         elif c["state"] == "CONTAINER_EXITED" and name in {
             "submission-service",
+            "notification-service",
             "migrate",
         }:
             detail = cri("inspect", "-o", "json", c["id"])["status"]

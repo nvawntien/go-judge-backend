@@ -16,7 +16,7 @@ import { resolveDraftCode } from '../editorStorage';
 interface EditorDraftOptions {
   accountId: string | null;
   authLoading: boolean;
-  problemId: number | undefined;
+  problemId: number | string | undefined;
   language: LanguageCode;
   setLanguage: Dispatch<SetStateAction<LanguageCode>>;
 }

@@ -6,10 +6,17 @@ import (
 	"net/http"
 )
 
-// App only exposes process-local health after owning schema checks. No feature router or worker exists here.
+// App owns the HTTP listener and, for the minimum runtime, the version polling hub.
 type App struct {
-	Config Config
-	Server *http.Server
+	Config       Config
+	Server       *http.Server
+	stop         context.CancelFunc
+	done         <-chan struct{}
+	workerDone   <-chan struct{}
+	WorkerErrors <-chan error
+	digestStop   context.CancelFunc
+	digestDone   <-chan struct{}
+	DigestErrors <-chan error
 }
 
 func New(ctx context.Context, cfg Config, verifySchema func(context.Context) error) (*App, error) {
@@ -32,9 +39,38 @@ func New(ctx context.Context, cfg Config, verifySchema func(context.Context) err
 func (a *App) Close(ctx context.Context) error {
 	bounded, cancel := context.WithTimeout(ctx, a.Config.ShutdownTimeout)
 	defer cancel()
+	if a.stop != nil {
+		a.stop()
+	}
+	if a.digestStop != nil {
+		a.digestStop()
+	}
 	err := a.Server.Shutdown(bounded)
 	if err != nil {
 		_ = a.Server.Close()
+	}
+	if a.done != nil {
+		select {
+		case <-a.done:
+		case <-bounded.Done():
+			if err == nil {
+				err = bounded.Err()
+			}
+		}
+	}
+	if a.workerDone != nil {
+		select {
+		case <-a.workerDone:
+		case <-bounded.Done():
+			err = errors.Join(err, bounded.Err())
+		}
+	}
+	if a.digestDone != nil {
+		select {
+		case <-a.digestDone:
+		case <-bounded.Done():
+			err = errors.Join(err, bounded.Err())
+		}
 	}
 	return err
 }
