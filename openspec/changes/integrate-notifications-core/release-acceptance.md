@@ -113,7 +113,28 @@ Neither source PASS nor eventual SQL PASS promotes migrations, starts listeners 
 
 ## Staging, archive and production decisions
 
-Current decision: **not ready for staging execution or production activation**. Foundation V3/Platform acceptance
+The [2026-12-13 S2 results](progress.md#s2-acceptance-on-2026-12-13) cover the minimal Quiz profile.
+Retain authenticated Kafka during recovery. The verified recovery baseline is GitOps
+`7af6ab7c947d0daea27332d7198ec66527c6fb04` with Submission from #248.
+The earlier plaintext transport is no longer a rollback option.
+
+- NC-02. Chromium verified the owner’s unread increment, one Read transition,
+  denial for the other account and the original Read timestamp after reload.
+  PostgreSQL confirmed one Inbox effect. Retain #99 for concurrent retries
+  and #238 for asymmetric credential marker failure.
+- NTF-RT01–03. Chromium observed the authenticated stream and the matching
+  invalidation, followed by cross-tab logout, stream closure and HTTP 401.
+  Retain #101, #228 and #242 for bounded resources, reconnect and replica
+  switching. The managed deployment remained at one replica.
+- NC-01/06/09. The Quiz decision traversed the real producer, authenticated
+  broker, Notification and website. Moderation settled at offset four.
+  Digest, Email and Contest Reminder retain local coverage only.
+  Shared SMTP still requires controlled verification and password reset before
+  integration staging can be recorded for publication.
+
+### Historical decision before Foundation acceptance
+
+At that point the release was **not ready for staging execution or production activation**. Foundation V3/Platform acceptance
 and F-READY remain open; SMTP retains its independent lifecycle. Actual bounded I03 source approval is
 [recorded](https://github.com/nvawntien/astracode/pull/112#issuecomment-7592455012); this permits frontend
 source/tests behind disabled defaults, not full Apply, task acceptance or gateway/server activation. Foundation

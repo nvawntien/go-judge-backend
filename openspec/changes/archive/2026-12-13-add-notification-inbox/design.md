@@ -5,11 +5,11 @@ and accountable owner are tracked in [Issue96](https://github.com/nvawntien/astr
 UI contribution; the child remains one owned change. Foundation/native interfaces exist at the approved local
 baseline, while public Notification handlers/UI are not implemented or activated.
 
-References: [Actor/session policy](../../../docs/architecture/notification/authorization.md),
-[persistence](../../../docs/architecture/notification/persistence.md),
-[contract management](../../../docs/architecture/contracts/notification/contract-management.md),
-[REST r1](../integrate-notifications-core/contracts/notification.openapi.yaml),
-[API cases](../../../docs/architecture/contracts/notification/api-cases.json), Accepted ADR0005/0007/0011.
+References: [Actor/session policy](../../../../docs/architecture/notification/authorization.md),
+[persistence](../../../../docs/architecture/notification/persistence.md),
+[contract management](../../../../docs/architecture/contracts/notification/contract-management.md),
+[REST r1](../../integrate-notifications-core/contracts/notification.openapi.yaml),
+[API cases](../../../../docs/architecture/contracts/notification/api-cases.json), Accepted ADR0005/0007/0011.
 This design relies on NFR-R04, S01–S03 and the NFR IDs in the proposal; measurable criteria belong to tasks.md.
 
 ## Goals / Non-Goals
@@ -27,7 +27,7 @@ CountUnread(ctx,auth.Actor)→entity.Snapshot; MarkReadOwned(ctx,auth.Actor,uuid
 Reuse entity.Item/Reference/Snapshot/ReadState, shared auth.Actor.Check/Visible, Clock/Revocations,
 http/trust and existing pgx conventions. The native int64 version projects to exact decimal text; reference
 subject stays text, never JavaScript Number. Frozen schema/interface pins are in
-[DEV-READY manifest](../../../docs/architecture/notification/dev-ready.json).
+[DEV-READY manifest](../../../../docs/architecture/notification/dev-ready.json).
 
 Backend owns new services/notification/internal/application/usecase/inbox/, inbound/http/handler/inbox/,
 postgres/inbox*.go and recipient_state*.go, with matching tests. All abbreviated adapter paths are under
@@ -83,7 +83,7 @@ editing their shared files or adding an authentication framework. Feature-local 
 request and canRetry callback to an injected opaque credential-scope generation plus owner/role identity;
 AbortSignal and response-discarding alone cannot stop cross-scope automatic retry. HttpOnly cookies are not
 readable JWT storage. AuthProvider exposes its existing opaque generation through notificationCredentials.
-The shared Auth owner enforces the [credential boundary](../integrate-notifications-core/design.md#a04-credential-scope-and-canretry)
+The shared Auth owner enforces the [credential boundary](../../integrate-notifications-core/design.md#a04-credential-scope-and-canretry)
 in lib/api.ts before sending any cooperating session change. Read-only identity reconciliation stays available
 when coordination fails. A blocked sign-out must alert the user and reconcile the session.
 
@@ -115,7 +115,7 @@ schema2; any later additive SQL version is centrally allocated/reviewed, never r
 or a member-renumbered migration. Keep composition/routes/workers disabled; central integration owns eventual
 wiring. Rollback disables feature code without deleting receipts/history or automatically running Goose Down.
 
-Follow [Team Workflow](../../../docs/process/workflow.md): assignment in the linked GitHub Issue; Gate1 on the
+Follow [Team Workflow](../../../../docs/process/workflow.md): assignment in the linked GitHub Issue; Gate1 on the
 actual child draft PR with proposal/contract scope; same child PR for Apply and independent cross-tool/human
 Gate2. Technical guidance lives here, task definitions/verification in tasks.md, session progress/blockers in
 progress.md. The previously approved central ledger/task-receipt checks remain existing evidence mechanisms,
@@ -129,7 +129,7 @@ before Foundation merge/archive/F-READY. It still needs this child's independent
 bounded Apply. The Orchestrator explicitly approved the narrow Gate1 boundary against immutable ba3a36e,
 with inherited Foundation changes disclosed in each develop-targeting PR. Gate1 PASS/Apply already exist in
 PR99/100/101; this is no longer an unresolved branch blocker. The current standing scope is recorded in
-[program policy](../../../docs/architecture/notification/program.md#standing-member-development-and-isolated-testing).
+[program policy](../../../../docs/architecture/notification/program.md#standing-member-development-and-isolated-testing).
 Do not copy a current whole ledger/R10 runtime over member evidence. F-READY remains unpublished.
 
 No per-task approval is needed for ordinary continuation inside an actually approved scope. At a blocked

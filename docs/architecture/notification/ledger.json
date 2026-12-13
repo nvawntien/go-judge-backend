@@ -354,7 +354,7 @@
         "gate2": null,
         "ci": null,
         "merge": null,
-        "staging": null,
+        "staging": "s2-248-inbox",
         "archive": null,
         "apply_authorization": "inbox-apply",
         "archive_authorization": null
@@ -607,7 +607,7 @@
         "gate2": null,
         "ci": null,
         "merge": null,
-        "staging": null,
+        "staging": "s2-248-realtime",
         "archive": null,
         "apply_authorization": "realtime-apply",
         "archive_authorization": null
@@ -1988,6 +1988,42 @@
       "scope": "A01\u2013A04 local implementation; independent reviewer identity not supplied; not a GitHub approval",
       "synthetic": false,
       "change_id": "add-notification-inbox"
+    },
+    "s2-248-inbox": {
+      "kind": "staging",
+      "subject_sha": "e8eb99cec10b30274e683c93e5cec0f6ae8b0de9",
+      "change_id": "add-notification-inbox",
+      "reference": "https://github.com/nvawntien/astracode/pull/248#issuecomment-7675422295",
+      "verified_at": "2026-12-13T15:54:21Z",
+      "verified_by": "Notification S2 operator",
+      "verification_method": "owner_verified_artifact",
+      "scope": "Authenticated Quiz Inbox, recipient boundary, one durable effect and persistent Read",
+      "result": "passed",
+      "covered_merge_sha": "e12cb9ffed916028dd90d38e870d0b585ff09dba",
+      "release_sha": "e8eb99cec10b30274e683c93e5cec0f6ae8b0de9",
+      "authorization_ref": "https://github.com/nvawntien/astracode/pull/248#issuecomment-7675422295",
+      "scenario_refs": [
+        "NC-02"
+      ]
+    },
+    "s2-248-realtime": {
+      "kind": "staging",
+      "subject_sha": "e8eb99cec10b30274e683c93e5cec0f6ae8b0de9",
+      "change_id": "add-notification-realtime",
+      "reference": "https://github.com/nvawntien/astracode/pull/248#issuecomment-7675422295",
+      "verified_at": "2026-12-13T15:54:21Z",
+      "verified_by": "Notification S2 operator",
+      "verification_method": "owner_verified_artifact",
+      "scope": "Authenticated SSE invalidation, unread change and cross-tab session retirement on one managed replica",
+      "result": "passed",
+      "covered_merge_sha": "117db98d50273fbb24cd4a895ddd03c807515ee4",
+      "release_sha": "e8eb99cec10b30274e683c93e5cec0f6ae8b0de9",
+      "authorization_ref": "https://github.com/nvawntien/astracode/pull/248#issuecomment-7675422295",
+      "scenario_refs": [
+        "NTF-RT01",
+        "NTF-RT02",
+        "NTF-RT03"
+      ]
     }
   },
   "adrs": {

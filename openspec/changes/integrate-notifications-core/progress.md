@@ -1,4 +1,30 @@
 # progress.md — integrate-notifications-core
+## S2 acceptance on 2026-12-13
+
+Independent ChatGPT final review accepted I05 and I07 for this source and GitOps revision.
+All 38 implementation tasks are complete. Managed acceptance covers Inbox, Realtime and Quiz moderation only.
+
+[I05 and integrated browser results](https://github.com/nvawntien/astracode/pull/248#issuecomment-7675422295)
+cover Inbox, Realtime and Quiz moderation on [the canonical release](https://github.com/nvawntien/astracode/actions/runs/49127387614)
+from `e8eb99cec10b30274e683c93e5cec0f6ae8b0de9`, GitOps `7af6ab7c947d0daea27332d7198ec66527c6fb04`.
+The owner authorized the S2 cutover and authenticated recovery within 14:50–16:50 UTC.
+
+- I05. Four owning databases passed readiness checks after the Problem grant correction. Nine scoped bindings use
+  separate private API and Kafka trust roots. Both private listeners rejected missing certificates.
+  The Contributor qualified with five real solves. Problem accepted the review through the account and solve authorities.
+- Drained clients before the broker wave. Verified retained volume and cluster, 12 unchanged Judge offsets,
+  authenticated quorum, 19 literal ACLs, group denial for topic-init and seven-day moderation retention.
+  The malformed synthetic result blocked partition 5. After #248 the consumer redelivered without another injection.
+  Readback verified the original bytes and coordinates in exactly one new DLT record and zero lag before reopening.
+  A real submission then passed Judge. Preserve mTLS and fix forward on failure. Never reset offsets or revert to plaintext.
+- Chromium passed 5/5 with no skips. One changes-requested decision produced one durable Quiz item and matching effect.
+  The stream updated the unread count. Cross-account access failed. Read survived reload, private feedback opened for
+  the author, and logout from another tab retired the stream and returned 401 for Inbox. Moderation stayed at 4/4.
+- Startup restarts occurred on Submission, Auth, Problem and Notification. Both Argo applications were Synced and Healthy
+  after automation resumed at 15:54 UTC. One managed Notification replica, schema five. No managed Digest, Reminder,
+  Email, production, multi-replica or external SMTP acceptance. Shared SMTP remains open for controlled Auth verification
+  and password reset. Canonical REST publication still requires the integrated staging prerequisite.
+
 ## Integrated acceptance after #243
 
 - I04 complete for the owned stack. #162 exercised the real decision/outbox,
@@ -19,12 +45,6 @@
   The only r1 draft retains SHA-256
   `84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340`.
   Actual publication follows staging. No canonical artifact changed.
-- I05 remains open for retained grants, scoped credential delivery, live private
-  method checks, Kafka maintenance and readiness. #243 merged at f6286591.
-  The retained Problem ACL correction passed locked verification and separate
-  readback. Keep the managed replica count at one, schema five and Email,
-  Digest and Reminder workers off. I07 still needs I05, independent review
-  of this delivery change and green CI on the integrated candidate.
 - The existing loader could not deliver binary PKCS#12 or address Judge.
   `test_quiz_delivery`, `test_submission_private` and `test_notification_gateway`
   passed all 19 cases, including binary roundtrip, namespace scoping,
