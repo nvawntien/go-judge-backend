@@ -285,6 +285,15 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 		if err != nil || local.Outcome == nil || local.Outcome.ID != outcomeID || local.Outcome.OutcomeRevision != 0 {
 			t.Fatalf("local winner: %v", err)
 		}
+		if got, err := store.OutcomeFence(ctx, fact); err != nil || got != f {
+			t.Fatalf("report fence: %v", err)
+		}
+		changed := fact
+		changed.Fact.Digest[0] ^= 1
+		if _, err := store.OutcomeFence(ctx, changed); err == nil {
+			t.Fatal("accepted changed alias")
+		}
+		verifyRestartReport(t, ctx, store, fact, local)
 		local.Outcome.OutcomeRevision = 11
 		local.Outcome.ContestCommittedAt = now.Add(time.Second)
 		for range 2 {
@@ -302,4 +311,41 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 		}
 		isolateEmailSibling(t, fact.ScheduleRevision)
 	})
+	t.Run("rollback_only_effect", func(t *testing.T) { verifyReminderRollbackSQL(t, ctx, pool) })
+}
+
+// Contest has already committed the report. Neither a second RecordOutcome
+// nor authorization should be needed to repair the missing local acknowledgement.
+type observedInAppReport struct{ state entity.AttemptState }
+
+func (o observedInAppReport) Resolve(_ context.Context, b entity.ReminderBinding, seal bool) (entity.AttemptState, error) {
+	if seal || b != o.state.Decision.Binding {
+		return entity.AttemptState{}, domain.ErrConflict
+	}
+	return o.state, nil
+}
+func (observedInAppReport) Authorize(context.Context, entity.ReminderBinding) (entity.AttemptState, error) {
+	return entity.AttemptState{}, domain.ErrForbidden
+}
+func (observedInAppReport) RecordOutcome(context.Context, entity.OutcomeEvidence) (entity.AttemptState, error) {
+	return entity.AttemptState{}, domain.ErrForbidden
+}
+
+func verifyRestartReport(t *testing.T, ctx context.Context, store InAppAdmission, fact reminder.LogicalReminder, local entity.AttemptState) {
+	t.Helper()
+	if local.Outcome == nil || local.Outcome.OutcomeRevision != 0 {
+		t.Fatal("expected pending evidence")
+	}
+	reported := *local.Outcome
+	reported.OutcomeRevision = 11
+	reported.ContestCommittedAt = reported.RecordedAt.Add(time.Second)
+	local.Outcome = &reported
+	recovery := reminder.NewAttemptRecovery(observedInAppReport{local})
+	if err := recovery.ResumeInAppReport(ctx, store, fact); err != nil {
+		t.Fatal("restart acknowledgement", err)
+	}
+	got, err := store.ReadInAppOutcome(ctx, fact, local.Decision)
+	if err != nil || got.Outcome == nil || got.Outcome.ID != reported.ID || got.Outcome.Outcome != reported.Outcome || got.Outcome.OutcomeRevision != reported.OutcomeRevision || !got.Outcome.ContestCommittedAt.Equal(reported.ContestCommittedAt) {
+		t.Fatal("changed report", err)
+	}
 }

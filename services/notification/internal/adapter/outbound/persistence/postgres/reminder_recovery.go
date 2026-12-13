@@ -82,7 +82,8 @@ func (r *InAppPrimaryReader) RecoverPrimary(ctx context.Context, f entity.Fence)
 	var state string
 	err = tx.QueryRow(ctx, `SELECT d.state FROM public.channel_deliveries d
  JOIN public.delivery_attempts a ON a.delivery_id=d.id AND a.channel=d.channel
- WHERE current_database()='notification_db' AND NOT pg_is_in_recovery()
+ WHERE current_database()='notification_db' AND NOT pg_is_in_recovery() AND current_setting('transaction_read_only')='off'
+ AND a.recipient_id=d.recipient_id AND a.starts_at=d.starts_at AND a.launch_intent_at IS NULL
  AND d.channel='in_app' AND d.id=$1 AND a.id=$2 AND a.owner_id=$3 AND d.owner_id=a.owner_id
  AND a.worker_fence=$4 AND d.fence=a.worker_fence AND d.recipient_id=$5
  AND d.contest_id=$6 AND d.schedule_revision=$7 AND d.reminder_id=$8
@@ -103,8 +104,10 @@ func (r *InAppPrimaryReader) RecoverPrimary(ctx context.Context, f entity.Fence)
 	var revision *int64
 	var winner, hasInbox bool
 	err = tx.QueryRow(ctx, `SELECT e.id,e.recorded_at,e.contest_committed_at,e.outcome_revision,
- i.id IS NOT NULL, COALESCE(e.outcome='effect_committed' AND e.inbox_id=i.id
- AND i.attempt_id=e.attempt_id AND i.authorization_id=e.authorization_id AND i.kind='contest_starting_soon'
+ i.id IS NOT NULL, COALESCE(e.outcome=$6 AND e.decision_revision=$7 AND e.authorization_id=$8
+ AND ((e.outcome='effect_committed' AND e.inbox_id=i.id
+ AND i.attempt_id=e.attempt_id AND i.authorization_id=e.authorization_id AND i.kind='contest_starting_soon')
+ OR (e.outcome='effect_not_committed' AND e.inbox_id IS NULL AND i.id IS NULL))
  AND e.report_pending=(e.outcome_revision IS NULL),false)
  FROM public.reminder_fact_aliases a
  JOIN public.event_receipts r USING(source,event_id)
@@ -114,7 +117,7 @@ func (r *InAppPrimaryReader) RecoverPrimary(ctx context.Context, f entity.Fence)
  LEFT JOIN public.inbox_items i ON i.delivery_id=a.delivery_id
  WHERE a.delivery_id=$1 AND a.channel='in_app' AND a.source='astracode/contest-service'
  AND a.event_id=$3 AND r.known_digest=$4 AND r.event_type='astracode.contest.starting-soon.v1'
- AND r.subject=$5`, f.DeliveryID, f.AttemptID, r.event, r.digest[:], b.ContestID.String()).Scan(&outcomeID, &recorded, &committed, &revision, &hasInbox, &winner)
+ AND r.subject=$5`, f.DeliveryID, f.AttemptID, r.event, r.digest[:], b.ContestID.String(), state, r.decision.Revision, grant.ID).Scan(&outcomeID, &recorded, &committed, &revision, &hasInbox, &winner)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return entity.AttemptState{}, domain.ErrConflict
 	}
@@ -123,11 +126,12 @@ func (r *InAppPrimaryReader) RecoverPrimary(ctx context.Context, f entity.Fence)
 	}
 	result := entity.AttemptState{Decision: r.decision}
 	result.Decision.Grant = &grant
-	if hasInbox || state == "effect_committed" {
-		if !winner || !hasInbox || state != "effect_committed" || outcomeID == nil || *outcomeID == uuid.Nil || recorded == nil || recorded.IsZero() || (revision == nil) != (committed == nil) {
+	committedEffect := state == "effect_committed"
+	if hasInbox || outcomeID != nil || committedEffect || state == "effect_not_committed" {
+		if !winner || hasInbox != committedEffect || (!committedEffect && state != "effect_not_committed") || outcomeID == nil || *outcomeID == uuid.Nil || recorded == nil || recorded.IsZero() || (revision == nil) != (committed == nil) {
 			return entity.AttemptState{}, domain.ErrConflict
 		}
-		result.Outcome = &entity.OutcomeEvidence{ID: *outcomeID, Binding: b, GrantID: grant.ID, Outcome: entity.EffectCommitted, RecordedAt: recorded.UTC()}
+		result.Outcome = &entity.OutcomeEvidence{ID: *outcomeID, Binding: b, GrantID: grant.ID, Outcome: entity.Outcome(state), RecordedAt: recorded.UTC()}
 		if revision != nil {
 			result.Outcome.OutcomeRevision = *revision
 			result.Outcome.ContestCommittedAt = committed.UTC()
