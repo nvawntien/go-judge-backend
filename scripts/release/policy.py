@@ -201,8 +201,8 @@ def validate_payload(payload, media_type=ARTIFACT):
         type(v) is not int or v < 1 for v in payload["versions"].values()
     ):
         raise Refused("incomplete schema version set")
-    if v3 and payload["versions"]["notification"] not in {2, 3, 4}:
-        raise Refused("Notification release requires supported schema2, schema3 or schema4")
+    if v3 and payload["versions"]["notification"] not in {2, 3, 4, 5}:
+        raise Refused("Notification release requires schema 2, 3, 4 or 5")
     ci = payload["ci"]
     evidence(ci, payload["source"], ci["run"], ci["attempt"])
     if (

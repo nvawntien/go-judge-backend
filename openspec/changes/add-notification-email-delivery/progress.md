@@ -1,6 +1,6 @@
 # progress.md — add-notification-email-delivery
 
-## Verified state
+## Prior SMTP regression
 - Separate worktree codex9-smtp-readiness / branch codex9/fix-smtp-paused-readiness from actual develop544521e8; scope limited to SMTP tests and this progress. Accepted SMTP102/Email108 and196 process-disappearance classifier remain unchanged.
 - Issue107/7650473386 original consumer failure preserved verbatim in /home/vantien/.cache/astracode-codex9/smtp-readiness/original-quiz-submission-final-full.log. SHA256021807d7902fbadf5bcac0ada60b3f2a850b18cb38e3d8cc3262edf86c1cb905 matches original. It records data_deadline readiness failure after3s, without attempt return or relay failure evidence.
 - Unmodified Go1.25.8 TestSMTPAdapter -count=1 PASS once,baseline-mail.log. This does not clear the original full-test failure or identify its trigger.
@@ -16,6 +16,14 @@
 - Need evidence from a failing run on instrumented source before any timing/startup redesign. No external ChatGPT PASS,hosted CI,root-full success,merge,staging or external SMTP activation claimed for this delta.
 - Existing schema/private native/managed grant/helper packaging/SMTP secret and authorized-recipient prerequisites remain their owners'. External Email remains disabled; no task checkbox/receipt or runtime security change.
 
-## Next action
+## Historical sidecar handoff
 - Main coordinates source review/integration and one instrumented consumer verification; inspect the actual early completion category/relay report if failure recurs. Do not infer timeout or widen budgets from a passing focused run.
 - Keep196 classifier and production runtime untouched. No GitHub message/PR/merge is authorized in this sidecar.
+
+## Delivery integration
+- Reconciled retained c1010385 with PR110 d459ee5f and develop 182d4a4a. Preserved the historical c7523764 delivery receipt (#97 comment 7656381567), 9f9a50c0 shared intake evidence, and existing managed guard checks. Earlier version evidence stays bound to its original source.
+- Reuse the official 00005 migration, narrow grants, explicit schema pin, release validation, same-attempt recovery and opt-in worker. PR108 and PR102 are merged. This follow-up preserves the released migration prefix and disabled defaults. No credentials, deployment or external SMTP.
+- At 668ef401 the Notification race suite, vet and disposable TestOfficialEmailDeliverySQL and TestReminderIntakeExactAliasesSQL passed. At 50a4e989 the additional managed test failed on the nominal grants. Reconciliation had removed SELECT on the evidence table. The supervisor verified cleanup.
+- At 5644c8c6 explicit evidence SELECT restored managed readiness. Official PostgreSQL 15.6 migration prefix 00001–00005, both delivery tests and TestManagedDeliveryRoleSQL passed with zero skips and verified cleanup. The latter rejects missing read/report access, broad insert and mutable attempt ID. Previously released migration bytes are unchanged.
+- The executable and probe default to schema 5 for new releases. Schema 4 remains an explicit compatibility selection. Email still requires explicit 5 plus Inbox/Realtime and opt-in. Release, lifecycle and fixture checks passed 89 tests after restoring the managed Python path and pinned Kustomize 5.7.1. Full make test passed at 5fe18690 including 921 website tests and strict OpenSpec 40/40.
+- Next reconcile paired fixture redaction with PR162 after review. Preserve both the combined and Delivery redactions. Review against PR110 then retarget develop after dependency merge. The SMTP archive, authorized recipient, private authority integration, lifecycle receipts and staging remain outstanding. No D01–D06 completion claimed.

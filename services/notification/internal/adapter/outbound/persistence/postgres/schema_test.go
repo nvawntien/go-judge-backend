@@ -30,7 +30,7 @@ func TestFoundationSchemaInvariants(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	dsn := fmt.Sprintf("host=127.0.0.1 port=%d user=notification_app password=%s dbname=notification_db sslmode=disable", port, os.Getenv("NOTIFICATION_TEST_PASSWORD"))
-	pool, err := OpenRuntime(ctx, dsn)
+	pool, err := OpenRuntime(ctx, dsn, SchemaVersion)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func TestFoundationSchemaInvariants(t *testing.T) {
 		}
 		_ = tx.Rollback(ctx)
 		bad := strings.Replace(dsn, "dbname=notification_db", "dbname=postgres", 1)
-		p, e := OpenRuntime(ctx, bad)
+		p, e := OpenRuntime(ctx, bad, SchemaVersion)
 		if e == nil {
 			p.Close()
 			t.Fatal("accepted foreign owning database")
@@ -200,7 +200,7 @@ func TestFoundationVersionMismatch(t *testing.T) {
 	if e != nil || version != SchemaVersion+1 || marker != "AstraCode disposable Notification fixture:"+os.Getenv("NOTIFICATION_TEST_SOURCE") {
 		t.Fatal("wrong mismatch fixture")
 	}
-	pool, e := OpenRuntime(ctx, dsn)
+	pool, e := OpenRuntime(ctx, dsn, SchemaVersion)
 	if e == nil {
 		pool.Close()
 		t.Fatal("wrong schema version allowed")

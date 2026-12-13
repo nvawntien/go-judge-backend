@@ -3,14 +3,43 @@ import re,time
 import release_profile as profiles
 from node_state import RecoveryRequired
 TABLES=frozenset({'event_receipts','effect_receipts','recipient_state','inbox_items','channel_deliveries','reminder_fact_aliases','delivery_attempts','attempt_evidence','digest_batches','digest_recipients','transport_dispositions'})
-def verify_snapshot(value,expected_schema=2):
-    if type(expected_schema) is not int or expected_schema not in {2,3,4} or type(value.get('schema_version')) is not int or value['schema_version']!=expected_schema or value.get('role')!='notification_service' or value.get('features_disabled') is not True or value.get('listen_address')!='127.0.0.1:8084':raise RecoveryRequired('Notification schema/role/disabled readiness failed')
-    if set(value.get('counts',{}))!=TABLES or any(type(v) is not int or v<0 for v in value['counts'].values()):raise RecoveryRequired('Notification owning count inventory differs')
-    if set(value.get('fingerprints',{}))!=TABLES or any(not isinstance(v,str) or not re.fullmatch('[a-f0-9]{32}',v) for v in value['fingerprints'].values()):raise RecoveryRequired('Notification no-effects evidence incomplete')
+DELIVERY_TABLES = TABLES | {'notification_email_candidate_state'}
+SUPPORTED_SCHEMAS = frozenset({2, 3, 4, 5})
+
+
+def verify_snapshot(value, expected_schema=2):
+    if (
+        type(expected_schema) is not int
+        or expected_schema not in SUPPORTED_SCHEMAS
+        or type(value.get('schema_version')) is not int
+        or value['schema_version'] != expected_schema
+        or value.get('role') != 'notification_service'
+        or value.get('features_disabled') is not True
+        or value.get('listen_address') != '127.0.0.1:8084'
+    ):
+        raise RecoveryRequired('Notification schema/role/disabled readiness failed')
+    tables = DELIVERY_TABLES if expected_schema == 5 else TABLES
+    counts = value.get('counts')
+    if (
+        not isinstance(counts, dict)
+        or counts.keys() != tables
+        or any(type(count) is not int or count < 0 for count in counts.values())
+    ):
+        raise RecoveryRequired('Notification owning count inventory differs')
+    fingerprints = value.get('fingerprints')
+    if (
+        not isinstance(fingerprints, dict)
+        or fingerprints.keys() != tables
+        or any(not isinstance(item, str) or not re.fullmatch('[a-f0-9]{32}', item)
+               for item in fingerprints.values())
+    ):
+        raise RecoveryRequired('Notification no-effects evidence incomplete')
+
+
 def run(effects,release,check,*,clock=time.monotonic,sleep=time.sleep):
     if profiles.version(release)!=3 or effects.request.get("environment")!="s2":raise RecoveryRequired("Notification acceptance is S2-V3 only")
     expected_schema=release.get('versions',{}).get('notification')
-    if type(expected_schema) is not int or expected_schema not in {2,3,4}:raise RecoveryRequired('Notification release schema is missing or unsupported')
+    if type(expected_schema) is not int or expected_schema not in SUPPORTED_SCHEMAS:raise RecoveryRequired('Notification release schema is missing or unsupported')
     request=effects.request;client=effects.sides['app'];authority=effects.authority
     def identity():
         view=client.observation();check()

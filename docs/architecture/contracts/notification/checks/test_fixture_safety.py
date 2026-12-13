@@ -72,6 +72,7 @@ class Safety(unittest.TestCase):
     def execute(self,fail=None,timeout=None,foreign=False,uncertain=False,plan="foundation",root=ROOT,image=None):
         temp=tempfile.TemporaryDirectory(prefix='m110-supervisor-unit-');self.addCleanup(temp.cleanup);p=Path(temp.name);clock=Clock();fake=Fake(clock);fake.fail=fail;fake.timeout=timeout;fake.foreign=foreign;fake.create_uncertain_absent=uncertain;fake.image_observation=image
         env={'NOTIFICATION_FIXTURE_ALLOW':'1','NOTIFICATION_RESOURCE_AUTH_REF':'synthetic-test-only','SLICE':plan}
+        if plan=='email-delivery':env.update(NOTIFICATION_EMAIL_SOURCE_SHA='a'*40,NOTIFICATION_EMAIL_RESOURCE_AUTH_REF='synthetic-test-only')
         if plan=='auth-directory-candidate':env.update(AUTH_DIRECTORY_FIXTURE_ALLOW='1',AUTH_DIRECTORY_RESOURCE_AUTH_REF='synthetic-test-only')
         if plan=='realtime-performance':env.update(NOTIFICATION_C06_MEASUREMENT_ALLOW='1',NOTIFICATION_C06_MEASUREMENT_AUTH_REF='synthetic-test-only')
         supervisor=module.Supervisor(env,runner=fake,clock=clock,state=p/'evidence',lock_path=p/'lock',root=root);fake.supervisor=supervisor
@@ -452,6 +453,17 @@ class Safety(unittest.TestCase):
         self.assertIn('notification_db',catalog)
         self.assertIn('image_identity',s.receipt)
 
+    def test_email_delivery_hashes_managed_owner_sql_before_grant_checks(self):
+        code,s,_=self.execute(plan='email-delivery')
+        self.assertEqual(code,0)
+        stages=[c['stage'] for c in s.receipt['commands']]
+        self.assertLess(stages.index('managed_control'),stages.index('managed_ownership'))
+        self.assertLess(stages.index('managed_ownership'),stages.index('managed_grants'))
+        self.assertLess(stages.index('managed_grants'),stages.index('TestManagedDeliveryRoleSQL'))
+        owner='infra/postgres/managed/owner.sql'
+        self.assertEqual(s.receipt['artifact_sha256'][owner],hashlib.sha256((ROOT/owner).read_bytes()).hexdigest())
+        self.assertTrue(s.receipt['cleanup_verified'])
+
     def test_coordination_runs_managed_setup_only_after_ordinary_sql_groups(self):
         code,s,f=self.execute(plan='coordination')
         self.assertEqual(code,0)
@@ -470,6 +482,10 @@ class Safety(unittest.TestCase):
         self.assertIn('infra/postgres/managed/owner.sql',s.receipt['artifact_sha256'])
         catalog=next(a for a,_ in f.calls if any('FROM pg_tables' in part for part in a))
         self.assertIn('count(*)=20',' '.join(catalog))
+        if (ROOT/'services/notification/migrations/00005_email_delivery.sql').exists():
+            migrate=next(a for a,_ in f.calls if '-dir' in a and 'postgres' in a)
+            self.assertEqual(migrate[-2:], ['up-to','4'])
+            self.assertNotIn('services/notification/migrations/00005_email_delivery.sql',s.receipt['artifact_sha256'])
         self.assertTrue(s.receipt['cleanup_verified'])
 
 
@@ -484,7 +500,7 @@ class CombinedFake:
         self.calls=[];self.resources={'postgres':False,'kafka':False}
         self.cleanup_removed=[];self.inspect_order=[];self.fail_remove_for=None;self.foreign=False
         self.postgres_mounts=[];self.postgres_args=None;self.pg_inspection=None
-        self.history='0,1,2,3,4';self.paired_output=None;self.paired_failure=False;self.proof_fault=None
+        self.history='0,1,2,3,4,5';self.paired_output=None;self.paired_failure=False;self.proof_fault=None
         self.source_sha='a'*40;self.tree_sha='b'*40;self.go_version='go version go1.25.8 linux/amd64\n'
         self.dirty_after_compile=False
 
@@ -819,7 +835,7 @@ class CombinedSafety(unittest.TestCase):
         self.assertEqual({(mount['Source'],mount['Destination']) for mount in self.runner.pg_inspection['Mounts']},expected_mounts)
         self.assertTrue(all(mount['Type']=='bind' and mount['RW'] is False for mount in self.runner.pg_inspection['Mounts']))
         history=next(call for call in self.runner.calls if call['label']=='notification_history')
-        self.assertEqual(self.runner.history,'0,1,2,3,4')
+        self.assertEqual(self.runner.history,'0,1,2,3,4,5')
         create=next(call for call in self.runner.calls if call['label']=='postgres_create')
         argv=create['args']
         self.assertIn('--pull',argv);self.assertEqual(argv[argv.index('--pull')+1],'never')

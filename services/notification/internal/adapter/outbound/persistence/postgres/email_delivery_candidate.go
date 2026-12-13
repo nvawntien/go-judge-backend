@@ -16,14 +16,23 @@ import (
 	"go-judge-system/services/notification/internal/domain/entity"
 )
 
-// EmailDeliveryCandidate is deliberately uncomposed. Its auxiliary table exists
-// only in the child proposal's candidate SQL, never in an active Goose catalog.
+// EmailDeliveryCandidate implements the existing Email compare-and-set store.
 // Primary must be the owning writable primary, never a replica. Lease expiry never
 // permits claim takeover; physical sender fencing and promotion remain separate gates.
 type EmailDeliveryCandidate struct {
 	Primary *pgxpool.Pool
 	OwnerID uuid.UUID
 	db      emailCandidateDB
+	schema5 bool
+}
+
+// NewEmailDeliveryStore constructs the schema-5 store. The composition root
+// must verify the owning database, role, and promoted migration before use.
+func NewEmailDeliveryStore(primary *pgxpool.Pool, owner uuid.UUID) (*EmailDeliveryCandidate, error) {
+	if primary == nil || owner == uuid.Nil {
+		return nil, domain.ErrUnapproved
+	}
+	return &EmailDeliveryCandidate{Primary: primary, OwnerID: owner, schema5: true}, nil
 }
 
 type emailCandidateTx interface {
@@ -104,6 +113,15 @@ func (s *EmailDeliveryCandidate) Claim(ctx context.Context, id uuid.UUID, now ti
 	if state != "pending" || budget <= 0 || eligible.After(dbNow) || !dbNow.Before(expires) || now.After(dbNow) {
 		return entity.Fence{}, domain.ErrConflict
 	}
+	if s.schema5 {
+		var remainder *int16
+		if err := tx.QueryRow(ctx, `SELECT starts_at_submicro_ns FROM channel_deliveries WHERE id=$1`, id).Scan(&remainder); err != nil {
+			return entity.Fence{}, domain.ErrUnavailable
+		}
+		if remainder == nil {
+			return entity.Fence{}, domain.ErrConflict
+		}
+	}
 	var ordinal int
 	var predecessor *uuid.UUID
 	err = tx.QueryRow(ctx, `SELECT COALESCE(MAX(ordinal),0)+1 FROM delivery_attempts WHERE delivery_id=$1`, id).Scan(&ordinal)
@@ -153,7 +171,7 @@ type emailLocked struct {
 	outcome                      *entity.OutcomeEvidence
 }
 
-func emailLock(ctx context.Context, tx emailCandidateTx, f entity.Fence) (emailLocked, error) {
+func (s *EmailDeliveryCandidate) emailLock(ctx context.Context, tx emailCandidateTx, f entity.Fence) (emailLocked, error) {
 	var row emailLocked
 	if f.DeliveryID == uuid.Nil || f.AttemptID == uuid.Nil || f.OwnerID == uuid.Nil || f.Generation <= 0 {
 		return row, domain.ErrStaleFence
@@ -169,6 +187,16 @@ func emailLock(ctx context.Context, tx emailCandidateTx, f entity.Fence) (emailL
 	}
 	if err != nil {
 		return row, domain.ErrUnavailable
+	}
+	if s.schema5 {
+		var remainder *int16
+		if err := tx.QueryRow(ctx, `SELECT starts_at_submicro_ns FROM channel_deliveries WHERE id=$1`, f.DeliveryID).Scan(&remainder); err != nil {
+			return row, domain.ErrUnavailable
+		}
+		if remainder == nil || *remainder < 0 || *remainder > 999 {
+			return row, domain.ErrConflict
+		}
+		row.starts = row.starts.Add(time.Duration(*remainder) * time.Nanosecond)
 	}
 	// Fetch database time in a new statement after ALL owning row locks return.
 	// Outcome/recovery reads use the same serialized row without treating expiry as
@@ -203,7 +231,7 @@ func (s *EmailDeliveryCandidate) mutate(ctx context.Context, f entity.Fence, fn 
 		return domain.ErrUnavailable
 	}
 	defer emailRollback(tx)
-	row, err := emailLock(ctx, tx, f)
+	row, err := s.emailLock(ctx, tx, f)
 	if err != nil {
 		return err
 	}
@@ -324,7 +352,7 @@ func (s *EmailDeliveryCandidate) RecoverPrimary(ctx context.Context, f entity.Fe
 		return entity.AttemptState{}, domain.ErrUnavailable
 	}
 	defer emailRollback(tx)
-	row, err := emailLock(ctx, tx, f)
+	row, err := s.emailLock(ctx, tx, f)
 	if err != nil {
 		return entity.AttemptState{}, err
 	}
@@ -337,6 +365,90 @@ func (s *EmailDeliveryCandidate) RecoverPrimary(ctx context.Context, f entity.Fe
 	}
 	return result, nil
 }
+
+// ReadClaimedAttempt validates the complete binding under the original fence
+// and permits a genuinely committed claim with no Contest decision yet.
+func (s *EmailDeliveryCandidate) ReadClaimedAttempt(ctx context.Context, binding entity.ReminderBinding) (entity.AttemptState, error) {
+	if s == nil || !s.schema5 {
+		return entity.AttemptState{}, domain.ErrUnapproved
+	}
+	tx, err := s.begin(ctx)
+	if err != nil {
+		return entity.AttemptState{}, domain.ErrUnavailable
+	}
+	defer emailRollback(tx)
+	row, err := s.emailLock(ctx, tx, binding.Fence)
+	if err != nil {
+		return entity.AttemptState{}, err
+	}
+	if !row.matches(binding, binding.Fence) {
+		return entity.AttemptState{}, domain.ErrConflict
+	}
+	if err := emailCommit(ctx, tx); err != nil {
+		return entity.AttemptState{}, err
+	}
+	return entity.AttemptState{Decision: row.decision, Outcome: row.outcome}, nil
+}
+
+// AcknowledgedEmailOutcome lets a restarted worker resume retry scheduling
+// after a committed acknowledgement without another authority call.
+func (s *EmailDeliveryCandidate) AcknowledgedEmailOutcome(ctx context.Context, binding entity.ReminderBinding) (entity.AttemptState, bool, error) {
+	var state entity.AttemptState
+	var found bool
+	err := s.mutate(ctx, binding.Fence, func(tx emailCandidateTx, row emailLocked) error {
+		if !row.matches(binding, binding.Fence) {
+			return domain.ErrConflict
+		}
+		if row.outcome == nil {
+			return nil
+		}
+		outcome := *row.outcome
+		var revision *int64
+		var committed *time.Time
+		var pending bool
+		if err := tx.QueryRow(ctx, `SELECT report_pending,outcome_revision,contest_committed_at
+ FROM attempt_evidence WHERE id=$1`, outcome.ID).Scan(&pending, &revision, &committed); err != nil {
+			return domain.ErrUnavailable
+		}
+		if pending {
+			return nil
+		}
+		if revision == nil || *revision <= 0 || committed == nil || committed.IsZero() {
+			return domain.ErrConflict
+		}
+		outcome.OutcomeRevision, outcome.ContestCommittedAt = *revision, *committed
+		state = entity.AttemptState{Decision: row.decision, Outcome: &outcome}
+		found = true
+		return nil
+	})
+	if err != nil {
+		return entity.AttemptState{}, false, err
+	}
+	return state, found, nil
+}
+
+// AcknowledgeEmailReport records the authority's independent outcome revision
+// on the exact local evidence. Replaying the same acknowledgement is harmless.
+func (s *EmailDeliveryCandidate) AcknowledgeEmailReport(ctx context.Context, remote entity.OutcomeEvidence) error {
+	if s == nil || !s.schema5 || remote.OutcomeRevision <= 0 || remote.ContestCommittedAt.IsZero() {
+		return domain.ErrConflict
+	}
+	return s.mutate(ctx, remote.Binding.Fence, func(tx emailCandidateTx, row emailLocked) error {
+		local := remote
+		local.OutcomeRevision, local.ContestCommittedAt = 0, time.Time{}
+		if row.outcome == nil || !row.matches(remote.Binding, remote.Binding.Fence) ||
+			local.ID != row.outcome.ID || local.GrantID != row.outcome.GrantID ||
+			local.Outcome != row.outcome.Outcome || !local.RecordedAt.Equal(row.outcome.RecordedAt) {
+			return domain.ErrConflict
+		}
+		return emailExec(ctx, tx, `UPDATE attempt_evidence
+ SET outcome_revision=$2,contest_committed_at=$3,report_pending=false,report_next_at=NULL
+ WHERE id=$1 AND ((report_pending AND outcome_revision IS NULL)
+ OR (NOT report_pending AND outcome_revision=$2 AND contest_committed_at=$3))`,
+			remote.ID, remote.OutcomeRevision, remote.ContestCommittedAt)
+	})
+}
+
 func (s *EmailDeliveryCandidate) ScheduleKnownSafeRetry(ctx context.Context, f entity.Fence, next time.Time) error {
 	return s.mutate(ctx, f, func(tx emailCandidateTx, r emailLocked) error {
 		if r.outcome == nil || r.outcome.Outcome != entity.TransientNotAccepted || r.state != "transient_not_accepted" {
@@ -344,6 +456,16 @@ func (s *EmailDeliveryCandidate) ScheduleKnownSafeRetry(ctx context.Context, f e
 		}
 		if !r.now.Before(next) || !next.Before(r.starts) {
 			return domain.ErrDeadline
+		}
+		if s.schema5 {
+			var acknowledged bool
+			if err := tx.QueryRow(ctx, `SELECT NOT report_pending AND outcome_revision IS NOT NULL
+ FROM attempt_evidence WHERE id=$1`, r.outcome.ID).Scan(&acknowledged); err != nil {
+				return domain.ErrUnavailable
+			}
+			if !acknowledged {
+				return domain.ErrConflict
+			}
 		}
 		// This changes eligibility only. New Claim consumes budget, allocates a new fence
 		// and cites the exact predecessor; its existing grant can never be transferred.

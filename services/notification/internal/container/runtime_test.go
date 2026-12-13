@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go-judge-system/services/notification/internal/adapter/outbound/persistence/postgres"
 	"go-judge-system/services/notification/internal/domain/auth"
 	"go-judge-system/services/notification/internal/testkit"
 	"go.uber.org/zap"
@@ -33,7 +34,7 @@ func TestMinimumRuntimeRejectsMissingTrustBeforeStorageAccess(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			// A zero pool deliberately panics if the constructor reaches SQL before rejecting trust.
-			if _, err := NewRuntime(context.Background(), ":8084", tc.uri, tc.origin, &pgxpool.Pool{}, new(testkit.Revocations), tickets, tc.transport, zap.NewNop(), nil); err == nil {
+			if _, err := NewRuntime(context.Background(), ":8084", tc.uri, tc.origin, &pgxpool.Pool{}, postgres.SchemaVersion, new(testkit.Revocations), tickets, tc.transport, zap.NewNop(), nil); err == nil {
 				t.Fatal("insecure runtime accepted")
 			}
 		})

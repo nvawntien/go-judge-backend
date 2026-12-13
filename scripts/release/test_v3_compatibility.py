@@ -81,12 +81,16 @@ class V3Compatibility(unittest.TestCase):
                 self.assertNotIn('notification-service', payload['environments']['s3']['workloads'])
                 self.assertTrue(policy.OBSERVABILITY <= set(payload['images']))
 
-    def test_notification_schema4_preserves_receipt_binding(self):
-        payload = combined(4)
-        self.assertEqual(policy.verify_record(policy.envelope(payload, policy.ARTIFACT_V3)), payload)
-        for version in (True, 4.0, 5):
-            payload['versions']['notification'] = version
-            with self.subTest(version=version), self.assertRaises(ValueError):
+    def test_schema5_preserves_exact_source_binding(self):
+        mutations = {
+            'ci_source': lambda p: p['ci'].update(source='b' * 40),
+            'configuration_source': lambda p: p.update(configuration_revision='b' * 40),
+            'merge_source': lambda p: p['merge'].update(source='b' * 40),
+        }
+        for name, mutate in mutations.items():
+            payload = combined(5)
+            mutate(payload)
+            with self.subTest(name=name), self.assertRaises(ValueError):
                 policy.envelope(payload, policy.ARTIFACT_V3)
 
     def test_v3_versions_are_explicit_exact_integers_in_both_locations(self):

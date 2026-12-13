@@ -28,7 +28,7 @@ func (wallClock) Now() time.Time { return time.Now().UTC() }
 
 // NewRuntime binds only the reviewed Inbox and Realtime slice. The caller owns
 // database/Redis connections and certificate provisioning; no schema DDL runs here.
-func NewRuntime(ctx context.Context, address, gatewayURI, origin string, pool *pgxpool.Pool,
+func NewRuntime(ctx context.Context, address, gatewayURI, origin string, pool *pgxpool.Pool, version int,
 	revocations auth.Revocations, tickets *auth.Tickets, transport *tls.Config, logger *zap.Logger, registry *metrics.Registry,
 ) (*App, error) {
 	uri, err := url.Parse(gatewayURI)
@@ -42,7 +42,7 @@ func NewRuntime(ctx context.Context, address, gatewayURI, origin string, pool *p
 	}
 	startup, stopStartup := context.WithTimeout(ctx, 5*time.Second)
 	defer stopStartup()
-	if err := postgres.VerifySchema(startup, pool); err != nil {
+	if err := postgres.VerifySchemaVersion(startup, pool, version); err != nil {
 		return nil, err
 	}
 	clock := wallClock{}

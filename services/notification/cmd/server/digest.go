@@ -32,12 +32,12 @@ func enableDigest(ctx context.Context, app *container.App, pool *pgxpool.Pool, g
 		return err
 	}
 	problemTarget := getenv("NOTIFICATION_DIGEST_PROBLEM_TARGET")
-	problemTLS, err := digestAuthorityTLS(problemTarget, getenv("NOTIFICATION_DIGEST_PROBLEM_CA_FILE"), identity)
+	problemTLS, err := privateAuthorityTLS(problemTarget, getenv("NOTIFICATION_DIGEST_PROBLEM_CA_FILE"), identity)
 	if err != nil {
 		return err
 	}
 	authTarget := getenv("NOTIFICATION_DIGEST_AUTH_TARGET")
-	authTLS, err := digestAuthorityTLS(authTarget, getenv("NOTIFICATION_DIGEST_AUTH_CA_FILE"), identity)
+	authTLS, err := privateAuthorityTLS(authTarget, getenv("NOTIFICATION_DIGEST_AUTH_CA_FILE"), identity)
 	if err != nil {
 		return err
 	}
@@ -46,11 +46,11 @@ func enableDigest(ctx context.Context, app *container.App, pool *pgxpool.Pool, g
 	})
 }
 
-func digestAuthorityTLS(target, caFile string, identity tls.Certificate) (*tls.Config, error) {
+func privateAuthorityTLS(target, caFile string, identity tls.Certificate) (*tls.Config, error) {
 	host, port, err := net.SplitHostPort(target)
 	portNumber, portErr := strconv.Atoi(port)
 	if err != nil || host == "" || portErr != nil || portNumber < 1 || portNumber > 65535 {
-		return nil, errors.New("invalid Notification Digest authority target")
+		return nil, errors.New("invalid Notification private authority target")
 	}
 	pem, err := os.ReadFile(caFile)
 	if err != nil {
@@ -58,7 +58,7 @@ func digestAuthorityTLS(target, caFile string, identity tls.Certificate) (*tls.C
 	}
 	roots := x509.NewCertPool()
 	if !roots.AppendCertsFromPEM(pem) {
-		return nil, errors.New("invalid Notification Digest authority roots")
+		return nil, errors.New("invalid Notification private authority roots")
 	}
 	return &tls.Config{
 		MinVersion:   tls.VersionTLS13,

@@ -111,7 +111,7 @@ func TestCommittedModerationBrokerDurability(t *testing.T) {
 	fixture, pool := invariantPool(t, false)
 	ctx, cancel := context.WithTimeout(fixture, 60*time.Second)
 	defer cancel()
-	if err := VerifySchema(ctx, pool); err != nil {
+	if err := VerifySchemaVersion(ctx, pool, DeliverySchemaVersion); err != nil {
 		t.Fatal("Notification schema or fixture role mismatch")
 	}
 	decoder, err := base.NewDecoder(os.DirFS(testkit.EventAssets()))
