@@ -636,8 +636,8 @@ CREATE DATABASE notification_db;
             notification_dsn='host=127.0.0.1 port=5432 user=postgres dbname=notification_db sslmode=disable connect_timeout=2'
             self.docker('notification_goose_up','exec','-e','PGPASSWORD',self.name,'/fixture/goose','-dir','/fixture/notification-migrations','postgres',notification_dsn,'up',limit=50)
             self.env.update(NOTIFICATION_TEST_PASSWORD=notification_password,NOTIFICATION_TEST_SOURCE=source)
-            role_sql='\\getenv pw NOTIFICATION_TEST_PASSWORD\n\\getenv marker NOTIFICATION_TEST_SOURCE\n'+(self.root/'scripts/notification/fixture-roles.sql').read_text()
-            self.docker('notification_runtime_role','exec','-i','-e','NOTIFICATION_TEST_PASSWORD','-e','NOTIFICATION_TEST_SOURCE',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db',input=role_sql,limit=10)
+            role_sql='\\getenv pw NOTIFICATION_TEST_PASSWORD\n'+(self.root/'scripts/notification/fixture-roles.sql').read_text()
+            self.docker('notification_runtime_role','exec','-i','-e','NOTIFICATION_TEST_PASSWORD',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-v','marker=AstraCode disposable Notification fixture:'+source,'-U','postgres','-d','notification_db',input=role_sql,limit=10)
             history=self.docker('notification_history','exec',self.name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','notification_db','-qAt','-c','SELECT string_agg(version_id::text,\',\' ORDER BY id) FROM goose_db_version WHERE is_applied',limit=5).strip()
             expected_history=','.join(str(i) for i in range(len(notification_migrations)+1))
             if history!=expected_history:raise FixtureFailure('Notification owning migration history differs')
