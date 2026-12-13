@@ -135,3 +135,18 @@ decision from Contest on restart, including observation, reason and retry hint. 
 these fields from the SQL projection or use the projection alone for execution or replacement.
 A deferred decision may advance only at a higher revision. Terminal evidence is immutable.
 Outcomes, launch and successor allocation remain separate. No migration or route changes.
+
+### E02 deferred reevaluation and outcome acknowledgement (NON-BREAKING)
+
+ReevaluateInApp first observes the original binding and persists that decision. Only a
+DEFERRED_NO_GRANT response may enter ReserveReevaluation. On the locked primary require
+the original worker, matching durable revision, claimed state, live lease, eligibility
+time and retry hint. Advance next_eligible_at for bounded backoff without changing
+the fence or replenishing budgets. Limit the entire operation to five seconds, including
+at most one Observe, one Authorize and one recovery Observe. No new attempt or launch.
+
+ReportAndAcknowledge uses the existing primary reader to recover the committed Inbox
+winner before reporting. Persist the separate Contest outcome revision and commit time
+through AcknowledgeInApp only for that exact durable outcome. An identical acknowledgement
+is idempotent. Uncertain persistence requires a primary reread. Keep the reader read-only,
+do not infer rollback from missing evidence and leave the E04 execution gate closed.

@@ -61,6 +61,19 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 		t.Fatalf("intake state deliveries/precise/aliases/inbox/receipts/revision=%d/%d/%d/%d/%d/%d: %v", deliveries, exact, aliases, inbox, receipts, revision, err)
 	}
 
+	isolateEmailSibling := func(t *testing.T, revision int64) {
+		t.Helper()
+		// The next registered group scans all due email obligations in this
+		// database. Prove the sibling is untouched, then defer only this fixture's
+		// email row beyond selection without changing its identity or history.
+		tag, err := pool.Exec(ctx, `UPDATE channel_deliveries SET next_eligible_at=expires_at
+ WHERE contest_id=$1 AND recipient_id=$2 AND schedule_revision=$3 AND channel='email'
+ AND state='pending' AND fence=0 AND retry_budget=2 AND owner_id IS NULL
+ AND next_eligible_at=remind_at`, contest, recipient, revision)
+		if err != nil || tag.RowsAffected() != 1 {
+			t.Fatalf("expected one untouched email sibling: %v", err)
+		}
+	}
 	t.Run("first_in_app_admission", func(t *testing.T) {
 		store := InAppAdmission{Pool: pool}
 		if _, _, err := store.AdmitFirst(ctx, first, uuid.New()); err != domain.ErrStaleFence {
@@ -157,15 +170,100 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 			t.Fatalf("attempts=%d spent=%d effects=%d err=%v", attempts, spent, effects, err)
 		}
 
-		// The next registered group scans all due email obligations in this
-		// database. Prove the sibling is untouched, then defer only this fixture's
-		// email row beyond selection without changing its identity or history.
-		tag, err := pool.Exec(ctx, `UPDATE channel_deliveries SET next_eligible_at=expires_at
- WHERE contest_id=$1 AND recipient_id=$2 AND schedule_revision=$3 AND channel='email'
- AND state='pending' AND fence=0 AND retry_budget=2 AND owner_id IS NULL
- AND next_eligible_at=remind_at`, contest, recipient, normal.ScheduleRevision)
-		if err != nil || tag.RowsAffected() != 1 {
-			t.Fatalf("expected one untouched email sibling: %v", err)
+		isolateEmailSibling(t, normal.ScheduleRevision)
+	})
+	t.Run("deferred_to_grant_and_durable_report", func(t *testing.T) {
+		var now time.Time
+		if err := pool.QueryRow(ctx, "SELECT clock_timestamp()").Scan(&now); err != nil {
+			t.Fatal(err)
 		}
+		due := now.Add(45*time.Second + 789*time.Nanosecond).UTC()
+		fact := makeReminder(uuid.New(), due)
+		fact.ScheduleRevision += 2
+		if _, err := commit(fact, 6); err != nil {
+			t.Fatal(err)
+		}
+		store := InAppAdmission{Pool: pool}
+		f, fresh, err := store.AdmitFirst(ctx, fact, uuid.New())
+		if err != nil || !fresh {
+			t.Fatalf("first admission: %v", err)
+		}
+		b := entity.ReminderBinding{Fence: f, ContestID: contest, ScheduleRevision: fact.ScheduleRevision, ReminderID: fact.ReminderID, RecipientID: recipient, StartsAt: due, Channel: entity.InApp, Kind: entity.ThirtyMinute}
+		d := entity.ReminderDecision{Binding: b, Decision: entity.DecisionDeferred, Category: entity.ScheduleUnconfirmed, Revision: 1, ObservedAt: now}
+		if err := store.StoreDecisionCAS(ctx, f, d); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.ReserveReevaluation(ctx, d); err != nil {
+			t.Fatal(err)
+		}
+		grant := entity.Grant{ID: uuid.New(), AuthorizedAt: now, StartsAt: due, NotAfter: now.Add(30 * time.Second)}
+		d = entity.ReminderDecision{Binding: b, Decision: entity.DecisionGranted, Category: entity.Eligible, Revision: 2, ObservedAt: now, Grant: &grant}
+		if err := store.StoreDecisionCAS(ctx, f, d); err != nil {
+			t.Fatal(err)
+		}
+		recovered, created, err := (InAppAdmission{Pool: pool}).AdmitFirst(ctx, fact, uuid.New())
+		if err != nil || created || recovered != f {
+			t.Fatalf("lost grant identity: %v", err)
+		}
+		if err := store.StoreDecisionCAS(ctx, f, d); err != nil {
+			t.Fatal(err)
+		}
+		reader, err := NewInAppPrimaryReader(pool, fact, d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		prior, err := reader.RecoverPrimary(ctx, f)
+		if err != nil || prior.Outcome != nil || prior.Decision.Grant == nil || prior.Decision.Grant.ID != grant.ID {
+			t.Fatalf("grant recovery: %v", err)
+		}
+
+		// Synthetic committed history only. Never run the physical executor or
+		// infer that this fixture proves the exclusive commit deadline.
+		inboxID, outcomeID := uuid.New(), uuid.New()
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer tx.Rollback(ctx)
+		if _, err = tx.Exec(ctx, `INSERT INTO inbox_items
+ (id,recipient_id,kind,effect_key,occurred_at,created_at,delivery_id,delivery_channel,contest_id,schedule_revision,starts_at,attempt_id,authorization_id)
+ SELECT $1,recipient_id,'contest_starting_soon',$2,$3,$3,id,channel,contest_id,schedule_revision,starts_at,$4,$5
+ FROM channel_deliveries WHERE id=$6`, inboxID, inboxID.String(), now, f.AttemptID, grant.ID, f.DeliveryID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err = tx.Exec(ctx, `INSERT INTO attempt_evidence
+ (id,attempt_id,channel,decision_revision,authorization_id,outcome,recorded_at,inbox_id)
+ VALUES($1,$2,'in_app',2,$3,'effect_committed',$4,$5)`, outcomeID, f.AttemptID, grant.ID, now, inboxID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err = tx.Exec(ctx, "UPDATE channel_deliveries SET state='effect_committed' WHERE id=$1", f.DeliveryID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err = tx.Exec(ctx, "UPDATE recipient_state SET version=version+1 WHERE recipient_id=$1", recipient); err != nil {
+			t.Fatal(err)
+		}
+		if err = tx.Commit(ctx); err != nil {
+			t.Fatal(err)
+		}
+		local, err := reader.RecoverPrimary(ctx, f)
+		if err != nil || local.Outcome == nil || local.Outcome.ID != outcomeID || local.Outcome.OutcomeRevision != 0 {
+			t.Fatalf("local winner: %v", err)
+		}
+		local.Outcome.OutcomeRevision = 11
+		local.Outcome.ContestCommittedAt = now.Add(time.Second)
+		for range 2 {
+			if err = store.AcknowledgeInApp(ctx, local); err != nil {
+				t.Fatal(err)
+			}
+		}
+		local.Outcome.OutcomeRevision++
+		if err = store.AcknowledgeInApp(ctx, local); err != domain.ErrStaleFence {
+			t.Fatalf("conflicting report: %v", err)
+		}
+		final, err := reader.RecoverPrimary(ctx, f)
+		if err != nil || final.Outcome == nil || final.Outcome.OutcomeRevision != 11 || final.Decision.Revision != 2 || !final.Outcome.ContestCommittedAt.Equal(now.Add(time.Second)) {
+			t.Fatalf("lost acknowledgement: %v", err)
+		}
+		isolateEmailSibling(t, fact.ScheduleRevision)
 	})
 }
