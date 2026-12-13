@@ -16,7 +16,7 @@ Accountable role: Central authorization owner. Prerequisites: foundation. One ow
 
 **E03 — Implement logical aliases and independent channel coordinator.** Own `inbound/kafka/reminder*.go; postgres/reminder*.go`. Acceptance: Normal/catch-up same tuple; per-channel uniqueness; contiguous shared partition frontier and replay effects; no Contest server.
 
-**E04 — Implement local in-app transaction recovery/deadline barrier.** Own `reminder in-app adapter; shared transaction port`. Acceptance: Strict commit cutoff, rollback/fenced-primary proof vs RECOVERING; no SMTP indeterminate state for local effect; gate execution if bound unproven.
+**E04 — Implement local in-app transaction recovery/deadline barrier.** Own `reminder in-app adapter; shared transaction port`. Acceptance: Strict admission cutoff, rollback/fenced-primary proof vs RECOVERING; no SMTP indeterminate state for local effect; gate execution if bound unproven.
 
 **E05 — Verify typed outcomes and durable native recovery.** Own `own reminder/client/SQL tests`. Acceptance: R01/R02 matrix plus lost report/Resolve-stored-outcome, full-binding mismatch, out-of-order revision/conflicting evidence; real remote serialization not claimed.
 
@@ -49,7 +49,7 @@ M2-01 owns every Contest server/transaction/scheduler; no server functionality i
 | E01 / own Gate1 and Foundation | Freeze candidate ReminderAuthorizationService with Contest/Notification/Platform review, then pinned generation; map existing ReminderAuthority Authorize/Resolve/RecordOutcome DTOs | Exact binding/decision/grant/outcome/channel/revision/timestamp validation and sanitized failure semantics; no unapproved clients |
 | E02 / E01 | Persist one attempt binding before authorize; recover the same attempt on uncertain RPC result; seal only through authoritative no-grant proof | Lost grant response, immutable grant recovery, deferred no-grant reevaluation, definitive denial, unresolved predecessor, authorize-versus-seal, lost outcome report and Resolve recovery |
 | E03 / E02 | Reuse EffectUnitOfWork, logical reminder aliases, per-channel uniqueness and contiguous generation-fenced partition frontier | Duplicate fact, different event IDs for one reminder, old revision, normal/catch-up aliases, expired event, independent channel failure and out-of-order replay |
-| E04 / E02–E03 | Implement InAppExecutor.CommitAuthorized and DeadlineBarrier with durable uniqueness and primary recovery; never borrow SMTP uncertainty for a recoverable local effect | Exclusive deadline, known rollback, uncertain COMMIT/RECOVERING and fenced primary recovery; strict commit bound remains gated until actual proof |
+| E04 / E02–E03 | Implement InAppExecutor.CommitAuthorized and DeadlineBarrier with durable uniqueness and primary recovery; never borrow SMTP uncertainty for a recoverable local effect | Exclusive deadline, known rollback, uncertain COMMIT/RECOVERING and fenced primary recovery; serialized admission remains gated until actual proof |
 | E05 / E01–E04 | Typed state/outcome tests plus actual owning SQL and later joint remote tests | Full binding/fence mismatch, decision versus outcome revision, conflicting response, channel/outcome mismatch, delayed/stale worker and report idempotency |
 | E06 / E05 | Publish client-ready exact source/doubles and separate M2-01 joint acceptance checklist | A mock-ready client can enable server development, while real serialization/deadline/security/physical fencing and activation remain pending |
 
@@ -78,7 +78,7 @@ Proposal: strict OpenSpec, current permanent contracts/lifecycle, candidate desc
 ADR/event/schema invariants and scope checks. After authorized Apply: deterministic unit/recovery matrix,
 Go1.25.8 race/vet and repository quick/full; then actual committed SQL/clock/fence tests registered under the
 existing supervisor with separate resource authority. Finally joint Contest server serialization/security
-and channel-specific real recovery. Unit fixtures never establish physical commit-before-deadline proof.
+and channel-specific real recovery. Unit fixtures cannot prove serialized admission or failover behavior.
 Workers stay off when any applicable bound cannot be established. No resource or remote execution now.
 
 
@@ -202,26 +202,31 @@ precedence and must be recovered through the original primary reader. A lost
 rollback response, failed closure or ambiguous commit leaves the attempt in
 recovery until linked evidence is available. Absence alone never closes it.
 
-#### Proposed ADR-0014 amendment for owner review
+#### Accepted ADR-0014 amendment for InApp (2026-12-13)
 
-The current deployment provides no guaranteed upper bound on the interval from
-the last SQL clock check through PostgreSQL WAL durability. A paused backend or
-storage stall can cross the cutoff after all checks. Cancelling the client does
-not revoke a commit already in progress. The existing strict durability rule
-continues to apply until an amendment is accepted.
+The previous rollback-only experiment remains historical. Schema six adds
+a restricted owning routine and immutable admission evidence. Use the final
+serialized decision in a transaction that commits. After all locks, validate
+the original delivery, grant, decision, recipient, alias and first-attempt
+fence and stage all effect writes. Reject an invalid, stale or regressing
+primary clock and require admission plus conservative skew strictly before
+the earliest grant, start, lease and caller deadline. Clock validity must
+also extend beyond that adjusted instant. Store admission, cutoff and grant
+with the winner. A separate writer can only execute the routine. Keep the
+application runtime unable to create winners directly.
 
-For in-app only, consider defining eligibility at the **last serialized database
-decision** of a transaction that eventually commits. Keep the existing
-exclusive minimum of grant, start, caller and lease deadlines. Use a future
-owning migration to encapsulate the writes in a restricted database routine
-and store an immutable admission timestamp, cutoff and grant ID with the
-outcome. After all row locks, writes and immediate constraint checks, perform a
-final database clock comparison with the verified skew margin and abort on
-equality, lateness or invalid clock health. Deny direct execution by other roles.
-A committed decision could become visible after cutoff, including after contest
-start. An uncertain response stays in recovery. Monitor late acknowledgements,
-preserve the original winner and never renew its grant or retry the effect.
-This changes the product guarantee and requires explicit ADR and OpenSpec
-approval plus real lock, cancellation, WAL-stall, restart and failover tests
-before activation. If strict durability remains mandatory, require a database
-commit primitive that enforces the cutoff at durable commit or leave delivery off.
+The Go adapter takes a dedicated pool, original fact and decision, owner and
+bounded clock observation. Resolve uncertainty only on the fenced writable
+primary. A lost reply, missing row, cancellation or failover alone cannot
+authorize replacement. Observe late commit replies and durable reports separately.
+Show the absolute instant of the bound schedule, changing to started when
+that time passes even while the Inbox stays open. No compensating delivery.
+Email is unchanged. No runtime activation before E04–E06 and independent review.
+
+The single unselected Goose migration is kept under contracts/postgres until
+schema promotion. The deployed prefix remains 1–5. Assemble 1–5 unchanged
+followed by 00006 for isolated tests. An owner grants routine execution only
+to the dedicated writer. Neither that writer nor an additional runtime feature
+is provisioned by this change. The adapter accepts a trusted primary clock
+sample valid for at most 30 seconds. Use positive skew rounded up and cutoffs
+rounded down to PostgreSQL precision. No default health sample exists.
