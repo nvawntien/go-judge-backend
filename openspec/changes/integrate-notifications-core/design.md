@@ -750,3 +750,12 @@ An occupied binding must already match exactly. Reject unexpected ownership,
 stale resource versions and failed readback. Keep CA signing keys outside these
 bindings. Issuer, chain, expiry, login and ACL verification remain mandatory.
 This mode does not create Secrets, affect the default profile or start clients.
+
+### I05 retained Judge transport compatibility (NON-BREAKING)
+
+Submission SHALL use the existing [J23 dead-letter representation](../../specs/judging/spec.md#requirement-j23-dead-letter-record-retention)
+on the shared Judge DLT. When a failed result has invalid JSON or invalid UTF-8, preserve its exact bytes as a
+base64 string with `original_value_encoding` set to `base64`. Otherwise retain embedded JSON without a marker.
+Preserve the source coordinates, key, error and retry count. A failed publication holds the partition.
+On redelivery, acknowledge the result only after the broker accepts the DLT record. No changes to Judge
+jobs, results, business events, attempt correlation or topic permissions are required.
