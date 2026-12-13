@@ -1,9 +1,12 @@
 package grpc
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"net"
 	"sync"
+	"time"
 
 	"go-judge-system/pkg/config"
 	sharedgrpc "go-judge-system/pkg/grpc"
@@ -49,7 +52,7 @@ func (s *Server) Start() error {
 			close(s.ready)
 		}
 	})
-	if err := s.server.Serve(listener); err != nil {
+	if err := s.server.Serve(listener); err != nil && !errors.Is(err, googlegrpc.ErrServerStopped) {
 		return fmt.Errorf("serve gRPC on %s: %w", s.address, err)
 	}
 
@@ -59,3 +62,38 @@ func (s *Server) Start() error {
 func (s *Server) Ready() <-chan struct{} { return s.ready }
 
 func (s *Server) Stop() { s.server.GracefulStop() }
+
+// Shutdown reserves part of the shutdown window to close transports if
+// handlers cannot drain. A handler that ignores cancellation cannot hold the
+// application past the deadline.
+func (s *Server) Shutdown(ctx context.Context) error {
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		return errors.New("gRPC shutdown requires a deadline")
+	}
+	reserve := min(time.Second, max(0, time.Until(deadline)/10))
+	grace, cancel := context.WithDeadline(ctx, deadline.Add(-reserve))
+	defer cancel()
+
+	drained := make(chan struct{})
+	go func() {
+		defer close(drained)
+		s.server.GracefulStop()
+	}()
+	select {
+	case <-drained:
+		return nil
+	case <-grace.Done():
+	}
+
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		s.server.Stop()
+	}()
+	select {
+	case <-stopped:
+	case <-ctx.Done():
+	}
+	return grace.Err()
+}

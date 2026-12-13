@@ -74,6 +74,17 @@ The website SHALL expose /quizzes/[id] using the existing authenticated QuizPrac
 - **WHEN** the Quiz API returns an unavailable response
 - **THEN** the page displays an unavailable message without a question, answer options or result
 
+### Requirement: Prepared owning Quiz composition
+The Problem composition SHALL reuse the owning QuizEvaluation as both Reader and Attempts. Prepared Quiz route registration SHALL use the existing Problem Router and authentication middleware; GET SHALL validate a present gateway identity and POST SHALL require verified authentication before body parsing. Responses, including authentication denials, SHALL carry no-store. Default production composition SHALL remain unregistered until owning schema, publication and gateway prerequisites are ready.
+
+#### Scenario: Invalid session on a public detail request
+- **WHEN** a caller supplies gateway identity for a revoked session
+- **THEN** the prepared GET route rejects it through existing session validation rather than silently treating it as a guest
+
+#### Scenario: Default startup before owning readiness
+- **WHEN** the unchanged default Wire provider constructs the Problem Router
+- **THEN** no Quiz API routes are installed
+
 ### Requirement: Original committed Quiz practice recovery
 Qualified correct DSA Quiz facts SHALL be recovered in bounded pages using original committed event bytes, Kafka key, stable identities and SHA256. Capture SHALL share the owning answer/Outbox transaction and use a commit-safe contiguous cursor. Coverage SHALL explicitly exclude unrecorded pre-cutover history. Later visibility/revision changes SHALL NOT revoke earned credit, while interactive access rules remain enforced.
 
