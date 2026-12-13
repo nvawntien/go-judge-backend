@@ -228,6 +228,33 @@ describe('scoped notification API requests and pagination', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [{ page: 2 }, {}],
+    [{ limit: 10 }, {}],
+    [{}, { total: 0, total_pages: 0, unread_count: 0 }],
+    [{}, { total_pages: 2 }],
+    [{}, { unread_count: 2 }],
+    [{}, { items: [] }],
+  ])('rejects mismatched or inconsistent results for %j with %j', async (query, response) => {
+    fetchMock.mockResolvedValueOnce(Response.json(makeInboxPayload(response)));
+    const api = createScopedNotificationApi(makeCredentialSource());
+    await expect(api.listMyNotifications(query)).rejects.toMatchObject({
+      detail: { kind: 'malformed_response', retryable: false },
+    });
+  });
+
+  it('accepts empty pages past the end with the owner-wide unread count', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json(makeInboxPayload({ page: 2, items: [] })));
+    const api = createScopedNotificationApi(makeCredentialSource());
+    await expect(api.listMyNotifications({ page: 2 })).resolves.toMatchObject({
+      page: 2,
+      items: [],
+      total: 1,
+      total_pages: 1,
+      unread_count: 1,
+    });
+  });
+
   it('fetches unread-count and sends exact mark-read body', async () => {
     fetchMock
       .mockResolvedValueOnce(

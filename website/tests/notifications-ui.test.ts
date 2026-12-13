@@ -313,6 +313,9 @@ describe('Notification Inbox UI', () => {
     ).toEqual(['/contributions/104']);
     expect(view!.container.textContent).toContain('9223372036854775807');
     expect(view!.container.textContent).not.toContain('View review details');
+    const notices = view!.container.querySelectorAll('ul[aria-label="Notification list"] > li');
+    expect(notices).toHaveLength(3);
+    for (const row of notices) expect(row.textContent).toContain('Review details are unavailable.');
     expect(fetch).not.toHaveBeenCalled();
     expect(api.markMyNotificationRead).not.toHaveBeenCalled();
   });
