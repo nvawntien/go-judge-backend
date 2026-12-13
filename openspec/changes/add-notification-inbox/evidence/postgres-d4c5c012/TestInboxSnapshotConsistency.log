@@ -1,0 +1,15 @@
+=== RUN   TestInboxSnapshotConsistency
+=== RUN   TestInboxSnapshotConsistency/missing_recipient_state_returns_version_zero_without_write
+=== RUN   TestInboxSnapshotConsistency/ordering_digest_visibility_and_maxint64_values
+=== RUN   TestInboxSnapshotConsistency/repeatable_read_list_during_insert
+=== RUN   TestInboxSnapshotConsistency/repeatable_read_list_during_read
+=== RUN   TestInboxSnapshotConsistency/repeatable_read_count_during_insert
+=== RUN   TestInboxSnapshotConsistency/repeatable_read_count_during_read
+--- PASS: TestInboxSnapshotConsistency (0.08s)
+    --- PASS: TestInboxSnapshotConsistency/missing_recipient_state_returns_version_zero_without_write (0.00s)
+    --- PASS: TestInboxSnapshotConsistency/ordering_digest_visibility_and_maxint64_values (0.02s)
+    --- PASS: TestInboxSnapshotConsistency/repeatable_read_list_during_insert (0.02s)
+    --- PASS: TestInboxSnapshotConsistency/repeatable_read_list_during_read (0.01s)
+    --- PASS: TestInboxSnapshotConsistency/repeatable_read_count_during_insert (0.00s)
+    --- PASS: TestInboxSnapshotConsistency/repeatable_read_count_during_read (0.00s)
+PASS

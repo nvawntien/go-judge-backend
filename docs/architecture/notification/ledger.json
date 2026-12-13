@@ -261,8 +261,8 @@
         "NC-02"
       ],
       "skip_specs": false,
-      "status": "Proposed",
-      "gate1": "pending",
+      "status": "Implementing",
+      "gate1": "approved",
       "gate2": "pending",
       "merge_commit": null,
       "archive_commit": null,
@@ -334,19 +334,37 @@
         "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
       },
       "head_sha": null,
-      "gate1_sha": null,
-      "history": [],
+      "gate1_sha": "978605a6b0ff4270192c59df70fcae08360defe9",
+      "history": [
+        {
+          "from": "Proposed",
+          "to": "Gate1Approved",
+          "evidence": "inbox-gate1",
+          "at": "2026-12-07T15:37:04.582349Z"
+        },
+        {
+          "from": "Gate1Approved",
+          "to": "Implementing",
+          "evidence": "inbox-apply",
+          "at": "2026-12-07T15:37:04.582349Z"
+        }
+      ],
       "receipts": {
-        "gate1": null,
+        "gate1": "inbox-gate1",
         "gate2": null,
         "ci": null,
         "merge": null,
         "staging": null,
         "archive": null,
-        "apply_authorization": null,
+        "apply_authorization": "inbox-apply",
         "archive_authorization": null
       },
-      "contract_refs": {},
+      "contract_refs": {
+        "notification-rest": {
+          "revision": "notification-rest-r1",
+          "sha256": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340"
+        }
+      },
       "readiness_evidence": [],
       "task_evidence_path": "docs/architecture/notification/children/add-notification-inbox.json"
     },
@@ -1824,6 +1842,32 @@
       "scope": "Auth-owner approval and bounded isolated S01–S04 source Apply; no other owner readiness, GitHub approval, merge or deployment",
       "synthetic": false,
       "change_id": "extract-shared-smtp-transport"
+    },
+    "inbox-gate1": {
+      "kind": "gate1_review",
+      "subject_sha": "978605a6b0ff4270192c59df70fcae08360defe9",
+      "reference": "https://github.com/nvawntien/astracode/pull/99#issuecomment-7487200777",
+      "verified_by": "Codex recording explicit Orchestrator instruction",
+      "verified_at": "2026-12-07T15:37:04.582349Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "A01\u2013A04 local implementation; independent reviewer identity not supplied; not a GitHub approval",
+      "synthetic": false,
+      "change_id": "add-notification-inbox",
+      "author": "Codex 4 (proposal checkpoint)",
+      "reviewer": "Orchestrator reporting independent technical review PASS; reviewer identity not supplied"
+    },
+    "inbox-apply": {
+      "kind": "apply_authorization",
+      "subject_sha": "978605a6b0ff4270192c59df70fcae08360defe9",
+      "reference": "https://github.com/nvawntien/astracode/pull/99#issuecomment-7487200777",
+      "verified_by": "Codex recording explicit Orchestrator instruction",
+      "verified_at": "2026-12-07T15:37:04.582349Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "A01\u2013A04 local implementation; independent reviewer identity not supplied; not a GitHub approval",
+      "synthetic": false,
+      "change_id": "add-notification-inbox"
     }
   },
   "adrs": {

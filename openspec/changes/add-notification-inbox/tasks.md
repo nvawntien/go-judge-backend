@@ -5,7 +5,7 @@ Use the [developer workflow](../../../docs/process/workflow.md) for implementati
 DEV-READY and Gate1/Apply references below describe the original scope. The shared-host hold
 and resource limits remain in force. Use only registered fixtures within the approved scope.
 
-- [ ] 1.1 A01 Implement one-snapshot page/unread/version queries. Verify: TestInboxSnapshotConsistency races insert/read/list; one shared owner/digest predicate before totals/pagination; empty page and exact decimal version. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.1 A01 Implement one-snapshot page/unread/version queries. Verify: TestInboxSnapshotConsistency races insert/read/list; one shared owner/digest predicate before totals/pagination; empty page and exact decimal version. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-02; API-01/02/03/10/11/14. Depends on frozen InboxStore/schema2; DEV-READY local source is eligible only after child Gate1/Apply. Actual SQL is separately gated.
 
@@ -14,7 +14,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Own empty/multiple/tied-date pages; common owner/digest filter; missing recipient; exact maxint64 version and subject>2^53; invalid/overflowing pagination; DB unavailable/cancel/rollback. Race insert/read with list: rows,total,page,unread_count,version must be from one REPEATABLE READ snapshot. Real SQL isolation evidence is required, not only mock query ordering.
 
 
-- [ ] 1.2 A02 Implement three owned REST operations using shared Actor policy. Verify: API-01..05/10/11; malformed/foreign/staff/anonymous cases; no current-role RPC or custom authorization copy. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.2 A02 Implement three owned REST operations using shared Actor policy. Verify: API-01..05/10/11; malformed/foreign/staff/anonymous cases; no current-role RPC or custom authorization copy. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-02; API-01..05/10/11/14. Frozen Actor/InboxStore and REST r1; fake stores allow independent handlers before actual SQL.
 
@@ -23,7 +23,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Positive r1 envelopes/Cache-Control and empty inbox; anonymous/spoofed/missing/expired actor, unsupported role, unavailable revocation; repeated/unknown/empty query, page0/limit101; false/null/extra/trailing read body; malformed UUID; identical404 for foreign/missing/hidden even staff; safe503/500 and no invalid-input port mutation.
 
 
-- [ ] 1.3 A03 Implement idempotent read with current snapshot response. Verify: TestReadRetryAfterMutation retains first read_at, no second version bump; returns current coherent version/unread_count after insert/read races. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.3 A03 Implement idempotent read with current snapshot response. Verify: TestReadRetryAfterMutation retains first read_at, no second version bump; returns current coherent version/unread_count after insert/read races. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-02; API-04/05/12/14. A01 locking/snapshot contract and A02 wire shape; local code/doubles under DEV-READY, actual SQL resource-gated.
 
