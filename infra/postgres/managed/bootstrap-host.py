@@ -8,7 +8,7 @@ import subprocess
 from coordinator import OWNERS, password_verifier, profiles
 
 
-def bootstrap(system_id, secrets, contract_version=1, auth_private=False):
+def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submission_private=False):
     owners=profiles.owners(contract_version)
     if not re.fullmatch(r"[0-9]+", system_id):
         raise ValueError("expected PostgreSQL system identifier")
@@ -46,16 +46,19 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False):
             timeout=180,
         )
 
-    if auth_private:
+    if auth_private or submission_private:
+        if auth_private and submission_private:
+            raise ValueError("select one owning private provisioning mode")
+        owner = "auth" if auth_private else "submission"
         credentials = {
             "auth_review_account_service": "auth-review-account",
             "auth_directory_service": "auth-directory",
             "auth_email_recipient_service": "auth-email-recipient",
-        }
-        # Preflight the entire bundle before starting any SQL. Public Auth is
+        } if auth_private else {"submission_review_solve_service": "submission-review-solve"}
+        # Preflight the entire bundle before starting any SQL. The public login is
         # an input to the distinctness check only and is not rotated here.
         values = []
-        for name in ("auth", *credentials.values()):
+        for name in (owner, *credentials.values()):
             private = secrets / name
             if private.is_symlink() or private.stat().st_mode & 0o077:
                 raise ValueError("private operator credential file required")
@@ -64,10 +67,10 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False):
                 raise ValueError("expected generated managed password")
             values.append(value)
         if len(set(values)) != len(values):
-            raise ValueError("Auth private credentials must be distinct")
+            raise ValueError("private credentials must be distinct")
         for login, credential in credentials.items():
-            psql("astra_bootstrap_auth", "runtime-login.sql",
-                 {"auth_private_login": login}, credential)
+            psql("astra_bootstrap_" + owner, "runtime-login.sql",
+                 {"private_login": login}, credential)
         return
 
     psql("astra_bootstrap", "bootstrap.sql", {})
@@ -82,8 +85,10 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--contract-version",type=int,choices=(1,2,3),default=1)
-    parser.add_argument("--auth-private", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--auth-private", action="store_true")
+    mode.add_argument("--submission-private", action="store_true")
     parser.add_argument("--system-id", required=True)
     parser.add_argument("--credential-directory", required=True, type=Path)
     args = parser.parse_args()
-    bootstrap(args.system_id, args.credential_directory, args.contract_version, args.auth_private)
+    bootstrap(args.system_id, args.credential_directory, args.contract_version, args.auth_private, args.submission_private)
