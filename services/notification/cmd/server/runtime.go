@@ -104,7 +104,7 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 		}
 	}
 	if os.Getenv("NOTIFICATION_ENABLE_REMINDER_INTAKE") == "true" {
-		if enableReminderIntake(ctx, app, pool, os.DirFS(assets), os.Getenv) != nil {
+		if app.EnableReminderIntake(ctx, pool, os.DirFS(assets), notificationBrokerProfile(os.Getenv)) != nil {
 			if app.Close(context.Background()) == nil {
 				cleanup()
 			}

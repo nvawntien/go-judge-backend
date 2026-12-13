@@ -171,3 +171,42 @@ func TestReminderClaimRefusesAnotherTopic(t *testing.T) {
 		t.Fatalf("foreign topic was not refused: %v", err)
 	}
 }
+
+func TestReminderClaimRebalanceAfterCommitReplaysWithoutDuplicateChannels(t *testing.T) {
+	record := testkit.EventRecord(t, "reminder-first")
+	later := record
+	later.Offset++
+	later.Value = []byte("{")
+	decoder := reminderDecoder(t)
+	clock := testkit.NewClock(decoder.Decode(record).Fact.OccurredAt)
+	tx := testkit.NewTransactions()
+	revoked, revoke := context.WithCancel(t.Context())
+	defer revoke()
+	consumer := kafka.NewReminderConsumer(decoder, clock, tx.RecordDisposition,
+		func(ctx context.Context, fact reminder.LogicalReminder, d entity.Disposition) error {
+			result, err := reminder.CommitLogicalReminder(ctx, tx, fact, d.SeenAt, d)
+			if err == nil && !result.Existing {
+				revoke()
+			}
+			return err
+		})
+	run := func(session *brokerSession) error {
+		stream := make(chan base.Record, 2)
+		stream <- record
+		stream <- later
+		close(stream)
+		return consumer.ConsumeClaim(session, record.Topic, record.Partition, stream)
+	}
+	old := newSession(revoked, 1)
+	if err := run(old); !errors.Is(err, context.Canceled) {
+		t.Fatalf("revoked session: %v", err)
+	}
+	assertMarks(t, old, record.Position)
+	assertCounts(t, tx, 1, 2, 1)
+	next := newSession(t.Context(), 2)
+	if err := run(next); err != nil {
+		t.Fatal(err)
+	}
+	assertMarks(t, next, record.Position, record.Offset+1, later.Offset+1)
+	assertCounts(t, tx, 1, 2, 2)
+}

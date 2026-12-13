@@ -3,9 +3,11 @@ package container
 import (
 	"context"
 	"io/fs"
+	"time"
 
 	"github.com/IBM/sarama"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go-judge-system/pkg/config"
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka"
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka/base"
 	"go-judge-system/services/notification/internal/adapter/outbound/persistence/postgres"
@@ -15,20 +17,34 @@ import (
 )
 
 // EnableReminderIntake records obligations; it never executes either channel.
-func (a *App) EnableReminderIntake(ctx, startup context.Context, pool *pgxpool.Pool, assets fs.FS, group sarama.ConsumerGroup) error {
+func (a *App) EnableReminderIntake(ctx context.Context, pool *pgxpool.Pool, assets fs.FS, profile config.KafkaConfig) error {
+	return a.enableReminderIntake(ctx, pool, assets, func(startup context.Context) (sarama.ConsumerGroup, error) {
+		return kafka.OpenReminderGroup(startup, profile)
+	})
+}
+
+func (a *App) enableReminderIntake(ctx context.Context, pool *pgxpool.Pool, assets fs.FS, open func(context.Context) (sarama.ConsumerGroup, error)) error {
+	if a == nil || !a.Config.Inbox || !a.Config.Realtime || a.reminderDone != nil || pool == nil || assets == nil || open == nil || ctx.Err() != nil {
+		return domain.ErrUnavailable
+	}
+	// Contract preparation and broker acquisition share one startup budget.
+	startup, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	decoder, err := base.NewDecoder(assets)
+	if err != nil || startup.Err() != nil {
+		return domain.ErrUnavailable
+	}
+	group, openErr := open(startup)
 	if group == nil {
 		return domain.ErrUnavailable
 	}
-	reject := func() error {
-		go func() { _ = group.Close() }()
+	// A cancellation racing a successful broker open still transfers ownership.
+	// Close joins even a rejected group before shared resources are released.
+	done := make(chan struct{})
+	a.reminderDone = done
+	if openErr != nil || startup.Err() != nil {
+		go func() { defer close(done); _ = group.Close() }()
 		return domain.ErrUnavailable
-	}
-	if a == nil || !a.Config.Inbox || !a.Config.Realtime || a.reminderDone != nil || pool == nil || assets == nil || startup.Err() != nil || ctx.Err() != nil {
-		return reject()
-	}
-	decoder, err := base.NewDecoder(assets)
-	if err != nil || startup.Err() != nil || ctx.Err() != nil {
-		return reject()
 	}
 	store := &postgres.Store{Pool: pool}
 	consumer := kafka.NewReminderConsumer(decoder, wallClock{}, store.RecordDisposition,
@@ -38,8 +54,8 @@ func (a *App) EnableReminderIntake(ctx, startup context.Context, pool *pgxpool.P
 			return err
 		})
 	run, stop := context.WithCancel(ctx)
-	ready, done, failures := make(chan struct{}), make(chan struct{}), make(chan error, 1)
-	a.reminderStop, a.reminderDone, a.ReminderErrors = stop, done, failures
+	ready, failures := make(chan struct{}), make(chan error, 1)
+	a.reminderStop, a.ReminderErrors = stop, failures
 	go func() {
 		defer close(done)
 		err := kafka.RunReminderGroup(run, group, consumer, ready)
