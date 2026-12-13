@@ -1,0 +1,1448 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AstraCode Contest owning HTTP contract",
+    "version": "1.0.0",
+    "description": "Existing core/Management API, independent of Participation/Rating/Reminder activation. Same application transaction/migration/security semantics. Business availability uses owning primary time; schedules contain four genuine DSA problems and last90minutes. Protected operations require gateway-verified JWT plus trusted peer and session revocation; X-User-* input is never a public credential. Send cookie OR Bearer, never both. Ten-second request budget and32768byte strict mutation JSON bounds remain. BREAKING owner-authorized panic-only correction: old custom recovery emitted50001/HTTP400, shared recovery now50000/HTTP500; other statuses unchanged."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "contestHealth",
+        "summary": "Internal readiness; not a public gateway operation",
+        "x-internal": true,
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Owning schema1 ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        }
+      }
+    },
+    "/api/v1/contests": {
+      "get": {
+        "operationId": "listContests",
+        "summary": "Confirmed public Contest catalog",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/contests/{contest_id}": {
+      "get": {
+        "operationId": "getContest",
+        "summary": "Public confirmed Contest detail",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/contests/{contest_id}/standings": {
+      "get": {
+        "operationId": "getContestStandings",
+        "summary": "Live or immutable finalized standings; no Rating completion implied",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandingsRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/contests/{contest_id}/registration": {
+      "get": {
+        "operationId": "getOwnContestRegistration",
+        "summary": "Only the current verified actor registration",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/contests/{contest_id}/registrations": {
+      "post": {
+        "operationId": "registerForContest",
+        "summary": "Idempotent registration of current verified actor",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "description": "Single JSON value within32768bytes; unknown fields and trailing values rejected. No transport actor fields."
+        }
+      }
+    },
+    "/api/v1/admin/contests": {
+      "post": {
+        "operationId": "createContest",
+        "summary": "Create draft using fixed four-problem90minute product policy",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateContest"
+              }
+            }
+          },
+          "description": "Single JSON value within32768bytes; unknown fields and trailing values rejected. No transport actor fields."
+        },
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/admin/contests/{contest_id}": {
+      "get": {
+        "operationId": "getManagedContest",
+        "summary": "Admin draft/confirmed detail",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "x-required-role": "admin"
+      },
+      "patch": {
+        "operationId": "editContest",
+        "summary": "Revision-checked pre-start draft/confirmed edit",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestUpdated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditContest"
+              }
+            }
+          },
+          "description": "Single JSON value within32768bytes; unknown fields and trailing values rejected. No transport actor fields."
+        },
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/admin/contests/{contest_id}/schedule": {
+      "post": {
+        "operationId": "scheduleContest",
+        "summary": "Confirm only using authenticated owning Problem reservation evidence",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContestUpdated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleContest"
+              }
+            }
+          },
+          "description": "Single JSON value within32768bytes; unknown fields and trailing values rejected. No transport actor fields."
+        },
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/admin/contests/{contest_id}/corrections": {
+      "get": {
+        "operationId": "listContestCorrections",
+        "summary": "Admin pending correction identification; no execution/rerating",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionsRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "x-required-role": "admin"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "access_token"
+      },
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "UUID": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "not": {
+          "const": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      "NullableUUID": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/UUID"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "Revision": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)$",
+        "maxLength": 19,
+        "description": "Canonical nonnegative signed-int64 decimal string, no plus/leading zeros; at most9223372036854775807."
+      },
+      "ProblemID": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*$",
+        "maxLength": 19,
+        "description": "Existing positive signed-int64 Problem identity, preserved losslessly as a decimal string, at most9223372036854775807."
+      },
+      "Timestamp": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$",
+        "description": "UTC RFC3339Nano, preserving nanoseconds."
+      },
+      "Capabilities": {
+        "type": "object",
+        "properties": {
+          "registration": {
+            "type": "boolean"
+          },
+          "submission": {
+            "type": "boolean",
+            "const": false
+          },
+          "reminders": {
+            "type": "boolean",
+            "const": false
+          }
+        },
+        "required": [
+          "registration",
+          "submission",
+          "reminders"
+        ],
+        "additionalProperties": false
+      },
+      "Contest": {
+        "type": "object",
+        "properties": {
+          "contest_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "title": {
+            "type": "string"
+          },
+          "starts_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "ends_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "schedule_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "scheduling",
+              "upcoming",
+              "running",
+              "reconciling",
+              "finished"
+            ]
+          },
+          "problem_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProblemID"
+            },
+            "description": "Empty before confirmed start on public reads; authorized Admin retains configured IDs. Statements remain Problem-owned."
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          }
+        },
+        "required": [
+          "contest_id",
+          "title",
+          "starts_at",
+          "ends_at",
+          "schedule_revision",
+          "state",
+          "problem_ids",
+          "capabilities"
+        ],
+        "additionalProperties": false
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Contest"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "additionalProperties": false
+      },
+      "Registration": {
+        "type": "object",
+        "properties": {
+          "registered": {
+            "type": "boolean"
+          },
+          "registration_id": {
+            "$ref": "#/components/schemas/NullableUUID"
+          }
+        },
+        "required": [
+          "registered",
+          "registration_id"
+        ],
+        "additionalProperties": false
+      },
+      "RegisterRequest": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "additionalProperties": false,
+        "description": "Empty request. Legacy JSON null remains the same empty registration request; no user/role override."
+      },
+      "CreateContest": {
+        "type": "object",
+        "properties": {
+          "contest_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "starts_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "problem_ids": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/ProblemID"
+            }
+          }
+        },
+        "required": [
+          "contest_id",
+          "title",
+          "starts_at",
+          "problem_ids"
+        ],
+        "additionalProperties": false
+      },
+      "EditContest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "starts_at": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "expected_revision"
+        ],
+        "additionalProperties": false
+      },
+      "ScheduleContest": {
+        "type": "object",
+        "properties": {
+          "expected_revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        },
+        "required": [
+          "expected_revision"
+        ],
+        "additionalProperties": false
+      },
+      "ProblemStanding": {
+        "type": "object",
+        "properties": {
+          "problem_id": {
+            "$ref": "#/components/schemas/ProblemID"
+          },
+          "solved": {
+            "type": "boolean"
+          },
+          "wrong_attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pending": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "penalty_minutes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "problem_id",
+          "solved",
+          "wrong_attempts",
+          "pending",
+          "penalty_minutes"
+        ],
+        "additionalProperties": false
+      },
+      "Standing": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "user_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "solved": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "penalty_minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProblemStanding"
+            }
+          }
+        },
+        "required": [
+          "rank",
+          "user_id",
+          "solved",
+          "penalty_minutes",
+          "problems"
+        ],
+        "additionalProperties": false
+      },
+      "Standings": {
+        "type": "object",
+        "properties": {
+          "contest_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "schedule_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "standings_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "finalized": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Standing"
+            }
+          }
+        },
+        "required": [
+          "contest_id",
+          "schedule_revision",
+          "standings_revision",
+          "finalized",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "Correction": {
+        "type": "object",
+        "properties": {
+          "correction_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "status": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "standings_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "snapshot_id": {
+            "type": "string"
+          },
+          "rating_input_id": {
+            "type": "string"
+          },
+          "event_id": {
+            "$ref": "#/components/schemas/NullableUUID"
+          },
+          "operation_id": {
+            "$ref": "#/components/schemas/NullableUUID"
+          }
+        },
+        "required": [
+          "correction_id",
+          "status",
+          "kind",
+          "standings_revision",
+          "snapshot_id",
+          "rating_input_id",
+          "event_id",
+          "operation_id"
+        ],
+        "additionalProperties": false
+      },
+      "Corrections": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Correction"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "additionalProperties": false
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          }
+        },
+        "required": [
+          "status",
+          "schema_version"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "error"
+          },
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "msg"
+        ],
+        "additionalProperties": false
+      },
+      "ContestRead": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "success"
+          },
+          "code": {
+            "type": "integer",
+            "const": 20003
+          },
+          "msg": {
+            "type": "string",
+            "const": ""
+          },
+          "data": {
+            "$ref": "#/components/schemas/Contest"
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "msg",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContestCreated": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "success"
+          },
+          "code": {
+            "type": "integer",
+            "const": 20100
+          },
+          "msg": {
+            "type": "string",
+            "const": ""
+          },
+          "data": {
+            "$ref": "#/components/schemas/Contest"
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "msg",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContestUpdated": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "success"
+          },
+          "code": {
+            "type": "integer",
+            "const": 20001
+          },
+          "msg": {
+            "type": "string",
+            "const": ""
+          },
+          "data": {
+            "$ref": "#/components/schemas/Contest"
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "msg",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CatalogRead": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "success"
+          },
+          "code": {
+            "type": "integer",
+            "const": 20003
+          },
+          "msg": {
+            "type": "string",
+            "const": ""
+          },
+          "data": {
+            "$ref": "#/components/schemas/Catalog"
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "msg",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "RegistrationRead": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "success"
+          },
+          "code": {
+            "type": "integer",
+            "const": 20003
+          },
+          "msg": {
+            "type": "string",
+            "const": ""
+          },
+          "data": {
+            "$ref": "#/components/schemas/Registration"
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "msg",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "RegistrationCreated": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "success"
+          },
+          "code": {
+            "type": "integer",
+            "const": 20100
+          },
+          "msg": {
+            "type": "string",
+            "const": ""
+          },
+          "data": {
+            "$ref": "#/components/schemas/CreatedRegistration"
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "msg",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "StandingsRead": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "success"
+          },
+          "code": {
+            "type": "integer",
+            "const": 20003
+          },
+          "msg": {
+            "type": "string",
+            "const": ""
+          },
+          "data": {
+            "$ref": "#/components/schemas/Standings"
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "msg",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CorrectionsRead": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "success"
+          },
+          "code": {
+            "type": "integer",
+            "const": 20003
+          },
+          "msg": {
+            "type": "string",
+            "const": ""
+          },
+          "data": {
+            "$ref": "#/components/schemas/Corrections"
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "msg",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CreatedRegistration": {
+        "type": "object",
+        "properties": {
+          "registered": {
+            "type": "boolean",
+            "const": true
+          },
+          "registration_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        },
+        "required": [
+          "registered",
+          "registration_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "400": {
+        "description": "Invalid request; existing code40001. Unknown fields, invalid canonical values, oversize JSON and second JSON values remain400.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Missing/invalid/revoked trusted session. Gateway may return an empty response before the business handler.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "Forbidden; existing code40300. Only exact Admin role may manage a Contest.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "Not found or not public; existing code40400.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "409": {
+        "description": "Immutable binding/state/revision conflict; existing code40900.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "503": {
+        "description": "Readiness/owning dependency unavailable; existing code50300. Never a synthetic success.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Shared panic HTTP500/code50000/internal server error, or existing session-store failure HTTP500/code50004/failed to validate session. No private panic/dependency details; global legacy50001 mapping remains HTTP400.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "error"
+                },
+                "code": {
+                  "type": "integer",
+                  "enum": [
+                    50000,
+                    50004
+                  ]
+                },
+                "msg": {
+                  "type": "string",
+                  "enum": [
+                    "internal server error",
+                    "failed to validate session"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "code",
+                "msg"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-compatibility": {
+    "normal_operations": "NON-BREAKING",
+    "panic_recovery": "BREAKING: legacyHTTP400/code50001 -> sharedHTTP500/code50000; ship before public Management activation"
+  }
+}

@@ -2,6 +2,7 @@ package application
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"go-judge-system/services/contest/internal/domain"
@@ -15,6 +16,22 @@ type ContestView struct {
 	Pending   bool
 	Now       time.Time
 	Results   domain.ResultState
+}
+
+// VisibleProblemIDs applies the existing disclosure policy at owning read time.
+// HTTP maps these identities to its string representation; it does not decide
+// whether a pending/future selection may be disclosed.
+func (v ContestView) VisibleProblemIDs(admin bool) []int64 {
+	if !admin && (!v.Confirmed || v.Now.Before(v.Schedule.StartsAt)) {
+		return nil
+	}
+	return slices.Clone(v.Schedule.ProblemIDs)
+}
+
+// RegistrationOpen is the business-derived availability. Transport authentication
+// readiness is applied separately by its adapter; it never changes the window.
+func (v ContestView) RegistrationOpen() bool {
+	return v.Confirmed && !v.Results.Finalized && v.Now.Before(v.Schedule.EndsAt)
 }
 
 func (v ContestView) State() string {

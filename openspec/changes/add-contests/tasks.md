@@ -22,6 +22,10 @@
 - [ ] 3.5 Implement durable attempt-aware judged projection, reconciliation and standings finalization with the existing outbox. Verify duplicate/stale/conflicting revisions, late verdicts, unfinished admissions and atomic completion publication.
 - [ ] 3.6 Complete Contest UI and end-to-end integration with the owners, exercise create/schedule/register/participate/judge/results/completion, and hand off actual tests, API/event dependencies, migrations, configuration and blockers. Keep unavailable Notification paths explicitly disabled.
 
+- [x] 3.7 Implement the approved registered-from-start statement authority seam with retained read-only post-end access; verify start/end boundaries, confirmed selection, registration, cancellation and independence from closure/finalization/rating, coordinate Problem/Auth/native/frontend and preserve submission/practice restrictions.
+
+- [ ] 3.9 Correct the existing Contest HTTP adapter per owner directive: named handler/user and handler/admin DTO/mapping extraction, registration-only router, shared recovery/metadata/logger/metrics, preserved authorization/readiness/bounds/contracts and centralized owning duration/schedule/visibility/registration policy, owning OpenAPI route parity and explicit panic400→500 correction. Verify focused security/parity/middleware tests, actual PostgreSQL and full checks; integrate through existing independent PR163.
+
 ## 4. Leaderboard and rating follow-on
 
 - [ ] 4.1 Implement M2-02 live leaderboard using existing realtime mechanisms after Contest contracts stabilize; verify reconnect/replay and no freeze, and integrate usable frontend with Codex3.

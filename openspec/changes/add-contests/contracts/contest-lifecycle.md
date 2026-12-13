@@ -254,3 +254,82 @@ replays do not create duplicate work. Rating is not implemented or claimed compl
 `rating_input_id` is its immutable standings input, not a fabricated rating revision.
 No approval/execution route or UI is introduced. Shared gateway registration
 remains Codex1-owned; existing public DTOs and frontend guards are unchanged.
+
+## Statement authority — approved post-end policy (NON-BREAKING)
+
+Orchestrator Option1 decision, Issue1297644320908: registered participants retain
+READ-ONLY statement access from starts_at inclusive, with no automatic expiry for
+this release. New submissions remain [starts_at,ends_at); original admitted
+operations may recover/complete after end. Unregistered users stay denied. Never
+automatically publish/unhide reserved problems, reveal official testcases/reference
+solutions or infer hidden-problem practice permission. Final standings/ratings do
+not gate statement access. Current authentication, active/unsuspended account and
+Problem-owned content restrictions are checked on EVERY read, including after end.
+
+Public route is Problem-owned (Codex8):
+GET `/api/v1/contests/{contest_id}/problems/{problem_id}/statement`, using the owning
+safe ProblemDetailResponse/envelope, never official testcase/storage/reference data.
+Codex3 owns frontend; Codex1 owns native/gateway registration. No duplicate Contest
+HTTP handler, schema generation or gateway edit is introduced here.
+
+Contest-owned source seam:
+`application.NewStatements(store).AuthorizeStatement(ctx, caller, StatementBinding)`.
+Binding: canonical ContestID/UserID UUIDs and positive int64 ProblemID.
+Caller: `problem-contest-statement` is an ADDITIONAL method authorization label,
+not a credential, public body/header identity or replacement for workload mTLS.
+The native adapter authenticates Problem and binds the original verified user;
+Problem must establish current account/content eligibility separately before using
+this observation, rechecking every read. Never accept actor/role/time/registration
+from untrusted request fields.
+
+Response `StatementAccess`:
+- Binding (same exact user/contest/problem).
+- ScheduleRevision: positive current confirmed revision (map int64 natively).
+- RegistrationID: immutable original registration UUID.
+- ObservedAt: primary timestamp sampled while holding the owning Contest anchor.
+- StartsAt: confirmed statement access start, inclusive.
+- ContestEndsAt: exclusive cutoff for NEW Contest submissions only.
+- Policy: exact string `registered-from-start`.
+- AccessExpiresAt: null, meaning no automatic statement expiry, not a reusable
+  credential or admission/practice/testcase authority.
+
+No result/rating state or admission operation is read or created by this method.
+Pending schedule IDs never replace current confirmed selection. Before start,
+unregistered or unselected access is forbidden. Missing/corrupt owning evidence
+stays unavailable. No confirmed contest is not-found. Calls have a2second bound
+and preserve UTC primary timestamp precision. No remote calls under the anchor.
+Problem must validate binding/current reservation revision/policy and safe DTOs;
+this source seam alone is not a deployed/native access capability.
+
+Existing current-account seam for Problem integration:
+Auth PublicUserService.ResolvePublicUser accepts the VERIFIED claims.Username and
+rejects inactive/suspended accounts in its owning use case. Require its returned
+canonical user_id to equal verified claims.UserID; unavailable RPC is not eligible.
+This is current access evidence ONLY, never frozen historical rating eligibility.
+No private Auth schema or alternate account store is added by Contest.
+
+## Existing HTTP adapter correction — NON-BREAKING normal operations; BREAKING panic correction
+
+Named user/admin handlers own typed request/response DTOs and wire mapping. Router
+composition reuses shared metadata, completion logging/metrics and panic recovery.
+Normal operations retain public routes, field types, business codes, HTTP statuses,
+transactions, migration bytes and authorization prerequisites. Existing ten-second
+request bounds,32KiB/single-value/unknown-field JSON limits and legacy null empty
+registration request behavior remain. Actual-peer gateway trust, revocation,
+canonical actor identity and EXACT Admin role requirements remain.
+
+The owner explicitly authorizes the narrow **BREAKING** panic-only correction:
+custom recovery used legacy business code50001, which the shared status mapper
+intentionally maps to HTTP400. Shared Recovery instead emits HTTP500/code50000
+with sanitized `internal server error`, marks panic metadata and is observed once
+by completion logging/metrics. The global legacy50001→400 mapping is UNCHANGED.
+Do not treat this as changing ordinary validation, authorization or dependency
+statuses. Management is not yet publicly activated; the corrected contract must
+ship before its gateway activation. Both status behaviors are regression tested.
+
+Duration/schedule construction, problem visibility and business registration
+availability are owned by domain/application. HTTP retains transport parsing,
+formatting and authentication-readiness masking only. The owning OpenAPI artifact
+is docs/architecture/contracts/openapi/contest.json; its paths are checked against
+the actual Gin router. Participation/Rating/Reminder activation and native/shared
+ownership remain separate. Accepted statement authority is retained unchanged.

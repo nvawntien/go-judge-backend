@@ -20,6 +20,8 @@ import (
 	"github.com/redis/go-redis/v9"
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/config"
+	"go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/middleware"
 	"go-judge-system/pkg/outbox"
 	outboxpg "go-judge-system/pkg/outbox/postgres"
@@ -121,7 +123,10 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		}
 		services.ProtectedReady = true
 	}
-	router := inbound.NewRouter(services, authenticate, func(ctx context.Context) error { return postgres.VerifySchema(ctx, db) })
+	httpLog := logger.NewLogger(config.LoggerConfig{Service: "contest-service", Level: "info"}, gin.Mode())
+	defer func() { _ = httpLog.Sync() }()
+	registry := metrics.New("contest-service")
+	router := inbound.NewRouterWithMetrics(services, authenticate, func(ctx context.Context) error { return postgres.VerifySchema(ctx, db) }, httpLog, registry)
 	server := &http.Server{Addr: c.HTTPAddr, Handler: router, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}
 	listener, err := net.Listen("tcp", c.HTTPAddr)
 	if err != nil {

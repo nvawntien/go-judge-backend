@@ -135,3 +135,12 @@ frozen standings/snapshot/rating inputs; they do not reopen results or rerate.
 Trusted Admins can list pending corrections; execution/approval UI is deferred.
 No rating/combined completion is claimed. The runtime uses its existing bounded polling/ticker
 mechanisms; no new scheduler or ranking infrastructure is introduced.
+
+The Contest statement authority returns only current confirmed selection,
+registration and primary-time evidence. Registered participants gain read-only
+access at starts_at inclusive and retain it after ends_at without automatic expiry.
+Problem rechecks current authentication/account/content restrictions per read and
+returns only its safe statement DTO. No result/rating completion dependency,
+automatic problem publication, testcase/reference-solution access or hidden-problem
+practice permission is introduced. Original admission recovery stays independent;
+new submission admission still uses the exclusive end.

@@ -10,6 +10,7 @@ obligations, not a claim that the runtime or all listed schemas already implemen
 |---|---|---|
 | Domain events | `events/` (created by M1-06) | One JSON Schema of `data` per event type and version (`<type>.json`). The first event types come with M1-06. |
 | REST APIs | [`openapi/problem.yaml`](openapi/problem.yaml) | Problem catalog/authoring/package and affected Submission admission operations; incremental OpenAPI 3.1. |
+| Contest REST | [`openapi/contest.json`](openapi/contest.json) | Existing core/Management HTTP operations, typed identities, role/availability requirements and the owner-authorized panic400→500 correction. |
 | gRPC | [`proto/`](../../../proto/) | Source of truth; generated Go in `pkg/pb/`. |
 | Judge command messages (legacy) | [`pkg/judge/`](../../../pkg/judge/) | `JobMessage`, `ResultMessage`. They keep their format and accept only NON-BREAKING changes. |
 

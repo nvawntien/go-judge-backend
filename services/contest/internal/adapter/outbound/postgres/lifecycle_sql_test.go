@@ -468,6 +468,17 @@ func TestLifecyclePostgreSQLHTTPContractAndRoleBoundaries(t *testing.T) {
 	if ids[3] != "9223372036854775807" || data["state"] != "draft" {
 		t.Fatalf("lossy/admin DTO %+v", data)
 	}
+	// Typed HTTP extraction must still delegate the fixed window to the owner.
+	editedStart := now.Add(2 * time.Hour).UTC()
+	editBody := fmt.Sprintf(`{"title":"Edited API round","expected_revision":"0","starts_at":%q}`, editedStart.Format(time.RFC3339Nano))
+	if code, edited := call("PATCH", "/api/v1/admin/contests/"+id, "admin", editBody); code != 200 {
+		t.Fatalf("edit DTO %d %+v", code, edited)
+	} else {
+		view := edited["data"].(map[string]any)
+		if view["starts_at"] != editedStart.Format(time.RFC3339Nano) || view["ends_at"] != editedStart.Add(90*time.Minute).Format(time.RFC3339Nano) || view["title"] != "Edited API round" {
+			t.Fatalf("fixed duration/edit mapping %+v", view)
+		}
+	}
 	if status, _ := call("GET", "/api/v1/contests/"+id, "", ""); status != 404 {
 		t.Fatalf("draft exposed %d", status)
 	}
@@ -488,6 +499,20 @@ func TestLifecyclePostgreSQLHTTPContractAndRoleBoundaries(t *testing.T) {
 	if status, _ := call("POST", "/api/v1/contests/"+id+"/registrations", "", `{}`); status != 401 {
 		t.Fatalf("anonymous registration %d", status)
 	}
+	if code, before := call("GET", "/api/v1/contests/"+id+"/registration", "user", ""); code != 200 {
+		t.Fatalf("unregistered read %d %+v", code, before)
+	} else {
+		view := before["data"].(map[string]any)
+		value, present := view["registration_id"]
+		if view["registered"] != false || !present || value != nil {
+			t.Fatalf("nullable registration DTO %+v", view)
+		}
+		wire, err := json.Marshal(view)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("actual local PostgreSQL HTTP response: status=%d data=%s", code, wire)
+	}
 	status, first := call("POST", "/api/v1/contests/"+id+"/registrations", "user", `{}`)
 	if status != 201 {
 		t.Fatalf("register %d %+v", status, first)
@@ -495,6 +520,11 @@ func TestLifecyclePostgreSQLHTTPContractAndRoleBoundaries(t *testing.T) {
 	status, second := call("POST", "/api/v1/contests/"+id+"/registrations", "user", `{}`)
 	if status != 201 || !reflect.DeepEqual(first, second) {
 		t.Fatalf("retry %d %+v %+v", status, first, second)
+	}
+	// Legacy null decodes to the same empty registration request; retain that
+	// behavior and the original operation identity during a structural refactor.
+	if code, nullable := call("POST", "/api/v1/contests/"+id+"/registrations", "user", `null`); code != 201 || !reflect.DeepEqual(first, nullable) {
+		t.Fatalf("null registration parity %d %+v %+v", code, first, nullable)
 	}
 	if status, _ := call("PATCH", "/api/v1/admin/contests/"+id, "user", `{"title":"Forbidden","expected_revision":"1"}`); status != 403 {
 		t.Fatalf("user admin access %d", status)

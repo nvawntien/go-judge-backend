@@ -73,3 +73,22 @@ Configured Kafka consumes the existing judged topic with group contest-standings
 Durable receipts, explicit post-final contradiction corrections, or hash-only
 rejected-event records precede offset acknowledgement; no raw rejected message is
 stored. Reuse the existing pipeline; no global writer fence or distributed lock.
+
+## Registered statement authority
+
+NewStatements(store).AuthorizeStatement is the private Contest-owned selection,
+registration and primary-time seam for Problem's statement route. It permits a
+registered participant's selected confirmed problems from starts_at inclusive,
+with no automatic post-end read expiry. Admission closure, standings finalization
+and rating completion do not block reads. The response includes exact binding,
+current schedule revision, registration UUID, primary observation time, start,
+Contest end and registered-from-start policy; it contains no statement/testcase data
+and never grants submission/practice authority.
+
+Problem must authenticate the current actor and check current account eligibility
+and owning content restrictions on every read, require matching authority/reservation
+binding and serve only its safe DTO. The caller label is not a credential or a
+public route. Codex1 retains real workload/native/gateway registration; Codex8 owns
+the browser statement handler and hidden-problem restrictions. No automatic
+publication/unhide or testcase/reference-solution exposure. New submissions still
+close at ends_at; original admitted operations retain their recovery binding.

@@ -51,6 +51,8 @@ func (s *Store) Transact(ctx context.Context, contestID string, fn func(applicat
 	owned := &transaction{ctx: ctx, tx: dbtx, contestID: contestID, publish: s.publishRegistration, publishReminder: s.publishReminder, publishFinalization: s.publishFinalization}
 	if err := fn(owned); err != nil {
 		switch {
+		case errors.Is(err, application.ErrForbidden):
+			return application.ErrForbidden
 		case errors.Is(err, application.ErrInvalid):
 			return application.ErrInvalid
 		case errors.Is(err, application.ErrConflict):

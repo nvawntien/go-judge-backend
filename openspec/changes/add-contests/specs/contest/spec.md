@@ -120,3 +120,19 @@ Contest SHALL support authorized contest management, confirmed DSA selection and
 #### Scenario: Notification dependency unavailable
 - **WHEN** Contest management and participation dependencies are ready but reminder delivery is not
 - **THEN** independent Contest functionality remains usable and reminder execution remains disabled.
+
+### Requirement: Registered read-only statement access from contest start
+
+Registered participants SHALL receive read-only access to the selected confirmed Contest problem statements from starts_at inclusive, including after ends_at, subject on every read to current authentication, account eligibility and owning Problem restrictions. No automatic post-contest statement expiry SHALL be required for this release. Unregistered users SHALL NOT receive reserved statements. Statement access SHALL NOT depend on standings finalization or rating completion. This permission SHALL NOT automatically publish or unhide problems, expose official testcases or reference solutions, or authorize practice submissions against hidden Contest problems.
+
+#### Scenario: Statement access at the start and after the end
+- **WHEN** a currently authenticated eligible registered participant requests a selected statement at starts_at or after ends_at
+- **THEN** read-only access remains allowed by the Contest boundary, with current account and owning Problem restrictions checked separately on every read.
+
+#### Scenario: Early, unregistered or unselected access
+- **WHEN** access is before starts_at, the user is unregistered or the problem is not selected in the current confirmed schedule
+- **THEN** Contest denies statement authority, regardless of supplied staff role or pending schedule selections.
+
+#### Scenario: Read-only access does not extend submission admission
+- **WHEN** a registered participant reads a statement after ends_at
+- **THEN** new Contest submissions remain denied by the exclusive-end rule while previously admitted operations may recover or complete their original binding; hidden-problem practice is not authorized by statement access.

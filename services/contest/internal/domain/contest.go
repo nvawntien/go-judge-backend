@@ -2,6 +2,14 @@ package domain
 
 import "time"
 
+// ContestDuration is the fixed product window for this release. Transports must
+// use the owning schedule constructor rather than select their own duration.
+const ContestDuration = 90 * time.Minute
+
+func NewSchedule(startsAt time.Time, problemIDs []int64) Schedule {
+	return Schedule{StartsAt: startsAt.UTC(), EndsAt: startsAt.Add(ContestDuration).UTC(), ProblemIDs: append([]int64(nil), problemIDs...)}
+}
+
 type Schedule struct {
 	Revision   int64
 	StartsAt   time.Time

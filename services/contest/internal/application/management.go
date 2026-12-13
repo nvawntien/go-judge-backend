@@ -138,7 +138,7 @@ func (m *Management) Edit(ctx context.Context, id, title string, revision int64,
 				return ErrConflict
 			}
 			metadata.Draft.StartsAt = proposedStart.UTC()
-			metadata.Draft.EndsAt = proposedStart.Add(90 * time.Minute).UTC()
+			metadata.Draft.EndsAt = proposedStart.Add(domain.ContestDuration).UTC()
 			if !validSchedule(metadata.Draft) {
 				return ErrInvalid
 			}
