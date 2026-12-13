@@ -70,8 +70,44 @@ func NewFanout(scheduler *Scheduler, counts CountsReader, directory DirectoryRea
 	return &Fanout{scheduler: scheduler, counts: counts, directory: directory, store: store}
 }
 
+// The serial worker retains at most one uncertain recipient. Keep this state
+// local to the worker so competing schedulers never share a pending key.
+type fanoutWorker struct {
+	*Fanout
+	pending *RecipientKey
+}
+
 func (f *Fanout) RunDue(ctx context.Context) (bool, error) {
-	return f.scheduler.RunDue(ctx, f.run)
+	return (&fanoutWorker{Fanout: f}).runDue(ctx)
+}
+
+func (f *fanoutWorker) runDue(ctx context.Context) (bool, error) {
+	if f.pending != nil {
+		// No previous date can admit replacement effects. Its committed rows
+		// remain recoverable on the primary without blocking the next date.
+		if f.pending.Date != f.scheduler.windowFor(f.scheduler.clock.Now()).Date {
+			f.pending = nil
+		} else if err := f.reconcile(ctx); err != nil {
+			return false, err
+		}
+	}
+	started, err := f.scheduler.RunDue(ctx, f.run)
+	if f.pending != nil && ctx.Err() == nil {
+		// The dedicated lock must be released before primary recovery can
+		// take the same advisory key. Keep the original run failure visible.
+		err = errors.Join(err, f.reconcile(ctx))
+	}
+	return started, err
+}
+
+func (f *fanoutWorker) reconcile(ctx context.Context) error {
+	lookup, cancel := context.WithTimeout(ctx, CallTimeout)
+	defer cancel()
+	if _, err := f.Recover(lookup, *f.pending); err != nil {
+		return errors.Join(ErrCommitUnresolved, err)
+	}
+	f.pending = nil
+	return nil
 }
 
 // Run checks for due work at startup and on each wake from the owning runtime.
@@ -81,11 +117,12 @@ func (f *Fanout) Run(ctx context.Context, wake <-chan time.Time, report func(err
 	if wake == nil {
 		return domain.ErrUnapproved
 	}
+	worker := fanoutWorker{Fanout: f}
 	for {
 		if err := context.Cause(ctx); err != nil {
 			return err
 		}
-		if _, err := f.RunDue(ctx); err != nil && ctx.Err() == nil && report != nil {
+		if _, err := worker.runDue(ctx); err != nil && ctx.Err() == nil && report != nil {
 			report(err)
 		}
 		select {
@@ -110,7 +147,7 @@ func (f *Fanout) Recover(ctx context.Context, key RecipientKey) (RecipientResult
 	return resolvedResult(f.scheduler.windowFor(date), key, result, err)
 }
 
-func (f *Fanout) run(run Run) error {
+func (f *fanoutWorker) run(run Run) error {
 	if err := run.Admit(); err != nil {
 		return err
 	}
@@ -143,7 +180,7 @@ func (f *Fanout) run(run Run) error {
 	return nil
 }
 
-func (f *Fanout) applyRecipient(run Run, counts CountsEvidence, directory DirectorySnapshot, recipient uuid.UUID) error {
+func (f *fanoutWorker) applyRecipient(run Run, counts CountsEvidence, directory DirectorySnapshot, recipient uuid.UUID) error {
 	window := run.Window()
 	if err := run.Admit(); err != nil {
 		return err
@@ -171,9 +208,14 @@ func (f *Fanout) applyRecipient(run Run, counts CountsEvidence, directory Direct
 		LogicalKey:  "digest:" + target.String(),
 	})
 	if err != nil {
+		if errors.Is(err, domain.ErrUnavailable) || errors.Is(err, ErrCommitUnresolved) ||
+			errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			f.pending = &key
+		}
 		return err
 	}
 	if !commit.Exists {
+		f.pending = &key
 		return ErrCommitUnresolved
 	}
 	if commit.TargetID != target || (!commit.ObservedAt.IsZero() && commit.ObservedAt.Before(window.DueAt)) {
