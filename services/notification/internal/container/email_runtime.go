@@ -63,6 +63,9 @@ func (a *App) startEmail(ctx context.Context, run func(context.Context), closeCl
 	go func() {
 		defer close(done)
 		defer closeClients()
+		if a.serving != nil && !waitForServing(ctx, a.serving) {
+			return
+		}
 		run(ctx)
 		if ctx.Err() == nil {
 			failures <- errors.New("Notification Email worker exited unexpectedly")

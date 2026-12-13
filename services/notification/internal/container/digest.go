@@ -71,6 +71,9 @@ func (a *App) startDigest(ctx context.Context, run func(context.Context), closeC
 	go func() {
 		defer close(done)
 		defer closeClients()
+		if a.serving != nil && !waitForServing(ctx, a.serving) {
+			return
+		}
 		run(ctx)
 		if ctx.Err() == nil {
 			failures <- errors.New("Notification Digest worker exited unexpectedly")

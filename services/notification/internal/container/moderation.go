@@ -53,7 +53,7 @@ func (a *App) EnableModeration(ctx, startupContext context.Context, pool *pgxpoo
 	a.WorkerErrors = failures
 	go func() {
 		defer close(done)
-		err := kafka.RunModerationGroup(run, group, consumer, ready)
+		err := kafka.RunModerationGroup(run, startupGroup{group, a.serving}, consumer, ready)
 		if err != nil && run.Err() == nil {
 			failures <- err
 		}
