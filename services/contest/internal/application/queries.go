@@ -2,19 +2,37 @@ package application
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"go-judge-system/services/contest/internal/domain"
 )
 
 type ContestView struct {
-	ID        string
-	Metadata  domain.Metadata
-	Schedule  domain.Schedule
-	Confirmed bool
-	Pending   bool
-	Now       time.Time
-	Results   domain.ResultState
+	SubmissionAvailable bool
+	ID                  string
+	Metadata            domain.Metadata
+	Schedule            domain.Schedule
+	Confirmed           bool
+	Pending             bool
+	Now                 time.Time
+	Results             domain.ResultState
+}
+
+// VisibleProblemIDs applies the existing disclosure policy at owning read time.
+// HTTP maps these identities to its string representation; it does not decide
+// whether a pending/future selection may be disclosed.
+func (v ContestView) VisibleProblemIDs(admin bool) []int64 {
+	if !admin && (!v.Confirmed || v.Now.Before(v.Schedule.StartsAt)) {
+		return nil
+	}
+	return slices.Clone(v.Schedule.ProblemIDs)
+}
+
+// RegistrationOpen is the business-derived availability. Transport authentication
+// readiness is applied separately by its adapter; it never changes the window.
+func (v ContestView) RegistrationOpen() bool {
+	return v.Confirmed && !v.Results.Finalized && v.Now.Before(v.Schedule.EndsAt)
 }
 
 func (v ContestView) State() string {
@@ -42,22 +60,34 @@ type ReadStore interface {
 }
 
 type Queries struct {
-	store Store
-	read  ReadStore
+	submissions bool
+	store       Store
+	read        ReadStore
 }
 
-func NewQueries(store Store, read ReadStore) *Queries { return &Queries{store, read} }
+func NewQueries(store Store, read ReadStore) *Queries { return &Queries{store: store, read: read} }
+func (q *Queries) WithSubmissionAvailability(available bool) *Queries {
+	q.submissions = available
+	return q
+}
+func (q *Queries) available(v ContestView) bool { return q.submissions && v.State() == "running" }
 func (q *Queries) List(ctx context.Context, page, size int) ([]ContestView, int64, error) {
 	if page < 1 || page > 1000000 || size < 1 || size > 100 {
 		return nil, 0, ErrInvalid
 	}
-	return q.read.List(ctx, page, size)
+	rows, total, err := q.read.List(ctx, page, size)
+	for i := range rows {
+		rows[i].SubmissionAvailable = q.available(rows[i])
+	}
+	return rows, total, err
 }
 func (q *Queries) Detail(ctx context.Context, id string, admin bool) (ContestView, error) {
 	if !domain.IsCanonicalUUID(id) {
 		return ContestView{}, ErrInvalid
 	}
-	return q.read.Detail(ctx, id, admin)
+	v, err := q.read.Detail(ctx, id, admin)
+	v.SubmissionAvailable = q.available(v)
+	return v, err
 }
 func (q *Queries) Registration(ctx context.Context, id, user string) (*domain.Registration, error) {
 	if !domain.IsCanonicalUUID(id) || !domain.IsCanonicalUUID(user) {

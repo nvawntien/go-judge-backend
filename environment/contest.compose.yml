@@ -1,0 +1,103 @@
+# Local-only overlay. Use scripts/contest-local.sh to render Envoy and private identities.
+services:
+  kafka-init:
+    environment:
+      LOCAL_CONTEST_TOPICS: "true"
+  envoy:
+    volumes:
+      - ./environment/.contest/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    networks:
+      judge_internal: {}
+      contest_edge:
+        ipv4_address: 172.30.247.6
+    depends_on:
+      contest-service:
+        condition: service_healthy
+  judge-worker:
+    environment:
+      JUDGE_EXECUTOR_GRPC_ADDRESS: go-judge:5051
+      KAFKA_CONTEST_JOB_TOPIC: judge.submission.jobs.contest
+  submission-service:
+    environment:
+      KAFKA_CONTEST_JOB_TOPIC: judge.submission.jobs.contest
+      SUBMISSION_CONTEST_ADDRESS: contest-service:9097
+      SUBMISSION_RESERVED_PROBLEM_ADDRESS: problem-service:9098
+      SUBMISSION_CONTEST_TLS_DIR: /run/competition
+      SUBMISSION_SNAPSHOT_LISTEN: "0.0.0.0:9097"
+      SUBMISSION_CONTEST_URI: spiffe://astracode.local/contest
+    volumes:
+      - ./environment/.contest/submission:/run/competition:ro
+  auth-service:
+    environment:
+      DATABASE_USER: auth_contest_runtime
+      DATABASE_PASSWORD: ${LOCAL_AUTH_RUNTIME_PASSWORD:?local runtime password required}
+      AUTH_RATING_PASSWORD: ${LOCAL_AUTH_RATING_PASSWORD:?local reader password required}
+      AUTH_RATING_LISTEN: "0.0.0.0:9098"
+      AUTH_RATING_CONTEST_URI: spiffe://astracode.local/contest
+      AUTH_STATEMENT_LISTEN: "0.0.0.0:9097"
+      AUTH_STATEMENT_TLS_DIR: /run/statements
+      STATEMENT_PROBLEM_URI: spiffe://astracode.local/problem
+    volumes:
+      - ./environment/.contest/auth:/run/statements:ro
+  problem-service:
+    build:
+      args:
+        CONTEST_BUILD_TAGS: contestdemo
+    environment:
+      PROBLEM_STATEMENT_CONTEST: contest-service:9097
+      PROBLEM_METADATA_LISTEN: "0.0.0.0:9098"
+      PROBLEM_SUBMISSION_URI: spiffe://astracode.local/submission
+      PROBLEM_STATEMENT_AUTH: auth-service:9097
+      PROBLEM_RESERVATION_LISTEN: "0.0.0.0:9097"
+      PROBLEM_RESERVATION_TLS_DIR: /run/reservation
+      PROBLEM_RESERVATION_CALLER_URI: spiffe://astracode.local/contest
+    volumes:
+      - ./environment/.contest/problem:/run/reservation:ro
+  contest-migrate:
+    build:
+      context: .
+      dockerfile: services/contest/migrations.Dockerfile
+    env_file: ./environment/.contest/database.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [judge_internal]
+  contest-service:
+    build:
+      context: .
+      dockerfile: services/contest/Dockerfile
+      args:
+        CONTEST_BUILD_TAGS: contestdemo
+    env_file: ./environment/.contest/runtime.env
+    environment:
+      CONTEST_TRUSTED_GATEWAY_CIDRS: 172.30.247.6/32
+      CONTEST_SUBMISSION_ADDRESS: submission-service:9097
+      CONTEST_SUBMISSION_URI: spiffe://astracode.local/submission
+      CONTEST_LOCAL_UNSUPPORTED_F22_AND_DQ: "true"
+      CONTEST_LOCAL_REMINDER_FACTS: "true"
+      CONTEST_RATING_AUTH_ADDRESS: auth-service:9098
+      CONTEST_STATEMENT_LISTEN: "0.0.0.0:9097"
+      STATEMENT_PROBLEM_URI: spiffe://astracode.local/problem
+      CONTEST_PROBLEM_ADDRESS: problem-service:9097
+      CONTEST_PROBLEM_TLS_DIR: /run/reservation
+      CONTEST_KAFKA_BROKERS: kafka:9092
+    volumes:
+      - ./environment/.contest/contest:/run/reservation:ro
+    depends_on:
+      contest-migrate:
+        condition: service_completed_successfully
+      kafka-init:
+        condition: service_completed_successfully
+      problem-service:
+        condition: service_healthy
+    networks:
+      judge_internal: {}
+      contest_edge:
+        ipv4_address: 172.30.247.3
+        aliases: [contest-gateway-upstream]
+networks:
+  contest_edge:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.247.0/29

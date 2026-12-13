@@ -199,3 +199,27 @@ func TestSchedulerPostgreSQLRegistrationRollbackAndCrossTypeBarrier(t *testing.T
 		t.Fatal("cross-type failed head was bypassed", err)
 	}
 }
+
+func TestSchedulerPostgreSQLDueSweepRecoversLateRegistration(t *testing.T) {
+	ctx, db, publisher, binding, user := schedulerSQLFixture(t)
+	store := NewWithPublications(db, publisher.Registration, publisher.Reminder)
+	newID := func() (string, error) { return uuid.NewString(), nil }
+	core := application.NewCore(store, newID)
+	scheduler := application.NewScheduler(store, newID)
+	if _, err := core.Register(ctx, binding.ContestID, user); err != nil {
+		t.Fatal(err)
+	}
+	due, err := store.DueReminders(ctx, application.ReminderCandidate{})
+	if err != nil || len(due) != 1 || due[0].UserID != user {
+		t.Fatalf("due registrations %v %v", due, err)
+	}
+	for range 2 {
+		if _, err := scheduler.Sweep(ctx, store, application.ReminderCandidate{}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	due, err = store.DueReminders(ctx, application.ReminderCandidate{})
+	if err != nil || len(due) != 0 {
+		t.Fatal("published reminder remained due", err)
+	}
+}

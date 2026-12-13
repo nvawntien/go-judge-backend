@@ -25,3 +25,4 @@ tools/benchmark/judge/bench-results/
 /envoy/symmetric.json
 /envoy/__pycache__/
 /envoy/tests/__pycache__/
+/environment/.contest/

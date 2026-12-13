@@ -8,7 +8,7 @@ import (
 	"go-judge-system/services/contest/internal/application"
 )
 
-const ExpectedSchemaVersion = 1
+const ExpectedSchemaVersion = 2
 
 // VerifySchema only reads the official Goose ledger. Runtime installs no DDL.
 func VerifySchema(ctx context.Context, db *sql.DB) error {

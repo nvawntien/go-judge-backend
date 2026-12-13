@@ -12,7 +12,7 @@ import (
 type FinalizationPublisher func(context.Context, *sql.Tx, domain.FinalizationPublication) error
 
 func NewLifecycleStore(db *sql.DB, p *Publisher) *Store {
-	return &Store{db: db, publishRegistration: p.Registration, publishReminder: p.Reminder, publishFinalization: p.Finalization}
+	return &Store{db: db, publishRegistration: p.Registration, publishReminder: p.Reminder, publishFinalization: p.Finalization, publishRating: p.RatingCompletion}
 }
 
 var _ application.ResultsTx = (*transaction)(nil)

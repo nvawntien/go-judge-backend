@@ -101,6 +101,37 @@ func TestIdentityFallbackDoesNotInventDeployment(t *testing.T) {
 	}
 }
 
+func TestSerializedServiceIdentity(t *testing.T) {
+	for _, tc := range []struct{ name, input, want string }{
+		{"notification", "notification-service", "notification-service"},
+		{"learning", "learning-service", "learning-service"},
+		{"contest", "contest-service", "contest-service"},
+		{"arbitrary", "unlisted-service", "unknown"},
+		{"empty", "", "unknown"},
+		{"case", "Contest-Service", "unknown"},
+		{"whitespace", " contest-service ", "unknown"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "identity.jsonl")
+			log := NewLogger(config.LoggerConfig{Filename: file, Service: tc.input}, "release")
+			log.Info("Service identity")
+			data, err := os.ReadFile(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var record struct {
+				Service string `json:"service"`
+			}
+			if err := json.Unmarshal(data, &record); err != nil {
+				t.Fatal(err)
+			}
+			if record.Service != tc.want {
+				t.Fatalf("serialized service = %q, want %q", record.Service, tc.want)
+			}
+		})
+	}
+}
+
 func TestEncodedRecordHardLimitAndBoundedLimiterKeys(t *testing.T) {
 	var output bytes.Buffer
 	writer := boundedWriter{zapcore.AddSync(&output)}

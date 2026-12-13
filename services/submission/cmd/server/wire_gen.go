@@ -32,7 +32,7 @@ import (
 
 // Injectors from wire.go:
 
-func InitializeApp(cfg *config.Config) (*container.App, error) {
+func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	databaseConfig := cfg.Database
 	db, err := container.ProvideDatabase(databaseConfig)
 	if err != nil {
@@ -143,7 +143,8 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	outboxObserver := postgres.NewOutboxObserver(db)
 	server := container.ProvideMetricsServer(cfg, registry, outboxObserver)
 	app := container.NewApp(cfg, db, router, outboxRelay, judgeResultConsumer, zapLogger, syncProducer, consumerGroup, clientConn, authClientConn, judgeClientConn, server, registry)
-	return app, nil
+	runtime := container.WithParticipationPorts(app, createSubmissionUseCase, submissionEventHub)
+	return runtime, nil
 }
 
 // wire.go:

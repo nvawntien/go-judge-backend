@@ -2,6 +2,7 @@ package http
 
 import (
 	"context"
+	"fmt"
 	"go-judge-system/pkg/metrics"
 	"net"
 	"net/http"
@@ -9,20 +10,24 @@ import (
 
 	pkgmiddleware "go-judge-system/pkg/middleware"
 	"go-judge-system/services/submission/internal/adapter/inbound/http/handler"
+	userhandler "go-judge-system/services/submission/internal/adapter/inbound/http/handler/user"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )
 
 type Router struct {
-	metrics        *metrics.Registry
-	ready          chan struct{}
-	readyOnce      sync.Once
-	engine         *gin.Engine
-	userHandler    *handler.UserHandler
-	adminHandler   *handler.AdminHandler
-	authMiddleware gin.HandlerFunc
-	server         *http.Server
+	bootMu           sync.Mutex
+	routesSetup      bool
+	createConfigured bool
+	metrics          *metrics.Registry
+	ready            chan struct{}
+	readyOnce        sync.Once
+	engine           *gin.Engine
+	userHandler      *handler.UserHandler
+	adminHandler     *handler.AdminHandler
+	authMiddleware   gin.HandlerFunc
+	server           *http.Server
 }
 
 func NewRouter(
@@ -53,7 +58,26 @@ func NewRouterWithMetrics(userHandler *handler.UserHandler,
 	}
 }
 
+// ConfigureCreateSubmission installs the opt-in Submit graph before route binding.
+// Once bound, handlers cannot be replaced, including before the listener starts.
+func (r *Router) ConfigureCreateSubmission(create *userhandler.CreateSubmissionHandler) error {
+	if r == nil {
+		return fmt.Errorf("submission router is nil")
+	}
+	r.bootMu.Lock()
+	defer r.bootMu.Unlock()
+	if r.routesSetup || r.createConfigured || r.userHandler == nil || create == nil {
+		return fmt.Errorf("submission handler must be configured once before route setup")
+	}
+	r.userHandler.CreateSubmission = create
+	r.createConfigured = true
+	return nil
+}
+
 func (r *Router) SetupRoutes() {
+	r.bootMu.Lock()
+	defer r.bootMu.Unlock()
+	r.routesSetup = true
 	r.engine.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})

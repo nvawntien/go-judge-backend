@@ -107,3 +107,30 @@ func (t *transaction) PublishReminder(ctx context.Context, p domain.ReminderPubl
 	}
 	return t.publishReminder(ctx, t.tx, p)
 }
+
+func (s *Store) DueReminders(ctx context.Context, after application.ReminderCandidate) ([]application.ReminderCandidate, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT c.id::text,g.user_id::text,c.current_revision
+ FROM contests c JOIN contest_schedules s ON (s.contest_id,s.revision)=(c.id,c.current_revision)
+ JOIN contest_registrations g ON g.contest_id=c.id
+ WHERE (s.body->>'StartsAt')::timestamptz > statement_timestamp()
+ AND (s.body->>'StartsAt')::timestamptz <= statement_timestamp()+interval '30 minutes'
+ AND ($1::text='' OR (c.id,g.user_id)>(NULLIF($1::text,'')::uuid,NULLIF($2::text,'')::uuid))
+ AND NOT EXISTS(SELECT 1 FROM contest_reminders r WHERE (r.contest_id,r.revision,r.user_id)=(c.id,c.current_revision,g.user_id))
+ ORDER BY c.id,g.user_id LIMIT $3`, after.ContestID, after.UserID, application.MaxReminderPage)
+	if err != nil {
+		return nil, application.ErrUnavailable
+	}
+	defer rows.Close()
+	var batch []application.ReminderCandidate
+	for rows.Next() {
+		var hint application.ReminderCandidate
+		if err := rows.Scan(&hint.ContestID, &hint.UserID, &hint.Revision); err != nil {
+			return nil, application.ErrUnavailable
+		}
+		batch = append(batch, hint)
+	}
+	if rows.Err() != nil {
+		return nil, application.ErrUnavailable
+	}
+	return batch, nil
+}

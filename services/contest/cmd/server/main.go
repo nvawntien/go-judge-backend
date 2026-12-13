@@ -7,6 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"go-judge-system/services/contest/internal/adapter/outbound/problem"
 	"go-judge-system/services/contest/internal/runtime"
 )
 
@@ -24,9 +25,17 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	// Native Problem/Submission adapters are registered centrally by Codex1.
-	// Missing dependencies keep scheduling/admitted finalization unavailable.
-	if err := runtime.Run(ctx, config, runtime.Dependencies{}); err != nil {
+	deps := runtime.Dependencies{}
+	if addr := os.Getenv("CONTEST_PROBLEM_ADDRESS"); addr != "" {
+		client, closeClient, err := problem.Connect(addr, os.Getenv("CONTEST_PROBLEM_TLS_DIR"))
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "cannot configure Problem reservation transport")
+			os.Exit(1)
+		}
+		defer closeClient()
+		deps.Problem = client
+	}
+	if err := runtime.Run(ctx, config, deps); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

@@ -80,6 +80,13 @@ describe('Contest owner wire contract', () => {
     const result = await contestApi.standings(id, signal);
     expect(result.rows[0].problems[0].problem_id).toBe(max);
     expect(result.standings_revision).toBe('0');
+    for (const count of [0, 1, 2]) {
+      request.mockResolvedValue({
+        ...result,
+        rows: [{ ...row, problems: [{ ...row.problems[0], pending: count }] }],
+      });
+      expect((await contestApi.standings(id, signal)).rows[0].problems[0].pending).toBe(count > 0);
+    }
     request.mockResolvedValue({ ...result, finalized: true });
     await expect(contestApi.standings(id, signal)).rejects.toThrow('Invalid contest response');
   });

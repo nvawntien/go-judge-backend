@@ -68,7 +68,8 @@ func InitializeApp(cfg *config.Config) (*container.App, func(), error) {
 	judgeJobConsumer := kafka2.NewJudgeJobConsumer(consumerGroup, kafkaConfig, processJudgeJobUseCase, dltPublisher, zapLogger)
 	serverConfig := cfg.Server
 	runCodeUseCase := judge2.NewRunCodeUseCase(codeExecutor)
-	runCodeHandler := handler.NewRunCodeHandler(runCodeUseCase)
+	pool := container.ProvideWorkerPool(judgeJobConsumer)
+	runCodeHandler := handler.NewSharedRunCodeHandler(runCodeUseCase, pool)
 	judgeServer := grpc.NewJudgeServer(runCodeHandler)
 	server := grpc.NewServerWithMetrics(serverConfig, judgeServer, zapLogger, registry)
 	metricsServer := container.ProvideMetricsServer(cfg, registry)

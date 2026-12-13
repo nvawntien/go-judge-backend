@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { ErrorState } from '@/components/ui';
 import { contestApi, isContestId } from './api';
 import type { Contest, ContestRegistration } from './types';
+import { Countdown } from './Countdown';
 import { contestDate, contestError, contestStateLabel } from './presentation';
 
 export function ContestDetail({ id }: { id: string }) {
@@ -78,12 +79,12 @@ export function ContestDetail({ id }: { id: string }) {
     };
   }, [authLoading, id, registrationRetry, user]);
 
+  const refresh = useCallback(() => setRevision((n) => n + 1), []);
   if (!isContestId(id))
     return <ErrorState title="Invalid contest" detail="Choose a contest from the catalog." />;
   const visible = result?.id === id && result.owner === user ? result : null;
   const action = registration?.id === id && registration.owner === user ? registration : null;
   const contest = visible?.data;
-  const refresh = () => setRevision((n) => n + 1);
 
   const register = async () => {
     if (
@@ -137,8 +138,12 @@ export function ContestDetail({ id }: { id: string }) {
           <time dateTime={contest.ends_at}>{contestDate(contest.ends_at)}</time>
         </dd>
         <dt>Format</dt>
-        <dd style={{ margin: 0 }}>Four problems · 90 minutes</dd>
+        <dd style={{ margin: 0 }}>
+          Four problems · {(Date.parse(contest.ends_at) - Date.parse(contest.starts_at)) / 60000}{' '}
+          minutes
+        </dd>
       </dl>
+      <Countdown contest={contest} onBoundary={refresh} />
       {authLoading ? (
         <p role="status">Checking your account…</p>
       ) : registered ? (
@@ -196,6 +201,7 @@ export function ContestDetail({ id }: { id: string }) {
       )}
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 24 }}>
         <Link href={`/contests/${id}/standings`}>View standings</Link>
+        {user?.role === 'admin' && <Link href={`/admin/contests/${id}`}>Manage this contest</Link>}
         <Link href="/contests">All contests</Link>
         <button className="ac-button ac-button-secondary" type="button" onClick={refresh}>
           Refresh contest

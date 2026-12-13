@@ -5,6 +5,7 @@ use (
 	./services/auth
 	./services/problem
 	./services/submission
+	./services/contest
 	./services/notification
 	./services/learning
 	./tools/benchmark/judge

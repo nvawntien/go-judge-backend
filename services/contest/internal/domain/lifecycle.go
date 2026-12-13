@@ -3,9 +3,11 @@ package domain
 import "time"
 
 type Metadata struct {
-	Title     string
-	Draft     Schedule
-	CreatedAt time.Time
+	Title                  string
+	CreatorID              string
+	Draft                  Schedule
+	CreatedAt              time.Time
+	DisqualificationPolicy *DisqualificationDeclaration
 }
 
 type JudgedFact struct {
@@ -16,17 +18,19 @@ type JudgedFact struct {
 }
 
 type ResultState struct {
-	Revision          int64
-	Finalized         bool
-	Rows              []Standing
-	SnapshotID        string
-	FinalizationID    string
-	SourceSnapshotIDs []string
-	RatingInputID     string
-	FactID            string
-	PublicationID     string
-	FinalizedAt       time.Time
-	SnapshotCutoff    time.Time
+	Revision            int64
+	Finalized           bool
+	Rows                []Standing
+	SnapshotID          string
+	FinalizationID      string
+	SourceSnapshotIDs   []string
+	RatingInputID       string
+	RatingApplicationID string
+	EligibilityChange   *EligibilityChange
+	FactID              string
+	PublicationID       string
+	FinalizedAt         time.Time
+	SnapshotCutoff      time.Time
 }
 
 type ReconciledOperation struct {
@@ -65,12 +69,14 @@ type FinalizationSnapshot struct {
 // ResultCorrection retains evidence without mutating finalized standings/rating.
 // RatingInputID identifies the immutable input until rating application exists.
 type ResultCorrection struct {
-	ID                string
-	Status            string
-	Kind              string
-	StandingsRevision int64
-	SnapshotID        string
-	RatingInputID     string
-	Fact              *JudgedFact
-	Observation       *ReconciledOperation
+	ID                  string
+	Status              string
+	Kind                string
+	StandingsRevision   int64
+	SnapshotID          string
+	RatingInputID       string
+	RatingApplicationID string
+	EligibilityChange   *EligibilityChange
+	Fact                *JudgedFact
+	Observation         *ReconciledOperation
 }

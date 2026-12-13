@@ -98,7 +98,7 @@ export function ContestCatalog() {
               <p>
                 <time dateTime={contest.starts_at}>{contestDate(contest.starts_at)}</time>
               </p>
-              <p style={{ color: 'var(--text2)' }}>Four problems · 90 minutes</p>
+              <p style={{ color: 'var(--text2)' }}>Four problems · {(Date.parse(contest.ends_at) - Date.parse(contest.starts_at)) / 60000} minutes</p>
               <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                 <Link href={`/contests/${contest.contest_id}`}>View contest</Link>
                 <Link href={`/contests/${contest.contest_id}/standings`}>Standings</Link>

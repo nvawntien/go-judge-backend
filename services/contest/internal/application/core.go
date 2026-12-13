@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"errors"
+	"go-judge-system/pkg/contestwindow"
 	"math"
 	"slices"
 	"time"
@@ -23,6 +24,17 @@ func NewCore(store Store, newID NewID) *Core {
 // BeginSchedule records a recoverable operation before Problem is contacted.
 // The proposed revision is assigned here from the caller's expected current revision.
 func (c *Core) BeginSchedule(ctx context.Context, contestID string, expectedRevision int64, proposed domain.Schedule) (domain.Intent, error) {
+	return c.beginSchedule(ctx, contestID, expectedRevision, proposed, "")
+}
+
+func (c *Core) BeginScheduleBy(ctx context.Context, contestID string, expectedRevision int64, proposed domain.Schedule, scheduler string) (domain.Intent, error) {
+	if !domain.IsCanonicalUUID(scheduler) {
+		return domain.Intent{}, ErrInvalid
+	}
+	return c.beginSchedule(ctx, contestID, expectedRevision, proposed, scheduler)
+}
+
+func (c *Core) beginSchedule(ctx context.Context, contestID string, expectedRevision int64, proposed domain.Schedule, scheduler string) (domain.Intent, error) {
 	if !domain.IsCanonicalUUID(contestID) || expectedRevision < 0 || expectedRevision == math.MaxInt64 ||
 		proposed.Revision != 0 || !validSchedule(proposed) {
 		return domain.Intent{}, ErrInvalid
@@ -48,7 +60,7 @@ func (c *Core) BeginSchedule(ctx context.Context, contestID string, expectedRevi
 			}
 			if current != nil && sameSchedule(*current, proposed) {
 				result = domain.Intent{OperationID: contest.LastConfirmedOperationID, Schedule: *current}
-				return nil
+				return recordScheduler(tx, contest, scheduler, proposed.StartsAt)
 			}
 		}
 		if contest.CurrentRevision != expectedRevision {
@@ -59,7 +71,7 @@ func (c *Core) BeginSchedule(ctx context.Context, contestID string, expectedRevi
 				return ErrConflict
 			}
 			result = *contest.Pending
-			return nil
+			return recordScheduler(tx, contest, scheduler, proposed.StartsAt)
 		}
 		if !contest.AdmissionClosedAt.IsZero() {
 			return ErrConflict
@@ -71,8 +83,11 @@ func (c *Core) BeginSchedule(ctx context.Context, contestID string, expectedRevi
 		if err != nil || !domain.IsCanonicalUUID(operationID) {
 			return ErrUnavailable
 		}
-		result = domain.Intent{OperationID: operationID, Schedule: proposed}
+		result = domain.Intent{OperationID: operationID, SchedulerID: scheduler, Schedule: proposed}
 		contest.Pending = &result
+		if domain.IsCanonicalUUID(scheduler) && !slices.Contains(contest.SchedulerIDs, scheduler) {
+			contest.SchedulerIDs = append(contest.SchedulerIDs, scheduler)
+		}
 		return tx.SaveContest(*contest)
 	})
 	if err != nil {
@@ -125,6 +140,13 @@ func (c *Core) ConfirmSchedule(ctx context.Context, evidence domain.ReservationE
 		}
 		contest.CurrentRevision = pending.Schedule.Revision
 		contest.LastConfirmedOperationID = pending.OperationID
+		if domain.IsCanonicalUUID(contest.Pending.SchedulerID) {
+			if !slices.Contains(contest.SchedulerIDs, contest.Pending.SchedulerID) {
+				contest.SchedulerIDs = append(contest.SchedulerIDs, contest.Pending.SchedulerID)
+			}
+		} else {
+			contest.SchedulerEvidenceComplete = false
+		}
 		contest.Pending = nil
 		result = pending.Schedule
 		return tx.SaveContest(*contest)
@@ -223,7 +245,7 @@ func checkScheduleTransition(tx Tx, currentRevision int64, proposed domain.Sched
 }
 
 func validSchedule(schedule domain.Schedule) bool {
-	if schedule.StartsAt.IsZero() || schedule.StartsAt.UTC().Year() < 1 || schedule.EndsAt.UTC().Year() > 9999 || schedule.EndsAt.Sub(schedule.StartsAt) != 90*time.Minute ||
+	if schedule.StartsAt.IsZero() || schedule.StartsAt.UTC().Year() < 1 || schedule.EndsAt.UTC().Year() > 9999 || !contestwindow.Valid(schedule.EndsAt.Sub(schedule.StartsAt)) ||
 		len(schedule.ProblemIDs) != 4 {
 		return false
 	}
@@ -267,4 +289,21 @@ func coreError(err error) error {
 		}
 	}
 	return ErrUnavailable
+}
+
+// Record every verified scheduling actor before an outbound reservation call.
+// A new actor cannot acquire historical scheduling provenance after start.
+func recordScheduler(tx Tx, contest *domain.Contest, scheduler string, start time.Time) error {
+	if scheduler == "" || slices.Contains(contest.SchedulerIDs, scheduler) {
+		return nil
+	}
+	now, err := tx.Now()
+	if err != nil {
+		return err
+	}
+	if !now.Before(start) {
+		return ErrConflict
+	}
+	contest.SchedulerIDs = append(contest.SchedulerIDs, scheduler)
+	return tx.SaveContest(*contest)
 }

@@ -7,9 +7,9 @@ import (
 )
 
 const (
-	AuthVersion       = 3
-	ProblemVersion    = 8
-	SubmissionVersion = 1
+	AuthVersion       = 4
+	ProblemVersion    = 9
+	SubmissionVersion = 2
 )
 
 // VerifyVersion reads the latest Goose ledger row without creating a ledger.

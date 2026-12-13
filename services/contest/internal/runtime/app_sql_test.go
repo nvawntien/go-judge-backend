@@ -37,7 +37,7 @@ func TestRuntimePostgreSQLSchemaHTTPAndShutdown(t *testing.T) {
 		t.Fatal(err)
 	}
 	var count int
-	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM public.goose_db_version WHERE version_id=1 AND is_applied`).Scan(&count); err != nil || count != 1 {
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM public.goose_db_version WHERE version_id IN (1,2) AND is_applied`).Scan(&count); err != nil || count != 2 {
 		t.Fatalf("official Goose repeated up ledger %d %v", count, err)
 	}
 	listener, err := net.Listen("tcp", "127.0.0.1:0")

@@ -22,7 +22,15 @@ func NewTransactionManager(db *gorm.DB) outbound.TransactionManager {
 func (tm *transactionManager) ExecuteInTx(ctx context.Context, fn func(txCtx context.Context) error) error {
 	err := tm.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		txCtx := context.WithValue(ctx, txKey{}, tx)
-		return fn(txCtx)
+		publicationFailure := &submissionPublicationFailure{}
+		txCtx = context.WithValue(txCtx, submissionPublicationFailureKey{}, publicationFailure)
+		if err := fn(txCtx); err != nil {
+			return err
+		}
+		if publicationFailure.err != nil {
+			return publicationFailure.err
+		}
+		return txCtx.Err()
 	})
 	if err != nil {
 		return fmt.Errorf("execute transaction: %w", err)

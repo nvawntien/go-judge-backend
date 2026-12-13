@@ -33,13 +33,15 @@ var (
 )
 
 type applyJudgeResultUseCase struct {
-	metrics        *metrics.Registry
-	submissionRepo outbound.SubmissionRepository
-	resultRepo     outbound.SubmissionResultRepository
-	attemptRepo    outbound.SubmissionAttemptRepository
-	txManager      outbound.TransactionManager
-	eventHub       outbound.SubmissionEventHub
-	logger         *zap.Logger
+	judgedPublisher         outbound.JudgedPublisher
+	judgedPublisherRequired bool
+	metrics                 *metrics.Registry
+	submissionRepo          outbound.SubmissionRepository
+	resultRepo              outbound.SubmissionResultRepository
+	attemptRepo             outbound.SubmissionAttemptRepository
+	txManager               outbound.TransactionManager
+	eventHub                outbound.SubmissionEventHub
+	logger                  *zap.Logger
 }
 
 func NewApplyJudgeResultUseCase(
@@ -76,7 +78,30 @@ func NewApplyJudgeResultUseCaseWithMetrics(
 	}
 }
 
+// NewApplyJudgeResultUseCaseWithJudgedPublisher explicitly opts into owning
+// verdict publications. Existing constructors remain unregistered by default.
+func NewApplyJudgeResultUseCaseWithJudgedPublisher(
+	submissionRepo outbound.SubmissionRepository,
+	resultRepo outbound.SubmissionResultRepository,
+	txManager outbound.TransactionManager,
+	eventHub outbound.SubmissionEventHub,
+	logger *zap.Logger, registry *metrics.Registry,
+	publisher outbound.JudgedPublisher,
+	attemptRepos ...outbound.SubmissionAttemptRepository,
+) inbound.ApplyJudgeResultUseCase {
+	usecase := NewApplyJudgeResultUseCaseWithMetrics(submissionRepo, resultRepo, txManager, eventHub, logger, registry, attemptRepos...).(*applyJudgeResultUseCase)
+	usecase.judgedPublisher = publisher
+	usecase.judgedPublisherRequired = true
+	return usecase
+}
+
 func (uc *applyJudgeResultUseCase) Execute(ctx context.Context, msg pkgjudge.ResultMessage) error {
+	if uc.judgedPublisherRequired && uc.judgedPublisher == nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		return domain.ErrInternalServer
+	}
 	ctx = pkgjudge.AttemptContext(ctx, msg.CorrelationID, msg.AttemptID)
 	if msg.SubmissionID <= 0 || strings.TrimSpace(msg.AttemptID) == "" {
 		return domain.ErrInvalidJudgeResult
@@ -130,6 +155,15 @@ func (uc *applyJudgeResultUseCase) Execute(ctx context.Context, msg pkgjudge.Res
 				msg.TestCount,
 				msg.DatasetChecksum,
 			); err != nil {
+				return err
+			}
+		}
+
+		if uc.judgedPublisher != nil {
+			if err := uc.judgedPublisher.PublishJudged(txCtx, submission.ID, msg.AttemptID); err != nil {
+				return err
+			}
+			if err := txCtx.Err(); err != nil {
 				return err
 			}
 		}

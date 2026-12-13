@@ -1,0 +1,3 @@
+Implements: F-10 | Follows: ADR-0007, ADR-0005, ADR-0011
+
+Implement owner-approved M2-03 cf-classic-v1 calculation, authoritative frozen eligibility, atomic contest-level normal rating application, immutable history and read APIs within Contest. Reuse the finalized standings and immutable rating-input identity, owning PostgreSQL transactions and existing finished Outbox fact. No new rating service, scheduler, distributed lock, anti-cheat/disqualification subsystem or automatic correction execution. Shared migration numbering/native registration remain Codex1-owned; unavailable eligibility keeps application pending.

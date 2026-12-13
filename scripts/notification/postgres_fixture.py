@@ -488,8 +488,8 @@ COMMENT ON DATABASE problem_db IS :'marker';
             raise FixtureFailure('Paired fixture requires prefetched offline Go dependencies')
         resolve_plan(self.root,'moderation-combined')
         problem_migrations=sorted((self.root/'services/problem/migrations').glob('*.sql'))
-        if [p.name[:5] for p in problem_migrations]!=[f'{i:05}' for i in range(1,9)]:
-            raise FixtureFailure('Exact owning Problem migration prefix 1–8 is unavailable')
+        if [p.name[:5] for p in problem_migrations]!=[f'{i:05}' for i in range(1,10)]:
+            raise FixtureFailure('Exact owning Problem migration prefix 1–9 is unavailable')
         notification_migrations=sorted((self.root/'services/notification/migrations').glob('*.sql'))
         if [p.name[:5] for p in notification_migrations]!=['00001','00002','00003','00004','00005'] or notification_migrations[-1].name!='00005_email_delivery.sql':
             raise FixtureFailure('Owning Notification migrations are unavailable')
@@ -723,8 +723,8 @@ CREATE DATABASE notification_db;
             if self.env.get('PROBLEM_PREFIX_FIXTURE_ALLOW')!='1' or self.env.get('PROBLEM_PREFIX_RESOURCE_AUTH_REF')!=self.env['NOTIFICATION_RESOURCE_AUTH_REF']:
                 raise FixtureFailure('Separate exact-source Problem prefix authorization required')
             paths=sorted((self.root/'services/problem/migrations').glob('*.sql'))
-            if [p.name[:5] for p in paths]!=[f'{i:05}' for i in range(1,9)]:
-                raise FixtureFailure('Exact owning Problem 1–8 prefix is unavailable')
+            if [p.name[:5] for p in paths]!=[f'{i:05}' for i in range(1,10)]:
+                raise FixtureFailure('Exact owning Problem 1–9 prefix is unavailable')
             if "IF runtime='problem_runtime' AND" not in (self.root/'infra/postgres/managed/owner.sql').read_text():
                 raise FixtureFailure('Managed owning Problem grants must be enrolled')
         broker=selected=='moderation-kafka'

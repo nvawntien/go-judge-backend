@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { PracticeRelease } from './PracticeRelease';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import {
@@ -13,7 +14,7 @@ import type { Me } from '@/lib/types';
 import { isContestId } from '../api';
 import type { Contest } from '../types';
 import { contestDate, contestError, contestStateLabel } from '../presentation';
-import { adminContestApi, contestTitle } from './api';
+import { adminContestApi, contestTitle, createContestInput } from './api';
 
 export function ContestManage({ id }: { id: string }) {
   const { user, loading } = useAuth();
@@ -29,6 +30,7 @@ function ManageDraft({ id, user }: { id: string; user: Me }) {
   owner.current = user;
   const mutation = useRef<AbortController | null>(null);
   const [data, setData] = useState<Contest | null>(null);
+  const [start, setStart] = useState('');
   const [title, setTitle] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -47,6 +49,7 @@ function ManageDraft({ id, user }: { id: string; user: Me }) {
         if (canRetry()) {
           setData(result);
           setTitle(result.title);
+          setStart('');
         }
       },
       (cause: unknown) => {
@@ -63,9 +66,12 @@ function ManageDraft({ id, user }: { id: string; user: Me }) {
   const update = async (kind: 'rename' | 'schedule') => {
     if (!data || mutation.current) return;
     let nextTitle = title;
+    let startsAt: string | undefined;
     if (kind === 'rename') {
       try {
         nextTitle = contestTitle(title);
+        if (start && data.state === 'draft')
+          startsAt = createContestInput(id, title, start, data.problem_ids).starts_at;
       } catch (cause) {
         setActionError(cause instanceof Error ? cause.message : 'Check the title.');
         return;
@@ -79,10 +85,16 @@ function ManageDraft({ id, user }: { id: string; user: Me }) {
     try {
       const result =
         kind === 'rename'
-          ? await adminContestApi.rename(id, nextTitle, data.schedule_revision, {
-              signal: controller.signal,
-              canRetry,
-            })
+          ? await adminContestApi.rename(
+              id,
+              nextTitle,
+              data.schedule_revision,
+              {
+                signal: controller.signal,
+                canRetry,
+              },
+              startsAt,
+            )
           : await adminContestApi.schedule(id, data.schedule_revision, {
               signal: controller.signal,
               canRetry,
@@ -90,6 +102,7 @@ function ManageDraft({ id, user }: { id: string; user: Me }) {
       if (canRetry()) {
         setData(result);
         setTitle(result.title);
+        setStart('');
       }
     } catch (cause) {
       if (canRetry()) setActionError(contestError(cause));
@@ -174,14 +187,38 @@ function ManageDraft({ id, user }: { id: string; user: Me }) {
                   style={{ display: 'block', width: '100%', marginTop: 8 }}
                 />
               </label>
+              {data.state === 'draft' && (
+                <label>
+                  New start (local time, optional)
+                  <input
+                    type="datetime-local"
+                    className="ac-input"
+                    value={start}
+                    disabled={pending !== null}
+                    onChange={(event) => setStart(event.target.value)}
+                  />
+                </label>
+              )}
               <button
                 type="submit"
                 className="ac-button ac-button-secondary"
                 disabled={pending !== null}
               >
-                {pending === 'rename' ? 'Saving…' : 'Save title'}
+                {pending === 'rename' ? 'Saving…' : start ? 'Save draft' : 'Save title'}
               </button>
             </form>
+          )}
+          {data.state === 'finished' && (
+            <section>
+              <h3>Practice release</h3>
+              <p>
+                Publishing makes a problem available in the public practice catalog. Review each
+                selection before publishing.
+              </p>
+              {data.problem_ids.map((id) => (
+                <PracticeRelease key={id} id={id} />
+              ))}
+            </section>
           )}
           {actionError && <p role="alert">{actionError}</p>}
           <div
@@ -197,7 +234,7 @@ function ManageDraft({ id, user }: { id: string; user: Me }) {
               <button
                 type="button"
                 className="ac-button ac-button-primary"
-                disabled={pending !== null}
+                disabled={pending !== null || !!start || title !== data.title}
                 onClick={() => void update('schedule')}
               >
                 {pending === 'schedule' ? 'Confirming…' : 'Confirm schedule'}

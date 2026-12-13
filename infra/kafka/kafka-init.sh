@@ -107,4 +107,10 @@ if [[ "$kafka_tls_enabled" == true ]]; then
   kafka_topics --create --if-not-exists --topic astracode.problem.events --partitions 1 --replication-factor 1 \
     --config cleanup.policy=delete --config retention.ms=604800000
 fi
+if [[ "${LOCAL_CONTEST_TOPICS:-}" == true && "$kafka_tls_enabled" != true ]]; then
+  kafka_topics --create --if-not-exists --topic judge.submission.jobs.contest --partitions 6 --replication-factor 1
+  for topic in astracode.contest.events astracode.submission.events; do
+    kafka_topics --create --if-not-exists --topic "$topic" --partitions 3 --replication-factor 1
+  done
+fi
 kafka_topics --list

@@ -1,13 +1,92 @@
 package dto
 
 import (
+	"bytes"
+	"encoding/json"
+	"strings"
 	"time"
+
+	op "go-judge-system/services/submission/internal/domain/contestoperation"
 )
 
 type CreateSubmissionRequest struct {
-	ProblemID  int64  `json:"problem_id" binding:"required,gt=0"`
-	Language   string `json:"language" binding:"required"`
-	SourceCode string `json:"source_code" binding:"required"`
+	ContestID            *string `json:"contest_id,omitempty"`
+	OperationID          *string `json:"operation_id,omitempty"`
+	contestFieldsInvalid bool
+	ProblemID            int64  `json:"problem_id" binding:"required,gt=0"`
+	Language             string `json:"language" binding:"required"`
+	SourceCode           string `json:"source_code" binding:"required"`
+}
+
+// ValidateContestFields also protects callers constructing the DTO directly.
+func (r CreateSubmissionRequest) ValidateContestFields() error {
+	if r.contestFieldsInvalid {
+		return op.ErrInvalid
+	}
+	if r.ContestID == nil && r.OperationID == nil {
+		return nil
+	}
+	if r.ContestID == nil || r.OperationID == nil || !op.CanonicalUUID(*r.ContestID) || !op.CanonicalUUID(*r.OperationID) {
+		return op.ErrInvalid
+	}
+	return nil
+}
+
+// UnmarshalJSON distinguishes omitted Contest fields from explicit null and
+// rejects ambiguous Contest keys. Other fields retain encoding/json semantics,
+// including ignored untrusted keys and lossless int64 decoding.
+func (r *CreateSubmissionRequest) UnmarshalJSON(data []byte) error {
+	*r = CreateSubmissionRequest{contestFieldsInvalid: true}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	token, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	if token != json.Delim('{') {
+		return op.ErrInvalid
+	}
+	seen := make(map[string]bool, 2)
+	for dec.More() {
+		token, err = dec.Token()
+		if err != nil {
+			return err
+		}
+		key, ok := token.(string)
+		if !ok {
+			return op.ErrInvalid
+		}
+		var value json.RawMessage
+		if err := dec.Decode(&value); err != nil {
+			return err
+		}
+		canonical := ""
+		switch {
+		case strings.EqualFold(key, "contest_id"):
+			canonical = "contest_id"
+		case strings.EqualFold(key, "operation_id"):
+			canonical = "operation_id"
+		default:
+			continue
+		}
+		if key != canonical || seen[canonical] || bytes.Equal(bytes.TrimSpace(value), []byte("null")) {
+			return op.ErrInvalid
+		}
+		seen[canonical] = true
+	}
+	if _, err := dec.Token(); err != nil {
+		return err
+	}
+	type plain CreateSubmissionRequest
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return err
+	}
+	candidate := CreateSubmissionRequest(decoded)
+	if err := candidate.ValidateContestFields(); err != nil {
+		return err
+	}
+	*r = candidate
+	return nil
 }
 
 type RunCodeRequest struct {
