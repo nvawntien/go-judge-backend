@@ -631,6 +631,16 @@ class CombinedSafety(unittest.TestCase):
         with mock.patch.object(module,'GOOSE_330_SHA256',digest):
             return self.supervisor.run()
 
+    def test_combined_kafka_launch_enforces_observed_limits(self):
+        import shlex
+        script=(ROOT/'infra/kubernetes/tests/test-kafka-auth-profile.sh').read_text()
+        args=next(line.strip() for line in script.splitlines()
+                  if line.strip().startswith('container_args=(--memory-swap '))
+        flags=shlex.split(args.removeprefix('container_args=(').removesuffix(')'))
+        self.assertEqual(flags, ['--memory-swap','512m','--pids-limit','128','--shm-size','64m','--user','1001'])
+        launch=next(line for line in script.splitlines() if line.startswith('container=$('))
+        self.assertIn('"${container_args[@]}" --cpus 1 --memory 512m',launch)
+
     def test_combined_resolve_plan_binds_two_exact_owner_selectors(self):
         packages,flags,names,files=module.resolve_plan(ROOT,'moderation-combined')
         self.assertEqual(packages,(module.COMBINED_TESTS['problem'][0],module.COMBINED_TESTS['notification'][0]))

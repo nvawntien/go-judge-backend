@@ -52,7 +52,7 @@ if [[ "$combined" == 1 ]]; then
     [[ $("${docker_cli[@]}" inspect -f '{{index .Config.Labels "astracode.notification.fixture"}}' "$pg_id") == "$ASTRACODE_REVIEW_SOURCE_SHA" ]]
     [[ $("${docker_cli[@]}" inspect -f '{{.HostConfig.NetworkMode}} {{.State.Running}}' "$pg_id") == 'none true' ]]
     network_args=(--network "container:$pg_id")
-    container_args=(--memory-swap 512m --user 1001)
+    container_args=(--memory-swap 512m --pids-limit 128 --shm-size 64m --user 1001)
     data_tmpfs=/bitnami/kafka:rw,nosuid,nodev,size=192m,uid=1001,gid=1001
     container_name_args=(--name "$ASTRACODE_REVIEW_KAFKA_CONTAINER")
 elif (($# > 1)); then
