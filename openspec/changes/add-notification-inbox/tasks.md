@@ -49,7 +49,7 @@ and resource limits remain in force. Use only registered fixtures within the app
 
   **Acceptance / tests:** Non-skipped named feature SQL for isolation, uniqueness/rollback/read/insert/retry races and least privilege; full auth/foreign/role visibility matrix, API examples and UI stale-state/error/detail-unavailable conformance. Capture actual source, authorized limits/duration and independent cleanup. A skipped fixture or unavailable Problem contract is not passed acceptance.
 
-- [ ] 1.6 A06 Document Inbox behaviour and request independent review. Verify: make test-quick/full, exact-head CI, scenario references and disabled/public integration status; no staging/archive/activation claim before actual receipts. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.6 A06 Document Inbox behaviour and request independent review. Verify: make test-quick/full, exact-head CI, scenario references and disabled/public integration status; no staging/archive/activation claim before actual receipts. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** All A01–A05 acceptance and current Foundation prerequisites; exact reviewed source/contract pin required. Preparing a partial checkpoint never completes this task.
 
