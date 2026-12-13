@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	"go-judge-system/services/notification/internal/application/usecase/digest"
 	"go-judge-system/services/notification/internal/domain"
+	"go-judge-system/services/notification/internal/domain/entity"
 	"go-judge-system/services/notification/internal/testkit"
 )
 
@@ -111,5 +112,102 @@ func TestDigestRunCancelsInFlightAuthorityAndJoins(t *testing.T) {
 	}
 	if len(lock.owners) != 0 || len(lock.attempted) != 1 || len(failures) != 0 {
 		t.Fatal("shutdown leaked its lease, restarted a run, or reported cancellation as a failure")
+	}
+}
+
+// A lost COMMIT response can be reported by PostgreSQL as ErrUnavailable even
+// when the transaction committed. Only the independent primary lookup settles it.
+type uncertainRecipientStore struct {
+	*memoryBatchStore
+	onLost func()
+	lookup func(context.Context, digest.RecipientKey) (digest.RecipientResult, error)
+}
+
+func (s *uncertainRecipientStore) CommitRecipient(run digest.Run, effect entity.Effect) (digest.RecipientResult, error) {
+	result, err := s.memoryBatchStore.CommitRecipient(run, effect)
+	if errors.Is(err, digest.ErrCommitUnresolved) {
+		s.onLost()
+		return digest.RecipientResult{}, domain.ErrUnavailable
+	}
+	return result, err
+}
+
+func (s *uncertainRecipientStore) ResolveRecipient(ctx context.Context, key digest.RecipientKey) (digest.RecipientResult, error) {
+	return s.lookup(ctx, key)
+}
+
+func TestDigestRunReconcilesLostReplyAfterCutoff(t *testing.T) {
+	for _, outcome := range []struct {
+		name      string
+		committed bool
+	}{
+		{"commit", true}, {"rollback", false},
+	} {
+		t.Run(outcome.name, func(t *testing.T) {
+			clock := testkit.NewClock(dueUTC)
+			lock := newTestLock()
+			store := newBatchStore(clock)
+			key := recipientKey(firstReviewer)
+			store.lostReply[key] = outcome.committed
+			// Simulate crossing cutoff before the caller receives its reply.
+			adapter := &uncertainRecipientStore{memoryBatchStore: store, onLost: func() { clock.Advance(15 * time.Minute) }}
+			observations := 0
+			adapter.lookup = func(ctx context.Context, got digest.RecipientKey) (digest.RecipientResult, error) {
+				observations++
+				deadline, ok := ctx.Deadline()
+				if !ok || time.Until(deadline) > digest.CallTimeout || ctx.Err() != nil || len(lock.owners) != 0 || got != key || !clock.Now().Equal(cutoffUTC) {
+					t.Fatal("recovery lacked a bounded independent context, correct key or released session")
+				}
+				if observations == 1 {
+					return digest.RecipientResult{}, domain.ErrUnavailable
+				}
+				delete(store.resolving, key)
+				result, err := store.ResolveRecipient(ctx, key)
+				if err != nil || result.Exists != outcome.committed || !result.ObservedAt.Equal(cutoffUTC) {
+					t.Fatal("recovery did not classify the primary outcome at cutoff")
+				}
+				return result, err
+			}
+			fanout := digest.NewFanout(newScheduler(t, clock, lock), fixedCounts(1, 2), fixedDirectory(firstReviewer, otherReviewer), adapter)
+			wake := make(chan time.Time, 2)
+			wake <- cutoffUTC
+			wake <- cutoffUTC
+			close(wake)
+			failures := 0
+			err := fanout.Run(t.Context(), wake, func(err error) {
+				failures++
+				if !errors.Is(err, digest.ErrCommitUnresolved) || !errors.Is(err, domain.ErrUnavailable) {
+					t.Fatal("lost primary evidence was not reported as unresolved")
+				}
+			})
+			if err != nil || failures != 1 || observations != 2 || len(lock.attempted) != 1 || len(store.attempted) != 1 {
+				t.Fatalf("run=%v failures=%d reads=%d locks=%d attempts=%d", err, failures, observations, len(lock.attempted), len(store.attempted))
+			}
+			if (store.versions[firstReviewer] == 1) != outcome.committed || store.versions[otherReviewer] != 0 {
+				t.Fatal("recovery changed the original outcome or started a new effect")
+			}
+		})
+	}
+}
+
+func TestDigestRunUnresolvedPriorDateDoesNotBlockNewWindow(t *testing.T) {
+	clock := testkit.NewClock(dueUTC)
+	lock := newTestLock()
+	store := newBatchStore(clock)
+	store.lostReply[recipientKey(firstReviewer)] = true
+	fanout := digest.NewFanout(newScheduler(t, clock, lock), fixedCounts(1, 2), fixedDirectory(firstReviewer), store)
+	wake := make(chan time.Time, 1)
+	wake <- dueUTC.Add(24 * time.Hour)
+	close(wake)
+	failures := 0
+	err := fanout.Run(t.Context(), wake, func(err error) {
+		if !errors.Is(err, digest.ErrCommitUnresolved) {
+			t.Fatal(err)
+		}
+		failures++
+		clock.Advance(24 * time.Hour)
+	})
+	if err != nil || failures != 1 || len(store.attempted) != 2 || len(store.notices) != 2 || store.versions[firstReviewer] != 2 {
+		t.Fatal("old uncertainty blocked today's independent batch or duplicated yesterday's effect")
 	}
 }
