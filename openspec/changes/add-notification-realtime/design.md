@@ -103,11 +103,12 @@ framework, copy personal prompts into architecture docs or maintain a second chi
 Normal branching is feature/<change-id> from develop with one accountable owner. The Orchestrator-approved
 **DEV-READY exception** allows only limited isolated local work from
 ba3a36e152b8cfcfe0026142f94ea280f544c0fb (implementation ancestor b058120a8845833122b91b5f9778e4873cd7ba8a),
-before Foundation merge/archive/F-READY. The Orchestrator accepted independent technical Gate1 review of the
-proposal at `4e62933fb2f292262908b4a757a635773caf55f6` and authorized bounded DEV-READY Apply. The approved review-boundary exception
-reviews the child proposal delta against the immutable DEV-READY base while disclosing inherited Foundation
-changes in the develop-targeting draft PR. Do not copy a
-current whole ledger or R10 runtime into a child to manufacture readiness. F-READY remains unpublished.
+before Foundation merge/archive/F-READY. It still needs this child's independent exact-head Gate1 and explicit
+bounded Apply. The Orchestrator explicitly approved the narrow Gate1 boundary against immutable ba3a36e,
+with inherited Foundation changes disclosed in each develop-targeting PR. Gate1 PASS/Apply already exist in
+PR99/100/101; this is no longer an unresolved branch blocker. The current standing scope is recorded in
+[program policy](../../../docs/architecture/notification/program.md#standing-member-development-and-isolated-testing).
+Do not copy a current whole ledger/R10 runtime over member evidence. F-READY remains unpublished.
 
 No per-task approval is needed for ordinary continuation inside an actually approved scope. At a blocked
 criterion, leave the task unchecked, update the single child progress.md, and continue another authorized
@@ -118,3 +119,8 @@ or archive waiver; Foundation's own lifecycle and later F-READY publication rema
 Doc impact: update this child's existing proposal/design/tasks/progress and owned feature documentation as
 implementation occurs. Final Integration owns shared router/gateway/frontend-shell and final API publication;
 accepted ADRs/event contracts, product/delivery plan, workflow and canonical specs are not rewritten here.
+
+Standing local scope extends to this child's assigned implementation/test tasks, including later verification
+preparation, on the approved DEV-READY baseline. Registered bounded own-machine fixtures use the standing
+policy reference; no per-task/per-ordinary-run Orchestrator approval is needed. This does not complete any
+acceptance criterion or waive external/shared-schema reviews, real integration evidence or lifecycle gates.

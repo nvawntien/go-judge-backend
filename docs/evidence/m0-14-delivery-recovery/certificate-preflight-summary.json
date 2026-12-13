@@ -1,0 +1,23 @@
+{
+  "status": "PREPARATION; no S2 execution authority",
+  "observed_at": "2026-12-09T10:39:10.050024+00:00",
+  "client_certificate_requirement": {
+    "identities": [
+      "astra-node-app",
+      "astra-node-judge",
+      "astra-activation",
+      "astra-poller",
+      "astra-secret-loader"
+    ],
+    "same_private_keys_and_full_subjects": true,
+    "proposed_not_after_max": "2026-12-09T18:50:00Z",
+    "actual_issued_expiries": "LIVE_REQUIRED"
+  },
+  "operator_certificates": {
+    "actual_not_after": "2026-12-10T04:11:14Z",
+    "checks": "Local original server/client/CA files inspected; use existing private delivery",
+    "reissue_needed_for_proposed_window": false
+  },
+  "smoke": "Actual A smoke passed Dec9; same owning fixture/credentials/API path retained; current host state and target2 fixture contract must be checked without logging credentials",
+  "current_delegation": "Exact0855 canonical publication only; host changes and new S2 window not authorized"
+}

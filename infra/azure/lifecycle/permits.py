@@ -20,6 +20,7 @@ ROLES = {
         "problem-service",
         "submission-service",
         "migrate",
+        "notification-service",
     } | set(MONITORING),
     "judge": {"judge-worker", "go-judge"},
 }

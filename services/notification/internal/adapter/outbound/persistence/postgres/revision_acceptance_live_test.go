@@ -19,6 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"go-judge-system/services/notification/internal/adapter/outbound/stream"
+	"go-judge-system/services/notification/internal/application/port/outbound"
 	realtime "go-judge-system/services/notification/internal/application/usecase/realtime"
 	"go-judge-system/services/notification/internal/domain"
 	"go-judge-system/services/notification/internal/domain/auth"
@@ -265,7 +266,7 @@ func TestRevisionLiveCommittedPolling(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer second.Close()
-	if extra, err := hub.Subscribe(ctx, actor, 10); !errors.Is(err, stream.ErrCapacity) {
+	if extra, err := hub.Subscribe(ctx, actor, 10); !errors.Is(err, outbound.ErrStreamCapacity) {
 		if extra != nil {
 			extra.Close()
 		}
@@ -278,7 +279,7 @@ func TestRevisionLiveCommittedPolling(t *testing.T) {
 	defer other.Close()
 	thirdOwner := actor
 	thirdOwner.UserID = uuid.New()
-	if extra, err := hub.Subscribe(ctx, thirdOwner, 0); !errors.Is(err, stream.ErrCapacity) {
+	if extra, err := hub.Subscribe(ctx, thirdOwner, 0); !errors.Is(err, outbound.ErrStreamCapacity) {
 		if extra != nil {
 			extra.Close()
 		}
@@ -334,7 +335,7 @@ func TestRevisionLiveCommittedPolling(t *testing.T) {
 	reader.requirePolled(t, ctx, want)
 }
 
-func quietRevisionLive(t *testing.T, parent context.Context, sub *stream.Subscription, window time.Duration) {
+func quietRevisionLive(t *testing.T, parent context.Context, sub outbound.StreamSubscription, window time.Duration) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(parent, window)
 	defer cancel()

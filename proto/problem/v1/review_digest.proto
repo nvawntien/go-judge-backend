@@ -1,0 +1,35 @@
+syntax = "proto3";
+package problem.v1;
+option go_package = "go-judge-system/pkg/pb/problem/v1;problemv1";
+import "google/protobuf/timestamp.proto";
+// PLANNING ONLY. NON-BREAKING. ADR-0007 count-only background query, not details.
+// CANDIDATE REVISION: digest-counts-r2; NON-BREAKING documentation refinement, no wire change.
+// OWNER APPROVAL PENDING: Problem (including quiz semantics) and Platform security; not generated/promoted.
+// Background authenticated Notification identity only, certificate-verified private transport/method ACL.
+// Authoritative queue candidate: nondeleted Pending plus claimed-undecided Problem/Quiz review items.
+// Both counts come from ONE owning consistent snapshot. Missing quiz coverage/outage is an error, not zero.
+// UUID request_id is durably bound to caller + due_at + counts purpose before the first RPC. Same-ID retries,
+// including a lost first reply, recover identical snapshot/counts/time evidence. Changed binding =>
+// FAILED_PRECONDITION. Expired/evicted evidence NEVER recreates a changed snapshot for the same request.
+// due_at is current local day's 09:00 Asia/Ho_Chi_Minh; no historical snapshot creation.
+// Proposed owner contract: due_at <= observed_at < expires_at; expires_at is the exclusive 09:15 cutoff.
+// Persist request tombstones through expiry; at/after expiry no new snapshot creation. Counts are each
+// 0..9007199254740991, exact signed int64; overflow => OUT_OF_RANGE, never round/truncate or substitute zero.
+// Malformed UUID/time => INVALID_ARGUMENT; expired/changed request => FAILED_PRECONDITION;
+// admission => RESOURCE_EXHAUSTED; access => UNAUTHENTICATED/PERMISSION_DENIED; outages => UNAVAILABLE.
+// Caller: <=2s/call, <=3 calls per 5s operation; <=9 calls across restart recovery of this same request,
+// durably reserved before I/O and bounded by cutoff. No raw DB error, content or personal data in telemetry.
+service ReviewDigestService {
+  rpc GetWaitingReviewCounts(GetWaitingReviewCountsRequest) returns (GetWaitingReviewCountsResponse);
+}
+message GetWaitingReviewCountsRequest {
+  string request_id = 1; // stable UUID, same daily request recovers same snapshot
+  google.protobuf.Timestamp due_at = 2;
+}
+message GetWaitingReviewCountsResponse {
+  string snapshot_id = 1;
+  google.protobuf.Timestamp observed_at = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  int64 problem_count = 4; // >=0, <=9007199254740991 for exact browser count
+  int64 quiz_count = 5;
+}

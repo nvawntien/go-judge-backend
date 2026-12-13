@@ -18,6 +18,7 @@ import (
 
 	"go-judge-system/services/notification/internal/adapter/outbound/persistence/postgres"
 	"go-judge-system/services/notification/internal/adapter/outbound/stream"
+	"go-judge-system/services/notification/internal/application/port/outbound"
 	usecase "go-judge-system/services/notification/internal/application/usecase/realtime"
 	"go-judge-system/services/notification/internal/domain/auth"
 	"go-judge-system/services/notification/internal/testkit"
@@ -421,10 +422,10 @@ func waitForC06Slot(t *testing.T, ctx context.Context, hub *stream.Hub, actor au
 	ticker := time.NewTicker(20 * time.Millisecond)
 	defer ticker.Stop()
 	for {
-		slots := make([]*stream.Subscription, 0, count)
+		slots := make([]outbound.StreamSubscription, 0, count)
 		var err error
 		for range count {
-			var sub *stream.Subscription
+			var sub outbound.StreamSubscription
 			sub, err = hub.Subscribe(ctx, actor, 0)
 			if err != nil {
 				break
@@ -437,7 +438,7 @@ func waitForC06Slot(t *testing.T, ctx context.Context, hub *stream.Hub, actor au
 		if err == nil {
 			return
 		}
-		if !errors.Is(err, stream.ErrCapacity) {
+		if !errors.Is(err, outbound.ErrStreamCapacity) {
 			t.Fatalf("C06 slot reuse failed: %T", err)
 		}
 		select {

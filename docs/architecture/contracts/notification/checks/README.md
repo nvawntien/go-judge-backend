@@ -21,7 +21,11 @@ From repository root, with that venv's Python:
 /tmp/m110-proposal-checks/bin/python docs/architecture/contracts/notification/checks/validate-contracts.py
 /tmp/m110-proposal-checks/bin/python docs/architecture/contracts/notification/checks/validate-lifecycle.py
 /tmp/m110-proposal-checks/bin/python -m unittest discover -s docs/architecture/contracts/notification/checks -p 'test_*.py' -v
-protoc -I docs/architecture/contracts/notification/proto --descriptor_set_out=/tmp/m110-private-contracts.pb --include_imports auth/v1/notification_recipient.proto auth/v1/moderator_directory.proto problem/v1/review_digest.proto contest/v1/reminder_authorization.proto
+# Descriptor syntax follows the source registry after controlled promotion.
+protoc -I . -I docs/architecture/contracts/notification/proto --descriptor_set_out=/tmp/m110-private-contracts.pb --include_imports auth/v1/notification_recipient.proto proto/auth/v1/moderator_directory.proto proto/problem/v1/review_digest.proto contest/v1/reminder_authorization.proto
+# Approved digest sets only; use the pinned compiler/plugins required by the script.
+python scripts/notification/generate-contracts.py --set digest-directory --check
+python scripts/notification/generate-contracts.py --set digest-counts --check
 openspec validate --all --strict --no-interactive
 ```
 

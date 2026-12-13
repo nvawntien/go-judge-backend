@@ -1,0 +1,182 @@
+{
+  "docs/evidence/m0-14-immediate-s2/app-renewal.json": {
+    "sha256": "a99fe9a6a2bd8b87febcbe9ad4a89689ca0f18be753c1dffd3e3d10c761effab",
+    "bytes": 1455
+  },
+  "docs/evidence/m0-14-immediate-s2/backing-reference-comparison.json": {
+    "sha256": "80c74e2d898a0ed807344ef7f575cdf9aa698c22b75aba8769969acaad310d41",
+    "bytes": 1096
+  },
+  "docs/evidence/m0-14-immediate-s2/baseline.json": {
+    "sha256": "05b13150bfdbb99392800b9f4d7fb7494e038553a6f6b3c657609fb2f4030876",
+    "bytes": 373
+  },
+  "docs/evidence/m0-14-immediate-s2/cleanup-histories.json": {
+    "sha256": "e852f21ecf45753aa93160a5c56873c84e64afbbf31755e69261ae8226aa309a",
+    "bytes": 258
+  },
+  "docs/evidence/m0-14-immediate-s2/correction-record.json": {
+    "sha256": "df12acd9f985c319b8ba3c4866454a24ebd76196a922bde6ba3fb30cf6db64ac",
+    "bytes": 1437
+  },
+  "docs/evidence/m0-14-immediate-s2/final-safety.json": {
+    "sha256": "e0f754b711a7e62c5682a5257c3037fead55e85c7473647e0c67d28eed47886e",
+    "bytes": 2130
+  },
+  "docs/evidence/m0-14-immediate-s2/host-prepared-app.json": {
+    "sha256": "17c5d129e8fcad40dfe706a199d442b8bc99975e61ac9d2bbfe1874a89386dfd",
+    "bytes": 198
+  },
+  "docs/evidence/m0-14-immediate-s2/host-prepared-judge.json": {
+    "sha256": "175731e4fcd54ed2feae0280d2d8c2d8bf2de1018348bf1a18e2b2aaec3af0c6",
+    "bytes": 201
+  },
+  "docs/evidence/m0-14-immediate-s2/hosted-recovery-failure.log": {
+    "sha256": "011e2366d56726e07557be5e2d0b353ca6f8767ce3ba7e8606386cbc8c365f31",
+    "bytes": 1077
+  },
+  "docs/evidence/m0-14-immediate-s2/independent-deallocation.json": {
+    "sha256": "8a61662ca7aa18c56cf8badc7167122ece55a09fc145812cadc4171789314718",
+    "bytes": 665
+  },
+  "docs/evidence/m0-14-immediate-s2/journal-after-recovery.json": {
+    "sha256": "07c6dce49111c400640694590b7da35bb86d2a057380a800e1c397115753aa22",
+    "bytes": 395
+  },
+  "docs/evidence/m0-14-immediate-s2/judge-renewal.json": {
+    "sha256": "a03287547e9f6e75540148a86631f11defae586bed8b3ecb8b4d18275927230d",
+    "bytes": 387
+  },
+  "docs/evidence/m0-14-immediate-s2/monitor-controller-result.json": {
+    "sha256": "1e77c9af2b9ae7f2557915ccd69d8ac9e64adcd22793c67d7c57517b853ba71d",
+    "bytes": 55
+  },
+  "docs/evidence/m0-14-immediate-s2/network-restoration.json": {
+    "sha256": "a957a2bb5bfe387681f966746f84bf16e13ada5b5f417a6779951a5fcdf8302f",
+    "bytes": 159
+  },
+  "docs/evidence/m0-14-immediate-s2/network-summary.json": {
+    "sha256": "7042a05e1d8bed5a533b80cae88de68942839aa5cacceffa823867719cb321c2",
+    "bytes": 395
+  },
+  "docs/evidence/m0-14-immediate-s2/normal-os-shutdown.json": {
+    "sha256": "52c924d3e1159cd422a91c3d47fe7faf7ee99d956c444af46f742c738a0510c4",
+    "bytes": 252
+  },
+  "docs/evidence/m0-14-immediate-s2/openspec.log": {
+    "sha256": "988b807bbb9eb28711cf8f00d417bcd5ca849e93cd18f57021f07150792a94d9",
+    "bytes": 3128
+  },
+  "docs/evidence/m0-14-immediate-s2/operator-prepared.json": {
+    "sha256": "34da534021a0301044c7cde7088649c4d787e4add6ee0f99b8b413a3c62f7b31",
+    "bytes": 146
+  },
+  "docs/evidence/m0-14-immediate-s2/owner-exceptions.json": {
+    "sha256": "fd24faa2d6ea97ba0eb60d11927d678812f8865c05da611030b98eea32b14b13",
+    "bytes": 752
+  },
+  "docs/evidence/m0-14-immediate-s2/pr115-merge-provenance.json": {
+    "sha256": "317421efeaa6f3b24140e138824988a4f73bcae521d4abf3ade684e87941010c",
+    "bytes": 273
+  },
+  "docs/evidence/m0-14-immediate-s2/prepare_retained_restoration.py": {
+    "sha256": "98bc63e7fae891f1ddd72e5fa2ee191b008fd7751701258f04e8da78426330ee",
+    "bytes": 3627
+  },
+  "docs/evidence/m0-14-immediate-s2/prepared-current-state.json": {
+    "sha256": "d34218995e38b165591773774cd0c20df747585314bba76c47a1dfdacf73b07a",
+    "bytes": 556
+  },
+  "docs/evidence/m0-14-immediate-s2/public-prepared.json": {
+    "sha256": "b40ecd27f757710e6e5770303db676bbe69b7288b4e68dde8f9a2afc051f7478",
+    "bytes": 221
+  },
+  "docs/evidence/m0-14-immediate-s2/reader-installed-app.json": {
+    "sha256": "daf0a8fbe9be191eb0c4c7976bee21e204e3aa17f9ea0256ed489ba31fd5c22d",
+    "bytes": 353
+  },
+  "docs/evidence/m0-14-immediate-s2/reader-installed-judge.json": {
+    "sha256": "7de02897ab5d64275e993c61327d5248f7257720bb541a20aba49a587921a732",
+    "bytes": 418
+  },
+  "docs/evidence/m0-14-immediate-s2/recover_A-workflow.json": {
+    "sha256": "5ac3ad8707c7c588d38ee8ba261bd57800187617afa29eacf0ac52da25f2a82d",
+    "bytes": 829
+  },
+  "docs/evidence/m0-14-immediate-s2/recovery-rpc-diagnostic.json": {
+    "sha256": "810a9ebca15ffc715bf7a636dc362752a0741a5e7b603352bb1e3c96dc41b3c7",
+    "bytes": 350
+  },
+  "docs/evidence/m0-14-immediate-s2/recovery-scale-proof.json": {
+    "sha256": "cdff07e7456816ecc5db8c8529a824cf974e2a356063af8eeaafcc50b9ae161d",
+    "bytes": 267
+  },
+  "docs/evidence/m0-14-immediate-s2/recovery-stage.json": {
+    "sha256": "b12c954d4ab475a890fe9856d613513e7af7d448985a1bb961468b4f33404508",
+    "bytes": 860
+  },
+  "docs/evidence/m0-14-immediate-s2/recovery-template-diff.json": {
+    "sha256": "1fb20042a436d82954278d4870a7d132a54043b5a1d7ce87486c64c13ac6092b",
+    "bytes": 133
+  },
+  "docs/evidence/m0-14-immediate-s2/release-preflight-summary.json": {
+    "sha256": "1d344ad48ae441b9b8370740e68fefa13f1fa80e15baf5a1c92233a693f8de4b",
+    "bytes": 1504
+  },
+  "docs/evidence/m0-14-immediate-s2/restoration-verification.json": {
+    "sha256": "defdaf064482507fe6f48157c924d69071d871a8a7e89acc8ec644ce45afd0bc",
+    "bytes": 591
+  },
+  "docs/evidence/m0-14-immediate-s2/retained-A-restoration-plan.json": {
+    "sha256": "ce36777d4c0f8d73c99fcfb6e236bb36d09cd696d9def4b82c5a84607ead5fdf",
+    "bytes": 40730
+  },
+  "docs/evidence/m0-14-immediate-s2/safe-close-app.json": {
+    "sha256": "5be624a8de44af7431bb8b49aa132c744703e1c62a48739cdc000964651e0d30",
+    "bytes": 1288
+  },
+  "docs/evidence/m0-14-immediate-s2/safe-close-judge.json": {
+    "sha256": "d4d2206a000062ddf9dd3702b92da8ab24dab2abf7a64f68e67d6fdb25faf993",
+    "bytes": 265
+  },
+  "docs/evidence/m0-14-immediate-s2/select_infrastructure.py": {
+    "sha256": "9e56477af519754bed3e59e6eb27c4a6c1cddc9bb59c4fe81228941e7e094c1c",
+    "bytes": 2033
+  },
+  "docs/evidence/m0-14-immediate-s2/selection-regressions.log": {
+    "sha256": "fcab8822eb22adff5cc71bc87736e0c6767cad27de843f858fb1be21db65343c",
+    "bytes": 846
+  },
+  "docs/evidence/m0-14-immediate-s2/selection-verification.json": {
+    "sha256": "b03c1ae25bc0750360e634606effb9c10d2105ea6ded3f6aa21441670788b1b9",
+    "bytes": 539
+  },
+  "docs/evidence/m0-14-immediate-s2/startup-preflight.json": {
+    "sha256": "5a2826f46b9a70fabf73b202125f182987d64b9b490e2beeace20ddb85ec3acb",
+    "bytes": 550
+  },
+  "docs/evidence/m0-14-immediate-s2/validation.json": {
+    "sha256": "308565f1e8ab8e9fda518703d790064a30cd5db5a96ce381d23cdfbc9cb71838",
+    "bytes": 1537
+  },
+  "docs/evidence/m0-14-immediate-s2/verify_selection.py": {
+    "sha256": "39895e3c83eeeb8c3b1547799a735ad76eaa42844300968d44827a97d2f693b0",
+    "bytes": 2976
+  },
+  "docs/evidence/m0-14-immediate-s2/window-opened.json": {
+    "sha256": "a0fa69c1b0219cbedd7afe88ae1f4b9670a5ff119435d7dc792535d54c3273ab",
+    "bytes": 904
+  },
+  "docs/evidence/m0-14-immediate-s2/window.json": {
+    "sha256": "f2fc6f057fb3cb6b93730947499a63495b5d6af897b11c00e26f3e4a4ceed079",
+    "bytes": 487
+  },
+  "docs/evidence/m0-14-immediate-s2.md": {
+    "sha256": "20f65daa1d82ac6169b135243ed2c9605d42b839f864196b24d92e412a763ef4",
+    "bytes": 9683
+  },
+  "openspec/changes/observability-baseline/progress.md": {
+    "sha256": "23dc278a37679cccf8971e85dfbc371c408876b0b4abd3cb04e1a121ca8acdaa",
+    "bytes": 4533
+  }
+}

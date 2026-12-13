@@ -8,6 +8,7 @@ import re
 import threading
 import uuid
 
+import release_profile as profiles
 from activation_client import timestamp
 from node_state import RecoveryRequired
 
@@ -99,10 +100,10 @@ def transition(state, action, data, now, bundle):
         )
         allowed = set()
         if op["phase"] == "verified":
-            allowed = APP | JUDGE
+            allowed = profiles.app_workloads(op["expected"],req["environment"]) | JUDGE
         elif op["phase"] == "running":
             until = min(until, timestamp(req["deadline"]))
-            allowed = APP | JUDGE
+            allowed = profiles.app_workloads(op["expected"],req["environment"]) | JUDGE
             if req["action"] == "deploy":
                 allowed = allowed | {"migrate"}
         result = {
@@ -115,7 +116,7 @@ def transition(state, action, data, now, bundle):
             "allowed_workloads": sorted(allowed),
             "migration_uid": op.get("migration_uid"),
         }
-        if op["expected"].get("release_format") == V2:
+        if profiles.monitoring(op["expected"].get("release_format")):
             from configuration import MONITORING
             result["allowed_monitoring"] = list(MONITORING) if op["phase"] in {"running", "verified"} and op.get("monitoring") in {"pending", "ready"} else []
         return result
@@ -166,7 +167,7 @@ def transition(state, action, data, now, bundle):
         expected = op["expected"]
         if versions != expected["versions"]:
             raise RecoveryRequired("all-owner versions differ")
-        for role, names in (("app", APP), ("judge", JUDGE)):
+        for role, names in (("app", profiles.app_workloads(expected,req["environment"])), ("judge", JUDGE)):
             view = evidence[role]
             if (
                 view["epoch"] != req[role + "_epoch"]
@@ -188,6 +189,9 @@ def transition(state, action, data, now, bundle):
             for name in ("postgres", "redis", "kafka", "minio")
         }:
             raise RecoveryRequired("backing-store descriptors differ")
+        if profiles.version(expected)==3 and req['environment']=='s2':
+            required={'schema':2,'image':expected['images']['notification-service'],'source':expected['source'],'no_effects':'passed','bounded_shutdown':'passed','recovery':'passed'}
+            if evidence.get('notification_foundation')!=required:raise RecoveryRequired('missing Notification staged acceptance')
         state["verified_releases"][req["release"]] = dict(
             versions=versions,
             evidence=evidence,
@@ -431,6 +435,21 @@ class Journal:
             digest_map[fallback] = fallback_source
             candidate = self.catalog.load(digest, source)
             rollback = self.catalog.load(fallback, fallback_source)
+            candidate_profile=profiles.version(candidate)
+            rollback_profile=profiles.version(rollback)
+            retained_owners=set().union(*(set(row.get("versions",{})) for row in state["verified_releases"].values()))
+            if old:
+                retained_owners.update(old.get("expected",{}).get("versions",{}))
+            if "notification" in retained_owners and set(candidate["versions"]) != set(profiles.owners(3)):
+                raise RecoveryRequired("retained four-owner target cannot admit a legacy release")
+            if candidate_profile == 3 or rollback_profile == 3:
+                if (candidate_profile != 3 or rollback_profile != 3
+                        or candidate["migration_files"] != rollback["migration_files"]
+                        or candidate["migration_package"] != rollback["migration_package"]):
+                    raise RecoveryRequired("V3 requires exact same-map SQL/prefix/catalog fallback")
+                if (action == "deploy" and fallback not in state["verified_releases"]
+                        and fallback not in self.settings.get("reviewed_forward_rollback", [])):
+                    raise RecoveryRequired("V3 fallback has no separately reviewed history")
             if rollback["versions"] != candidate["versions"] or (
                 self.slot == "s3"
                 and rollback["migration_package"] != candidate["migration_package"]
@@ -471,7 +490,7 @@ class Journal:
                     or not new_boot
                     or old["request"]["release"] != digest
                     or (
-                        set(versions) != {"auth", "problem", "submission"}
+                        set(versions) != set(profiles.owners(candidate))
                         or any(
                             type(version) is not int or version < 0
                             for version in versions.values()
@@ -490,6 +509,7 @@ class Journal:
                     prior_job_exit_verified=True,
                 )
             policy.update(
+                contract_version=profiles.version(candidate),
                 release=digest,
                 rollback_versions=rollback["versions"],
                 confirmed_retired_jobs=sorted(retired),
@@ -547,13 +567,14 @@ class Journal:
                     deadline=(now + timedelta(minutes=10)).isoformat(),
                 ),
                 expected=dict(
+                    **({"contract_version":3,"source":candidate['source']} if profiles.version(candidate)==3 else {}),
                     images=candidate["images"],
                     versions=candidate["versions"],
                     workloads=config["workloads"],
                     config=config["digest"],
                     release_format=candidate.get("release_format", "application/vnd.astracode.release.v1+json"),
                 ),
-                monitoring="pending" if candidate.get("release_format") == V2 else "retired",
+                monitoring="pending" if profiles.monitoring(candidate.get("release_format")) else "retired",
                 before={
                     key: state[key]
                     for key in (
@@ -598,7 +619,7 @@ class Journal:
                 and "handoff_until" in op
                 and self._live(state, self.clock())
             ):
-                if op["expected"].get("release_format") == V2 and op.get("monitoring") != "ready":
+                if profiles.monitoring(op["expected"].get("release_format")) and op.get("monitoring") != "ready":
                     if op.get("monitoring") == "failed":
                         raise RecoveryRequired("monitoring rollout failed; core verification is retained")
                     return {}
@@ -613,7 +634,7 @@ class Journal:
                     smoke=verified["smoke"],
                     operation=ticket,
                     run=op["run"],
-                    **({"observability": "pods_ready"} if op["expected"].get("release_format") == V2 else {}),
+                    **({"observability": "pods_ready"} if profiles.monitoring(op["expected"].get("release_format")) else {}),
                 )
             if phase in {"recovery-required", "forward-required"} or not self._live(
                 state, self.clock()
@@ -655,7 +676,7 @@ class Journal:
             expiry = timestamp(expires)
             if (not self._live(state, now) or state["phase"] != "ready"
                     or op.get("phase") != "verified" or op.get("monitoring") != "ready"
-                    or op.get("expected", {}).get("release_format") != V2
+                    or not profiles.monitoring(op.get("expected", {}).get("release_format"))
                     or request.get("session") != self.generation
                     or request.get("id") != ticket or request.get("release") != release
                     or op.get("run") != run or state.get("in_flight")
@@ -705,7 +726,7 @@ class Journal:
             observed = datetime.fromtimestamp(proxy["reported_at"], timezone.utc)
             if (not self._live(state, now) or state["phase"] != "ready"
                     or op.get("phase") != "verified" or op.get("monitoring") != "ready"
-                    or op.get("expected", {}).get("release_format") != V2
+                    or not profiles.monitoring(op.get("expected", {}).get("release_format"))
                     or request.get("session") != self.generation
                     or grant.get("generation") != self.generation
                     or grant.get("operation") != request.get("id")
@@ -737,7 +758,7 @@ class Journal:
         if (not self._live(state, now) or op.get("phase") != "verified"
                 or op.get("monitoring") not in {"pending", "ready"}
                 or op.get("request", {}).get("id") != data.get("operation")
-                or op.get("expected", {}).get("release_format") != V2
+                or not profiles.monitoring(op.get("expected", {}).get("release_format"))
                 or data.get("status") not in {"ready", "failed"}):
             raise RecoveryRequired("current v2 monitoring observation required")
         if data["status"] == "ready":

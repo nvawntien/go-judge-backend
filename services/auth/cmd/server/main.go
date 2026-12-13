@@ -1,10 +1,13 @@
 package main
 
 import (
+	"context"
 	"go-judge-system/pkg/config"
 	pkglogger "go-judge-system/pkg/logger"
 	"go-judge-system/services/auth/internal/adapter/outbound/mail"
+	"go-judge-system/services/auth/internal/container"
 	"go.uber.org/zap"
+	"os"
 )
 
 // Build metadata is set by the Auth image build for release traceability.
@@ -31,7 +34,15 @@ func main() {
 	if err != nil {
 		bootstrap.Fatal("Service initialization failed", zap.String("error_type", "configuration"))
 	}
+	// Both graphs are constructed before Run serves any traffic. Reuse the
+	// configured process logger/registry rather than detached private metrics.
+	private, closePrivate, err := container.NewPrivateRuntimeWithObservability(context.Background(), cfg.Database.User, os.Getenv, app.Logger, app.Registry)
+	if err != nil {
+		bootstrap.Fatal("Service initialization failed", zap.String("error_type", "private_configuration"))
+	}
+	defer closePrivate()
 
+	app.PrivateGRPC = private
 	if err := app.Run(); err != nil {
 		app.Logger.Fatal("Service stopped with failure", zap.String("error_type", "runtime"))
 	}

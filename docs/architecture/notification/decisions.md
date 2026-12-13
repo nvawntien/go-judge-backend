@@ -26,19 +26,20 @@ follow-up requiring reviewed M1-13. D06: KPI completeness remains M3-04. These a
 
 This checkpoint requests Foundation-only Gate 1 using the shared contract/member packet; it is not runtime authorization for any child. The program is now repartitioned into eight actual single-owner proposals with exclusive delta ownership. Each still needs its own Gate 1 before Apply. Apply remains unauthorized. GOV-01 is explicitly approved only for the bounded M1-10 staging/dependency timing, not a generic exemption.
 
-Mandatory owner-review evidence is not supplied: Auth private recipient/directory and SMTP regression boundary;
-Problem count snapshot and moderation-detail endpoint; Contest native protocol; platform listener identities,
-gateway/egress/secrets/capacity; frontend shell ownership. Missing owner agreement blocks the affected contract
-freeze/activation, while unaffected read-only design and fixture work can proceed after their own authorization.
+Exact directory/counts-r2 owning contract approvals are now supplied; see the registry/ADR0015 acceptance.
+Auth-email, Problem historical-detail and Contest contracts remain independently gated. Actual private
+listener/certificate/identity/capacity, frontend integration and server readiness remain unproven; contract
+design approval does not assert those runtime results. Missing agreement blocks only the affected boundary.
 
 ## Focused Gate 1 governance
 
-ADR-0015 is Proposed and reserves the inspected next ID. Directory architecture/native approval blocks B04's
-wire adapter and directory activation only. F01–F09, A, C and B01/B02 do not depend on a running digest server.
+ADR-0015 is Accepted with independent ChatGPT review and explicit Orchestrator human acceptance. Exact
+r2 native owner approvals/generated clients are recorded; B04 Apply and remote security gates remain.
+F01–F09, A, C and B01/B02 do not depend on a running digest server.
 The original program is now repartitioned; there is no pending decision to invent child IDs or duplicate deltas.
 GOV-01 in program.md is approved only for M1-10 joint staging/dependency timing; it is not a general staging exemption. Canonical delivery plan/workflow remain unchanged; this explicit program-level interpretation is recorded in decision-record.md.
 
 Digest [09:00,09:15), no historic backlog, eligible nonsuspended Moderator/Admin, Pending+claimed-undecided,
 zero/no notice, frozen complete snapshots, advisory-lock plus durable uniqueness and explicit commit/cutoff
-recovery product direction is approved; required owner-specific definitions and proof remain pending. Auth's role-refresh policy stays unchanged; directory current-role selection
+recovery product direction and exact r2 owner definitions are approved; actual source/server/managed proof remains gated. Auth's role-refresh policy stays unchanged; directory current-role selection
 must not be confused with request authorization from an already valid role claim.

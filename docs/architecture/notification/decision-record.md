@@ -34,3 +34,18 @@ relay quota/Auth reserve; real producing/remote and managed readiness. Managed e
 
 The Orchestrator supports the restricted moderator-directory direction, but ADR-0015 remains Proposed.
 No user-policy record below is an independent Gate 1/Gate 2 or owning-service review receipt.
+
+
+## Exact r2 owner decisions and ADR0015 acceptance — 2026-12-08
+
+The Orchestrator explicitly acts as Auth, Problem/Quiz, architecture and Platform/security owner for the
+two exact r2 native contract scopes. Approved Auth eligibility is active nonsuspended Moderator/Admin at
+immutable snapshot observation; counts include nondeleted Pending and claimed-undecided Problem/Quiz items
+from one consistent source, with unavailable/absent coverage reported as error. Request recovery, exclusive
+09:15 expiry, exact bounded counts, paging/admission/retry budgets and private method security are approved.
+[Actual owner instruction](https://github.com/nvawntien/astracode/pull/104#issuecomment-7511774502).
+Separately, independent ChatGPT technical architecture review PASS at Proposed-sourceac49e47d and explicit
+Orchestrator human acceptance satisfy ADR0015's reviewed architecture gate; see
+[provenance](https://github.com/nvawntien/astracode/pull/104#issuecomment-7511844810) and the Accepted ADR.
+These decisions supersede the earlier pending statuses above only for these exact scopes. No formal GitHub
+approval, owning runtime/server/security readiness, migration promotion or member Apply expansion is implied.

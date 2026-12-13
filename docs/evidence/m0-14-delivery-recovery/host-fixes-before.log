@@ -1,0 +1,39 @@
+FF
+======================================================================
+FAIL: test_restrictive_umask_keeps_public_readers_traversable_and_private_files_private (test_reader_install.Installation.test_restrictive_umask_keeps_public_readers_traversable_and_private_files_private)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/m014-delivery-recovery/infra/azure/lifecycle/test_reader_install.py", line 70, in test_restrictive_umask_keeps_public_readers_traversable_and_private_files_private
+    self.assertEqual(path.stat().st_mode & 0o777,0o755,str(path))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 448 != 493 : /tmp/tmpsgodhj5r/usr/local/libexec/astra
+
+======================================================================
+FAIL: test_cold_boot_prepares_lock_parent_before_any_k3s_epoch_without_global_umask_change (test_telemetry_runtime_directory.RuntimeDirectory.test_cold_boot_prepares_lock_parent_before_any_k3s_epoch_without_global_umask_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/m014-delivery-recovery/infra/azure/lifecycle/test_telemetry_runtime_directory.py", line 27, in test_cold_boot_prepares_lock_parent_before_any_k3s_epoch_without_global_umask_change
+    with storage.locked():
+         ~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/tmp/m014-delivery-recovery/infra/azure/lifecycle/telemetry_storage.py", line 75, in locked
+    descriptor = os.open("/run/astracode/telemetry-storage.lock",
+                         os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+  File "/usr/lib/python3.14/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1247, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/tmp/m014-delivery-recovery/infra/azure/lifecycle/test_telemetry_runtime_directory.py", line 20, in in_fixture
+    self.assertTrue(Path(path).is_relative_to(self.root),'lock escaped temporary fixture')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : lock escaped temporary fixture
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.038s
+
+FAILED (failures=2)

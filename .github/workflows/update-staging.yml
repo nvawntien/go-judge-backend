@@ -1,0 +1,106 @@
+name: Update staging image digests
+
+on:
+  workflow_run:
+    workflows: [Publish canonical container release]
+    branches: [develop]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: staging-desired-state
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: >-
+      vars.ARGOCD_ENABLED == 'true' && github.repository == 'nvawntien/astracode' &&
+      github.ref == 'refs/heads/main' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'develop' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    environment: canonical-publication
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: develop
+          path: desired
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate protected publication and exact source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLICATION_RUN: ${{ github.event.workflow_run.id }}
+          SOURCE: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PUBLICATION_RUN" > "$RUNNER_TEMP/publication.json"
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          run = json.loads((Path(os.environ['RUNNER_TEMP']) / 'publication.json').read_text())
+          source = os.environ['SOURCE']
+          assert re.fullmatch('[0-9a-f]{40}', source)
+          assert str(run['id']) == os.environ['PUBLICATION_RUN']
+          assert run['repository']['full_name'] == run['head_repository']['full_name'] == os.environ['GITHUB_REPOSITORY'] == 'nvawntien/astracode'
+          assert run['path'] == '.github/workflows/publish-canonical.yml'
+          assert (run['event'], run['head_branch'], run['head_sha'], run['conclusion']) == ('push', 'develop', source, 'success')
+          PY
+          git -C desired merge-base --is-ancestor "$SOURCE" HEAD
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: tooling
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: release-canonical-${{ github.event.workflow_run.head_sha }}
+          path: receipt
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify canonical receipt before granting updater authority
+        env:
+          SOURCE: ${{ github.event.workflow_run.head_sha }}
+          PYTHONPATH: tooling/scripts/release
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          from policy import verify_record
+          payload = verify_record(json.loads(Path('receipt/release.json').read_text()), os.environ['SOURCE'])
+          assert payload['kind'] == 'canonical'
+          assert payload['ci']['source'] == payload['source'] == os.environ['SOURCE']
+          assert payload['ci']['repository'] == os.environ['GITHUB_REPOSITORY']
+          PY
+      - name: Install existing release tools
+        run: bash tooling/scripts/release/tools.sh
+      - name: Render verified desired state
+        id: render
+        env:
+          SOURCE: ${{ github.event.workflow_run.head_sha }}
+        run: python3 tooling/scripts/release/gitops.py --root desired --receipt receipt/release.json --source "$SOURCE"
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        if: steps.render.outputs.selected == 'true'
+        id: app
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: nvawntien
+          repositories: astracode
+          permission-contents: write
+      - name: Commit only the deployment version
+        if: steps.render.outputs.selected == 'true'
+        env:
+          SOURCE: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          cd desired
+          git add -- infra/kubernetes/gitops/staging/
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --name-only -z | python3 -c 'import sys; paths=sys.stdin.buffer.read().split(b"\0"); assert all(p.startswith(b"infra/kubernetes/gitops/staging/") for p in paths if p), "GitOps commit outside staging directory refused"'
+          git config user.name 'AstraCode GitOps'
+          git config user.email 'gitops@users.noreply.github.com'
+          git commit -m "chore(deploy): select staging images for $SOURCE"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:develop

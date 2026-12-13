@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-12-09T12:24:55.742577+00:00",
+  "status": "PASS",
+  "activity_rows": 2,
+  "intervening_power_or_vm_mutations": [],
+  "continuous_off_hours": 7.6006620116666666,
+  "independent_power": {
+    "app": "deallocated",
+    "judge": "deallocated"
+  },
+  "identities_skus_data_disks": "unchanged",
+  "window_start": "2026-12-09T12:24:51.964686+00:00",
+  "hard_cutoff": "two hours from actual startup request; recorded at start",
+  "minimum_off_time_policy": "OWNER-OVERRIDDEN ONCE; actual duration retained",
+  "startup_requests": 0
+}

@@ -60,8 +60,8 @@ Protobuf/ProtoJSON field/enum/int64 encoding is independent of REST snake_case/d
 | Native service/method | Callee / runtime owner | Caller, semantics, deadline and safe retry |
 |---|---|---|
 | NotificationRecipientService.GetEmailRecipient | Auth, coordinated M1-10 Auth owner | One UUID lookup, active/verified (=is_active)/not suspended; eligible address only or indistinguishable missing/ineligible. 2s/call, max 3 calls/5s total and delivery cutoff. Query retry safe; lookup timeout defers, never permanent ineligibility |
-| ModeratorDirectoryService.ListDigestRecipients | Auth, NEW directory contract needs owning approval | 100-ID pages, active Moderator/Admin UUIDs only. Stable request UUID creates/retrieves an immutable snapshot during due batch; snapshot/page tokens bound to caller/due_at. 2s/call, 3 calls/5s per operation, shared daily cutoff and finite batch budget. No names/addresses. Same request/page idempotent; no silent population replacement |
-| ReviewDigestService.GetWaitingReviewCounts | Problem / M1-07 with quiz coverage M1-08 | Approved background count-only dependency. Stable daily request UUID recovers same snapshot of nondeleted Pending problem/quiz items, including claimed-undecided by proposed queue definition. 2s/call, max 3/5s operation. Unavailable differs from zero. No details, author identity or content |
+| ModeratorDirectoryService.ListDigestRecipients | Auth, exact directory-r2 owner/security approval recorded | 100-ID pages, active Moderator/Admin UUIDs only. Stable request UUID creates/retrieves an immutable snapshot during due batch; snapshot/page tokens bound to caller/due_at. 2s/call, 3 calls/5s per operation, shared daily cutoff and finite batch budget. No names/addresses. Same request/page idempotent; no silent population replacement |
+| ReviewDigestService.GetWaitingReviewCounts | Problem / M1-07 with quiz coverage M1-08 | Approved background count-only dependency. Stable daily request UUID recovers same snapshot of nondeleted Pending problem/quiz items, including claimed-undecided by the approved owner queue definition. 2s/call, max 3/5s operation. Unavailable differs from zero. No details, author identity or content |
 | ReminderAuthorizationService.AuthorizeReminderAttempt | Contest / M2-01 | Complete immutable binding, per-attempt serializable evidence. At most 2s/call, 3 calls/5s operation, max 30s grant bounded by captured start; no new obsolete grant |
 | ReminderAuthorizationService.ResolveReminderAttempt | Contest / M2-01 | OBSERVE cannot prove absence final; SEAL_NO_GRANT serializes with Authorize. Same binding/ID, same bounds. Lost response remains uncertain; no replacement until terminal seal/denial or legal predecessor outcome |
 | ReminderAuthorizationService.RecordReminderAttemptOutcome | Contest / M2-01 | Only after durable local outcome. Same evidence idempotent; conflicting/channel-invalid evidence rejected without opening retry. Same bounds; bounded read-only reporting after expiry is allowed, never send permission |
@@ -182,3 +182,21 @@ B04 owns the separately approved directory/count sets, D01 the email set, E01 th
 approved-generation owner coordinates their distinct files. A/C and moderation-fact probes import shared
 native ports/testkit and require no unavailable external generated client. Integration only assembles already
 reviewed generated artifacts. No unapproved native schema is invented to satisfy compilation.
+
+
+## Approved digest native handoff
+
+Only directory-r2/counts-r2 are promoted; original draft files were moved, not copied. Their approved SHA256
+values remain6e7ba2f37e40c150c4ebed91557930c37084c30c87737e7b8b59f7d141274257 and
+f8d4cc0a3f57b592eac6b7859bbfa93117c5c8861dfa45dae628dd6d0f7a3d8e. Frozen source comments
+record the earlier planning/review state; the authoritative current status is contract-sets.json and its actual
+owner/ADR/generation receipts. No approved source bytes were silently edited to relabel those comments.
+Independent ChatGPT technical ADR review and explicit Orchestrator human acceptance are separately recorded
+in ADR0015. Platform approval is contract design, not certificate/network/runtime readiness.
+
+Pinned generation --set digest-directory/digest-counts and --check both passed; Go1.25.8 pkg/pb race/vet and
+in-memory generated-client wire probes passed. Stubs are not server implementations. B04 uses the exact
+source/client checkpoint after its own Apply authorization; never merge the entire candidate branch or
+import its unpromoted SQL/R10 inheritance. Counts/directory adapters retain actual observed_at in a private
+evidence type and enforce the approved request/snapshot/expiry/budget semantics. No real remote service is
+required for client/double work; server security/capacity and joint acceptance remain independently gated.

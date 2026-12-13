@@ -18,7 +18,7 @@ The system SHALL create author in-app notifications for Problem/Quiz approval, r
 
 ### Requirement: NC-04 Daily authoritative moderator digest
 
-The system SHALL trigger a count-only digest once daily at 09:00 Asia/Ho_Chi_Minh for active review-capable recipients when authoritative Problem/Quiz waiting counts are nonzero. The scheduled job SHALL hold a PostgreSQL advisory lock while running and retain durable completion evidence; the lock alone SHALL NOT replace uniqueness or recovery. One daily recipient effect SHALL survive repeated/concurrent scheduling and restart. Under the approved Orchestrator product direction, new same-day effect attempts SHALL NOT start at/after 09:15 and no historical daily backlog SHALL be sent. Missing source evidence SHALL not be interpreted as zero.
+The system SHALL trigger a count-only digest once daily at 09:00 Asia/Ho_Chi_Minh for active review-capable recipients when authoritative Problem/Quiz waiting counts are nonzero. The scheduled job SHALL hold a PostgreSQL advisory lock while running and retain durable completion evidence; the lock alone SHALL NOT replace uniqueness or recovery. One daily recipient effect SHALL survive repeated/concurrent scheduling and restart. Under the approved Orchestrator product direction, new same-day effect attempts SHALL NOT start at/after 09:15 and no historical daily backlog SHALL be sent. Missing source evidence SHALL not be interpreted as zero. At cutoff the system SHALL cancel outstanding work and reconcile already-started transactions. An effect transaction admitted before cutoff that commits late in a cancellation/COMMIT race MAY be retained as the actual committed effect; the system SHALL NOT invent a commit timestamp or create replacement attempts after cutoff. This digest-only admission policy SHALL NOT relax Contest Reminder, email execution or ADR-0014 deadlines.
 
 #### Scenario: Nonzero due batch
 - **WHEN** the daily trigger has a successful authoritative count and completed eligible recipient snapshot
@@ -34,4 +34,12 @@ The system SHALL trigger a count-only digest once daily at 09:00 Asia/Ho_Chi_Min
 
 #### Scenario: Advisory lock loss and daily cutoff
 - **WHEN** a digest controller loses its lock/session or reaches the exclusive cutoff with work in progress
-- **THEN** it starts no new effects, cancels uncommitted work, retains unknown commit recovery, and later recovers only authoritative committed evidence without historical catch-up
+- **THEN** it starts no new effects, cancels outstanding work, retains uncertain commit recovery, and later recovers authoritative actual commits (including an already-admitted late commit) without replacement attempts or historical catch-up
+
+#### Scenario: Lost initial snapshot response and controller restart
+- **WHEN** a controller restarts after a durably reserved RPC whose response or reservation acknowledgement was lost
+- **THEN** it recovers the same durable request identity and consumed retry budget, recovers immutable source evidence and never silently substitutes a new population
+
+#### Scenario: Commit races with cutoff cancellation
+- **WHEN** a transaction admitted before 09:15 commits despite cutoff cancellation and its acknowledgement is lost
+- **THEN** primary recovery retains the real daily recipient effect once, reports observation separately from commit time and starts no replacement after cutoff

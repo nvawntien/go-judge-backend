@@ -2,6 +2,10 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { Header } from './Header';
+import {
+  NotificationRuntimeProvider,
+  type NotificationRuntimeProviderProps,
+} from '@/features/notifications/runtime';
 
 /**
  * Every screen except the auth page renders inside the sticky header shell.
@@ -12,23 +16,27 @@ export function AppShell({
   maxWidth = 1240,
   flush = false,
   style,
+  notificationRuntime,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   maxWidth?: number;
   flush?: boolean;
   style?: CSSProperties;
+  notificationRuntime?: Omit<NotificationRuntimeProviderProps, 'children'>;
 }) {
   return (
-    <div className="ac-app-shell">
-      <Header />
-      {flush ? (
-        children
-      ) : (
-        <main className="ac-page-main" style={{ maxWidth, ...style }}>
-          {children}
-        </main>
-      )}
-    </div>
+    <NotificationRuntimeProvider {...notificationRuntime}>
+      <div className="ac-app-shell">
+        <Header />
+        {flush ? (
+          children
+        ) : (
+          <main className="ac-page-main" style={{ maxWidth, ...style }}>
+            {children}
+          </main>
+        )}
+      </div>
+    </NotificationRuntimeProvider>
   );
 }
 

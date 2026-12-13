@@ -16,6 +16,7 @@ import (
 	"go-judge-system/services/auth/internal/adapter/inbound/http/handler"
 	adminhandler "go-judge-system/services/auth/internal/adapter/inbound/http/handler/admin"
 	authhandler "go-judge-system/services/auth/internal/adapter/inbound/http/handler/auth"
+	membershiphandler "go-judge-system/services/auth/internal/adapter/inbound/http/handler/membership"
 	userhandler "go-judge-system/services/auth/internal/adapter/inbound/http/handler/user"
 	"go-judge-system/services/auth/internal/adapter/outbound/cache/redis"
 	"go-judge-system/services/auth/internal/adapter/outbound/crypto"
@@ -26,6 +27,7 @@ import (
 	miniostorage "go-judge-system/services/auth/internal/adapter/outbound/storage/minio"
 	adminusecase "go-judge-system/services/auth/internal/application/usecase/admin"
 	authusecase "go-judge-system/services/auth/internal/application/usecase/auth"
+	membershipusecase "go-judge-system/services/auth/internal/application/usecase/membership"
 	userusecase "go-judge-system/services/auth/internal/application/usecase/user"
 
 	"github.com/google/wire"
@@ -47,6 +49,7 @@ var InfrastructureProviderSet = wire.NewSet(
 
 var OutboundProviderSet = wire.NewSet(
 	postgres.NewUserRepository,
+	postgres.NewMembershipRepository,
 	redis.NewTokenRepository,
 	redis.NewAuthAbuseLimiter,
 	redis.NewAbuseAdmission,
@@ -72,6 +75,7 @@ var UseCaseProviderSet = wire.NewSet(
 	authusecase.NewChangePasswordUseCase,
 	authusecase.NewLogoutAllUseCase,
 	authusecase.NewRefreshTokenUseCaseWithAbuse,
+	membershipusecase.NewService,
 
 	userusecase.NewGetMeUseCase,
 	userusecase.NewGetProfileUseCase,
@@ -98,6 +102,7 @@ var InboundProviderSet = wire.NewSet(
 	authhandler.NewResetPasswordHandler,
 	authhandler.NewChangePasswordHandler,
 	authhandler.NewRefreshTokenHandler,
+	membershiphandler.NewHandler,
 
 	userhandler.NewGetMeHandler,
 	userhandler.NewGetProfileHandler,
@@ -111,5 +116,5 @@ var InboundProviderSet = wire.NewSet(
 	handler.NewAuthHandler,
 	handler.NewUserHandler,
 	handler.NewAdminHandler,
-	http.NewRouterWithMetrics,
+	http.NewRouterWithMembership,
 )

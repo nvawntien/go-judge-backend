@@ -23,6 +23,15 @@ class RepositoryShape(unittest.TestCase):
                 record=json.loads((root/c['task_evidence_path']).read_text())
                 self.assertEqual(set(record['tasks']),{t['id'] for t in c['tasks']})
 
+    def test_approved_digest_recovery_scenarios_cannot_be_silently_dropped(self):
+        with tempfile.TemporaryDirectory(prefix='m110-repository-') as folder:
+            root=Path(folder);self.snapshot(root)
+            path=location(root/'openspec/changes','add-moderation-notifications')/'specs/notification/spec.md'
+            text=path.read_text();self.assertIn('#### Scenario: Commit races with cutoff cancellation',text)
+            path.write_text(text.split('#### Scenario: Commit races with cutoff cancellation')[0])
+            model,_=load_repository(root)
+            with self.assertRaisesRegex(ValueError,'behavioral accounting'):validate_accounting(model)
+
     def test_official_archive_in_isolated_repository_preserves_validators_and_links(self):
         with tempfile.TemporaryDirectory(prefix='m110-repository-') as folder:
             root=Path(folder);self.snapshot(root);model,_=load_repository(root)

@@ -16,5 +16,5 @@ for path in ['envoy.yaml','envoy.prod.yaml']:
  mutation=filters[0]['typed_config']['mutations']['request_mutations'];assert {'remove':'x-token-exp'} in mutation
  provider=next(f for f in filters if f['name']=='envoy.filters.http.jwt_authn')['typed_config']['providers']['access_token'];assert {'claim_name':'exp','header_name':'x-token-exp'} in provider['claim_to_headers']
  assert filters.index(next(f for f in filters if f['name']=='envoy.filters.http.jwt_authn'))>0
-routes=json.loads((ROOT/'routes.json').read_text());assert len(routes)==50 and all('notification' not in x['path'] for x in routes)
+routes=[x for x in json.loads((ROOT/'routes.json').read_text()) if not x.get('feature')];assert len(routes)==50 and all('notification' not in x['path'] for x in routes)
 print('PASS dev/prod expiry sanitization/extraction and unchanged inactive Notification routes')

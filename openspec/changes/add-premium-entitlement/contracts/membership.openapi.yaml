@@ -1,0 +1,458 @@
+openapi: 3.1.0
+info:
+  title: Auth Membership additions — NON-BREAKING
+  version: 0.1.0
+security:
+- gatewayCookie: []
+- gatewayBearer: []
+paths:
+  /api/v1/me/membership:
+    get:
+      operationId: getOwnMembership
+      summary: Read own current membership
+      responses:
+        '200':
+          description: Current membership; private/no-store. Checkout also sets both
+            HttpOnly credential cookies.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              example: private, no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembershipResponse'
+        '400':
+          description: Invalid payload/identifier or unconfirmed checkout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing/invalid/revoked session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden role or inactive/suspended checkout/grant target
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Account not found (40401)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Request identity reused for another action/target, or captured
+            actor differs from the verified current session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Persistence/credential issuance failed; retry same request
+            identity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/me/membership/checkout:
+    post:
+      operationId: mockCheckoutMembership
+      summary: Confirm a simulated 30-day membership renewal
+      responses:
+        '200':
+          description: Current membership; private/no-store. Checkout also sets both
+            HttpOnly credential cookies.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              example: private, no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutResponse'
+        '400':
+          description: Invalid payload/identifier or unconfirmed checkout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing/invalid/revoked session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden role or inactive/suspended checkout/grant target
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Account not found (40401)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Request identity reused for another action/target, or captured
+            actor differs from the verified current session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Persistence/credential issuance failed; retry same request
+            identity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Checkout'
+  /api/v1/admin/users/{user_id}/membership:
+    get:
+      operationId: getAdminMembership
+      summary: Admin reads target membership
+      responses:
+        '200':
+          description: Current membership; private/no-store. Checkout also sets both
+            HttpOnly credential cookies.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              example: private, no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembershipResponse'
+        '400':
+          description: Invalid payload/identifier or unconfirmed checkout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing/invalid/revoked session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden role or inactive/suspended checkout/grant target
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Account not found (40401)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Request identity reused for another action/target, or captured
+            actor differs from the verified current session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Persistence/credential issuance failed; retry same request
+            identity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: grantAdminMembership
+      summary: Admin grants or extends by30days
+      responses:
+        '200':
+          description: Current membership; private/no-store. Checkout also sets both
+            HttpOnly credential cookies.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              example: private, no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembershipResponse'
+        '400':
+          description: Invalid payload/identifier or unconfirmed checkout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing/invalid/revoked session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden role or inactive/suspended checkout/grant target
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Account not found (40401)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Request identity reused for another action/target, or captured
+            actor differs from the verified current session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Persistence/credential issuance failed; retry same request
+            identity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mutation'
+    delete:
+      operationId: revokeAdminMembership
+      summary: Admin clears target entitlement
+      responses:
+        '200':
+          description: Current membership; private/no-store. Checkout also sets both
+            HttpOnly credential cookies.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              example: private, no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembershipResponse'
+        '400':
+          description: Invalid payload/identifier or unconfirmed checkout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing/invalid/revoked session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden role or inactive/suspended checkout/grant target
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Account not found (40401)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Request identity reused for another action/target, or captured
+            actor differs from the verified current session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Persistence/credential issuance failed; retry same request
+            identity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mutation'
+components:
+  securitySchemes:
+    gatewayCookie:
+      type: apiKey
+      in: cookie
+      name: access_token
+    gatewayBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Membership:
+      type: object
+      required:
+      - user_id
+      - premium_until
+      - active
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        premium_until:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        active:
+          type: boolean
+      additionalProperties: false
+    Mutation:
+      type: object
+      required:
+      - request_id
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        expected_actor_id:
+          type: string
+          format: uuid
+          description: Optional captured actor assertion; mismatch with verified credentials
+            returns409 without a mutation. Never selects authority or target.
+      additionalProperties: false
+    Checkout:
+      type: object
+      required:
+      - request_id
+      - confirm
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        confirm:
+          const: true
+        expected_actor_id:
+          type: string
+          format: uuid
+          description: Optional captured actor assertion; mismatch with verified credentials
+            returns409 without a mutation. Never selects authority or target.
+      additionalProperties: false
+    Credentials:
+      type: object
+      required:
+      - access_token
+      - access_expire
+      - refresh_token
+      - refresh_expire
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        access_expire:
+          type: integer
+          minimum: 1
+        refresh_expire:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    CheckoutResult:
+      type: object
+      required:
+      - membership
+      - credentials
+      properties:
+        membership:
+          $ref: '#/components/schemas/Membership'
+        credentials:
+          $ref: '#/components/schemas/Credentials'
+      additionalProperties: false
+    Error:
+      type: object
+      required:
+      - status
+      - code
+      - msg
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+        msg:
+          type: string
+      additionalProperties: false
+    MembershipResponse:
+      type: object
+      required:
+      - status
+      - code
+      - msg
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20000
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/Membership'
+      additionalProperties: false
+    CheckoutResponse:
+      type: object
+      required:
+      - status
+      - code
+      - msg
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20000
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/CheckoutResult'
+      additionalProperties: false

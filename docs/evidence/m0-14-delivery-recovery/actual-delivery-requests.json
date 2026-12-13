@@ -1,0 +1,44 @@
+{
+  "status": "PASS INPUT SYNTAX; no dispatch/host authorization",
+  "requests": {
+    "recover_A": {
+      "slot": "s2",
+      "action": "recover",
+      "source": "a72fb5ba40162e6bdba34276846125b90d73c131",
+      "digest": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179",
+      "fallback_source": "a72fb5ba40162e6bdba34276846125b90d73c131",
+      "fallback": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179",
+      "recovery": {
+        "operation": "aff6bb4c-0b5f-4104-9877-c0769d10f66a",
+        "versions": {
+          "auth": 1,
+          "problem": 1,
+          "submission": 1
+        }
+      }
+    },
+    "deploy_B": {
+      "slot": "s2",
+      "action": "deploy",
+      "source": "0855e6bb8cf66af1484294952048c0170c427dc7",
+      "digest": "sha256:b79f0f041eb1a6d86015d546371cdd552c5c381e4a2ea63bfd9b040fecd3ad78",
+      "fallback_source": "0855e6bb8cf66af1484294952048c0170c427dc7",
+      "fallback": "sha256:b79f0f041eb1a6d86015d546371cdd552c5c381e4a2ea63bfd9b040fecd3ad78"
+    },
+    "deploy_C": {
+      "slot": "s2",
+      "action": "deploy",
+      "source": "55d867396df0a3d3a1d5d6f961d7ed1f860d9214",
+      "digest": "sha256:21ed38e2b8d33414d1edabed2b19f3bc169e4f69ead6fdcae486d436da1bdb6e",
+      "fallback_source": "0855e6bb8cf66af1484294952048c0170c427dc7",
+      "fallback": "sha256:b79f0f041eb1a6d86015d546371cdd552c5c381e4a2ea63bfd9b040fecd3ad78"
+    }
+  },
+  "reviewed_forward_rollback_addition": "sha256:b79f0f041eb1a6d86015d546371cdd552c5c381e4a2ea63bfd9b040fecd3ad78",
+  "reviewed_forward_status": "Requires exact independent review and explicit owner maintenance authorization; never verified history",
+  "prerequisite": "Exact fresh retained journal, histories, boot epochs, actual B publication and scoped observations; record B as verified only after actual successful B operation. Restore original forward allowlist after B verification/cleanup.",
+  "frozen_main": "ec92d937f024acf8a7858a2a72ab4a3fcb72edbb",
+  "workflow": "staging-deploy.yml",
+  "native_environment": "s2-delivery",
+  "attempt": "1 only; new workflow run per operation"
+}

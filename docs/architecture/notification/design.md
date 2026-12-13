@@ -213,15 +213,15 @@ Lock/connection loss stops admission, cancels outstanding RPC work and prevents 
 requires a new fenced run. Durability/uniqueness remain necessary even with the advisory lock.
 
 Approved due/recovery is [09:00,09:15) Asia/Ho_Chi_Minh; eligible nonsuspended Moderator/Admin recipients and
-Pending plus claimed-undecided count definition need owning review. Zero authoritative count closes the day
+Pending plus claimed-undecided counts have exact r2 owning approval. Zero authoritative count closes the day
 without notices. Freeze successful count and COMPLETE recipient snapshot; partial directory is not complete.
 At cutoff admit no new recipient effect, cancel/roll back uncommitted work and retain unresolved commit recovery.
-The proposed effect acceptance is durable commit before cutoff; transaction BEGIN time is insufficient. A lost
-COMMIT reply recovers on the primary after resolving the in-flight transaction. Post-cutoff recovery can identify
-an already committed effect, never create a missing one. Proven late commit is a visible policy violation for
-owner review, not permission to delete history/retry. Remaining recipients do not become a historical backlog.
-The shared bounded-transaction helper/proof is central; B need not invent a commit-bound guarantee.
-The product direction is approved, while eligibility/queue/native acceptance remains pending. ADR-0015 independently proposes the Auth moderator-directory purpose, not a change to ADR-0007.
+The approved digest-only policy admits no new effect at/after cutoff, cancels outstanding work and resolves
+already-started transactions on the primary. An admitted transaction that commits late in a cancellation/COMMIT
+race remains an actual effect; never invent its commit time, delete history or create a replacement after cutoff.
+This does not relax Contest/email/ADR0014 deadlines. Durable request/retry/generation evidence remains required.
+The shared additive helper and source-only promotion are central; Member3 owns its reviewed BatchStore bridge.
+The product direction and exact directory/counts-r2 eligibility/queue/native contracts have owning approval. ADR-0015 is Accepted after independent technical review and explicit human acceptance; ADR-0007 is unchanged. Runtime/source/security acceptance remains separate.
 
 M110-R05: Foundation owns contiguous observed-record partition advancement and native state/response DTOs;
 see persistence.md and contracts README. Supported, unsupported and malformed dispositions remain distinct.

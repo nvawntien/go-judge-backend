@@ -1,0 +1,8 @@
+{
+  "status": "CORRECTED OBSERVER ONLY",
+  "original_observer_exit": 1,
+  "reason": "Local monitor incorrectly required intentional probe-receipt and classifier skipped jobs to be success",
+  "actual_ci": "All executable exact-source checks succeeded; those two intentional skips are explicitly permitted",
+  "safety": "Original finally restored both flagsfalse before Environment approval; same existing run47650595178/attempt2 continued without rerun or rebuild restart",
+  "new_runtime_invocations": 0
+}

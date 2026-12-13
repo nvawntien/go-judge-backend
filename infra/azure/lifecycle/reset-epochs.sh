@@ -5,7 +5,7 @@ set -euo pipefail
 umask 022
 read -r role </etc/astracode/node-role
 case "$role" in
-  app) workloads=(website envoy auth-service problem-service submission-service migrate) ;;
+  app) workloads=(website envoy auth-service problem-service submission-service notification-service migrate) ;;
   judge) workloads=(judge-worker go-judge) ;;
   *) exit 1 ;;
 esac

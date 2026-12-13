@@ -26,9 +26,9 @@ func TestDisabledProbe(t *testing.T) {
 	if check(context.Background(), server.Client(), server.URL, func(context.Context) error { return errors.New("wrong schema") }) == nil || called {
 		t.Fatal("schema failure did not fail closed")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), time.Nanosecond)
+	ctx, cancel := context.WithDeadline(context.Background(), time.Unix(1, 0))
 	defer cancel()
-	if check(ctx, server.Client(), server.URL, func(context.Context) error { return nil }) == nil {
-		t.Fatal("expired probe succeeded")
+	if err := check(ctx, server.Client(), server.URL, func(context.Context) error { return nil }); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("expired probe error = %v, want context deadline exceeded", err)
 	}
 }

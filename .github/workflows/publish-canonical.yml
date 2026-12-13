@@ -3,10 +3,12 @@ name: Publish canonical container release
 on:
   push:
     branches: [develop]
+    paths-ignore:
+      - 'infra/kubernetes/gitops/**'
   workflow_dispatch:
     inputs:
       verify_receipts:
-        description: Verify the existing synthetic receipt without publication
+        description: Verify publication receipt and GitOps App without publishing
         type: boolean
         required: true
         default: true
@@ -19,6 +21,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify-gitops-app:
+    if: >-
+      github.repository == 'nvawntien/astracode' && github.event_name == 'workflow_dispatch' &&
+      inputs.verify_receipts && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    environment: canonical-publication
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        id: app
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: nvawntien
+          repositories: astracode
+          permission-contents: write
+      - name: Verify installation access without writing
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          gh api installation/repositories --jq '[.repositories[].full_name]' > "$RUNNER_TEMP/gitops-repositories.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          assert json.loads((Path(os.environ['RUNNER_TEMP']) / 'gitops-repositories.json').read_text()) == ['nvawntien/astracode']
+          PY
+          gh api repos/nvawntien/astracode/git/ref/heads/develop --silent
+          echo 'PASS: installation token scoped to nvawntien/astracode; requested contents:write granted; develop readable. No repository write performed.' >> "$GITHUB_STEP_SUMMARY"
   candidate:
     if: github.ref == 'refs/heads/develop' && (github.event_name == 'push' || inputs.verify_receipts)
     uses: nvawntien/astracode/.github/workflows/release-candidate.yml@main

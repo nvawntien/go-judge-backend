@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "scope": "actual production request parser for dated exact retained A recovery only; not dispatch authorization",
+  "recover": {
+    "slot": "s2",
+    "action": "recover",
+    "source": "a72fb5ba40162e6bdba34276846125b90d73c131",
+    "digest": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179",
+    "fallback_source": "a72fb5ba40162e6bdba34276846125b90d73c131",
+    "fallback": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179",
+    "recovery": {
+      "operation": "aff6bb4c-0b5f-4104-9877-c0769d10f66a",
+      "versions": {
+        "auth": 1,
+        "problem": 1,
+        "submission": 1
+      }
+    }
+  },
+  "bridge_and_candidate_requests": "BLOCKED until actual published B digest and separate exact-owner approval; no placeholder passed to production parser"
+}

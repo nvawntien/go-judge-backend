@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "scope": "existing module import and executable bytes only; browser not launched",
+  "module": "/home/vantien/.cache/ms-playwright-go/1.57.0/package/index.mjs",
+  "module_sha256": "3d36e2132d3c8b62397d23f0bb4177336aaee503203ae2a2c90fbeb5bf3317dd",
+  "executable": "/home/vantien/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+  "executable_sha256": "045558b2f167db04624e36d952496705418a85d87ff9b5fb55a8c40cc59201ae"
+}

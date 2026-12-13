@@ -2,7 +2,7 @@ SET lock_timeout='5s';
 SET statement_timeout='60s';
 -- Protected secret loader supplies one verified SCRAM verifier over stdin via
 -- psql variables. Run on the intended owner database as the bootstrap operator.
-SELECT :'owner' IN ('auth','problem','submission')
+SELECT :'owner' IN ('auth','problem','submission','notification')
     AND current_database()=:'owner' || '_db'
     AND astra_control.target_id()=:'expected_system_id'
     AND :'verifier' ~ '^SCRAM-SHA-256[$]4096:[A-Za-z0-9+/]{22}==[$][A-Za-z0-9+/]{43}=:[A-Za-z0-9+/]{43}=$'
@@ -19,6 +19,7 @@ SELECT format('CREATE ROLE %I LOGIN INHERIT NOSUPERUSER NOBYPASSRLS NOCREATEDB N
 SELECT count(*)=1 AS valid FROM pg_roles r WHERE rolname=:'login'
     AND rolcanlogin AND rolinherit AND NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls)
     AND (SELECT array_agg(roleid) FROM pg_auth_members WHERE member=r.oid)=ARRAY[(SELECT oid FROM pg_roles WHERE rolname=:'runtime')]
+    AND (:'owner'<>'notification' OR NOT EXISTS(SELECT FROM pg_auth_members WHERE member=r.oid AND admin_option))
     AND NOT EXISTS (SELECT FROM pg_class WHERE relowner=r.oid)
     AND NOT EXISTS (SELECT FROM pg_database WHERE datdba=r.oid) \gset
 \if :valid
@@ -27,3 +28,8 @@ SELECT count(*)=1 AS valid FROM pg_roles r WHERE rolname=:'login'
   SELECT 1 / 0;
 \endif
 COMMIT;
+
+\if :{?is_notification}
+ALTER ROLE notification_service SET statement_timeout='2s';
+ALTER ROLE notification_service SET lock_timeout='500ms';
+\endif

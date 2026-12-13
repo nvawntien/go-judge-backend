@@ -1,0 +1,317 @@
+name: Frozen Notification candidate SQL campaigns
+
+on:
+  push:
+    branches:
+      - campaign/notification-coordination-ad125958-once
+      - campaign/notification-directory-aae00850-once
+
+permissions:
+  contents: read
+  issues: read
+  actions: read
+
+concurrency:
+  group: notification-frozen-sql-candidates
+  cancel-in-progress: false
+
+jobs:
+  campaign:
+    name: Unchanged owning candidate PostgreSQL acceptance
+    if: >-
+      github.repository == 'nvawntien/astracode' &&
+      (github.ref == 'refs/heads/campaign/notification-coordination-ad125958-once' ||
+       github.ref == 'refs/heads/campaign/notification-directory-aae00850-once') &&
+      github.event.created == true && github.event.deleted == false &&
+      github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SOURCE_SHA: ${{ github.ref_name == 'campaign/notification-coordination-ad125958-once' && 'ad1259589eebe443fd6405c6d4d68b44ffafaae5' || 'aae00850ccc897f1bd4e698d7bfc9d21af62826e' }}
+      INPUT_MANIFEST_SHA256: ${{ github.ref_name == 'campaign/notification-coordination-ad125958-once' && '6e76943f2e337b3e8e9350fb71fe60059effcb0744f6979eb52147f1f8f7ab2a' || 'e104ca4a50d32fb32e83dbface14ef138e62348e57d7e62930ca84c7a6c6e3af' }}
+      CONTROL_MANIFEST_SHA256: CONTROL_MANIFEST_SHA
+      GOMAXPROCS: '1'
+      GOMEMLIMIT: '256MiB'
+      GOFLAGS: '-p=1'
+      GOWORK: ${{ github.workspace }}/go.work
+      SLICE: ${{ github.ref_name == 'campaign/notification-coordination-ad125958-once' && 'coordination-candidate' || 'auth-directory-candidate' }}
+      TARGET_MODULE: ${{ github.ref_name == 'campaign/notification-coordination-ad125958-once' && 'notification' || 'auth' }}
+    steps:
+      - name: Check out frozen SQL candidate
+        timeout-minutes: 1
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+
+      - name: Verify exact inputs and actual recorded approval before prefetch
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CREATION_MESSAGE: ${{ github.event.head_commit.message }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+          test "$(df --output=avail -B1 . | tail -1)" -ge 4294967296
+          test "$(awk '/MemAvailable/ {print $2}' /proc/meminfo)" -ge 3145728
+          if [[ "$SLICE" == coordination-candidate ]]; then
+          cat > "$RUNNER_TEMP/frozen-inputs.sha256" <<'HASHES'
+          ec3b527e2e0890de68ced6853e3706594b79a7a01ef744bc2c69c81425d1bb34  scripts/notification/postgres_fixture.py
+          dfb401b9f263abf963b8cf9611109ba46518a7f71ba22f11ce1c15287d26c7cc  scripts/notification/prepare-goose.py
+          056b22b66c834e9a50f0fcbf612ab099750c862d316c3acd2b3f0835b7071304  scripts/notification/fixture-roles.sql
+          e8129b378aadc48d6f7e960ad646d4e5526033ea14884967b167941337d0ea4a  services/notification/migrations/00001_initial_schema.sql
+          c724c3e7ef0a3df34e23d6f3a5c6ce37cc4b23ba3c7dbf8f062eedbac49d534e  services/notification/migrations/00002_enforce_authoritative_bindings.sql
+          98d359bda089e61317e998cfcb727c548e391190fe61ca34299b2784bbbf6343  openspec/changes/add-moderation-notifications/contracts/00003_digest_coordination.sql
+          6580e03f4de14e26df15dae33eae3299f811908e11ac952ffe3fc44ea5ad1f0d  openspec/changes/add-moderation-notifications/contracts/coordination-runtime-grants.sql
+          6a164a699f3b31de2e5002ebfdd1383f7f828fd8f25921d685337510ba98fb9c  services/notification/internal/adapter/outbound/persistence/postgres/digest_candidate.go
+          a45c2e03400427f078b02bdda1395053a817db2dfe1e6cc09f2ab05e58da7401  services/notification/internal/adapter/outbound/persistence/postgres/digest_candidate_test.go
+          48d17edeae59e864d0fa056edce98632c5b20e81d33805b8037ea0aa2ece135b  services/notification/internal/adapter/outbound/persistence/postgres/conflict_candidate.go
+          3198b759d09d3552f85adb3f392a766eb22bb231c7dbedc83d2a874c409617d1  services/notification/internal/adapter/outbound/persistence/postgres/coordination_candidate_live_test.go
+          6dd924585cb89ec5db1a9fa13fab4d277c1444ab1885a8e3b90385c4c9fd5ac4  services/notification/internal/adapter/outbound/persistence/postgres/coordination_helpers_live_test.go
+          d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a  go.work
+          7d3752b5ca97ae88191a08d28d400231cfd347b793ae15442948ab39e1843550  go.work.sum
+          cf2d833ffe575957fe16457e37f0934e747c07cf19ed95c63fd8b5fc56f6843c  services/notification/go.mod
+          d60c00ef1a2dd5d5fb64ec47376e64116ee1108c7df2b20c23a58946ec4c83d7  services/notification/go.sum
+          HASHES
+          else
+          cat > "$RUNNER_TEMP/frozen-inputs.sha256" <<'HASHES'
+          896f716edd8c7bf25a1428c95a3b9b72d09df2b39a2c60e70fffdd6e9bed2d31  scripts/notification/postgres_fixture.py
+          dfb401b9f263abf963b8cf9611109ba46518a7f71ba22f11ce1c15287d26c7cc  scripts/notification/prepare-goose.py
+          797bd66775e92df0f7d13340e86418d5f8ebbf0cc1cfda1e1cf4779f87d2d638  services/auth/migrations/00001_initial_schema.sql
+          0b51e01f7f77e493f6625c8a3435d0fc264249f2c6d40efe11e8dbb3c57ec749  openspec/changes/integrate-notifications-core/contracts/auth-directory/00002_moderator_snapshots.candidate.sql
+          57af93d1c1e1ebe35c282e7e3c5ff878cd477b0b2cdc8d8dd6d5f673124345e4  openspec/changes/integrate-notifications-core/contracts/auth-directory/fixture-grants.candidate.sql
+          db9482f015cdd5144c55dc6435b565a0a86cead735a90e4e3b9b2834bd305f21  services/auth/internal/adapter/outbound/persistence/postgres/moderator_directory.go
+          78d092fc97bfd348d8b0140a80f9fa330f9c8b26a2fad04fac3433ee9f7a5c94  services/auth/internal/adapter/outbound/persistence/postgres/moderator_directory_live_test.go
+          57a991090297a75f158e75985c62bcfd65993e9f50d63e5c445973f3504e2341  services/auth/internal/adapter/outbound/persistence/postgres/moderator_directory_test.go
+          d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a  go.work
+          0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff  go.work.sum
+          f356361261a3f15bdebae9cbe6f110ee71510fb6ed315da24b922e4d666243b6  services/auth/go.mod
+          208c6961de397fba02f467afa37c42bdf282edc23dc05e9324f7f153cc2fd047  services/auth/go.sum
+          HASHES
+          fi
+          sha256sum --check "$RUNNER_TEMP/frozen-inputs.sha256"
+          test "$(sha256sum "$RUNNER_TEMP/frozen-inputs.sha256" | cut -d' ' -f1)" = "$INPUT_MANIFEST_SHA256"
+          python3 - <<'PYCODE'
+          import os,re
+          from pathlib import Path
+          matches=re.findall(r'^Notification-Frozen-SQL-Authorization: (https://github[.]com/nvawntien/astracode/pull/104#issuecomment-([0-9]+))$',os.environ['CREATION_MESSAGE'],re.MULTILINE)
+          if len(matches)!=1:raise SystemExit('Exactly one actual PR104 replacement authorization trailer is required')
+          Path(os.environ['RUNNER_TEMP'],'frozen-auth-ref').write_text(matches[0][0])
+          Path(os.environ['RUNNER_TEMP'],'frozen-auth-id').write_text(matches[0][1])
+          PYCODE
+          gh api "repos/nvawntien/astracode/issues/comments/$(cat "$RUNNER_TEMP/frozen-auth-id")" > "$RUNNER_TEMP/frozen-approval.json"
+          gh api "repos/nvawntien/astracode/contents/.github/workflows/notification-frozen-sql-campaign.yml?ref=$WORKFLOW_SHA" --jq .content | base64 --decode > "$RUNNER_TEMP/frozen-reviewed-workflow.yml"
+          python3 - <<'PYCODE'
+          import hashlib,json,os
+          from pathlib import Path
+          folder=Path(os.environ['RUNNER_TEMP']);approval=json.loads((folder/'frozen-approval.json').read_text())
+          workflow_hash=hashlib.sha256((folder/'frozen-reviewed-workflow.yml').read_bytes()).hexdigest()
+          required=['NOTIFICATION_FROZEN_SQL_REPLACEMENT_APPROVED','source='+os.environ['SOURCE_SHA'],'workflow_sha256='+workflow_hash,'input_manifest_sha256='+os.environ['INPUT_MANIFEST_SHA256'],'control_manifest_sha256='+os.environ['CONTROL_MANIFEST_SHA256']]
+          if approval['html_url']!=(folder/'frozen-auth-ref').read_text() or approval['user']['login']!='nvawntien' or approval.get('author_association')!='OWNER':raise SystemExit('Actual accountable owner approval record is required')
+          if not approval['body'].splitlines() or approval['body'].splitlines()[0].strip()!=required[0]:raise SystemExit('A request, quoted example or technical review is not execution approval')
+          if any(value not in approval['body'] for value in required):raise SystemExit('Approval does not bind the exact source/workflow/input manifest')
+          # A Directory campaign is never chained automatically. Its separate
+          # creation requires actual successful coordination evidence first.
+          if os.environ['SLICE']=='auth-directory-candidate':
+              import re,subprocess
+              match=re.search(r'^coordination_evidence=https://github[.]com/nvawntien/astracode/actions/runs/([0-9]+)$',approval['body'],re.MULTILINE)
+              if not match:raise SystemExit('Actual coordination evidence must precede Directory execution')
+              run=json.loads(subprocess.check_output(['gh','api','repos/nvawntien/astracode/actions/runs/'+match[1]],text=True))
+              if run.get('conclusion')!='success' or run.get('head_branch')!='campaign/notification-coordination-ad125958-once' or run.get('run_attempt')!=1 or run.get('path')!='.github/workflows/notification-frozen-sql-campaign.yml':raise SystemExit('Coordination predecessor is not the successful exact campaign')
+              import base64
+              previous=json.loads(subprocess.check_output(['gh','api','repos/nvawntien/astracode/contents/.github/workflows/notification-frozen-sql-campaign.yml?ref='+run['head_sha']],text=True))
+              if hashlib.sha256(base64.b64decode(previous['content'])).hexdigest()!=workflow_hash:raise SystemExit('Coordination predecessor used different controller bytes')
+          with open(os.environ['GITHUB_ENV'],'a') as stream:stream.write('NOTIFICATION_RESOURCE_AUTH_REF='+approval['html_url']+'\n')
+          print('Exact source/workflow/inputs bound to actual owner approval; no runtime readiness inferred')
+          PYCODE
+
+          python3 - <<'CONTROL'
+          import base64,hashlib,os,re,subprocess
+          from pathlib import Path
+          def fetch_controls(root,expected,revision,fetch):
+              if not re.fullmatch(r'[0-9a-f]{64}',expected) or not re.fullmatch(r'[0-9a-f]{40}',revision):raise ValueError('Unbound preparation controls')
+              manifest_name='scripts/notification/prefetch-inputs/control.sha256'
+              manifest=fetch(manifest_name,revision)
+              if hashlib.sha256(manifest).hexdigest()!=expected:raise ValueError('Preparation control manifest differs')
+              allowed={'scripts/notification/prefetch.sh','scripts/notification/image_identity.py',
+                       'scripts/notification/testdata/postgres-15.6/index.json','scripts/notification/testdata/postgres-15.6/manifest.json',
+                       'scripts/notification/testdata/postgres-15.6/config.json'}
+              entries={}
+              for line in manifest.decode('ascii').splitlines():
+                  match=re.fullmatch(r'([0-9a-f]{64})  ([A-Za-z0-9_./-]+)',line)
+                  if not match or match[2] not in allowed or match[2] in entries:raise ValueError('Unexpected preparation control input')
+                  entries[match[2]]=match[1]
+              if set(entries)!=allowed:raise ValueError('Incomplete preparation control manifest')
+              # Verify the complete package before writing any executable input.
+              payloads={name:fetch(name,revision) for name in sorted(entries)}
+              if any(hashlib.sha256(payloads[name]).hexdigest()!=digest for name,digest in entries.items()):raise ValueError('Preparation control input digest differs')
+              for name,payload in dict(payloads,**{manifest_name:manifest}).items():
+                  target=root/name
+                  if target.is_symlink() or not target.resolve().is_relative_to(root.resolve()):raise ValueError('Unsafe preparation control destination')
+                  target.parent.mkdir(mode=0o700,parents=True,exist_ok=True);target.write_bytes(payload)
+          def fetch(name,revision):
+              result=subprocess.run(['gh','api','repos/nvawntien/astracode/contents/'+name+'?ref='+revision,'--jq','.content'],capture_output=True,check=False)
+              if result.returncode:raise ValueError('Preparation control retrieval failed')
+              return base64.b64decode(b''.join(result.stdout.split()),validate=True)
+          try:
+              fetch_controls(Path(os.environ['RUNNER_TEMP'])/'notification-control',os.environ['CONTROL_MANIFEST_SHA256'],os.environ['WORKFLOW_SHA'],fetch)
+          except Exception:
+              raise SystemExit('Exact preparation controls unavailable or invalid; preparation denied') from None
+          print('Five exact preparation code/reference inputs verified outside frozen source')
+          CONTROL
+
+      - name: Prefetch approved Go toolchain
+        timeout-minutes: 2
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.25.8'
+          cache: false
+
+      - name: Prefetch pinned artifacts and dependencies without compiling
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PREFETCH_CONTROL_DIR="$RUNNER_TEMP/notification-control/scripts/notification"
+          export PREFETCH_STATE_DIR="$RUNNER_TEMP/frozen-fixture"
+          export PREFETCH_EVIDENCE_DIR="$RUNNER_TEMP/notification-prefetch"
+          export PREFETCH_TARGET_MODULE="$TARGET_MODULE"
+          export PREFETCH_WORKSPACE_MODE=workspace
+          export GOWORK="$PWD/go.work"
+          timeout --signal=TERM --kill-after=5s 55s bash "$PREFETCH_CONTROL_DIR/prefetch.sh"
+
+      - name: Execute exactly once and independently verify cleanup
+        timeout-minutes: 5
+        env:
+          GOPROXY: 'off'
+          GOSUMDB: 'off'
+          GOTOOLCHAIN: go1.25.8
+          NOTIFICATION_FIXTURE_ALLOW: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$SLICE" == auth-directory-candidate ]]; then
+            export AUTH_DIRECTORY_FIXTURE_ALLOW=1
+            export AUTH_DIRECTORY_RESOURCE_AUTH_REF="$NOTIFICATION_RESOURCE_AUTH_REF"
+          fi
+          invocation_marker="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${SLICE}"
+          started=$SECONDS
+          cleanup_check() {
+            local stage=$1
+            timeout 8s python3 - "$stage" "$invocation_marker" <<'PYCODE'
+          import json,os,subprocess,sys,time
+          from pathlib import Path
+          raw=subprocess.check_output(['docker','--context','default','ps','--all','--quiet','--filter','label=astracode.notification.fixture='+os.environ['SOURCE_SHA']],text=True,timeout=4)
+          # The marker is inherited by the timed invocation and every compiler/test child,
+          # even after setsid/reparenting. The scanner itself never inherits it.
+          marker=('NOTIFICATION_FROZEN_INVOCATION='+sys.argv[2]).encode()
+          root=Path('/proc');deadline=time.monotonic()+3;processes=0;uncertain=0;seen=set()
+          entries=list(root.iterdir())
+          if len(entries)>32768:raise SystemExit('Process inspection bound exceeded')
+          def identity(entry):
+              # comm can contain spaces or parentheses; starttime detects PID reuse.
+              fields=(entry/'stat').read_text()[:8192].rsplit(') ',1)[1].split()
+              return fields[0],fields[19]
+          def gone_or_zombie(entry):
+              try:
+                  observed=identity(entry)
+                  if observed[0]=='Z':seen.add((entry.name,observed[1]));return True
+                  return False
+              except FileNotFoundError:return not entry.exists()
+              except (OSError,ValueError,IndexError):return False
+          for entry in entries:
+              if time.monotonic()>deadline:raise SystemExit('Process inspection deadline exceeded')
+              if not entry.name.isdigit():continue
+              try:
+                  if entry.stat().st_uid!=os.getuid():continue
+                  before=identity(entry)
+                  if before[0]=='Z':seen.add((entry.name,before[1]));continue
+                  with (entry/'environ').open('rb') as stream:environment=stream.read(2097153)
+                  if len(environment)>2097152:raise ValueError('Process environment exceeds inspection bound')
+                  after=identity(entry)
+                  if before[1]!=after[1]:raise ValueError('Process identity changed during inspection')
+                  seen.add((entry.name,after[1]))
+                  if after[0]=='Z':continue
+                  if marker in environment.split(b'\0'):processes+=1
+              except (OSError,ValueError,IndexError):
+                  # A confirmed exit/zombie is harmless; permission/read/identity uncertainty
+                  # on any same-UID live process cannot establish complete cleanup.
+                  if not gone_or_zombie(entry):uncertain+=1
+          # One bounded second census detects replacement descendants created after
+          # the first listing, including when their marked parent exited during inspection.
+          # No retry: a new/reused live same-UID identity makes cleanup unproven.
+          final_entries=list(root.iterdir());new_identities=0
+          if len(final_entries)>32768:raise SystemExit('Process inspection bound exceeded')
+          for entry in final_entries:
+              if time.monotonic()>deadline:raise SystemExit('Process inspection deadline exceeded')
+              if not entry.name.isdigit():continue
+              try:
+                  if entry.stat().st_uid!=os.getuid():continue
+                  observed=identity(entry)
+                  if (entry.name,observed[1]) not in seen:new_identities+=1
+              except (OSError,ValueError,IndexError):
+                  # An uninspected final entry may have spawned an unlisted child
+                  # before exiting. Its disappearance cannot establish cleanup.
+                  uncertain+=1
+          status={'stage':sys.argv[1],'containers':len(raw.split()),'fixture_processes':processes,'process_inspection_uncertain':uncertain,'new_live_identities':new_identities}
+          print(json.dumps(status));(Path(os.environ['RUNNER_TEMP'])/('frozen-'+sys.argv[1]+'-cleanup.json')).write_text(json.dumps(status,indent=2)+'\n')
+          if raw.strip() or processes or uncertain or new_identities:raise SystemExit('Independent process/container cleanup not verified')
+          PYCODE
+          }
+          cleanup_check preflight
+          set +e
+          env NOTIFICATION_FROZEN_INVOCATION="$invocation_marker" /usr/bin/time -v -o "$RUNNER_TEMP/frozen-process-usage.txt"             setsid timeout --signal=TERM --kill-after=25s 250s python3 - <<'PYCODE' > "$RUNNER_TEMP/frozen-campaign.log" 2>&1
+          import importlib.util,os,signal,sys
+          from pathlib import Path
+          path=Path('scripts/notification/postgres_fixture.py').resolve()
+          spec=importlib.util.spec_from_file_location('frozen_fixture',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+          def stop(signum,frame):raise KeyboardInterrupt()
+          signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)
+          supervisor=module.Supervisor(os.environ,state=Path(os.environ['RUNNER_TEMP'],'frozen-fixture'))
+          raise SystemExit(supervisor.run())
+          PYCODE
+          result=$?
+          set -e
+          # Complete available output stays in the artifact even if console printing is slow.
+          timeout 2s cat "$RUNNER_TEMP/frozen-campaign.log" || result=1
+          cleanup_check postflight || result=1
+          elapsed=$((SECONDS-started))
+          printf 'Frozen candidate fixture elapsed_seconds=%s result=%s\n' "$elapsed" "$result"
+          test "$elapsed" -le 300 || result=1
+          timeout 4s python3 - <<'PYCODE' || result=1
+          import json,os
+          from pathlib import Path
+          state=Path(os.environ['RUNNER_TEMP'],'frozen-fixture')
+          receipt=json.loads((state/'receipt.json').read_text())
+          required={name:[] for name in (['TestDigestCandidateNativeTimestampPrecision','TestDigestCandidateRequestBudgetSQL','TestConflictCandidateImmutableSQL','TestDigestCandidateGenerationBindingSQL','TestCoordinationCandidateHelpersSQL'] if os.environ['SLICE']=='coordination-candidate' else ['TestAuthDirectoryCandidateSQLPopulationBounds','TestAuthDirectoryCandidateSQLConcurrentRecovery','TestAuthDirectoryCandidateSQLPrivilegeAndMinimization','TestAuthDirectoryCandidateSQLExpiryCapacityAndSigning','TestAuthDirectoryCandidateSQLCancellationAndCatalog'])}
+          if receipt.get('result')!='passed' or receipt.get('cleanup_verified') is not True or receipt.get('process_cleanup_verified') is False:raise SystemExit('Incomplete fixture or cleanup evidence')
+          for name,subtests in required.items():
+              text=(state/(name+'.log')).read_text()
+              if '--- SKIP:' in text or any('--- PASS: '+item+' (' not in text for item in [name,*[name+'/'+sub for sub in subtests]]):raise SystemExit('Missing real non-skipped SQL acceptance')
+          print('All five required owning groups passed without skips; candidate SQL acceptance only')
+          PYCODE
+          exit "$result"
+
+      - name: Retain complete available sanitized campaign evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: notification-frozen-sql-${{ env.SOURCE_SHA }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/frozen-inputs.sha256
+            ${{ runner.temp }}/notification-control/scripts/notification/prefetch-inputs/control.sha256
+            ${{ runner.temp }}/notification-prefetch/
+            ${{ runner.temp }}/frozen-reviewed-workflow.yml
+            ${{ runner.temp }}/frozen-approval.json
+            ${{ runner.temp }}/frozen-preflight-cleanup.json
+            ${{ runner.temp }}/frozen-postflight-cleanup.json
+            ${{ runner.temp }}/frozen-process-usage.txt
+            ${{ runner.temp }}/frozen-campaign.log
+            ${{ runner.temp }}/frozen-fixture/receipt.json
+            ${{ runner.temp }}/frozen-fixture/intent.json
+            ${{ runner.temp }}/frozen-fixture/*.log
+          if-no-files-found: warn

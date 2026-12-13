@@ -1,0 +1,1116 @@
+openapi: 3.1.0
+info:
+  title: Learning HTTP contract
+  version: 0.1.0
+  description: NON-BREAKING additive API draft for add-learning-roadmaps, runtime
+    task 2.3. No gateway activation, deployment, solved-fact endpoint or production
+    readiness is implied. Every request has a context deadline of at most 5 seconds;
+    an earlier upstream deadline is retained. NewRouter requires non-nil private middleware
+    and panics at construction otherwise. Parent composition MUST verify gateway mTLS,
+    shared authentication claims and revocation before private handlers. The adapter
+    never parses identity headers. All responses use the shared response envelope.
+    All arrays are emitted as arrays, including empty arrays.
+x-contract-change: NON-BREAKING
+x-activation: none
+paths:
+  /api/v1/learning/roadmaps:
+    get:
+      operationId: publicCatalog
+      description: Published roadmap catalog; safe metadata only. Public handlers
+        always use Guest, ignoring spoofed headers and claims.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Track'
+      - $ref: '#/components/parameters/After'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Published roadmap catalog; safe metadata only. Public handlers
+            always use Guest, ignoring spoofed headers and claims.
+          headers: &id001
+            Cache-Control:
+              schema:
+                type: string
+                const: private, no-store
+              description: No response from these routes may be cached, including
+                errors.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20003
+                  msg: &id002
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CatalogPage'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+  /api/v1/learning/roadmaps/{id}:
+    get:
+      operationId: publicRoadmap
+      description: Published learner projection; current entitlement and prerequisite
+        gates apply on every call. Public requests always use Guest.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/RoadmapID'
+      responses:
+        '200':
+          description: Published learner projection; current entitlement and prerequisite
+            gates apply on every call. Public requests always use Guest.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20003
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/Roadmap'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+  /api/v1/learning/roadmaps/{id}/nodes/{node}:
+    get:
+      operationId: publicNode
+      description: Safe node projection; content omitted for teaser/locked nodes;
+        public requests always use Guest.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/RoadmapID'
+      - $ref: '#/components/parameters/NodeID'
+      responses:
+        '200':
+          description: Safe node projection; content omitted for teaser/locked nodes;
+            public requests always use Guest.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20003
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/Node'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+  /api/v1/me/learning/roadmaps:
+    get:
+      operationId: personalCatalog
+      description: Published personal catalog with current safe progress/entitlement
+        metadata.
+      security:
+      - gatewayTLS: []
+        accessCookie: []
+      parameters:
+      - $ref: '#/components/parameters/Track'
+      - $ref: '#/components/parameters/After'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Published personal catalog with current safe progress/entitlement
+            metadata.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20003
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/CatalogPage'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /api/v1/me/learning/roadmaps/{id}:
+    get:
+      operationId: personalRoadmap
+      description: Published personal learner projection; staff cannot bypass publication
+        here.
+      security:
+      - gatewayTLS: []
+        accessCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RoadmapID'
+      responses:
+        '200':
+          description: Published personal learner projection; staff cannot bypass
+            publication here.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20003
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/Roadmap'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /api/v1/me/learning/roadmaps/{id}/nodes/{node}:
+    get:
+      operationId: personalNode
+      description: Current personal node projection; premium expiry is strict at the
+        expiry instant.
+      security:
+      - gatewayTLS: []
+        accessCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RoadmapID'
+      - $ref: '#/components/parameters/NodeID'
+      responses:
+        '200':
+          description: Current personal node projection; premium expiry is strict
+            at the expiry instant.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20003
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/Node'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /api/v1/me/learning/continue:
+    get:
+      operationId: continueLearning
+      description: Only this verified user's followed, published roadmaps in stable
+        ID order; current entitlement and prerequisite checks apply. next is omitted
+        after completion.
+      security:
+      - gatewayTLS: []
+        accessCookie: []
+      parameters: []
+      responses:
+        '200':
+          description: Only this verified user's followed, published roadmaps in stable
+            ID order; current entitlement and prerequisite checks apply. next is omitted
+            after completion.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20003
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/ContinuePage'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /api/v1/me/learning/roadmaps/{id}/follow:
+    put:
+      operationId: followRoadmap
+      description: Idempotent follow/unfollow using verified identity. Unfollow is
+        allowed after hiding/expiry and reads no content.
+      security:
+      - gatewayTLS: []
+        accessCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RoadmapID'
+      responses:
+        '200':
+          description: Idempotent follow/unfollow using verified identity. Unfollow
+            is allowed after hiding/expiry and reads no content.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20001
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/FollowResult'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+      requestBody:
+        required: true
+        description: JSON object only; at most 1048576 bytes, exactly one JSON value.
+          Exact snake_case keys required at every level; unknown, case-variant and
+          duplicate keys rejected, including escaped spellings of duplicate keys.
+          Explicit null fields and null array elements rejected. No identity/owner/solved
+          fields accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FollowRequest'
+  /api/v1/me/learning/roadmaps/{id}/nodes/{node}/reading:
+    post:
+      operationId: markReading
+      description: Idempotently mark reading done with Full entitlement and completed
+        prerequisites. This does not mark any practice item solved.
+      security:
+      - gatewayTLS: []
+        accessCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RoadmapID'
+      - $ref: '#/components/parameters/NodeID'
+      responses:
+        '200':
+          description: Idempotently mark reading done with Full entitlement and completed
+            prerequisites. This does not mark any practice item solved.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20001
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/ReadingResult'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+      requestBody:
+        required: true
+        description: JSON object only; at most 1048576 bytes, exactly one JSON value.
+          Exact snake_case keys required at every level; unknown, case-variant and
+          duplicate keys rejected, including escaped spellings of duplicate keys.
+          Explicit null fields and null array elements rejected. No identity/owner/solved
+          fields accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadingRequest'
+  /api/v1/admin/learning/templates:
+    get:
+      operationId: learningTemplates
+      description: Moderator/Admin-only detached, unpublished DSA (4 nodes) and OS
+        (3 nodes) templates. This GET never persists or publishes definitions.
+      security:
+      - gatewayTLS: []
+        accessCookie: []
+      parameters: []
+      responses:
+        '200':
+          description: Moderator/Admin-only detached, unpublished DSA (4 nodes) and
+            OS (3 nodes) templates. This GET never persists or publishes definitions.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20003
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/Templates'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+  /api/v1/admin/learning/roadmaps:
+    post:
+      operationId: createRoadmap
+      description: Moderator/Admin authoring; ownership comes only from verified actor.
+        No automatic publication or seeding.
+      security:
+      - gatewayTLS: []
+        accessCookie: []
+      parameters: []
+      responses:
+        '201':
+          description: Moderator/Admin authoring; ownership comes only from verified
+            actor. No automatic publication or seeding.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20100
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/SavedResult'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+      requestBody:
+        required: true
+        description: JSON object only; at most 1048576 bytes, exactly one JSON value.
+          Exact snake_case keys required at every level; unknown, case-variant and
+          duplicate keys rejected, including escaped spellings of duplicate keys.
+          Explicit null fields and null array elements rejected. No identity/owner/solved
+          fields accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Definition'
+  /api/v1/admin/learning/roadmaps/{id}:
+    get:
+      operationId: readRoadmapDefinition
+      description: 'Explicit privileged authoring read, including unpublished content:
+        owning Moderator or Admin only. No owner field is returned.'
+      security:
+      - gatewayTLS: []
+        accessCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RoadmapID'
+      responses:
+        '200':
+          description: 'Explicit privileged authoring read, including unpublished
+            content: owning Moderator or Admin only. No owner field is returned.'
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20003
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/Definition'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+    put:
+      operationId: updateRoadmap
+      description: Owning Moderator or Admin full replacement; retained owner, immutable
+        track, path id authoritative. Omitted body id allowed; explicit empty, null
+        or mismatching body id rejected.
+      security:
+      - gatewayTLS: []
+        accessCookie: []
+      parameters:
+      - $ref: '#/components/parameters/RoadmapID'
+      responses:
+        '200':
+          description: Owning Moderator or Admin full replacement; retained owner,
+            immutable track, path id authoritative. Omitted body id allowed; explicit empty,
+            null or mismatching body id rejected.
+          headers: *id001
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: success
+                  code:
+                    type: integer
+                    const: 20001
+                  msg: *id002
+                  data:
+                    $ref: '#/components/schemas/SavedResult'
+                required:
+                - status
+                - code
+                - msg
+                - data
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+      requestBody:
+        required: true
+        description: JSON object only; at most 1048576 bytes, exactly one JSON value.
+          Exact snake_case keys required at every level; unknown, case-variant and
+          duplicate keys rejected, including escaped spellings of duplicate keys.
+          Explicit null fields and null array elements rejected. No identity/owner/solved
+          fields accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDefinition'
+components:
+  securitySchemes:
+    gatewayTLS:
+      type: mutualTLS
+      description: Verified gateway transport, established by runtime composition;
+        never trust identity headers on direct unverified connections.
+    accessCookie:
+      type: apiKey
+      in: cookie
+      name: access_token
+      description: Gateway-validated JWT cookie, sanitized shared Claims and revocation
+        check required. No token parsing occurs in Learning HTTP.
+  schemas:
+    LocalIdentifier:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$'
+      description: Case-sensitive local roadmap/node identifier; a single URL-safe path segment.
+    NodeSummary:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {$ref: '#/components/schemas/LocalIdentifier'}
+        title: *id002
+        prerequisites: &id005
+          type: array
+          items: {$ref: '#/components/schemas/LocalIdentifier'}
+        reading_done: &id004
+          type: boolean
+        solved_practice: &id003
+          type: integer
+          minimum: 0
+        total_practice: *id003
+        complete: *id004
+        eligible: *id004
+        locked: *id004
+      required: &id006
+      - id
+      - title
+      - prerequisites
+      - reading_done
+      - solved_practice
+      - total_practice
+      - complete
+      - eligible
+      - locked
+    Node:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {$ref: '#/components/schemas/LocalIdentifier'}
+        title: *id002
+        prerequisites: *id005
+        reading_done: *id004
+        solved_practice: *id003
+        total_practice: *id003
+        complete: *id004
+        eligible: *id004
+        locked: *id004
+        content:
+          $ref: '#/components/schemas/Sections'
+      required: *id006
+      description: content is omitted unless current TrackAccess is Full and all prerequisites
+        are complete; locked nodes never contain private sections.
+    Practice:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          enum:
+          - problem
+          - quiz
+        id: *id002
+      required:
+      - kind
+      - id
+    Resource:
+      type: object
+      additionalProperties: false
+      properties:
+        title: *id002
+        url:
+          type: string
+          format: uri
+          pattern: ^https?://
+          description: Absolute HTTP(S) URL without userinfo; external link only,
+            never fetched by this API.
+      required:
+      - title
+      - url
+    Sections:
+      type: object
+      additionalProperties: false
+      properties:
+        reading: *id002
+        practice:
+          type: array
+          items:
+            $ref: '#/components/schemas/Practice'
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resource'
+      required:
+      - reading
+      - practice
+      - resources
+    Roadmap:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {$ref: '#/components/schemas/LocalIdentifier'}
+        title: *id002
+        track: &id007
+          type: string
+          enum:
+          - dsa
+          - beyond-leetcode
+        access: &id008
+          type: string
+          enum:
+          - full
+          - teaser
+          - denied
+        followed: *id004
+        completed: *id003
+        total: *id003
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Node'
+        next:
+          $ref: '#/components/schemas/NodeSummary'
+      required:
+      - id
+      - title
+      - track
+      - access
+      - followed
+      - completed
+      - total
+      - nodes
+    CatalogItem:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {$ref: '#/components/schemas/LocalIdentifier'}
+        title: *id002
+        track: *id007
+        access: *id008
+        followed: *id004
+        completed: *id003
+        total: *id003
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeSummary'
+        next:
+          $ref: '#/components/schemas/NodeSummary'
+      required:
+      - id
+      - title
+      - track
+      - access
+      - followed
+      - completed
+      - total
+      - nodes
+      description: Safe metadata only, even for entitled staff. No reading, practice
+        references or resources. next is omitted when all nodes are complete.
+    CatalogPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+        next_cursor:
+          type: string
+          description: Last returned ID used as an exclusive after cursor; empty string
+            on the terminal page.
+      required:
+      - items
+      - next_cursor
+    ContinuePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Roadmap'
+      required:
+      - items
+    DefinitionNode:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {$ref: '#/components/schemas/LocalIdentifier'}
+        title: *id002
+        prerequisites:
+          type: array
+          items: {$ref: '#/components/schemas/LocalIdentifier'}
+        reading: *id002
+        practice:
+          type: array
+          items:
+            $ref: '#/components/schemas/Practice'
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resource'
+      required:
+      - id
+      - title
+      - reading
+    Definition:
+      type: object
+      additionalProperties: false
+      properties: &id009
+        id: {$ref: '#/components/schemas/LocalIdentifier'}
+        title: *id002
+        track: *id007
+        published:
+          type: boolean
+          default: false
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DefinitionNode'
+          minItems: 1
+      required:
+      - id
+      - title
+      - track
+      - nodes
+    UpdateDefinition:
+      type: object
+      additionalProperties: false
+      properties: *id009
+      required:
+      - title
+      - track
+      - nodes
+      description: Full replacement; id may be omitted. When present id must be a
+        nonempty, non-null string equal to path id; path is authoritative. Ownership
+        is retained and track cannot change.
+    Templates:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Definition'
+      required:
+      - items
+    FollowRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        followed: *id004
+      required:
+      - followed
+    ReadingRequest:
+      type: object
+      additionalProperties: false
+      properties: {}
+      required: []
+    FollowResult:
+      type: object
+      additionalProperties: false
+      properties:
+        followed: *id004
+      required:
+      - followed
+    ReadingResult:
+      type: object
+      additionalProperties: false
+      properties:
+        reading_done:
+          const: true
+          type: boolean
+      required:
+      - reading_done
+    SavedResult:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {$ref: '#/components/schemas/LocalIdentifier'}
+      required:
+      - id
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          const: error
+        code:
+          type: integer
+        msg: *id002
+      required:
+      - status
+      - code
+      - msg
+  parameters:
+    RoadmapID:
+      name: id
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/LocalIdentifier'}
+      description: Bounded URL-safe local roadmap identifier.
+    NodeID:
+      name: node
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/LocalIdentifier'}
+    Track:
+      name: track
+      in: query
+      schema: *id007
+      description: Optional exact track filter; omitted or empty means all supported
+        tracks.
+    After:
+      name: after
+      in: query
+      schema: *id002
+      description: Exclusive roadmap ID cursor, sorted bytewise ascending.
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+  responses:
+    Error400:
+      description: Invalid query, JSON or domain definition; no mutation (business
+        code 40000)
+      headers: *id001
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401:
+      description: Missing verified session claims (business code 40100)
+      headers: *id001
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error403:
+      description: Role, ownership or entitlement denied (business code 40300)
+      headers: *id001
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error404:
+      description: Absent or unpublished learner content (business code 40400)
+      headers: *id001
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error409:
+      description: Duplicate definition, immutable track or incomplete prerequisites
+        (business code 40900)
+      headers: *id001
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error413:
+      description: Request body exceeds 1 MiB including trailing whitespace (business
+        code 41300)
+      headers: *id001
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error500:
+      description: Internal failure; implementation and SQL details are never returned
+        (business code 50000)
+      headers: *id001
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error503:
+      description: Request canceled or service unavailable (business code 50300)
+      headers: *id001
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error504:
+      description: Request deadline exceeded (business code 50400)
+      headers: *id001
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -1,22 +1,21 @@
 # progress.md — add-notification-email-delivery
 
 ## Verified state
-- Discovery/Propose only; 0/6 tasks complete. No Apply.
-- Base develop 0855e6bb8cf66af1484294952048c0170c427dc7; PR #95 proposal checkpoint.
-- Owner role: Central delivery owner; no named assignment.
+- Separate worktree codex9-smtp-readiness / branch codex9/fix-smtp-paused-readiness from actual develop544521e8; scope limited to SMTP tests and this progress. Accepted SMTP102/Email108 and196 process-disappearance classifier remain unchanged.
+- Issue107/7650473386 original consumer failure preserved verbatim in /home/vantien/.cache/astracode-codex9/smtp-readiness/original-quiz-submission-final-full.log. SHA256021807d7902fbadf5bcac0ada60b3f2a850b18cb38e3d8cc3262edf86c1cb905 matches original. It records data_deadline readiness failure after3s, without attempt return or relay failure evidence.
+- Unmodified Go1.25.8 TestSMTPAdapter -count=1 PASS once,baseline-mail.log. This does not clear the original full-test failure or identify its trigger.
 
 ## Last session
-- Repartition M110-R01–R06 into executable owner/task/dependency scope.
-- Reuse permanent contracts/program ledger; no duplicated behavioral delta.
+- D03/D05 controlled regression: actual SendBounded missing-helper completion=ErrUnavailable; dispatch gated until its original2s context expires=ErrDeadline. Old readiness wait masks BOTH as child-never-reached-relay after3s. Both regressions FAILED against the extracted unchanged wait,controlled-old-wait.log.
+- Test-only correction observes attempt completion and relay termination during the same3s readiness window. Sanitized category/caller state/elapsed time identifies early completion; relay diagnostics expose only failure boolean/command count,never raw error/commands/body. No deadline retiming or production code change.
+- Go1.25.8 focused -race -count=1 PASS8.221s: TestSMTPPausedReadinessReportsEarlyReturn,TestSMTPPausedReadinessFailuresStayPrivate,TestSMTPAdapter(all actual child outcomes,paused greeting/data cancellation/deadline,parent_SIGKILL,controller,earlier bounds),TestSMTPProcessStatusGone. Log focused-correction.log in the same evidence directory; no new skips/retry-until-green.
+- Owning mail go vet PASS; openspec validate add-notification-email-delivery --strict --no-interactive PASS; git diff --check PASS. Two-second deadline,one-second process observation,SIGSTOP/PID/kill/reap/orphan/socket assertions unchanged. Full root suite intentionally not rerun for this bounded diagnostic delta.
 
 ## Broken or unverified
-- Gate 1, actual Foundation readiness and private-owner gates remain pending.
-- No runtime/SQL/remote/staging/managed acceptance supplied.
+- Original Codex7 underlying trigger remains UNPROVEN: no logged completion/relay result distinguishes expired dispatch from launch/protocol failure. Controlled expiry is a regression cause,not an attribution to the original run. This correction removes the diagnostic mask; it does not claim the startup flake is repaired.
+- Need evidence from a failing run on instrumented source before any timing/startup redesign. No external ChatGPT PASS,hosted CI,root-full success,merge,staging or external SMTP activation claimed for this delta.
+- Existing schema/private native/managed grant/helper packaging/SMTP secret and authorized-recipient prerequisites remain their owners'. External Email remains disabled; no task checkbox/receipt or runtime security change.
 
 ## Next action
-- Independent focused Gate 1 review; separately authorize Apply only after prerequisites.
-- No accepted ADR/event/canonical changes, resources, deployments, merge or archive now.
-
-## Notes for reviewer
-- Local proposal checks/strict validation/exact-head CI recorded in PR #95.
-- Lifecycle/activation criteria and external gates are in the permanent program ledger.
+- Main coordinates source review/integration and one instrumented consumer verification; inspect the actual early completion category/relay report if failure recurs. Do not infer timeout or widen budgets from a passing focused run.
+- Keep196 classifier and production runtime untouched. No GitHub message/PR/merge is authorized in this sidecar.

@@ -1,0 +1,14 @@
+{
+  "status": "PASS OFFLINE ONLY",
+  "plan_sha256": "ce36777d4c0f8d73c99fcfb6e236bb36d09cd696d9def4b82c5a84607ead5fdf",
+  "controlled_references": 7,
+  "exact_A_receipt_hash_checked": true,
+  "A_source_render_equals_canonical_receipt": true,
+  "uses_existing_production_image_configuration_binding_helpers": true,
+  "all_seven_named_targets_within_existing_activation_get_patch_RBAC": true,
+  "unchanged_backing_references": 5,
+  "new_privileges": false,
+  "modified_receipt_rejected": true,
+  "live_conditional_patch": "NOT RUN",
+  "live_retirement_dry_runs_after_restoration": "NOT RUN"
+}

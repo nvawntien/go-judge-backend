@@ -19,6 +19,11 @@ from repository import ROOT,CONTRACTS,load_repository,artifact_path
 model,paths=load_repository();compiler=Path(os.environ['NOTIFICATION_PROTOC_ROOT'])
 sources=[artifact_path(ROOT,CONTRACTS,item,paths) for s in model['native']['sets'] for item in s['artifacts'] if item.endswith('.proto')]
 subprocess.run([str(compiler/'bin/protoc'),'-I',str(CONTRACTS/'proto'),'-I',str(ROOT),'-I',str(compiler/'include'),'--descriptor_set_out='+str(compiler/'notification.pb'),'--include_imports',*[str(p) for p in sources]],check=True)
+# Reuse the selected-set checker for every actually promoted/generated approved set.
+for item in model['native']['sets']:
+    if item['state']=='approved' and item.get('generation_evidence'):
+        subprocess.run([sys.executable,str(ROOT/'scripts/notification/generate-contracts.py'),'--set',item['id'],'--check'],cwd=ROOT,env={**os.environ,'PATH':str(compiler/'bin')+os.pathsep+os.environ['PATH']},check=True)
+
 PYTHON
 python3 scripts/notification/check-codegen.py "$compiler/bin/protoc"
 npm --prefix docs/architecture/contracts/events/checks ci --ignore-scripts

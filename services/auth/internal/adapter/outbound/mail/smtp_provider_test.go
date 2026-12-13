@@ -3,6 +3,7 @@ package mail
 import (
 	"bufio"
 	"context"
+	"html"
 	"net"
 	"strings"
 	"testing"
@@ -227,4 +228,154 @@ func newTestSMTPProvider(frontendURL string) *smtpProvider {
 		config.AppConfig{FrontendURL: frontendURL},
 		zap.NewNop(),
 	).(*smtpProvider)
+}
+
+// A positive DATA reply must not hide an Auth-visible QUIT failure.
+func TestSMTPProviderReturnsQuitFailureAfterAcceptedData(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Skipf("local TCP listener unavailable: %v", err)
+	}
+	defer listener.Close()
+	done := make(chan struct{})
+	accepted := make(chan struct{})
+	quit := make(chan struct{})
+	go func() {
+		defer close(done)
+		conn, e := listener.Accept()
+		if e != nil {
+			return
+		}
+		defer conn.Close()
+		_ = conn.SetDeadline(time.Now().Add(3 * time.Second))
+		reader := bufio.NewReader(conn)
+		_, _ = conn.Write([]byte("220 local test SMTP\r\n"))
+		for {
+			line, e := reader.ReadString('\n')
+			if e != nil {
+				return
+			}
+			switch {
+			case strings.HasPrefix(line, "EHLO "):
+				_, _ = conn.Write([]byte("250-localhost\r\n250 OK\r\n"))
+			case strings.HasPrefix(line, "MAIL FROM:"), strings.HasPrefix(line, "RCPT TO:"):
+				_, _ = conn.Write([]byte("250 OK\r\n"))
+			case strings.HasPrefix(line, "DATA"):
+				_, _ = conn.Write([]byte("354 send data\r\n"))
+				for {
+					part, e := reader.ReadString('\n')
+					if e != nil {
+						return
+					}
+					if part == ".\r\n" {
+						break
+					}
+				}
+				if _, e := conn.Write([]byte("250 queued\r\n")); e != nil {
+					return
+				}
+				close(accepted)
+			case strings.HasPrefix(line, "QUIT"):
+				close(quit)
+				return
+			}
+		}
+	}()
+	provider := NewSMTPProvider(config.SMTPConfig{Host: "127.0.0.1", Port: listener.Addr().(*net.TCPAddr).Port, Security: "none", Timeout: time.Second, FromName: "AstraCode", From: "noreply@example.test"}, config.AppConfig{FrontendURL: "http://localhost:3000"}, zap.NewNop()).(*smtpProvider)
+	if err := provider.sendMail(context.Background(), "user@example.test", "subject", []byte("body")); err == nil {
+		t.Fatal("QUIT failure was suppressed")
+	}
+	select {
+	case <-accepted:
+	default:
+		t.Fatal("DATA was not accepted")
+	}
+	select {
+	case <-quit:
+	default:
+		t.Fatal("failure did not occur at QUIT")
+	}
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("SMTP fixture did not finish")
+	}
+}
+
+func TestSMTPProviderVerificationAndResetMessages(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		send func(*smtpProvider) error
+		want []string
+	}{
+		{"verification", func(p *smtpProvider) error {
+			return p.SendVerificationEmail(context.Background(), "user@example.test", "raw token+/=")
+		}, []string{"Xác thực tài khoản AstraCode", "/verify-email#token=raw+token%2B%2F%3D", "7 ngày"}},
+		{"reset", func(p *smtpProvider) error {
+			return p.SendForgotPasswordEmail(context.Background(), "user@example.test", "raw token+/=")
+		}, []string{"Đặt lại mật khẩu AstraCode", "/reset-password?token=raw+token%2B%2F%3D", "15 phút"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			listener, err := net.Listen("tcp", "127.0.0.1:0")
+			if err != nil {
+				t.Skipf("local TCP listener unavailable: %v", err)
+			}
+			defer listener.Close()
+			received := make(chan string, 1)
+			go func() {
+				c, e := listener.Accept()
+				if e != nil {
+					return
+				}
+				defer c.Close()
+				_ = c.SetDeadline(time.Now().Add(3 * time.Second))
+				reader := bufio.NewReader(c)
+				_, _ = c.Write([]byte("220 relay\r\n"))
+				var body strings.Builder
+				for {
+					line, e := reader.ReadString('\n')
+					if e != nil {
+						return
+					}
+					switch {
+					case strings.HasPrefix(line, "EHLO "):
+						_, _ = c.Write([]byte("250-localhost\r\n250 OK\r\n"))
+					case strings.HasPrefix(line, "MAIL FROM:"), strings.HasPrefix(line, "RCPT TO:"):
+						_, _ = c.Write([]byte("250 OK\r\n"))
+					case strings.HasPrefix(line, "DATA"):
+						_, _ = c.Write([]byte("354 data\r\n"))
+						for {
+							part, e := reader.ReadString('\n')
+							if e != nil {
+								return
+							}
+							if part == ".\r\n" {
+								break
+							}
+							body.WriteString(part)
+						}
+						_, _ = c.Write([]byte("250 queued\r\n"))
+					case strings.HasPrefix(line, "QUIT"):
+						_, _ = c.Write([]byte("221 bye\r\n"))
+						received <- body.String()
+						return
+					}
+				}
+			}()
+			p := NewSMTPProvider(config.SMTPConfig{Host: "127.0.0.1", Port: listener.Addr().(*net.TCPAddr).Port, Security: "none", Timeout: time.Second, FromName: "AstraCode", From: "noreply@example.test"}, config.AppConfig{FrontendURL: "https://astracode.example"}, zap.NewNop()).(*smtpProvider)
+			if err := tc.send(p); err != nil {
+				t.Fatalf("send: %v", err)
+			}
+			select {
+			case msg := <-received:
+				for _, want := range tc.want {
+					if !strings.Contains(html.UnescapeString(msg), want) {
+						t.Fatalf("message lacks %q", want)
+					}
+				}
+			case <-time.After(2 * time.Second):
+				t.Fatal("message not received")
+			}
+		})
+	}
 }

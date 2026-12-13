@@ -1,0 +1,10 @@
+test_actual_old_partition_replaces_retained_core_references (__main__.RetainedPreparation.test_actual_old_partition_replaces_retained_core_references) ... ok
+test_all_four_new_monitoring_controllers_remain_closed (__main__.RetainedPreparation.test_all_four_new_monitoring_controllers_remain_closed) ... ok
+test_retained_references_and_controller_state_are_untouched (__main__.RetainedPreparation.test_retained_references_and_controller_state_are_untouched) ... ok
+test_runtime_secrets_jobs_and_observation_state_are_excluded (__main__.RetainedPreparation.test_runtime_secrets_jobs_and_observation_state_are_excluded) ... ok
+test_unapproved_input_mutation_is_rejected (__main__.RetainedPreparation.test_unapproved_input_mutation_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.013s
+
+OK

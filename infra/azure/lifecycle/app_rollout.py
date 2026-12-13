@@ -9,6 +9,7 @@ import stat
 import subprocess
 import time
 
+import release_profile as profiles
 from activation import activate
 from kube_rollout import APP, Cluster
 from smoke import smoke
@@ -46,7 +47,7 @@ class Rollout:
                 raise RecoveryRequired("monitoring activation window unavailable")
         status = activate_monitoring(self.request, self.release, self.sides["app"],
                                      self.authority, check_monitoring)
-        if self.release.get("release_format") == V2:
+        if profiles.monitoring(self.release.get("release_format")):
             self.activation.call("monitoring", operation=self.request["id"], status=status)
             if status != "ready":
                 raise RecoveryRequired("monitoring unavailable; verified core state retained")
@@ -141,7 +142,7 @@ class Rollout:
         # Retire the current controllers while their old reference templates
         # still admit scale-down. The next image allowlist is installed only
         # after all prior application containers have exited.
-        for name in APP:
+        for name in profiles.app_order(release,self.request["environment"]):
             self.authority.close_workload(request, name)
             self.sides["app"].scale(name, 0)
         while self.authority.running_digests(request, "app"):
@@ -151,7 +152,7 @@ class Rollout:
         return self.authority.migrate_or_verify(request, release)
 
     def activate_role(self, role, release):
-        for name in (APP if role == "app" else ("judge-worker",)):
+        for name in (profiles.app_order(release,self.request["environment"]) if role == "app" else ("judge-worker",)):
             self.sides[role].install_config(
                 name, release["environments"][self.request["environment"]]
             )
@@ -163,7 +164,7 @@ class Rollout:
             )
 
     def wait_ready(self, role, release, check):
-        names = APP if role == "app" else ("judge-worker",)
+        names = profiles.app_order(release,self.request["environment"]) if role == "app" else ("judge-worker",)
         while True:
             check()
             self.authority.refresh_permits(self.request, role)
@@ -255,11 +256,15 @@ class Rollout:
             self.settings["smoke_fixture"],
             check,
         )
+        if profiles.version(release)==3 and self.request["environment"]=="s2":
+            from notification_smoke import run
+            self.notification_evidence=run(self,release,check)
 
     def record_verified(self, request, release, versions):
-        self.activation.complete_if_current(
-            request, self.authority.observed_release(release), versions
-        )
+        observed=self.authority.observed_release(release)
+        if profiles.version(release)==3 and request['environment']=='s2':
+            observed['notification_foundation']=self.notification_evidence
+        self.activation.complete_if_current(request,observed,versions)
 
     def open_edge(self, request):
         self.activation.open_verified_edge(request)
