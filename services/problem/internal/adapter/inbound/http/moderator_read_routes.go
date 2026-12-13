@@ -20,3 +20,13 @@ func (r *Router) RegisterCommunityModeratorReadRoutes(h *review.ModeratorReadHan
 	group.GET("/:review_id", h.Detail)
 	return nil
 }
+
+// RegisterDecisionHistoryRoute uses the same revocation guard for authors and staff.
+func (r *Router) RegisterDecisionHistoryRoute(h *review.GetModerationDecisionHandler) error {
+	if r == nil || r.engine == nil || r.authMiddleware == nil || h == nil {
+		return errors.New("decision history dependencies unavailable")
+	}
+	r.engine.GET("/api/v1/content-reviews/:review_id/decisions/:decision_id",
+		func(c *gin.Context) { c.Header("Cache-Control", "no-store"); c.Next() }, r.authMiddleware, h.Handle)
+	return nil
+}

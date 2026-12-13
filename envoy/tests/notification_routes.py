@@ -86,12 +86,13 @@ class NotificationRoutes(unittest.TestCase):
         denied = subprocess.run(['python3', str(ROOT / 'generate.py'), '--membership'], capture_output=True)
         self.assertNotEqual(denied.returncode, 0)
 
-    def test_quiz_moderation_adds_only_the_six_protected_problem_operations(self):
+    def test_quiz_moderation_adds_only_the_seven_protected_problem_operations(self):
         expected = {
             'PUT /api/v1/quizzes/{quiz_id}/draft': '/api/v1/quizzes/[^/]+/draft',
             'POST /api/v1/quizzes/{quiz_id}/reviews': '/api/v1/quizzes/[^/]+/reviews',
             'GET /api/v1/content-reviews': '/api/v1/content-reviews',
             'GET /api/v1/content-reviews/{review_id}': r'/api/v1/content\-reviews/[^/]+',
+            'GET /api/v1/content-reviews/{review_id}/decisions/{decision_id}': r'/api/v1/content\-reviews/[^/]+/decisions/[^/]+',
             'POST /api/v1/content-reviews/{review_id}/claim': r'/api/v1/content\-reviews/[^/]+/claim',
             'POST /api/v1/content-reviews/{review_id}/decisions': r'/api/v1/content\-reviews/[^/]+/decisions',
         }

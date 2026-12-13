@@ -25,9 +25,9 @@ const moderationDetailReadSQL = `SELECT d.review_id::text,d.id::text,c.id::text,
  d.decision_type,d.category,d.reason,d.comment,d.decided_at,
  CASE c.kind WHEN 'problem' THEN p.author_id WHEN 'quiz' THEN q.author_id::text END,
  CASE c.kind WHEN 'problem' THEN p.track WHEN 'quiz' THEN q.track END,
- CASE c.kind WHEN 'problem' THEN p.is_hidden WHEN 'quiz' THEN c.public_revision_id IS NULL END,
+ CASE c.kind WHEN 'problem' THEN p.is_hidden WHEN 'quiz' THEN q.is_hidden END,
  CASE c.kind WHEN 'problem' THEN p.deleted_at IS NOT NULL WHEN 'quiz' THEN q.deleted_at IS NOT NULL END,
- (d.content_id=r.content_id AND d.revision_id=r.revision_id AND v.content_id=c.id AND v.kind=c.kind
+ (r.state='decided' AND r.author_id=c.author_id AND r.kind=c.kind AND d.content_id=r.content_id AND d.revision_id=r.revision_id AND v.content_id=c.id AND v.kind=c.kind
   AND CASE c.kind
    WHEN 'problem' THEN c.problem_id=p.id AND c.quiz_id IS NULL AND c.author_id::text=p.author_id AND c.track=p.track
     AND pr.revision_id IS NOT NULL AND pr.kind='problem' AND pr.content_id=c.id AND pr.problem_id=p.id

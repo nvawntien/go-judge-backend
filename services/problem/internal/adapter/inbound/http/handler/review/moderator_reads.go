@@ -120,7 +120,7 @@ func moderatorReadQuery(raw string, detail bool) (int, string, error) {
 }
 
 // Probe one byte even when ContentLength is unknown (e.g. chunked requests).
-// Identity and staff authorization must precede calling this helper.
+// Authenticate before probing. Staff-only reads must also authorize staff first.
 func moderatorReadBody(c *gin.Context) error {
 	if c.Request.Context().Err() != nil {
 		return reviewlifecycle.ErrUnavailable

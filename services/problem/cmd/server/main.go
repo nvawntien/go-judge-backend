@@ -263,6 +263,13 @@ func (s *problemServer) run(ctx context.Context, moderation *moderationBinding, 
 	if err := s.app.Router.RegisterCommunityModeratorReadRoutes(reads); err != nil {
 		return err
 	}
+	history, err := container.ProvideDecisionHistoryHandler(s.primary)
+	if err != nil {
+		return err
+	}
+	if err := s.app.Router.RegisterDecisionHistoryRoute(history); err != nil {
+		return err
+	}
 	if err := s.app.Router.RegisterQuizAuthoringRoutes(authoring); err != nil {
 		return err
 	}
