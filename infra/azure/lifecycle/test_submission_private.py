@@ -31,7 +31,7 @@ class PrivateDelivery(unittest.TestCase):
             self.assertEqual([c.args[1] for c in read.call_args_list],
                              ["submission-service-runtime", "submission-review-solve-runtime"])
             self.assertEqual(read.call_args.args[3], {"submission-review-solve-runtime"})
-            send.assert_called_once_with({"submission-review-solve-runtime": self.values})
+            send.assert_called_once_with({"submission-review-solve-runtime": self.values}, initial_only=True)
 
     def test_submission_rejects_wrong_target_identity_or_reused_login(self):
         key = "SUBMISSION_PRIVATE_REVIEW_DATABASE_URL"
@@ -82,10 +82,10 @@ class PrivateDelivery(unittest.TestCase):
                     send.assert_not_called()
                 else:
                     loader.deliver_auth_review({"vault_host": "fixture"}, "unused")
-                    send.assert_called_once_with({"auth-private-runtime": values}, preserve_extra=True)
+                    send.assert_called_once_with({"auth-private-runtime": values}, initial_only=True)
         with patch("subprocess.check_output", return_value=b'{"data":{"directory-signing-key":"existing"}}'), \
                 patch("subprocess.run") as execute, self.assertRaises(ValueError):
-            loader.deliver_data({"auth-private-runtime": values}, preserve_extra=True)
+            loader.deliver_data({"auth-private-runtime": values}, initial_only=True)
         execute.assert_not_called()
 
     def test_bootstrap_scopes_role_and_keeps_credentials_out_of_argv(self):
