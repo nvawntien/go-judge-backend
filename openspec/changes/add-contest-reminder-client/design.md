@@ -150,3 +150,17 @@ winner before reporting. Persist the separate Contest outcome revision and commi
 through AcknowledgeInApp only for that exact durable outcome. An identical acknowledgement
 is idempotent. Uncertain persistence requires a primary reread. Keep the reader read-only,
 do not infer rollback from missing evidence and leave the E04 execution gate closed.
+
+### E04 locked primary clock check (NON-BREAKING)
+
+An internal InAppAdmission.ProbeDeadline accepts the original fact, granted decision,
+a caller deadline and independently measured bounds for clock skew, commit and
+cancellation. Bounds have an explicit validity horizon and no enabled defaults.
+Lock the delivery and attempt on the writable primary, verify the original alias and
+grant, then sample clock_timestamp() and the live lease in a separate statement.
+Use the earliest grant, start, lease, validity or caller cutoff. Deduct elapsed
+monotonic time, skew and both margins. Reject equality, missing bounds, stale
+observations, inconsistent clocks or exhausted time. The probe takes no write
+action and never calls an executor. It releases the locks and returns only an
+observation. It cannot establish a future transaction's commit time. Keep E04
+open until commit and cancellation enforcement and abort proof are demonstrated.

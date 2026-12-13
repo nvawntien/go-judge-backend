@@ -11,6 +11,11 @@
 ## Deferred reevaluation and reporting
 - TestReevaluationRequiresObservedDeferredDecisionAndOriginalWorker and TestReportAndAcknowledgeRecoversLostLocalCommit passed with race detection. The first run exposed a retry deadline being collapsed into unavailable. The caller now preserves that safe local result. The SQL case uses synthetic existing outcome history. It does not test physical execution, the E04 deadline barrier or a remote Contest server.
 
+- At f138120f all three PostgreSQL groups passed, including deferred_to_grant_and_durable_report. The owner accepted this scope in PR #231. A real paired recovery remains open.
+
+## E04 primary clock
+- TestDeadlineHeadroom and TestDeadlineProbeRefusesUnboundedOrCancelledCall passed under race detection. TestInAppExecutionDisabledEvenWithPositiveBarrier still rejects execution. The SQL probe cases require the isolated schema-five fixture. No measured commit or cancellation guarantee exists yet. E02 and E04–E06 remain open.
+
 ## Historical source checkpoints
 - Accepted E02/E05 runtime d07bf16d (REM-R01 PASS), E03/E04/E05 f2437072 (independent PR1107548834793), later6b6f286c/CI48494863267 (21successes/3conditional skips) and concurrence f2436c5f preserved.
 - Exact r2 candidate/promoted proto08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383 has Codex5 concurrence7592072500 and actual Orchestrator protocol/security-design plus bounded source approval7593192769. Historical5c1cf02c and shared interfaces unchanged;64 static vectors retained.
