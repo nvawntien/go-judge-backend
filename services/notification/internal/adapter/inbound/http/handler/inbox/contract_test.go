@@ -3,14 +3,10 @@ package inbox_test
 import (
 	"bytes"
 	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
-	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -41,56 +37,13 @@ type frozenREST struct {
 // contract into feature fixtures or silently accepting different artifact bytes.
 func loadFrozenREST(t *testing.T, name string) frozenREST {
 	t.Helper()
-	_, source, _, ok := runtime.Caller(0)
-	if !ok {
-		t.Fatal("cannot locate contract test source")
-	}
-	root := filepath.Clean(filepath.Join(filepath.Dir(source), "../../../../../../../.."))
-	raw, err := os.ReadFile(filepath.Join(root, "docs/architecture/contracts/notification/rest-contracts.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var registry struct {
-		Contracts map[string]struct {
-			State     string `json:"state"`
-			Owner     string `json:"owner_change"`
-			Draft     string `json:"draft_relative_path"`
-			Canonical string `json:"canonical_path"`
-			SHA256    string `json:"sha256"`
-		} `json:"contracts"`
-	}
-	if err := json.Unmarshal(raw, &registry); err != nil {
-		t.Fatal(err)
-	}
-	entry, ok := registry.Contracts[name]
-	if !ok {
-		t.Fatalf("unregistered REST artifact %q", name)
-	}
-	path := filepath.Join(root, entry.Canonical)
-	if entry.State != "published" {
-		path = filepath.Join(root, "openspec/changes", entry.Owner, entry.Draft)
-		if _, err := os.Stat(path); os.IsNotExist(err) {
-			matches, err := filepath.Glob(filepath.Join(root, "openspec/changes/archive", "*-"+entry.Owner, entry.Draft))
-			if err != nil || len(matches) != 1 {
-				t.Fatalf("missing or ambiguous archived REST artifact %q: %v", name, err)
-			}
-			path = matches[0]
-		}
-	}
-	raw, err = os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	digest := sha256.Sum256(raw)
-	if hex.EncodeToString(digest[:]) != entry.SHA256 {
-		t.Fatalf("registered REST hash mismatch: %s", name)
-	}
+	raw := testkit.RegisteredREST(t, name)
 	var doc map[string]any
 	if err := yaml.Unmarshal(raw, &doc); err != nil {
 		t.Fatal(err)
 	}
 	// Normalize YAML scalars to JSON values before compiling JSON Schema.
-	raw, err = json.Marshal(doc)
+	raw, err := json.Marshal(doc)
 	if err != nil {
 		t.Fatal(err)
 	}

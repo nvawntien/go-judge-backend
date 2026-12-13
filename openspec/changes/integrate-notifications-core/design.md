@@ -688,3 +688,18 @@ survives worker shutdown and exceeds the five-second recovery budget. Concurrent
 late reports remain idempotent under the existing authority and acknowledgement
 CAS. Never reauthorize, change delivery state, create an effect or report an
 Email outcome. Join the worker and close the client before releasing the pool.
+
+### I04–I06 integrated startup and REST verification (NON-BREAKING)
+
+The composed executable must finish selecting dependencies and bind its TLS
+listener before workers process business work. Broker group setup can establish
+readiness during assembly, but a claim must wait before reading records. A
+revoked session leaves without acknowledging a position. Digest, Email and
+outcome recovery wait before their first scheduling or storage call. On failure
+cancel and join all workers with their original cleanup paths. Keep the disabled
+Foundation server and all default selections unchanged.
+
+Check the five Gin routes against the same registered and hash-validated REST
+artifact as the Inbox examples. Publication changes the registered location
+only after actual staging. A missing published artifact cannot fall back to a
+draft. No publication or API changes are part of this implementation.

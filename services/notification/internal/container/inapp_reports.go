@@ -25,6 +25,9 @@ func (a *App) EnableInAppReports(ctx context.Context, pool *pgxpool.Pool, target
 	go func() {
 		defer close(done)
 		defer authority.Close()
+		if !waitForServing(run, a.serving) {
+			return
+		}
 		reminder.NewAttemptRecovery(authority).RunReports(run, postgres.InAppAdmission{Pool: pool}, failed)
 	}()
 	return nil

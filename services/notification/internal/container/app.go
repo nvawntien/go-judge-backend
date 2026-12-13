@@ -8,6 +8,7 @@ import (
 
 // App owns the HTTP listener and, for the minimum runtime, the version polling hub.
 type App struct {
+	serving        <-chan struct{}
 	Config         Config
 	Server         *http.Server
 	stop           context.CancelFunc

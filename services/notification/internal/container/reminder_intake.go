@@ -58,7 +58,7 @@ func (a *App) enableReminderIntake(ctx context.Context, pool *pgxpool.Pool, asse
 	a.reminderStop, a.ReminderErrors = stop, failures
 	go func() {
 		defer close(done)
-		err := kafka.RunReminderGroup(run, group, consumer, ready)
+		err := kafka.RunReminderGroup(run, startupGroup{group, a.serving}, consumer, ready)
 		if err != nil && run.Err() == nil {
 			failures <- err
 		}

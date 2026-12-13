@@ -15,7 +15,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"os"
 	"strings"
 	"testing"
 	"time"
@@ -89,10 +88,7 @@ func fixture(t *testing.T, resolve inbox.VerifierResolver, logger *zap.Logger, r
 
 func TestBusinessRouterMatchesReviewedOpenAPI(t *testing.T) {
 	router, _ := fixture(t, nil, zap.NewNop(), nil)
-	raw, err := os.ReadFile("../../../../../../openspec/changes/integrate-notifications-core/contracts/notification.openapi.yaml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := testkit.RegisteredREST(t, "notification-rest")
 	var contract struct {
 		Paths map[string]map[string]any `yaml:"paths"`
 	}

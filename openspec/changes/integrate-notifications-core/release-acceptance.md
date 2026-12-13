@@ -177,3 +177,25 @@ Verify worker shutdown before releasing the database pool. Leave the pending
 rows intact for the next approved restart. This selector does not start Kafka,
 SMTP or the InApp executor. Schema-six promotion, database grants, trusted clock
 health and an independent operational activation decision remain separate.
+
+## Integrated startup and publication preparation
+
+Keep optional workers unselected until the applicable operational decision.
+During startup Kafka may join its groups before HTTP is ready. Check listener
+bind and TLS setup before diagnosing a lack of new business records. A stopped
+claim must leave its offsets untouched. On failure restore the previous approved
+profile, verify shutdown and reconcile existing offsets and pending evidence
+before any retry. No direct write, offset reset or compensating delivery.
+
+The reviewed [registry](../../../docs/architecture/contracts/notification/rest-contracts.json)
+pins notification-rest-r1 at SHA-256
+`84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340`.
+Keep the five operations at that revision during verification. Compare the
+staged API against the examples and error and authorization cases before
+publication. Any changed metadata or behavior needs a reviewed successor hash.
+Only after Staged, move the sole artifact to the registered canonical path,
+update the contract index, registry, service manifest, live references and
+publication evidence together, and preserve historical Git pins. Run the
+router and Inbox conformance tests, Envoy Notification profile tests, permanent
+contract and lifecycle validators, strict OpenSpec and full checks. A simulated
+move verifies the reader only and cannot authorize publication.
