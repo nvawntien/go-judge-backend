@@ -154,5 +154,5 @@
 | Delta spec | The ADDED / MODIFIED / REMOVED requirements a change applies to a spec. |
 | Archive | Merging a finished change's delta specs into the specs. |
 | ADR | Architecture Decision Record: one decision with context, options and trade-offs. |
-| Gate 1 / Gate 2 | Human review of a change's proposal and specs / of the pull request. |
+| Gate 1 / Gate 2 | Historical names for scope and PR review. Follow [risk-based review](workflow.md#2-risk-and-verification). |
 | ID conventions | `F-xx` feature (PRD) · `UC-xx` use case (FRD) · `NFR-xx` non-functional requirement · `ADR-NNNN` decision · `D-xx` product decision (PRD Appendix B). |

@@ -1,28 +1,22 @@
 # progress.md — add-notification-inbox
 
 ## Verified state
-- Propose only; 0/6 tasks complete, no child Apply/Gate1 approval. Assignment: GitHub Issue96.
-- Approved DEV-READY base ba3a36e152b8cfcfe0026142f94ea280f544c0fb; implementation ancestor b058120.
-- Normal develop-based branching/lifecycle differs from this explicit limited exception; F-READY unpublished.
+- PR99 feature/add-notification-inbox, original head 19a5ad509cb2eeff71c113fbdd5051f58ff36e31 reconciled with develop 182d4a4a47d09362b68ce717d34e76686c90843e. Original handoffs remain in the first parent and PR discussion.
+- A01–A03 retain their original child receipts. TestInboxSnapshotConsistency and TestReadRetryAfterMutation passed 16 subtests on the historical source recorded under evidence/postgres-d4c5c012. The previous REST conformance witness covered 41 examples. These receipts do not establish current live delivery.
+- Earlier browser evidence in Issue94 comment 7659121132 covers authenticated empty Inbox, bell, ticket and SSE only.
 
 ## Last session
-- Corrected post8d3af645 documentation organization; technical guidance moved into design.md.
-- Task definitions/scenario tests/commands/acceptance are in tasks.md; no behavior/contract or checkbox changes.
-- Removed personal prompts/duplicate review packets; Issues own assignments and draft PRs own Gate1.
+- Preserved develop's current Gin handlers, session and stream behavior, shared controller, retry focus, workflow and fixture supervisor. Restored PR99's own SQL suites and optional detail adapter with its tests. Its scoped request helper is exported again. No detail activation.
+- Initial persistence compile found two duplicate seed declarations. Verified both standalone definitions were identical to those in inbox_live_test.go and retained the original definitions there.
+- Go 1.25.8 make test-notification-unit SLICE=inbox and persistence package go test -race passed. Website notifications suite passed 102 tests across seven files. Lifecycle validation passed for eight children and 52 tasks.
+- Go 1.25.8 / Node 22.24.0 make test passed, including 958 frontend tests, production build and strict OpenSpec 40/40. First invocation used umask 077 which masked deliberately permissive benchmark fixtures. Both tests passed under normal 022. Font fetch timeout was isolated to address selection. Full run used NODE_OPTIONS=--dns-result-order=ipv4first --no-network-family-autoselection.
 
 ## Broken or unverified
-- Actual exact-head child Gate1 draft PR/explicit Apply and genuine central receipts remain pending.
-- DEV-READY ancestry includes unmerged Foundation runtime in a develop diff; proposal-only Gate1 compliance unresolved.
-- Live credential-generation signal and Problem detail contract remain selective central/owner gates.
-- New feature SQL selectors need central registration and a separately authorized fixture window.
-- M0-14 host exclusivity: no new local build/test/fixture/benchmark or measurement-lock reservation.
-- No feature, real remote/resource/staging/managed acceptance is supplied by documentation or baseline probes.
+- A04–A06 remain open. Tests with doubles cannot prove live detail authorization, credential isolation or delivery. No new staging or archive receipt.
+- Foundation merged via PR95. F-READY remains unpublished. The current PR99 head still requires CI and independent review.
 
 ## Next action
-- Resolve actual draft-PR review/branch boundary under Team Workflow; no replacement review procedure.
-- After genuine child authorization, continue permitted tasks; blocked task stays unchecked, take independent work.
-- No merge, staging, archive, deployment or activation authorized.
+- Run bounded SQL verification on the committed integration. Verify actual populated pagination, committed SSE, reconnect, read persistence and idempotence, cross-account isolation and logout with genuine moderation. Record NC-02 evidence before Gate 2.
 
-## Notes for reviewer
-- No local tests/resources executed; corrective exact-head hosted checks recorded in PR95.
-- User assignments preserved in Issue; accepted contracts, schema2, Foundation/R10 evidence and DEV scope untouched.
+## Notes for the reviewer
+- The ledger delta restores only the recorded Inbox Gate 1 and Apply evidence. No release, migration, gateway or canonical contract changes.

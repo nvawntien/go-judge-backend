@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-12-08T15:12:32.691572Z",
+  "source_sha": "d4c5c012e63f9db9aaed6d3b8885d6035270ba1c",
+  "worktree_clean": true,
+  "published_source_hashes_verified": {
+    "services/notification/internal/adapter/outbound/persistence/postgres/inbox.go": "7dd01e8a0bef9f8fcb27288832368f1a3770399613e6345cd0e0e6f089f24192",
+    "services/notification/internal/adapter/outbound/persistence/postgres/inbox_read.go": "b3fc7840577ae228491ab13f4ee153fd04de9922b4a28233ecb92be951336f83",
+    "services/notification/internal/adapter/outbound/persistence/postgres/inbox_live_test.go": "cff2ca108ede50d6dc790462b4eabeb0b9de33b2f17ed94f485a367b692d806e",
+    "services/notification/internal/adapter/outbound/persistence/postgres/inbox_read_live_test.go": "658031192cb4ab3d282304e2c5ed28b4bea3aab6831056e9a85ddda484cb5030",
+    "scripts/notification/postgres_fixture.py": "d7dbb009ab0a5ddd4b388ffaacd1503355f8c8ef2d2ed0c31cd8d2d4727ee06d",
+    "docs/architecture/contracts/notification/checks/test_fixture_safety.py": "61b51530ef8edb4bd5498ea14daae79b73f865cb90f064134e9169634e6e9609",
+    "services/notification/migrations/00001_initial_schema.sql": "e8129b378aadc48d6f7e960ad646d4e5526033ea14884967b167941337d0ea4a",
+    "services/notification/migrations/00002_enforce_authoritative_bindings.sql": "c724c3e7ef0a3df34e23d6f3a5c6ce37cc4b23ba3c7dbf8f062eedbac49d534e",
+    "scripts/notification/fixture-roles.sql": "056b22b66c834e9a50f0fcbf612ab099750c862d316c3acd2b3f0835b7071304"
+  },
+  "memory_available_kib": 2965740,
+  "temporary_free_bytes": 5954809856,
+  "docker_endpoint": "unix:///var/run/docker.sock",
+  "running_docker_containers": 0,
+  "conflicting_commands": [],
+  "locks": [
+    {
+      "path": "/tmp/astracode-owning-postgres-fixtures.lock",
+      "available": true,
+      "state": "absent"
+    },
+    {
+      "path": "/var/tmp/m014-native-measurement.lock",
+      "available": true
+    }
+  ],
+  "image_id": "sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+  "result": "passed",
+  "authorization": "Orchestrator explicit one-invocation shared-host exception supplied in this conversation; standing policy alone does not authorize this host"
+}

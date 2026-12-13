@@ -10,13 +10,13 @@
 
 - [ ] 1.5 D05 Verify physical fencing/privacy/isolation under approved fixtures. Verify: Native doubles first; actual controlled transcripts and SQL/process proof with resource approval; no addresses/body/raw errors in telemetry. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-- [ ] 1.6 D06 Publish disabled-mode acceptance and readiness ledger. Verify: CI + Auth regression; security/quota/reserved Auth capacity/managed acceptance remain pending until real evidence, never inferred from mocks. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [ ] 1.6 D06 Verify disabled mode and report readiness in the PR. Verify: CI + Auth regression; security/quota/reserved Auth capacity/managed acceptance remain pending until real evidence, never inferred from mocks. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
 ## Evidence and execution boundary
 
 Task IDs/checkboxes above are unchanged. Each task uses the existing central owner, file scope and
 prerequisite/test table in design.md and permanent ledger. Complete a task only after its real tests and
-source evidence pass, using the existing namespaced record-task helper and one checkbox/receipt changeset.
+verification pass. Link results in the PR under the [developer workflow](../../../docs/process/workflow.md).
 Do not edit another child's record. No implementation task is completed during Propose.
 
 Current proposal verification: `openspec validate add-notification-email-delivery --strict --no-interactive`, permanent

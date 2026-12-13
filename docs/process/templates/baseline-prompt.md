@@ -51,5 +51,5 @@ Draft boundaries from the README and `docs/codebase/*`; the reviewer of each bas
 - One worktree and one agent session per baseline; branches `feature/<change name>`.
 - Collisions are not expected: each change writes only its own folder `openspec/changes/<change name>/` and distinct spec domains.
 - The real risk is **overlap**, two baselines specifying the same behaviour. The boundary table prevents it; reviewers reject requirements that belong to another capability.
-- Alternate tools: write half the baselines with Claude Code and half with Codex; cross-review evidence with the other tool.
+- Use the repository review policy for the affected scope.
 - Archive in any order; the spec domains are disjoint.

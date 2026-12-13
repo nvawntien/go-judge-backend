@@ -1,28 +1,23 @@
 # M1-10 Notification program ledger
 
-**Phase: Foundation source accepted; three member children have their own approved Gate1/Apply and standing local scope below.** This is the permanent milestone index;
-the machine-readable [ledger](ledger.json) records child IDs, owner roles, requirements, tasks and real receipt
-slots. Role assignments are in Issues96/97/98; no account identity or formal GitHub approval is invented. Historical supported packet: PR #95
-`edc70e54f0e6c4cb2a7bacbae87f5c7de6bc331a`; develop baseline remains
-`0855e6bb8cf66af1484294952048c0170c427dc7`. That proposal SHA is NOT an executable F-READY baseline.
-
-The Orchestrator directs seven single-owner functional changes plus a separate SMTP refactor, independent
-develop-targeting PRs, early human A/B/C work, and central Foundation/delivery/authorization/integration.
-No integration branch or workflow-size exception is assumed. The explicit DEV-READY branching/review-boundary and local-scope exceptions below apply only to the three member children. Each change now has its own actual proposal,
-design, tasks and progress, and exclusive behavioral delta or explicit structural `skip_specs`.
+Foundation is archived and maintenance-only. Use the [developer workflow](../../process/workflow.md)
+for every active feature. Earlier Gate 1, Gate 2, Apply, assignment and evidence procedures
+in this program and its child documents are historical. Preserve the [ledger](ledger.json),
+approved contracts, operational safeguards and resource limits. Feature owners deliver integration
+through their existing PRs. No dedicated Foundation allocation remains.
 
 ## Child-change map
 
 | Key / change ID | Accountable role | Prerequisites | Exclusive delta | Tasks |
 |---|---|---|---|---|
-| foundation / add-notifications-core | Central Foundation | Own Gate 1 | Structural only, skip_specs | F01–F09 |
+| foundation / add-notifications-core | Maintenance only | Archived | Structural only, skip_specs | F01–F09 |
 | inbox / add-notification-inbox | A: Inbox/UI | F-READY | NC-02 | A01–A06 |
 | moderation / add-moderation-notifications | B: Moderation/Digest | F-READY; affected contracts only | NC-03/04 | B01–B07 |
 | realtime / add-notification-realtime | C: Realtime | F-READY | NTF-RT01/02/03 | C01–C06 |
 | email / add-notification-email-delivery | Central delivery | F-READY, SMTP prerequisite; Auth email native review | NC-05/07 | D01–D06 |
 | reminder / add-contest-reminder-client | Central authorization | F-READY; Contest native review for wire adapter | NC-08 | E01–E06 |
 | integration / integrate-notifications-core | Central integration | Reviewed feature merges; approved GOV-01 timing if archives pending | NC-01/06/09 | I01–I07 |
-| smtp / extract-shared-smtp-transport | Central Auth/shared transport | Own Gate 1; Auth regression boundary | Structural refactor, skip_specs | S01–S05 |
+| smtp / extract-shared-smtp-transport | Central Auth/shared transport | Controlled Auth regression | Structural refactor, skip_specs | S01–S05 |
 
 **Foundation F01–F09 are complete and archived. Member progress remains authoritative in child PRs.** Twelve requirement identifiers and T01–T14 program-card identifiers remain
 stable. Proposals are under `openspec/changes/<change-id>`; after official archive their dated locations are
@@ -45,7 +40,7 @@ against develop `9b3c1f7c`; all ten shared Platform conflicts are resolved. Actu
 [hosted quick/full and CI](https://github.com/nvawntien/astracode/actions/runs/48591974646) passed;
 [independent Codex10 implementation review](https://github.com/nvawntien/astracode/pull/95#issuecomment-7592830408)
 returned technical PASS, closing QA01–QA03. The Orchestrator reassigned accountable source ownership to Codex1; the former Codex4 verdict
-dependency is closed. This does not replace cross-tool/human Gate2 or the Foundation lifecycle below.
+dependency is closed. The accepted lifecycle is recorded above.
 
 
 F01 registers the new Go module in quick/full scripts and CI immediately. F02/F07 supply reviewed Goose schema,
@@ -95,38 +90,38 @@ flowchart TD
  E --> I
 ```
 
-Within each child, tasks are ordered as listed; test doubles permit parallel development across children.
-B01/B02/B03 do not require B04's actual servers. B04/D01/E01 are contract-reviewed generation gates, not
-remote runtime readiness. Remote durable tests follow with their owners. Initial human waves are A/B/C only;
-delivery/authorization/controller work remains central. [Onboarding](onboarding.md) gives commands and file bounds.
+Develop against agreed contracts in parallel. B04, D01 and E01 still require approved native
+generation. Coordinate integration with service owners. See [onboarding](onboarding.md).
 
 ## Task accounting
 
-The JSON ledger maps every leaf to stable T01–T14 cards. T12's initial module/CI/migration/generation work moved
-to F01/F05/F07/F08; integration retains only assembly, public route/shell registration, reviewed Auth servers
-and joint acceptance. T01/T02/T03 are now F01–F09. No previously completed implementation is lost: old packet
-had 0/14; current Foundation source acceptance is9/9. This Foundation branch leaves all43 non-Foundation checkboxes unchanged; actual member progress is recorded in each member PR. Only the accountable child owner updates its tasks/progress; program owner
-updates this ledger after exact evidence. Feature contributors do not edit other children's accounting.
+OpenSpec checkboxes track current progress. The historical ledger maps stable task IDs to
+T01–T14 and retains approved artifacts. Link CI and acceptance results from the owning PR.
+The C05 record remains a machine prerequisite for the separately authorized C06 measurement.
 
 ## Lifecycle and governance
 
-Each child needs its own independent Gate 1 exact-head approval before Apply, later cross-tool/human Gate 2,
-technical CI before normal protected develop merge, actual approved staging acceptance, separately authorized
-official OpenSpec archive, canonical/contract verification and final develop CI. Merge, archive and managed
-activation are distinct states. No administrator bypass is authorized by this M1-10 proposal.
+Use independent technical review for delivery and moderation. Keep unfinished work disabled.
+Verify real behaviour before claiming acceptance. Controlled Auth verification and password
+reset remain required before SMTP archive. Contract publication and live activation retain
+their safety requirements. No feature PR grants permission to send mail or deploy.
 
-Foundation has structural skip_specs, but is an implementation/enabler change, NOT ADR-only: it retains normal
-staging and archive requirements. SMTP refactor similarly requires Auth regression and controlled staging
-verification before archive. Prior M1-06-CONTRACT-STAGING-SUBSTITUTION is change-specific and does not apply.
+**GOV-01 — Notification delivery and staging**
 
-**GOV-01 — Approved narrowly scoped M1-10 dependency/staging policy:** allow feature
-code merges behind disabled flags and central integration after their reviewed merges while their archives
-await the common staged assembly. One approved immutable staged release can provide separately mapped evidence
-for multiple child scenarios; then archive children in dependency order and verify each canonical delta/receipt.
-This changes dependency timing, NOT the obligation to stage/archive or obtain resource/deployment approval.
-Do not treat an unarchived dependency as lifecycle complete; the approved timing permits assembly only with the recorded review/CI/disabled-feature boundaries. No unrelated staging exemption is created. Foundation uses its normal independent lifecycle.
+1. OpenSpec checkboxes track verified implementation. Legacy ledger phases describe history only.
+2. Verify reviewed feature merges on protected develop through GitHub. Assemble compatible
+   source behind disabled flags before child archives. Offline CI checks the candidate source,
+   reviewed contracts, generated artifacts and tests. It cannot certify GitHub reviews or merges.
+3. Verify integrated user journeys on an authorized immutable staged release. One release may
+   cover multiple children with scenarios mapped to each child in its existing staging reference.
+4. Archive completed changes in dependency order after applicable staging using the official CLI.
+   Ordinary children need no additional archive authorization or reconstructed gate history.
+   Preserve controlled SMTP acceptance and publish canonical REST after integrated staging
+   and before integration archive. Archive records specification placement only.
+5. Activation requires separate authorization and runtime acceptance for the staged release.
+   Neither source placement, an archive nor a staging run grants activation.
 
-The canonical delivery plan is not edited. This ledger records the approved refinement of M1-10's one row into these work
+This ledger records the approved refinement of M1-10's one row into these work
 packages and interpreting M1-10→M2-01 as contract/client checkpoint first, server/joint readiness later. The explicit Orchestrator decision records these semantics; no canonical plan edge is removed.
 
 Code/mock conformance can complete without an external server. Actual moderation details/counts/quiz producers,
@@ -142,10 +137,7 @@ Independent focused review at `5d60b1f851f82958e49eba6fa1215951950cf720` support
 ## Foundation Apply checkpoint
 
 The Orchestrator records independent Foundation-only Gate 1 PASS and authorizes F01–F09 at
-`a354bac37ce7df7d97c6add5e12407d38d73b90a`. At that historical checkpoint no other child Apply was approved; later member approvals and the standing scope below supersede that limitation. Task status is derived from
-its task checkbox and its exclusive `children/<change-id>.json` record. The central ledger owns only shared
-scope and gate/lifecycle receipts; child owners submit task evidence without a shared-ledger edit. Commit the
-two child-owned paths together; permanent CI rejects partial or foreign updates. See the validation README.
+`a354bac37ce7df7d97c6add5e12407d38d73b90a`. At that historical checkpoint no other child Apply was approved; later member approvals and the standing scope below supersede that limitation. Current status follows OpenSpec and the owning PR.
 
 The archived Foundation evidence remains available through the ledger. See [Foundation implementation](../../../services/notification/README.md).
 
@@ -171,10 +163,7 @@ Member assignments are tracked in GitHub Issues [96 — Inbox/UI](https://github
 [97 — Moderation/Digest](https://github.com/nvawntien/astracode/issues/97), and
 [98 — Realtime](https://github.com/nvawntien/astracode/issues/98), under tracking Issue94. This architecture
 index does not assign members or approve work. Each existing child design.md owns technical guidance,
-tasks.md owns task definitions/verification, and progress.md owns current blockers/evidence. Gate1 is the
-actual child draft PR under the repository workflow, not a copied review packet. Personal agent prompts are
-supplied in conversation. Existing approved DEV-READY scope and normal later lifecycle gates are unchanged.
-
+tasks.md owns task definitions and verification. Report blockers directly to the owning service.
 
 ## Standing member development and isolated testing
 
@@ -237,8 +226,7 @@ prerequisite, not a repeated Orchestrator authorization gate. Larger/managed cam
   remain central/affected-owner work before schema/helper adoption. Never edit00001/00002 or fabricate that agreement.
 - All eight provisional hashes matched the F-READY baseline. Managed email and unproven workers stay disabled.
 
-Members record blockers and exact test evidence in their own progress.md and namespaced child record;
-central owns shared ledger/migrations/interfaces/generation/selectors. Share actual committed test names and
+Use the existing PR or issue for blockers. Coordinate shared migration, interface and selector changes. Share test names and
 small failing cases on the owning PR; central resolves technical registration/adoption without waiting for
 Orchestrator availability. Continue another authorized task when one adapter is blocked. Escalate only new
 business/security/architecture/scope/budget decisions, missing external accountable-owner decisions, or

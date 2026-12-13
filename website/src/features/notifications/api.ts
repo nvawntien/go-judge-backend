@@ -498,7 +498,7 @@ function linkSignals(requestSignal?: AbortSignal): { signal: AbortSignal; cleanu
   };
 }
 
-async function runScopedRequest<T>(
+export async function runScopedRequest<T>(
   source: NotificationCredentialSource,
   requestSignal: AbortSignal | undefined,
   invalidation: CredentialScopeInvalidation | undefined,
