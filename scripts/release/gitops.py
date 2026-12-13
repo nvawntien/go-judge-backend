@@ -11,6 +11,8 @@ import tempfile
 
 import yaml
 
+import quiz
+
 from policy import Refused, SHA, verify_record
 
 VERSION_PATH = "infra/kubernetes/gitops/staging"
@@ -227,9 +229,21 @@ def select(root, record, source):
         print("Skip stale publication; develop has advanced.")
         return False
     desired = manifests(record, source)
+    payload = verify_record(record, source)
+    moderation = quiz.selected(root)
+    if moderation:
+        tracked = subprocess.check_output(
+            ["git", "show", source + ":" + str(quiz.BOOTSTRAP)], cwd=root)
+        if tracked != (root / quiz.BOOTSTRAP).read_bytes():
+            raise Refused("Quiz bootstrap differs from release source")
+        quiz.check_release(root, source, payload)
+        desired["components"].append(quiz.COMPONENT)
+    elif "GET /api/v1/content-reviews" in payload["environments"]["s2"]["files"]["envoy"].get("envoy.yaml", ""):
+        raise Refused("Quiz gateway without matching source selection")
     snapshot = render(root, desired)
     core, notification = split_snapshot(snapshot)
-    payload = verify_record(record, source)
+    if moderation:
+        quiz.check_snapshot(root, source, core, notification)
     selected = {key: payload[key] for key in ("source", "images", "versions", "configuration_revision")}
     selected["bundle"] = record["bundle"]
     directory = root / VERSION_PATH

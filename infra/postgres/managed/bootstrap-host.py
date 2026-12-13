@@ -8,7 +8,7 @@ import subprocess
 from coordinator import OWNERS, password_verifier, profiles
 
 
-def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submission_private=False):
+def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submission_private=False, review_only=False):
     owners=profiles.owners(contract_version)
     if not re.fullmatch(r"[0-9]+", system_id):
         raise ValueError("expected PostgreSQL system identifier")
@@ -46,15 +46,17 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submis
             timeout=180,
         )
 
-    if auth_private or submission_private:
-        if auth_private and submission_private:
+    if auth_private or submission_private or review_only:
+        if sum((auth_private, submission_private, review_only)) != 1:
             raise ValueError("select one owning private provisioning mode")
-        owner = "auth" if auth_private else "submission"
-        credentials = {
-            "auth_review_account_service": "auth-review-account",
-            "auth_directory_service": "auth-directory",
-            "auth_email_recipient_service": "auth-email-recipient",
-        } if auth_private else {"submission_review_solve_service": "submission-review-solve"}
+        owner = "submission" if submission_private else "auth"
+        if submission_private:
+            credentials = {"submission_review_solve_service": "submission-review-solve"}
+        else:
+            credentials = {"auth_review_account_service": "auth-review-account"}
+            if auth_private:
+                credentials.update(auth_directory_service="auth-directory",
+                                   auth_email_recipient_service="auth-email-recipient")
         # Preflight the entire bundle before starting any SQL. The public login is
         # an input to the distinctness check only and is not rotated here.
         values = []
@@ -86,9 +88,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--contract-version",type=int,choices=(1,2,3),default=1)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--review-only", action="store_true")
     mode.add_argument("--auth-private", action="store_true")
     mode.add_argument("--submission-private", action="store_true")
     parser.add_argument("--system-id", required=True)
     parser.add_argument("--credential-directory", required=True, type=Path)
     args = parser.parse_args()
-    bootstrap(args.system_id, args.credential_directory, args.contract_version, args.auth_private, args.submission_private)
+    bootstrap(args.system_id, args.credential_directory, args.contract_version, args.auth_private, args.submission_private, args.review_only)

@@ -14,6 +14,8 @@ import shutil
 
 import yaml
 
+import quiz
+
 from policy import (
     APPLICATIONS,
     ARTIFACT,
@@ -57,13 +59,17 @@ def expanded_source(root):
     return marker.is_file() and "../observability" in yaml.safe_load(base.read_text())["resources"]
 
 
-def render_bound(root, overlay, slot, sha):
+def render_bound(root, overlay, slot, sha, *, moderation=False):
     if not expanded_source(root):
         return output("kustomize", "build", "infra/kubernetes/overlays/" + overlay, cwd=root)
     with tempfile.TemporaryDirectory(prefix="astra-render-") as temporary:
         destination = Path(temporary)
         for relative in ("infra/kubernetes", "infra/kafka"):
             shutil.copytree(root / relative, destination / relative)
+        if moderation:
+            if (overlay, slot) != ("staging", "s2") or not quiz.selected(root):
+                raise Refused("Quiz requires reviewed S2 source")
+            shutil.copyfile(root / quiz.BOOTSTRAP, destination / quiz.OVERLAY)
         (destination / "envoy").mkdir()
         for name in ("kustomization.yaml", "envoy.prod.yaml", "edge.lua"):
             shutil.copyfile(root / "envoy" / name, destination / "envoy" / name)
@@ -163,6 +169,7 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
             os.environ["GITHUB_ACTOR"], os.environ["GH_TOKEN"],
         ).verify(executor_record, archive=archive)
     root = source_tree(root, sha, temporary)
+    moderation = kind == "canonical" and quiz.selected(root)
     expanded = expanded_source(root)
     profile = profiles.version(ci)
     if (root/"services/notification/go.mod").exists() and (profile != 3 or not expanded):
@@ -219,11 +226,7 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
                 "BUILD_TIME=" + timestamp,
                 "--build-arg",
                 "SOURCE_DATE_EPOCH=" + epoch,
-                *(
-                    ["--build-arg", "NEXT_PUBLIC_NOTIFICATIONS_ENABLED=true"]
-                    if name == "website" and kind == "canonical"
-                    else []
-                ),
+                *quiz.website_args(kind, name, moderation),
                 "--file",
                 dockerfile,
                 context,
@@ -265,7 +268,8 @@ def assemble(root, kind, ci, merge, sha, images, package):
     configured = ALL_FILES if expanded else FILES
     controlled = APPLICATIONS | {"envoy", "migrate"} | (OBSERVABILITY if expanded else set())
     for overlay, slot in (("testing", "s3"), ("staging", "s2")):
-        rendered = render_bound(root, overlay, slot, sha)
+        moderation = kind == "canonical" and slot == "s2" and quiz.selected(root)
+        rendered = render_bound(root, overlay, slot, sha, moderation=moderation)
         objects = list(yaml.safe_load_all(rendered))
         configs = {
             o["metadata"]["name"]: o for o in objects if o["kind"] == "ConfigMap"
@@ -345,6 +349,8 @@ def assemble(root, kind, ci, merge, sha, images, package):
                 for n in sorted(names)
             },
         )
+    if kind == "canonical" and quiz.selected(root):
+        quiz.check_release(root, sha, payload)
     if expanded:
         lock = observability_lock()
         payload["observability"] = {"plugin": lock["plugin"], "grafana_base": lock["components"]["grafana_base"]["image"]}

@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: auth-service
+        env:
+        - name: AUTH_PRIVATE_ENABLE_FEATURES
+          value: review-account
+        - name: AUTH_PRIVATE_DIRECTORY_SIGNING_KEY_FILE
+          $patch: delete
+        - name: AUTH_PRIVATE_DATABASE_URL
+          $patch: delete
+        - name: AUTH_PRIVATE_DIRECTORY_DATABASE_URL
+          $patch: delete
+        - name: AUTH_PRIVATE_NOTIFICATION_URI
+          $patch: delete
+      volumes:
+      - name: auth-private-credentials
+        secret:
+          items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          - key: client-ca.crt
+            path: client-ca.crt

@@ -202,41 +202,77 @@ move verifies the reader only and cannot authorize publication.
 
 ## Quiz moderation release preparation on schema five
 
-The [backend component](../../../infra/kubernetes/components/notification-moderation/kustomization.yaml)
-is unselected. In an authorized candidate render place it after `on-demand`
-in place of the three individual prerequisites. The resulting approved templates
-must match the Deployment pod specs. This combines new business consumers with
-changes to the shared broker and Judge clients. Never apply it as a single
-unattended sync against the retained plaintext broker.
+### Single handoff for the minimal staging profile
 
-1. Before packaging, generate Envoy in a separate directory with
+Run `python3 -B scripts/release/quiz_candidate.py` from a clean checkout with
+the repository release dependencies and Kustomize v5.7.1. It exports HEAD to
+a temporary directory, generates the gateway, binds the source revision,
+renders and splits the candidate, and checks the scoped authorities and approved
+templates. Offline images are placeholders. This does not attest to live readiness.
+The [Quiz wrapper](../../../infra/kubernetes/components/quiz-staging/kustomization.yaml)
+narrows the [shared moderation component](../../../infra/kubernetes/components/notification-moderation/kustomization.yaml).
+Use only this wrapper after on-demand. Keep one managed Notification replica.
+
+1. **Release owner.** The reviewed candidate adds exactly one optional source
+   input, `infra/kubernetes/components/quiz-staging/quiz-envoy.prod.yaml`.
+   It is absent by default. Only under separate approval for the coordinated
+   release, generate it outside the checkout with
    `python3 envoy/generate.py --notifications --membership --quiz-moderation --output-dir "$candidate"`.
-   Use its production bootstrap as the candidate staging overlay input before
-   release binding. Build the matching website with both
-   `NEXT_PUBLIC_NOTIFICATIONS_ENABLED=true` and
-   `NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS=true`. The current publisher does
-   not select the latter. Verify the seven protected Problem operations and
-   preflights alongside all existing routes. Never patch a signed bootstrap.
-2. Verify the [Auth bindings](../../../infra/kubernetes/components/auth-private/README.md)
-   and [Submission solve authority](../../../infra/kubernetes/components/submission-review-solve/README.md)
-   with their separate restricted roles, TLS identities, audience checks and
-   owner-approved capacity. The Auth component also selects its directory and
-   email-recipient RPCs. Verify their prerequisites even though the corresponding
-   Notification workers stay off. Require the Problem owner to reconcile
-   missing canonical review identities and verify Community privileges. Check
-   Notification schema five and effective runtime grants before starting intake.
-3. Follow the [retained Kafka procedure](../../../infra/kubernetes/components/kafka-authenticated/README.md)
-   for the client hold, broker, ACLs, topic-init and recovery sequence. Check
-   authenticated private authorities before admitting Problem traffic. Verify
-   the Notification listener, group and retained offsets before opening the
-   website path. Maintain the managed single-replica limit.
-4. With separate approved accounts verify a Quiz decision, one durable Inbox
-   item, SSE invalidation, private feedback, persistent Read and session retirement.
-   On failure stop new admissions, retain outbox rows and offsets, and follow
-   the Kafka rollback branch appropriate to whether authenticated writes occurred.
-   Restore compatible pinned gateway, website and workload versions together.
-   Verify health, existing Inbox access, SSE and recovery of pending records.
-   Never reset offsets, undo migrations or recreate business decisions.
+   Use the generated production file byte-for-byte at that input path in the
+   reviewed activation source. The canonical publisher checks the pinned digest,
+   sets both `NEXT_PUBLIC_NOTIFICATIONS_ENABLED` and
+   `NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS` on the website and binds the S2
+   bootstrap before packaging. Verify the source, CI, image digests, bound
+   gateway, current/rollback revisions and Argo hold before permitting any sync.
+   The GitOps updater runs automatically after publication. Do not merge the
+   optional input ahead of the authorized maintenance barrier. Rehearsal and
+   S3 retain their original configurations.
+2. **Database owners.** Verify the retained cluster identity and empty fences.
+   Use the existing protected bootstrap path with `bootstrap-host.py --review-only`
+   for Auth and separately `--submission-private` for Submission with the
+   protected system ID and credential directory. Use distinct credentials for
+   `auth-review-account` and `submission-review-solve`. Do not rotate existing
+   working credentials merely to run checks. Verify the installed owning
+   `astra_control.allow_runtime()` matches the reviewed `owner.sql` before
+   reconciliation. If stale, the database owner must restore that exact function
+   under the migration lock and check owner and ACL. Login provisioning alone
+   grants no table access. Use the native coordinator with the verified package
+   and matching catalog prefixes to reconcile grants, including unchanged
+   schemas. Required Goose heads are Auth 3, Problem 8, Submission 1 and
+   Notification 5. Never select the draft sixth migration.
+3. **Read-only preflight.** In each protected owning operator session run
+   [quiz-readiness.sql](../../../infra/postgres/managed/quiz-readiness.sql) with
+   `psql -X`, setting `owner` to the service slug and `expected_system_id` to
+   the approved identifier. Require all four results. The checks cover primary,
+   fence, complete Goose sequence, key effective grants, exact private read
+   columns and Problem/Quiz anchor coverage. Missing anchors require the
+   Problem owner to verify the canonical author and track and reconcile only
+   proven identities before retry. Never infer owner or review history.
+   Retain the actual service startup checks under restricted application roles.
+4. **Authority owners.** Use `runtime_secrets.py --auth-review` only with the
+   scoped `auth-private-runtime` input. It needs the review DSN, Problem SPIFFE
+   URI, TLS certificate/key and client CA. A broader existing binding stops
+   this operation. Preserve that binding and reconcile it with Auth before
+   proceeding. Use `--submission-review` separately and prepare the
+   [Problem client and Submission bindings](../../../infra/kubernetes/components/submission-review-solve/README.md).
+   Verify DNS, expiry, client identity, method denials, distinct login capacity,
+   protected Notification gateway credentials, Redis cutoff and ticket key.
+   Only Problem calls Auth review-account and Submission review solves.
+   No directory, email-recipient, Digest, SMTP or Reminder worker is selected
+   by this profile.
+5. **Platform.** Follow the [retained Kafka procedure](../../../infra/kubernetes/components/kafka-authenticated/README.md)
+   for PVC identity, capacity, six TLS Secrets, Judge drain, broker, ACLs,
+   topic-init and rollback. Keep the maintenance hold during the ordered sync.
+   Check private authorities before Problem traffic, then the Notification
+   listener, group, retained offsets and route protections before website
+   admission. Never sync the entire candidate over an active plaintext broker.
+6. **Acceptance and rollback.** With approved separate accounts verify one
+   Quiz decision, one Inbox item, SSE, private feedback, persistent Read and
+   cross-tab retirement. On failure stop new admissions, preserve outbox rows
+   and offsets and follow the authenticated-write branch of the Kafka runbook
+   when applicable. Restore compatible pinned gateway, website and workload
+   versions together. Verify health, Inbox, SSE and pending work before resuming
+   automation. No offset resets, schema reversal or compensating decisions.
 
 ### Integrated API and feature checks before publication
 

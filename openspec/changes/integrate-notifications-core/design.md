@@ -718,3 +718,22 @@ seven approved Quiz routes in a temporary rendering with the existing
 Notification and Membership profiles. Never inject routes into an older
 signed release or select the component in any default overlay. Real selection
 requires the private-authority, retained Kafka and release procedures.
+
+### I04–I07 executable Quiz release candidate (NON-BREAKING)
+
+Keep the existing overlay inactive. An optional, separately reviewed Quiz
+bootstrap in the exact release source selects the canonical website detail
+flag, the S2 gateway and the existing moderation component together. Refuse an
+unrecognized bootstrap, migration set or mismatched bound configuration.
+Historical sources, the current tree, rehearsal and S3 retain their profiles.
+The offline command must use temporary files only and never publish images,
+write desired state, connect to managed infrastructure or activate features.
+Check the four owning schema versions and effective grants separately in
+read-only owner sessions before cutover. Keep the scheduled and physical
+workers off. No interface, schema, contract or shared authority changes.
+
+For the Quiz-only candidate, narrow the shared Auth profile to review-account.
+Project only that database binding, the Problem identity and mTLS files. Only
+Problem may call this listener. Leave the shared three-method profile intact
+for other consumers. Use an exclusive review-only bootstrap mode so this
+candidate never needs to provision unrelated private credentials.
