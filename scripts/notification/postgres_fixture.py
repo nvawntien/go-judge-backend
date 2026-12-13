@@ -217,7 +217,9 @@ class Supervisor:
         def text(value):return value.decode('utf-8',errors='replace') if isinstance(value,bytes) else (value or '')
         details='--- stdout ---\n'+text(out)+'\n--- stderr ---\n'+text(err)
         secrets={v for k,v in env.items() if v and any(part in k.upper() for part in ('PASSWORD','SECRET','TOKEN'))}
-        if self.env.get('SLICE') in ('email-candidate','email-delivery'):secrets.update(getattr(self,'email_redactions',[]))
+        if self.env.get('SLICE')=='email-candidate':secrets.update(getattr(self,'email_redactions',[]))
+        if self.env.get('SLICE')=='email-delivery':
+            secrets.update(getattr(self,'email_redactions',[]))
         secrets=sorted(secrets,key=len,reverse=True)
         for value in secrets:details=details.replace(value,'[redacted]')
         path=self.state/(label+'.'+reason+'.log');data=details.encode('utf-8');path.write_bytes(data)
