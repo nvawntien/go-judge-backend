@@ -16,11 +16,11 @@ is inferred from deployment configuration.
 
 ## 8. Owner-authorized emergency failure isolation
 
-- [ ] 8.1 Capture actual Argo operation/revision, resources/managed fields, migration Jobs, owning histories/fences and grant provenance before controlled intervention; terminate obsolete operations through Argo and hold only necessary reconciliation.
-- [ ] 8.2 Migrate only verified changed owning schemas and quiesce only their real dependent workloads, preserving owner locks/fences/compatibility and leaving Website/Envoy up for optional Notification changes.
-- [ ] 8.3 Use independently reconciled core/Notification Argo lifecycle boundaries and bounded operations, exact immutable publications and native admission; Notification startup/migration/grant failure cannot gate unrelated core routes.
-- [ ] 8.4 Correct authoritative Notification managed grants without changing released migration bytes; verify schema3/4 repeated reconciliation against managed owner/runtime identities, owner-private effect/position guards and approved lock EXECUTE.
-- [ ] 8.5 Restore actual deployer access through retained secure procedure and rotate compromised Notification runtime credential without exposing passwords, hashes, tokens or DSNs.
-- [ ] 8.6 Run applicable source/security tests and CI, obtain genuine independent exact-head review, then publish/select corrected immutable release through canonical GitHub Actions→Argo path.
-- [ ] 8.7 Verify actual Website200, problems200, anonymous me401, Ready Envoy/core, clear fences, retained schema/data, corrected desired state and automated/self-heal restored, including isolated Notification failure and repeated reconciliation.
-- [ ] 8.8 Verify both retained S2 VMs restart and recover without manual SQL/replica correction. Preserve production/S3 and keep unaccepted workers off.
+- [x] 8.1 Capture actual Argo operation/revision, resources/managed fields, migration Jobs, owning histories/fences and grant provenance before controlled intervention; terminate obsolete operations through Argo and hold only necessary reconciliation.
+- [x] 8.2 Migrate only verified changed owning schemas and quiesce only their real dependent workloads, preserving owner locks/fences/compatibility and leaving Website/Envoy up for optional Notification changes.
+- [x] 8.3 Use independently reconciled core/Notification Argo lifecycle boundaries and bounded operations, exact immutable publications and native admission; Notification startup/migration/grant failure cannot gate unrelated core routes.
+- [x] 8.4 Correct authoritative Notification managed grants without changing released migration bytes; verify schema3/4 repeated reconciliation against managed owner/runtime identities, owner-private effect/position guards and approved lock EXECUTE.
+- [x] 8.5 Restore actual deployer access through retained secure procedure and rotate compromised Notification runtime credential without exposing passwords, hashes, tokens or DSNs.
+- [x] 8.6 Run applicable source/security tests and CI, obtain genuine independent exact-head review, then publish/select corrected immutable release through canonical GitHub Actions→Argo path.
+- [x] 8.7 Verify actual Website200, problems200, anonymous me401, Ready Envoy/core, clear fences, retained schema/data, corrected desired state and automated/self-heal restored, including isolated Notification failure and repeated reconciliation.
+- [x] 8.8 Verify both retained S2 VMs restart and recover without manual SQL/replica correction. Preserve production/S3 and keep unaccepted workers off.
