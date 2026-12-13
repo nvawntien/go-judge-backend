@@ -12,6 +12,9 @@ import (
 	"go-judge-system/services/notification/internal/domain/entity"
 )
 
+// InitialAttemptBudget is the number of attempts reserved for each new channel obligation.
+const InitialAttemptBudget = 3
+
 // LogicalReminder is the typed known-field projection of an already decoded
 // starting-soon fact. Normal and catch-up deliveries deliberately have no
 // separate trigger kind. A source adapter must use the accepted event decoder.
@@ -77,10 +80,8 @@ func validateLogicalReminder(r LogicalReminder) error {
 // the sole offset authority: call Durable only after this function succeeds.
 // Observe, Acknowledge and rebalance cancellation remain inbound responsibilities.
 //
-// This dormant source requires a reviewed reminder-owning UOW writer. The base
-// Effect value does not carry ReminderID or source/event alias identity, so the
-// current generic EffectWriter cannot by itself persist complete alias bindings.
-// No production writer or listener is installed by this application helper.
+// The owning UOW must bind the ReminderID and source/event alias. The base
+// Effect value does not carry those identities.
 func CommitLogicalReminder(ctx context.Context, uow outbound.EffectUnitOfWork, r LogicalReminder, now time.Time, disposition entity.Disposition) (entity.CommitResult, error) {
 	if err := ctx.Err(); err != nil {
 		return entity.CommitResult{}, err

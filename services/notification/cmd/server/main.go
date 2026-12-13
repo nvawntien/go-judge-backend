@@ -15,7 +15,7 @@ import (
 
 func main() {
 	version, err := postgres.ExpectedSchemaVersion(os.Getenv("NOTIFICATION_SCHEMA_VERSION"))
-	if err != nil || validateEmailSelection(os.Getenv, version) != nil || validateModerationSelection(os.Getenv) != nil || validateDigestSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
+	if err != nil || validateEmailSelection(os.Getenv, version) != nil || validateReminderIntakeSelection(os.Getenv, version) != nil || validateModerationSelection(os.Getenv) != nil || validateDigestSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
 		log.Fatal("Notification requires owning runtime database and supported feature selection")
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -68,6 +68,13 @@ func main() {
 		}
 		<-done
 		log.Fatal("Notification consumer stopped; unresolved position retained")
+	case <-app.ReminderErrors:
+		log.Print("Notification Reminder consumer stopped; unresolved position retained")
+		if app.Close(context.Background()) != nil {
+			log.Fatal("Notification worker failed to join; terminating before dependency cleanup")
+		}
+		<-done
+		log.Fatal("Notification runtime stopped after Reminder intake failure")
 	case <-app.DigestErrors:
 		log.Print("Notification Digest worker stopped unexpectedly")
 		if app.Close(context.Background()) != nil {

@@ -20,8 +20,13 @@ func CommitReminderIntake(ctx context.Context, pool *pgxpool.Pool, fact reminder
 	if pool == nil || attemptBudget <= 0 {
 		return entity.CommitResult{}, domain.ErrUnavailable
 	}
-	store := &Store{Pool: pool, Writer: reminderIntakeWriter{fact: fact, attemptBudget: attemptBudget}}
+	store := NewReminderIntakeStore(pool, fact, attemptBudget)
 	return reminder.CommitLogicalReminder(ctx, store, fact, now, disposition)
+}
+
+// NewReminderIntakeStore binds one fact's immutable aliases to the existing transaction adapter.
+func NewReminderIntakeStore(pool *pgxpool.Pool, fact reminder.LogicalReminder, attemptBudget int) *Store {
+	return &Store{Pool: pool, Writer: reminderIntakeWriter{fact: fact, attemptBudget: attemptBudget}}
 }
 
 type reminderIntakeWriter struct {

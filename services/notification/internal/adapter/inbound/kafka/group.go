@@ -22,6 +22,17 @@ const ModerationGroupID = "notification-moderation-v1"
 // OpenModerationGroup reuses the existing broker protocol/topology. Source/topic
 // identity is additionally checked by the accepted decoder for every record.
 func OpenModerationGroup(ctx context.Context, profile config.KafkaConfig) (sarama.ConsumerGroup, error) {
+	return openGroup(ctx, profile, ModerationGroupID)
+}
+
+func OpenReminderGroup(ctx context.Context, profile config.KafkaConfig) (sarama.ConsumerGroup, error) {
+	if !profile.TLS.Enabled {
+		return nil, domain.ErrUnavailable
+	}
+	return openGroup(ctx, profile, ReminderGroupID)
+}
+
+func openGroup(ctx context.Context, profile config.KafkaConfig, groupID string) (sarama.ConsumerGroup, error) {
 	if ctx.Err() != nil {
 		return nil, domain.ErrUnavailable
 	}
@@ -60,7 +71,7 @@ func OpenModerationGroup(ctx context.Context, profile config.KafkaConfig) (saram
 	}
 	result := make(chan opened)
 	go func() {
-		group, err := sarama.NewConsumerGroup(brokers, ModerationGroupID, cfg)
+		group, err := sarama.NewConsumerGroup(brokers, groupID, cfg)
 		select {
 		case result <- opened{group, err}:
 		case <-ctx.Done():
@@ -88,8 +99,24 @@ func OpenModerationGroup(ctx context.Context, profile config.KafkaConfig) (saram
 // unavailable storage/transport gets at most three attempts. An identity/digest
 // conflict holds the partition by exiting without acknowledging that position.
 // Caller must cancel and join this function before releasing database resources.
-func RunModerationGroup(ctx context.Context, group sarama.ConsumerGroup, consumer *ModerationConsumer, ready chan struct{}) (err error) {
-	if group == nil || consumer == nil || ready == nil {
+func RunModerationGroup(ctx context.Context, group sarama.ConsumerGroup, consumer *ModerationConsumer, ready chan struct{}) error {
+	if consumer == nil {
+		return domain.ErrUnavailable
+	}
+	return runGroup(ctx, group, ModerationTopic, consumer.ConsumeClaim, ready)
+}
+
+func RunReminderGroup(ctx context.Context, group sarama.ConsumerGroup, consumer *ReminderConsumer, ready chan struct{}) error {
+	if consumer == nil {
+		return domain.ErrUnavailable
+	}
+	return runGroup(ctx, group, ReminderTopic, consumer.ConsumeClaim, ready)
+}
+
+func runGroup(ctx context.Context, group sarama.ConsumerGroup, topic string,
+	consume func(moderationSession, string, int32, <-chan base.Record) error, ready chan struct{},
+) (err error) {
+	if group == nil || ready == nil {
 		return domain.ErrUnavailable
 	}
 	defer func() {
@@ -101,7 +128,7 @@ func RunModerationGroup(ctx context.Context, group sarama.ConsumerGroup, consume
 	failures := 0
 	for ctx.Err() == nil {
 		attempt, cancel := context.WithCancel(ctx)
-		handler := &moderationGroupHandler{consumer: consumer, cancel: cancel, ready: ready, once: &once}
+		handler := &groupHandler{consume: consume, cancel: cancel, ready: ready, once: &once}
 		drained := make(chan struct{})
 		go func() {
 			defer close(drained)
@@ -113,7 +140,7 @@ func RunModerationGroup(ctx context.Context, group sarama.ConsumerGroup, consume
 				}
 			}
 		}()
-		consumeErr := group.Consume(attempt, []string{ModerationTopic}, handler)
+		consumeErr := group.Consume(attempt, []string{topic}, handler)
 		cancel()
 		<-drained
 		if ctx.Err() != nil {
@@ -147,21 +174,21 @@ func RunModerationGroup(ctx context.Context, group sarama.ConsumerGroup, consume
 	return ctx.Err()
 }
 
-type moderationGroupHandler struct {
-	consumer *ModerationConsumer
-	cancel   context.CancelFunc
-	failure  error
-	mu       sync.Mutex
-	ready    chan struct{}
-	once     *sync.Once
+type groupHandler struct {
+	consume func(moderationSession, string, int32, <-chan base.Record) error
+	cancel  context.CancelFunc
+	failure error
+	mu      sync.Mutex
+	ready   chan struct{}
+	once    *sync.Once
 }
 
-func (h *moderationGroupHandler) Setup(sarama.ConsumerGroupSession) error {
+func (h *groupHandler) Setup(sarama.ConsumerGroupSession) error {
 	h.once.Do(func() { close(h.ready) })
 	return nil
 }
-func (h *moderationGroupHandler) Cleanup(sarama.ConsumerGroupSession) error { return nil }
-func (h *moderationGroupHandler) fail(err error) {
+func (h *groupHandler) Cleanup(sarama.ConsumerGroupSession) error { return nil }
+func (h *groupHandler) fail(err error) {
 	h.mu.Lock()
 	// A concurrent broker error must not downgrade a durable conflict hold.
 	if h.failure == nil || (errors.Is(h.failure, domain.ErrUnavailable) && !errors.Is(err, domain.ErrUnavailable)) {
@@ -170,7 +197,7 @@ func (h *moderationGroupHandler) fail(err error) {
 	h.mu.Unlock()
 	h.cancel()
 }
-func (h *moderationGroupHandler) ConsumeClaim(session sarama.ConsumerGroupSession, claim sarama.ConsumerGroupClaim) error {
+func (h *groupHandler) ConsumeClaim(session sarama.ConsumerGroupSession, claim sarama.ConsumerGroupClaim) error {
 	ctx, cancel := context.WithCancel(session.Context())
 	records, done := make(chan base.Record), make(chan struct{})
 	go func() {
@@ -197,7 +224,7 @@ func (h *moderationGroupHandler) ConsumeClaim(session sarama.ConsumerGroupSessio
 			}
 		}
 	}()
-	err := h.consumer.ConsumeClaim(session, claim.Topic(), claim.Partition(), records)
+	err := h.consume(session, claim.Topic(), claim.Partition(), records)
 	cancel()
 	<-done
 	if err != nil && (errors.Is(err, domain.ErrConflict) || session.Context().Err() == nil) {

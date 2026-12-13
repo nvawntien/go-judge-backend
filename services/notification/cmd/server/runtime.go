@@ -69,10 +69,14 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 		cleanup()
 		return nil, nil, fail
 	}
+	assets := os.Getenv("NOTIFICATION_EVENT_CONTRACTS_DIR")
+	if assets == "" {
+		assets = "/app/contracts/events"
+	}
 	if os.Getenv("NOTIFICATION_ENABLE_MODERATION") == "true" {
 		brokerStartup, stopBrokerStartup := context.WithTimeout(ctx, 5*time.Second)
 		defer stopBrokerStartup()
-		group, openErr := notificationKafka.OpenModerationGroup(brokerStartup, moderationBrokerProfile(os.Getenv))
+		group, openErr := notificationKafka.OpenModerationGroup(brokerStartup, notificationBrokerProfile(os.Getenv))
 		if openErr != nil {
 			if app.Close(context.Background()) != nil {
 				// Main must terminate; do not release shared dependencies under a live worker.
@@ -80,10 +84,6 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 			}
 			cleanup()
 			return nil, nil, fail
-		}
-		assets := os.Getenv("NOTIFICATION_EVENT_CONTRACTS_DIR")
-		if assets == "" {
-			assets = "/app/contracts/events"
 		}
 		if app.EnableModeration(ctx, brokerStartup, pool, os.DirFS(assets), group) != nil {
 			if app.Close(context.Background()) != nil {
@@ -100,6 +100,14 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 				return nil, nil, fail
 			}
 			cleanup()
+			return nil, nil, fail
+		}
+	}
+	if os.Getenv("NOTIFICATION_ENABLE_REMINDER_INTAKE") == "true" {
+		if enableReminderIntake(ctx, app, pool, os.DirFS(assets), os.Getenv) != nil {
+			if app.Close(context.Background()) == nil {
+				cleanup()
+			}
 			return nil, nil, fail
 		}
 	}
@@ -126,7 +134,7 @@ func validateModerationSelection(getenv func(string) string) error {
 	return errors.New("Notification moderation requires Inbox/Realtime and authenticated Kafka")
 }
 
-func moderationBrokerProfile(getenv func(string) string) config.KafkaConfig {
+func notificationBrokerProfile(getenv func(string) string) config.KafkaConfig {
 	return config.KafkaConfig{
 		Brokers: getenv("KAFKA_BROKERS"),
 		TLS: config.KafkaTLSConfig{
