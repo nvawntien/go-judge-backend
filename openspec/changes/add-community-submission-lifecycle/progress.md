@@ -1,5 +1,11 @@
 # progress.md — add-community-submission-lifecycle
 
+## Quiz draft adoption in PR198
+
+- PR204 merge c722cb1d already contains the exact PR198 implementation commit 74fc1039e84de23143e5d4cee4a26ab4647d37aa. All three Quiz draft Go files match develop at 5e565d51. The only outstanding difference from PR198 head 06f616ed was its verification record.
+- Retained TestQuizDraftPostgres passed against the isolated PostgreSQL 15.6 candidate with the restricted fixture role. It covered create/update, concurrent retry, foreign and stale bindings, immutable collision rollback, cancellation and edit refusal under synthetic live review. Original Go 1.25.8 make test passed with 915 website tests and 39 strict OpenSpec items. See PR198 comment 7650312901. No repeat fixture or real admission claim.
+- This reconciliation preserves the later owning evidence below. Acceptance of current managed privileges, end-to-end moderation and genuine Notification delivery remains separate under tasks 16.2 and 16.3.
+
 ## Current checkpoint
 - Codex7 is Notification Tech Lead per Issue94/7655619905. P0 is the real Quiz draft, admission, Pending, moderation decision and author Notification. Codex4 owns the Problem executable/producer; Codex15 owns deployment; Codex2 owns authenticated Kafka.
 - PR204 retained contributor/PG source, corrected D01, existing OpenAPI and reviewed history. Reused exact Submission observer source 794a17bb via c7ce08ba. D02 transport/client/server and dedicated Submission startup are included via babc4eef; no production routes are enabled.
