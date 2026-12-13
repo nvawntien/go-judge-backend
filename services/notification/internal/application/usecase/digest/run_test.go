@@ -211,3 +211,62 @@ func TestDigestRunUnresolvedPriorDateDoesNotBlockNewWindow(t *testing.T) {
 		t.Fatal("old uncertainty blocked today's independent batch or duplicated yesterday's effect")
 	}
 }
+
+func TestDigestRunShutdownReconcilesPendingCommit(t *testing.T) {
+	for _, tc := range []struct {
+		name                   string
+		committed, unavailable bool
+	}{
+		{"committed", true, false},
+		{"rolled_back", false, false},
+		{"primary_unavailable", true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			clock := testkit.NewClock(dueUTC)
+			lock := newTestLock()
+			store := newBatchStore(clock)
+			key := recipientKey(firstReviewer)
+			store.lostReply[key] = tc.committed
+			adapter := &uncertainRecipientStore{memoryBatchStore: store, onLost: func() {
+				clock.Advance(15 * time.Minute)
+				cancel()
+			}}
+			reads := 0
+			adapter.lookup = func(lookup context.Context, got digest.RecipientKey) (digest.RecipientResult, error) {
+				reads++
+				deadline, ok := lookup.Deadline()
+				if !ok || time.Until(deadline) > digest.CallTimeout || lookup.Err() != nil || ctx.Err() == nil ||
+					len(lock.owners) != 0 || got != key || !clock.Now().Equal(cutoffUTC) {
+					t.Fatal("shutdown recovery must use a bounded primary lookup after lease release")
+				}
+				if tc.unavailable {
+					return digest.RecipientResult{}, domain.ErrUnavailable
+				}
+				delete(store.resolving, key)
+				result, err := store.ResolveRecipient(lookup, key)
+				if err != nil || result.Exists != tc.committed {
+					t.Fatal("shutdown lost the actual outcome")
+				}
+				return result, err
+			}
+			fanout := digest.NewFanout(newScheduler(t, clock, lock), fixedCounts(1, 2), fixedDirectory(firstReviewer, otherReviewer), adapter)
+			reports := 0
+			err := fanout.Run(ctx, make(chan time.Time), func(err error) {
+				if !errors.Is(err, digest.ErrCommitUnresolved) {
+					t.Fatal("unexpected shutdown report")
+				}
+				reports++
+			})
+			if reads != 1 || !errors.Is(err, context.Canceled) || errors.Is(err, digest.ErrCommitUnresolved) != tc.unavailable ||
+				(reports == 1) != tc.unavailable || reports > 1 {
+				t.Fatalf("shutdown reads=%d reports=%d err=%v", reads, reports, err)
+			}
+			if len(lock.attempted) != 1 || len(store.attempted) != 1 ||
+				(store.versions[firstReviewer] == 1) != tc.committed || store.versions[otherReviewer] != 0 {
+				t.Fatal("shutdown retried or changed an effect")
+			}
+		})
+	}
+}

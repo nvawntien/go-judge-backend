@@ -118,22 +118,30 @@ func (f *Fanout) Run(ctx context.Context, wake <-chan time.Time, report func(err
 		return domain.ErrUnapproved
 	}
 	worker := fanoutWorker{Fanout: f}
-	for {
-		if err := context.Cause(ctx); err != nil {
-			return err
-		}
+running:
+	for ctx.Err() == nil {
 		if _, err := worker.runDue(ctx); err != nil && ctx.Err() == nil && report != nil {
 			report(err)
 		}
 		select {
 		case <-ctx.Done():
-			return context.Cause(ctx)
 		case _, ok := <-wake:
 			if !ok {
-				return context.Cause(ctx)
+				break running
 			}
 		}
 	}
+	// Shutdown can race the COMMIT reply. Once the lease is released, use
+	// only the bounded primary lookup, never a new run or recipient attempt.
+	if worker.pending != nil {
+		if err := worker.reconcile(context.WithoutCancel(ctx)); err != nil {
+			if report != nil {
+				report(err)
+			}
+			return errors.Join(context.Cause(ctx), err)
+		}
+	}
+	return context.Cause(ctx)
 }
 
 // Recover verifies a known recipient's commit even after cutoff. It does not
