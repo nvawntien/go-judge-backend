@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"context"
 	"errors"
 	"testing"
 	"time"
@@ -217,6 +218,38 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 			t.Fatalf("grant recovery: %v", err)
 		}
 
+		// Synthetic bounds exercise the observation only. They are not runtime calibration.
+		bounds := DeadlineBounds{ValidUntil: now.Add(10 * time.Second), Skew: 50 * time.Millisecond, Commit: 100 * time.Millisecond, Cancel: 100 * time.Millisecond}
+		probe := func(decision entity.ReminderDecision) (time.Duration, error) {
+			probeCtx, stop := context.WithTimeout(ctx, 2*time.Second)
+			defer stop()
+			return store.ProbeDeadline(probeCtx, fact, decision, bounds)
+		}
+		if left, err := probe(d); err != nil || left <= 0 || left >= 2*time.Second {
+			t.Fatalf("locked grant headroom %v: %v", left, err)
+		}
+		wrong := d
+		wrong.Revision++
+		if left, err := probe(wrong); err == nil || left != 0 {
+			t.Fatal("accepted unpersisted revision")
+		}
+		t.Run("locked_attempt_exhausts_caller_budget", func(t *testing.T) {
+			lock, err := pool.Begin(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer lock.Rollback(ctx)
+			var locked bool
+			if err := lock.QueryRow(ctx, "SELECT true FROM delivery_attempts WHERE id=$1 FOR UPDATE", f.AttemptID).Scan(&locked); err != nil {
+				t.Fatal(err)
+			}
+			short, stop := context.WithTimeout(ctx, 100*time.Millisecond)
+			defer stop()
+			if left, err := store.ProbeDeadline(short, fact, d, bounds); !errors.Is(err, context.DeadlineExceeded) || left != 0 {
+				t.Fatalf("blocked probe %v: %v", left, err)
+			}
+		})
+
 		// Synthetic committed history only. Never run the physical executor or
 		// infer that this fixture proves the exclusive commit deadline.
 		inboxID, outcomeID := uuid.New(), uuid.New()
@@ -244,6 +277,9 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 		}
 		if err = tx.Commit(ctx); err != nil {
 			t.Fatal(err)
+		}
+		if left, err := probe(d); err == nil || left != 0 {
+			t.Fatal("accepted committed winner")
 		}
 		local, err := reader.RecoverPrimary(ctx, f)
 		if err != nil || local.Outcome == nil || local.Outcome.ID != outcomeID || local.Outcome.OutcomeRevision != 0 {
