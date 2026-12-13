@@ -196,6 +196,19 @@
   line-height: 1.4;
 }
 
+.review button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.review p {
+  white-space: pre-wrap;
+}
+
+.review button,
 .metadata a {
   display: inline-flex;
   min-height: 44px;
@@ -224,6 +237,7 @@
 .body:focus-visible,
 .markRead:focus-visible,
 .metadata a:focus-visible,
+.review button:focus-visible,
 .actionButton:focus-visible {
   outline-offset: -3px;
 }

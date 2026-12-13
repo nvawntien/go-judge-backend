@@ -1,5 +1,9 @@
 ## 1. Scoped integration implementation
 
+I03 includes the NON-BREAKING historical decision GET in the [Problem contract](../../../docs/architecture/contracts/openapi/problem.yaml).
+Use the Community profile, current owning visibility and entitlement, and a session-bound Inbox disclosure.
+Keep the route off by default. Reject identity overrides, revoked sessions and hidden content.
+
 - [ ] 1.1 I01 Assemble reviewed features without deferring Foundation tooling. Verify: Module CI/migration/harness and necessary generated clients already exist in Foundation/approved child tasks; only assembly/shared compatibility reconciliation here. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
 - [ ] 1.2 I02 Implement reviewed Auth private servers under Auth ownership review. Verify: Separate secure method-scoped listener, original public RPC unchanged, complete snapshot/eligibility/privacy/isolated-capacity tests; generated schema already approved. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).

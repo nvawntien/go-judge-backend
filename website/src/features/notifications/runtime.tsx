@@ -12,6 +12,7 @@ const NotificationRuntimeContext = createContext<NotificationInboxController | n
 export interface NotificationRuntimeProviderProps {
   children?: ReactNode;
   enabled?: boolean;
+  reviewDetailsEnabled?: boolean;
   api?: ScopedNotificationApi;
   invalidationAdapter?: NotificationInvalidationAdapter;
 }
@@ -36,6 +37,7 @@ function EnabledNotificationRuntime({
   children,
   api,
   invalidationAdapter,
+  reviewDetailsEnabled = process.env.NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS === 'true',
 }: NotificationRuntimeProviderProps) {
   const { notificationCredentials } = useAuth();
   const scopedApi = useMemo(
@@ -50,6 +52,7 @@ function EnabledNotificationRuntime({
     credentialSource: notificationCredentials,
     api: scopedApi,
     invalidationAdapter: stream,
+    reviewDetailsEnabled,
   });
   return (
     <NotificationRuntimeContext.Provider value={inbox}>

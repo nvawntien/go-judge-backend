@@ -148,3 +148,33 @@ func TestModerationDecisionUnavailableAndFinalCancellation(t *testing.T) {
 		t.Fatalf("actor: %v", err)
 	}
 }
+
+func TestCurrentDecisionPolicyRechecksVisibilityAndTrack(t *testing.T) {
+	r := detailRecord()
+	r.Kind = "quiz"
+	r.Subject = "77777777-7777-4777-8777-777777777777"
+	r.Hidden = false
+	service := NewGetModerationDecision(detailReadFunc(func(context.Context, string, string) (moderationdetail.Record, error) { return r, nil }), CurrentAccess{})
+	owner := moderationdetail.Actor{UserID: r.AuthorID, Role: rbac.RoleUser}
+	staff := moderationdetail.Actor{UserID: detailForeign, Role: rbac.RoleModerator}
+	check := func(actor moderationdetail.Actor, want error) {
+		t.Helper()
+		result, err := service.Get(context.Background(), actor, r.ReviewID, r.DecisionID)
+		if !errors.Is(err, want) || (want == nil && result.Reason == nil) || (want != nil && (result.Reason != nil || result.Comment != nil)) {
+			t.Fatal("unexpected decision disclosure", err)
+		}
+	}
+	check(owner, nil)
+	check(staff, nil)
+	check(moderationdetail.Actor{UserID: staff.UserID, Role: rbac.RoleUser}, moderationdetail.ErrNotFound)
+	r.Hidden = true
+	check(owner, moderationdetail.ErrNotFound)
+	check(staff, moderationdetail.ErrNotFound)
+	r.Hidden = false
+	r.Track = "beyond-leetcode"
+	check(owner, moderationdetail.ErrForbidden)
+	check(staff, moderationdetail.ErrNotFound)
+	r.Track = "dsa"
+	r.AuthorID = staff.UserID
+	check(owner, moderationdetail.ErrNotFound)
+}

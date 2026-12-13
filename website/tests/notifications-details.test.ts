@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHistoricalNotificationDetailAdapter } from '../src/features/notifications/details';
 import type { NotificationCredentialSource } from '../src/features/notifications/api';
 import type { Notification } from '../src/features/notifications/types';
-import { deferred } from './helpers/react-dom';
+import { act, createElement } from 'react';
+import { Inbox } from '../src/features/notifications/Inbox';
+import { renderReact, deferred } from './helpers/react-dom';
 
 const reviewId = '22222222-2222-4222-8222-222222222222';
 const decisionId = '33333333-3333-4333-8333-333333333333';
@@ -324,4 +326,76 @@ describe('optional historical detail client against approved Problem contract904
     await expect(reading).rejects.toMatchObject({ name: 'AbortError' });
     expect(listeners.size).toBe(0);
   });
+});
+
+it('opens an owner-checked Quiz decision on demand and clears it on collapse, denial or a new credential', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const quiz: Notification = {
+    ...notice,
+    kind: 'moderation_changes_requested',
+    reference: {
+      content_kind: 'quiz',
+      subject: quizId,
+      review_id: reviewId,
+      decision_id: decisionId,
+    },
+  };
+  const api = {
+    listMyNotifications: vi.fn(async () => ({
+      items: [quiz],
+      page: 1,
+      total: 1,
+      total_pages: 1,
+      version: '1',
+      limit: 20,
+      unread_count: 1,
+    })),
+    getMyNotificationUnreadCount: vi.fn(),
+    markMyNotificationRead: vi.fn(),
+  };
+  const view = await renderReact(
+    createElement(Inbox, { credentialSource: source, api, reviewDetailsEnabled: true }),
+  );
+  try {
+    const text = '<strong>Check the example</strong>';
+    const data = {
+      ...quiz.reference,
+      decision: 'changes_requested',
+      comment: text,
+      reason: null,
+      decided_at: detail.decided_at,
+    };
+    fetchMock
+      .mockResolvedValueOnce(response(data))
+      .mockResolvedValueOnce(new Response('private error', { status: 403 }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    const button = view.container.querySelector<HTMLButtonElement>('button[aria-expanded]')!;
+    expect(button.textContent).toBe('View review details');
+    await act(async () => button.click());
+    expect(String(fetchMock.mock.calls[0][0])).toContain(path);
+    expect(view.container.textContent).toContain(text);
+    expect(view.container.querySelector('strong')).toBeNull();
+    await act(async () => button.click());
+    expect(view.container.textContent).not.toContain(text);
+    await act(async () => button.click());
+    expect(view.container.textContent).toContain(
+      'These details are not available to your current account.',
+    );
+    expect(view.container.textContent).not.toContain('private error');
+    await act(async () => button.click());
+    const pending = deferred<Response>();
+    fetchMock.mockReturnValueOnce(pending.promise);
+    await act(async () => button.click());
+    expect(view.container.textContent).toContain('Loading review details…');
+    await act(async () => replaceScope({}));
+    await act(async () => pending.resolve(response(data)));
+    expect(view.container.textContent).not.toContain(text);
+    expect(
+      view.container.querySelector('button[aria-expanded]')?.getAttribute('aria-expanded'),
+    ).toBe('false');
+    expect(api.markMyNotificationRead).not.toHaveBeenCalled();
+  } finally {
+    await view.unmount();
+  }
+  expect(listeners.size).toBe(0);
 });

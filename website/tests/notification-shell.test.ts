@@ -146,6 +146,17 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 
+it.each(['false', '1', 'true'])(
+  'exposes historical feedback only on exact opt-in %s',
+  async (value) => {
+    vi.stubEnv('NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS', value);
+    view = await renderReact(tree(true));
+    await act(async () => notificationButton().click());
+    expect(dialog()?.textContent?.includes('View review details')).toBe(value === 'true');
+    expect(fetch).not.toHaveBeenCalled();
+  },
+);
+
 it('enables the existing bell and inbox through the build-time flag without per-page wiring', async () => {
   vi.stubEnv('NEXT_PUBLIC_NOTIFICATIONS_ENABLED', 'true');
   view = await renderReact(tree());
@@ -402,4 +413,85 @@ it('shares the SSE watermark while an older REST page is pending and clears both
   expect(subscriptions).toHaveLength(2);
   expect(subscriptions[1].scope).toBe(scope);
   expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (0 unread)');
+});
+
+it('holds the changed version across a stale reconnect snapshot and replaces an empty inbox', async () => {
+  const old = deferred<InboxPage>();
+  const fresh = deferred<InboxPage>();
+  vi.mocked(api.listMyNotifications)
+    .mockResolvedValueOnce({ ...page('1', 0), items: [], total: 0, total_pages: 0 })
+    .mockReturnValueOnce(old.promise)
+    .mockReturnValueOnce(fresh.promise);
+  view = await renderReact(tree(true));
+  await act(async () => notificationButton().click());
+  expect(dialog()?.textContent).toContain('You’re all caught up');
+  const { onEvent } = subscriptions[0];
+  const version = '9007199254740993';
+  await act(async () => onEvent({ type: 'notification.changed', data: { version } }));
+  await act(async () => subscriptions[0].onReconnect?.());
+  await act(async () => old.resolve(page('2', 1)));
+  await act(async () =>
+    onEvent({
+      type: 'notification.snapshot',
+      data: { version: '9007199254740992', unread_count: 5 },
+    }),
+  );
+  expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (0 unread)');
+  await act(async () =>
+    onEvent({ type: 'notification.snapshot', data: { version, unread_count: 1 } }),
+  );
+  await act(async () => onEvent({ type: 'notification.changed', data: { version } }));
+  expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (1 unread)');
+  expect(dialog()?.textContent).not.toContain('You’re all caught up');
+  expect(dialog()?.textContent).toContain('Loading notifications');
+  expect(api.listMyNotifications).toHaveBeenCalledTimes(3);
+  await act(async () => fresh.resolve(page(version, 1)));
+  expect(dialog()?.textContent).toContain('Contribution approved');
+  expect(dialog()?.textContent).not.toContain('Loading notifications');
+  expect(dialog()?.querySelector('a')?.getAttribute('href')).toBe('/contributions/104');
+});
+
+it('stops outstanding replica catch-up after terminal ticket rejection', async () => {
+  vi.useFakeTimers();
+  view = await renderReact(tree(true));
+  await act(async () => notificationButton().click());
+  const { onEvent, onError } = subscriptions[0];
+  await act(async () => onEvent({ type: 'notification.changed', data: { version: '2' } }));
+  expect(api.listMyNotifications).toHaveBeenCalledTimes(2);
+  await act(async () =>
+    onError?.({ kind: 'unauthorized', message: 'expired', retryable: false }, false),
+  );
+  expect(dialog()?.textContent).toContain('Your session expired');
+  await act(async () => vi.advanceTimersByTimeAsync(60000));
+  expect(api.listMyNotifications).toHaveBeenCalledTimes(2);
+  expect(notificationButton().getAttribute('aria-label')).toBe('Notifications');
+  expect(dialog()?.textContent).not.toContain('Contribution approved');
+});
+
+it('does not replace the unread count with a delayed mark-read response below the announced version', async () => {
+  const read = deferred<ReadState>();
+  const fresh = deferred<InboxPage>();
+  vi.mocked(api.markMyNotificationRead).mockReturnValueOnce(read.promise);
+  vi.mocked(api.listMyNotifications)
+    .mockResolvedValueOnce(page())
+    .mockReturnValueOnce(fresh.promise);
+  view = await renderReact(tree(true));
+  await act(async () => notificationButton().click());
+  await act(async () =>
+    dialog()!
+      .querySelector<HTMLButtonElement>('[aria-label="Mark Contribution approved as read"]')!
+      .click(),
+  );
+  await act(async () =>
+    subscriptions[0].onEvent({ type: 'notification.changed', data: { version: '3' } }),
+  );
+  await act(async () =>
+    read.resolve({ id: notificationId, read_at: readAt, version: '2', unread_count: 0 }),
+  );
+  expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (1 unread)');
+  const updated = page('3', 1, readAt);
+  updated.items.push({ ...page().items[0], id: '44444444-4444-4444-8444-444444444444' });
+  await act(async () => fresh.resolve({ ...updated, total: 2 }));
+  expect(dialog()?.querySelector('[aria-label="Read"]')).not.toBeNull();
+  expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (1 unread)');
 });

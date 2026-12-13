@@ -91,6 +91,7 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | GET | `/api/v1/content-reviews/{review_id}` | problem-service | Required | Moderator/Admin; current moderation access | * | 3s | Default off; S2 Quiz moderation profile |
 | POST | `/api/v1/content-reviews/{review_id}/claim` | problem-service | Required | Moderator/Admin; current moderation access | None | 3s | Default off; S2 Quiz moderation profile |
 | POST | `/api/v1/content-reviews/{review_id}/decisions` | problem-service | Required | Moderator/Admin; current moderation access and claim | None | 3s | Default off; S2 Quiz moderation profile |
+| GET | `/api/v1/content-reviews/{review_id}/decisions/{decision_id}` | problem-service | Required | Current author or Moderator/Admin, current visibility and TrackAccess | * | 3s | Default off; S2 Quiz moderation profile |
 
 Additional edge routes: GET `/envoy-health` returns 200; GET
 `/events/submissions/{submission_id}` goes to Submission with timeout 0 and idle

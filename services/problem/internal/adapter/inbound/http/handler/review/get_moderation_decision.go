@@ -10,7 +10,7 @@ import (
 	"go-judge-system/services/problem/internal/domain/moderationdetail"
 )
 
-// GetModerationDecisionHandler is dormant: no router registration is included.
+// GetModerationDecisionHandler is selected only in the Community profile.
 // Composition must install the existing gateway-trusted/revocation middleware
 // and retain private direct-listener containment before this handler is exposed.
 type GetModerationDecisionHandler struct {
@@ -30,6 +30,14 @@ func (h *GetModerationDecisionHandler) Handle(c *gin.Context) {
 	actor := moderationdetail.Actor{UserID: claims.UserID, Role: claims.Role}
 	if actor.Validate() != nil {
 		response.Error(c, response.CodeUnauthorized, "authentication required")
+		return
+	}
+	if c.Request.URL.RawQuery != "" {
+		response.Error(c, response.CodeBadRequest, "invalid request")
+		return
+	}
+	if err := moderatorReadBody(c); err != nil {
+		moderationFailure(c, err)
 		return
 	}
 	if !moderationdetail.ValidID(c.Param("review_id")) || !moderationdetail.ValidID(c.Param("decision_id")) {

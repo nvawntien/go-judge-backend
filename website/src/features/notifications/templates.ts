@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { isContestId } from '@/features/contests/api';
+import { isValidPositiveInt64String } from './version';
 import type { Notification } from './types';
 
 export interface NotificationTemplateContent {
@@ -14,25 +16,25 @@ export function getNotificationTemplate(notification: Notification): Notificatio
       return {
         title: 'Contribution approved',
         description: `${contentLabel(notification.reference.content_kind)} ${notification.reference.subject} was approved.`,
-        href: null,
+        href: contributionPath(notification.reference),
       };
     case 'moderation_changes_requested':
       return {
         title: 'Changes requested',
         description: `Changes were requested for your ${contentLabel(notification.reference.content_kind)} contribution ${notification.reference.subject}.`,
-        href: null,
+        href: contributionPath(notification.reference),
       };
     case 'moderation_rejected':
       return {
         title: 'Contribution not approved',
         description: `Your ${contentLabel(notification.reference.content_kind)} contribution ${notification.reference.subject} was not approved.`,
-        href: null,
+        href: contributionPath(notification.reference),
       };
     case 'precheck_failed':
       return {
         title: 'Automated checks need attention',
         description: `Automated checks did not pass for your ${contentLabel(notification.reference.content_kind)} contribution ${notification.reference.subject}.`,
-        href: null,
+        href: contributionPath(notification.reference),
       };
     case 'moderator_digest':
       return {
@@ -44,10 +46,21 @@ export function getNotificationTemplate(notification: Notification): Notificatio
       return {
         title: 'Contest starting soon',
         description: `A contest is scheduled to start ${formatDate(notification.reference.starts_at)}.`,
-        // This is a fixed, known internal route. No payload URL or identifier is used.
-        href: '/contests',
+        href: isContestId(notification.reference.contest_id)
+          ? `/contests/${notification.reference.contest_id}`
+          : null,
       };
   }
+}
+
+// The existing contribution page accepts safe numeric Problem IDs only.
+// Never round an int64 or send a Quiz author to a staff review route.
+function contributionPath({ content_kind, subject }: { content_kind: string; subject: string }) {
+  return content_kind === 'problem' &&
+    isValidPositiveInt64String(subject) &&
+    BigInt(subject) <= BigInt(Number.MAX_SAFE_INTEGER)
+    ? `/contributions/${subject}`
+    : null;
 }
 
 function contentLabel(kind: 'problem' | 'quiz'): string {
