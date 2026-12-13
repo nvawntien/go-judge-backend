@@ -104,7 +104,7 @@ func (r *AttemptRecovery) operation(ctx context.Context, b entity.ReminderBindin
 	if r == nil || r.authority == nil {
 		return entity.AttemptState{}, domain.ErrUnavailable
 	}
-	if validateBinding(b) != nil || validateState(b, durable, false) != nil {
+	if ValidateBinding(b) != nil || validateState(b, durable, false) != nil {
 		return entity.AttemptState{}, domain.ErrConflict
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
@@ -141,7 +141,9 @@ func safeError(err error) error {
 	}
 	return domain.ErrUnavailable // Never retain a private native/transport cause.
 }
-func validateBinding(b entity.ReminderBinding) error {
+
+// ValidateBinding checks the immutable identity and captured start of an attempt.
+func ValidateBinding(b entity.ReminderBinding) error {
 	for _, id := range []uuid.UUID{b.Fence.DeliveryID, b.Fence.AttemptID, b.Fence.OwnerID, b.ReminderID, b.ContestID, b.RecipientID} {
 		if id == uuid.Nil {
 			return domain.ErrConflict
@@ -174,7 +176,7 @@ func validDecisionCategory(decision entity.DecisionClass, category entity.Decisi
 	case entity.DecisionDenied:
 		return category == entity.ObsoleteRevision || category == entity.StartReached || category == entity.RegistrationIneligible
 	case entity.DecisionDeferred:
-		return category == entity.ScheduleUnconfirmed || category == entity.PredecessorUnresolved
+		return category.IsDeferred()
 	case entity.DecisionClosed:
 		return category == entity.Sealed
 	case entity.DecisionUnknown:
@@ -182,6 +184,15 @@ func validDecisionCategory(decision entity.DecisionClass, category entity.Decisi
 	}
 	return false
 }
+
+// ValidateAuthorityState checks native authority evidence for the exact requested binding.
+func ValidateAuthorityState(binding entity.ReminderBinding, state entity.AttemptState) error {
+	if err := ValidateBinding(binding); err != nil {
+		return err
+	}
+	return validateState(binding, state, true)
+}
+
 func validateState(b entity.ReminderBinding, s entity.AttemptState, remote bool) error {
 	d := s.Decision
 	if !sameBinding(b, d.Binding) || !validDecisionCategory(d.Decision, d.Category) {
@@ -258,7 +269,7 @@ func sameOutcome(a, b entity.OutcomeEvidence) bool {
 	return sameLocalOutcome(a, b) && a.OutcomeRevision == b.OutcomeRevision && a.ContestCommittedAt.Equal(b.ContestCommittedAt)
 }
 func reconcile(b entity.ReminderBinding, known, incoming entity.AttemptState) (entity.AttemptState, error) {
-	if validateState(b, incoming, true) != nil {
+	if ValidateAuthorityState(b, incoming) != nil {
 		return entity.AttemptState{}, domain.ErrConflict
 	}
 	old, next := known.Decision, incoming.Decision
