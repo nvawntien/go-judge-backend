@@ -79,6 +79,41 @@ func TestRegistryFamiliesLabelsCountsAndIsolation(t *testing.T) {
 		}
 	}
 }
+func TestGatheredServiceIdentity(t *testing.T) {
+	for _, tc := range []struct{ name, input, want string }{
+		{"notification", "notification-service", "notification-service"},
+		{"learning", "learning-service", "learning-service"},
+		{"contest", "contest-service", "contest-service"},
+		{"arbitrary", "unlisted-service", "unknown"},
+		{"empty", "", "unknown"},
+		{"case", "Contest-Service", "unknown"},
+		{"whitespace", " contest-service ", "unknown"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := New(tc.input)
+			families, err := r.Registry.Gather()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(families) == 0 {
+				t.Fatal("no gathered metric families")
+			}
+			for _, family := range families {
+				for _, sample := range family.GetMetric() {
+					var service string
+					for _, label := range sample.GetLabel() {
+						if label.GetName() == "service" {
+							service = label.GetValue()
+						}
+					}
+					if service != tc.want {
+						t.Errorf("%s gathered service = %q, want %q", family.GetName(), service, tc.want)
+					}
+				}
+			}
+		})
+	}
+}
 func TestDistinctDiagnosticInputsCannotGrowMetricLabels(t *testing.T) {
 	r := New("submission-service")
 	r.RegisterRoute("GET", "/api/v1/submissions/:submission_id")

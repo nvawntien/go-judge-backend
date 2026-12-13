@@ -43,7 +43,8 @@ type Registry struct {
 func Provide(cfg config.LoggerConfig) *Registry { return New(cfg.Service) }
 func New(service string) *Registry {
 	switch service {
-	case "auth-service", "problem-service", "submission-service", "judge-worker":
+	case "auth-service", "problem-service", "submission-service", "judge-worker",
+		"notification-service", "learning-service", "contest-service":
 	default:
 		service = "unknown"
 	}

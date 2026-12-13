@@ -22,6 +22,8 @@
 - [ ] 3.5 Implement durable attempt-aware judged projection, reconciliation and standings finalization with the existing outbox. Verify duplicate/stale/conflicting revisions, late verdicts, unfinished admissions and atomic completion publication.
 - [ ] 3.6 Complete Contest UI and end-to-end integration with the owners, exercise create/schedule/register/participate/judge/results/completion, and hand off actual tests, API/event dependencies, migrations, configuration and blockers. Keep unavailable Notification paths explicitly disabled.
 
+- [ ] 3.10 Complete owner-authorized bounded shared ARCH04/07 correction in one separate shared PR: enroll exactly notification-service, learning-service and contest-service in existing logger/metrics identity allowlists with privacy/arbitrary-name regressions; enroll Contest in existing workspace, root verifier and CI Go matrix while preserving Learning/Notification and dedicated Contest SQL checks. Run focused/full/hosted verification and obtain independent exact-head review before merge. Preserve PR163 R03 closure, PR180 and separate PR206 Outbox ownership; defer broader enforcement and activation.
+
 ## 4. Leaderboard and rating follow-on
 
 - [ ] 4.1 Implement M2-02 live leaderboard using existing realtime mechanisms after Contest contracts stabilize; verify reconnect/replay and no freeze, and integrate usable frontend with Codex3.

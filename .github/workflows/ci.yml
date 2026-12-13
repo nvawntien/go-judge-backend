@@ -31,6 +31,7 @@ jobs:
           - services/auth
           - services/problem
           - services/submission
+          - services/contest
           - services/notification
           - services/learning
           - workers/judge
