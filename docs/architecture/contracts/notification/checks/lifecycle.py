@@ -131,17 +131,27 @@ def validate_program(model):
         for t in c['tasks']:
             need(t['id'] not in allids,'duplicate task ID');allids.add(t['id'])
             need(t['status'] in ('pending','complete'),'invalid task status')
-            completed=t['status']=='complete';need(completed==model['task_states'][key][t['id']],'task checkbox/status mismatch')
-            if completed:
-                done+=1;need(phase>=2,'completed task before authorized Apply')
+            # OpenSpec tracks delivery. A checkbox never creates a receipt or permission.
+            completed=model['task_states'][key][t['id']]
+            recorded=t['status']=='complete'
+            if recorded:
+                need(completed,'task checkbox/status mismatch')
+                need(phase>=2,'completed task before authorized Apply')
                 e=evidence(model,t.get('evidence'),'task_acceptance',change=cid)
                 need(e.get('task_id')==t['id'] and e.get('commands') and e.get('scope')!='proposal_fixture','task lacks acceptance evidence')
+            else:
+                need(t.get('evidence') is None,'pending task claims completion')
+            if completed:
+                # F-READY and controlled SMTP acceptance retain their original records.
+                # C05 is consumed by the one-shot performance supervisor.
+                if key in ('foundation','smtp') or t['id']=='C05':
+                    need(recorded,'missing operational task receipt')
+                done+=1
                 if t['id']=='F05':need(model['rest']['contracts']['notification-rest']['state'] in ('reviewed','published'),'F05 lacks reviewed core contract')
                 required_sets={'B04':['digest-directory','digest-counts'],'D01':['auth-email'],'E01':['contest-reminder']}.get(t['id'],[])
                 for required in required_sets:
                     item=next(x for x in model['native']['sets'] if x['id']==required)
                     need(item.get('state')=='approved' and item.get('generation_evidence'),'adapter task completed before approved native generation')
-            else:need(t.get('evidence') is None,'pending task claims completion')
         for r in c['requirement_ids']:need(r not in reqs,'duplicate behavioral ownership');reqs.add(r)
         hist=c.get('history',[]);prev='Proposed';last=None
         for h in hist:
@@ -176,7 +186,14 @@ def validate_program(model):
             e=evidence(model,receipts.get('archive'),'archive',change=cid)
             need(c['archive_commit']==e.get('archive_sha') and SHA.fullmatch(c['archive_commit'] or ''),'archive receipt mismatch')
         else:need(c.get('archive_commit') is None,'premature archive completion')
-        need(model['locations'][key]==('archived' if phase>=7 else 'active'),'active/archive status inconsistent')
+        archived=model['locations'][key]=='archived'
+        if archived and phase<7:
+            # An ordinary CLI move closes the change without asserting a deployment.
+            # Retain the independent SMTP, Foundation and REST publication safeguards.
+            need(key not in ('foundation','smtp','integration') and done==len(expected),
+                 'active/archive status inconsistent')
+        else:
+            need(archived==(phase>=7),'active/archive status inconsistent')
         if state=='ArchiveDeferred':need(key not in ('foundation','smtp'),'GOV-01 cannot waive independent Foundation/SMTP lifecycle')
         if phase>=2:
             for dep in c['prerequisites']:

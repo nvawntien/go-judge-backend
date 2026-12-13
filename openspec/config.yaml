@@ -23,5 +23,5 @@ rules:
     Interface changes: include contract drafts and mark them BREAKING or NON-BREAKING.
     List which architecture documents the change will update (doc impact).
   tasks: |
-    5–15 tasks. Each task names its verification (test or command).
+    Use focused tasks with testable outcomes. Track completion in tasks.md. Link test results in the PR.
     Include tasks for doc impact and for tests covering every delta scenario.

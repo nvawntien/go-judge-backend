@@ -116,6 +116,13 @@ class Negative(unittest.TestCase):
         f=Fixture();f.child('foundation')['tasks'][1]['id']='F01';self.reject(f)
     def test_status_string_without_review(self):
         f=Fixture();f.child('foundation')['status']='Gate1Approved';self.reject(f)
+    def test_openspec_alone_cannot_satisfy_measurement_or_native_gates(self):
+        for key,task in [('realtime','C05'),('moderation','B04'),('email','D01'),('reminder','E01')]:
+            with self.subTest(task=task):
+                f=Fixture()
+                f.m['task_states'][key][task]=True
+                self.reject(f)
+
     def test_checked_task_before_apply_authorization(self):
         f=Fixture();f.approve('foundation');f.task('foundation',0);self.reject(f)
     def test_invalid_transition(self):

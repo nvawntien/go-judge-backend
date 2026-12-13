@@ -1,7 +1,9 @@
 # Contributor ownership and stable program cards
 
-The Orchestrator directs A: Inbox/UI, B: Moderation/Digest and C: Realtime as initial human streams.
-Foundation, SMTP refactor, complex delivery/authorization and integration stay central. Assignment authority is GitHub Issues [96](https://github.com/nvawntien/astracode/issues/96), [97](https://github.com/nvawntien/astracode/issues/97), and [98](https://github.com/nvawntien/astracode/issues/98); the generic roles below are not per-person assignment records. Each child design/tasks/progress owns its implementation plan, verification and current blockers; no personal prompts or duplicate Gate1 checklists are published here.
+Use the [developer workflow](../../process/workflow.md) for ownership, review and evidence.
+The task cards preserve technical context. Earlier role assignments and administrative
+instructions are historical. Each feature owner handles its integration.
+
 Read [program and actual child map](program.md), [onboarding](onboarding.md), [ledger](ledger.json),
 [shared Actor policy](authorization.md), [design](design.md), [persistence](persistence.md),
 [contracts](../contracts/notification/README.md) and [decisions](decisions.md).
@@ -10,7 +12,7 @@ Read [program and actual child map](program.md), [onboarding](onboarding.md), [l
 
 F01–F09 now own module/quick/full/CI registration, native generation tooling/approved DTOs, migration/test-db
 harness, deterministic doubles and executable slice probes. These are no longer first introduced by T12.
-See [measurable F-READY](program.md#foundation-ready); actual ready_commit is null until genuine lifecycle proof.
+See [measurable F-READY](program.md#foundation-ready); the accepted baseline is maintenance-only.
 A/B/C use the same shared actor/visibility policy and partition infrastructure, not independent copies.
 Private wire gates block only B04/D01/E01 or corresponding activation; unavailable digest servers do not block
 Foundation or Inbox/Realtime/moderation-fact development against frozen ports.
@@ -22,30 +24,19 @@ Foundation or Inbox/Realtime/moderation-fact development against frozen ports.
 | A | add-notification-inbox A01–A06 | inbox handlers/usecases/repositories and new inbox UI/page/tests | shared Actor/migration/codegen/router, Header/AppShell/AuthProvider | 3–4 expert days; auth/count races |
 | B | add-moderation-notifications B01–B07 | accepted-event moderation, digest scheduler/repositories, reviewed count/directory clients | shared offset/policy/ports/SQL; Auth/Problem server | 3–4 days plus contract gates; snapshot/lock risk |
 | C | add-notification-realtime C01–C06 | ticket/stream/revision adapters/tests | Submission SSE, gateway/shell, shared Actor | 2–3 days; bounded streaming/session risk |
-| Central Foundation | add-notifications-core F01–F09 | common types/policy/fixtures/tooling/CI and migration sequence | no business handlers or active workers | 3–4 days plus approved fixture/lifecycle windows |
 | Central Auth transport | extract-shared-smtp-transport S01–S05 | generic mechanics and preserved Auth adapter policy | no Notification business delivery | ~2 days plus Auth review |
 | Central delivery | add-notification-email-delivery D01–D06 | durable email/controller/current resolver | shared contracts and Auth directory/server | ~4 days plus physical proof |
 | Central authorization | add-contest-reminder-client E01–E06 | typed client/reminder and local in-app recovery | Contest server, another channel controller | ~4 days plus native/deadline proof |
 | Central integration | integrate-notifications-core I01–I07 | final wiring/routes/shell/servers/evidence | no first module/CI/native tooling deferred here | 3–4 days plus joint readiness |
 
-These are estimates, not commitments; split before Apply if 1–4 day/5–15-task bounds are exceeded. Only each
-child owner updates its own tasks/progress; central owner controls migration numbering, shared DTO/policy changes,
-approved codegen and final shell/router edits. Task branch/PR topology is independently develop-targeting;
-[normal lifecycle and GOV-01](program.md#lifecycle-and-governance) do not permit a generic staging exemption.
+Coordinate shared DTOs, migration numbering, approved generation and public routing with
+the owning service. Slice work by independently testable outcomes.
 
 ## Stable card interpretation
 
-T01–T14 below preserve reviewed program-card identity for traceability. Their old aggregate task lists are now
-replaced by the actual 52 unchecked leaf tasks in eight proposals. The ledger is authoritative for executable
-scope, dependencies and prerequisites; these cards provide feature context. M110-R01 supersedes T12's original
-tooling ownership: module/CI/migration/native generation belongs Foundation/approved first adapter tasks.
-
-Every card reads permanent canonical requirements, Accepted ADRs and the frozen contract manifest, not old
-conversation history. Shared-interface gaps escalate with a failing case/compatibility impact to Foundation and
-the owning service; stop only affected adapters, never invent wire or edit another child's files. Done requires
-actual targeted tests, auth/concurrency/privacy negatives, owned DB proof where required, exact-head CI and
-independent review. PR evidence records source/F-READY/manifest, commands/results/skips and external gates.
-No fixture result supplies real remote/staging/managed evidence. No production/runtime/resource work occurs now.
+T01–T14 retain the historical mapping to OpenSpec tasks. Use the accepted contracts,
+service boundaries, targeted tests and privacy and concurrency cases below. Operational
+proof and controlled fixtures remain scoped to their authorized environment.
 
 ## Task cards
 

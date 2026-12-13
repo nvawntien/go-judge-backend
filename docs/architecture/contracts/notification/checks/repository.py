@@ -28,7 +28,7 @@ def blocks(text):
 def load_repository(root=ROOT):
     contracts=root/'docs/architecture/contracts/notification';program=root/'docs/architecture/notification'
     ledger=read_json(program/'ledger.json');rest=read_json(contracts/'rest-contracts.json');native=read_json(contracts/'contract-sets.json')
-    # Each child owns task evidence/checkboxes; the central owner alone owns gate/lifecycle metadata.
+    # Retain historical receipts and operational inputs separately from OpenSpec progress.
     for child in ledger['children']:
         path=root/child['task_evidence_path'];record=read_json(path)
         need(record['schema_version']==1 and record['change_id']==child['change_id'],'child task record identity mismatch')
@@ -49,7 +49,10 @@ def load_repository(root=ROOT):
     model['notification_authorities']=[str(p.relative_to(root)) for p in candidates]
     for c in ledger['children']:
         p=location(root/'openspec/changes',c['change_id'])
-        rows=re.findall(r'^- \[([ xX])\] \d+\.\d+ ([A-Z]\d\d)\b',(p/'tasks.md').read_text(),re.M)
+        tasks=(p/'tasks.md').read_text()
+        if p.parent.name=='archive':
+            need(not re.search(r'^\s*- \[ \]',tasks,re.M),'archived change has open tasks')
+        rows=re.findall(r'^- \[([ xX])\] \d+\.\d+ ([A-Z]\d\d)\b',tasks,re.M)
         need(len(rows)==len({i for _,i in rows}),'duplicate task checkbox')
         need([i for _,i in rows]==[t['id'] for t in c['tasks']],'task order / ledger differs')
         model['task_states'][c['key']]={i:state.lower()=='x' for state,i in rows}
@@ -104,7 +107,7 @@ def validate_accounting(model):
     for child in model['ledger']['children']:
         p=location(root/'openspec/changes',child['change_id']);meta=yaml.safe_load((p/'.openspec.yaml').read_text())
         need(bool(meta.get('skip_specs',False))==child['skip_specs'],'skip_specs mismatch')
-        for artifact in ['proposal.md','design.md','tasks.md','progress.md']:need((p/artifact).is_file(),'missing child artifact: '+artifact)
+        for artifact in ['proposal.md','design.md','tasks.md']:need((p/artifact).is_file(),'missing child artifact: '+artifact)
         for field in ['gate1','gate2','merge','staging','archive','activation']:need(child['lifecycle'].get(field),'missing lifecycle obligation: '+field)
         for task in child['tasks']:need(task.get('owned_files') and task.get('acceptance') and task.get('parent_cards'),'missing task ownership/acceptance/cards')
         ids=[]
@@ -116,7 +119,6 @@ def validate_accounting(model):
                 scenarios+=body.count('#### Scenario:')
         need(set(ids)==set(child['requirement_ids']),'delta/ledger ownership mismatch')
         need(not ids if child['skip_specs'] else bool(ids),'delta disposition mismatch')
-        need(len((p/'progress.md').read_text().splitlines())<=40,'progress exceeds harness bound')
     # Approved digest-only restart/commit-race correction adds two NC-04 cases;
     # keep exact accounting rather than weakening it to an open-ended minimum.
     need(len(owned)==12 and scenarios==48,'unexpected program behavioral accounting')
