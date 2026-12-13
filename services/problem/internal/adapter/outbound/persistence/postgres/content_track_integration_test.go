@@ -20,6 +20,13 @@ import (
 	"go-judge-system/services/problem/internal/domain/entity"
 )
 
+const (
+	trackOwner       = "10000000-0000-4000-8000-000000000001"
+	trackOther       = "10000000-0000-4000-8000-000000000002"
+	trackStaff       = "10000000-0000-4000-8000-000000000003"
+	trackFormerStaff = "10000000-0000-4000-8000-000000000004"
+)
+
 func trackCode(err error) int {
 	var app *response.AppError
 	if errors.As(err, &app) {
@@ -55,10 +62,26 @@ func TestContentTrackPostgresAccessMatrix(t *testing.T) {
 		if i == 57 {
 			track = "system-design"
 		}
-		p := &entity.Problem{Track: track, Title: fmt.Sprintf("path_%% %d", i), TitleSlug: fmt.Sprintf("fixture-%d", i), Description: "Synthetic fixture", InputFormat: "in", OutputFormat: "out", Difficulty: entity.Hard, TimeLimit: 2.5, MemoryLimit: 128, AuthorID: "owner", IsHidden: hidden, CreatedAt: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
-		requireMutation(t, repo.Create(ctx, p))
+		p := &entity.Problem{Track: track, Title: fmt.Sprintf("path_%% %d", i), TitleSlug: fmt.Sprintf("fixture-%d", i), Description: "Synthetic fixture", InputFormat: "in", OutputFormat: "out", Difficulty: entity.Hard, TimeLimit: 2.5, MemoryLimit: 128, AuthorID: trackOwner, IsHidden: hidden, CreatedAt: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
+		if track == contenttrack.DSA {
+			requireMutation(t, repo.Create(ctx, p))
+		} else {
+			// Only this disposable matrix admits premium and unknown tracks.
+			// Seed catalog rows directly, outside the DSA-only review lifecycle.
+			requireMutation(t, db.Create(&postgres.ProblemDAO{
+				Track: track, Title: p.Title, TitleSlug: p.TitleSlug, Description: p.Description,
+				InputFormat: p.InputFormat, OutputFormat: p.OutputFormat, Difficulty: "hard",
+				TimeLimit: p.TimeLimit, MemoryLimit: p.MemoryLimit, AuthorID: trackOwner,
+				IsHidden: hidden, CreatedAt: p.CreatedAt,
+			}).Error)
+		}
 		requireMutation(t, db.Exec("UPDATE problems SET is_hidden=? WHERE id=?", hidden, i).Error)
 		requireMutation(t, db.Exec("INSERT INTO problem_tags VALUES(?,1),(?,2)", i, i).Error)
+	}
+	var anchors int64
+	requireMutation(t, db.Raw("SELECT count(*) FROM review_contents WHERE kind='problem' AND track='dsa' AND author_id=?", trackOwner).Scan(&anchors).Error)
+	if anchors != 26 {
+		t.Fatalf("DSA review identities: got %d, want 26", anchors)
 	}
 	t.Run("schema cutover rejects old startup", func(t *testing.T) {
 		sqlDB, err := db.DB()
@@ -90,12 +113,12 @@ func TestContentTrackPostgresAccessMatrix(t *testing.T) {
 		if page.Total != 0 {
 			t.Fatal("inactive public tag")
 		}
-		page, err = user.NewListMyProblemsUseCase(repo).Execute(ctx, auth.Claims{UserID: "owner", Role: rbac.RoleUser}, dto.ListProblemsRequest{TagSlug: "inactive"})
+		page, err = user.NewListMyProblemsUseCase(repo).Execute(ctx, auth.Claims{UserID: trackOwner, Role: rbac.RoleUser}, dto.ListProblemsRequest{TagSlug: "inactive"})
 		requireMutation(t, err)
 		if page.Total != 26 {
 			t.Fatalf("owner total %d", page.Total)
 		}
-		page, err = admin.NewListProblemsUseCase(repo).Execute(ctx, auth.Claims{UserID: "staff", Role: rbac.RoleModerator}, dto.ListProblemsRequest{Track: &selected})
+		page, err = admin.NewListProblemsUseCase(repo).Execute(ctx, auth.Claims{UserID: trackStaff, Role: rbac.RoleModerator}, dto.ListProblemsRequest{Track: &selected})
 		requireMutation(t, err)
 		if page.Total != 30 {
 			t.Fatalf("staff premium total %d", page.Total)
@@ -117,7 +140,7 @@ func TestContentTrackPostgresAccessMatrix(t *testing.T) {
 				t.Fatal("out-of-range page lost total")
 			}
 		}
-		page, err := user.NewListMyProblemsUseCase(repo).Execute(ctx, auth.Claims{UserID: "another-owner", Role: rbac.RoleUser}, dto.ListProblemsRequest{})
+		page, err := user.NewListMyProblemsUseCase(repo).Execute(ctx, auth.Claims{UserID: trackOther, Role: rbac.RoleUser}, dto.ListProblemsRequest{})
 		requireMutation(t, err)
 		if page.Total != 0 {
 			t.Fatal("owner isolation")
@@ -126,7 +149,7 @@ func TestContentTrackPostgresAccessMatrix(t *testing.T) {
 		if _, err := user.NewGetProblemUseCase(repo).Execute(ctx, dto.ProblemSlugRequest{Slug: "fixture-1"}); trackCode(err) != 40400 {
 			t.Fatal("deleted public read")
 		}
-		if _, err := admin.NewGetProblemUseCase(repo, postgres.NewTestCaseRepository(db)).Execute(ctx, auth.Claims{UserID: "staff", Role: rbac.RoleAdmin}, dto.ProblemIDRequest{ID: 1}); trackCode(err) != 40400 {
+		if _, err := admin.NewGetProblemUseCase(repo, postgres.NewTestCaseRepository(db)).Execute(ctx, auth.Claims{UserID: trackStaff, Role: rbac.RoleAdmin}, dto.ProblemIDRequest{ID: 1}); trackCode(err) != 40400 {
 			t.Fatal("deleted staff read")
 		}
 		requireMutation(t, db.Exec("UPDATE problems SET deleted_at=NULL WHERE id=1").Error)
@@ -138,7 +161,7 @@ func TestContentTrackPostgresAccessMatrix(t *testing.T) {
 			if _, err := user.NewGetProblemUseCase(repo).Execute(ctx, dto.ProblemSlugRequest{Slug: "fixture-26"}); trackCode(err) != 40400 {
 				t.Fatalf("public: %v", err)
 			}
-			for _, claims := range []auth.Claims{{UserID: "owner", Role: rbac.RoleUser}, {UserID: "other", Role: rbac.RoleUser}, {UserID: "staff", Role: rbac.RoleModerator}, {UserID: "owner", Role: rbac.RoleAdmin}} {
+			for _, claims := range []auth.Claims{{UserID: trackOwner, Role: rbac.RoleUser}, {UserID: trackOther, Role: rbac.RoleUser}, {UserID: trackStaff, Role: rbac.RoleModerator}, {UserID: trackOwner, Role: rbac.RoleAdmin}} {
 				got, err := admin.NewGetProblemUseCase(repo, postgres.NewTestCaseRepository(db)).Execute(ctx, claims, dto.ProblemIDRequest{ID: 26})
 				if claims.Role == rbac.RoleUser {
 					if trackCode(err) != 40400 {
@@ -156,11 +179,11 @@ func TestContentTrackPostgresAccessMatrix(t *testing.T) {
 	t.Run("authorization before conflict is atomic", func(t *testing.T) {
 		title := "Must remain unchanged"
 		for _, id := range []int64{1, 26, 56} {
-			for _, claims := range []auth.Claims{{UserID: "owner", Role: rbac.RoleUser}, {UserID: "other", Role: rbac.RoleUser}, {UserID: "staff", Role: rbac.RoleModerator}, {UserID: "owner", Role: rbac.RoleAdmin}} {
+			for _, claims := range []auth.Claims{{UserID: trackOwner, Role: rbac.RoleUser}, {UserID: trackOther, Role: rbac.RoleUser}, {UserID: trackStaff, Role: rbac.RoleModerator}, {UserID: trackOwner, Role: rbac.RoleAdmin}} {
 				for _, value := range []contenttrack.Track{contenttrack.DSA, contenttrack.BeyondLeetcode} {
 					_, err := admin.NewUpdateProblemUseCase(repo, tags).Execute(ctx, claims, dto.ProblemIDRequest{ID: id}, dto.UpdateProblemRequest{Track: &value, Title: &title})
 					want := 40300
-					if id != 26 && (claims.Role != rbac.RoleUser || claims.UserID == "owner" && id == 56) {
+					if id != 26 && (claims.Role != rbac.RoleUser || claims.UserID == trackOwner && id == 56) {
 						if value == contenttrack.BeyondLeetcode {
 							want = 40900
 						} else {

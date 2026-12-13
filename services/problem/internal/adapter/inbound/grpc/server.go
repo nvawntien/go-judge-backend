@@ -2,6 +2,7 @@ package grpc
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"net"
@@ -15,6 +16,7 @@ import (
 
 	"go.uber.org/zap"
 	googlegrpc "google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 )
 
 type Server struct {
@@ -39,6 +41,23 @@ func NewServerWithMetrics(cfg config.ServerConfig, problemServer *ProblemServer,
 		server:  grpcServer,
 		address: cfg.ListenAddress(cfg.GRPCPort),
 	}
+}
+
+// NewPrivateReviewDigestServer registers only the read-only Digest method on
+// the dedicated verified workload listener.
+func NewPrivateReviewDigestServer(address string, handler *ReviewDigestServer, trust *tls.Config, log *zap.Logger, registry *metrics.Registry) (*Server, error) {
+	host, port, err := net.SplitHostPort(address)
+	if err != nil || host == "" || port == "" || handler == nil || trust == nil ||
+		trust.ClientAuth != tls.RequireAndVerifyClientCert || trust.ClientCAs == nil ||
+		trust.MinVersion < tls.VersionTLS12 || (len(trust.Certificates) == 0 && trust.GetCertificate == nil) {
+		return nil, errors.New("invalid private Problem Digest listener configuration")
+	}
+	server := sharedgrpc.NewServer(
+		sharedgrpc.WithServerTransportCredentials(credentials.NewTLS(trust.Clone())),
+		sharedgrpc.WithUnaryServerInterceptor(sharedgrpc.UnaryServerObservability(log, "problem-service", registry)),
+	)
+	problemv1.RegisterReviewDigestServiceServer(server, handler)
+	return &Server{ready: make(chan struct{}), server: server, address: address}, nil
 }
 
 func (s *Server) Start() error {

@@ -10,10 +10,9 @@ import (
 	digest "go-judge-system/services/problem/internal/domain/reviewdigest"
 )
 
-// ReviewDigestRepository is dormant. The caller must supply the owning PRIMARY
-// database, with the separately promoted candidate schema. It never runs DDL.
-// NewReviewDigestRepository deliberately has no success-capable queue source:
-// this baseline has neither authoritative review transitions nor Quiz coverage.
+// ReviewDigestRepository stores frozen requests on the owning primary.
+// Only the private listener selects the audited queue observer. The default
+// constructor continues to return unavailable for a new observation.
 type ReviewDigestRepository struct {
 	db       *sql.DB
 	clock    digest.Clock
@@ -29,8 +28,7 @@ type reviewDigestObservation struct {
 	MVCCSnapshot     string
 }
 
-// Unexported and transaction-bound: fixture implementations can exercise actual
-// persistence, but cannot be installed through the production constructor.
+// The observer is transaction-bound and can only be selected in this package.
 type reviewDigestObserver func(context.Context, *sql.Tx, digest.Binding) (reviewDigestObservation, error)
 
 func NewReviewDigestRepository(primary *sql.DB, clock digest.Clock) *ReviewDigestRepository {
@@ -38,6 +36,12 @@ func NewReviewDigestRepository(primary *sql.DB, clock digest.Clock) *ReviewDiges
 		observe: func(context.Context, *sql.Tx, digest.Binding) (reviewDigestObservation, error) {
 			return reviewDigestObservation{}, digest.ErrUnavailable
 		}}
+}
+
+// NewAuditedReviewDigestRepository uses a single owning SQL observation for
+// the audit and both counts. Missing or inconsistent evidence remains unavailable.
+func NewAuditedReviewDigestRepository(primary *sql.DB, clock digest.Clock) *ReviewDigestRepository {
+	return &ReviewDigestRepository{db: primary, clock: clock, nowQuery: reviewDigestNowSQL, observe: observeReviewLifecycleQueue}
 }
 
 const reviewDigestNowSQL = `WITH sample AS MATERIALIZED (SELECT clock_timestamp() AS t)

@@ -291,6 +291,13 @@ BEGIN
         GRANT UPDATE(state,generation,token,owner,expires_at,next_attempt_at,dispatch_generation,
           outcome_generation,dispatch_count,retry_steps,failed_send_count,uncertain_count,
           disposition,reason,partition,broker_offset,published_at) ON public.outbox_publications TO problem_runtime;
+        IF to_regclass('public.review_digest_requests') IS NOT NULL THEN
+            GRANT INSERT(request_id,caller,purpose,due_seconds,due_nanos,expires_seconds,expires_nanos)
+                ON public.review_digest_requests TO problem_runtime;
+            GRANT UPDATE(state,snapshot_id,statement_seconds,statement_nanos,observed_seconds,observed_nanos,
+                         problem_count,quiz_count,mvcc_snapshot)
+                ON public.review_digest_requests TO problem_runtime;
+        END IF;
         RETURN;
     END IF;
     IF runtime='auth_runtime' THEN
