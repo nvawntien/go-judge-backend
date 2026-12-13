@@ -219,8 +219,14 @@ class NotificationGateway(unittest.TestCase):
             (root / "envoy").mkdir()
             for name in ("generate.py", "routes.json", "kustomization.yaml", "envoy.prod.yaml", "edge.lua"):
                 shutil.copyfile(ROOT / "envoy" / name, root / "envoy" / name)
+            # Validate any release input before exercising the absent-input case
+            # in the disposable copy. The checkout may already select Quiz.
+            if quiz.selected(root):
+                self.assertEqual((root / quiz.BOOTSTRAP).read_bytes(), (ROOT / quiz.BOOTSTRAP).read_bytes())
+                (root / quiz.BOOTSTRAP).unlink()
             self.assertFalse(quiz.selected(root))
             files = quiz_candidate.rehearse(root, self.sha)
+            self.assertTrue(quiz.selected(root))
             migrations = {o + "/" + f.name: hashlib.sha256(f.read_bytes()).hexdigest()
                           for o in quiz.VERSIONS for f in (root / "services" / o / "migrations").glob("*.sql")}
             payload = dict(kind="canonical", configuration_revision=self.sha, versions=quiz.VERSIONS,
