@@ -1,0 +1,13 @@
+{
+  "source_sha": "d4c5c012e63f9db9aaed6d3b8885d6035270ba1c",
+  "sha256": {
+    "README.md": "45266eef47ad79271a10ffcd7c06c53437e9ca896ee99fd2c9d1c2834854c287",
+    "TestInboxSnapshotConsistency.log": "972063a94d009dab21816d0434df8be1aae47e39adc3479feb58c22656acda93",
+    "TestReadRetryAfterMutation.log": "ae1d832f64b97bf936052096df946df7455907757b76f8343a60839bd740a604",
+    "independent-cleanup.json": "94d6184f4575f9eb5df738351f79b0269515ed5099009e914b6766522e9711ea",
+    "migration.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight.json": "674ba076bc2fcab982b888c754c6db4f27f63c85ec821993e0b22687a2f796c8",
+    "receipt.json": "a910a6eb7d792d2fd1db2b3c47cb2960de0102c10d865e5a1287a564baa25536",
+    "window-summary.json": "c97649384cc95eaf9340b16c4368d77b916d7bc9072feaa6eae8950064507c4d"
+  }
+}

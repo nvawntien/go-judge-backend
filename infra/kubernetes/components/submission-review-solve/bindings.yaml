@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: submission-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: submission-service
+        env:
+        - name: SUBMISSION_PRIVATE_ENABLE_REVIEW_SOLVES
+          value: 'true'
+        - name: SUBMISSION_PRIVATE_LISTEN_ADDRESS
+          value: ':9092'
+        - name: SUBMISSION_PRIVATE_TLS_CERT_FILE
+          value: /run/astra/submission-review-solve/tls.crt
+        - name: SUBMISSION_PRIVATE_TLS_KEY_FILE
+          value: /run/astra/submission-review-solve/tls.key
+        - name: SUBMISSION_PRIVATE_CLIENT_CA_FILE
+          value: /run/astra/submission-review-solve/client-ca.crt
+        - name: SUBMISSION_PRIVATE_REVIEW_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: submission-review-solve-runtime
+              key: SUBMISSION_PRIVATE_REVIEW_DATABASE_URL
+        - name: SUBMISSION_PRIVATE_PROBLEM_URI
+          valueFrom:
+            secretKeyRef:
+              name: submission-review-solve-runtime
+              key: SUBMISSION_PRIVATE_PROBLEM_URI
+        volumeMounts:
+        - name: submission-review-solve
+          mountPath: /run/astra/submission-review-solve
+          readOnly: true
+        - name: postgres-ca
+          mountPath: /run/astra/pg-ca
+          readOnly: true
+      volumes:
+      - name: submission-review-solve
+        secret:
+          secretName: submission-review-solve-runtime
+          defaultMode: 288
+          items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          - key: client-ca.crt
+            path: client-ca.crt
+      - name: postgres-ca
+        secret:
+          secretName: postgres-public-ca
+          defaultMode: 292
+          items:
+          - key: ca.crt
+            path: ca.crt
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: problem-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: problem-service
+        env:
+        - name: PROBLEM_COMMUNITY_TLS_CERT_FILE
+          value: /run/astra/problem-community/tls.crt
+        - name: PROBLEM_COMMUNITY_TLS_KEY_FILE
+          value: /run/astra/problem-community/tls.key
+        - name: PROBLEM_COMMUNITY_AUTH_ADDRESS
+          value: auth-service.astracode-app.svc:9092
+        - name: PROBLEM_COMMUNITY_AUTH_SERVER_NAME
+          value: auth-service.astracode-app.svc
+        - name: PROBLEM_COMMUNITY_AUTH_CA_FILE
+          value: /run/astra/problem-community/auth-ca.crt
+        - name: PROBLEM_COMMUNITY_SUBMISSION_ADDRESS
+          value: submission-service.astracode-app.svc:9092
+        - name: PROBLEM_COMMUNITY_SUBMISSION_SERVER_NAME
+          value: submission-service.astracode-app.svc
+        - name: PROBLEM_COMMUNITY_SUBMISSION_CA_FILE
+          value: /run/astra/problem-community/submission-ca.crt
+        volumeMounts:
+        - name: problem-community
+          mountPath: /run/astra/problem-community
+          readOnly: true
+      volumes:
+      - name: problem-community
+        secret:
+          secretName: problem-community-client-tls
+          defaultMode: 288
+          items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          - key: auth-ca.crt
+            path: auth-ca.crt
+          - key: submission-ca.crt
+            path: submission-ca.crt
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: submission-service
+  namespace: astracode-app
+spec:
+  ports:
+  - name: review-solve-grpc
+    port: 9092
+    targetPort: 9092
+    protocol: TCP

@@ -119,11 +119,20 @@ type LoggerConfig struct {
 }
 
 type KafkaConfig struct {
-	Brokers       string `mapstructure:"brokers"`
-	JobTopic      string `mapstructure:"job_topic"`
-	ResultTopic   string `mapstructure:"result_topic"`
-	DLTTopic      string `mapstructure:"dlt_topic"`
-	ConsumerGroup string `mapstructure:"consumer_group"`
+	Brokers       string         `mapstructure:"brokers"`
+	JobTopic      string         `mapstructure:"job_topic"`
+	ResultTopic   string         `mapstructure:"result_topic"`
+	DLTTopic      string         `mapstructure:"dlt_topic"`
+	ConsumerGroup string         `mapstructure:"consumer_group"`
+	TLS           KafkaTLSConfig `mapstructure:"tls"`
+}
+
+type KafkaTLSConfig struct {
+	Enabled    bool   `mapstructure:"enabled"`
+	CAFile     string `mapstructure:"ca_file"`
+	CertFile   string `mapstructure:"cert_file"`
+	KeyFile    string `mapstructure:"key_file"`
+	ServerName string `mapstructure:"server_name"`
 }
 
 type MinIOConfig struct {
@@ -217,6 +226,17 @@ func LoadConfig(path string) (*Config, error) {
 	v.SetDefault("metrics.port", 9400)
 	v.AutomaticEnv()
 	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	for _, key := range []string{
+		"kafka.tls.enabled",
+		"kafka.tls.ca_file",
+		"kafka.tls.cert_file",
+		"kafka.tls.key_file",
+		"kafka.tls.server_name",
+	} {
+		if err := v.BindEnv(key); err != nil {
+			return nil, err
+		}
+	}
 
 	if err := v.ReadInConfig(); err != nil {
 		return nil, err

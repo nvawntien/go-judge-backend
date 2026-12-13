@@ -103,7 +103,50 @@ class RepositoryShape(unittest.TestCase):
             record=root/c['task_evidence_path'];data=json.loads(record.read_text());data['change_id']='unrelated';record.write_text(json.dumps(data))
             with self.assertRaises(ValueError):load_repository(root)
 
-    def test_checkbox_and_child_record_must_commit_together(self):
+    def test_openspec_progress_needs_no_duplicate_receipt_or_session_log(self):
+        with tempfile.TemporaryDirectory(prefix='m110-repository-') as folder:
+            root=Path(folder)
+            self.snapshot(root)
+            # Isolate this case from future Inbox progress and archive placement.
+            changes=root/'openspec/changes'
+            change=location(changes,'add-notification-inbox')
+            if change.parent.name=='archive':
+                change=change.rename(changes/'add-notification-inbox')
+            (change/'progress.md').unlink(missing_ok=True)
+            ledger=root/'docs/architecture/notification/ledger.json'
+            data=json.loads(ledger.read_text())
+            child=next(c for c in data['children'] if c['key']=='inbox')
+            proposal=Fixture().child('inbox')
+            for key in ('status','gate1','gate1_sha','gate2','head_sha','history','receipts','merge_commit','archive_commit','activation','readiness_evidence'):
+                child[key]=proposal[key]
+            ledger.write_text(json.dumps(data))
+            record=root/child['task_evidence_path']
+            data=json.loads(record.read_text())
+            for task in data['tasks'].values():
+                task.update(status='pending',evidence=None)
+            record.write_text(json.dumps(data))
+            tasks=change/'tasks.md'
+            original=tasks.read_text().replace('- [x]','- [ ]')
+            tasks.write_text(original.replace('- [ ] 1.4 A04','- [x] 1.4 A04'))
+            model,_=load_repository(root)
+            self.assertTrue(model['task_states']['inbox']['A04'])
+            validate_program(model)
+            validate_accounting(model)
+            inbox=next(c for c in model['ledger']['children'] if c['key']=='inbox')
+            self.assertIsNone(inbox['tasks'][3]['evidence'])
+            self.assertNotEqual(inbox['activation'],'enabled')
+            archive=root/'openspec/changes/archive/2099-01-01-add-notification-inbox'
+            change.rename(archive)
+            with self.assertRaisesRegex(ValueError,'open tasks'):
+                load_repository(root)
+            tasks=archive/'tasks.md'
+            tasks.write_text(tasks.read_text().replace('- [ ]','- [x]'))
+            model,_=load_repository(root)
+            with self.assertRaisesRegex(ValueError,'authorized staging'):
+                validate_program(model)
+            self.assertEqual(model['locations']['inbox'],'archived')
+
+    def test_foundation_checkbox_cannot_invalidate_accepted_record(self):
         with tempfile.TemporaryDirectory(prefix='m110-repository-') as folder:
             root=Path(folder);self.snapshot(root);model,_=load_repository(root)
             file=location(root/'openspec/changes','add-notifications-core')/'tasks.md'

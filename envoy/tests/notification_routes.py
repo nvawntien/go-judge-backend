@@ -86,6 +86,59 @@ class NotificationRoutes(unittest.TestCase):
         denied = subprocess.run(['python3', str(ROOT / 'generate.py'), '--membership'], capture_output=True)
         self.assertNotEqual(denied.returncode, 0)
 
+    def test_quiz_moderation_adds_only_the_six_protected_problem_operations(self):
+        expected = {
+            'PUT /api/v1/quizzes/{quiz_id}/draft': '/api/v1/quizzes/[^/]+/draft',
+            'POST /api/v1/quizzes/{quiz_id}/reviews': '/api/v1/quizzes/[^/]+/reviews',
+            'GET /api/v1/content-reviews': '/api/v1/content-reviews',
+            'GET /api/v1/content-reviews/{review_id}': r'/api/v1/content\-reviews/[^/]+',
+            'POST /api/v1/content-reviews/{review_id}/claim': r'/api/v1/content\-reviews/[^/]+/claim',
+            'POST /api/v1/content-reviews/{review_id}/decisions': r'/api/v1/content\-reviews/[^/]+/decisions',
+        }
+        for profile in ({}, {'notifications': True, 'membership': True}):
+            baseline = generator.build(True, **profile)
+            enabled = generator.build(True, quiz_moderation=True, **profile)
+            self.assertEqual(enabled['static_resources']['clusters'], baseline['static_resources']['clusters'])
+            before = {route['name']: route for route in routes(baseline) if 'metadata' in route}
+            after = {route['name']: route for route in routes(enabled) if 'metadata' in route}
+            self.assertEqual(set(after) - set(before), set(expected))
+            self.assertEqual({name: after[name] for name in before}, before)
+            for name, path_regex in expected.items():
+                with self.subTest(profile=profile, route=name):
+                    route = after[name]
+                    method = name.split()[0]
+                    queue = name == 'GET /api/v1/content-reviews'
+                    if queue:
+                        self.assertEqual(route['match']['path'], path_regex)
+                    else:
+                        self.assertEqual(route['match']['safe_regex']['regex'], path_regex)
+                    metadata = route['metadata']['filter_metadata']['envoy.filters.http.lua']
+                    # Let the owning handler reject unknown, repeated and malformed queries.
+                    self.assertEqual(metadata['query'], ['*'] if method == 'GET' else [])
+                    self.assertEqual(route['match']['headers'],
+                                     [{'name': ':method', 'string_match': {'exact': method}}])
+                    self.assertEqual(route['route'], {'cluster': 'problem-service', 'timeout': '3s'})
+                    filters = route['typed_per_filter_config']
+                    self.assertEqual(filters[generator.JWT]['requirement_name'], 'access_token')
+                    self.assertEqual(filters['envoy.filters.http.rbac']['rbac'], generator.authorization(True))
+                    self.assertTrue(route['metadata']['filter_metadata']['envoy.filters.http.lua']['protected'])
+                    self.assertEqual(route['response_headers_to_add'], [{
+                        'header': {'key': 'cache-control', 'value': 'no-store'},
+                        'append_action': 'OVERWRITE_IF_EXISTS_OR_ADD',
+                    }])
+
+    def test_quiz_moderation_requires_separate_output(self):
+        args = ['python3', str(ROOT / 'generate.py'), '--notifications', '--membership', '--quiz-moderation']
+        denied = subprocess.run(args + ['--output-dir', str(ROOT / '.')], capture_output=True)
+        self.assertNotEqual(denied.returncode, 0)
+        self.assertIn(b'require a separate --output-dir', denied.stderr)
+        with tempfile.TemporaryDirectory(prefix='quiz-moderation-edge-') as temporary:
+            args += ['--output-dir', temporary]
+            subprocess.run(args, check=True, capture_output=True)
+            subprocess.run(args + ['--check'], check=True, capture_output=True)
+            generated = (Path(temporary) / 'envoy.prod.yaml').read_text()
+            self.assertIn('POST /api/v1/content-reviews/{review_id}/decisions', generated)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -123,3 +123,9 @@ Task10/CM35–36 are reserved by170; preserve that independent delta when integr
 - [x] 16.1 Reuse the Submission observation and connect a dedicated Problem-only verified mTLS D02 method using the current primary, distinct Accepted count, original request binding/time, and configured shared observability. Keep default-off and verify native transport/race/vet.
 - [ ] 16.2 Accept the exact official numbered Problem prefix and managed runtime grants. Prove retained-data backfill and rollback, catalog and restricted runtime privileges, and actual startup rejection on incompatible schema. The first witness uses 00008 Quiz visibility; learner attempt storage and recovery remain separate.
 - [ ] 16.3 Compose both real authorities and existing authoring/moderation/relay in the owning executable. Verify the actual User draft, Pending, separate Moderator changes-requested/rejected decision, stable retry and committed event through authenticated Kafka, Inbox, SSE and browser.
+
+## 12. Owner-transferred Moderator read slice (Community8.5)
+
+- [x] 12.1 Reuse accepted owning lifecycle/Claim/Decide; implement staff-only current Quiz queue and frozen submitted-revision detail, exact claim/capability projection, bounded keyset pagination, no-store, formal NON-BREAKING OpenAPI and authorization/privacy/lifecycle regressions. Preserve sealed migration/witness/Digest inputs. Task8.5 remains open until genuine integrated browser/runtime acceptance.
+
+- [x] 12.2 Audit complete Community layer/transport/authorization/composition boundaries against ADR0005/0007 and repository conventions; preserve03261e3f, coordinate cross-scope permanent contract/history findings with Codex5, and prepare real owning PostgreSQL negative/concurrent-claim/stale-state/frozen-content/receipt-retry integration tests. Compile/race validation is source evidence only; Codex5 retains actual SQL acceptance, PR/runtime/gateway adoption and genuine E2E.

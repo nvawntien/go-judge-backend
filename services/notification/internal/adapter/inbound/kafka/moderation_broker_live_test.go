@@ -12,6 +12,7 @@ import (
 
 	"github.com/IBM/sarama"
 	"github.com/google/uuid"
+	sharedconfig "go-judge-system/pkg/config"
 
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka"
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka/base"
@@ -104,7 +105,7 @@ func TestModerationKafkaRebalanceReplayAndHold(t *testing.T) {
 	t.Run("production_runtime_binding", func(t *testing.T) {
 		runtimeStore := testkit.NewTransactions()
 		runtimeConsumer := newConsumer(t, runtimeStore)
-		runtimeGroup, err := kafka.OpenModerationGroup(ctx, address)
+		runtimeGroup, err := kafka.OpenModerationGroup(ctx, sharedconfig.KafkaConfig{Brokers: address})
 		if err != nil {
 			t.Fatal("production group construction failed")
 		}

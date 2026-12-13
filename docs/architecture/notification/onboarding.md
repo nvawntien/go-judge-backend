@@ -7,30 +7,11 @@ Assignments are recorded in GitHub Issues [96](https://github.com/nvawntien/astr
 
 ## Select a real Foundation baseline
 
-F-READY is currently **unpublished**. The central owner must complete Foundation, normal lifecycle and the
-publication checklist. The reviewed proposal head is not a substitute. The verified `ready_commit` is an ancestor implementation checkpoint. Member branches MUST start from a
-verified develop commit containing its committed publication record, not from that earlier checkpoint itself.
-The helper also verifies the selected base's actual hosted technical checks through read-only GitHub access; it
-does not demand a self-referential CI receipt inside that base. Ordinary unit/contract validation stays offline.
-This future command refuses null/unpublished/mismatched receipts or incomplete base CI:
-
-```sh
-# Future onboarding, run from the repository only after your own assignment/Apply authorization.
-set -eu
-git fetch origin
-TASK_NOTIFICATION_BRANCH_BASE=$(python3 scripts/notification/member-baseline.py --ref origin/develop)
-# The helper requires a committed publication record, ready_commit ancestry, lifecycle receipts and pinned contracts.
-# Inspect git worktree list / branch list; stop if your destination/branch already exists.
-git worktree add -b feature/add-notification-inbox ../astracode-notification-inbox "$TASK_NOTIFICATION_BRANCH_BASE"
-```
-
-For B/C substitute exactly the child/branch/worktree names below. Do not reuse another member's worktree.
-The branch base contains the implementation/archive ancestors AND publication record. Record both that base
-SHA and the ledger ready_commit, your accountable owner role and pinned contract manifest in your own child
-proposal-binding commit; never guess a self-referential publication SHA. Open your own
-draft PR targeting develop and obtain your child's formal Gate 1 approval before Apply. This is not approval
-to edit the program ledger or another child. If your proposal is archived/missing, ask the program owner for
-the approved lifecycle/branch checkpoint; do not recreate it ad hoc.
+F-READY is published at `c3790d870170f7f60c027bb4a6162cdac66bed09`.
+Use current develop and the [developer workflow](../../process/workflow.md). Continue existing
+feature branches. The read-only `scripts/notification/member-baseline.py` can diagnose a
+publication or interface mismatch. It is not a per-session prerequisite. Retain reviewed
+contract pins and coordinate breaking changes directly with affected owners.
 
 ## A — Inbox / UI
 
@@ -94,82 +75,21 @@ capacity and live integration remain separate gates; no new native design approv
 
 ## Commands, PR evidence and escalation
 
-The `make test-notification-*` commands now exist in the Foundation implementation candidate. Their execution
-does not publish F-READY: genuine review, lifecycle and publication receipts remain required. Ordinary member unit work needs Go1.25.8, repository
-Node22 frontend tools where applicable and the reviewed testkit, not Azure, full Compose or real remote servers.
-CI must already register Notification before any member starts; do not wait until final integration.
-
-Run targeted tests plus `GOTOOLCHAIN=go1.25.8 make test-quick` and full `make test` for your reviewed checkpoint,
-strict child/all OpenSpec, frozen generation/contract checks and whitespace. Registered isolated own-machine SQL/replica fixtures use the standing envelope below; source/limits/markers and proven cleanup remain mandatory. Unregistered Kafka/MailHog/large campaigns and shared-host work remain selective gates.
-
-PR evidence: own child/leaf IDs, exact F-READY SHA/manifest, scenario/test names, command/results/skips, allowed
-file diff, concurrency/privacy negatives, external pending gates and feature-disabled state. One child owner
-updates tasks/progress; central owner alone handles shared wiring/migration/codegen and program receipts.
-Gate 2/merge does not waive staging/archive/activation. No task is complete merely because a double passed.
-
-Contract gap: attach the smallest failing case and compatibility impact, contact the central/Foundation owner
-and relevant service owner, stop only the affected adapter and continue unrelated authorized tests. Do not
-modify accepted events/ADRs, invent fields, self-approve a gate or patch another member's files.
+Use the appropriate `make test-notification-unit SLICE=...` probe and targeted feature tests.
+Link CI, authorization and failure-path results in the PR. Reuse trusted equivalent checks.
+Record task completion in OpenSpec. A mock does not establish remote readiness.
+Coordinate contract gaps with the service owner and continue work outside the affected adapter.
+Resource-sensitive execution still requires the applicable authorization below.
 
 ## Approved limited DEV-READY fallback
 
-[Immutable candidate and pins](dev-ready.json): `b058120a8845833122b91b5f9778e4873cd7ba8a`.
-The Orchestrator explicitly approved this limited local baseline. It is not F-READY or normal lifecycle completion.
-Numbered-role assignments are recorded in the linked Issues; account handles have not been supplied. Each child's actual draft-PR exact-head Gate1/Apply remains required before implementation. The validator checks the exact provisional baseline/approval for A/B/C; it still rejects merge/staging/archive
-before F-READY. No child Gate1/Apply approval is inferred. No provisional feature merge, staging, archive or
-activation is permitted before the normal Foundation dependencies are satisfied.
-
-Members branch from the unique commit introducing [the committed approval receipt](dev-ready-approval.json),
-which contains both the b058120 implementation ancestor and approved policy/validator. The helper resolves
-that ancestor publication commit and verifies its actual hosted CI; it does not select a pre-policy source or
-demand a self-referential receipt SHA. Record b058120 as implementation_base and the printed branch-base SHA
-in your child PR. No uncommitted R10 code enters that baseline.
-
-Candidate evidence: actual A/B/C probes, immutable schema2/ports/Actor/ticket and REST r1 hashes, real SQL at
-df327d2 with measured14.813992s/cleanup, and exact-head21-success/3-skip CI are pinned in the manifest.
-R10 touches managed delivery/roles/guards, not these frozen member contracts. Exclude managed role/TLS, shared migrations/wiring, unapproved external wire adapters, deployment and activation from member scope; the approved digest r2 adapters are explicitly permitted.
-That historical subset is superseded by the standing scope below for the already Gate1-approved children. A01–A06/B01–B07/C01–C06 local development and test preparation are authorized, with selective owner/schema/acceptance gates preserved.
-
-Proposed commands, **only after those explicit approvals**:
-
-```sh
-git fetch origin
-git worktree list
-TASK_NOTIFICATION_DEV_BASE=$(python3 scripts/notification/member-baseline.py --dev-ready)
-git cat-file -e "$TASK_NOTIFICATION_DEV_BASE^{commit}"
-# Inspect existing branches/paths first; do not replace an existing member worktree.
-git worktree add -b feature/add-notification-inbox ../astracode-notification-inbox "$TASK_NOTIFICATION_DEV_BASE"
-# B: feature/add-moderation-notifications ../astracode-moderation-notifications
-# C: feature/add-notification-realtime ../astracode-notification-realtime
-```
-
-Each child owner records `implementation_base` in their exclusive children/<change-id>.json record and
-the approved DEV-READY authority, candidate SHA, pins and child Gate1 in their own
-proposal-binding commit. Use the A/B/C owned-file/positive/negative/concurrency checklists above and the
-child's proposal/design/tasks. No member edits central ledger, shared migrations, ports, generated artifacts,
-router/gateway/composition or another child. Deterministic testkit supplies memory transactions/effects,
-revocation/session state, clocks, records and native-port doubles; ordinary probes require no remote service.
-
-Actual child draft-PR Gate1 review: exact reviewed child head; accountable owner from its Issue; approved baseline and hashes;
-exclusive file list; mapped requirement/ADR/scenario tests; external gates; disabled integration; independent
-review and explicit Apply authorization. PR evidence includes commands/results/skips and atomic updates
-to only that child's tasks.md/progress.md and namespaced task record.
-
-When F-READY is genuinely published, central owner verifies every candidate pin against that baseline and
-compares R10-managed-only changes. Member fetches develop, obtains the publication-containing base using
-member-baseline.py, and merges that verified base into their own branch (or rebases only an unshared branch
-with explicit owner coordination). Resolve only owned-file conflicts, rerun probes/own tests, record new
-baseline and obtain renewed review for any contract change. No force-push or silent pin update.
-Escalate the smallest failing case to the Foundation and affected contract owner; stop only affected work.
-
+The [provisional approval](dev-ready-approval.json) is retained for history. F-READY supersedes
+that branching process. No proposal-binding commit or parallel task record is required.
 
 ## Current standing authority — all four members
 
 Use [standing member development and isolated testing](program.md#standing-member-development-and-isolated-testing)
-for current scope, ownership, resource envelope and escalation. It extends the former DEV-READY subset without
-publishing F-READY. Existing member branches/commits are preserved; do not recreate worktrees or import the
-whole Foundation/R10 tree. The branch base remains ba3a36e and implementation_base b058120. Complete tasks
-only with their actual required evidence; later task preparation is not lifecycle acceptance.
+for resource limits and escalation. Keep existing PRs and verified evidence.
 
 On your **independent** Linux/WSL machine, after adopting the reviewed central selector and actual member tests:
 

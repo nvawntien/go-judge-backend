@@ -1,0 +1,23 @@
+=== RUN   TestReadRetryAfterMutation
+=== RUN   TestReadRetryAfterMutation/first_and_repeated_read_retains_first_timestamp_and_single_version_bump
+=== RUN   TestReadRetryAfterMutation/retry_after_intervening_insert_returns_newer_version_and_count_without_extra_bump
+=== RUN   TestReadRetryAfterMutation/retry_after_other_item_read_returns_newer_version_and_lower_count_without_extra_bump
+=== RUN   TestReadRetryAfterMutation/lock_wait_sees_latest_committed_state_under_read_committed
+=== RUN   TestReadRetryAfterMutation/cancel_while_waiting_for_recipient_lock_leaves_no_mutation
+=== RUN   TestReadRetryAfterMutation/concurrent_same_item_reads_retain_first_read_at_and_bump_once
+=== RUN   TestReadRetryAfterMutation/concurrent_different_item_reads_serialize_without_lost_increments
+=== RUN   TestReadRetryAfterMutation/hidden_digest_and_foreign_staff_return_not_found_without_mutation
+=== RUN   TestReadRetryAfterMutation/rollback_and_cancellation_leave_read_and_version_atomic
+=== RUN   TestReadRetryAfterMutation/uncertain_commit_recovers_durably_on_retry
+--- PASS: TestReadRetryAfterMutation (0.15s)
+    --- PASS: TestReadRetryAfterMutation/first_and_repeated_read_retains_first_timestamp_and_single_version_bump (0.01s)
+    --- PASS: TestReadRetryAfterMutation/retry_after_intervening_insert_returns_newer_version_and_count_without_extra_bump (0.01s)
+    --- PASS: TestReadRetryAfterMutation/retry_after_other_item_read_returns_newer_version_and_lower_count_without_extra_bump (0.00s)
+    --- PASS: TestReadRetryAfterMutation/lock_wait_sees_latest_committed_state_under_read_committed (0.03s)
+    --- PASS: TestReadRetryAfterMutation/cancel_while_waiting_for_recipient_lock_leaves_no_mutation (0.01s)
+    --- PASS: TestReadRetryAfterMutation/concurrent_same_item_reads_retain_first_read_at_and_bump_once (0.04s)
+    --- PASS: TestReadRetryAfterMutation/concurrent_different_item_reads_serialize_without_lost_increments (0.02s)
+    --- PASS: TestReadRetryAfterMutation/hidden_digest_and_foreign_staff_return_not_found_without_mutation (0.01s)
+    --- PASS: TestReadRetryAfterMutation/rollback_and_cancellation_leave_read_and_version_atomic (0.00s)
+    --- PASS: TestReadRetryAfterMutation/uncertain_commit_recovers_durably_on_retry (0.00s)
+PASS

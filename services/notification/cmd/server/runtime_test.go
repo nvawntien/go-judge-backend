@@ -66,12 +66,12 @@ func TestMinimumRuntimeRejectsMissingCredentials(t *testing.T) {
 
 func TestModerationSelectionIsExplicitAndIndependent(t *testing.T) {
 	for _, tc := range []struct {
-		features, moderation string
-		valid                bool
+		features, moderation, tls string
+		valid                     bool
 	}{
-		{"", "", true}, {"", "false", true}, {"inbox,realtime", "", true},
-		{"inbox,realtime", "true", true}, {"", "true", false},
-		{"inbox,realtime", "1", false}, {"inbox,realtime", "all", false},
+		{"", "", "", true}, {"", "false", "", true}, {"inbox,realtime", "", "", true},
+		{"inbox,realtime", "true", "true", true}, {"inbox,realtime", "true", "", false}, {"", "true", "true", false},
+		{"inbox,realtime", "1", "true", false}, {"inbox,realtime", "all", "true", false},
 	} {
 		err := validateModerationSelection(func(k string) string {
 			switch k {
@@ -79,6 +79,8 @@ func TestModerationSelectionIsExplicitAndIndependent(t *testing.T) {
 				return tc.features
 			case "NOTIFICATION_ENABLE_MODERATION":
 				return tc.moderation
+			case "KAFKA_TLS_ENABLED":
+				return tc.tls
 			default:
 				t.Fatalf("selection read unrelated credential %s", k)
 				return ""

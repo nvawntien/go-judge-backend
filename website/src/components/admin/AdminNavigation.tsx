@@ -18,6 +18,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { label: 'Overview', href: '/admin', icon: <AdminIcon.Dashboard />, minRole: 'moderator', readiness: 'partial' },
   { label: 'Problems', href: '/admin/problems', icon: <AdminIcon.Problems />, minRole: 'moderator', readiness: 'available' },
   { label: 'Contests', href: '/admin/contests', icon: <AdminIcon.Problems />, minRole: 'admin', readiness: 'partial' },
+  { label: 'Quiz reviews', href: '/admin/quiz-reviews', icon: <AdminIcon.Submissions />, minRole: 'moderator', readiness: 'partial' },
   { label: 'Learning', href: '/admin/learning', icon: <AdminIcon.Problems />, minRole: 'moderator', readiness: 'partial' },
   { label: 'Tags', href: '/admin/tags', icon: <AdminIcon.Tags />, minRole: 'moderator', readiness: 'available' },
   {
@@ -44,6 +45,7 @@ export function adminNavItemForPath(pathname: string) {
 
 export function adminPageTitle(pathname: string) {
   if (pathname === '/admin') return 'Overview';
+  if (pathname.startsWith('/admin/quiz-reviews')) return 'Quiz reviews';
   if (pathname.startsWith('/admin/learning/new')) return 'New roadmap';
   if (pathname.startsWith('/admin/learning/edit/')) return 'Edit roadmap';
   if (pathname.startsWith('/admin/learning')) return 'Learning authoring';

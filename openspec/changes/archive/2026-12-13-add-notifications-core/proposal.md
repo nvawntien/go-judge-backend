@@ -30,4 +30,4 @@ None. Structural foundation/refactor only; `skip_specs: true` is explicit. No ne
 
 ## Impact
 
-NON-BREAKING new Notification contracts; existing Auth public behavior, accepted events/ADRs and Submission SSE remain unchanged. See the permanent [program/ownership ledger](../../../docs/architecture/notification/program.md), [contracts](../../../docs/architecture/contracts/notification/README.md) and [onboarding](../../../docs/architecture/notification/onboarding.md). The reviewed proposal is now in authorized Foundation-only Apply; no member feature implementation or activation is included.
+NON-BREAKING new Notification contracts; existing Auth public behavior, accepted events/ADRs and Submission SSE remain unchanged. See the permanent [program/ownership ledger](../../../../docs/architecture/notification/program.md), [contracts](../../../../docs/architecture/contracts/notification/README.md) and [onboarding](../../../../docs/architecture/notification/onboarding.md). The reviewed proposal is now in authorized Foundation-only Apply; no member feature implementation or activation is included.

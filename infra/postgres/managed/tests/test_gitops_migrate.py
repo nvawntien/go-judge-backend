@@ -29,6 +29,117 @@ def nodes(ready=True):
         for role in ("app", "judge")]}
 
 
+class ControlSessionDiagnostics(unittest.TestCase):
+    def session(self, program):
+        from coordinator import Session
+        popen = subprocess.Popen
+        def child(argv, **kwargs):
+            self.assertEqual(argv[0], "psql")
+            return popen([sys.executable, "-c", program], **kwargs)
+        with patch("coordinator.subprocess.Popen", side_effect=child):
+            session = Session("auth")
+        self.addCleanup(session.close)
+        return session
+
+    def test_failure_reports_only_fixed_class(self):
+        for marker, expected in (
+            ("service file", "service-file"), ("could not translate host name", "dns"),
+            ("root certificate", "tls"), ("password authentication failed", "authentication"),
+            ("permission denied", "authorization"), ("Connection refused", "transport"),
+            ("could not look up local user", "identity"), ("ERROR: syntax error", "sql"),
+            ("unrecognized", "unknown"),
+        ):
+            with self.subTest(expected=expected):
+                session = self.session(
+                    "import sys; sys.stdin.readline(); "
+                    f"sys.stderr.write('psql: error: {marker} PRIVATE_MARKER')"
+                    if expected != "unknown" else
+                    "import sys; sys.stdin.readline(); sys.stderr.write('PRIVATE_MARKER')"
+                )
+                with self.assertRaises(GateError) as error:
+                    session.query("SELECT 1")
+                self.assertEqual(str(error.exception), f"auth control session failed ({expected})")
+                self.assertEqual(isinstance(error.exception, module["ControlTransportError"]),
+                                 expected == "transport")
+                self.assertFalse(session._reader.is_alive())
+
+    def test_drain_large_non_utf8_diagnostic_and_preserve_query_protocol(self):
+        session = self.session(
+            "import sys; sys.stdin.readline(); "
+            "sys.stderr.buffer.write(bytes([255]) * 262144); "
+            "print('ok'); print(sys.stdin.readline().split()[1], flush=True)"
+        )
+        self.assertEqual(session.query("SELECT 1"), "ok")
+
+    def test_child_exit_before_write_stays_sanitized(self):
+        session = self.session("import sys; sys.stderr.write('PRIVATE_MARKER')")
+        session.child.wait(timeout=5)
+        with self.assertRaisesRegex(GateError, r"^auth control session failed \(unknown\)$"):
+            session.query("SELECT 1")
+
+
+class NativeTransportReadiness(unittest.TestCase):
+    def setUp(self):
+        self.ready = module["ready_session"]
+        self.factory = Mock()
+        self.sleep = Mock()
+        self.lease = Mock()
+        self.transport = module["ControlTransportError"]
+        self.enterContext(patch.dict(self.ready.__globals__, Session=self.factory))
+        self.enterContext(patch("time.sleep", self.sleep))
+
+    def test_transport_then_success_returns_same_open_session(self):
+        first, second = Mock(), Mock()
+        first.query.side_effect = self.transport("transport")
+        second.query.return_value = "1"
+        self.factory.side_effect = [first, second]
+        self.sleep.side_effect = lambda _: first.close.assert_called_once()
+        self.assertIs(self.ready("auth", self.lease), second)
+        self.sleep.assert_called_once_with(1)
+        for conn in (first, second):
+            conn.query.assert_called_once_with("SELECT 1")
+            conn.preflight.assert_not_called()
+        second.close.assert_not_called()
+        second.preflight.side_effect = self.transport("lost after readiness")
+        with self.assertRaises(self.transport):
+            second.preflight("12345")
+        self.assertEqual(self.factory.call_count, 2)
+
+    def test_transport_exhaustion_closes_every_attempt(self):
+        conns = [Mock() for _ in range(4)]
+        for conn in conns:
+            conn.query.side_effect = self.transport("transport")
+        self.factory.side_effect = conns
+        with self.assertRaises(self.transport):
+            self.ready("notification", self.lease)
+        self.assertEqual([c.args[0] for c in self.sleep.call_args_list], [1, 2, 4])
+        for conn in conns:
+            conn.close.assert_called_once()
+            conn.query.assert_called_once_with("SELECT 1")
+
+    def test_other_errors_and_unexpected_rows_fail_closed(self):
+        for outcome in (GateError("tls"), GateError("authentication"), GateError("sql"), "0"):
+            conn = Mock()
+            conn.query.side_effect = [outcome]
+            self.factory.return_value = conn
+            with self.assertRaises(GateError):
+                self.ready("auth", self.lease)
+            conn.close.assert_called_once()
+        self.sleep.assert_not_called()
+
+    def test_expired_lease_prevents_reconnect_or_handoff(self):
+        for result, checks in ((self.transport("transport"), [None, None]), ("1", [None])):
+            conn = Mock()
+            conn.query.side_effect = [result]
+            self.factory.reset_mock()
+            self.factory.return_value = conn
+            self.lease.side_effect = checks + [GateError("expired")]
+            with self.assertRaisesRegex(GateError, "expired"):
+                self.ready("auth", self.lease)
+            conn.close.assert_called_once()
+            self.factory.assert_called_once_with("auth")
+
+
 class NativeMigration(unittest.TestCase):
     def test_first_v3_rollout_requires_verified_zero_schema_and_no_pods(self):
         for fault in (None, "established", "pods", "permission", "transport", "node-loss", "missing-core", "uncertain-404"):
@@ -411,6 +522,7 @@ class ScopedCoordinator(unittest.TestCase):
             return self.package if value == "/migrations" else system_id
         def reconcile(*args, **kwargs):
             self.assertEqual(kwargs["owners"], ("notification",))
+            self.assertTrue(callable(kwargs.pop("session")))
             return self.reconcile(*args, session=self.session, **kwargs)
         self.versions["notification"] = 0
         def quiescence(**kwargs):

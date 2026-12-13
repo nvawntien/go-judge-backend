@@ -1,5 +1,8 @@
 # Development workflow
 
+Follow the [developer workflow](../process/workflow.md) for risk-based checks, PR review and acceptance.
+The commands below describe local setup and verification.
+
 ## Prerequisites
 
 Use Go 1.25.8, Make, Docker Engine with Compose 2.24.4+, and Node.js 22.12+ in the
@@ -80,8 +83,8 @@ uses the published port and local Problem credentials to run the existing
 
 ## Build, test and quality checks
 
-Run `make test-quick` at session start and `make test` before finishing a
-change. Both invoke `scripts/verify.sh` and run Go tests and vet for shared packages and
+Use `make test-quick` during development and `make test` when you need full local coverage.
+Reuse equivalent trusted CI results for the same source and configuration. Both invoke `scripts/verify.sh` and run Go tests and vet for shared packages and
 services, website typechecking, local Compose configuration validation, and
 strict OpenSpec validation when specs or active changes exist. Both modes reuse
 healthy website dependencies and run `npm ci` from the lockfile when the
@@ -94,7 +97,7 @@ website lint warning-budget and tooling-format checks, gateway client contract
 test, Envoy suite, production Compose assertions, deployment-script checks,
 PostgreSQL integration suites, or container image builds.
 
-Run the PostgreSQL suites against the current checkout.
+For applicable persistence changes, run the PostgreSQL suites on an authorized fixture.
 
 ```bash
 make test-db
