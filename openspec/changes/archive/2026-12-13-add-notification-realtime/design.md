@@ -2,10 +2,10 @@
 
 See [proposal.md](proposal.md), [NTF-RT01–03](specs/realtime-updates/spec.md) and assignment
 [Issue98](https://github.com/nvawntien/astracode/issues/98). References:
-[Actor/session policy](../../../docs/architecture/notification/authorization.md),
-[persistence/native ports](../../../docs/architecture/notification/persistence.md),
-[REST r1](../integrate-notifications-core/contracts/notification.openapi.yaml),
-[API cases](../../../docs/architecture/contracts/notification/api-cases.json), Accepted ADR0005/0007.
+[Actor/session policy](../../../../docs/architecture/notification/authorization.md),
+[persistence/native ports](../../../../docs/architecture/notification/persistence.md),
+[REST r1](../../integrate-notifications-core/contracts/notification.openapi.yaml),
+[API cases](../../../../docs/architecture/contracts/notification/api-cases.json), Accepted ADR0005/0007.
 NFR-C04/P05 and security/session obligations in the proposal apply; tasks.md owns measurable verification.
 Shared Tickets/Actor/RevisionReader already exist at the approved baseline, not a live public stream.
 
@@ -93,7 +93,7 @@ schema2; any later additive SQL version is centrally allocated/reviewed, never r
 or a member-renumbered migration. Keep composition/routes/workers disabled; central integration owns eventual
 wiring. Rollback disables feature code without deleting receipts/history or automatically running Goose Down.
 
-Follow [Team Workflow](../../../docs/process/workflow.md): assignment in the linked GitHub Issue; Gate1 on the
+Follow [Team Workflow](../../../../docs/process/workflow.md): assignment in the linked GitHub Issue; Gate1 on the
 actual child draft PR with proposal/contract scope; same child PR for Apply and independent cross-tool/human
 Gate2. Technical guidance lives here, task definitions/verification in tasks.md, session progress/blockers in
 progress.md. The previously approved central ledger/task-receipt checks remain existing evidence mechanisms,
@@ -107,7 +107,7 @@ before Foundation merge/archive/F-READY. It still needs this child's independent
 bounded Apply. The Orchestrator explicitly approved the narrow Gate1 boundary against immutable ba3a36e,
 with inherited Foundation changes disclosed in each develop-targeting PR. Gate1 PASS/Apply already exist in
 PR99/100/101; this is no longer an unresolved branch blocker. The current standing scope is recorded in
-[program policy](../../../docs/architecture/notification/program.md#standing-member-development-and-isolated-testing).
+[program policy](../../../../docs/architecture/notification/program.md#standing-member-development-and-isolated-testing).
 Do not copy a current whole ledger/R10 runtime over member evidence. F-READY remains unpublished.
 
 No per-task approval is needed for ordinary continuation inside an actually approved scope. At a blocked
