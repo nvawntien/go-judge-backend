@@ -1582,6 +1582,43 @@
       "scope": "Only shared Auth Core scope-invalidation versus hard cancellation correction, deterministic regressions and corrected consumer contract. No Member4 UI/branch/evidence, broader Integration Apply, I03 completion, resource fixture, route/activation/merge/deployment authority.",
       "synthetic": false
     },
+    "reminder.native-r2-generation": {
+      "kind": "native_generation",
+      "change_id": "add-contest-reminder-client",
+      "subject_sha": "0ffc3519add040d59b728b791ca7d5a00194238e",
+      "reference": "https://github.com/nvawntien/astracode/actions/runs/48598079417/job/149336232078",
+      "verified_by": "Codex2 composition agent inspecting actual hosted logs and original generated artifact bytes",
+      "verified_at": "2026-12-10T17:02:57.895891Z",
+      "verification_method": "owner_verified_hosted",
+      "result": "passed",
+      "scope": "Exact approved r2 native generation, repeated byte equality, committed-output comparison and generated Go compile only; no adapter, private transport, runtime or E01 completion",
+      "source_hashes": {
+        "@repo:proto/contest/v1/reminder_authorization.proto": "08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383"
+      },
+      "generated_hashes": {
+        "pkg/pb/contest/v1/reminder_authorization.pb.go": "b7f0876487be26adc5ac24b9905e68134b75d81f07d544652bc75ed9082cb0b4",
+        "pkg/pb/contest/v1/reminder_authorization_grpc.pb.go": "40f04516d5be352a3aecff626bb99bd9dcdfaa64d8a5ad75f7a06143cd454a9c"
+      },
+      "checkout_sha": "2c38b71e4d0024f344a1bf4437a56bf6ff3cdd1f",
+      "base_sha": "9b3c1f7c8d50c3232a1ebafde2b6aee426d8beb6",
+      "toolchain": {
+        "go": "1.25.8",
+        "protoc": "36.1",
+        "protoc_archive_sha256": "c4bc672d9d49214dc8cafdceadf4df92182d6ca8e3ec65a56b2d7de5602669b4",
+        "protoc_gen_go": "1.36.11",
+        "protoc_gen_go_grpc": "1.6.2"
+      },
+      "original_generation": {
+        "reference": "https://github.com/nvawntien/astracode/actions/runs/48596605413/job/149330877433",
+        "subject_sha": "76cbbab9ac8241f280658264929fcc8570dc023e",
+        "checkout_sha": "5e57dc81dba585607ce9c1b0eecc320dec930a4c",
+        "artifact_id": 16428273026,
+        "artifact_sha256": "1ac1c4fc309c9b776671c33a49d1e87712f5ac6ce629523fcdcea0089bbad6d7",
+        "committed_outputs_byte_equal": true
+      },
+      "qa_reference": "https://github.com/nvawntien/astracode/pull/110#issuecomment-7593690140",
+      "synthetic": false
+    },
     "foundation-effect-target-insert-correction": {
       "kind": "correction_authorization",
       "subject_sha": "49c510288c2febb0ce2744d32c7ace3dd31f5ef2",
@@ -1634,43 +1671,6 @@
       "scope": "Auth-owner approval and bounded isolated S01\u2013S04 source Apply; no other owner readiness, GitHub approval, merge or deployment",
       "synthetic": false,
       "change_id": "extract-shared-smtp-transport"
-    },
-    "reminder.native-r2-generation": {
-      "kind": "native_generation",
-      "change_id": "add-contest-reminder-client",
-      "subject_sha": "0ffc3519add040d59b728b791ca7d5a00194238e",
-      "reference": "https://github.com/nvawntien/astracode/actions/runs/48598079417/job/149336232078",
-      "verified_by": "Codex2 composition agent inspecting actual hosted logs and original generated artifact bytes",
-      "verified_at": "2026-12-10T17:02:57.895891Z",
-      "verification_method": "owner_verified_hosted",
-      "result": "passed",
-      "scope": "Exact approved r2 native generation, repeated byte equality, committed-output comparison and generated Go compile only; no adapter, private transport, runtime or E01 completion",
-      "source_hashes": {
-        "@repo:proto/contest/v1/reminder_authorization.proto": "08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383"
-      },
-      "generated_hashes": {
-        "pkg/pb/contest/v1/reminder_authorization.pb.go": "b7f0876487be26adc5ac24b9905e68134b75d81f07d544652bc75ed9082cb0b4",
-        "pkg/pb/contest/v1/reminder_authorization_grpc.pb.go": "40f04516d5be352a3aecff626bb99bd9dcdfaa64d8a5ad75f7a06143cd454a9c"
-      },
-      "checkout_sha": "2c38b71e4d0024f344a1bf4437a56bf6ff3cdd1f",
-      "base_sha": "9b3c1f7c8d50c3232a1ebafde2b6aee426d8beb6",
-      "toolchain": {
-        "go": "1.25.8",
-        "protoc": "36.1",
-        "protoc_archive_sha256": "c4bc672d9d49214dc8cafdceadf4df92182d6ca8e3ec65a56b2d7de5602669b4",
-        "protoc_gen_go": "1.36.11",
-        "protoc_gen_go_grpc": "1.6.2"
-      },
-      "original_generation": {
-        "reference": "https://github.com/nvawntien/astracode/actions/runs/48596605413/job/149330877433",
-        "subject_sha": "76cbbab9ac8241f280658264929fcc8570dc023e",
-        "checkout_sha": "5e57dc81dba585607ce9c1b0eecc320dec930a4c",
-        "artifact_id": 16428273026,
-        "artifact_sha256": "1ac1c4fc309c9b776671c33a49d1e87712f5ac6ce629523fcdcea0089bbad6d7",
-        "committed_outputs_byte_equal": true
-      },
-      "qa_reference": "https://github.com/nvawntien/astracode/pull/110#issuecomment-7593690140",
-      "synthetic": false
     }
   },
   "adrs": {

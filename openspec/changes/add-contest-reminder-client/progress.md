@@ -6,7 +6,7 @@
 - Exact r2 candidate/promoted proto08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383 has Codex5 concurrence7592072500 and actual Orchestrator protocol/security-design plus bounded source approval7593192769. Historical5c1cf02c and shared interfaces unchanged;64 static vectors retained.
 - Generated-only source0ffc3519 contains two Go files matching original hosted artifact16428273026 byte-for-byte: b7f0876487be26adc5ac24b9905e68134b75d81f07d544652bc75ed9082cb0b4 and40f04516d5be352a3aecff626bb99bd9dcdfaa64d8a5ad75f7a06143cd454a9c.
 
-## Last session
+## Generation evidence
 - Reproduced the required contract baseline failure: ValueError missing evidence: None for contest-reminder generation_evidence. QA6 finding PR1107593690140 accepted; validator enforcement preserved.
 - Inspected actual initial generation48596605413/job149330877433 (head76cbbab9, checkout5e57dc81) and successor48598079417/job149336232078 (head0ffc3519, checkout2c38b71e). Both passed pinned Go1.25.8/protoc36.1/plugins1.36.11+1.6.2, repeated byte equality and generated Go compile. Successor also compared committed bytes.
 - Downloaded actual original artifact ZIP read-only; SHA2561ac1c4fc309c9b776671c33a49d1e87712f5ac6ce629523fcdcea0089bbad6d7 matches hosted metadata. Both archived Go files equal committed outputs. Added only namespaced reminder.native-r2-generation receipt and its contract-set reference, plus this progress correction.
@@ -29,7 +29,9 @@
 - RecoverPrimary requires same-fence owning-primary resolution and proven old-writer exclusion before EFFECT_NOT_COMMITTED. Lost COMMIT/stale fence/lock-cutoff/rollback PostgreSQL fixtures require separate registration/authority.
 - Reserved00004 shared recovery migration still requires actual Codex1/Codex9 field/port reconciliation (Issue94 comments7592589550/7592641038); no authoring/promotion here. Foundation F-READY/full Apply, Contest/security, actual SQL/clock/fencing/joint acceptance remain; email separately requires SMTP Archived.
 
-## Next action
-- Root integrates the immutable evidence-only correction, checks actual combined hosted CI and requests QA6 in PR110. No repeated generation or accepted-source review required solely for missing metadata.
-- Continue bounded E01 adapters only with exact source authority and coordinated native/shared adoption; E02–E05 owning persistence/fence/deadline and joint Contest recovery acceptance remain open. No quick/full under shared-host hold; no task completion inferred from skipped tests.
-- E06 draft handoff.md preserves exact sources/CI, bounded Contest SQL evidence, joint checklist and owner decisions; E06 and prerequisites remain pending. No merge/staging/archive/activation claimed.
+## Integration checkpoint
+- Reconciled develop 182d4a4a with PR110. Preserved the frozen interfaces and native outputs. Restored the private client and recovery from fd60c50f at 5f5ac77d and Contest server from 47f85f29 at ed714a8d. Moved only the generation receipt position for sibling PR compatibility.
+- Go 1.25.8 race passed for Notification reminder, outbound gRPC, inbound Kafka and domain entity. Contest requires GOWORK=off outside the root workspace. Its standalone readonly race suite and vet passed.
+- Disposable TestPairedR2 / TestR2Client overlay crossed actual client and server binaries via loopback mTLS for both channels. Unknown, authorization, same-grant resolution, repeat NOT_STARTED report and evidence recovery passed with an in-memory transaction double.
+- Full make test passed with 921 website tests and strict OpenSpec 40/40. Permanent contracts and lifecycle passed. No durable deployment, real clock bound, authorization to activate or E01–E06 completion inferred. Retain handoff.md and all disabled channels pending full prerequisites.
+- Next verify hosted pinned generation and independent review, then pair scheduling and durable intake against owning SQL and prove fencing before activation.
