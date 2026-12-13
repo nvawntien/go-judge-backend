@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { stubCookieLock } from './helpers/cookie-lock';
 import { act, createElement, StrictMode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AuthProvider, useAuth } from '../src/components/AuthProvider';
@@ -46,6 +47,7 @@ async function start<T>(operation: () => Promise<T>) {
 }
 
 beforeEach(() => {
+  stubCookieLock();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   calls = [];

@@ -156,8 +156,22 @@ to enable the existing header bell and inbox throughout the website. It defaults
 off; only the exact value `true` enables it. An explicit `enabled: false` on the
 existing notification runtime prop overrides the build setting. This is a Next.js
 build-time value: changing a running container's environment does not change its
-browser bundle. The image build owner must provide it to the builder stage before
-the Next.js build; the current Dockerfile does not forward this setting.
+browser bundle. The website Dockerfile forwards the build argument to the builder before the Next.js build.
+
+Use a secure browser context with Web Locks and writable same-origin storage.
+Before changing cookies, the Auth client must acquire the shared lock and read
+back a fresh changing marker. If this fails, the request is blocked, including
+refresh and logout. Restore browser permissions and retry the action explicitly.
+If settlement fails after dispatch, reconcile with the server through `/me`
+before showing private content again. Never replay the original mutation during
+recovery. Storage contains an opaque change marker and supplies no identity.
+
+For rollout, refresh all cooperating tabs onto the corrected writer bundle
+before accepting cross-tab isolation. Verify that denying only the writer access
+to storage stops logout before it reaches the gateway. Restore access, switch
+accounts and verify the original tab clears feedback and closes its stream.
+If the check fails, disable the notification and detail build flags together
+and rebuild through the normal release path. Keep the Auth guard in place.
 
 The bell, unread badge, paginated history and read buttons use one shared controller.
 Read state is monotonic; the API has no mark-unread operation. Realtime uses a fresh

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { stubCookieLock } from './helpers/cookie-lock';
 import { act, createElement, StrictMode, useLayoutEffect, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import StandalonePage from '../src/app/submissions/[id]/page';
@@ -146,6 +147,7 @@ function activeSignal(mock: typeof submissionApi.get | typeof submissionApi.list
 }
 
 beforeEach(() => {
+  stubCookieLock();
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true, writable: true });

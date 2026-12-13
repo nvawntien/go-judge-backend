@@ -306,3 +306,41 @@ it('retains the public notice when historical detail is unavailable without fetc
     ),
   ).toBe(true);
 });
+
+it('retires a visible Inbox and late stream frames when a writer cannot publish its marker', async () => {
+  await mount(true);
+  const oldSource = auth.notificationCredentials;
+  const oldScope = oldSource.capture()!;
+  const first = TestEventSource.instances[0];
+  await act(async () => first.open());
+  await act(async () => badge().click());
+  expect(view!.container.textContent).toContain('Contribution not approved');
+  const late = deferred<Response>();
+  delayedList = late.promise;
+  await act(async () => emit(first, '9007199254740994'));
+  const denied = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('write denied');
+  });
+  await act(async () => {
+    await expect(auth.logout()).rejects.toMatchObject({ name: 'SessionCoordinationError' });
+  });
+  expect(calls).not.toContain('/api/v1/auth/logout');
+  expect(auth.user?.id).toBe(user.id);
+  expect(oldSource.isCurrent(oldScope)).toBe(false);
+  expect(auth.notificationCredentials.capture()).toBeNull();
+  expect(first.closed).toBe(true);
+  await act(async () => {
+    late.resolve(reply({ ...snapshot(), version: '9223372036854775807' }));
+    emit(first, '9223372036854775807', 99);
+  });
+  expect(badge().getAttribute('aria-label')).toBe('Notifications');
+  expect(view!.container.textContent).not.toContain('Contribution not approved');
+  denied.mockRestore();
+  delayedList = null;
+  await act(async () => {
+    await auth.refresh();
+  });
+  expect(auth.notificationCredentials.capture()).not.toBeNull();
+  expect(auth.notificationCredentials.capture()).not.toBe(oldScope);
+  expect(TestEventSource.instances).toHaveLength(2);
+});

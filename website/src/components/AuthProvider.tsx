@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { authApi, userApi, authCredentialLifecycle } from '@/lib/api';
+import { authApi, userApi, authCredentialLifecycle, SessionCoordinationError } from '@/lib/api';
 import type { LoginRequest, Me, RegisterRequest } from '@/lib/types';
 
 export interface NotificationCredentialSource {
@@ -324,10 +324,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!operation) return;
     try {
       await authApi.logout();
-    } finally {
-      finish(operation, null);
+    } catch (error) {
+      if (error instanceof SessionCoordinationError && active.current === operation) {
+        // No request was sent. Don't pretend the cookies were cleared.
+        await readSession(operation);
+      } else {
+        finish(operation, null);
+      }
+      throw error;
     }
-  }, [begin, finish]);
+    finish(operation, null);
+  }, [begin, finish, readSession]);
 
   // Settings can update the signed-in profile. A callback retained across
   // an auth operation cannot replace or clear the new session's identity.

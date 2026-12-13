@@ -100,21 +100,6 @@ function/table owner equality, exact SELECT(id,role,is_active,is_suspended)/snap
 maintenance EXECUTE separation and startup compatibility. Dedicated private pool2 is demonstrated by fixture
 construction only; production reserved capacity and secure listener remain unproven and inactive.
 
-### Auth-owner decision pending — asymmetric credential-marker publication
-
-The accepted early-I03 implementation remains frozen. Confirmed bounded-browser limitation: a cooperating
-writer may fail to publish its storage marker yet preserve Auth availability and change HttpOnly cookies;
-another tab may still read the prior settled marker. A writer-local coordination fault cannot prove global
-retirement to that reader. Existing COOKIE_LOCK and opaque scope protections do not make that case universally
-fail closed. Do not infer unannounced HttpOnly replacement from frontend-only observations or fabricate coverage.
-
-Requested accountable Auth-owner decision: explicitly retain existing Auth availability under this bounded
-guarantee and keep Notification live integration/real-browser acceptance gated on the documented limitation,
-or request a separately authorized stronger shared boundary. No Core/source policy changes, server-attested
-binding, global refresh flag, UI-owned generation or public-route activation are implemented by this packet.
-Member4 may continue injected-source integration preparation; real-browser, Problem detail and lifecycle gates
-remain unchanged. This is an owner policy decision, not duplicate review of accepted A04-AUTH-R01 code.
-
 ### Remaining Auth-email and Contest owner decisions
 
 Auth-owner business semantics and bounded early source are now explicitly Orchestrator-approved for exact
@@ -229,19 +214,18 @@ Logout-all/password revocation paths participate in the same boundary; ordinary 
 the writer lock, preventing nested refresh deadlock. Locally detected missing Web Locks,
 inaccessible/malformed storage, pending writes, unsupported roles or unavailable identity evidence fail
 closed for that tab's Notification source. This is not a global health assertion about other tabs.
-Auth availability is preserved. No personal identifier, credential or token is stored in the marker.
+No personal identifier, credential or token is stored in the marker.
 
-The supported boundary requires every writer to acquire the same lock AND successfully publish markers.
-An asymmetric failure is now explicitly reproduced: one cooperating Auth writer cannot write shared
-storage, but another tab can still read the previous settled marker. The writer's coordinationFault is
-local. After its cookie change finishes, the reader can still accept the old scope, even after acquiring
-COOKIE_LOCK. The lock prevents overlap, not detection of an unannounced completed change. Preserving Auth
-fallback availability therefore cannot also guarantee global fail-closed scope safety in this case with
-the approved marker-only mechanism. Do not classify this tested app-writer failure as covered, or as
-merely an unrelated external cookie replacement. The regression intentionally demonstrates the limitation;
-it is not a successful safety-acceptance case. Live acceptance remains blocked on an explicit policy:
-fail closed for Auth writes when coordination fails (a separately reviewed Auth behavior change), or review
-a stronger authority/coordination mechanism. Neither policy change is silently implemented here.
+App-controlled login, logout, refresh, logout-all, password change/reset and membership checkout require
+the existing exclusive COOKIE_LOCK. Before dispatch the writer must publish and verify its own fresh
+changing nonce inside the lock. A queued intent also retires old scopes early. Without coordination,
+reject the change before network I/O and never fall back to an unlocked request. Read-only reconciliation
+can still query /me. A blocked logout cannot report success. An administrator's role assignment does
+not issue cookies. Preserve existing token role and cutoff semantics, and retire on observed role changes.
+
+If settlement fails after dispatch, leave the changing marker in place. A cooperating reader must retire
+on observing it, even before delivery of storage events. Recover under the same lock, then obtain a fresh
+/me response. Never replay a lost mutation or issue authority from a marker.
 
 This is a conditional same-origin app-tab boundary, not proof of universal cookie-change detection.
 Truly unannounced HttpOnly replacement outside this coordination boundary is unobservable to frontend code;
@@ -318,7 +302,7 @@ return () => { unsubscribe(); retired.invalidate(); lifetime.abort(); };
 The source token is ephemeral and compared by reference; never serialize it or synthesize a generation in
 Notification. Existing feature-local NotificationScope can wrap it without changing frozen REST contracts.
 Use the corrected source handoff for focused review and deterministic feature integration. This example
-does not waive the asymmetric-failure policy decision or actual browser/live acceptance gate above.
+requires verified marker publication before mutation and retains the live acceptance gate above.
 
 ### A04 historical moderation detail
 
@@ -369,8 +353,8 @@ The exact shared Auth source handoff preserves the accepted three corrections at
 only the reviewed shared files when the lifecycle/ownership permits. Use opaque credentialScope at the
 existing lib-api request boundary, not user-ID/time/storage-derived UI counters. Preserve COOKIE_LOCK
 through dispatch/headers, refresh admission revalidation and independent ordinary/scoped refresh ownership.
-The acknowledged asymmetric writer-only coordination failure is outside the bounded browser guarantee;
-real-browser acceptance and live integration remain gated, not silently claimed globally fail-closed.
+An asymmetric failure to publish the marker now blocks the cooperating writer before dispatch.
+Managed acceptance remains gated. External cookie changes are outside this protocol.
 
 The full Auth/directory server implementation is not implied by a generated client. Digest r2 clients/ADR0015
 were approved in the central source-only handoff a6f50dc24622d594d88d6e888241de7d50aa265f; their actual
@@ -462,7 +446,7 @@ behind an admitted refresh; they cannot replace cookies during its attachment/he
 business response/retry becomes current, and a fresh token requires authoritative /me reconciliation and
 committed Auth state. Ordinary unscoped refresh ownership/deduplication is unchanged. No global isRefreshing
 flag, suppressed subscriber event, Auth role-policy change or asymmetric-storage safety waiver is added.
-That separately acknowledged limitation and actual browser/live acceptance remain gated.
+Managed browser acceptance remains gated.
 
 Actual deterministic author evidence: original aborting-subscriber regression fails at1d0d6ab2 because
 refresh.signal.aborted is true; corrected source22155be3 passes61 focused Auth/Core tests (including41

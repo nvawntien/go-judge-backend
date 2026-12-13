@@ -119,9 +119,8 @@ def validate_accounting(model):
                 scenarios+=body.count('#### Scenario:')
         need(set(ids)==set(child['requirement_ids']),'delta/ledger ownership mismatch')
         need(not ids if child['skip_specs'] else bool(ids),'delta disposition mismatch')
-    # Approved digest-only restart/commit-race correction adds two NC-04 cases;
-    # keep exact accounting rather than weakening it to an open-ended minimum.
-    need(len(owned)==12 and scenarios==48,'unexpected program behavioral accounting')
+    # NC-02 adds writer admission and post-dispatch settlement failure.
+    need(len(owned)==12 and scenarios==50,'unexpected program behavioral accounting')
     cards=set(model['ledger']['card_ids'])
     need(cards=={f'T{n:02}' for n in range(1,15)},'stable program card inventory changed')
     need(set(re.findall(r'^### (T\d\d)$',(root/'docs/architecture/notification/contributors.md').read_text(),re.M))==cards,'contributor card inventory differs')

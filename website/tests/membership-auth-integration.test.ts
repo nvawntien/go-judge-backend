@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { stubCookieLock } from './helpers/cookie-lock';
 import { act, createElement } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../src/components/AuthProvider';
@@ -12,6 +13,7 @@ afterEach(async () => {
 });
 
 it('composes checkout with the real Auth provider and accepted credential coordinator', async () => {
+  stubCookieLock();
   const actor = '12345678-1234-4234-8234-123456789abc';
   const me = { id: actor, username: 'synthetic-member', role: 'user' };
   const current = { user_id: actor, premium_until: null, active: false };

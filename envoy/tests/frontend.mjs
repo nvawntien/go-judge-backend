@@ -7,11 +7,25 @@ import test from 'node:test';
 const require = createRequire(new URL('../../website/package.json', import.meta.url));
 const ts = require('typescript');
 const source = readFileSync(new URL('../../website/src/lib/api.ts', import.meta.url), 'utf8');
-async function client() {
+async function client({ writable = true } = {}) {
+  // Module-local browser state. Each test makes sequential requests in one tab.
+  const browser = `
+    const values = new Map();
+    const window = { localStorage: {
+      getItem(key) { return values.get(key) ?? null; },
+      setItem(key, value) {
+        if (!${writable}) throw new Error('storage denied');
+        values.set(key, value);
+      },
+    }};
+    const navigator = { locks: {
+      async request(name, options, callback) { return (callback ?? options)(); },
+    }};
+  `;
   const { outputText } = ts.transpileModule(source, { compilerOptions: {
     module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022,
   } });
-  return import('data:text/javascript;base64,' + Buffer.from(outputText + `\n// ${Math.random()}`).toString('base64'));
+  return import('data:text/javascript;base64,' + Buffer.from(browser + outputText + `\n// ${Math.random()}`).toString('base64'));
 }
 
 test('401 refreshes HttpOnly-cookie session once and replays multipart unchanged', async () => {
@@ -63,3 +77,40 @@ test('failed refresh does not replay a non-idempotent request', async () => {
     assert.ok(paths[1].endsWith('/api/v1/auth/refresh-token'));
   } finally { globalThis.fetch = original; }
 });
+
+test('a writer without shared storage cannot dispatch a cookie mutation', async () => {
+  const api = await client({ writable: false });
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response(); };
+  try {
+    await assert.rejects(api.authApi.logout(), api.SessionCoordinationError);
+    assert.equal(calls, 0);
+  } finally { globalThis.fetch = original; }
+});
+
+for (const [method, endpoint] of [
+  ['post', 'auth/login'],
+  ['post', 'auth/logout'],
+  ['post', 'auth/refresh-token'],
+  ['post', 'me/membership/checkout'],
+  ['post', 'auth/logout-all'],
+  ['put', 'auth/password/change'],
+  ['post', 'auth/password/reset'],
+  ['pOsT', 'auth/logout'],
+  ['PuT', 'auth/password/change'],
+]) {
+  test(`storage denial blocks direct ${method} ${endpoint} before Fetch`, async () => {
+    const api = await client({ writable: false });
+    const original = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = async () => { calls++; return new Response(); };
+    try {
+      await assert.rejects(api.apiRequest('/api/v1/' + endpoint, { method }),
+        api.SessionCoordinationError);
+    } finally {
+      globalThis.fetch = original;
+      assert.equal(calls, 0);
+    }
+  });
+}
