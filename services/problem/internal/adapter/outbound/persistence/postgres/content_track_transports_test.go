@@ -106,9 +106,9 @@ func testContentTrackTransports(t *testing.T, db *gorm.DB, repo outbound.Problem
 			request(t, "GET", "/api/v1/problems?"+query, "", "", "", 400)
 		}
 		request(t, "GET", "/api/v1/admin/problems", "", "", "", 401)
-		request(t, "GET", "/api/v1/admin/problems", "", "owner", "user", 403)
+		request(t, "GET", "/api/v1/admin/problems", "", trackOwner, "user", 403)
 		for _, role := range []string{"user", "moderator", "admin"} {
-			for _, actor := range []string{"owner", "other"} {
+			for _, actor := range []string{trackOwner, trackOther} {
 				for _, value := range []string{`{}`, `{"track":"dsa","title":"Changed"}`, `{"track":"beyond-leetcode","title":"Changed"}`} {
 					request(t, "PUT", "/api/v1/admin/problems/26", value, actor, role, 403)
 				}
@@ -121,26 +121,26 @@ func testContentTrackTransports(t *testing.T, db *gorm.DB, repo outbound.Problem
 				request(t, "DELETE", "/api/v1/admin/problems/26", "", actor, role, 403)
 			}
 		}
-		request(t, "PUT", "/api/v1/admin/problems/56", `{"track":"beyond-leetcode","title":"Changed"}`, "owner", "user", 409)
-		request(t, "PUT", "/api/v1/admin/problems/56", `{"track":"beyond-leetcode"}`, "other", "user", 403)
-		request(t, "PUT", "/api/v1/admin/problems/57", `{}`, "owner", "admin", 400)
+		request(t, "PUT", "/api/v1/admin/problems/56", `{"track":"beyond-leetcode","title":"Changed"}`, trackOwner, "user", 409)
+		request(t, "PUT", "/api/v1/admin/problems/56", `{"track":"beyond-leetcode"}`, trackOther, "user", 403)
+		request(t, "PUT", "/api/v1/admin/problems/57", `{}`, trackOwner, "admin", 400)
 		create := `{"title":"Fixture","description":"Synthetic fixture","input_format":"Input","output_format":"Output","difficulty":"easy","examples":[{"input":"1","expected_output":"1"}]}`
-		request(t, "POST", "/api/v1/admin/problems", create, "owner", "user", 201)
-		request(t, "POST", "/api/v1/admin/problems", strings.Replace(create, `"title":`, `"track":"beyond-leetcode","title":`, 1), "owner", "admin", 403)
+		request(t, "POST", "/api/v1/admin/problems", create, trackOwner, "user", 201)
+		request(t, "POST", "/api/v1/admin/problems", strings.Replace(create, `"title":`, `"track":"beyond-leetcode","title":`, 1), trackOwner, "admin", 403)
 		for _, action := range []string{"publish", "hidden"} {
-			request(t, "PATCH", "/api/v1/admin/problems/26/"+action, "", "owner", "admin", 403)
+			request(t, "PATCH", "/api/v1/admin/problems/26/"+action, "", trackOwner, "admin", 403)
 		}
-		request(t, "GET", "/api/v1/admin/problems/26/testcases", "", "owner", "user", 404)
-		packageBody := request(t, "GET", "/api/v1/admin/problems/26/testcases", "", "owner", "admin", 200)
+		request(t, "GET", "/api/v1/admin/problems/26/testcases", "", trackOwner, "user", 404)
+		packageBody := request(t, "GET", "/api/v1/admin/problems/26/testcases", "", trackOwner, "admin", 200)
 		if strings.Contains(packageBody, "zip") || strings.Contains(packageBody, "download") {
 			t.Fatal("HTTP package read disclosed access")
 		}
-		request(t, "GET", "/api/v1/admin/problems/57", "", "owner", "admin", 404)
-		request(t, "GET", "/api/v1/problems/fixture-26", "", "owner", "admin", 404)
-		requireMutation(t, sessions.SetLogoutAllIAT(ctx, "former-staff", 101))
-		request(t, "GET", "/api/v1/admin/problems/26", "", "former-staff", "admin", 401)
-		requireMutation(t, sessions.SetLogoutAllIAT(ctx, "former-staff", 100))
-		request(t, "GET", "/api/v1/admin/problems/26", "", "former-staff", "user", 404)
+		request(t, "GET", "/api/v1/admin/problems/57", "", trackOwner, "admin", 404)
+		request(t, "GET", "/api/v1/problems/fixture-26", "", trackOwner, "admin", 404)
+		requireMutation(t, sessions.SetLogoutAllIAT(ctx, trackFormerStaff, 101))
+		request(t, "GET", "/api/v1/admin/problems/26", "", trackFormerStaff, "admin", 401)
+		requireMutation(t, sessions.SetLogoutAllIAT(ctx, trackFormerStaff, 100))
+		request(t, "GET", "/api/v1/admin/problems/26", "", trackFormerStaff, "user", 404)
 	})
 	t.Run("RPC and real Redis warm cold corrupt namespace", func(t *testing.T) {
 		canonicalCache := cacheadapter.NewSubmissionProblemCache(redisClient, zap.NewNop())
@@ -159,7 +159,7 @@ func testContentTrackTransports(t *testing.T, db *gorm.DB, repo outbound.Problem
 		call := func(id int64, role string) (*pb.GetProblemResponse, error) {
 			callCtx, cancel := context.WithTimeout(ctx, time.Second)
 			defer cancel()
-			return client.GetProblem(callCtx, &pb.GetProblemRequest{ProblemId: id, ActorUserId: "owner", ActorRole: role})
+			return client.GetProblem(callCtx, &pb.GetProblemRequest{ProblemId: id, ActorUserId: trackOwner, ActorRole: role})
 		}
 		for _, role := range []string{"user", "moderator", "admin"} {
 			for _, id := range []int64{1, 26, 57} {
@@ -195,7 +195,7 @@ func testContentTrackTransports(t *testing.T, db *gorm.DB, repo outbound.Problem
 			}
 		}
 		// A fully formed warm premium entry still denies every role.
-		requireMutation(t, canonicalCache.Set(ctx, outbound.SubmissionProblemMetadata{ID: 26, Track: contenttrack.BeyondLeetcode, Title: "Fixture", Slug: "fixture", TimeLimit: 1, MemoryLimit: 128, AuthorID: "owner"}, time.Minute))
+		requireMutation(t, canonicalCache.Set(ctx, outbound.SubmissionProblemMetadata{ID: 26, Track: contenttrack.BeyondLeetcode, Title: "Fixture", Slug: "fixture", TimeLimit: 1, MemoryLimit: 128, AuthorID: trackOwner}, time.Minute))
 		for _, role := range []string{"user", "moderator", "admin"} {
 			if _, err := call(26, role); status.Code(err) != codes.NotFound {
 				t.Fatal(err)
