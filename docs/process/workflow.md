@@ -44,9 +44,27 @@ risk of a change to an enforcement script.
 One qualified independent GitHub review can satisfy both technical and repository
 review where the rules permit. A review grants no operational authority.
 
+### Owner-authorized review exception
+
+For PRs into `develop`, the repository owner designates ChatGPT as the
+independent technical reviewer. Codex may use the existing owner bypass for
+the GitHub approval requirement alone when all of the following hold.
+
+- An independent ChatGPT technical PASS covers the exact current PR head.
+  Record the reviewed SHA and scope in the PR. Preserve unchanged accepted
+  scope and review any new delta and affected dependencies.
+- All required CI passes on the current merge candidate. Confirm base
+  compatibility and resolve all conflicts and technical or security findings.
+- GitHub approval is the only remaining blocker. Recheck the head at merge.
+  If it changed or any other gate blocks the merge, stop and re-evaluate.
+
+Keep branch protections and rulesets intact. Never fabricate a GitHub review.
+This exception grants no release or environment authority. It cannot waive
+operational, security, deployment, recovery or production controls.
+
 ## 3. Branches, environments and releases
 
-Keep branch protections, required reviews and CI intact. GitHub Actions owns CI
+Keep branch protections, CI and the review requirements in section 2 intact. GitHub Actions owns CI
 and immutable publication. Argo CD reconciles authorized application releases.
 Follow develop → S2 staging → release tag → main → production manual Sync using
 the tested digests. Respect the contest deployment freeze and
@@ -101,9 +119,9 @@ PR, task count or separate permission to begin ordinary implementation.
 
 Gate 2 means review of business correctness, architecture, API compatibility,
 authorization, privacy, data integrity, error handling, concurrency, transaction
-semantics, test quality and maintainability. No mandatory external ChatGPT
-verdict, cross-tool ceremony, repeated exact-head packet or review of review
-paperwork. Never self-approve, fabricate approval or bypass a required gate.
+semantics, test quality and maintainability. Use normal GitHub review or the
+[owner-authorized review exception](#owner-authorized-review-exception).
+Never self-approve, fabricate approval or bypass any other required gate.
 
 ## 7. Definition of done (per change)
 

@@ -28,7 +28,7 @@ Run `make migrate` before starting services directly with Go.
 5. Never commit secrets, real credentials, the development JWK or `.env` files. Never put personal data in logs or LLM prompts.
 6. Premium content must be checked server-side on every read path; never rely on the UI.
 7. Verify outcomes before claiming completion. Reference relevant tests, reviews and integration results in the PR. Session logs are optional.
-8. Deployment and release work require explicit authorization. Keep existing scoped operator grants, environment approvals, security and recovery controls. This workflow grants no operational access or bypass.
+8. Deployment and release work require explicit authorization. Keep existing scoped operator grants, environment approvals, security and recovery controls. The review exception below grants no operational access or deployment bypass.
 
 ## Platform policy
 
@@ -42,7 +42,7 @@ S2 App public HTTPS permits TCP443 from 0.0.0.0/0 without team IP allowlists or 
 
 Own a working feature or bounded engineering capability. Coordinate dependencies directly in existing GitHub issues and review code in PRs. Continue independent work while blocked. Keep one writer per worktree. Never infer approval from silence.
 
-Use normal GitHub review and all required CI on the merge candidate. Levels 2 and 3 require independent technical review. Review material deltas and affected dependencies without reopening accepted unchanged scope. Never bypass protections or manufacture an approval.
+Use normal GitHub review and all required CI on the merge candidate. Levels 2 and 3 require independent technical review. Review material deltas and affected dependencies without reopening accepted unchanged scope. For PRs into `develop`, the owner designates ChatGPT as independent technical reviewer and authorizes Codex to use the existing owner permission only for the GitHub approval requirement under the [review exception](docs/process/workflow.md#owner-authorized-review-exception). Never manufacture an approval, change protections or bypass other gates.
 
 Foundation F01–F09 is maintenance-only. Assign delivery and integration to feature owners. The [workflow](docs/process/workflow.md) supersedes earlier administrative gates in workstream instructions, including mandatory external verdicts and duplicate task receipts. Existing operational safeguards and historical records remain in force.
 
