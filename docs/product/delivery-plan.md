@@ -12,7 +12,7 @@
 > touch, and what they depend on. It holds **decisions only**.
 >
 > **What it does not hold:** status. Live status comes from OpenSpec (`openspec list` = in progress,
-> `openspec/changes/archive/` = done) and the GitHub Project board. Tasks live in each change's `tasks.md`.
+> `openspec/changes/archive/` = archived scope, with integrated acceptance tracked in the PR) and the GitHub Project board. Tasks live in each change's `tasks.md`.
 >
 > **Who edits it:** the Orchestrator, during weekly planning, by PR. **Agents never edit this file.**
 
@@ -123,10 +123,10 @@ Order: the AI assistant first (M4-08, M4-09), then the other Should features, th
 
 ## Sequencing rules
 
-1. Baselines before features: a feature change may not modify a capability whose baseline is not archived.
+1. Confirm the affected baseline and resolve overlapping requirements before modifying a capability.
 2. Contracts first: shared interfaces (notification events, membership checks) merge before their consumers.
 3. One in-flight change per requirement: check `openspec list` before proposing.
-4. Pilot first: no other M1 feature change starts before M1-01 has gone through both gates and been archived.
+4. Work in parallel on independent features under the [developer workflow](../process/workflow.md).
 5. Enablers are not optional: each milestone's enablers count toward its completion like features.
 6. Track access from the first version: every change that adds a content read path or submit path uses the
    `TrackAccess` check and adds its rows to the access-matrix test (NFR-S03).

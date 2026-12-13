@@ -8,6 +8,10 @@ By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 Report suspected vulnerabilities through the private process in
 [SECURITY.md](SECURITY.md), not through a normal public issue.
 
+Follow the [developer workflow](docs/process/workflow.md) for scope, risk-based
+verification, independent review, integration and completion. Use GitHub review
+and CI directly. Reuse equivalent results and link relevant evidence once.
+
 ## Getting started
 
 1. Fork the repository and clone your fork.
@@ -46,21 +50,23 @@ promotion to `main` is handled separately by maintainers.
 
 ## Development architecture
 
-AstraCode is a Go 1.25.8 workspace (`go.work`) with six modules and a separate
+AstraCode is a Go 1.25.8 workspace (`go.work`) with eight modules and a separate
 Next.js frontend:
 
 - `website/` — Next.js user interface;
 - `services/auth/` — identities, sessions, profiles, and roles;
 - `services/problem/` — problems, tags, authoring, and testcase metadata;
 - `services/submission/` — submissions, attempts, results, outbox, and SSE;
+- `services/notification/` — notification delivery, Inbox and Realtime;
+- `services/learning/` — learning features;
 - `workers/judge/` — asynchronous judging and interactive Run Code;
 - `pkg/` — shared Go packages and generated service contracts;
 - `tools/benchmark/judge/` — judge load-testing harness (a Go module, not a runtime service);
 - `proto/` — source protocol definitions;
 - `envoy/` — explicit public routes, JWT validation, identity propagation and streaming.
 
-Respect the existing domain, application, port, and adapter boundaries. Auth,
-Problem, and Submission each own their database; never read or write another
+Respect the existing domain, application, port, and adapter boundaries. Each service
+owns its data. Never read or write another
 service's tables directly. Use the established APIs, gRPC contracts, and Kafka
 events for cross-service communication. Keep official testcase inputs and
 expected outputs confidential, and treat the executor as a security boundary.

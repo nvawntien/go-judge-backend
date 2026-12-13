@@ -1,22 +1,11 @@
-# progress.md — <change-id>
+# Optional handoff
 
-<!-- Template: docs/process/templates/progress.md. Overwrite this file at the end of every session; keep it under 40 lines. -->
+Use only when a handoff needs context beyond the PR. Link existing results.
 
-## Verified state
-- Branch / worktree:
-- Last verify run: <command> → <pass/fail>
-- Tasks done (with evidence): <task # → test name / command output>
-
-## Last session
-- Goal:
-- Changed:
-
-## Broken or unverified
--
-
-## Next action
-- Next task:
-- Do not touch:
-
-## Notes for the reviewer
--
+- FEATURE
+- DONE
+- IMPLEMENTATION
+- TESTS
+- PR / COMMIT
+- BLOCKER + PROPOSED SOLUTION
+- NEXT

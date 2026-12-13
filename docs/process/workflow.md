@@ -1,135 +1,151 @@
-# AstraCode — Team Workflow
+# AstraCode developer workflow
 
-> Final-sprint owner review policy: ChatGPT is the designated independent technical reviewer. An explicit PASS for a PR and exact commit, recorded with its scope in that PR, authorizes agents to use the existing owner bypass for the formal GitHub approval requirement on develop. Required CI, resolved blockers/conflicts and contract/migration/deployment compatibility remain mandatory; material later changes need focused delta review. Never fabricate a GitHub review or change protections. Production requirements remain unchanged. This supersedes conflicting reviewer-mechanism clauses below without adding a new gate.
+Deliver a small, testable product outcome on a short-lived branch from current
+`develop`. Continue an existing PR when it already owns the work. Use the issue
+for acceptance criteria and dependencies, the PR for review, and GitHub Actions
+for test results. Link the relevant run or report once.
 
-| Field | Value |
-|---|---|
-| Document ID | WORKFLOW |
-| Version | 0.1 |
-| Owner | Orchestrator |
-| Location | `docs/process/workflow.md` |
-| Related | `AGENTS.md` (agent rules) · `docs/product/delivery-plan.md` · `.github/pull_request_template.md` |
+This guide supersedes earlier process instructions in sprint plans, feature
+packets, OpenSpec change notes and agent handoffs, including in-flight work.
+Keep prior reviews and immutable records. No conversion of existing PRs is
+required. Technical specifications, accepted ADRs, security controls, resource
+permissions and release requirements still apply.
 
-> How the six of us and our coding agents (Claude Code and Codex) turn PRD features into merged, deployed,
-> specified behaviour. Agent-side rules (session protocol, hard constraints) live in `AGENTS.md`; this document
-> covers roles, gates, branches and cadence for humans.
+## 1. Ownership
 
-## 1. Roles
+Give each contributor a product feature or bounded engineering capability.
+Identify the user goal, owning module, deliverable, acceptance criteria, contracts,
+dependencies, architecture constraints, suggested approach and tests in the
+existing issue, change or PR. The feature owner handles integration. Review and
+coordination are shared responsibilities. Do not assign permanent evidence,
+review relay or Foundation roles.
 
-| Role | Responsibility |
-|---|---|
-| Orchestrator | PRD/FRD/NFR, delivery plan, Gate 1 for cross-capability changes, workflow upkeep |
-| Infra/CI owner | NFR, architecture docs for deployment/observability/cost, CI/CD, Azure, harness scripts |
-| Change owner | Any member who picks up a change from the delivery plan; responsible from proposal to archive |
-| Reviewer | A member other than the change owner; performs Gate 1 and Gate 2 |
+Run autonomous test loops only on a feature branch with an iteration cap and
+automated stop condition, outside sandbox, authentication, outbox and production
+deployment code. Keep secrets, personal data and private testcases out of logs.
 
-Capability owners are not assigned yet; until they are, the Orchestrator reviews changes to hotspot capabilities
-(membership, content-moderation, notification).
+Work independently in separate worktrees. Agree on shared files and interfaces
+before editing. When blocked, tell the dependency owner directly what is missing,
+why it matters and a concrete fix. Continue independent work. Escalate only
+decisions needing owner authority. Never use production mocks to conceal gaps.
 
-## 2. Documentation zones
+## 2. Risk and verification
 
-| Zone | Content | Changed by | Read by agents |
-|---|---|---|---|
-| A — product | `docs/product/*` | Humans, by PR, on significant change only | Only as stated in the product-document rule in §8 (F-xx section at propose time; `nfr.md` for cited NFR IDs) |
-| B — shared truth | `openspec/specs/*` (via archive only), `docs/architecture/*`, contracts, ADRs, `docs/codebase/*`, glossary | Change PRs, with doc-impact checklist | When relevant |
-| C — agent harness | `AGENTS.md`, `CLAUDE.md`, `openspec/config.yaml`, module `AGENTS.md`, scripts | Humans, by PR | Every session |
+Use the highest applicable level across the diff and its effects. A read endpoint
+that changes authorization is high risk. A documentation label cannot lower the
+risk of a change to an enforcement script.
+
+| Level | Examples | Required verification and review |
+| --- | --- | --- |
+| 1 · Standard | UI, routine CRUD, read-only endpoints, docs, local refactoring | Targeted tests, relevant contracts, normal GitHub review and all required CI |
+| 2 · Business-critical | Contest scoring, Submission, Notification delivery, moderation, cross-service integration, transactions | Level 1 plus independent technical review, targeted integration, regression and failure-path tests, and end-to-end checks where applicable |
+| 3 · High-risk | Auth, permissions, secrets, migrations, sandbox, infrastructure, deployment controls, destructive actions and production settings | Level 2 plus safety and compatibility checks, rollback and recovery analysis, necessary authorized environment tests and minimal durable operational records. Obtain explicit owner authorization before sensitive operations |
+
+One qualified independent GitHub review can satisfy both technical and repository
+review where the rules permit. A review grants no operational authority.
 
 ## 3. Branches, environments and releases
 
-The release flow remains feature branch → PR to develop → GitHub Actions CI → merge to develop → S2 staging → release tag → promote to main → production. Under [ADR-0017](../architecture/adr/0017-s2-on-demand-and-application-gitops.md), S2 operates on demand; historical session/time approvals are superseded. GitHub Actions validates and publishes images, and Argo CD reconciles the published desired state (staging automatic, production manual Sync). Production reuses the exact staging-tested image digests.
-
-```
-feature branch → PR to develop → CI → merge to develop → S2 staging
-S2 verified release → release tag → promote to main → production manual Sync
-```
-
-- For OpenSpec implementation, use one `feature/<change-id>` branch from `develop` and one git worktree per agent session.
-- OpenSpec Gate 1 is a **draft PR** containing only the change folder (and contract files).
-- OpenSpec Gate 2 is the same PR, ready for review.
-- No deployment during a contest window (NFR-A06).
+Keep branch protections, required reviews and CI intact. GitHub Actions owns CI
+and immutable publication. Argo CD reconciles authorized application releases.
+Follow develop → S2 staging → release tag → main → production manual Sync using
+the tested digests. Respect the contest deployment freeze and
+[ADR-0017](../architecture/adr/0017-s2-on-demand-and-application-gitops.md).
+Maintain credential isolation, admission, migration fencing, signed artifacts,
+rollback checks, budget controls and production approvals.
 
 ## 4. Change lifecycle
 
-This lifecycle applies to OpenSpec implementation changes. [ADR-only changes follow §10.](#10-adrs)
-
-| # | Step | Who | Tool | Exit criterion |
-|---|---|---|---|---|
-| 1 | Pick the next unblocked change from the delivery plan; create/assign the GitHub issue | Change owner | GitHub | Dependencies archived |
-| 2 | `git worktree add` on `feature/<change-id>` | Change owner | git | Clean worktree; `scripts/verify.sh` green |
-| 3 | Propose: give the agent the F-xx user stories and acceptance (pasted from the PRD), related NFR IDs and ADRs; run the OpenSpec propose command | Change owner + agent | OpenSpec | `openspec validate <id> --strict` passes |
-| 4 | **Gate 1 — spec review** (checklist §5) on a draft PR | Reviewer (Orchestrator for hotspots / cross-capability) | GitHub | Approved |
-| 5 | Apply in sessions following the `AGENTS.md` protocol; update `progress.md` each session | Change owner + agent | OpenSpec apply | All tasks ticked with evidence; CI green |
-| 6 | Cross-agent review: the **other** agent reviews the diff against the delta spec (Claude Code reviews Codex work and vice versa) | Change owner | Claude Code / Codex | Findings fixed or answered in the PR |
-| 7 | **Gate 2 — PR review** (PR template checklist) | Reviewer | GitHub | Approved; CI green |
-| 8 | Merge to `develop` → immutable image publication → automatic Argo staging reconciliation and application smoke check; no S2 time/session gate. | Pipeline | GitHub Actions | Release published and staging validation recorded |
-| 9 | Archive the change (specs updated) in a follow-up commit on `develop` | Change owner | OpenSpec archive | `openspec/specs` reflects the change |
-| 10 | Close the issue | Change owner | GitHub | — |
-
-### Change size
-
-One verb-object title; 1–2 capabilities (max 3); 5–15 tasks; 1–4 days; one owner. Refactors are separate changes.
+1. **Specify.** Confirm the business outcome and acceptance criteria. For product
+   behaviour use the existing OpenSpec change or propose a scoped change. Read
+   relevant specs, ownership boundaries, ADRs and cited NFRs. Define interfaces
+   before implementation or consumption. Agree on compatibility and failure cases.
+   Pure documentation, workflow maintenance and local refactoring without behaviour
+   changes can use the PR directly. See [standalone ADRs](#10-adrs).
+2. **Implement.** Follow the owning module's conventions. Keep rules in domain
+   and application use cases, dependencies behind ports and composition in the
+   composition root. Gin routers register routes and middleware. Handlers map
+   requests and responses. Preserve service-owned storage, transaction boundaries,
+   outbox and attempt correlation. Use existing generators and shared contracts.
+   Include the UI, persistence, failure handling and tests needed for the slice.
+3. **Verify.** Use targeted checks and `make test-quick` during development.
+   Run applicable formatting, vet, race, contract, architecture, integration and
+   build checks. Cover every changed scenario with a test or a recorded manual
+   result (NFR-D09). Run `openspec validate --all --strict --no-interactive`
+   for OpenSpec changes. Use `make test` when full local coverage is needed.
+   Reuse green trusted CI for equivalent source, configuration and dependencies.
+   Investigate failures and disclose gaps.
+4. **Review.** Use the [PR template](../../.github/pull_request_template.md).
+   Review code and tests against the criteria and risk level. Recheck new deltas
+   and affected dependencies. Reuse accepted unchanged scope unless invalidated.
+   Current candidate coverage and repository approval rules still apply.
+5. **Merge.** Require the slice's criteria, valid contracts, architecture compliance,
+   resolved conflicts and blocking findings, required reviews and green required
+   CI. Keep incomplete behaviour disabled. A dependency needs a compatible
+   implementation or agreed contract for the work at hand. Unrelated archives
+   and paperwork do not block progress.
+6. **Integrate and demonstrate.** Use the authorized pipeline. Verify the critical
+   journey, smoke checks and relevant recovery paths in the appropriate integrated
+   environment. Keep unfinished or unapproved channels disabled. Record remaining
+   limitations and close the issue once its acceptance criteria are met.
 
 ## 5. Gate 1 checklist — spec review
 
-- [ ] Proposal states `Implements: F-xx | Addresses: NFR-xx | Follows: ADR-xxxx`.
-- [ ] Scope matches the PRD feature; nothing added that the PRD does not ask for; non-goals respected.
-- [ ] Delta specs describe behaviour only (no endpoints, tables, class names).
-- [ ] Every scenario is testable.
-- [ ] MODIFIED/REMOVED requirements exist in current specs; no conflict with another in-flight change (`openspec list`).
-- [ ] Design respects referenced NFRs and ADRs.
-- [ ] Interface changes include contract drafts marked BREAKING / NON-BREAKING.
-- [ ] Size within limits; otherwise split.
+Gate 1 is a historical name for checking scope, testable SHALL and WHEN/THEN
+scenarios, conflicts with existing specs, design constraints and contract impact.
+Use `openspec list` and the existing change folder. Mark changed API, event,
+proto and gateway contracts BREAKING or NON-BREAKING. No obligatory draft-only
+PR, task count or separate permission to begin ordinary implementation.
 
 ## 6. Gate 2 checklist — PR review
 
-The Gate 2 checklist is the PR template (`.github/pull_request_template.md`).
+Gate 2 means review of business correctness, architecture, API compatibility,
+authorization, privacy, data integrity, error handling, concurrency, transaction
+semantics, test quality and maintainability. No mandatory external ChatGPT
+verdict, cross-tool ceremony, repeated exact-head packet or review of review
+paperwork. Never self-approve, fabricate approval or bypass a required gate.
 
 ## 7. Definition of done (per change)
 
-These completion criteria apply to OpenSpec implementation changes. [ADR-only changes follow §10.](#10-adrs)
+Done requires accepted business behaviour, compliant architecture, working
+contracts and integration, passing relevant tests and required CI, completed
+review, a verified critical journey and disclosed limitations. A merged change
+can still need integration. A disabled implementation is not live acceptance.
 
-1. Gate 2 approved and merged to `develop`.
-2. Deployed to staging with the required approvals and smoke-tested (planned: M0-13).
-3. Change archived; specs updated.
-4. Doc impact handled (architecture docs, contracts, ADRs).
-5. Issue closed.
+Use OpenSpec task checkboxes for implementation progress. Archive eligible changes
+with the official OpenSpec CLI, review the resulting spec sync and validate
+strictly. Never hand-edit canonical specs. Keep the change active if required
+behaviour is still missing. No separate archive permission, receipt PR or
+post-archive evidence cycle for ordinary features. Respect explicit safety gates
+such as controlled mail delivery, operational readiness and contract publication.
 
-## 8. Agents: Claude Code and Codex
+## 8. Agents and evidence
 
-| Topic | Rule |
-|---|---|
-| Instructions | Both follow `AGENTS.md` (Codex reads it directly; Claude Code reads `CLAUDE.md`, which imports `AGENTS.md`). Agent-specific notes go only in `CLAUDE.md`. |
-| OpenSpec commands | Installed for both tools by `openspec init`; regenerated with `openspec update` after upgrading OpenSpec. |
-| Context | Start with `AGENTS.md` and the module `AGENTS.md`, if one exists. In OpenSpec implementation sessions, also read the change folder and `progress.md`. During implementation, do not read prd.md or frd.md. Read nfr.md only for the NFR IDs cited in the change. At propose time, use only the F-xx section given in the prompt. |
-| Parallelism | One agent session per worktree; never two agents in one worktree. |
-| Autonomous loops | Allowed only for changes with automated tests as the stop condition, with an iteration cap, on a feature branch, outside sandbox, authentication, outbox and production-deployment code. |
-| Reviewing | The agent that wrote the code does not review it; the other tool does (step 6), then a human (Gate 2). |
-| Secrets | Agents never receive production secrets or real user data. |
+Use [AGENTS.md](../../AGENTS.md) for code boundaries. PRs, commits, reviews,
+test reports, deployment history and issue criteria are the default evidence.
+Session notes are optional. No duplicate ledger, source-hash diary, receipt per
+checkpoint or evidence-only commit. Retain existing records and machine inputs
+used for safety, reproducibility, authorization or deployment. Never publish secrets.
+
+Report **FEATURE**, **DONE**, **IMPLEMENTATION**, **TESTS**, **PR / COMMIT**,
+**BLOCKER + PROPOSED SOLUTION** and **NEXT** concisely. Use IN PROGRESS,
+IMPLEMENTED, REVIEW READY, MERGED, INTEGRATED, VERIFIED or BLOCKED. For a blocker,
+give the technical impact and proposed fix. Reserve VERIFIED for demonstrated results.
 
 ## 9. Changing product documents
 
-- PRD/FRD/NFR change only when product scope or quality targets change, by PR reviewed by the Orchestrator.
-- In-flight changes that reference an affected F-xx or NFR-xx are re-checked at their next gate.
-- Product rules move from PRD Appendix A into specs when the first change of that capability is archived.
+Change PRD, FRD and NFR by owner-reviewed PR when product scope or targets change.
+Recheck affected work. Foundation F01–F09 is complete and maintenance-only.
+Preserve accepted artifacts. Limit changes to reproducible product blockers,
+security, correctness or data integrity problems, essential compatibility and
+actual operational failures. Assign new work to product owners.
 
 ## 10. ADRs
 
-- Any decision that is costly to reverse or affects several capabilities gets an ADR (`docs/architecture/adr/NNNN-title.md`).
-- Start at **Proposed**. Maintainers change ADR status through the established review and acceptance process.
-  An ADR may become **Accepted** or **Rejected**, or be **Superseded** later by a newer ADR. Accepted ADRs are immutable.
-- Author ADR-only changes directly in `docs/architecture/adr/`. Submit a draft documentation PR for human review by
-  a reviewer other than the author. Review the ADR and directly affected documentation and run applicable
-  documentation checks.
-- ADR-only completion requires no OpenSpec change, delta specs, `tasks.md`, `progress.md`, OpenSpec
-  propose/apply/archive, or staging deployment. Existing repository-wide CI still applies, including OpenSpec
-  validation where configured. Decision-specific acceptance criteria, required evidence, NFRs and milestone
-  dependencies still apply.
-
-## 11. Cadence
-
-| When | What | Who |
-|---|---|---|
-| Daily (async) | Three lines: done / next / blocked, with change IDs | Everyone |
-| Twice weekly | Gate 1 review slot | Reviewers |
-| Weekly (30 min) | Delivery-plan review; cost burn check; one member runs the fresh-session test (a new agent session must answer: what is this system, how is it organized, how to run it, how to verify it, what is in progress) | Orchestrator + team |
-| Milestone end | Release to production; `canvas.md` refresh; retro; prune outdated rules in `AGENTS.md` | Everyone |
+Use an ADR for decisions costly to reverse or spanning capabilities. Author it
+directly under `docs/architecture/adr/` as Proposed. Obtain independent human
+review through a documentation PR. Maintainers decide acceptance or rejection.
+Accepted ADRs are immutable and can be superseded by a later decision.
+Standalone ADRs require applicable documentation checks, repository CI and
+decision-specific criteria, with no OpenSpec proposal, tasks, progress file,
+archive or staging deployment solely for authorship.
