@@ -71,6 +71,12 @@ spec:
           value: /run/astra/problem-community/tls.crt
         - name: PROBLEM_COMMUNITY_TLS_KEY_FILE
           value: /run/astra/problem-community/tls.key
+        - name: PROBLEM_COMMUNITY_AUTH_ADDRESS
+          value: auth-service.astracode-app.svc:9092
+        - name: PROBLEM_COMMUNITY_AUTH_SERVER_NAME
+          value: auth-service.astracode-app.svc
+        - name: PROBLEM_COMMUNITY_AUTH_CA_FILE
+          value: /run/astra/problem-community/auth-ca.crt
         - name: PROBLEM_COMMUNITY_SUBMISSION_ADDRESS
           value: submission-service.astracode-app.svc:9092
         - name: PROBLEM_COMMUNITY_SUBMISSION_SERVER_NAME
@@ -91,6 +97,8 @@ spec:
             path: tls.crt
           - key: tls.key
             path: tls.key
+          - key: auth-ca.crt
+            path: auth-ca.crt
           - key: submission-ca.crt
             path: submission-ca.crt
 ---
