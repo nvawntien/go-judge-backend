@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
 - ../../base
 - notification.yaml
+- notification-gateway-network.yaml
 labels:
 - pairs:
     astracode.io/environment: s2
@@ -104,7 +105,13 @@ patches:
     \ true\n- op: add\n  path: /template/spec/volumes/-\n  value:\n    name: postgres-tls\n\
     \    secret:\n      defaultMode: 288\n      secretName: postgres-server-tls\n"
 - path: redis-notification.yaml
+- path: notification-gateway.yaml
 configMapGenerator:
+- name: envoy-config
+  namespace: astracode-app
+  behavior: merge
+  files:
+  - envoy.yaml=notification-envoy.prod.yaml
 - name: prometheus-config
   namespace: astracode-app
   behavior: merge

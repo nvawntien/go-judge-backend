@@ -8,7 +8,7 @@
 - [x] 1.7 Document module use and remaining runtime gates; record evidence from module test/race/vet, make test, strict OpenSpec and diffcheck in progress.md.
 
 ## 2. Remaining runtime integration
-- [ ] 2.1 Add learning_db PostgreSQL Store adapter and transactional concurrency tests, then integrate the owning numbered Goose migration; verify PostgreSQL integration suites. Adapter/candidate SQL are the current slice; keep unchecked until numbered migration integration (Codex1, issue #135 proposal learning00001).
+- [x] 2.1 Add learning_db PostgreSQL Store adapter and transactional concurrency tests, then integrate the owning numbered Goose migration; verify PostgreSQL integration suites. Codex1 adopted enrollment9ce7babc onto current develop03443e64, promoting byte-identical00001; actual Goose3.30.0 guarded migration and PostgreSQL/process race suites PASS. See progress.md. Managed deployment remains separate under2.3.
 - [ ] 2.2 Integrate owner-committed practice events, deduplication, backfill and completion outbox after reviewed contracts/runtime prerequisites; verify actual producer/consumer recovery tests (Quiz contract handoff alone is insufficient). Extract the solved-fact write into a transaction-scoped helper before consumer composition; verify owning commit/rollback without nested transactions. This partial refactor does not close2.2. Owner envelope/payload decoding remains a partial source increment, without producer authority, eligibility or durable effects.
 - [ ] 2.3 Add authenticated runtime/read routes and client UI via Codex3, deployment wiring and canonical architecture documentation in coordinated follow-up; verify end-to-end access and Continue Learning flows.
 

@@ -370,6 +370,56 @@ class EdgeTests(unittest.TestCase):
                         self.assertNotIn("x-role", received)
                         self.assertNotIn("x-user-id", received)
 
+    def test_membership_opt_in_routes_and_verified_premium_header(self):
+        profile = self.directory / "membership"
+        subprocess.run(["python3", str(ROOT / "generate.py"), "--membership",
+                        "--output-dir", str(profile)], check=True)
+        self.start_edge("membership", profile / "envoy.prod.yaml", self.runtime_key)
+        own_path = "/api/v1/me/membership"
+        admin_path = "/api/v1/admin/users/sample/membership"
+        for method, path, role in (
+            ("GET", own_path, "user"), ("POST", own_path + "/checkout", "user"),
+            ("GET", admin_path, "admin"), ("POST", admin_path, "admin"),
+            ("DELETE", admin_path, "admin"),
+        ):
+            with self.subTest(method=method, path=path):
+                headers = {"Authorization": "Bearer " + self.token({"role": role})}
+                self.assertEqual(self.request(method, path, headers, mode="prod")[0], 404)
+                self.assertEqual(self.request(method, path, mode="membership")[0], 401)
+                status, _, body = self.request(method, path, headers, mode="membership")
+                self.assertEqual(status, 200)
+                received = json.loads(body)
+                self.assertEqual((received["method"], received["path"], received["service_port"]),
+                                 (method, path, 8081))
+                self.assertEqual({name.lower(): value for name, value in received["headers"].items()}["x-role"], role)
+        self.assertEqual(self.request("PUT", admin_path, mode="membership")[0], 404)
+
+        header = "x-user-premium-until"
+        duplicate_input = [("X-User-Premium-Until", "253402300799"), (header, "100")]
+        for source in ("Cookie", "Authorization"):
+            prefix = "access_token=" if source == "Cookie" else "Bearer "
+            for expiry, expected in (
+                ("1797033600", "1797033600"), ("253402300799", "253402300799"), ("100", "100"),
+                (None, None), (1797033600, None), (True, None), (["1797033600"], None),
+                ("0", None), ("0123", None), ("1e9", None), ("253402300800", None), ("invalid", None),
+            ):
+                with self.subTest(source=source, expiry=expiry):
+                    token = self.token({"premium_until": expiry})
+                    status, body = self.raw_request([(source, prefix + token)] + duplicate_input,
+                                                    "membership", own_path)
+                    self.assertEqual(status, 200)
+                    received = {name.lower(): value for name, value in json.loads(body)["headers"].items()}
+                    self.assertEqual(received.get(header), expected)
+        self.assertEqual(self.raw_request(duplicate_input, "membership", own_path)[0], 401)
+        token = self.token({"premium_until": "1797033600"})
+        credential = [("Cookie", "access_token=" + token)]
+        status, body = self.raw_request(credential + duplicate_input, "membership", "/api/v1/me")
+        self.assertEqual(status, 200)
+        self.assertEqual({k.lower(): v for k, v in json.loads(body)["headers"].items()}[header], "1797033600")
+        status, body = self.raw_request(credential + duplicate_input, "membership", "/api/v1/problems")
+        self.assertEqual(status, 200)
+        self.assertNotIn(header, {name.lower() for name in json.loads(body)["headers"]})
+
     def test_invalid_tokens_fail_closed(self):
         for label, token in [("malformed", "garbage"), ("signature", self.token(secret=b"wrong-key")),
                              ("expired", self.token({"exp": int(time.time()) - 120})),

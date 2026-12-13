@@ -222,7 +222,7 @@ patches:
     "-4"}}]'
 - target:
     kind: Deployment
-    name: auth-service|problem-service|submission-service|website|envoy|judge-worker
+    name: auth-service|problem-service|submission-service|website|judge-worker
   patch: '[{"op": "add", "path": "/metadata/annotations", "value": {"argocd.argoproj.io/sync-wave":
     "0"}}]'
 - target:

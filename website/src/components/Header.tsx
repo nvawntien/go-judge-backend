@@ -13,8 +13,7 @@ import type { Me, Problem, PublicUserSearchItem } from '@/lib/types';
 import { Icon, Logo, Wordmark, buttonStyles } from './ui';
 import { ADMIN_CONSOLE_MIN_ROLE } from './admin/AdminNavigation';
 import { isContributionsWorkspaceUser, roleAtLeast } from './admin/roles';
-import { InboxView } from '@/features/notifications/Inbox';
-import { useNotificationRuntime } from '@/features/notifications/runtime';
+import { NotificationMenu } from '@/features/notifications/NotificationMenu';
 
 const NAV_ITEMS = [
   { label: 'Problems', href: '/problems' },
@@ -32,8 +31,6 @@ export function Header() {
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout } = useAuth();
-  const notifications = useNotificationRuntime();
-  const unreadCount = notifications?.state.unreadCount;
   const { resolved, toggle } = useTheme();
   const { showToast } = useToast();
   const width = useViewportWidth();
@@ -64,7 +61,6 @@ export function Header() {
     setSearchOpen(false);
     setActiveSearchIndex(-1);
   }, []);
-  const notifRef = useDismissable<HTMLDivElement>(menu === 'notif', close);
   const userRef = useDismissable<HTMLDivElement>(menu === 'user', close);
   const searchRef = useDismissable<HTMLDivElement>(searchOpen, closeSearch);
 
@@ -302,81 +298,11 @@ export function Header() {
             {resolved === 'dark' ? <Icon.Sun /> : <Icon.Moon />}
           </button>
 
-          <div style={{ position: 'relative' }} ref={notifRef}>
-            <button
-              type="button"
-              onClick={() => setMenu(menu === 'notif' ? null : 'notif')}
-              aria-label={
-                unreadCount == null ? 'Notifications' : `Notifications (${unreadCount} unread)`
-              }
-              aria-expanded={menu === 'notif'}
-              aria-haspopup={notifications ? 'dialog' : 'menu'}
-              className="ac-hover-surface2-text"
-              style={buttonStyles.iconButton(isMobile ? 44 : 36)}
-            >
-              <Icon.Bell />
-              {unreadCount != null && unreadCount > 0 && (
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    right: 0,
-                    minWidth: 16,
-                    height: 16,
-                    borderRadius: 8,
-                    padding: '0 3px',
-                    background: 'var(--accent)',
-                    color: 'var(--surface)',
-                    fontSize: 10,
-                    lineHeight: '16px',
-                  }}
-                >
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              )}
-            </button>
-            {menu === 'notif' && (
-              <div
-                role={notifications ? 'dialog' : 'menu'}
-                aria-label="Notifications"
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: 44,
-                  width: notifications ? 'min(840px, calc(100vw - 32px))' : 320,
-                  maxHeight: 'calc(100dvh - 100px)',
-                  overflowY: 'auto',
-                  background: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 12,
-                  boxShadow: 'var(--shadow-lg)',
-                  padding: 6,
-                  animation: 'acPop .15s ease',
-                }}
-              >
-                {notifications ? (
-                  <InboxView inbox={notifications} />
-                ) : (
-                  <>
-                    <div style={{ padding: '8px 10px 6px' }}>
-                      <span style={{ fontSize: 13, fontWeight: 600 }}>Notifications</span>
-                    </div>
-                    <p
-                      style={{
-                        margin: 0,
-                        padding: '4px 10px 12px',
-                        fontSize: 12.5,
-                        color: 'var(--text3)',
-                      }}
-                    >
-                      No notifications yet.
-                    </p>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+          <NotificationMenu
+            open={menu === 'notif'}
+            onToggle={() => setMenu(menu === 'notif' ? null : 'notif')}
+            onDismiss={close}
+          />
 
           {user ? (
             <div style={{ position: 'relative' }} ref={userRef}>

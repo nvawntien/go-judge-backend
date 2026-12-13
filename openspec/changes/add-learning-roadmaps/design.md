@@ -63,6 +63,21 @@ ApplySolvedInTx accepts only a caller-owned Tx inside Store.Transact, validates 
 ## Committed practice event decoding
 
 The Learning inbound practice adapter decodes the existing permanent Submission judged and Quiz answered envelopes, binding type/source/topic and Kafka key/subject. Numeric identities retain exact positive int64 tokens; Quiz identity is canonical UUID. It reports the owner's accepted/correct outcome separately from Learning eligibility. Decoding neither authenticates broker delivery nor applies a projection, acknowledges delivery, stores deduplication evidence, backfills history or publishes completion. Task2.2 remains open until those actual owning contracts and integrations are accepted. Unknown optional event fields remain opaque, with bounded payload size and no payload-bearing errors.
+## Central numbered migration and module enrollment
+
+Codex1 allocation in Issue124comment7644945119/135comment7644713847 selects
+learning_db Goose00001. The official migrations/00001_initial_schema.sql is the
+byte-identical corrected151 candidate (SHA256
+1e5edc33802a8f23107079cbe4c5ecfa3227d887edd88e993d0c18a5fd72ebb2), including
+retained-data Down refusal. No behavior/schema rewrite, practice eligibility,
+completion identity or event namespace is introduced. NON-BREAKING enrollment adds
+the existing module to go.work, the existing root verification list and existing
+CI Go matrix only, under the user's explicit central registration assignment.
+Official runtime configuration must use LEARNING_SCHEMA_VERSION=1 with this chain;
+Codex2 retains owning migration-image/database/role/route/image publication and
+GitOps registration. Runtime169 remains owner4's accepted executable, not copied
+or replaced here. Reading DemoA is independent of the separately approved monotonic
+Practice credit policy and its still-required immutable owner-history contracts.
 
 ## Completion storage proposal (task 2.2)
 
@@ -117,3 +132,19 @@ must be reconciled before activation. No Quiz history coverage is claimed.
 For both write paths, compare the current graph before and after the mutation.
 Only newly satisfied keys reach the unique completion insert. Existing ledger
 rows suppress duplicate publication. No historical events are synthesized.
+
+## Enrollment recovery against accepted develop (2026-12-12)
+
+Compared 00001 against accepted #188/#189 at 74fc5daa before merging.
+The reading candidate remains byte-identical SHA256
+1e5edc33802a8f23107079cbe4c5ecfa3227d887edd88e993d0c18a5fd72ebb2.
+NewServer still selects the reading Store and probes its three original tables;
+credit composition remains separate. contracts/completion-storage.sql is SHA256
+955e870addf8bd6655c5483923dc841b948afa2e6394c331f58bd4a16df3f0e8;
+its identities/completions/receipts/retirement trigger and shared Outbox storage
+are additional cutover requirements, not silently folded into 00001. No initial
+version has been merged/applied and actual S2 has no Learning. This recovery
+preserves the proposed split without allocating a credit migration. Preserved actual Goose3.30.0 numbered-chain SQL proof covers these identical
+initial bytes: Up/repeat-Up, empty Down/reapply, retained-data Down refusal
+and unchanged ledger, plus TestLearningPostgres race execution without skips.
+It does not establish credit cutover or staged runtime readiness.

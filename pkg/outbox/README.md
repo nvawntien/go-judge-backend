@@ -1,7 +1,7 @@
 # Isolated transactional outbox primitives
 
 This package is the bounded M1-13 tasks 1.1–1.4 checkpoint. No service uses it yet.
-The [checkpoint evidence](../../openspec/changes/fix-outbox-relay-delivery/bounded-apply-evidence.md)
+The [checkpoint evidence](https://github.com/nvawntien/astracode/blob/3ce3892b413344bd6d76ca0122c281afe1d70165/openspec/changes/fix-outbox-relay-delivery/bounded-apply-evidence.md)
 records executed tests and unexecuted integration requirements. It is not a production relay replacement.
 
 `Registry` fixes producer/kind/type to source, topic, key format and ordering cohort/lane.
@@ -71,7 +71,7 @@ GOTOOLCHAIN=go1.25.8 go vet ./...
 
 ## Revised isolated checkpoint
 
-See [continuation evidence](../../openspec/changes/fix-outbox-relay-delivery/review-continuation.md).
+See [continuation evidence](https://github.com/nvawntien/astracode/blob/3ce3892b413344bd6d76ca0122c281afe1d70165/openspec/changes/fix-outbox-relay-delivery/review-continuation.md).
 Run now has one bounded worker per available slot. It claims one head, delivers/cleans up and immediately checks
 backlog; idle/error paths poll, with no global batch completion barrier. Once remains a finite test/adapter helper.
 Current-generation dispatch reservations must precede PUBLISHED, whose partition/offset must be nonnegative.

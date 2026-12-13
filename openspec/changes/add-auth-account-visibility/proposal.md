@@ -16,4 +16,4 @@ None.
 
 ## Impact
 
-Only new Auth domain/application/reader/test files. Codex1 owns private listener/native mapping and dedicated pool. Codex5/8 retain statement/rating integration. Issue129 records verified claim correlation and separate historical-rating evidence limitation.
+Auth domain/application/reader/test files and one opt-in selector in the existing disposable PostgreSQL runner. The final-sprint continuation supplies the accepted bound Community review-admission observation as well as current Contest visibility; no new public/native contract is generated. Codex1 owns private listener/native mapping and dedicated pool. Codex5/8 retain statement/rating integration. Issue129 records verified claim correlation and separate historical-rating evidence limitation.

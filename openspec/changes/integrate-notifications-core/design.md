@@ -546,3 +546,127 @@ a one-second handshake bound and two-second owned-admission drain before direct
 transport Stop. No additional supervisor or framework is introduced. Shutdown may
 retire an in-flight response; existing recipient reads/request-identity replay remain
 safe. Production dependencies must honor their existing request deadlines.
+
+### Reviewed shared Outbox core adoption — I01 dependency
+
+The final product-sprint directive authorizes central adoption of the independently
+reviewed M1-13 shared core. Current develop74fc5daa has no pkg/outbox. Adopt only the
+12 pinned paths from3ce3892b413344bd6d76ca0122c281afe1d70165, whose tree
+478e59e24495a9045f227c9cb617f534cebc4768 equals reviewed8e13b47d and retained actual
+SQL/evidencef2b46a3a/f0d191ae. All Go implementation/test bytes remain identical;
+README historical links point to that exact owner commit instead of importing
+unaccepted later checkpoint tooling. PR89's f41a checker/proposal/legacy rollout is
+not implicitly adopted or accepted. This is NON-BREAKING shared package enrollment,
+not a service relay replacement or migration/registry activation. Producers still
+supply owning same-primary sql.Tx, catalog/grants and validated immutable mappings;
+ProcessSender packaging/security and real producer/consumer journeys remain explicit
+activation requirements. No new Outbox implementation, event or broker is introduced.
+
+### Moderation consumer binding — I01/I04 source increment
+
+NON-BREAKING runtime binding, no API/event/schema change. Selectively reuse PR100
+63143596 author mapper, owning SQL writer, serial claim processor and focused tests;
+no whole inherited branch, ledger, supervisor or Digest source is imported. Only the
+claim's persistence call gains a two-second operation context. Foundation3's existing
+ApplyFactOnce and Frontier own atomicity, identity/digest consistency and offsets.
+New Sarama glue uses existing pinned1.46.2/broker3.7 protocol/private topology, fixed
+group notification-moderation-v1 and existing astracode.problem.events. Empty/false
+NOTIFICATION_ENABLE_MODERATION constructs nothing; true requires Inbox/Realtime.
+Accepted event artifacts remain single-source docs/architecture/contracts/events;
+image packaging to /app/contracts/events is coordinated with Codex2.
+
+The App owns group cancellation/join and reports terminal worker failure to main.
+Construction/readiness share5s but worker lifetime remains the service context.
+Unavailability is bounded to3attempts; conflict holds stop without skip, including
+racing session cancellation/transport errors. Main exits on failed join before
+shared dependency cleanup. Pre-start clients have asynchronous owned cleanup so a
+slow Close cannot escape startup. Existing SQL/broker supervisors/selectors are
+reused; no new fixture framework or production repair is added. Actual producer
+operation/canonical lookup/Problem relay and lifecycle4–7 cutover remain owner
+handoffs; no direct Inbox insert or synthetic event can satisfy the product demo.
+
+### NON-BREAKING private Community account observation seam (2026-12-12)
+
+Explicit bounded central assignment under I02 adds proto/auth/v1/review_account.proto
+and its generated Go service, a dormant Auth ReviewAccountHandler reusing the
+adopted user.NewReviewAccountObservation, and Problem's outbound.ReviewAccountAuthority
+client adapter. No public User/Membership method, gateway route, event or database
+contract changes. The native request mirrors accountstate.ReviewRequest exactly:
+request_id, author_id, review_id, revision_id (canonical nonzero UUIDs) and purpose
+review-admission-v1. The response binds original_request, eligible and observed_at;
+protobuf Timestamp retains the owning seconds and nanos without clock substitution.
+An authoritative negative requires a successful current owner read; unavailable,
+invalid observation/time, cancellation and transport failures never become a denial.
+Freshness and admission decisions remain in the existing Problem application.
+
+Auth checks completed TLS>=1.2 verified leaf chains and the exact configured Problem
+SPIFFE URI before validating any payload. Missing/unverified TLS is UNAUTHENTICATED;
+a wrong verified workload is PERMISSION_DENIED. Invalid bindings are INVALID_ARGUMENT;
+source/time failures are UNAVAILABLE; cancellation/deadlines preserve context status.
+Each side caps a call at two seconds, preserving any earlier caller deadline and
+rejecting success returned after cancellation. Problem requires secure client roots,
+server name and client credentials, disables retries, performs one bounded RPC and
+rejects nil/malformed timestamps or any changed returned request field. It neither
+caches eligibility nor repairs noncanonical IDs. Errors carry no source cause or PII.
+
+Generated with existing pinned protoc36.1, protoc-gen-go1.36.11 and
+protoc-gen-go-grpc1.6.2. Focused tests reuse EmailRecipient security contexts and its
+mTLS/bufconn test pattern; cover unauthorized-before-payload/source, canonical bindings,
+current eligibility/source failures, exact timestamp precision, deadlines/cancellation,
+and generated RPC over verified TLS. These are source tests, not production acceptance.
+Existing private_server/private_runtime, container registration and dedicated query
+pool provisioning remain unchanged and parent-owned. No listener registers the new
+method, no production activation is authorized, and new source still requires review;
+no inherited or fabricated PASS, I02 completion or deployed readiness is claimed.
+
+### NON-BREAKING private Review runtime registration (existing #204 follow-up)
+
+Native seam 0d371b80 is unchanged and still requires focused source review. The existing
+NewPrivateServer accepts zero or one optional typed ReviewAccountHandler after
+its existing arguments; a Review-only caller passes nil Email and Directory.
+Only selected Email/Review services are registered by runtime selection. Existing
+explicit Email+Directory constructor support is preserved; runtime Directory remains
+off. Static certificate validation, cloned TLS config, shared two-RPC
+non-queuing admission, two-second/earlier call budget, one-second handshake bound
+and corrected two-second drain/forced-stop lifecycle remain the existing path.
+No public Auth/User/Membership registration is changed.
+
+AUTH_PRIVATE_ENABLE_FEATURES remains empty by default and reads no private
+credentials while disabled. Supported explicit values are email-recipient,
+review-account and email-recipient,review-account; other selections fail closed.
+Review-only reads AUTH_PRIVATE_REVIEW_DATABASE_URL and AUTH_PRIVATE_PROBLEM_URI
+plus existing common AUTH_PRIVATE_LISTEN_ADDRESS/TLS_CERT_FILE/TLS_KEY_FILE/
+CLIENT_CA_FILE, never Email's database URL or Notification URI. Email-only does
+not read Review inputs. Both selected features must pass their prerequisites
+before the listener is constructed; no partial startup is offered.
+
+Each enabled feature owns a distinct pool capped at two open/idle connections,
+with a five-minute lifetime. Review never borrows public Auth, reserved Email or
+history-writer capacity. Both use privateConnectionConfig's pinned search_path
+pg_catalog,public, read-only sessions, 2000ms statement/1000ms lock timeouts and
+2s connect timeout, removing DSN options overrides. Startup shares a bounded 5s
+budget and verifies auth_db's current schema version (2). Review composition is
+NewCurrentAccountStateReader -> NewReviewAccountObservation -> ReviewAccountHandler;
+its exact configured Problem SPIFFE identity is checked before payload/source.
+
+Review requires a dedicated login matching current_user/session_user. Startup
+rejects elevated/predefined role membership, public Auth or active Email role
+membership, database/schema/relation ownership membership, database CREATE/TEMP
+or application-schema CREATE. Required grants are column SELECT(id,is_active,
+is_suspended) on public.users and table SELECT on public.goose_db_version.
+Other users columns (including mailbox), other application relations, sequences,
+column/table writes and Goose writes are rejected, including inherited/PUBLIC
+grants. Thus operations must revoke default PUBLIC TEMP if present; runtime
+performs no DDL/grant. Combined configuration rejects duplicate DSN role names
+and checks Review against the actual connected Email role. Cleanup stops the
+listener through its existing lifecycle before closing all owned pools.
+
+Focused SQLMock tests verify schema/role/grant-check failures and sanitized errors,
+not execution of PostgreSQL privilege predicates. Existing mTLS fixtures exercise
+actual Review-only/combined service registration, workload/certificate rejection,
+cancellation and disconnected-reader bounded shutdown. Default-off and Email
+regressions remain covered. No accepted PostgreSQL campaign is repeated and no
+new-role PostgreSQL grant acceptance is claimed; actual dedicated-role privileges,
+real runtime composition/pool isolation and operational activation remain owning
+acceptance limits. Parent owns final wiring, #204 adoption, source review and
+deployment handoff. No production activation, new PASS or task closure is inferred.

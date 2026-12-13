@@ -18,8 +18,42 @@ Owner follow-up authorizes only S2 App TCP443 from0.0.0.0/0, existing staging ho
 
 NON-BREAKING: application API/event/gateway contracts unchanged. Deployment operation changes only. Update deployment architecture, Azure/release runbooks, agent instructions and directly affected CI documentation. Provide suggested owner planning changes without editing owner-maintained plans. Preserve historical acceptance results.
 
+NON-BREAKING S2 activation: after actual private Notification schema3/mTLS/Redis
+readiness, select the accepted generator's five existing Inbox/ticket/SSE routes
+in the staging overlay only. Keep the canonical default profile and S3 off.
+Mount only the dedicated upstream CA and gateway client Secret read-only, preserve
+exact approved PodTemplates and permit only Envoy-to-Notification TCP8084.
+The publisher binds the selected profile's existing log identity like the default
+profile; its immutable receipt remains the GitOps configuration authority. Native
+Sync starts Notification before Envoy. Frontend opt-in is a later increment after
+actual gateway readiness; no new API, producer, consumer, migration or auth contract.
+
 ## Risks
 
 Existing manifests are inactive templates with guarded host launch and cannot simply be auto-synced. Complete and verify a safe cutover before enabling auto-sync. No live production release. Real smoke, subsequent update and rollback remain unchecked until executed.
 
 For on-demand application Pods, native Kubernetes lifecycle replaces only session-bound launch wrappers and host permit volumes. Keep the exact approved PodTemplate/image/placement admission checks, Recreate with one Submission writer, app startup schema checks, secrets isolation, judge hostUsers:false, execution network isolation and all resource limits. Preserve the retained legacy journal as history and stop old managers before ownership changes. Schema-changing desired state must use an ordered native migration Job reusing the existing Goose/coordinator implementation before app activation; no unsupported schema update may auto-activate.
+
+## Owner-authorized emergency isolation continuation
+
+Keep the existing staging Application as the core owner and create a separate
+Notification Application over the same canonical verified snapshot. Each resource
+has one owner; pruning remains disabled. Transfer Notification tracking only while
+its old operation is stopped and selected automation is held, then restore both
+automated sync and self-heal. This supersedes the earlier Notification-before-Envoy
+activation dependency. Retained Secrets and PVCs do not move or get recreated.
+
+The existing coordinator verifies the entire artifact, locks only selected owning
+databases and determines actual schema changes before scoped quiescence. Core
+selects Auth/Problem/Submission; Notification selects its own database. Unchanged
+schemas reconcile grants without scaling any workload. A Problem migration stops
+Problem, Submission and Judge; no owning migration stops Website or Envoy.
+
+The protected bootstrap installs the authoritative grant function separately from
+Goose migration history. Correct that function through the existing owner boundary;
+shipping a migration image alone cannot replace an older installed function.
+Notification tables use explicit compatible read grants, private guard table and
+column ACL cleanup, and only the approved position-lock EXECUTE grant. Released
+migration bytes remain immutable. Argo operations use the existing controller's
+bounded timeout and refresh-on-retry, with supported operation termination for
+manual recovery. No new controller or deployment framework is introduced.

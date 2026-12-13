@@ -54,3 +54,18 @@ frontend flag and gateway profile unchanged until backend readiness is verified.
 Codex1/8 retain paused consumer/migration/producer ownership. Production remains
 manual and unreleased; S3 remains deferred. Do not restore legacy deployment or
 weaken CI to work around a failed check.
+
+### Notification gateway activation
+
+After private backend readiness, the S2 overlay selects the existing generator's
+Notification mTLS profile in `infra/kubernetes/overlays/staging/notification-envoy.prod.yaml`.
+Regenerate that file from `python3 envoy/generate.py --notifications --output-dir <temporary-directory>`
+when its accepted generator changes; copy only the generated production bootstrap.
+The focused gateway regression checks exact generator equivalence, selected
+published log identity, private credential mounts, approved templates and S3 isolation.
+The default bootstrap remains off. Argo starts the backend at wave0 and Envoy at
+wave1; the immutable receipt supplies the actual selected ConfigMap. Dedicated
+upstream CA and gateway client Secrets are read-only and independent of the
+loopback probe, ticket key and server key. Frontend build opt-in follows an actual
+authenticated gateway/ticket/SSE smoke; Email and unavailable event consumers stay
+disabled. No owning schema or business-event acceptance is inferred.

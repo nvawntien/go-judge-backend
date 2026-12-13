@@ -2,7 +2,6 @@ package stream
 
 import (
 	"context"
-	"errors"
 	"sync"
 	"time"
 
@@ -15,7 +14,7 @@ import (
 
 const subscribeAuthorizationTimeout = 5 * time.Second
 
-var ErrCapacity = errors.New("notification stream capacity reached")
+var _ outbound.StreamSubscriber = (*Hub)(nil)
 
 type VersionReader interface {
 	Versions(context.Context, []uuid.UUID) (map[uuid.UUID]int64, error)
@@ -92,7 +91,7 @@ type Subscription struct {
 
 // Subscribe starts after the subscriber's own authoritative snapshot. Comparing
 // every poll to this cursor also catches commits between snapshot and registration.
-func (h *Hub) Subscribe(ctx context.Context, actor auth.Actor, after int64) (*Subscription, error) {
+func (h *Hub) Subscribe(ctx context.Context, actor auth.Actor, after int64) (outbound.StreamSubscription, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -118,7 +117,7 @@ func (h *Hub) Subscribe(ctx context.Context, actor auth.Actor, after int64) (*Su
 	}
 	group := h.groups[actor.UserID]
 	if h.count >= h.limits.Connections || (group != nil && len(group.subs) >= h.limits.PerOwner) {
-		return nil, ErrCapacity
+		return nil, outbound.ErrStreamCapacity
 	}
 	if group == nil {
 		group = &ownerGroup{subs: make(map[*Subscription]struct{})}

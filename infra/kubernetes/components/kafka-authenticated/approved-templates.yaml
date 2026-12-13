@@ -1,0 +1,294 @@
+- source:
+    kind: Deployment
+    name: kafka
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=kafka].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-kafka
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=kafka].env
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: kafka
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=kafka].volumeMounts
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-kafka
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=kafka].volumeMounts
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: kafka
+    namespace: astracode-app
+    fieldPath: spec.template.spec.volumes
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-kafka
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.volumes
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: submission-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=submission-service].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-submission-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=submission-service].env
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: submission-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=submission-service].volumeMounts
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-submission-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=submission-service].volumeMounts
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: submission-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.volumes
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-submission-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.volumes
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: submission-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.securityContext
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-submission-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.securityContext
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: judge-worker
+    namespace: astracode-judge
+    fieldPath: spec.template.spec.containers.[name=judge-worker].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-judge-worker
+      namespace: astracode-judge
+    fieldPaths:
+    - template.spec.containers.[name=judge-worker].env
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: judge-worker
+    namespace: astracode-judge
+    fieldPath: spec.template.spec.containers.[name=judge-worker].volumeMounts
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-judge-worker
+      namespace: astracode-judge
+    fieldPaths:
+    - template.spec.containers.[name=judge-worker].volumeMounts
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: judge-worker
+    namespace: astracode-judge
+    fieldPath: spec.template.spec.volumes
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-judge-worker
+      namespace: astracode-judge
+    fieldPaths:
+    - template.spec.volumes
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: problem-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=problem-service].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-problem-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=problem-service].env
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: problem-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=problem-service].volumeMounts
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-problem-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=problem-service].volumeMounts
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: problem-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.volumes
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-problem-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.volumes
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: problem-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.securityContext
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-problem-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.securityContext
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: notification-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=notification-service].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-notification-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=notification-service].env
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: notification-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=notification-service].volumeMounts
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-notification-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=notification-service].volumeMounts
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: notification-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.volumes
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-notification-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.volumes
+    options:
+      create: true
+- source:
+    kind: Job
+    name: kafka-init
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=kafka-init].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-kafka-init
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=kafka-init].env
+    options:
+      create: true
+- source:
+    kind: Job
+    name: kafka-init
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=kafka-init].volumeMounts
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-kafka-init
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=kafka-init].volumeMounts
+    options:
+      create: true
+- source:
+    kind: Job
+    name: kafka-init
+    namespace: astracode-app
+    fieldPath: spec.template.spec.volumes
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-kafka-init
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.volumes
+    options:
+      create: true
+- source:
+    kind: Job
+    name: kafka-init
+    namespace: astracode-app
+    fieldPath: spec.template.spec.securityContext
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-kafka-init
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.securityContext
+    options:
+      create: true

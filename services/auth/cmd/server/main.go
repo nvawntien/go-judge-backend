@@ -30,15 +30,17 @@ func main() {
 
 	pkglogger.ConfigureIdentity(cfg, "auth-service", version)
 	bootstrap = pkglogger.NewLogger(cfg.Logger, "release")
-	private, closePrivate, err := container.NewPrivateRuntime(context.Background(), cfg.Database.User, os.Getenv)
-	if err != nil {
-		bootstrap.Fatal("Service initialization failed", zap.String("error_type", "private_configuration"))
-	}
-	defer closePrivate()
 	app, err := InitializeApp(cfg)
 	if err != nil {
 		bootstrap.Fatal("Service initialization failed", zap.String("error_type", "configuration"))
 	}
+	// Both graphs are constructed before Run serves any traffic. Reuse the
+	// configured process logger/registry rather than detached private metrics.
+	private, closePrivate, err := container.NewPrivateRuntimeWithObservability(context.Background(), cfg.Database.User, os.Getenv, app.Logger, app.Registry)
+	if err != nil {
+		bootstrap.Fatal("Service initialization failed", zap.String("error_type", "private_configuration"))
+	}
+	defer closePrivate()
 
 	app.PrivateGRPC = private
 	if err := app.Run(); err != nil {

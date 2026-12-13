@@ -32,6 +32,7 @@ jobs:
           - services/problem
           - services/submission
           - services/notification
+          - services/learning
           - workers/judge
     steps:
       - name: Check out repository
@@ -281,6 +282,7 @@ jobs:
           python3 scripts/deploy-release-transition_test.py
           python3 -B scripts/release/test_policy.py
           python3 -B scripts/release/test_gitops.py
+          python3 -B scripts/release/test_notification_gateway.py
           python3 -B infra/kubernetes/tests/test-native-telemetry.py
           PYTHONPATH=infra/azure/lifecycle:scripts/release python3 -B scripts/release/test_notification_release.py
           PYTHONPATH=infra/azure/lifecycle:scripts/release python3 -B scripts/release/test_v3_compatibility.py
@@ -292,14 +294,7 @@ jobs:
           PYTHONPATH=infra/azure/lifecycle:infra/postgres/managed:scripts/release python3 -B -m unittest discover -s infra/azure/lifecycle -p 'test_*.py'
           bash scripts/deploy-judge-node_test.sh
 
-          grep -Fqx 'readonly KAFKA_READY_MAX_ATTEMPTS=30' infra/kafka/kafka-init.sh
-          grep -Fqx 'readonly KAFKA_READY_RETRY_SECONDS=2' infra/kafka/kafka-init.sh
-          grep -Fq 'for ((attempt = 1; attempt <= KAFKA_READY_MAX_ATTEMPTS; attempt++)); do' infra/kafka/kafka-init.sh
-          # The assertions intentionally compare literal shell source.
-          # shellcheck disable=SC2016
-          grep -Fq '"$KAFKA_TOPICS_COMMAND" --bootstrap-server "$KAFKA_BOOTSTRAP_SERVER" --list' infra/kafka/kafka-init.sh
-          grep -Fq 'Kafka did not become protocol-ready' infra/kafka/kafka-init.sh
-          grep -Fqx 'wait_for_kafka_protocol || exit 1' infra/kafka/kafka-init.sh
+          bash infra/kafka/test-kafka-init.sh
 
           activation="$(sed -n '/^activate() {/,/^}/p' scripts/deploy-app-node.sh)"
           # shellcheck disable=SC2016

@@ -233,8 +233,13 @@ These are distinct durable transitions owned by Contest:
    evidence that all previously admitted submissions have committed or received their verdicts.
 2. **Finalize standings:** reconcile admission evidence against actual Submission commits, account for every
    accepted submission and resolve applicable attempts before fixing a standings revision. Broker silence, an
-   empty queue, wall-clock closure or a local projection alone cannot prove completeness. M2-01 defines durable
-   completion evidence and bounded reconciliation/recovery; unresolved work keeps finalization visibly pending.
+   empty queue, wall-clock closure or a local projection alone cannot prove completeness. After durable admission
+   closure, Submission owns one coherent, immutable, durable snapshot of the complete admitted set and its
+   applicable terminal attempt revisions at one authoritative cutoff. Each operation must be authoritatively
+   committed or aborted; uncertainty keeps finalization visibly pending. Independent reconciliation batches do
+   not constitute this snapshot. Retries recover the same snapshot identity and content. Contest fixes and
+   persists a final standings revision against that exact snapshot. This does not fence all Submission/rejudge
+   writers or introduce distributed locks, cross-service transactions or another event pipeline.
 3. **Complete rating:** under NFR-R03, normal rating changes apply **at most once per contest**, guarded durably
    at contest scope with rating/history effects, not merely by job identity. Different job identities, duplicate
    triggers, concurrent workers, restarts and repeated computations for that contest cannot apply another normal
@@ -260,10 +265,12 @@ replaces that submission's projected contribution;
 duplicate or stale results cannot add another solve or wrong attempt. M2-01 defines attempt ordering/reconciliation
 metadata with M1-06, preserving existing stale-result rejection before any judged event is emitted.
 
-Rejudging or eligibility changes after finalization must surface as explicit reconciliation work against the
-identified standings/rating revisions, never silently mutate finalized ratings. Whether to reopen standings or
-recompute ratings, who approves it and what users see are unresolved product correction choices for Orchestrator
-review in M2-01/M2-03. This ADR neither invents a correction policy nor authorizes silently dropping late work.
+Orchestrator decision (2026-12-11, Option 1; Issue #129): later rejudges or eligibility changes create durable,
+explicit pending correction work referencing the affected finalized standings/rating revisions and owning
+snapshot. Do not automatically reopen standings, recompute ELO or discard late contradictory facts. Pending
+corrections must remain identifiable for administrators. Correction approval and execution UI are deferred until
+the essential Contest journey is complete; this decision authorizes neither automatic correction execution nor
+a second normal rating application. Rating remains at most once per contest as specified above.
 
 M2-01 can complete admission, result reconciliation and standings finalization with rating unavailable/not yet
 implemented. It must not report rating completion falsely. Coordinate separate completion semantics with M1-06:
@@ -426,8 +433,8 @@ Documentation:
   rules: DSA-only contests, registration/late join, start-time statement visibility, solved-descending and
   penalty-ascending ranking with five minutes per wrong attempt before acceptance, no leaderboard freeze,
   Codeforces-style rating initially 1500 and stated rating exclusions. Preserve them. Exact tied-rank semantics,
-  wrong-attempt verdict categories, cancellation visibility and post-finalization correction policy require
-  owning-change/Orchestrator review where not already specified; they are not chosen by this ADR.
+  wrong-attempt verdict categories and cancellation visibility require owning-change/Orchestrator review where
+  not already specified. The Orchestrator selected the finalization/correction policy recorded in §3.3.
 
 ## Dependency review and milestone handoffs
 

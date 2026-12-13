@@ -149,6 +149,47 @@ def exercise(render):
     restored = json.loads(kubectl("-n", "astracode-judge", "get", "podtemplate", "approved-judge-worker", "-o", "json").stdout)
     restored["template"] = template["template"]
     kubectl("replace", "-f", "-", obj=restored)
+    notification = next((d for d in docs if d["kind"] == "Deployment" and d["metadata"]["name"] == "notification-service"), None)
+    if notification is not None:
+        retiring_notification = copy.deepcopy(notification)
+        retiring_notification["kind"] = "ReplicaSet"
+        retiring_notification["metadata"].setdefault("labels", {})["app.kubernetes.io/name"] = "notification-service"
+        retiring_notification["metadata"].update(name="notification-retirement-fixture", ownerReferences=[{
+            "apiVersion": "apps/v1", "kind": "Deployment", "name": "notification-service",
+            "uid": "00000000-0000-4000-8000-000000000002", "controller": True,
+        }])
+        retiring_notification["spec"].pop("strategy", None)
+        retiring_notification["spec"]["replicas"] = 1
+        kubectl("create", "-f", "-", obj=retiring_notification)
+        current_notification = json.loads(kubectl("-n", "astracode-app", "get", "replicaset", "notification-retirement-fixture", "-o", "json").stdout)
+        approved_notification = json.loads(kubectl("-n", "astracode-app", "get", "podtemplate", "approved-notification-service", "-o", "json").stdout)
+        changed_notification = copy.deepcopy(approved_notification)
+        changed_notification["template"]["spec"]["containers"][0]["image"] = "offline.invalid/new-reference@sha256:" + "0" * 64
+        kubectl("replace", "-f", "-", obj=changed_notification)
+        old_pod = {"apiVersion": "v1", "kind": "Pod", **copy.deepcopy(notification["spec"]["template"])}
+        old_pod["metadata"].update(name="old-notification-template", namespace="astracode-app")
+        for _ in range(60):
+            result = kubectl("create", "--dry-run=server", "-f", "-", obj=old_pod, success=False)
+            if result.returncode and "ValidatingAdmissionPolicy" in result.stderr:
+                break
+            time.sleep(0.1)
+        else:
+            raise AssertionError("New approved Notification image was not enforced")
+        current_notification["spec"]["replicas"] = 0
+        kubectl("replace", "--dry-run=server", "-f", "-", obj=current_notification)
+        for mutate in (
+            lambda x: x["spec"].update(replicas=2),
+            lambda x: x["spec"]["template"]["spec"]["containers"][0].update(image="offline.invalid/unapproved:latest"),
+            lambda x: x["metadata"]["ownerReferences"][0].update(name="other"),
+        ):
+            invalid = copy.deepcopy(current_notification)
+            mutate(invalid)
+            result = kubectl("replace", "--dry-run=server", "-f", "-", obj=invalid, success=False)
+            if not result.returncode or "ValidatingAdmissionPolicy" not in result.stderr:
+                raise AssertionError("Notification retirement admitted an unauthorized change: " + result.stderr)
+        restored_notification = json.loads(kubectl("-n", "astracode-app", "get", "podtemplate", "approved-notification-service", "-o", "json").stdout)
+        restored_notification["template"] = approved_notification["template"]
+        kubectl("replace", "-f", "-", obj=restored_notification)
     pod["spec"]["containers"][0]["securityContext"] = {"privileged": True}
     check(pod, denied=True)
     for ns in ("astracode-app", "astracode-judge"):

@@ -515,19 +515,13 @@ func smtpTestPausedChild(t *testing.T, helper string) {
 					ctx, cancel = context.WithTimeout(context.Background(), 2*time.Second)
 				}
 				defer cancel()
-				type response struct {
-					outcome outbound.MailOutcome
-					err     error
-				}
-				returned := make(chan response, 1)
+				returned := make(chan smtpPausedResponse, 1)
 				go func() {
 					got, err := adapter.SendBounded(ctx, smtpTestFence(), smtpTestMessage())
-					returned <- response{got, err}
+					returned <- smtpPausedResponse{got, err}
 				}()
-				select {
-				case <-reached:
-				case <-time.After(3 * time.Second):
-					t.Fatal("child never reached relay")
+				if err := smtpWaitPausedRelay(ctx, reached, relay, returned); err != nil {
+					t.Fatal(err)
 				}
 				pid := smtpChildPID(t, helper)
 				// Also contain the deliberately stopped child if an assertion aborts.
@@ -581,7 +575,7 @@ func smtpWaitProcessState(t *testing.T, pid int, matches func(string) bool, desc
 	for {
 		raw, err := os.ReadFile(fmt.Sprintf("/proc/%d/status", pid))
 		state := ""
-		if errors.Is(err, os.ErrNotExist) {
+		if smtpProcessStatusGone(err) {
 			state = "gone"
 		} else if err != nil {
 			t.Fatal(err)
@@ -908,4 +902,10 @@ func smtpTestParentDeath(t *testing.T, helper string) {
 	// It is now an orphan: PID 1 owns reaping. A zombie cannot execute, resume or
 	// hold the socket, and Wait4 here would say nothing about that nonchild's reap.
 	smtpWaitProcessState(t, pid, func(state string) bool { return state == "gone" || state == "Z" }, "dead or orphan zombie")
+}
+
+// Only actual process-disappearance errors from the expected /proc PID count as
+// termination. Other read failures must still fail the observation.
+func smtpProcessStatusGone(err error) bool {
+	return errors.Is(err, os.ErrNotExist) || errors.Is(err, syscall.ESRCH)
 }

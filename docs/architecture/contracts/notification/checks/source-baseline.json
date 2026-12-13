@@ -37,7 +37,7 @@
   },
   "accepted_adrs": {
     "docs/architecture/adr/0005-api-and-event-conventions.md": "c72829518152b3a9d51aad5c3540abaed86efbadd453d067835548af2369d88f",
-    "docs/architecture/adr/0007-service-boundaries-and-data-ownership.md": "d41561be0a2e3657b4873c7b535db05fbbe137485fdb7e6228eb4c284b925b03",
+    "docs/architecture/adr/0007-service-boundaries-and-data-ownership.md": "4bf8a5f102956512b7dc57d3394a073c35d6c80bdab17099b5637c655dbd7181",
     "docs/architecture/adr/0009-email-delivery.md": "1ed2c0ae8e8a5ef2f2d283250b261cec830cff953f9cb7bc7c6905e5a170adc5",
     "docs/architecture/adr/0011-local-goose-migrations.md": "61ea940bd05b68466ded6015f8eccf6b7d7401a843d69949ab3806eabcecb7fd",
     "docs/architecture/adr/0014-contest-reminder-authorization.md": "c89f89caa2adb273653bb4236692ba20a2b367056ed80536210d8ccc9b9fecc0"

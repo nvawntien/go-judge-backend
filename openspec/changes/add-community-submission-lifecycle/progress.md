@@ -1,22 +1,23 @@
-# Community Quiz draft persistence
+# progress.md — add-community-submission-lifecycle
 
-## Current scope
-- Task8.4 draft-only owning persistence, from PR181 8614e22e plus develop via 6105a093. All parent source/provenance retained.
-- NewQuizDraftStore(primary *sql.DB).Save(ctx, verifiedAuthorID, quizID, expectedRevisionID, QuizRevision) implements outbound.QuizDraftStore.
-- Application/HTTP remains Codex7. Caller supplies verified author identity and server-issued canonical identities, never browser ownership claims.
-- Empty expected revision creates revision1. Update requires exact current draft and next revision number. Identical retries compare original payload and predecessor identity.
-- Author then content then Quiz locks, existing immutable NewQuizRevisionWriter, same transaction for anchors/payload/pointer. No admission, precheck or approval creation.
-- Hidden/deleted/non-DSA/foreign content and live submitted revisions deny edits. Existing published/current-review pointers remain retained.
+## Quiz draft adoption in PR198
 
-## Evidence
-- Go1.25.8 make test-quick PASS, 39 strict OpenSpec items. Problem module tests/race/vet passed.
-- TestQuizDraftPostgres PASS against disposable PG15.6, non-owner problem_fixture, existing released schema and externally installed lifecycle4–7/Quiz candidate. No runtime DDL.
-- Actual create/update, concurrent identical retry, foreign identity, stale revision, changed payload, skipped revision, hidden/deleted denial, immutable collision rollback and cancellation checked.
-- Synthetic admission used only to verify real live-review edit rejection. No authoritative eligibility or product demo inferred.
-- NODE_OPTIONS=--no-experimental-webstorage Go1.25.8 make test PASS:915 frontend tests/48 files, build, Go/race/vet, Compose and39 strict OpenSpec items. Existing frontend lint warnings remain. Logs: home-cache quiz-draft-full.log and quiz-draft-sql/tests.log.
+- PR204 merge c722cb1d already contains the exact PR198 implementation commit 74fc1039e84de23143e5d4cee4a26ab4647d37aa. All three Quiz draft Go files match develop at 5e565d51. The only outstanding difference from PR198 head 06f616ed was its verification record.
+- Retained TestQuizDraftPostgres passed against the isolated PostgreSQL 15.6 candidate with the restricted fixture role. It covered create/update, concurrent retry, foreign and stale bindings, immutable collision rollback, cancellation and edit refusal under synthetic live review. Original Go 1.25.8 make test passed with 915 website tests and 39 strict OpenSpec items. See PR198 comment 7650312901. No repeat fixture or real admission claim.
+- This reconciliation preserves the later owning evidence below. Acceptance of current managed privileges, end-to-end moderation and genuine Notification delivery remains separate under tasks 16.2 and 16.3.
 
-## Dependencies
-- Reuses lifecycle4/5 and Quiz candidate is_hidden. Codex1 owns official promotion, startup checks and runtime grants. No new migration/config/proto/event/route.
-- Runtime needs SELECT/INSERT on anchors/revisions/author locks and UPDATE on draft pointers, with existing immutable guards. No DDL/TRUNCATE or trigger bypass.
-- Issue128 draft boundary7650210099 and separate admission adoption7650229804. Task8.4 remains open for full owning workflow/runtime.
-- PR198 owned source74fc1039e84de23143e5d4cee4a26ab4647d37aa. SOURCE READY, designated review and hosted CI pending. Not MERGED, STAGED or DEMO VERIFIED.
+## Current checkpoint
+- Codex7 is Notification Tech Lead per Issue94/7655619905. P0 is the real Quiz draft, admission, Pending, moderation decision and author Notification. Codex4 owns the Problem executable/producer; Codex15 owns deployment; Codex2 owns authenticated Kafka.
+- PR204 retained contributor/PG source, corrected D01, existing OpenAPI and reviewed history. Reused exact Submission observer source 794a17bb via c7ce08ba. D02 transport/client/server and dedicated Submission startup are included via babc4eef; no production routes are enabled.
+- Protected read-only readback Issue94/7655700851 proved Problem Goose history 0–2. Codex4 retired unused Membership 00008 reservation Issue94/7655674276. Source prefix 5b87f322 retains released 1/2 and lifecycle 3–7, uses atomic owner-only backfill in 00007 and adds the existing Quiz visibility line at 00008. Attempt storage 00009 and recovery 00010 stay separate.
+- Existing draft validation and immutable frozen Quiz-v1 binding make a terminal structural failure unreachable for canonical valid input. Operational failures roll back completion, preserving the reservation and stable commands. Issue97/7655543545 records the distinction from full Digest and Problem Judge coverage.
+
+## Verification
+- Focused Go1.25.8 D01/D02 auth/binding/mTLS/runtime tests, race and vet passed. Generated D02 with protoc36.1, protoc-gen-go1.36.11, protoc-gen-go-grpc1.6.2; regenerated Submission Wire v0.7.0. Problem migration guard compiles and focused Problem tests passed.
+- Integrated e394dc07 make test PASS (920 frontend tests, production build, Go/race/vet, Compose, 40 strict OpenSpec). Hosted PostgreSQL job150711753108 applied Problem 00001–00008 successfully and passed the general Problem concurrency suites. It then exposed the legacy content-track inventory fixture's unbounded migration setup. That fixture is now pinned to its original Problem2/Submission1 contract; no inventory policy was weakened.
+- Draft source and combined review scopes remain separate from archived historical SQL. No new managed SQL, authoritative grant verification, staging Quiz or genuine event acceptance is claimed.
+
+## Remaining
+- Review actual numbered prefix, managed catalog/grants and retained 2→8 data/rollback under exact authorized fixture. Shared owner.sql slot and independent service-specific hunks are recorded in Issue94/7655817826.
+- Bind the Problem executable, authenticated D01/D02 and producer with Codex4, then Codex15 deploys through existing immutable release path when the authenticated broker and Notification consumer are ready.
+- Verify normal User has genuinely earned five distinct current Accepted Problems; use a separate Moderator and track the same committed decision through Outbox, Kafka, Inbox, SSE and browser. Keep 8.4/8.5, Quiz7.2 and runtime acceptance open.

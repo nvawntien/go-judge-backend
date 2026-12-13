@@ -94,3 +94,34 @@ generic local-path storage. Component size/age retention does not replace the
 filesystem hard bound. The [baseline guide](../architecture/reliability-observability.md)
 records exact paths, setup/reuse/retirement and evidence status; no installed S2
 filesystem is implied by the manifests or local fixtures.
+
+## Contest-owned persistence
+
+The standalone Contest module uses `database/sql` against **contest_db** only.
+Its [initial owning migration](../../services/contest/migrations/00001_initial_schema.sql)
+is Goose00001 with expected schema1; the initial root Compose database/migration
+inventory remains unchanged until platform registration. Runtime executes no DDL.
+The new owning migrations image pins official Goose3.30.0; evidence history is
+forward-only and Down refuses atomically.
+
+Stable Contest/schedule/registration/reminder tables reuse the accepted authority
+schema. `contest_metadata` owns drafts and titles. `contest_admissions` binds
+unique operation/submission identities to registration, schedule and trusted time;
+Problem/Submission numeric IDs remain int64, UUID identities stay separate.
+`contest_submission_projections` replaces current attempts; `contest_judged_receipts`
+deduplicates facts including known-field fingerprints. Invalid/conflicting Kafka
+records retain only topic/partition/offset/digest/category in
+`contest_rejected_events`, not raw message content.
+
+The Contest JSON body persists admission closure and the stable owning snapshot
+request UUID; no schema DDL or additional migration is required for these fields.
+`contest_result_states` freezes standings/rating-input identity and snapshot cutoff;
+`contest_admission_reconciliations` retains each owning snapshot/fenced operation.
+Final result, evidence and existing standings-finalized outbox publication commit
+atomically. Final result/projection/admission/registration writes are guarded;
+post-cutoff observations and subsequent applicable/contradictory judgments become
+immutable `contest_result_corrections` with pending status and affected standings,
+snapshot and rating-input references. Trusted Admins have a paginated read path.
+Shared Outbox tables reuse pkg/outbox's owning table contract. Rating application,
+combined rating completion and new cross-service schema requirements remain
+separate; no Auth/Problem/Submission table is read directly by Contest.

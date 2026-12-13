@@ -6,6 +6,7 @@ use (
 	./services/problem
 	./services/submission
 	./services/notification
+	./services/learning
 	./tools/benchmark/judge
 	./workers/judge
 )

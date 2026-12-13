@@ -37,6 +37,12 @@ func TestManagedRuntimeRoleSQL(t *testing.T) {
 		{"owner_membership", "GRANT notification_owner TO notification_service", false},
 		{"schema_ddl", "GRANT CREATE ON SCHEMA public TO notification_runtime", false},
 		{"goose_mutation", "GRANT UPDATE ON goose_db_version TO notification_runtime", false},
+		{"coordination_guard_read", "GRANT SELECT ON notification_position_guards TO notification_runtime", false},
+		{"coordination_guard_mutation", "GRANT UPDATE(offset_value) ON notification_position_guards TO notification_service", false},
+		{"coordination_recovery_mutation", "GRANT INSERT ON event_conflict_recoveries TO notification_runtime", false},
+		{"digest_directory_mutation", "GRANT UPDATE(recipient_id) ON digest_directory_members TO notification_runtime", false},
+		{"coordination_public_execute", "GRANT EXECUTE ON FUNCTION notification_lock_position(text,integer,bigint) TO PUBLIC", false},
+		{"coordination_missing_execute", "REVOKE EXECUTE ON FUNCTION notification_lock_position(text,integer,bigint) FROM notification_runtime", false},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			tx, err := pool.Begin(ctx)
@@ -44,6 +50,11 @@ func TestManagedRuntimeRoleSQL(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer tx.Rollback(ctx)
+			// The fixture also has a separate loopback login. Managed startup
+			// accepts only the owning runtime group's execute grant.
+			if _, err = tx.Exec(ctx, "REVOKE EXECUTE ON FUNCTION notification_lock_position(text,integer,bigint) FROM notification_app"); err != nil {
+				t.Fatal(err)
+			}
 			if test.change != "" {
 				if _, err = tx.Exec(ctx, test.change); err != nil {
 					t.Fatal(err)

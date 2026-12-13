@@ -41,9 +41,47 @@ for path in paths:
         assert Draft202012Validator(schemas[name]).is_valid(value) == expected, (path, name)
         assertions += 1
     operations = [operation for methods in document['paths'].values() for operation in methods.values()]
-    assert len(operations) == len({operation['operationId'] for operation in operations}) == 15
+    expected_operations = 17 if path == paths[0] else 15
+    assert len(operations) == len({operation['operationId'] for operation in operations}) == expected_operations
     for operation in operations:
         assert not operation['security'] or operation['security'] == [
             {'gatewayCookie': []}, {'gatewayBearer': []}]
-    print(f'PASS {path.relative_to(root)}: formal OpenAPI, local refs, 15 operations/auth alternatives')
+    if path == paths[0]:
+        authoring = [('/api/v1/quizzes/{quiz_id}/draft', 'put', 'CommunityQuizDraft'),
+                     ('/api/v1/quizzes/{quiz_id}/reviews', 'post', 'CommunityQuizReview')]
+        for route, method, name in authoring:
+            operation = expanded['paths'][route][method]
+            assert operation['x-default-registration'] is False
+            body = operation['requestBody']['content']['application/json']['example']
+            fixture = operation['responses']['200']['content']['application/json']
+            assert Draft202012Validator(fixture['schema']).is_valid(fixture['example'])
+            assertions += 1
+            cases = [(body, True), ({**body, 'actor_id': 'untrusted'}, False)]
+            for key in body:
+                cases += [({**body, key: None}, False),
+                          ({k: v for k, v in body.items() if k != key}, False)]
+            for response in operation['responses'].values():
+                assert response['headers']['Cache-Control']['schema']['const'] == 'no-store'
+            if name == 'CommunityQuizDraft':
+                assert schemas[name]['x-runtime-validation']
+                # JSON Schema character lengths cannot enforce normalized UTF8 byte budgets;
+                # the formal contract explicitly leaves these to the owning validator.
+                cases += [({**body, 'revision_number': value}, False)
+                          for value in [1, '0', '01', '-1', '1e2']]
+                cases += [({**body, 'options': value}, False)
+                          for value in [[], ['A', 'B', 'C'], ['A', 'A', 'C', 'D']]]
+                cases += [({**body, 'correct_option': value}, False) for value in [0, 5, '1']]
+                cases += [({**body, 'expected_revision_id': ''}, True)]
+            else:
+                cases += [({**body, 'review_id': value}, False)
+                          for value in ['00000000-0000-0000-0000-000000000000',
+                                        'not-an-id', 'AAAAAAAA-0000-0000-0000-000000000001']]
+            for value, expected in cases:
+                assert Draft202012Validator(schemas[name]).is_valid(value) == expected, (path, name, value)
+                assertions += 1
+            # Response references cannot leak a private question, key or explanation.
+            leaked = {**fixture['example'], 'data': {**fixture['example']['data'], 'explanation': 'private'}}
+            assert not Draft202012Validator(fixture['schema']).is_valid(leaked)
+            assertions += 1
+    print(f'PASS {path.relative_to(root)}: formal OpenAPI, local refs, {expected_operations} operations/auth alternatives')
 print(f'PASS {assertions} synthetic schema assertions (not runtime feature tests)')

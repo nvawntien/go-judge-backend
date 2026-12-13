@@ -33,7 +33,7 @@ func publishQuizEvaluationFixture(t *testing.T, db *sql.DB, prior *publicationSQ
 	return f
 }
 
-// Admission and precheck are synthetic. Claim, decision and publication use the owning transaction.
+// Only admission is synthetic. Structural precheck, claim, decision and publication use the owning transaction.
 func claimedQuizFixture(t *testing.T, db *sql.DB, prior *publicationSQLCase) (*publicationSQLCase, community.Actor) {
 	t.Helper()
 	var f *publicationSQLCase
@@ -72,9 +72,7 @@ func claimedQuizFixture(t *testing.T, db *sql.DB, prior *publicationSQLCase) (*p
 		}
 	}
 	u, w := f.submitCommitted(t)
-	if _, err := u.Execute(context.Background(), f.commandFor("complete-precheck", f.author), func(ctx context.Context, _ outbound.ReviewTransaction) (reviewlifecycle.Outcome, error) {
-		return f.precheck(ctx, w, uuid.NewString(), false)
-	}); err != nil {
+	if _, err := u.CompleteQuizPrecheck(context.Background(), w, quizPrecheckInput(f)); err != nil {
 		t.Fatal(err)
 	}
 	staff := uuid.NewString()
@@ -182,6 +180,14 @@ func TestQuizApprovalPostgres(t *testing.T) {
 			t.Fatal("deleted quiz approval", err)
 		}
 		deleted.assertCounts(t, 3, 3, "claimed")
+		// Retire this deliberately inconsistent live/deleted fixture before
+		// subsequent tests audit the entire queue, preserving its history.
+		_, err = u.Execute(ctx, deleted.commandFor("supersede", deleted.author), func(ctx context.Context, tx outbound.ReviewTransaction) (reviewlifecycle.Outcome, error) {
+			return reviewlifecycle.Outcome{ID: deleted.review}, tx.Supersede(ctx, deleted.binding())
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
 	})
 	t.Run("concurrent replay", func(t *testing.T) {
 		var wg sync.WaitGroup
