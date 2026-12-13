@@ -19,8 +19,8 @@
       "evidence": "realtime.C04.6daf60707f3a"
     },
     "C05": {
-      "status": "pending",
-      "evidence": null
+      "status": "complete",
+      "evidence": "realtime.C05.8b97c46e516f"
     },
     "C06": {
       "status": "pending",
@@ -106,6 +106,24 @@
         "cd services/notification && GOTOOLCHAIN=go1.25.8 go test -race -v -count=1 ./...",
         "bash scripts/notification/check-contracts.sh",
         "openspec validate add-notification-realtime --strict --no-interactive"
+      ]
+    },
+    "realtime.C05.8b97c46e516f": {
+      "kind": "task_acceptance",
+      "change_id": "add-notification-realtime",
+      "task_id": "C05",
+      "subject_sha": "8b97c46e516f7aa7c19a560ac310f25fe36085d6",
+      "reference": "openspec/changes/add-notification-realtime/progress.md",
+      "result": "passed",
+      "verified_by": "Notification integration owner",
+      "verified_at": "2026-12-13T08:59:24Z",
+      "verification_method": "owner_verified_artifact",
+      "scope": "Four owning snapshot, polling, visibility/authorization and cancellation SQL groups and two local replicas on schema 4 with independent cleanup. Current authorization, revocation and expiry race tests and published F-READY verified. No C06 performance or staging claim.",
+      "commands": [
+        "make test-notification-db SLICE=realtime-revision",
+        "make test-notification-db SLICE=realtime",
+        "make test-notification-unit SLICE=realtime",
+        "cd services/notification && go test -race -count=1 ./internal/adapter/inbound/http/handler/realtime ./internal/application/usecase/realtime"
       ]
     }
   },

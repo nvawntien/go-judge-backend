@@ -41,7 +41,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Other replica commit/missed wakeup, rollback, reconnect old/future/missing Last-Event-ID returns current filtered snapshot without replay or new effects; owner/scope isolation and cleanup. Full task requires actual applicable replica/resource evidence, not fake clock latency; retain unchecked status while acceptance is incomplete.
 
 
-- [ ] 1.5 C05 Verify authorization transition/concurrency acceptance. Verify: make test-notification-unit SLICE=realtime; authorized make test-notification-db SLICE=realtime; role/session/cutoff/pause/owner mismatch and coalescing/race cases. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.5 C05 Verify authorization transition/concurrency acceptance. Verify: make test-notification-unit SLICE=realtime; authorized make test-notification-db SLICE=realtime; role/session/cutoff/pause/owner mismatch and coalescing/race cases. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NTF-RT01–03 authorization/concurrency. Actual feature code and registered test sources; standing local scope permits own-machine tests before F-READY, while lifecycle/shared-host gates remain.
 
