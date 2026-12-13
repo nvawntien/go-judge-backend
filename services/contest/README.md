@@ -20,7 +20,18 @@ Run from this directory with `GOTOOLCHAIN=go1.25.8 GOWORK=off go run ./cmd/serve
 | CONTEST_TRUSTED_GATEWAY_CIDRS | Explicit gateway peer networks; never inferred from forwarded headers |
 | REDIS_URL | Existing Auth session-revocation Redis; protected routes unavailable unless both trust and Redis are configured |
 | CONTEST_KAFKA_BROKERS | Optional comma-separated host:port addresses; when absent publications persist without starting a sender |
-| CONTEST_ENABLE_REMINDERS | Unsupported; any supplied value refuses startup |
+| CONTEST_ENABLE_REMINDERS | Physical scheduling remains disabled. Any supplied value refuses startup |
+| CONTEST_PRIVATE_ENABLE_REMINDER_AUTHORITY | Defaults off. Only `true` selects the private r2 authority |
+| CONTEST_PRIVATE_LISTEN_ADDRESS | Private or loopback IP and nonzero port distinct from HTTP |
+| CONTEST_PRIVATE_NOTIFICATION_URI | Notification workload SPIFFE URI |
+| CONTEST_PRIVATE_TLS_CERT_FILE, CONTEST_PRIVATE_TLS_KEY_FILE, CONTEST_PRIVATE_CLIENT_CA_FILE | Mounted server identity and client trust roots for verified mutual TLS |
+
+The private listener exposes only Authorize, Resolve and RecordOutcome through
+the approved r2 contract. It uses Contest's schema-verified transactional store
+with at most two concurrent calls and two seconds per call. Selecting it
+requires separate runtime approval and durable joint verification under
+[ADR-0014](../../docs/architecture/adr/0014-contest-reminder-authorization.md).
+It starts no scheduler or delivery worker.
 
 `GET /healthz` verifies owning database/schema and returns schema_version1.
 Dockerfile builds the service; migrations.Dockerfile builds the pinned owning
