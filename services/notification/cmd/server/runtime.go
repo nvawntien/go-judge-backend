@@ -119,6 +119,14 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 			return nil, nil, fail
 		}
 	}
+	if os.Getenv("NOTIFICATION_ENABLE_INAPP_REPORTS") == "true" {
+		if enableInAppReports(ctx, app, pool, os.Getenv) != nil {
+			if app.Close(context.Background()) == nil {
+				cleanup()
+			}
+			return nil, nil, fail
+		}
+	}
 	return app, cleanup, nil
 }
 

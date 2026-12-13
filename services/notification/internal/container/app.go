@@ -23,6 +23,8 @@ type App struct {
 	reminderStop   context.CancelFunc
 	reminderDone   <-chan struct{}
 	ReminderErrors <-chan error
+	reportStop     context.CancelFunc
+	reportDone     <-chan struct{}
 }
 
 func New(ctx context.Context, cfg Config, verifySchema func(context.Context) error) (*App, error) {
@@ -53,6 +55,9 @@ func (a *App) Close(ctx context.Context) error {
 	}
 	if a.emailStop != nil {
 		a.emailStop()
+	}
+	if a.reportStop != nil {
+		a.reportStop()
 	}
 	if a.reminderStop != nil {
 		a.reminderStop()
@@ -87,6 +92,13 @@ func (a *App) Close(ctx context.Context) error {
 	if a.emailDone != nil {
 		select {
 		case <-a.emailDone:
+		case <-bounded.Done():
+			err = errors.Join(err, bounded.Err())
+		}
+	}
+	if a.reportDone != nil {
+		select {
+		case <-a.reportDone:
 		case <-bounded.Done():
 			err = errors.Join(err, bounded.Err())
 		}

@@ -293,6 +293,38 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 		if _, err := store.OutcomeFence(ctx, changed); err == nil {
 			t.Fatal("accepted changed alias")
 		}
+		t.Run("reserve_report_once", func(t *testing.T) {
+			type reservation struct {
+				fact  reminder.LogicalReminder
+				found bool
+				err   error
+			}
+			results := make(chan reservation, 2)
+			for range 2 {
+				go func() { f, ok, e := store.ReserveInAppReport(ctx); results <- reservation{f, ok, e} }()
+			}
+			count := 0
+			for range 2 {
+				got := <-results
+				if got.err != nil {
+					t.Error(got.err)
+				}
+				if !got.found {
+					continue
+				}
+				count++
+				if got.fact.Fact.ID != fact.Fact.ID || got.fact.Fact.Digest != fact.Fact.Digest || !got.fact.StartsAt.Equal(fact.StartsAt) || got.fact.ReminderID != fact.ReminderID {
+					t.Error("changed report alias or native start")
+				}
+			}
+			if count != 1 {
+				t.Fatal("expected one reservation", count)
+			}
+			restarted := InAppAdmission{Pool: pool}
+			if _, ok, err := restarted.ReserveInAppReport(ctx); err != nil || ok {
+				t.Fatal("durable delay lost", err)
+			}
+		})
 		verifyRestartReport(t, ctx, store, fact, local)
 		local.Outcome.OutcomeRevision = 11
 		local.Outcome.ContestCommittedAt = now.Add(time.Second)

@@ -149,3 +149,31 @@ and [strict48597629201](https://github.com/nvawntien/astracode/actions/runs/4859
 21successful checks/3conditional skips,35files/750tests/typecheck/lint/format/build23pages. Cases include same-user
 login retirement, stale responses/events, anonymous,401/403, disabled defaults and unavailable historical detail.
 Real browser/SQL/SSE acceptance remains outstanding; no local frontend tests/build were run. No new route, environment enable flag or backend is introduced.
+
+## InApp report recovery and rollback
+
+This section supersedes the earlier unexecuted status only for the local
+[checks in progress](progress.md). It does not select an environment.
+
+Keep NOTIFICATION_ENABLE_INAPP_REPORTS unset or false unless separately
+authorized. Before selecting it, verify the authenticated Inbox/Realtime
+profile, schema 5 on the writable Notification primary and runtime UPDATE
+access to the four acknowledgement columns of attempt_evidence. Confirm
+Contest accepts the Notification workload on its private endpoint. Bind
+NOTIFICATION_INAPP_CONTEST_TARGET to the approved DNS name and port,
+NOTIFICATION_INAPP_CONTEST_CA_FILE to the server trust root and
+NOTIFICATION_INAPP_TLS_CERT_FILE and NOTIFICATION_INAPP_TLS_KEY_FILE to
+the workload certificate and private key. Never use an SMTP credential.
+
+Check the count and oldest age of pending terminal InApp outcomes without
+logging identifiers, tickets or payloads. A failed report is retried on its
+original evidence after a ten-second reservation. If the backlog persists,
+check primary status, mTLS identity and Contest availability. Conflicting
+evidence needs owning-service reconciliation. Never reset report flags,
+advance an outcome revision manually or authorize a replacement.
+
+To stop recovery, revert the selector through the approved delivery process.
+Verify worker shutdown before releasing the database pool. Leave the pending
+rows intact for the next approved restart. This selector does not start Kafka,
+SMTP or the InApp executor. Schema-six promotion, database grants, trusted clock
+health and an independent operational activation decision remain separate.

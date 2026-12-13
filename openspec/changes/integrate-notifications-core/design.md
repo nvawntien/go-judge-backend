@@ -667,3 +667,24 @@ For local browser acceptance, allow HTTPS on localhost port 3000 with a
 trusted local CA. The Notification runtime requires HTTPS. Retain the exact
 staging target and reject other hosts, credentials in origins and insecure
 origins. No change to the API, event schema or selected release.
+
+### I04/I05 InApp outcome recovery composition (NON-BREAKING)
+
+Assemble the accepted E02 recovery path independently of execution. The
+default-off NOTIFICATION_ENABLE_INAPP_REPORTS selector requires Inbox/Realtime,
+schema 5 and a private Contest client with NOTIFICATION_INAPP_CONTEST_TARGET,
+NOTIFICATION_INAPP_CONTEST_CA_FILE, NOTIFICATION_INAPP_TLS_CERT_FILE and
+NOTIFICATION_INAPP_TLS_KEY_FILE. Use the existing verified TLS policy and
+Reminder r2 contract. This worker has no execution pool, clock-health provider,
+broker, SMTP credentials or grant-creation path. Schema six stays unselected.
+
+On a writable primary reserve one due, unacknowledged terminal InApp outcome
+using report_next_at and SKIP LOCKED. Rebuild the original fact from its stored
+alias and delivery, including the native start remainder. Release SQL locks
+before OBSERVE. ResumeInAppReport checks the original fence and winner, reports
+only missing evidence and records the authoritative acknowledgement. A failed
+or ambiguous reservation never starts an RPC. A short durable retry delay
+survives worker shutdown and exceeds the five-second recovery budget. Concurrent
+late reports remain idempotent under the existing authority and acknowledgement
+CAS. Never reauthorize, change delivery state, create an effect or report an
+Email outcome. Join the worker and close the client before releasing the pool.

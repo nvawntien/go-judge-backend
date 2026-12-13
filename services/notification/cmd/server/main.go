@@ -15,7 +15,7 @@ import (
 
 func main() {
 	version, err := postgres.ExpectedSchemaVersion(os.Getenv("NOTIFICATION_SCHEMA_VERSION"))
-	if err != nil || validateEmailSelection(os.Getenv, version) != nil || validateReminderIntakeSelection(os.Getenv, version) != nil || validateModerationSelection(os.Getenv) != nil || validateDigestSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
+	if err != nil || validateInAppReports(os.Getenv, version) != nil || validateEmailSelection(os.Getenv, version) != nil || validateReminderIntakeSelection(os.Getenv, version) != nil || validateModerationSelection(os.Getenv) != nil || validateDigestSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
 		log.Fatal("Notification requires owning runtime database and supported feature selection")
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
