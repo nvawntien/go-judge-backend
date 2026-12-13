@@ -7,15 +7,15 @@ Assignments are recorded in GitHub Issues [96](https://github.com/nvawntien/astr
 
 ## Select a real Foundation baseline
 
-F-READY is currently **unpublished**. The central owner must complete Foundation, normal lifecycle and the
-publication checklist. The reviewed proposal head is not a substitute. The verified `ready_commit` is an ancestor implementation checkpoint. Member branches MUST start from a
+F-READY is published at `c3790d870170f7f60c027bb4a6162cdac66bed09`.
+The verified `ready_commit` is an ancestor implementation checkpoint. Member branches MUST start from a
 verified develop commit containing its committed publication record, not from that earlier checkpoint itself.
 The helper also verifies the selected base's actual hosted technical checks through read-only GitHub access; it
 does not demand a self-referential CI receipt inside that base. Ordinary unit/contract validation stays offline.
-This future command refuses null/unpublished/mismatched receipts or incomplete base CI:
+This command refuses null/unpublished/mismatched receipts or incomplete base CI:
 
 ```sh
-# Future onboarding, run from the repository only after your own assignment/Apply authorization.
+# Run from the repository only after your own assignment/Apply authorization.
 set -eu
 git fetch origin
 TASK_NOTIFICATION_BRANCH_BASE=$(python3 scripts/notification/member-baseline.py --ref origin/develop)
@@ -155,8 +155,7 @@ exclusive file list; mapped requirement/ADR/scenario tests; external gates; disa
 review and explicit Apply authorization. PR evidence includes commands/results/skips and atomic updates
 to only that child's tasks.md/progress.md and namespaced task record.
 
-When F-READY is genuinely published, central owner verifies every candidate pin against that baseline and
-compares R10-managed-only changes. Member fetches develop, obtains the publication-containing base using
+All eight provisional pins matched F-READY. Member fetches develop, obtains the publication-containing base using
 member-baseline.py, and merges that verified base into their own branch (or rebases only an unshared branch
 with explicit owner coordination). Resolve only owned-file conflicts, rerun probes/own tests, record new
 baseline and obtain renewed review for any contract change. No force-push or silent pin update.

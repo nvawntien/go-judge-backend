@@ -1,21 +1,26 @@
 {
   "milestone": "M1-10",
-  "status": "Foundation F01-F09 source acceptance complete9/9; independent technical Gate2 accepted at f437e1b6; formal protected review/merge and staging/archive/publication pending. Member task accounting remains on child PRs.",
+  "status": "Foundation F01–F09 complete, staged and archived. F-READY published at c3790d870170f7f60c027bb4a6162cdac66bed09. Child task evidence remains independently scoped.",
   "reviewed_checkpoint": "a354bac37ce7df7d97c6add5e12407d38d73b90a",
   "develop_baseline": "0855e6bb8cf66af1484294952048c0170c427dc7",
-  "authority": "Foundation F01-F09 source acceptance complete; child Apply/owner approvals remain scoped to their independently recorded authorizations; no merge/staging/archive/activation authorization",
+  "authority": "Foundation lifecycle complete. Child review, staging, archive and activation require their own applicable evidence and authority.",
   "foundation": {
-    "ready_commit": null,
-    "merge_commit": null,
-    "archive_commit": null,
-    "ci_evidence": null,
-    "staging_evidence": null,
-    "published": false,
-    "publication_evidence": null,
-    "contract_refs": {},
+    "ready_commit": "c3790d870170f7f60c027bb4a6162cdac66bed09",
+    "merge_commit": "e0cca3ab9e8d2e6b22a9a7ee52f835714a724e0a",
+    "archive_commit": "c3790d870170f7f60c027bb4a6162cdac66bed09",
+    "ci_evidence": "foundation-221-postmerge",
+    "staging_evidence": "foundation-220-staging",
+    "published": true,
+    "publication_evidence": "foundation-ready-c3790d87",
+    "contract_refs": {
+      "notification-rest": {
+        "revision": "notification-rest-r1",
+        "sha256": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340"
+      }
+    },
     "candidate_commit": "8467bacae6f60e6bd3000b54562e14c5ece3877a",
     "candidate_ci_evidence": "foundation-r10-ci-8467baca",
-    "candidate_status": "PR95 merged with approved Gate 2. Archive prepared after independent staging acceptance. F-READY awaits protected archive placement and publication.",
+    "candidate_status": "Superseded by the verified F-READY baseline after PR95, accepted staging and PR221 archive.",
     "new_sql_acceptance": "passed at df327d26828dee69b9206d44ab3bd3ea1ae5343c; one authorized 14.813992s run, observed resources and cleanup verified",
     "staging_path_status": "Accepted disabled Foundation schema 4 trial and restored verified Inbox/Realtime profile. See foundation-220-staging.",
     "corrected_sql_evidence": "docs/architecture/notification/evidence/add-notifications-core/owning-sql-corrected.json",
@@ -46,11 +51,11 @@
       "prerequisites": [],
       "requirement_ids": [],
       "skip_specs": true,
-      "status": "ArchivePrepared",
+      "status": "Archived",
       "gate1": "approved",
       "gate2": "approved",
       "merge_commit": "e0cca3ab9e8d2e6b22a9a7ee52f835714a724e0a",
-      "archive_commit": null,
+      "archive_commit": "c3790d870170f7f60c027bb4a6162cdac66bed09",
       "activation": "disabled / separately gated",
       "tasks": [
         {
@@ -222,6 +227,12 @@
           "to": "ArchivePrepared",
           "at": "2026-12-13T07:46:39Z",
           "evidence": "foundation-220-archive_authorization"
+        },
+        {
+          "at": "2026-12-13T08:02:20Z",
+          "evidence": "foundation-221-archive",
+          "from": "ArchivePrepared",
+          "to": "Archived"
         }
       ],
       "receipts": {
@@ -230,7 +241,7 @@
         "ci": "foundation-ci-92d1028e",
         "merge": "foundation-merge-e0cca3ab",
         "staging": "foundation-220-staging",
-        "archive": null,
+        "archive": "foundation-221-archive",
         "apply_authorization": "foundation-apply",
         "archive_authorization": "foundation-220-archive_authorization"
       },
@@ -1337,6 +1348,155 @@
       "intentional_skips": 3,
       "synthetic": false
     },
+    "foundation-gate2-92d1028e": {
+      "kind": "gate2_review",
+      "subject_sha": "92d1028e3a2219a53b25293e66737518d6539254",
+      "change_id": "add-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/pull/95#issuecomment-7625023759",
+      "verified_by": "Codex7 reconciling the published receipt",
+      "verified_at": "2026-12-11T15:17:16Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "F01–F09 accepted source and completed focused F02 and release/schema corrections. The exact final head 92d1028e carries the owner-supplied scoped ChatGPT PASS across its retained prior reviews. Protected merge used the authorized formal-approval bypass.",
+      "reviewer": "Owner-designated independent ChatGPT reviewer",
+      "author": "Foundation implementation owners"
+    },
+    "foundation-ci-92d1028e": {
+      "kind": "hosted_ci",
+      "subject_sha": "92d1028e3a2219a53b25293e66737518d6539254",
+      "change_id": "add-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/actions/runs/48811818114",
+      "verified_by": "Codex7 reconciling the published receipt",
+      "verified_at": "2026-12-11T15:22:54Z",
+      "verification_method": "owner_verified_hosted",
+      "result": "passed",
+      "scope": "Exact PR head hosted CI and strict OpenSpec successful. The historical required checks were green at merge.",
+      "conclusion": "success",
+      "required_checks_passed": true,
+      "successful_jobs": 22,
+      "intentional_skips": 3
+    },
+    "foundation-merge-e0cca3ab": {
+      "kind": "merge",
+      "subject_sha": "e0cca3ab9e8d2e6b22a9a7ee52f835714a724e0a",
+      "change_id": "add-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/issues/94#issuecomment-7625216582",
+      "verified_by": "Codex7 reconciling the published receipt",
+      "verified_at": "2026-12-11T15:22:54Z",
+      "verification_method": "owner_verified_hosted",
+      "result": "passed",
+      "scope": "Protected develop merge confirmed in the PR record.",
+      "head_sha": "92d1028e3a2219a53b25293e66737518d6539254",
+      "merge_sha": "e0cca3ab9e8d2e6b22a9a7ee52f835714a724e0a"
+    },
+    "foundation-220-staging": {
+      "kind": "staging",
+      "subject_sha": "bc6c8f2b778fa4791f896cd08933a9b715adcc0e",
+      "change_id": "add-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/pull/220#issuecomment-7668410085",
+      "verified_at": "2026-12-13T07:46:39Z",
+      "verified_by": "Notification campaign operator",
+      "verification_method": "owner_verified_artifact",
+      "scope": "Schema 4 disabled Foundation health, 11-table no-effects, SIGTERM and automatic recovery, Core isolation and restored Inbox/Realtime. Independent staging PASS in #220 comment 7668424107.",
+      "result": "passed",
+      "synthetic": false,
+      "covered_merge_sha": "e0cca3ab9e8d2e6b22a9a7ee52f835714a724e0a",
+      "release_sha": "00d7ac069f88bcf90a5673be577429e744aaaeb3",
+      "authorization_ref": "https://github.com/nvawntien/astracode/pull/220#issuecomment-7668367585",
+      "scenario_refs": [
+        "F08",
+        "F09"
+      ],
+      "selection_sha": "e7251dd4de8e2449e227b84a070fa10a2509c35a",
+      "operator_sha256": "500a5fa40dd28c93c2857164a054909c6a0fbcbbb5d88b16d3f1a1d2e17f82ee",
+      "independent_acceptance": "https://github.com/nvawntien/astracode/pull/220#issuecomment-7668424107"
+    },
+    "foundation-220-archive_authorization": {
+      "kind": "archive_authorization",
+      "subject_sha": "bc6c8f2b778fa4791f896cd08933a9b715adcc0e",
+      "change_id": "add-notifications-core",
+      "reference": "https://github.com/nvawntien/astracode/pull/220#issuecomment-7668424107",
+      "verified_at": "2026-12-13T07:46:39Z",
+      "verified_by": "Notification campaign operator",
+      "verification_method": "orchestrator_instruction",
+      "scope": "Explicit owner authorization to archive add-notifications-core through the official skip-specs workflow after independent staging PASS.",
+      "result": "approved",
+      "synthetic": false
+    },
+    "foundation-221-archive": {
+      "kind": "archive",
+      "change_id": "add-notifications-core",
+      "subject_sha": "c3790d870170f7f60c027bb4a6162cdac66bed09",
+      "reference": "https://github.com/nvawntien/astracode/pull/221",
+      "verified_at": "2026-12-13T08:02:20Z",
+      "verified_by": "Notification campaign operator",
+      "verification_method": "owner_verified_hosted",
+      "scope": "Official skip-specs archive after independent staging acceptance and protected PR221 placement.",
+      "result": "passed",
+      "synthetic": false,
+      "archive_sha": "c3790d870170f7f60c027bb4a6162cdac66bed09",
+      "review_ref": "https://github.com/nvawntien/astracode/pull/221#issuecomment-7668496648",
+      "archive_path": "openspec/changes/archive/2026-12-13-add-notifications-core"
+    },
+    "foundation-221-postmerge": {
+      "kind": "hosted_ci",
+      "change_id": "add-notifications-core",
+      "subject_sha": "c3790d870170f7f60c027bb4a6162cdac66bed09",
+      "reference": "https://github.com/nvawntien/astracode/actions/runs/49084151463/job/150987709606",
+      "verified_at": "2026-12-13T08:02:20Z",
+      "verified_by": "Notification campaign operator",
+      "verification_method": "owner_verified_hosted",
+      "scope": "Postmerge canonical verification and strict OpenSpec on the archive merge.",
+      "result": "passed",
+      "synthetic": false,
+      "conclusion": "success",
+      "required_checks_passed": true,
+      "openspec_run": "https://github.com/nvawntien/astracode/actions/runs/49084151458"
+    },
+    "foundation-ready-c3790d87": {
+      "kind": "foundation_publication",
+      "change_id": "add-notifications-core",
+      "subject_sha": "c3790d870170f7f60c027bb4a6162cdac66bed09",
+      "reference": "https://github.com/nvawntien/astracode/commit/c3790d870170f7f60c027bb4a6162cdac66bed09",
+      "verified_at": "2026-12-13T08:02:20Z",
+      "verified_by": "Notification campaign operator",
+      "verification_method": "owner_verified_hosted",
+      "scope": "F01–F09 verified baseline. Shared interfaces and all eight DEV-READY pins unchanged. No additional feature activation.",
+      "result": "passed",
+      "synthetic": false,
+      "merge_sha": "e0cca3ab9e8d2e6b22a9a7ee52f835714a724e0a",
+      "archive_sha": "c3790d870170f7f60c027bb4a6162cdac66bed09",
+      "ancestry_verified": true,
+      "sql_evidence_ref": "foundation-owning-sql",
+      "commands": [
+        "make test-quick",
+        "make test",
+        "make test-notification-unit SLICE=inbox",
+        "make test-notification-unit SLICE=moderation",
+        "make test-notification-unit SLICE=realtime",
+        "cd services/notification && go test -race -count=1 -v ./internal/container ./internal/contracttest/integration ./cmd/healthcheck -run 'Test(FoundationDefaultDisabled|NoWorkersUnderDefaultFlags|Disabled.*)'",
+        "make test-notification-contracts"
+      ],
+      "checks": {
+        "notification_quick_full": "passed",
+        "inbox_probe": "passed",
+        "moderation_probe": "passed",
+        "realtime_probe": "passed",
+        "disabled_composition": "passed",
+        "contract_lifecycle": "passed",
+        "reviewed_codegen": "passed"
+      },
+      "artifact_sha256": {
+        "services/notification/contracts.json": "54df1c58b4b53b28d0bf840e721ab6a754dff63c160b47d11d854ba7558eff28",
+        "docs/architecture/contracts/notification/contract-sets.json": "67fd8f2ce2aef346647a1288af35f7ab072b832946efe6c22fcdef410286a358",
+        "docs/architecture/contracts/notification/rest-contracts.json": "424eb232335e7621481faa90803f8271ace1dd10c233a27cc91dcfa1dfed5758"
+      },
+      "tool_sha256": {
+        "protoc": "65143da2d7a01c7ab24c287fb06de20fb07ef0a346f17d39fc284393f0ca0457",
+        "protoc-gen-go": "55db6219831f3fa5a199197025cdef6bf4bcc34614c519076756fd8e8432b2cb",
+        "protoc-gen-go-grpc": "9051b439baaae2f3c36dc0d274d1ea1b0478c6679bbe6e2823681b778a506525"
+      }
+    },
     "early-I03-credential-source-authorization": {
       "kind": "scoped_apply_authorization",
       "subject_sha": "796ab2af5bc79c1a0b1e75fdd6b616f7880f18f2",
@@ -1664,81 +1824,6 @@
       "scope": "Auth-owner approval and bounded isolated S01–S04 source Apply; no other owner readiness, GitHub approval, merge or deployment",
       "synthetic": false,
       "change_id": "extract-shared-smtp-transport"
-    },
-    "foundation-gate2-92d1028e": {
-      "kind": "gate2_review",
-      "subject_sha": "92d1028e3a2219a53b25293e66737518d6539254",
-      "change_id": "add-notifications-core",
-      "reference": "https://github.com/nvawntien/astracode/pull/95#issuecomment-7625023759",
-      "verified_by": "Codex7 reconciling the published receipt",
-      "verified_at": "2026-12-11T15:17:16Z",
-      "verification_method": "orchestrator_instruction",
-      "result": "approved",
-      "scope": "F01–F09 accepted source and completed focused F02 and release/schema corrections. The exact final head 92d1028e carries the owner-supplied scoped ChatGPT PASS across its retained prior reviews. Protected merge used the authorized formal-approval bypass.",
-      "reviewer": "Owner-designated independent ChatGPT reviewer",
-      "author": "Foundation implementation owners"
-    },
-    "foundation-ci-92d1028e": {
-      "kind": "hosted_ci",
-      "subject_sha": "92d1028e3a2219a53b25293e66737518d6539254",
-      "change_id": "add-notifications-core",
-      "reference": "https://github.com/nvawntien/astracode/actions/runs/48811818114",
-      "verified_by": "Codex7 reconciling the published receipt",
-      "verified_at": "2026-12-11T15:22:54Z",
-      "verification_method": "owner_verified_hosted",
-      "result": "passed",
-      "scope": "Exact PR head hosted CI and strict OpenSpec successful. The historical required checks were green at merge.",
-      "conclusion": "success",
-      "required_checks_passed": true,
-      "successful_jobs": 22,
-      "intentional_skips": 3
-    },
-    "foundation-merge-e0cca3ab": {
-      "kind": "merge",
-      "subject_sha": "e0cca3ab9e8d2e6b22a9a7ee52f835714a724e0a",
-      "change_id": "add-notifications-core",
-      "reference": "https://github.com/nvawntien/astracode/issues/94#issuecomment-7625216582",
-      "verified_by": "Codex7 reconciling the published receipt",
-      "verified_at": "2026-12-11T15:22:54Z",
-      "verification_method": "owner_verified_hosted",
-      "result": "passed",
-      "scope": "Protected develop merge confirmed in the PR record.",
-      "head_sha": "92d1028e3a2219a53b25293e66737518d6539254",
-      "merge_sha": "e0cca3ab9e8d2e6b22a9a7ee52f835714a724e0a"
-    },
-    "foundation-220-staging": {
-      "kind": "staging",
-      "subject_sha": "bc6c8f2b778fa4791f896cd08933a9b715adcc0e",
-      "change_id": "add-notifications-core",
-      "reference": "https://github.com/nvawntien/astracode/pull/220#issuecomment-7668410085",
-      "verified_at": "2026-12-13T07:46:39Z",
-      "verified_by": "Notification campaign operator",
-      "verification_method": "owner_verified_artifact",
-      "scope": "Schema 4 disabled Foundation health, 11-table no-effects, SIGTERM and automatic recovery, Core isolation and restored Inbox/Realtime. Independent staging PASS in #220 comment 7668424107.",
-      "result": "passed",
-      "synthetic": false,
-      "covered_merge_sha": "e0cca3ab9e8d2e6b22a9a7ee52f835714a724e0a",
-      "release_sha": "00d7ac069f88bcf90a5673be577429e744aaaeb3",
-      "authorization_ref": "https://github.com/nvawntien/astracode/pull/220#issuecomment-7668367585",
-      "scenario_refs": [
-        "F08",
-        "F09"
-      ],
-      "selection_sha": "e7251dd4de8e2449e227b84a070fa10a2509c35a",
-      "operator_sha256": "500a5fa40dd28c93c2857164a054909c6a0fbcbbb5d88b16d3f1a1d2e17f82ee",
-      "independent_acceptance": "https://github.com/nvawntien/astracode/pull/220#issuecomment-7668424107"
-    },
-    "foundation-220-archive_authorization": {
-      "kind": "archive_authorization",
-      "subject_sha": "bc6c8f2b778fa4791f896cd08933a9b715adcc0e",
-      "change_id": "add-notifications-core",
-      "reference": "https://github.com/nvawntien/astracode/pull/220#issuecomment-7668424107",
-      "verified_at": "2026-12-13T07:46:39Z",
-      "verified_by": "Notification campaign operator",
-      "verification_method": "orchestrator_instruction",
-      "scope": "Explicit owner authorization to archive add-notifications-core through the official skip-specs workflow after independent staging PASS.",
-      "result": "approved",
-      "synthetic": false
     }
   },
   "adrs": {
