@@ -32,6 +32,12 @@ type moderationSession interface {
 // ConsumeClaim processes consecutive observed records serially. A failed record
 // ends the claim so it can be redelivered without advancing past it.
 func (c *ModerationConsumer) ConsumeClaim(session moderationSession, topic string, partition int32, records <-chan base.Record) error {
+	return consumeClaim(session, topic, partition, records, c.persist)
+}
+
+func consumeClaim(session moderationSession, topic string, partition int32, records <-chan base.Record,
+	persist func(context.Context, base.Record) error,
+) error {
 	ctx := session.Context()
 	generation := int64(session.GenerationID())
 	frontier := base.NewFrontier(generation, 1)
@@ -49,13 +55,13 @@ func (c *ModerationConsumer) ConsumeClaim(session moderationSession, topic strin
 				return err
 			}
 			if record.Topic != topic || record.Partition != partition {
-				return errors.New("moderation record does not belong to claim")
+				return errors.New("Notification record does not belong to claim")
 			}
 			if err := frontier.Observe(generation, record.Offset); err != nil {
 				return err
 			}
 			operation, cancel := context.WithTimeout(ctx, 2*time.Second)
-			err := c.persist(operation, record)
+			err := persist(operation, record)
 			cancel()
 			if err != nil {
 				return err

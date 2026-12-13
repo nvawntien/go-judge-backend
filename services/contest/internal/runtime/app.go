@@ -33,6 +33,7 @@ type Config struct {
 	DatabaseURL, HTTPAddr, RedisURL string
 	TrustedGateways                 []netip.Prefix
 	KafkaBrokers                    []string
+	reminder                        *reminderConfig
 }
 type Dependencies struct {
 	Problem     application.ProblemReservations
@@ -71,7 +72,9 @@ func ConfigFromEnv() (Config, error) {
 	if os.Getenv("CONTEST_ENABLE_REMINDERS") != "" {
 		return c, errors.New("Contest Reminder integration is unavailable")
 	}
-	return c, nil
+	var err error
+	c.reminder, err = loadReminderConfig(c.HTTPAddr, os.Getenv)
+	return c, err
 }
 
 func Run(ctx context.Context, c Config, deps Dependencies) error {
@@ -87,6 +90,11 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 	defer cancel()
 	if err := postgres.VerifySchema(startup, db); err != nil {
 		return errors.New("contest_db requires Goose schema1 before startup")
+	}
+	if c.reminder != nil {
+		if err := postgres.VerifyWritablePrimary(startup, db); err != nil {
+			return err
+		}
 	}
 	newID := func() (string, error) { return uuid.NewString(), nil }
 	publisher, err := postgres.NewPublisher(db, newID)
@@ -123,6 +131,13 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 	}
 	router := inbound.NewRouter(services, authenticate, func(ctx context.Context) error { return postgres.VerifySchema(ctx, db) })
 	server := &http.Server{Addr: c.HTTPAddr, Handler: router, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}
+	private, err := c.reminder.bind(store, newID)
+	if err != nil {
+		return err
+	}
+	if private != nil {
+		defer private.Stop()
+	}
 	listener, err := net.Listen("tcp", c.HTTPAddr)
 	if err != nil {
 		return errors.New("contest HTTP listener unavailable")
@@ -200,8 +215,16 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		}()
 
 	}
+	var privateErr chan error
+	if private != nil {
+		privateErr = make(chan error, 1)
+		wg.Add(1)
+		go func() { defer wg.Done(); privateErr <- private.Start() }()
+	}
 	var result error
 	select {
+	case <-privateErr:
+		result = errPrivateReminder
 	case <-ctx.Done():
 	case <-serverErr:
 		result = errors.New("contest HTTP server stopped")
@@ -209,6 +232,9 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		result = errors.New("contest outbox runner stopped")
 	}
 	stop()
+	if private != nil {
+		private.Stop()
+	}
 	shutdown, done := context.WithTimeout(context.Background(), 8*time.Second)
 	defer done()
 	if server.Shutdown(shutdown) != nil {

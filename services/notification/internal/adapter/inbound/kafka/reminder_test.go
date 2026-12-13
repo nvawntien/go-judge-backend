@@ -1,6 +1,7 @@
 package kafka_test
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"math"
@@ -13,6 +14,7 @@ import (
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka/base"
 	"go-judge-system/services/notification/internal/application/usecase/reminder"
 	"go-judge-system/services/notification/internal/domain"
+	"go-judge-system/services/notification/internal/domain/entity"
 	"go-judge-system/services/notification/internal/testkit"
 )
 
@@ -117,4 +119,94 @@ func TestReminderProjectionRejectsNonReminderOrIncompleteDecode(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestReminderClaimAcknowledgesOnlyAfterOwningCommit(t *testing.T) {
+	record := testkit.EventRecord(t, "reminder-first")
+	session := newSession(context.Background(), 1)
+	decoder := reminderDecoder(t)
+	original := decoder.Decode(record)
+	released := false
+	commits := 0
+	consumer := kafka.NewReminderConsumer(decoder, testkit.NewClock(original.Fact.OccurredAt),
+		func(context.Context, entity.Disposition) error {
+			t.Fatal("reminder used disposition-only storage")
+			return nil
+		},
+		func(_ context.Context, fact reminder.LogicalReminder, disposition entity.Disposition) error {
+			if len(session.marks) != 0 || fact.Fact != *original.Fact || disposition.Digest != original.Digest ||
+				disposition.Position != record.Position || disposition.Category != "completed" {
+				t.Fatal("offset was marked early or immutable intake evidence was changed")
+			}
+			commits++
+			if !released {
+				return domain.ErrUnavailable
+			}
+			return nil
+		})
+	consume := func() error {
+		records := make(chan base.Record, 1)
+		records <- record
+		close(records)
+		return consumer.ConsumeClaim(session, record.Topic, record.Partition, records)
+	}
+
+	if err := consume(); !errors.Is(err, domain.ErrUnavailable) {
+		t.Fatalf("unconfirmed commit advanced intake: %v", err)
+	}
+	assertMarks(t, session, record.Position)
+	session = newSession(context.Background(), 2)
+	released = true
+	if err := consume(); err != nil || commits != 2 {
+		t.Fatalf("replay did not use the same owning intake: %v, commits=%d", err, commits)
+	}
+	assertMarks(t, session, record.Position, record.Offset+1)
+}
+
+func TestReminderClaimRefusesAnotherTopic(t *testing.T) {
+	consumer := kafka.NewReminderConsumer(reminderDecoder(t), nil, nil, nil)
+	session := newSession(context.Background(), 1)
+	err := consumer.ConsumeClaim(session, kafka.ModerationTopic, 0, nil)
+	if !errors.Is(err, domain.ErrConflict) || len(session.marks) != 0 {
+		t.Fatalf("foreign topic was not refused: %v", err)
+	}
+}
+
+func TestReminderClaimRebalanceAfterCommitReplaysWithoutDuplicateChannels(t *testing.T) {
+	record := testkit.EventRecord(t, "reminder-first")
+	later := record
+	later.Offset++
+	later.Value = []byte("{")
+	decoder := reminderDecoder(t)
+	clock := testkit.NewClock(decoder.Decode(record).Fact.OccurredAt)
+	tx := testkit.NewTransactions()
+	revoked, revoke := context.WithCancel(t.Context())
+	defer revoke()
+	consumer := kafka.NewReminderConsumer(decoder, clock, tx.RecordDisposition,
+		func(ctx context.Context, fact reminder.LogicalReminder, d entity.Disposition) error {
+			result, err := reminder.CommitLogicalReminder(ctx, tx, fact, d.SeenAt, d)
+			if err == nil && !result.Existing {
+				revoke()
+			}
+			return err
+		})
+	run := func(session *brokerSession) error {
+		stream := make(chan base.Record, 2)
+		stream <- record
+		stream <- later
+		close(stream)
+		return consumer.ConsumeClaim(session, record.Topic, record.Partition, stream)
+	}
+	old := newSession(revoked, 1)
+	if err := run(old); !errors.Is(err, context.Canceled) {
+		t.Fatalf("revoked session: %v", err)
+	}
+	assertMarks(t, old, record.Position)
+	assertCounts(t, tx, 1, 2, 1)
+	next := newSession(t.Context(), 2)
+	if err := run(next); err != nil {
+		t.Fatal(err)
+	}
+	assertMarks(t, next, record.Position, record.Offset+1, later.Offset+1)
+	assertCounts(t, tx, 1, 2, 2)
 }

@@ -9,15 +9,21 @@ import (
 	"go-judge-system/services/notification/internal/domain/entity"
 )
 
+// InAppPrimary is the read-only subset of outbound.DeliveryStore. Recovery
+// does not need claim, launch, retry or write access.
+type InAppPrimary interface {
+	RecoverPrimary(context.Context, entity.Fence) (entity.AttemptState, error)
+}
+
 // InAppRecovery observes an existing attempt; it never allocates or replays an
 // effect. Store must be the owning fenced PRIMARY, not a replica or cached read.
 // A missing outcome cannot prove rollback or safe replacement: it is RECOVERING.
 type InAppRecovery struct {
-	store   outbound.DeliveryStore
+	store   InAppPrimary
 	reports *AttemptRecovery
 }
 
-func NewInAppRecovery(store outbound.DeliveryStore, authority outbound.ReminderAuthority) *InAppRecovery {
+func NewInAppRecovery(store InAppPrimary, authority outbound.ReminderAuthority) *InAppRecovery {
 	return &InAppRecovery{store: store, reports: NewAttemptRecovery(authority)}
 }
 

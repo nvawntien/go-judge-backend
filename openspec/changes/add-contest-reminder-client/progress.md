@@ -1,7 +1,11 @@
 # progress.md — add-contest-reminder-client
 
-## Verified state
-- Branch feature/add-contest-reminder-client; 0/6 tasks, every checkbox unchanged. Proposal Gate1 PASS30a47883; bounded E02/E03/E04/E05 and E01 source authority only. Full Apply/lifecycle remains gated.
+## Current implementation
+- E01 passed in [PR #110](https://github.com/nvawntien/astracode/pull/110). Pinned generation, complete native binding, same-attempt recovery and paired loopback mTLS are recorded below.
+- E03 uses the schema 5 alias writer tested by TestReminderIntakeExactAliasesSQL at 5644c8c6 in [PR #217](https://github.com/nvawntien/astracode/pull/217). [PR #227](https://github.com/nvawntien/astracode/pull/227) adds default-off intake and TestReminderClaimRebalanceAfterCommitReplaysWithoutDuplicateChannels. Live intake remains unverified.
+- E02 needs durable in-app admission before authorization. E04 primary recovery checks the existing grant, alias and Inbox winner in TestInAppPrimaryReaderRecoversOnlyLinkedWinner with a transaction double. Actual SQL fencing, rollback evidence and strict commit bounds remain open. E05 and E06 await that verification. Physical execution stays disabled.
+
+## Historical source checkpoints
 - Accepted E02/E05 runtime d07bf16d (REM-R01 PASS), E03/E04/E05 f2437072 (independent PR1107548834793), later6b6f286c/CI48494863267 (21successes/3conditional skips) and concurrence f2436c5f preserved.
 - Exact r2 candidate/promoted proto08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383 has Codex5 concurrence7592072500 and actual Orchestrator protocol/security-design plus bounded source approval7593192769. Historical5c1cf02c and shared interfaces unchanged;64 static vectors retained.
 - Generated-only source0ffc3519 contains two Go files matching original hosted artifact16428273026 byte-for-byte: b7f0876487be26adc5ac24b9905e68134b75d81f07d544652bc75ed9082cb0b4 and40f04516d5be352a3aecff626bb99bd9dcdfaa64d8a5ad75f7a06143cd454a9c.
@@ -34,4 +38,3 @@
 - Go 1.25.8 race passed for Notification reminder, outbound gRPC, inbound Kafka and domain entity. Contest requires GOWORK=off outside the root workspace. Its standalone readonly race suite and vet passed.
 - Disposable TestPairedR2 / TestR2Client overlay crossed actual client and server binaries via loopback mTLS for both channels. Unknown, authorization, same-grant resolution, repeat NOT_STARTED report and evidence recovery passed with an in-memory transaction double.
 - Full make test passed with 921 website tests and strict OpenSpec 40/40. Permanent contracts and lifecycle passed. No durable deployment, real clock bound, authorization to activate or E01–E06 completion inferred. Retain handoff.md and all disabled channels pending full prerequisites.
-- Next verify hosted pinned generation and independent review, then pair scheduling and durable intake against owning SQL and prove fencing before activation.
