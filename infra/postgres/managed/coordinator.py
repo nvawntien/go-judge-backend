@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import secrets
 import subprocess
+import threading
 import uuid
 import sys
 _profile_path=Path(__file__).resolve().parent.parent.parent/"azure/lifecycle"
@@ -42,40 +43,85 @@ def password_verifier(password):
     return f"SCRAM-SHA-256$4096:{encode(salt)}${encode(stored)}:{encode(server)}"
 
 
+def control_error_class(line):
+    # Never return libpq text. It can contain credentials, SQL and addresses.
+    for category, markers in (
+        ("service-file", (b"service file", b"service definition", b"service configuration", b"definition of service")),
+        ("dns", (b"could not translate host name", b"could not resolve host")),
+        ("tls", (b"certificate", b"ssl error", b"ssl connection", b"private key")),
+        ("authentication", (b"authentication failed", b"no password supplied", b"pg_hba.conf")),
+        ("authorization", (b"permission denied", b"must be owner")),
+        ("transport", (b"connection refused", b"timeout expired", b"unreachable", b"connection reset")),
+        ("identity", (b"could not look up local user", b"could not get user name")),
+        ("sql", (b"fatal:", b"syntax error")),
+    ):
+        if any(marker in line for marker in markers):
+            return category
+    return "sql" if line.startswith(b"error:") else "unknown"
+
+
 class Session:
+    _reader = None
+    _failure = "unknown"
+
     def __init__(self, owner):
         # libpq service definitions are installed by the protected secret loader.
         self.child = subprocess.Popen(
             ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1", f"service=astra_fence_{owner}"+(" sslmode=verify-full sslrootcert=/etc/astracode/postgres-ca.crt" if owner=="notification" else "")],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
             text=True,
             bufsize=1,
         )
         self.owner = owner
+        self._reader = threading.Thread(target=self._drain_errors, daemon=True)
+        self._reader.start()
+
+    def _drain_errors(self):
+        # Drain concurrently so large diagnostics cannot block psql's stdout.
+        # Bound each read even when the server emits no newline.
+        with self.child.stderr as errors:
+            while line := errors.buffer.readline(4096):
+                if self._failure in ("unknown", "sql"):
+                    category = control_error_class(line.lower())
+                    if category != "unknown":
+                        self._failure = category
+
+    def _failed(self):
+        if self._reader is not None:
+            self._reader.join(timeout=1)
+        raise GateError(f"{self.owner} control session failed ({self._failure})")
 
     def close(self):
-        self.child.stdin.close()
+        try:
+            self.child.stdin.close()
+        except BrokenPipeError:
+            pass
         try:
             self.child.wait(3)
         except subprocess.TimeoutExpired:
             self.child.kill()
             self.child.wait()
         self.child.stdout.close()
+        if self._reader is not None:
+            self._reader.join(timeout=1)
 
     def query(self, query):
         terminator = secrets.token_hex(20)
-        self.child.stdin.write(
-            query.rstrip().rstrip(";") + ";\n\\echo " + terminator + "\n"
-        )
-        self.child.stdin.flush()
+        try:
+            self.child.stdin.write(
+                query.rstrip().rstrip(";") + ";\n\\echo " + terminator + "\n"
+            )
+            self.child.stdin.flush()
+        except BrokenPipeError:
+            self._failed()
         rows = []
         for line in self.child.stdout:
             if line.rstrip() == terminator:
                 return "\n".join(rows)
             rows.append(line.rstrip())
-        raise GateError(f"{self.owner} control session failed")
+        self._failed()
 
     def preflight(self, cluster, prior=None):
         result = self.query(
