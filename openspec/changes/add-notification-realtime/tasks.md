@@ -49,7 +49,7 @@ and resource limits remain in force. Use only registered fixtures within the app
 
   **Acceptance / tests:** Real snapshot isolation/coalescing and authorization transitions: originaliat cutoff, old token role without revocation, new claims, wrong owner, outage/pause/expiry, polling/resource bounds, rebalance-independent durable committed visibility. Actual named SQL cases non-skipped, source/limits/independent cleanup recorded.
 
-- [ ] 1.6 C06 Verify visibility and resource limits for independent review. Verify: Measured authorized replica p95/cleanup evidence and exact-head CI; no rewrite of Submission SSE, no managed multi-replica or route activation without owners. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.6 C06 Verify visibility and resource limits for independent review. Verify: Measured authorized replica p95/cleanup evidence and exact-head CI; no rewrite of Submission SSE, no managed multi-replica or route activation without owners. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** C01–C05 actual acceptance; normal Foundation dependencies; explicitly authorized real replica/measurement run and exact-head CI.
 
