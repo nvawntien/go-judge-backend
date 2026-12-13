@@ -76,3 +76,10 @@
 - Staff Admin → Quiz reviews lists bounded cursor pages and loads the bound immutable Quiz revision before actions. The source uses the existing Claim/Decide contract and the implementing read wire in #127/7656693816, confirmed #127/7656731771. Exact command IDs and logical input survive an explicit uncertain retry on the mounted review. Terminal data omits the private Quiz.
 - Node22 typecheck and four focused tests passed. Local Chromium contract fixture exercised queue → inspection → claim → decision503 → identical retry → terminal receipt, with 1440/1024/768/390 layouts and keyboard focus. Fixture evidence is local only.
 - 8.5 remains open until Codex8 owning queue/detail readiness, accepted placement, real paired deployment and genuine moderation plus Notification persistence/replay/isolation acceptance. Sealed #204/#162 and the separate author commit 5c4e05e2 were preserved.
+
+## Integrated Quiz review path for 8.5 and 16.3
+
+- Preserved Moderator reads 63d0156e, authoring 5c4e05e2 and staff UI 4fb4754d. The existing Community-enabled composition registers queue and submitted-revision reads against the owning primary. The separate quiz-moderation gateway profile now exposes six authenticated operations with no-store. Default routing is unchanged.
+- Adopted the retained NON-BREAKING Problem contract promotion (patch SHA-256 2feed9c017b1342bac0ae3b114ba9076e6b3110fa98d820edf279cb96531b2e3). The permanent checker passed 21 current and 15 historical operations and 83 assertions. Four Moderator wire tests and five Envoy tests passed.
+- Baseline make test-quick and integrated make test passed with Go 1.25.8, Node 22.24.0, 927 website tests in 50 files, production build and 40 strict OpenSpec items. The initial restrictive umask prevented the unrelated permissive-file test from creating mode 0644. Its focused and full reruns passed under umask 022.
+- 8.5 and 16.3 remain open. The gated PostgreSQL lifecycle test still needs actual SQL execution. No live Kafka or private authority activation, hosted acceptance, website decision, durable Inbox delivery or replay is claimed here.

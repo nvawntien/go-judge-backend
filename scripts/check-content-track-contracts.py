@@ -41,12 +41,23 @@ for path in paths:
         assert Draft202012Validator(schemas[name]).is_valid(value) == expected, (path, name)
         assertions += 1
     operations = [operation for methods in document['paths'].values() for operation in methods.values()]
-    expected_operations = 17 if path == paths[0] else 15
+    expected_operations = 21 if path == paths[0] else 15
     assert len(operations) == len({operation['operationId'] for operation in operations}) == expected_operations
     for operation in operations:
         assert not operation['security'] or operation['security'] == [
             {'gatewayCookie': []}, {'gatewayBearer': []}]
     if path == paths[0]:
+        moderation = [('/api/v1/content-reviews', 'get', 'listModeratorQuizReviews'),
+                      ('/api/v1/content-reviews/{review_id}', 'get', 'getModeratorSubmittedQuizReview'),
+                      ('/api/v1/content-reviews/{review_id}/claim', 'post', 'claimContentReview'),
+                      ('/api/v1/content-reviews/{review_id}/decisions', 'post', 'decideContentReview')]
+        for route, method, identity in moderation:
+            operation = expanded['paths'][route][method]
+            assert operation['operationId'] == identity
+            assert operation['x-default-registration'] is False
+            for response in operation['responses'].values():
+                assert response['headers']['Cache-Control']['schema']['const'] == 'no-store'
+            assertions += 1
         authoring = [('/api/v1/quizzes/{quiz_id}/draft', 'put', 'CommunityQuizDraft'),
                      ('/api/v1/quizzes/{quiz_id}/reviews', 'post', 'CommunityQuizReview')]
         for route, method, name in authoring:

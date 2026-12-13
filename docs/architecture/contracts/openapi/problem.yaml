@@ -1530,6 +1530,357 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error503'
+  /api/v1/content-reviews:
+    get:
+      operationId: listModeratorQuizReviews
+      description: 'NON-BREAKING additive reads under Community task8.5. Verified
+        Moderator/Admin through existing trusted gateway/session revocation. Caller-supplied
+        headers alone establish no identity. All service outcomes are no-store before
+        authentication. No body accepted. No author/actor/recipient override. Current
+        DSA containment is retained. Queue membership may change across requests;
+        refresh first page for new work. No retained traversal snapshot or total is
+        claimed. Actual PostgreSQL work is not bounded solely by LIMIT; owning migration/index
+        tuning remains separately coordinated. Current undeleted, independently unhidden
+        DSA Quiz Pending/Claimed only, ordered pending_at ASC then review_id ASC.
+        Queue omits question, answer, explanation and staff identity. limit+1 lookahead
+        determines next_cursor; exclusive keyset cursor retains exact timestamp precision.
+        Unsupported/repeated query keys, malformed query and any body rejected. No
+        kind/state filter: this slice supports Quiz only.'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_-]+$
+        description: Opaque canonical server cursor. Omit initially; do not synthesize
+          or reuse as authority.
+      responses:
+        '200':
+          description: One current primary observation. A read never authorizes a
+            mutation.
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorQueueResponse'
+        '400':
+          description: 40001 invalid canonical ID, bounded query, duplicate/unknown
+            key or body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '401':
+          description: 40100 missing verified session. Gateway may return an empty
+            body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '403':
+          description: 40300 authenticated nonstaff; User authors are denied too.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '404':
+          description: 40400 missing, deleted, independently hidden, non-DSA, superseded
+            or noncurrent review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '500':
+          description: Existing shared session validation outage behavior is preserved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '503':
+          description: 50300 unavailable/corrupt storage authority or cancellation.
+            No partial success or raw diagnostics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      x-default-registration: false
+      x-contract-impact: NON-BREAKING
+  /api/v1/content-reviews/{review_id}:
+    get:
+      operationId: getModeratorSubmittedQuizReview
+      description: 'NON-BREAKING additive reads under Community task8.5. Verified
+        Moderator/Admin through existing trusted gateway/session revocation. Caller-supplied
+        headers alone establish no identity. All service outcomes are no-store before
+        authentication. No body accepted. No author/actor/recipient override. Current
+        DSA containment is retained. Queue membership may change across requests;
+        refresh first page for new work. No retained traversal snapshot or total is
+        claimed. Actual PostgreSQL work is not bounded solely by LIMIT; owning migration/index
+        tuning remains separately coordinated. Current exact frozen submitted revision,
+        never latest mutable draft/public pointer. Pending/Claimed returns question/four
+        options/correct option/explanation only to verified staff; Decided returns
+        quiz=null and original committed decision_id. This is distinct from author-facing
+        historical decision detail. Retired404 after uncertain Decide does not prove
+        failure: retain original command/decision identity and recover through unchanged
+        command semantics. Fresh GET after Claim returns caller-relative mine/other.
+        Pending permits Claim; only caller-owned Claimed permits Decide; no Admin
+        takeover. Capabilities are advisory; existing commands recheck under owning
+        locks. No private decision text, receipt bytes, testcase material, storage
+        locations, reference source, author profile or staff UUID. Unknown query/body
+        rejected.'
+      parameters:
+      - name: review_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CommunityModeratorUUID'
+      responses:
+        '200':
+          description: One current primary observation. A read never authorizes a
+            mutation.
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorDetailResponse'
+        '400':
+          description: 40001 invalid canonical ID, bounded query, duplicate/unknown
+            key or body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '401':
+          description: 40100 missing verified session. Gateway may return an empty
+            body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '403':
+          description: 40300 authenticated nonstaff; User authors are denied too.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '404':
+          description: 40400 missing, deleted, independently hidden, non-DSA, superseded
+            or noncurrent review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '500':
+          description: Existing shared session validation outage behavior is preserved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '503':
+          description: 50300 unavailable/corrupt storage authority or cancellation.
+            No partial success or raw diagnostics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      x-default-registration: false
+      x-contract-impact: NON-BREAKING
+  /api/v1/content-reviews/{review_id}/claim:
+    post:
+      operationId: claimContentReview
+      parameters:
+      - $ref: '#/components/parameters/CommunityCommandReviewID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityCommandClaimInput'
+      responses:
+        '200':
+          description: Confirmed owning claim or same-command replay; reference only.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/CommunityCommandSuccess'
+                - properties:
+                    data:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - review_id
+                      properties:
+                        review_id:
+                          $ref: '#/components/schemas/CommunityCommandUUID'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '400':
+          $ref: '#/components/responses/CommunityCommandError'
+        '401':
+          $ref: '#/components/responses/CommunityCommandError'
+        '403':
+          $ref: '#/components/responses/CommunityCommandError'
+        '404':
+          $ref: '#/components/responses/CommunityCommandError'
+        '409':
+          $ref: '#/components/responses/CommunityCommandError'
+        '500':
+          $ref: '#/components/responses/CommunityCommandError'
+        '503':
+          $ref: '#/components/responses/CommunityCommandError'
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      x-default-registration: false
+      x-contract-impact: NON-BREAKING
+      description: 'NON-BREAKING additive source contract. Default production registration
+        stays inactive until owning schema, canonical lookup, UoW/publications and
+        relay are ready. Gateway verifies and sanitizes identity; services do not
+        accept public identity headers as independent authentication. Moderator/Admin
+        only. No body actor, author, recipient, content or frozen-input override.
+        All responses use Cache-Control no-store, including authentication denial.
+        Bodies are at most 16384 UTF8 bytes; duplicate/unknown fields and trailing
+        JSON are rejected. Preserve the same command, decision identity and logical
+        input after an uncertain503; do not mint a new identity to recover an uncertain
+        commit. Approved remains unavailable until the owning atomic canonical cutover.
+        Private decision detail GET remains in problem-moderation.openapi.yaml. '
+  /api/v1/content-reviews/{review_id}/decisions:
+    post:
+      operationId: decideContentReview
+      parameters:
+      - $ref: '#/components/parameters/CommunityCommandReviewID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityCommandDecisionInput'
+      responses:
+        '200':
+          description: Confirmed decision/publication commit or replay; no private
+            text.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/CommunityCommandSuccess'
+                - properties:
+                    data:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - review_id
+                      - decision_id
+                      properties:
+                        review_id:
+                          $ref: '#/components/schemas/CommunityCommandUUID'
+                        decision_id:
+                          $ref: '#/components/schemas/CommunityCommandUUID'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '400':
+          $ref: '#/components/responses/CommunityCommandError'
+        '401':
+          $ref: '#/components/responses/CommunityCommandError'
+        '403':
+          $ref: '#/components/responses/CommunityCommandError'
+        '404':
+          $ref: '#/components/responses/CommunityCommandError'
+        '409':
+          $ref: '#/components/responses/CommunityCommandError'
+        '500':
+          $ref: '#/components/responses/CommunityCommandError'
+        '503':
+          $ref: '#/components/responses/CommunityCommandError'
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      x-default-registration: false
+      x-contract-impact: NON-BREAKING
+      description: 'NON-BREAKING additive source contract. Default production registration
+        stays inactive until owning schema, canonical lookup, UoW/publications and
+        relay are ready. Gateway verifies and sanitizes identity; services do not
+        accept public identity headers as independent authentication. Moderator/Admin
+        only. No body actor, author, recipient, content or frozen-input override.
+        All responses use Cache-Control no-store, including authentication denial.
+        Bodies are at most 16384 UTF8 bytes; duplicate/unknown fields and trailing
+        JSON are rejected. Preserve the same command, decision identity and logical
+        input after an uncertain503; do not mint a new identity to recover an uncertain
+        commit. Approved remains unavailable until the owning atomic canonical cutover.
+        Private decision detail GET remains in problem-moderation.openapi.yaml. '
 components:
   securitySchemes:
     gatewayCookie:
@@ -2248,3 +2599,384 @@ components:
           properties:
             review_id:
               $ref: '#/components/schemas/CommunityQuizUUID'
+    CommunityModeratorUUID:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      not:
+        const: 00000000-0000-0000-0000-000000000000
+    CommunityModeratorReview:
+      type: object
+      additionalProperties: false
+      required:
+      - review_id
+      - content_id
+      - revision_id
+      - quiz_id
+      - kind
+      - state
+      - pending_at
+      - claim_status
+      - can_claim
+      - can_decide
+      properties:
+        review_id:
+          $ref: '#/components/schemas/CommunityModeratorUUID'
+        content_id:
+          $ref: '#/components/schemas/CommunityModeratorUUID'
+        revision_id:
+          $ref: '#/components/schemas/CommunityModeratorUUID'
+        quiz_id:
+          $ref: '#/components/schemas/CommunityModeratorUUID'
+        kind:
+          const: quiz
+        state:
+          enum:
+          - pending
+          - claimed
+          - decided
+        pending_at:
+          type: string
+          format: date-time
+        claim_status:
+          enum:
+          - unclaimed
+          - mine
+          - other
+        can_claim:
+          type: boolean
+        can_decide:
+          type: boolean
+      allOf:
+      - if:
+          properties:
+            state:
+              const: pending
+        then:
+          properties:
+            claim_status:
+              const: unclaimed
+            can_claim:
+              const: true
+            can_decide:
+              const: false
+        else:
+          properties:
+            claim_status:
+              enum:
+              - mine
+              - other
+            can_claim:
+              const: false
+      - if:
+          properties:
+            state:
+              const: decided
+        then:
+          properties:
+            can_decide:
+              const: false
+      - if:
+          properties:
+            state:
+              const: claimed
+            claim_status:
+              const: mine
+        then:
+          properties:
+            can_decide:
+              const: true
+      - if:
+          properties:
+            claim_status:
+              const: other
+        then:
+          properties:
+            can_decide:
+              const: false
+    CommunityModeratorQuiz:
+      type: object
+      additionalProperties: false
+      required:
+      - question
+      - options
+      - correct_option
+      - explanation
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 16384
+        options:
+          type: array
+          minItems: 4
+          maxItems: 4
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 4096
+        correct_option:
+          type: integer
+          minimum: 1
+          maximum: 4
+        explanation:
+          type: string
+          minLength: 1
+          maxLength: 65536
+    CommunityModeratorQueue:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            allOf:
+            - $ref: '#/components/schemas/CommunityModeratorReview'
+            - properties:
+                state:
+                  enum:
+                  - pending
+                  - claimed
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_-]+$
+    CommunityModeratorDetail:
+      type: object
+      additionalProperties: false
+      required:
+      - review
+      - quiz
+      - decision_id
+      properties:
+        review:
+          $ref: '#/components/schemas/CommunityModeratorReview'
+        quiz:
+          oneOf:
+          - $ref: '#/components/schemas/CommunityModeratorQuiz'
+          - type: 'null'
+        decision_id:
+          oneOf:
+          - $ref: '#/components/schemas/CommunityModeratorUUID'
+          - type: 'null'
+      allOf:
+      - if:
+          properties:
+            review:
+              properties:
+                state:
+                  const: decided
+        then:
+          properties:
+            quiz:
+              type: 'null'
+            decision_id:
+              $ref: '#/components/schemas/CommunityModeratorUUID'
+        else:
+          properties:
+            quiz:
+              $ref: '#/components/schemas/CommunityModeratorQuiz'
+            decision_id:
+              type: 'null'
+    CommunityModeratorQueueResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20003
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/CommunityModeratorQueue'
+    CommunityModeratorDetailResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20003
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/CommunityModeratorDetail'
+    CommunityModeratorError:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - msg
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+        msg:
+          type: string
+    CommunityCommandUUID:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      not:
+        const: 00000000-0000-0000-0000-000000000000
+    CommunityCommandClaimInput:
+      type: object
+      additionalProperties: false
+      required:
+      - command_id
+      properties:
+        command_id:
+          $ref: '#/components/schemas/CommunityCommandUUID'
+    CommunityCommandDecisionInput:
+      type: object
+      additionalProperties: false
+      required:
+      - command_id
+      - decision_id
+      - decision
+      properties:
+        command_id:
+          $ref: '#/components/schemas/CommunityCommandUUID'
+        decision_id:
+          $ref: '#/components/schemas/CommunityCommandUUID'
+        decision:
+          type: string
+          enum:
+          - approved
+          - changes_requested
+          - rejected
+        reason_category:
+          type: string
+          enum:
+          - ''
+          - broken
+          - quality
+          - duplicate
+          - policy
+          - other
+        reason:
+          type:
+          - string
+          - 'null'
+          pattern: ^[^\u0000]*$
+        comment:
+          type:
+          - string
+          - 'null'
+          pattern: ^[^\u0000]*$
+      allOf:
+      - if:
+          properties:
+            decision:
+              const: rejected
+        then:
+          required:
+          - reason
+          - reason_category
+          properties:
+            reason:
+              type: string
+              pattern: \S
+            reason_category:
+              enum:
+              - broken
+              - quality
+              - duplicate
+              - policy
+              - other
+      - if:
+          properties:
+            decision:
+              const: changes_requested
+        then:
+          required:
+          - comment
+          properties:
+            comment:
+              type: string
+              pattern: \S
+            reason_category:
+              const: ''
+      - if:
+          properties:
+            decision:
+              const: approved
+        then:
+          properties:
+            reason_category:
+              const: ''
+    CommunityCommandSuccess:
+      type: object
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20000
+        msg:
+          type: string
+        data:
+          type: object
+  parameters:
+    CommunityCommandReviewID:
+      name: review_id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/CommunityCommandUUID'
+  responses:
+    CommunityCommandError:
+      description: Fixed registry error without private text or data. Codes40001 invalid,
+        40100 unauthenticated,40300 forbidden,40400 missing,40900 changed command, 50300
+        application/body-read unavailable/uncertain/canceled. Existing session middleware
+        failures (including cancellation during session lookup) use HTTP500/code50004
+        before business invocation. A timeout never proves rollback.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+            - status
+            - code
+            - msg
+            properties:
+              status:
+                const: error
+              code:
+                type: integer
+                enum:
+                - 40001
+                - 40100
+                - 40300
+                - 40400
+                - 40900
+                - 50004
+                - 50300
+              msg:
+                type: string
+      headers:
+        Cache-Control:
+          schema:
+            const: no-store
