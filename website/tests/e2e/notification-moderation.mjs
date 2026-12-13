@@ -5,6 +5,7 @@
 // {origin, contributor, moderator}. Each account needs {id, identifier, password}.
 // Without opt-in only the offline checks run. Never capture traces or print API responses.
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { constants, openSync, fstatSync, readFileSync, closeSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { test } from 'node:test';
@@ -75,16 +76,29 @@ async function signIn(page, account, role, next) {
 // cannot substitute for a version-matched change event and the UI's automatic list refresh.
 async function observeStream(page) {
   const session = await page.context().newCDPSession(page);
-  const changes = new Set();
-  let stream;
+  const tracker = trackStreams(session);
   await session.send('Network.enable');
+  return tracker;
+}
+
+function trackStreams(session) {
+  const changes = new Set();
+  const active = new Set();
+  let opened = 0;
+  let latest;
   session.on('Network.responseReceived', ({ requestId, response }) => {
     if (response.status === 200 && new URL(response.url).pathname === '/events/notifications') {
-      stream = requestId;
+      latest = requestId;
+      active.add(requestId);
+      opened++;
     }
   });
+  for (const name of ['Network.loadingFinished', 'Network.loadingFailed']) {
+    session.on(name, ({ requestId }) => active.delete(requestId));
+  }
   session.on('Network.eventSourceMessageReceived', ({ requestId, eventName, eventId, data }) => {
-    if (stream !== requestId || eventName !== 'notification.changed') return;
+    if (requestId !== latest || !active.has(requestId) || eventName !== 'notification.changed')
+      return;
     try {
       const event = JSON.parse(data);
       if (Object.keys(event).length === 1 && event.version === eventId) changes.add(eventId);
@@ -92,7 +106,27 @@ async function observeStream(page) {
       // Malformed frames cannot establish delivery.
     }
   });
-  return changes;
+  return {
+    changes,
+    beforeLogout() {
+      assert.equal(active.size, 1);
+      assert.ok(active.has(latest));
+      const generation = opened;
+      return () => {
+        assert.equal(opened, generation, 'stream reopened during logout');
+        return active.size === 0;
+      };
+    },
+  };
+}
+
+// CDP and Playwright responses are delivered on independent sessions.
+async function waitForObservation(check) {
+  const deadline = performance.now() + 2000;
+  while (!check()) {
+    if (performance.now() >= deadline) throw new Error('missing stream observation');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
 }
 
 async function submit(page, question) {
@@ -158,7 +192,8 @@ async function journey(browser, config, step) {
     step('verify dedicated identities, queue and live Inbox before writing');
     const contributor = await isolatedPage();
     const moderator = await isolatedPage();
-    const changes = await observeStream(contributor);
+    const streams = await observeStream(contributor);
+    const { changes } = streams;
     await signIn(moderator, config.moderator, 'moderator', queue);
     await moderator.getByRole('region', { name: 'Quiz review queue' }).waitFor();
     const [initial] = await Promise.all([
@@ -204,9 +239,8 @@ async function journey(browser, config, step) {
       decision_id: decision,
     };
     const delivered = await data(response);
-    assert.ok(
-      changes.has(delivered.version) && BigInt(delivered.version) > BigInt(baseline.version),
-    );
+    assert.ok(BigInt(delivered.version) > BigInt(baseline.version));
+    await waitForObservation(() => changes.has(delivered.version));
     assert.equal(delivered.unread_count, count + 1);
     const notice = uniqueNotice(delivered, reference, feedback);
     assert.equal(notice.read_at, null);
@@ -240,7 +274,15 @@ async function journey(browser, config, step) {
     assert.ok(read.id === notice.id && Number.isFinite(Date.parse(read.read_at)));
     assert.equal(read.unread_count, count);
     await badge(contributor, count).waitFor();
-    const [refreshed] = await Promise.all([
+    // Prepare the writer before reload so switching tabs cannot itself retire
+    // the credential scope whose private details we test below.
+    const writer = await contributor.context().newPage();
+    await writer.goto(authoring);
+    const account = writer.getByRole('button', { name: /^Account menu for / });
+    await account.waitFor();
+    await contributor.bringToFront();
+    const [, refreshed] = await Promise.all([
+      contributor.waitForResponse((r) => pathOf(r) === '/events/notifications' && r.ok()),
       contributor.waitForResponse((r) => pathOf(r) === inbox && r.ok()),
       contributor.reload({ waitUntil: 'domcontentloaded' }),
     ]);
@@ -258,6 +300,41 @@ async function journey(browser, config, step) {
     ]);
     assert.ok(detail.headers()['cache-control']?.includes('no-store'));
     await row.getByText(feedback, { exact: true }).waitFor();
+
+    step('retire the visible Inbox and close its stream on logout from another tab');
+    const closed = streams.beforeLogout();
+    // Use the app's actual controls without focusing the writer. A focus change
+    // would independently clear the original tab even if logout were broken.
+    await contributor.evaluate(() => {
+      if (!document.hasFocus() || document.hidden) throw new Error('inactive reader');
+      window.readerBlurred = false;
+      window.addEventListener(
+        'blur',
+        () => {
+          window.readerBlurred = true;
+        },
+        { once: true },
+      );
+    });
+    await account.evaluate((element) => element.click());
+    const [logout] = await Promise.all([
+      writer.waitForResponse(
+        (r) => pathOf(r) === '/api/v1/auth/logout' && r.request().method() === 'POST',
+      ),
+      writer
+        .getByRole('menuitem', { name: 'Sign out', exact: true })
+        .evaluate((element) => element.click()),
+    ]);
+    assert.ok(logout.ok());
+    await contributor.getByText(feedback, { exact: true }).waitFor({ state: 'detached' });
+    await contributor
+      .getByRole('button', { name: /^Notifications \(/ })
+      .waitFor({ state: 'detached' });
+    assert.equal((await contributor.request.get(inbox)).status(), 401);
+    assert.ok(
+      await contributor.evaluate(() => window.readerBlurred === false && document.hasFocus()),
+    );
+    await waitForObservation(closed);
   } finally {
     const results = await Promise.allSettled(
       contexts.map(async (context) => {
@@ -275,6 +352,48 @@ async function journey(browser, config, step) {
     }
   }
 }
+
+test('logout requires closure of the live Notification stream without a replacement', () => {
+  const session = new EventEmitter();
+  const streams = trackStreams(session);
+  const open = (requestId) =>
+    session.emit('Network.responseReceived', {
+      requestId,
+      response: { status: 200, url: 'https://example.invalid/events/notifications' },
+    });
+  assert.throws(() => streams.beforeLogout());
+  open('original');
+  const closed = streams.beforeLogout();
+  session.emit('Network.loadingFinished', { requestId: 'other' });
+  assert.equal(closed(), false);
+  session.emit('Network.loadingFailed', { requestId: 'original' });
+  assert.equal(closed(), true);
+  open('replacement');
+  session.emit('Network.loadingFinished', { requestId: 'replacement' });
+  assert.throws(closed);
+});
+
+test('ignore messages from superseded or closed streams', () => {
+  const session = new EventEmitter();
+  const { changes } = trackStreams(session);
+  for (const requestId of ['old', 'current'])
+    session.emit('Network.responseReceived', {
+      requestId,
+      response: { status: 200, url: 'https://example.invalid/events/notifications' },
+    });
+  const changed = (requestId, eventId) =>
+    session.emit('Network.eventSourceMessageReceived', {
+      requestId,
+      eventName: 'notification.changed',
+      eventId,
+      data: JSON.stringify({ version: eventId }),
+    });
+  changed('old', '4');
+  changed('current', '5');
+  session.emit('Network.loadingFinished', { requestId: 'current' });
+  changed('current', '6');
+  assert.deepEqual([...changes], ['5']);
+});
 
 test('reject production targets and reused identities', () => {
   const contributor = { id: '1', identifier: 'first', password: 'fixture' };
