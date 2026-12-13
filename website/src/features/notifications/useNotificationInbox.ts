@@ -9,10 +9,12 @@ import {
   type ScopedNotificationApi,
   type NotificationCredentialSource,
 } from './api';
+import { createHistoricalNotificationDetailAdapter } from './details';
 import { compareNotificationVersions } from './version';
 import type {
   InboxPage,
   Notification,
+  NotificationDetailAdapter,
   NotificationError,
   NotificationInboxState,
   NotificationInvalidationAdapter,
@@ -26,10 +28,12 @@ export interface UseNotificationInboxOptions {
   credentialSource: NotificationCredentialSource;
   api: ScopedNotificationApi;
   invalidationAdapter?: NotificationInvalidationAdapter;
+  reviewDetailsEnabled?: boolean;
 }
 
 export interface NotificationInboxController {
   state: NotificationInboxState;
+  resolveDetail?: NotificationDetailAdapter['resolveDetail'];
   loadPage: (page: number, append?: boolean) => Promise<void>;
   refresh: () => Promise<void>;
   markRead: (notificationId: string) => Promise<void>;
@@ -100,6 +104,7 @@ export function useNotificationInbox({
   credentialSource,
   api,
   invalidationAdapter,
+  reviewDetailsEnabled = false,
 }: UseNotificationInboxOptions): NotificationInboxController {
   const [scopeKey, setScopeKey] = useState<object | null>(null);
   const [storedState, setStoredState] = useState(() => initialState(scopeKey));
@@ -132,7 +137,21 @@ export function useNotificationInbox({
       next: NotificationInboxState | ((current: NotificationInboxState) => NotificationInboxState),
     ) => {
       if (!mounted.current) return;
-      const value = typeof next === 'function' ? next(stateRef.current) : next;
+      let value = typeof next === 'function' ? next(stateRef.current) : next;
+      // A REST denial invalidates cached rows, including any open private review.
+      // Keep the version floor for a later authorized refresh. A ticket-only 403 is separate.
+      if (value.error?.kind === 'unauthorized' || value.error?.kind === 'forbidden') {
+        pageGeneration.current++;
+        for (const invalidation of activeInvalidations.current) invalidation.invalidate();
+        activeInvalidations.current.clear();
+        value = {
+          ...initialState(value.scopeKey),
+          status: 'error',
+          watermarkVersion: value.watermarkVersion,
+          streamStatus: value.streamStatus,
+          error: value.error,
+        };
+      }
       stateRef.current = value;
       setStoredState(value);
     },
@@ -159,7 +178,7 @@ export function useNotificationInbox({
       const previous =
         stateRef.current.scopeKey === capturedKey ? stateRef.current : initialState(capturedKey);
 
-      if (!previous.watermarkVersion) {
+      if (!previous.watermarkVersion || previous.status === 'error') {
         commit({ ...previous, status: 'loading', error: null });
       } else {
         commit({ ...previous, error: null });
@@ -457,6 +476,7 @@ export function useNotificationInbox({
           invalidation,
         );
         if (
+          invalidation.signal.aborted ||
           controller.signal.aborted ||
           !mounted.current ||
           currentScopeKey.current !== capturedKey ||
@@ -473,6 +493,7 @@ export function useNotificationInbox({
         if (
           !isAbortError(error) &&
           !(error instanceof StaleNotificationScopeError) &&
+          !invalidation.signal.aborted &&
           !controller.signal.aborted &&
           mounted.current &&
           currentScopeKey.current === capturedKey &&
@@ -490,6 +511,7 @@ export function useNotificationInbox({
         mountedControllers.current.delete(controller);
         if (
           mounted.current &&
+          !invalidation.signal.aborted &&
           !controller.signal.aborted &&
           currentScopeKey.current === capturedKey
         ) {
@@ -644,8 +666,19 @@ export function useNotificationInbox({
     }
     return storedState;
   }, [credentialSource, scopeKey, storedState]);
+  const resolveDetail = useMemo<NotificationDetailAdapter['resolveDetail'] | undefined>(() => {
+    if (!scopeKey || !reviewDetailsEnabled) return;
+    const adapter = createHistoricalNotificationDetailAdapter(credentialSource, { enabled: true });
+    return async (notice, signal) => {
+      if (!credentialSource.isCurrent(scopeKey))
+        throw new StaleNotificationScopeError(scopeKey, credentialSource.capture());
+      return adapter.resolveDetail(notice, signal);
+    };
+  }, [credentialSource, scopeKey, reviewDetailsEnabled]);
+
   return {
     state: visibleState,
+    resolveDetail,
     loadPage: (page, append = false) => loadPage(page, append),
     refresh,
     markRead,

@@ -297,6 +297,86 @@ describe('Notification Inbox UI', () => {
     ).toHaveLength(6);
   });
 
+  it('routes only exact supported Problem IDs and leaves Quiz authors out of staff routes', async () => {
+    const safe = notification('moderation_approved', ids[0]);
+    const large = notification('moderation_rejected', ids[1]);
+    if (large.kind !== 'moderation_rejected') throw new Error('expected rejection');
+    large.reference.subject = '9223372036854775807';
+    vi.mocked(api.listMyNotifications).mockResolvedValueOnce(
+      page([safe, large, notification('moderation_changes_requested', ids[2])]),
+    );
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    await mount();
+    expect(
+      [...view!.container.querySelectorAll('a')].map((link) => link.getAttribute('href')),
+    ).toEqual(['/contributions/104']);
+    expect(view!.container.textContent).toContain('9223372036854775807');
+    const button = view!.container.querySelector<HTMLButtonElement>('button[aria-expanded]')!;
+    await act(async () => button.click());
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(document.getElementById(button.getAttribute('aria-controls')!)?.textContent).toBe(
+      'Details are temporarily unavailable.',
+    );
+    expect(fetch).not.toHaveBeenCalled();
+    expect(api.markMyNotificationRead).not.toHaveBeenCalled();
+  });
+
+  it('discards rows and stale read replies on a REST denial before refresh', async () => {
+    const read = deferred<ReadState>();
+    const retry = deferred<InboxPage>();
+    vi.mocked(api.markMyNotificationRead).mockReturnValueOnce(read.promise);
+    vi.mocked(api.listMyNotifications)
+      .mockResolvedValueOnce(page([notification('moderation_approved', ids[0])]))
+      .mockRejectedValueOnce(
+        new NotificationApiError({ kind: 'forbidden', message: 'private', retryable: false }),
+      )
+      .mockReturnValueOnce(retry.promise);
+    await mount();
+    const refresh = view!.container.querySelector<HTMLButtonElement>(
+      '[aria-label="Refresh notifications"]',
+    )!;
+    await act(async () =>
+      view!.container
+        .querySelector<HTMLButtonElement>('[aria-label="Mark Contribution approved as read"]')!
+        .click(),
+    );
+    await act(async () => refresh.click());
+    await act(async () => read.resolve(readState(ids[0], '2', 0)));
+    expect(view!.container.textContent).toContain('Your account cannot access notifications.');
+    expect(view!.container.textContent).not.toContain('Contribution approved');
+    expect(view!.container.textContent).not.toContain('0 unread');
+    await act(async () => refresh.click());
+    expect(view!.container.textContent).not.toContain('Contribution approved');
+    await act(async () => retry.resolve(page([], { version: '3' })));
+    expect(view!.container.textContent).toContain('You’re all caught up');
+  });
+
+  it('rejects an older page response after mark-read loses access', async () => {
+    const pending = deferred<InboxPage>();
+    const snapshot = page([notification('moderation_approved', ids[0])]);
+    vi.mocked(api.listMyNotifications)
+      .mockResolvedValueOnce(snapshot)
+      .mockReturnValueOnce(pending.promise);
+    vi.mocked(api.markMyNotificationRead).mockRejectedValueOnce(
+      new NotificationApiError({ kind: 'forbidden', message: 'private', retryable: false }),
+    );
+    await mount();
+    await act(async () =>
+      view!.container
+        .querySelector<HTMLButtonElement>('[aria-label="Refresh notifications"]')!
+        .click(),
+    );
+    await act(async () =>
+      view!.container
+        .querySelector<HTMLButtonElement>('[aria-label="Mark Contribution approved as read"]')!
+        .click(),
+    );
+    await act(async () => pending.resolve(snapshot));
+    expect(view!.container.textContent).toContain('Your account cannot access notifications.');
+    expect(view!.container.textContent).not.toContain('Contribution approved');
+  });
+
   it('shows accessible loading, empty, unavailable, and error states', async () => {
     const pending = deferred<InboxPage>();
     vi.mocked(api.listMyNotifications).mockReturnValueOnce(pending.promise);
@@ -420,7 +500,7 @@ describe('Notification Inbox UI', () => {
     expect(view!.container.textContent).toContain('Moderator activity digest');
   });
 
-  it('uses only a fixed internal allowlisted route and ignores payload URLs/HTML', async () => {
+  it('uses only an allowlisted internal contest path and ignores payload URLs/HTML', async () => {
     const raw = {
       items: [
         {
@@ -450,7 +530,7 @@ describe('Notification Inbox UI', () => {
     await mount();
     await flush();
     const links = [...view!.container.querySelectorAll('a')];
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/contests']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([`/contests/${ids[4]}`]);
     expect(view!.container.querySelector('img')).toBeNull();
     expect(view!.container.textContent).not.toContain('hidden internal text');
     expect(view!.container.innerHTML).not.toContain('evil.example');

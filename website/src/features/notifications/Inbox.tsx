@@ -1,23 +1,23 @@
 'use client';
 
-import { useId, useRef, useState, type ComponentType } from 'react';
+import Link from 'next/link';
+import { useEffect, useId, useRef, useState, type ComponentType } from 'react';
 import { AdminIcon } from '@/components/admin/AdminIcons';
 import { Icon, SkeletonBar } from '@/components/ui';
 import { timeAgo } from '@/lib/format';
-import type { NotificationCredentialSource, ScopedNotificationApi } from './api';
-import type { Notification, NotificationError, NotificationInvalidationAdapter } from './types';
-import { useNotificationInbox, type NotificationInboxController } from './useNotificationInbox';
+import type { Notification, NotificationError } from './types';
+import {
+  useNotificationInbox,
+  type NotificationInboxController,
+  type UseNotificationInboxOptions,
+} from './useNotificationInbox';
 import { getNotificationTemplate } from './templates';
 import styles from './Inbox.module.css';
 
-export interface NotificationInboxProps {
-  credentialSource: NotificationCredentialSource;
-  api: ScopedNotificationApi;
-  invalidationAdapter?: NotificationInvalidationAdapter;
-}
+export type NotificationInboxProps = UseNotificationInboxOptions;
 
-export function Inbox({ credentialSource, api, invalidationAdapter }: NotificationInboxProps) {
-  const inbox = useNotificationInbox({ credentialSource, api, invalidationAdapter });
+export function Inbox(props: NotificationInboxProps) {
+  const inbox = useNotificationInbox(props);
   return (
     <main>
       <InboxView inbox={inbox} />
@@ -151,6 +151,8 @@ export function InboxView({
                 notification={notification}
                 pending={state.pendingReadIds[notification.id] === true}
                 onMarkRead={inbox.markRead}
+                resolveDetail={inbox.resolveDetail}
+                onDismiss={onDismiss}
               />
             ))}
           </ul>
@@ -200,10 +202,14 @@ function NotificationItem({
   notification,
   pending,
   onMarkRead,
+  resolveDetail,
+  onDismiss,
 }: {
   notification: Notification;
   pending: boolean;
   onMarkRead: (id: string) => Promise<void>;
+  resolveDetail?: NotificationInboxController['resolveDetail'];
+  onDismiss?: () => void;
 }) {
   const { title, description, href } = getNotificationTemplate(notification);
   const unread = notification.read_at === null;
@@ -227,8 +233,15 @@ function NotificationItem({
           <time dateTime={notification.created_at} title={fullDate} aria-label={fullDate}>
             {relativeDate || fullDate}
           </time>
-          {href && <a href={href}>View contests</a>}
+          {href && (
+            <Link href={href} prefetch={false} onNavigate={onDismiss}>
+              {notification.kind === 'contest_starting_soon' ? 'View contest' : 'View contribution'}
+            </Link>
+          )}
         </div>
+        {notification.kind.startsWith('moderation_') && (
+          <ReviewDetails notification={notification} resolveDetail={resolveDetail} />
+        )}
       </div>
       <button
         type="button"
@@ -248,6 +261,62 @@ function NotificationItem({
         <span>{!unread ? 'Read' : pending ? 'Marking…' : 'Mark as read'}</span>
       </button>
     </li>
+  );
+}
+
+function ReviewDetails({
+  notification,
+  resolveDetail,
+}: {
+  notification: Notification;
+  resolveDetail?: NotificationInboxController['resolveDetail'];
+}) {
+  const id = useId();
+  const [request, setRequest] = useState<{
+    notice: Notification;
+    resolver: typeof resolveDetail;
+    controller: AbortController;
+    text?: string;
+  } | null>(null);
+  const open = request?.notice === notification && request.resolver === resolveDetail;
+  const controller = open ? request.controller : null;
+  useEffect(() => () => controller?.abort(), [controller]);
+  if (request && !open) setRequest(null);
+
+  async function toggle() {
+    if (open) {
+      setRequest(null);
+      return;
+    }
+    const pending = {
+      notice: notification,
+      resolver: resolveDetail,
+      controller: new AbortController(),
+    };
+    setRequest(pending);
+    let text = 'Details are temporarily unavailable.';
+    try {
+      const result = await resolveDetail?.(notification, pending.controller.signal);
+      if (result?.status === 'available') text = result.summary;
+      if (result?.status === 'denied')
+        text = 'These details are not available to your current account.';
+    } catch {
+      // Preserve the notice. Never surface internal transport errors.
+    }
+    if (!pending.controller.signal.aborted) {
+      setRequest((current) => (current === pending ? { ...pending, text } : current));
+    }
+  }
+
+  return (
+    <div className={styles.review}>
+      <button type="button" onClick={() => void toggle()} aria-expanded={open} aria-controls={id}>
+        {open ? 'Hide review details' : 'View review details'}
+      </button>
+      <p id={id} role="status" hidden={!open}>
+        {open ? (request.text ?? 'Loading review details…') : null}
+      </p>
+    </div>
   );
 }
 
