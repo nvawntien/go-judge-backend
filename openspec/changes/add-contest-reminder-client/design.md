@@ -35,3 +35,78 @@ Future only: additive owning Goose versions centrally allocated, flags off and n
 ## Lifecycle and gates
 
 Own independent Gate 1 before Apply, independent cross-tool/human Gate 2 and exact-head checks before merge to develop. Merge alone is not completion. Normal approved staging validation, explicit official archive authorization and postmerge CI remain required; managed activation has separate owner gates. GOV-01 explicitly approves M1-10 joint staged-evidence/dependency timing; it waives no staging, review, CI, external evidence, archive or activation requirement. See [per-child lifecycle](../../../docs/architecture/notification/program.md#lifecycle-and-governance). No merge/staging/archive is authorized in this checkpoint.
+
+
+## Notification-owned client sequence and protocol obligations
+
+This remains Propose only: E01–E06 need this child's Gate1/Apply and Foundation lifecycle prerequisite.
+Contract/client-first sequencing permits reviewed client conformance before a running Contest server; it
+neither approves the native candidate nor establishes remote authorization, scheduling or managed readiness.
+M2-01 owns every Contest server/transaction/scheduler; no server functionality is implemented by this child.
+
+| Task / prerequisite | Existing interface and durable boundary | Required acceptance cases |
+|---|---|---|
+| E01 / own Gate1 and Foundation | Freeze candidate ReminderAuthorizationService with Contest/Notification/Platform review, then pinned generation; map existing ReminderAuthority Authorize/Resolve/RecordOutcome DTOs | Exact binding/decision/grant/outcome/channel/revision/timestamp validation and sanitized failure semantics; no unapproved clients |
+| E02 / E01 | Persist one attempt binding before authorize; recover the same attempt on uncertain RPC result; seal only through authoritative no-grant proof | Lost grant response, immutable grant recovery, deferred no-grant reevaluation, definitive denial, unresolved predecessor, authorize-versus-seal, lost outcome report and Resolve recovery |
+| E03 / E02 | Reuse EffectUnitOfWork, logical reminder aliases, per-channel uniqueness and contiguous generation-fenced partition frontier | Duplicate fact, different event IDs for one reminder, old revision, normal/catch-up aliases, expired event, independent channel failure and out-of-order replay |
+| E04 / E02–E03 | Implement InAppExecutor.CommitAuthorized and DeadlineBarrier with durable uniqueness and primary recovery; never borrow SMTP uncertainty for a recoverable local effect | Exclusive deadline, known rollback, uncertain COMMIT/RECOVERING and fenced primary recovery; strict commit bound remains gated until actual proof |
+| E05 / E01–E04 | Typed state/outcome tests plus actual owning SQL and later joint remote tests | Full binding/fence mismatch, decision versus outcome revision, conflicting response, channel/outcome mismatch, delayed/stale worker and report idempotency |
+| E06 / E05 | Publish client-ready exact source/doubles and separate M2-01 joint acceptance checklist | A mock-ready client can enable server development, while real serialization/deadline/security/physical fencing and activation remain pending |
+
+For every response, compare the complete contest/revision/recipient/reminder/kind/delivery/attempt/channel/
+worker-fence/predecessor binding; never use event arrival, UUID ordering or occurrence time as authority.
+Unknown, incomplete or contradictory evidence fails closed and retains unresolved work. Decision revision
+and outcome revision are separate. Existing immutable grant and outcome evidence survive lost responses;
+idempotent reporting must not replace or silently discard conflicting durable facts.
+
+Use the Accepted ADR0014 baseline: at most30s grant lifetime,2s per RPC within a5s operation budget and
+at most3 calls, shortened by remaining absolute deadlines. No retry extends permission. Before start,
+require current ownership and a bound attempt/grant; no attempt or retry starts at/after applicable contest
+start/not-after. Authorization linearizes in Contest, physical SMTP does not share that SQL atomicity.
+An already valid old-revision grant can finish only in its approved window, as accepted by the Orchestrator.
+Rescheduling cannot issue a new old-revision grant. Normal/catch-up remain existing logical aliases, not a
+new enum or event. The relaxed daily-digest cutoff policy does not apply to this child or ADR0014.
+
+The existing candidate native contract remains unapproved until the actual Contest/Notification/security
+owners freeze its exact hash. Its three RPCs already include Resolve and durable outcome recovery; do not
+invent a replacement service, direct Contest SQL or eventual-cache authorization. Native syntax is not owner
+approval. No requirement for a fully running Contest service precedes client contract/double preparation.
+
+### Verification boundaries
+
+Proposal: strict OpenSpec, current permanent contracts/lifecycle, candidate descriptor syntax, accepted
+ADR/event/schema invariants and scope checks. After authorized Apply: deterministic unit/recovery matrix,
+Go1.25.8 race/vet and repository quick/full; then actual committed SQL/clock/fence tests registered under the
+existing supervisor with separate resource authority. Finally joint Contest server serialization/security
+and channel-specific real recovery. Unit fixtures never establish physical commit-before-deadline proof.
+Workers stay off when any applicable bound cannot be established. No resource or remote execution now.
+
+
+### Focused E01 r2 candidate — complete immutable binding
+
+The historical native candidate remains byte-identical at SHA256
+`5c1cf02c806223102bd6d774dd823e2dfb3f2e5e50f8e6aa4523f3c40e1dc453`.
+The single revised artifact is [reminder-authorization-r2.candidate.proto](contracts/reminder-authorization-r2.candidate.proto),
+with [exact conformance vectors](contracts/reminder-authorization-r2.conformance.json). It is not the active
+registry source, a promoted contract, generated client or runtime mapping. All original field/enum numbers
+are preserved; candidate categories9/10/11 distinguish EligibilityUncertain, TriggerPending and RetryBlocked,
+legal only with DEFERRED_NO_GRANT. They never certify registration denial, no effect or replacement authority.
+
+Binding field11 carries required-by-validation immutable starts_at through every request, no-grant/UNKNOWN
+recovery, decision and outcome. Preserve native nanoseconds. Missing/invalid or one-nanosecond changed start
+conflicts; no adapter reconstructs it from the current schedule or grant-only fields. Historical binding,
+terminal decision, grant and outcome recover unchanged after reschedule/expiry. Grants still require exact
+not_after=min(authorized_at+30s,binding.starts_at), with decision/outcome revisions independent.
+
+The Orchestrator strict-exclusive disposition is recorded in PR110 comment7550800517: derive an advisory
+retry_after from observed_at plus a positive domain duration exactly, then publish only when
+observed_at<retry_after<binding.starts_at. Zero/absent duration or a derived value at/after start means no hint;
+UNKNOWN/GRANTED/DENIED/CLOSED omit hints. Never fabricate start-minus-one-nanosecond or extend a call,
+execution or replacement budget. A stale deferral cannot overwrite a newer immutable grant/terminal decision.
+
+Binary additions are NON-BREAKING for existing deployed APIs because this remains an unpromoted private
+candidate. This does not claim semantic adapter compatibility with historical incomplete candidate bindings:
+those cannot execute through an r2 validator. Frozen Notification categories/validators still reject the three
+new assessments; reviewed typed adoption, exact Contest/Notification and Platform/security decisions,
+promotion and pinned generation are separate prerequisites. Accepted runtime is unchanged. The vectors are
+prepared contract cases, not executed generated-client/server or physical-deadline acceptance.

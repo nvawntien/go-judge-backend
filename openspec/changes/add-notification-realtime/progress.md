@@ -1,28 +1,22 @@
 # progress.md — add-notification-realtime
 
 ## Verified state
-- Propose only; 0/6 tasks complete, no child Apply/Gate1 approval. Assignment: GitHub Issue98.
-- Approved DEV-READY base ba3a36e152b8cfcfe0026142f94ea280f544c0fb; implementation ancestor b058120.
-- Normal develop-based branching/lifecycle differs from this explicit limited exception; F-READY unpublished.
+- PR101 feature/add-notification-realtime, original head 97b1ae91fcd39361f3145c9bdcd82b596bbb3e57 reconciled with develop 182d4a4a47d09362b68ce717d34e76686c90843e. Historical commands, evidence references, hashes and review links remain in that first parent.
+- C01–C04 retain their original child receipts. Prior C04 TestRealtimeReplicaAcceptance passed on 6daf6070 with two listeners and separate hubs and pools. Four C05 SQL groups passed on 80713d06 against schema 2. Neither result proves the current runtime or capacity.
 
 ## Last session
-- Corrected post8d3af645 documentation organization; technical guidance moved into design.md.
-- Task definitions/scenario tests/commands/acceptance are in tasks.md; no behavior/contract or checkbox changes.
-- Removed personal prompts/duplicate review packets; Issues own assignments and draft PRs own Gate1.
+- Preserved develop's Gin handlers, outbound stream port, hub, shared supervisor, workflows and current tests. Restored the owning replica, revision and measurement fixtures and recorded Realtime Gate 1 and Apply receipts only.
+- The initial build exposed obsolete concrete subscription and capacity references. Adopted the retained performance fixture from 76269f81 and applied the same outbound.StreamSubscription and outbound.ErrStreamCapacity changes to revision acceptance. No assertion, limit or production behavior changed.
+- Go 1.25.8 make test-notification-unit SLICE=realtime, go test -race for the Realtime handler and PostgreSQL adapter, and tagged notification_fixture race compilation passed. Lifecycle consistency passed for eight children and 52 tasks.
+- Go 1.25.8 and Node 22.24.0 make test passed with IPv4-first networking, including 921 frontend tests, production build and strict OpenSpec 40/40.
+
+- At 8b97c46e516f7aa7c19a560ac310f25fe36085d6, make test-notification-db SLICE=realtime-revision passed TestRevisionLiveSnapshotIsolation, TestRevisionLiveCommittedPolling, TestRevisionLiveVisibilityAndAuthorization and TestRevisionLiveCanceledSnapshotReleasesConnection (19.865746s supervisor). SLICE=realtime passed TestRealtimeReplicaAcceptance including member_feature_assertions (66.250775s supervisor). Both used the registered local PostgreSQL 15.6 fixture, zero skips, verified cleanup. Receipt ordering keeps the independent PR99 ledger delta mergeable.
 
 ## Broken or unverified
-- Actual exact-head child Gate1 draft PR/explicit Apply and genuine central receipts remain pending.
-- DEV-READY ancestry includes unmerged Foundation runtime in a develop diff; proposal-only Gate1 compliance unresolved.
-- C05/C06: feature SQL selectors, fresh SQL/replica resource approval and actual p95/cleanup proof pending.
-- Real public listener/certificate/gateway or managed replicas remain separately gated.
-- M0-14 host exclusivity: no new local build/test/fixture/benchmark or measurement-lock reservation.
-- No feature, real remote/resource/staging/managed acceptance is supplied by documentation or baseline probes.
+- C05 requires genuine Foundation readiness. C06 requires accepted C05, published F-READY and separately authorized measurement on the final pinned artifacts. No C06 run, capacity claim, live delivery or lifecycle acceptance.
 
 ## Next action
-- Resolve actual draft-PR review/branch boundary under Team Workflow; no replacement review procedure.
-- After genuine child authorization, continue permitted tasks; blocked task stays unchecked, take independent work.
-- No merge, staging, archive, deployment or activation authorized.
+- Obtain independent review and current hosted CI. Verify genuine committed events, reconnect and logout through staging.
 
-## Notes for reviewer
-- No local tests/resources executed; corrective exact-head hosted checks recorded in PR95.
-- User assignments preserved in Issue; accepted contracts, schema2, Foundation/R10 evidence and DEV scope untouched.
+## Notes for the reviewer
+- PR212 owns current HTTP composition. PR99 separately preserves the Inbox evidence. This delta changes only Realtime tests and lifecycle records.

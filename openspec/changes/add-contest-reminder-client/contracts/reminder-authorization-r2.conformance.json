@@ -1,0 +1,2223 @@
+{
+  "candidate_sha256": "08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383",
+  "historical_candidate_sha256": "5c1cf02c806223102bd6d774dd823e2dfb3f2e5e50f8e6aa4523f3c40e1dc453",
+  "status": "candidate conformance vectors; no generated adapter or live server acceptance",
+  "vectors": [
+    {
+      "id": "exact-start-roundtrip-unknown-in_app",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "state": {
+        "decision": {
+          "binding": {
+            "contest_id": "11111111-1111-4111-8111-111111111111",
+            "schedule_revision": "9223372036854775806",
+            "user_id": "22222222-2222-4222-8222-222222222222",
+            "reminder_id": "33333333-3333-4333-8333-333333333333",
+            "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+            "delivery_id": "44444444-4444-4444-8444-444444444444",
+            "attempt_id": "55555555-5555-4555-8555-555555555555",
+            "worker_fence": {
+              "owner_id": "66666666-6666-4666-8666-666666666666",
+              "generation": "9223372036854775805"
+            },
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "channel": "REMINDER_CHANNEL_IN_APP"
+          },
+          "decision": "REMINDER_DECISION_UNKNOWN",
+          "decision_revision": "0",
+          "category": "REMINDER_CATEGORY_RECOVERY_UNKNOWN"
+        }
+      },
+      "expected": {
+        "exact_start": "2030-01-02T09:00:00.123456789Z",
+        "exact_revision": "9223372036854775806",
+        "grant_present": false,
+        "retry_after_present": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "exact-start-roundtrip-unknown-email",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "state": {
+        "decision": {
+          "binding": {
+            "contest_id": "11111111-1111-4111-8111-111111111111",
+            "schedule_revision": "9223372036854775806",
+            "user_id": "22222222-2222-4222-8222-222222222222",
+            "reminder_id": "33333333-3333-4333-8333-333333333333",
+            "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+            "delivery_id": "44444444-4444-4444-8444-444444444444",
+            "attempt_id": "55555555-5555-4555-8555-555555555555",
+            "worker_fence": {
+              "owner_id": "66666666-6666-4666-8666-666666666666",
+              "generation": "9223372036854775805"
+            },
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "channel": "REMINDER_CHANNEL_EMAIL"
+          },
+          "decision": "REMINDER_DECISION_UNKNOWN",
+          "decision_revision": "0",
+          "category": "REMINDER_CATEGORY_RECOVERY_UNKNOWN"
+        }
+      },
+      "expected": {
+        "exact_start": "2030-01-02T09:00:00.123456789Z",
+        "exact_revision": "9223372036854775806",
+        "grant_present": false,
+        "retry_after_present": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "exact-start-roundtrip-deferred_no_grant-in_app",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "state": {
+        "decision": {
+          "binding": {
+            "contest_id": "11111111-1111-4111-8111-111111111111",
+            "schedule_revision": "9223372036854775806",
+            "user_id": "22222222-2222-4222-8222-222222222222",
+            "reminder_id": "33333333-3333-4333-8333-333333333333",
+            "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+            "delivery_id": "44444444-4444-4444-8444-444444444444",
+            "attempt_id": "55555555-5555-4555-8555-555555555555",
+            "worker_fence": {
+              "owner_id": "66666666-6666-4666-8666-666666666666",
+              "generation": "9223372036854775805"
+            },
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "channel": "REMINDER_CHANNEL_IN_APP"
+          },
+          "decision": "REMINDER_DECISION_DEFERRED_NO_GRANT",
+          "decision_revision": "7",
+          "category": "REMINDER_CATEGORY_ELIGIBILITY_UNCERTAIN",
+          "observed_at": "2030-01-02T08:59:50.123456789Z"
+        }
+      },
+      "expected": {
+        "exact_start": "2030-01-02T09:00:00.123456789Z",
+        "exact_revision": "9223372036854775806",
+        "grant_present": false,
+        "retry_after_present": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "exact-start-roundtrip-deferred_no_grant-email",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "state": {
+        "decision": {
+          "binding": {
+            "contest_id": "11111111-1111-4111-8111-111111111111",
+            "schedule_revision": "9223372036854775806",
+            "user_id": "22222222-2222-4222-8222-222222222222",
+            "reminder_id": "33333333-3333-4333-8333-333333333333",
+            "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+            "delivery_id": "44444444-4444-4444-8444-444444444444",
+            "attempt_id": "55555555-5555-4555-8555-555555555555",
+            "worker_fence": {
+              "owner_id": "66666666-6666-4666-8666-666666666666",
+              "generation": "9223372036854775805"
+            },
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "channel": "REMINDER_CHANNEL_EMAIL"
+          },
+          "decision": "REMINDER_DECISION_DEFERRED_NO_GRANT",
+          "decision_revision": "7",
+          "category": "REMINDER_CATEGORY_ELIGIBILITY_UNCERTAIN",
+          "observed_at": "2030-01-02T08:59:50.123456789Z"
+        }
+      },
+      "expected": {
+        "exact_start": "2030-01-02T09:00:00.123456789Z",
+        "exact_revision": "9223372036854775806",
+        "grant_present": false,
+        "retry_after_present": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "exact-start-roundtrip-denied_ineligible-in_app",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "state": {
+        "decision": {
+          "binding": {
+            "contest_id": "11111111-1111-4111-8111-111111111111",
+            "schedule_revision": "9223372036854775806",
+            "user_id": "22222222-2222-4222-8222-222222222222",
+            "reminder_id": "33333333-3333-4333-8333-333333333333",
+            "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+            "delivery_id": "44444444-4444-4444-8444-444444444444",
+            "attempt_id": "55555555-5555-4555-8555-555555555555",
+            "worker_fence": {
+              "owner_id": "66666666-6666-4666-8666-666666666666",
+              "generation": "9223372036854775805"
+            },
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "channel": "REMINDER_CHANNEL_IN_APP"
+          },
+          "decision": "REMINDER_DECISION_DENIED_INELIGIBLE",
+          "decision_revision": "7",
+          "category": "REMINDER_CATEGORY_REGISTRATION_INELIGIBLE",
+          "observed_at": "2030-01-02T08:59:50.123456789Z"
+        }
+      },
+      "expected": {
+        "exact_start": "2030-01-02T09:00:00.123456789Z",
+        "exact_revision": "9223372036854775806",
+        "grant_present": false,
+        "retry_after_present": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "exact-start-roundtrip-denied_ineligible-email",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "state": {
+        "decision": {
+          "binding": {
+            "contest_id": "11111111-1111-4111-8111-111111111111",
+            "schedule_revision": "9223372036854775806",
+            "user_id": "22222222-2222-4222-8222-222222222222",
+            "reminder_id": "33333333-3333-4333-8333-333333333333",
+            "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+            "delivery_id": "44444444-4444-4444-8444-444444444444",
+            "attempt_id": "55555555-5555-4555-8555-555555555555",
+            "worker_fence": {
+              "owner_id": "66666666-6666-4666-8666-666666666666",
+              "generation": "9223372036854775805"
+            },
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "channel": "REMINDER_CHANNEL_EMAIL"
+          },
+          "decision": "REMINDER_DECISION_DENIED_INELIGIBLE",
+          "decision_revision": "7",
+          "category": "REMINDER_CATEGORY_REGISTRATION_INELIGIBLE",
+          "observed_at": "2030-01-02T08:59:50.123456789Z"
+        }
+      },
+      "expected": {
+        "exact_start": "2030-01-02T09:00:00.123456789Z",
+        "exact_revision": "9223372036854775806",
+        "grant_present": false,
+        "retry_after_present": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "exact-start-roundtrip-closed_no_grant-in_app",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "state": {
+        "decision": {
+          "binding": {
+            "contest_id": "11111111-1111-4111-8111-111111111111",
+            "schedule_revision": "9223372036854775806",
+            "user_id": "22222222-2222-4222-8222-222222222222",
+            "reminder_id": "33333333-3333-4333-8333-333333333333",
+            "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+            "delivery_id": "44444444-4444-4444-8444-444444444444",
+            "attempt_id": "55555555-5555-4555-8555-555555555555",
+            "worker_fence": {
+              "owner_id": "66666666-6666-4666-8666-666666666666",
+              "generation": "9223372036854775805"
+            },
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "channel": "REMINDER_CHANNEL_IN_APP"
+          },
+          "decision": "REMINDER_DECISION_CLOSED_NO_GRANT",
+          "decision_revision": "7",
+          "category": "REMINDER_CATEGORY_SEALED",
+          "observed_at": "2030-01-02T08:59:50.123456789Z"
+        }
+      },
+      "expected": {
+        "exact_start": "2030-01-02T09:00:00.123456789Z",
+        "exact_revision": "9223372036854775806",
+        "grant_present": false,
+        "retry_after_present": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "exact-start-roundtrip-closed_no_grant-email",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "state": {
+        "decision": {
+          "binding": {
+            "contest_id": "11111111-1111-4111-8111-111111111111",
+            "schedule_revision": "9223372036854775806",
+            "user_id": "22222222-2222-4222-8222-222222222222",
+            "reminder_id": "33333333-3333-4333-8333-333333333333",
+            "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+            "delivery_id": "44444444-4444-4444-8444-444444444444",
+            "attempt_id": "55555555-5555-4555-8555-555555555555",
+            "worker_fence": {
+              "owner_id": "66666666-6666-4666-8666-666666666666",
+              "generation": "9223372036854775805"
+            },
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "channel": "REMINDER_CHANNEL_EMAIL"
+          },
+          "decision": "REMINDER_DECISION_CLOSED_NO_GRANT",
+          "decision_revision": "7",
+          "category": "REMINDER_CATEGORY_SEALED",
+          "observed_at": "2030-01-02T08:59:50.123456789Z"
+        }
+      },
+      "expected": {
+        "exact_start": "2030-01-02T09:00:00.123456789Z",
+        "exact_revision": "9223372036854775806",
+        "grant_present": false,
+        "retry_after_present": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "exact-start-roundtrip-granted-in_app",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "state": {
+        "decision": {
+          "binding": {
+            "contest_id": "11111111-1111-4111-8111-111111111111",
+            "schedule_revision": "9223372036854775806",
+            "user_id": "22222222-2222-4222-8222-222222222222",
+            "reminder_id": "33333333-3333-4333-8333-333333333333",
+            "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+            "delivery_id": "44444444-4444-4444-8444-444444444444",
+            "attempt_id": "55555555-5555-4555-8555-555555555555",
+            "worker_fence": {
+              "owner_id": "66666666-6666-4666-8666-666666666666",
+              "generation": "9223372036854775805"
+            },
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "channel": "REMINDER_CHANNEL_IN_APP"
+          },
+          "decision": "REMINDER_DECISION_GRANTED",
+          "decision_revision": "7",
+          "category": "REMINDER_CATEGORY_ELIGIBLE",
+          "observed_at": "2030-01-02T08:59:50.123456789Z",
+          "grant": {
+            "authorization_id": "77777777-7777-4777-8777-777777777777",
+            "authorized_at": "2030-01-02T08:59:45.123456789Z",
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "not_after": "2030-01-02T09:00:00.123456789Z"
+          }
+        }
+      },
+      "expected": {
+        "exact_start": "2030-01-02T09:00:00.123456789Z",
+        "exact_revision": "9223372036854775806",
+        "grant_present": true,
+        "retry_after_present": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "exact-start-roundtrip-granted-email",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "state": {
+        "decision": {
+          "binding": {
+            "contest_id": "11111111-1111-4111-8111-111111111111",
+            "schedule_revision": "9223372036854775806",
+            "user_id": "22222222-2222-4222-8222-222222222222",
+            "reminder_id": "33333333-3333-4333-8333-333333333333",
+            "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+            "delivery_id": "44444444-4444-4444-8444-444444444444",
+            "attempt_id": "55555555-5555-4555-8555-555555555555",
+            "worker_fence": {
+              "owner_id": "66666666-6666-4666-8666-666666666666",
+              "generation": "9223372036854775805"
+            },
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "channel": "REMINDER_CHANNEL_EMAIL"
+          },
+          "decision": "REMINDER_DECISION_GRANTED",
+          "decision_revision": "7",
+          "category": "REMINDER_CATEGORY_ELIGIBLE",
+          "observed_at": "2030-01-02T08:59:50.123456789Z",
+          "grant": {
+            "authorization_id": "77777777-7777-4777-8777-777777777777",
+            "authorized_at": "2030-01-02T08:59:45.123456789Z",
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "not_after": "2030-01-02T09:00:00.123456789Z"
+          }
+        }
+      },
+      "expected": {
+        "exact_start": "2030-01-02T09:00:00.123456789Z",
+        "exact_revision": "9223372036854775806",
+        "grant_present": true,
+        "retry_after_present": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "missing-start-in_app",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "admitted_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "presented_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "new_grant": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "missing-start-email",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "admitted_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "presented_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "new_grant": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "one-nanosecond-earlier-in_app",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "admitted_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "presented_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456788Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "new_grant": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "one-nanosecond-earlier-email",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "admitted_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "presented_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456788Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "new_grant": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "one-nanosecond-later-in_app",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "admitted_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "presented_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456790Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "new_grant": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "one-nanosecond-later-email",
+      "surfaces": [
+        "AuthorizeReminderAttemptRequest.binding",
+        "ResolveReminderAttemptRequest.binding(OBSERVE)",
+        "ResolveReminderAttemptRequest.binding(SEAL_NO_GRANT)",
+        "RecordReminderAttemptOutcomeRequest.binding",
+        "ReminderAttemptState.decision.binding",
+        "ReminderAttemptState.outcome.binding"
+      ],
+      "admitted_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "presented_binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456790Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "new_grant": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "deferred-eligibility_uncertain-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "assessment": {
+        "decision": "REMINDER_DECISION_DEFERRED_NO_GRANT",
+        "category": "REMINDER_CATEGORY_ELIGIBILITY_UNCERTAIN",
+        "decision_revision": "7",
+        "observed_at": "2030-01-02T08:59:50.123456789Z"
+      },
+      "expected": {
+        "resolve_recovers_identical_assessment": true,
+        "grant_present": false,
+        "outcome_present": false,
+        "launch_authority": false,
+        "replacement_authority": false,
+        "not_registration_denial": true
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "deferred-eligibility_uncertain-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "assessment": {
+        "decision": "REMINDER_DECISION_DEFERRED_NO_GRANT",
+        "category": "REMINDER_CATEGORY_ELIGIBILITY_UNCERTAIN",
+        "decision_revision": "7",
+        "observed_at": "2030-01-02T08:59:50.123456789Z"
+      },
+      "expected": {
+        "resolve_recovers_identical_assessment": true,
+        "grant_present": false,
+        "outcome_present": false,
+        "launch_authority": false,
+        "replacement_authority": false,
+        "not_registration_denial": true
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "reject-contradictory-eligibility_uncertain-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "category": "REMINDER_CATEGORY_ELIGIBILITY_UNCERTAIN",
+      "invalid_classes": [
+        "REMINDER_DECISION_GRANTED",
+        "REMINDER_DECISION_DENIED_INELIGIBLE",
+        "REMINDER_DECISION_CLOSED_NO_GRANT",
+        "REMINDER_DECISION_UNKNOWN"
+      ],
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "reject-contradictory-eligibility_uncertain-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "category": "REMINDER_CATEGORY_ELIGIBILITY_UNCERTAIN",
+      "invalid_classes": [
+        "REMINDER_DECISION_GRANTED",
+        "REMINDER_DECISION_DENIED_INELIGIBLE",
+        "REMINDER_DECISION_CLOSED_NO_GRANT",
+        "REMINDER_DECISION_UNKNOWN"
+      ],
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "deferred-trigger_pending-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "assessment": {
+        "decision": "REMINDER_DECISION_DEFERRED_NO_GRANT",
+        "category": "REMINDER_CATEGORY_TRIGGER_PENDING",
+        "decision_revision": "7",
+        "observed_at": "2030-01-02T08:59:50.123456789Z"
+      },
+      "expected": {
+        "resolve_recovers_identical_assessment": true,
+        "grant_present": false,
+        "outcome_present": false,
+        "launch_authority": false,
+        "replacement_authority": false,
+        "not_registration_denial": true
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "deferred-trigger_pending-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "assessment": {
+        "decision": "REMINDER_DECISION_DEFERRED_NO_GRANT",
+        "category": "REMINDER_CATEGORY_TRIGGER_PENDING",
+        "decision_revision": "7",
+        "observed_at": "2030-01-02T08:59:50.123456789Z"
+      },
+      "expected": {
+        "resolve_recovers_identical_assessment": true,
+        "grant_present": false,
+        "outcome_present": false,
+        "launch_authority": false,
+        "replacement_authority": false,
+        "not_registration_denial": true
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "reject-contradictory-trigger_pending-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "category": "REMINDER_CATEGORY_TRIGGER_PENDING",
+      "invalid_classes": [
+        "REMINDER_DECISION_GRANTED",
+        "REMINDER_DECISION_DENIED_INELIGIBLE",
+        "REMINDER_DECISION_CLOSED_NO_GRANT",
+        "REMINDER_DECISION_UNKNOWN"
+      ],
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "reject-contradictory-trigger_pending-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "category": "REMINDER_CATEGORY_TRIGGER_PENDING",
+      "invalid_classes": [
+        "REMINDER_DECISION_GRANTED",
+        "REMINDER_DECISION_DENIED_INELIGIBLE",
+        "REMINDER_DECISION_CLOSED_NO_GRANT",
+        "REMINDER_DECISION_UNKNOWN"
+      ],
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "deferred-retry_blocked-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "assessment": {
+        "decision": "REMINDER_DECISION_DEFERRED_NO_GRANT",
+        "category": "REMINDER_CATEGORY_RETRY_BLOCKED",
+        "decision_revision": "7",
+        "observed_at": "2030-01-02T08:59:50.123456789Z"
+      },
+      "expected": {
+        "resolve_recovers_identical_assessment": true,
+        "grant_present": false,
+        "outcome_present": false,
+        "launch_authority": false,
+        "replacement_authority": false,
+        "not_registration_denial": true
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "deferred-retry_blocked-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "assessment": {
+        "decision": "REMINDER_DECISION_DEFERRED_NO_GRANT",
+        "category": "REMINDER_CATEGORY_RETRY_BLOCKED",
+        "decision_revision": "7",
+        "observed_at": "2030-01-02T08:59:50.123456789Z"
+      },
+      "expected": {
+        "resolve_recovers_identical_assessment": true,
+        "grant_present": false,
+        "outcome_present": false,
+        "launch_authority": false,
+        "replacement_authority": false,
+        "not_registration_denial": true
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "reject-contradictory-retry_blocked-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "category": "REMINDER_CATEGORY_RETRY_BLOCKED",
+      "invalid_classes": [
+        "REMINDER_DECISION_GRANTED",
+        "REMINDER_DECISION_DENIED_INELIGIBLE",
+        "REMINDER_DECISION_CLOSED_NO_GRANT",
+        "REMINDER_DECISION_UNKNOWN"
+      ],
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "reject-contradictory-retry_blocked-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "category": "REMINDER_CATEGORY_RETRY_BLOCKED",
+      "invalid_classes": [
+        "REMINDER_DECISION_GRANTED",
+        "REMINDER_DECISION_DENIED_INELIGIBLE",
+        "REMINDER_DECISION_CLOSED_NO_GRANT",
+        "REMINDER_DECISION_UNKNOWN"
+      ],
+      "expected": {
+        "result": "fail_closed_conflict",
+        "overwrite_original": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "eligibility-uncertainty-same-attempt-reevaluation-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "assessment_sequence": [
+        {
+          "class": "DEFERRED_NO_GRANT",
+          "category": "ELIGIBILITY_UNCERTAIN",
+          "revision": "7"
+        },
+        {
+          "class": "GRANTED",
+          "category": "ELIGIBLE",
+          "revision": "8",
+          "grant": {
+            "authorization_id": "77777777-7777-4777-8777-777777777777",
+            "authorized_at": "2030-01-02T08:59:45.123456789Z",
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "not_after": "2030-01-02T09:00:00.123456789Z"
+          }
+        },
+        {
+          "class": "DEFERRED_NO_GRANT",
+          "category": "ELIGIBILITY_UNCERTAIN",
+          "revision": "7"
+        }
+      ],
+      "expected": {
+        "same_attempt_only": true,
+        "current_revision": "8",
+        "last_stale_assessment_cannot_regress": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "eligibility-uncertainty-same-attempt-reevaluation-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "assessment_sequence": [
+        {
+          "class": "DEFERRED_NO_GRANT",
+          "category": "ELIGIBILITY_UNCERTAIN",
+          "revision": "7"
+        },
+        {
+          "class": "GRANTED",
+          "category": "ELIGIBLE",
+          "revision": "8",
+          "grant": {
+            "authorization_id": "77777777-7777-4777-8777-777777777777",
+            "authorized_at": "2030-01-02T08:59:45.123456789Z",
+            "starts_at": "2030-01-02T09:00:00.123456789Z",
+            "not_after": "2030-01-02T09:00:00.123456789Z"
+          }
+        },
+        {
+          "class": "DEFERRED_NO_GRANT",
+          "category": "ELIGIBILITY_UNCERTAIN",
+          "revision": "7"
+        }
+      ],
+      "expected": {
+        "same_attempt_only": true,
+        "current_revision": "8",
+        "last_stale_assessment_cannot_regress": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "trigger-pending-before-and-at-trigger-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "before_trigger": "2030-01-02T08:30:00.123456788Z",
+      "trigger": "2030-01-02T08:30:00.123456789Z",
+      "expected": {
+        "before": "DEFERRED_NO_GRANT/TRIGGER_PENDING",
+        "at": "same-attempt reevaluation, grant only after all authoritative checks",
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "trigger-pending-before-and-at-trigger-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "before_trigger": "2030-01-02T08:30:00.123456788Z",
+      "trigger": "2030-01-02T08:30:00.123456789Z",
+      "expected": {
+        "before": "DEFERRED_NO_GRANT/TRIGGER_PENDING",
+        "at": "same-attempt reevaluation, grant only after all authoritative checks",
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "retry-blocked-is-not-no-effect-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "predecessor_outcomes": [
+        "RELAY_ACCEPTED",
+        "INDETERMINATE"
+      ],
+      "expected": {
+        "email_retry_automatic": false,
+        "replacement_authority": false,
+        "other_channel_independent": true
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "retry-blocked-is-not-no-effect-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "predecessor_outcomes": [
+        "RELAY_ACCEPTED",
+        "INDETERMINATE"
+      ],
+      "expected": {
+        "email_retry_automatic": false,
+        "replacement_authority": false,
+        "other_channel_independent": true
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "retry-hint-positive-exact-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "domain_duration_nanos": "2000000000",
+      "expected": {
+        "retry_after": "2030-01-02T08:59:57.123456789Z",
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "retry-hint-positive-exact-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "domain_duration_nanos": "2000000000",
+      "expected": {
+        "retry_after": "2030-01-02T08:59:57.123456789Z",
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "retry-hint-positive-one-nanosecond-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "domain_duration_nanos": "1",
+      "expected": {
+        "retry_after": "2030-01-02T08:59:55.123456790Z",
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "retry-hint-positive-one-nanosecond-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "domain_duration_nanos": "1",
+      "expected": {
+        "retry_after": "2030-01-02T08:59:55.123456790Z",
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "retry-hint-zero-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "domain_duration_nanos": "0",
+      "expected": {
+        "retry_after": null,
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "retry-hint-zero-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "domain_duration_nanos": "0",
+      "expected": {
+        "retry_after": null,
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "retry-hint-absent-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "domain_duration_nanos": null,
+      "expected": {
+        "retry_after": null,
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "retry-hint-absent-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "domain_duration_nanos": null,
+      "expected": {
+        "retry_after": null,
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "retry-hint-equals-start-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T09:00:00.123456788Z",
+      "domain_duration_nanos": "1",
+      "expected": {
+        "retry_after": null,
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "retry-hint-equals-start-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T09:00:00.123456788Z",
+      "domain_duration_nanos": "1",
+      "expected": {
+        "retry_after": null,
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "retry-hint-exceeds-start-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T09:00:00.123456788Z",
+      "domain_duration_nanos": "2",
+      "expected": {
+        "retry_after": null,
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "retry-hint-exceeds-start-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "decision_class": "DEFERRED_NO_GRANT",
+      "observed_at": "2030-01-02T09:00:00.123456788Z",
+      "domain_duration_nanos": "2",
+      "expected": {
+        "retry_after": null,
+        "fabricate_start_minus_one_ns": false,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "retry-hint-terminal-or-unknown-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "classes": [
+        "UNKNOWN",
+        "GRANTED",
+        "DENIED_INELIGIBLE",
+        "CLOSED_NO_GRANT"
+      ],
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "domain_duration_nanos": "1",
+      "expected": {
+        "retry_after": null,
+        "reject_received_nonempty_hint": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "retry-hint-terminal-or-unknown-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "classes": [
+        "UNKNOWN",
+        "GRANTED",
+        "DENIED_INELIGIBLE",
+        "CLOSED_NO_GRANT"
+      ],
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "domain_duration_nanos": "1",
+      "expected": {
+        "retry_after": null,
+        "reject_received_nonempty_hint": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "retry-hint-reject-nonpositive-or-at-cutoff-wire-value-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "invalid_wire_hints": [
+        "2030-01-02T08:59:55.123456789Z",
+        "2030-01-02T08:59:55.123456788Z",
+        "2030-01-02T09:00:00.123456789Z",
+        "2030-01-02T09:00:00.123456790Z"
+      ],
+      "expected": {
+        "result": "fail_closed_conflict",
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "retry-hint-reject-nonpositive-or-at-cutoff-wire-value-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "observed_at": "2030-01-02T08:59:55.123456789Z",
+      "invalid_wire_hints": [
+        "2030-01-02T08:59:55.123456789Z",
+        "2030-01-02T08:59:55.123456788Z",
+        "2030-01-02T09:00:00.123456789Z",
+        "2030-01-02T09:00:00.123456790Z"
+      ],
+      "expected": {
+        "result": "fail_closed_conflict",
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "historical-recovery-denied_ineligible-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "current_schedule_start": "2030-01-02T10:00:00.123456789Z",
+      "observation_time": "2030-01-03T09:00:00.123456789Z",
+      "stored_class": "DENIED_INELIGIBLE",
+      "stored_grant": null,
+      "expected": {
+        "returned_binding_start": "2030-01-02T09:00:00.123456789Z",
+        "identical_decision_grant_outcome": true,
+        "no_current_schedule_substitution": true,
+        "no_refreshed_permission": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "historical-recovery-denied_ineligible-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "current_schedule_start": "2030-01-02T10:00:00.123456789Z",
+      "observation_time": "2030-01-03T09:00:00.123456789Z",
+      "stored_class": "DENIED_INELIGIBLE",
+      "stored_grant": null,
+      "expected": {
+        "returned_binding_start": "2030-01-02T09:00:00.123456789Z",
+        "identical_decision_grant_outcome": true,
+        "no_current_schedule_substitution": true,
+        "no_refreshed_permission": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "historical-recovery-closed_no_grant-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "current_schedule_start": "2030-01-02T10:00:00.123456789Z",
+      "observation_time": "2030-01-03T09:00:00.123456789Z",
+      "stored_class": "CLOSED_NO_GRANT",
+      "stored_grant": null,
+      "expected": {
+        "returned_binding_start": "2030-01-02T09:00:00.123456789Z",
+        "identical_decision_grant_outcome": true,
+        "no_current_schedule_substitution": true,
+        "no_refreshed_permission": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "historical-recovery-closed_no_grant-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "current_schedule_start": "2030-01-02T10:00:00.123456789Z",
+      "observation_time": "2030-01-03T09:00:00.123456789Z",
+      "stored_class": "CLOSED_NO_GRANT",
+      "stored_grant": null,
+      "expected": {
+        "returned_binding_start": "2030-01-02T09:00:00.123456789Z",
+        "identical_decision_grant_outcome": true,
+        "no_current_schedule_substitution": true,
+        "no_refreshed_permission": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "historical-recovery-granted-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "current_schedule_start": "2030-01-02T10:00:00.123456789Z",
+      "observation_time": "2030-01-03T09:00:00.123456789Z",
+      "stored_class": "GRANTED",
+      "stored_grant": {
+        "authorization_id": "77777777-7777-4777-8777-777777777777",
+        "authorized_at": "2030-01-02T08:59:45.123456789Z",
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "not_after": "2030-01-02T09:00:00.123456789Z"
+      },
+      "expected": {
+        "returned_binding_start": "2030-01-02T09:00:00.123456789Z",
+        "identical_decision_grant_outcome": true,
+        "no_current_schedule_substitution": true,
+        "no_refreshed_permission": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "historical-recovery-granted-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "current_schedule_start": "2030-01-02T10:00:00.123456789Z",
+      "observation_time": "2030-01-03T09:00:00.123456789Z",
+      "stored_class": "GRANTED",
+      "stored_grant": {
+        "authorization_id": "77777777-7777-4777-8777-777777777777",
+        "authorized_at": "2030-01-02T08:59:45.123456789Z",
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "not_after": "2030-01-02T09:00:00.123456789Z"
+      },
+      "expected": {
+        "returned_binding_start": "2030-01-02T09:00:00.123456789Z",
+        "identical_decision_grant_outcome": true,
+        "no_current_schedule_substitution": true,
+        "no_refreshed_permission": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "historical-recovery-granted_with_outcome-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "current_schedule_start": "2030-01-02T10:00:00.123456789Z",
+      "observation_time": "2030-01-03T09:00:00.123456789Z",
+      "stored_class": "GRANTED_WITH_OUTCOME",
+      "stored_grant": {
+        "authorization_id": "77777777-7777-4777-8777-777777777777",
+        "authorized_at": "2030-01-02T08:59:45.123456789Z",
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "not_after": "2030-01-02T09:00:00.123456789Z"
+      },
+      "expected": {
+        "returned_binding_start": "2030-01-02T09:00:00.123456789Z",
+        "identical_decision_grant_outcome": true,
+        "no_current_schedule_substitution": true,
+        "no_refreshed_permission": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "historical-recovery-granted_with_outcome-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "current_schedule_start": "2030-01-02T10:00:00.123456789Z",
+      "observation_time": "2030-01-03T09:00:00.123456789Z",
+      "stored_class": "GRANTED_WITH_OUTCOME",
+      "stored_grant": {
+        "authorization_id": "77777777-7777-4777-8777-777777777777",
+        "authorized_at": "2030-01-02T08:59:45.123456789Z",
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "not_after": "2030-01-02T09:00:00.123456789Z"
+      },
+      "expected": {
+        "returned_binding_start": "2030-01-02T09:00:00.123456789Z",
+        "identical_decision_grant_outcome": true,
+        "no_current_schedule_substitution": true,
+        "no_refreshed_permission": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "independent-decision-outcome-revisions-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "decision_revision": "9223372036854775804",
+      "outcome_revision": "3",
+      "recorded_at": "2030-01-02T08:59:50.123456789Z",
+      "committed_at": "2030-01-02T08:59:50.123456790Z",
+      "outcomes": {
+        "REMINDER_CHANNEL_EMAIL": [
+          "NOT_STARTED",
+          "TRANSIENT_NOT_ACCEPTED",
+          "PERMANENT_NOT_ACCEPTED",
+          "RELAY_ACCEPTED",
+          "INDETERMINATE"
+        ],
+        "REMINDER_CHANNEL_IN_APP": [
+          "NOT_STARTED",
+          "EFFECT_COMMITTED",
+          "EFFECT_NOT_COMMITTED"
+        ]
+      },
+      "expected": {
+        "exact_timestamps_and_positive_independent_revisions": true,
+        "cross_channel_outcome_rejected": true,
+        "conflicting_evidence_overwrites": false,
+        "repeated_report_returns_stored_evidence": true
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "independent-decision-outcome-revisions-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "decision_revision": "9223372036854775804",
+      "outcome_revision": "3",
+      "recorded_at": "2030-01-02T08:59:50.123456789Z",
+      "committed_at": "2030-01-02T08:59:50.123456790Z",
+      "outcomes": {
+        "REMINDER_CHANNEL_EMAIL": [
+          "NOT_STARTED",
+          "TRANSIENT_NOT_ACCEPTED",
+          "PERMANENT_NOT_ACCEPTED",
+          "RELAY_ACCEPTED",
+          "INDETERMINATE"
+        ],
+        "REMINDER_CHANNEL_IN_APP": [
+          "NOT_STARTED",
+          "EFFECT_COMMITTED",
+          "EFFECT_NOT_COMMITTED"
+        ]
+      },
+      "expected": {
+        "exact_timestamps_and_positive_independent_revisions": true,
+        "cross_channel_outcome_rejected": true,
+        "conflicting_evidence_overwrites": false,
+        "repeated_report_returns_stored_evidence": true
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "grant-binding-and-authoritative-deadline-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "grant": {
+        "authorization_id": "77777777-7777-4777-8777-777777777777",
+        "authorized_at": "2030-01-02T08:59:45.123456789Z",
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "not_after": "2030-01-02T09:00:00.123456789Z"
+      },
+      "invalid_grant_start": "2030-01-02T09:00:00.123456790Z",
+      "invalid_not_after": "2030-01-02T09:00:00.123456788Z",
+      "shorter_local_deadline": "2030-01-02T08:59:49.123456789Z",
+      "expected": {
+        "not_after": "2030-01-02T09:00:00.123456789Z",
+        "different_grant_start_or_not_after_rejected": true,
+        "local_deadline_rewrites_grant": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "grant-binding-and-authoritative-deadline-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "grant": {
+        "authorization_id": "77777777-7777-4777-8777-777777777777",
+        "authorized_at": "2030-01-02T08:59:45.123456789Z",
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "not_after": "2030-01-02T09:00:00.123456789Z"
+      },
+      "invalid_grant_start": "2030-01-02T09:00:00.123456790Z",
+      "invalid_not_after": "2030-01-02T09:00:00.123456788Z",
+      "shorter_local_deadline": "2030-01-02T08:59:49.123456789Z",
+      "expected": {
+        "not_after": "2030-01-02T09:00:00.123456789Z",
+        "different_grant_start_or_not_after_rejected": true,
+        "local_deadline_rewrites_grant": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    },
+    {
+      "id": "transport-failure-is-not-assessment-in_app",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_IN_APP"
+      },
+      "transport": "unavailable-or-lost-response",
+      "expected": {
+        "fabricated_decision_revision": false,
+        "fabricated_deferral_or_denial": false,
+        "same_attempt_recovery_only": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_IN_APP"
+    },
+    {
+      "id": "transport-failure-is-not-assessment-email",
+      "binding": {
+        "contest_id": "11111111-1111-4111-8111-111111111111",
+        "schedule_revision": "9223372036854775806",
+        "user_id": "22222222-2222-4222-8222-222222222222",
+        "reminder_id": "33333333-3333-4333-8333-333333333333",
+        "reminder_kind": "REMINDER_KIND_THIRTY_MINUTE",
+        "delivery_id": "44444444-4444-4444-8444-444444444444",
+        "attempt_id": "55555555-5555-4555-8555-555555555555",
+        "worker_fence": {
+          "owner_id": "66666666-6666-4666-8666-666666666666",
+          "generation": "9223372036854775805"
+        },
+        "starts_at": "2030-01-02T09:00:00.123456789Z",
+        "channel": "REMINDER_CHANNEL_EMAIL"
+      },
+      "transport": "unavailable-or-lost-response",
+      "expected": {
+        "fabricated_decision_revision": false,
+        "fabricated_deferral_or_denial": false,
+        "same_attempt_recovery_only": true,
+        "replacement_authority": false
+      },
+      "channel": "REMINDER_CHANNEL_EMAIL"
+    }
+  ]
+}
