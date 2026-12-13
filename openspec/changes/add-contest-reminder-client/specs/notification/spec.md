@@ -2,7 +2,7 @@
 
 ### Requirement: NC-08 Contest-authorized channel execution
 
-The system SHALL follow Accepted durable per-attempt Contest authorization, immutable binding/deadlines and exclusive channel outcomes. Uncertain authorization SHALL recover the same attempt; temporary no-grant deferral SHALL not permit replacement. Only terminal no-grant evidence or legal predecessor outcomes SHALL permit a new otherwise eligible attempt. An authorized old revision SHALL retain only its original bounded window. New in-app effects SHALL commit strictly before the applicable cutoff; unresolved local transactions SHALL recover authoritatively rather than acquire SMTP uncertainty semantics.
+The system SHALL follow Accepted durable per-attempt Contest authorization, immutable binding/deadlines and exclusive channel outcomes. Uncertain authorization SHALL recover the same attempt; temporary no-grant deferral SHALL not permit replacement. Only terminal no-grant evidence or legal predecessor outcomes SHALL permit a new otherwise eligible attempt. An authorized old revision SHALL retain only its original bounded window. Each committed in-app effect SHALL have immutable final serialized database admission strictly before the earliest grant, contest start, caller and lease cutoff, with valid clock health and conservative skew; unresolved local transactions SHALL recover authoritatively rather than acquire SMTP uncertainty semantics.
 
 #### Scenario: Uncertain deferral and replacement
 - **WHEN** a response is lost, a predecessor remains unresolved or an old assessment arrives
@@ -13,8 +13,8 @@ The system SHALL follow Accepted durable per-attempt Contest authorization, immu
 - **THEN** the former denies new old-revision execution; the latter permits only the originally bound fenced attempt within its immutable window
 
 #### Scenario: Local commit recovery and exclusive cutoff
-- **WHEN** an in-app transaction response is lost or lock/commit crosses its cutoff
-- **THEN** committed evidence is recovered once, unresolved work remains recovering, and no new effect may commit at/after cutoff
+- **WHEN** admission waits on locks, the response is lost, or WAL, restart or failover delays visibility
+- **THEN** the restricted routine rejects unhealthy clocks and admission at or after cutoff, atomically records the original grant, admission time, cutoff, Inbox item, version and outcome on success, and recovers committed evidence once on the fenced primary. Unresolved work remains recovering. The system monitors late commit observations and acknowledgements and never renews, resends or compensates for late visibility. Inbox always shows the absolute scheduled start and indicates started once that time passes
 
 #### Scenario: Channel outcome mismatch
 - **WHEN** an email-only outcome is reported for in-app or a local-effect outcome for email

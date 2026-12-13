@@ -132,8 +132,10 @@ policy; this proposal does not fabricate a raw-DLT replay tool or unsafe repair/
 
 Auth/Problem/Contest real servers must pass native compatibility, scoped identity, deadline, outage and recovery
 tests before affected functionality is activated. Test doubles prove client transitions only, not durable remote
-serialization or clock safety. In-app cutoff must cover actual lock wait/WAL commit/cancellation, not transaction
-begin time. Physical controller fencing needs paused-worker and cleanup evidence, not a CAS unit test.
+serialization or clock safety. In-app admission plus skew must precede the exclusive cutoff after lock waits.
+Test cancellation, delayed WAL acknowledgement, recovery and late visibility under
+[ADR-0014](../adr/0014-contest-reminder-authorization.md). Count late commits and
+acknowledgements separately. Unknown commit timestamps cannot establish timeliness. Physical controller fencing needs paused-worker and cleanup evidence, not a CAS unit test.
 
 Managed email remains off until Accepted ADR-0009/0014 owner gates pass: verified sender/TLS/egress/secret/scoped
 identity, measured bounded sessions/rates/retries, shared quota allocation/reserved Auth verification/reset

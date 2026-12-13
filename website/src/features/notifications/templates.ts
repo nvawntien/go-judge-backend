@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { isContestId } from '@/features/contests/api';
+import { isUtcIsoTimestamp } from './api';
 import { isValidPositiveInt64String } from './version';
 import type { Notification } from './types';
 
@@ -7,6 +8,7 @@ export interface NotificationTemplateContent {
   title: string;
   description: ReactNode;
   href: string | null;
+  refreshAt?: number;
 }
 
 /** Render only fields explicitly approved by the notification REST contract. */
@@ -44,8 +46,7 @@ export function getNotificationTemplate(notification: Notification): Notificatio
       };
     case 'contest_starting_soon':
       return {
-        title: 'Contest starting soon',
-        description: `A contest is scheduled to start ${formatDate(notification.reference.starts_at)}.`,
+        ...contestSchedule(notification.reference.starts_at),
         href: isContestId(notification.reference.contest_id)
           ? `/contests/${notification.reference.contest_id}`
           : null,
@@ -67,12 +68,23 @@ function contentLabel(kind: 'problem' | 'quiz'): string {
   return kind === 'problem' ? 'problem' : 'quiz';
 }
 
-function formatDate(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'soon';
-  return new Intl.DateTimeFormat(undefined, {
+function contestSchedule(value: string) {
+  const timestamp = isUtcIsoTimestamp(value) ? Date.parse(value) : NaN;
+  if (!Number.isFinite(timestamp)) {
+    return { title: 'Contest reminder', description: 'Scheduled start unavailable.' };
+  }
+
+  // RFC 3339 permits finer precision than the browser's millisecond clock.
+  const start = timestamp + (/\.\d{3}\d*[1-9]/.test(value) ? 1 : 0);
+  const upcoming = Date.now() < start;
+  const scheduled = new Intl.DateTimeFormat(undefined, {
     dateStyle: 'medium',
-    timeStyle: 'short',
+    timeStyle: 'long',
     timeZone: 'UTC',
-  }).format(date);
+  }).format(timestamp);
+  return {
+    title: upcoming ? 'Contest starting soon' : 'Contest started',
+    description: `Scheduled for ${scheduled}.`,
+    refreshAt: upcoming ? start : undefined,
+  };
 }

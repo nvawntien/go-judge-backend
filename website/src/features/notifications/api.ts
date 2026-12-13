@@ -220,7 +220,7 @@ function isPositiveSafeInt(value: unknown): value is number {
   );
 }
 
-function isUtcIsoTimestamp(value: unknown): value is string {
+export function isUtcIsoTimestamp(value: unknown): value is string {
   if (typeof value !== 'string') return false;
   const match = UTC_RFC3339_PATTERN.exec(value);
   if (!match) return false;

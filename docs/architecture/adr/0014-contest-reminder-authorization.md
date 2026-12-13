@@ -5,6 +5,7 @@
 | Status | Accepted |
 | Accepted | 2026-12-06 — explicit Orchestrator acceptance after independent completion review PASS at `2cb33618b5a1bf4525b73594eedd188c8372708c`; reviewed protocol and bounds accepted, runtime proof still required |
 | Date | 2026-12-06 |
+| Amendment | 2026-12-13 — owner approved final serialized admission for InApp only. Activation requires independent review and E04–E06 acceptance. |
 | Approved direction | Orchestrator D01/D02: restricted background Notification → Contest authorization; bounded old-schedule completion and catch-up reminders |
 | Implements | F-21; supplements accepted ADR-0007 without rewriting it |
 | Owners | M2-01: Contest protocol/storage; M1-10: Notification delivery/fencing and channel effects |
@@ -66,7 +67,7 @@ New methods are proposed NON-BREAKING private additions; no public route or anon
 | predecessor and outcome evidence | Notification-owned terminal attempt record; required before a safe new retry authorization |
 
 Accepted design bounds: authorization lifetime at most **30 seconds**;
-`not_after = min(authorized_at + 30 seconds, revision.starts_at)`. For email, the entire physical operation, including connection setup and bounded cleanup, must finish/cancel by not_after; in-app durable commit has the separate exclusive-cutoff rules below; start is prohibited at or after either
+`not_after = min(authorized_at + 30 seconds, revision.starts_at)`. For email, the entire physical operation, including connection setup and bounded cleanup, must finish/cancel by not_after; in-app serialized admission has the separate exclusive-cutoff rules below; start is prohibited at or after either
 not_after or the applicable starts_at. The applicable contest-start deadline is the grant's captured revision
 start, even if a later revision starts earlier. This is the approved bounded old-schedule trade-off, not an
 extension to a new start or a grant renewal. Client deadlines/transport timeouts can only shorten the window.
@@ -224,15 +225,25 @@ The winning attempt/grant is retained with the effect; duplicate/recovery reads 
 not a falsely attributed second commit. A conclusively aborted transaction is EFFECT_NOT_COMMITTED, not an
 SMTP rejection, and closes that execution attempt; another execution needs a fresh authorized attempt.
 
-**Exclusive deadline:** a new in-app effect must durably commit strictly BEFORE
-`min(grant.not_after, grant.starts_at, caller deadline)`. Equality is ineligible. Checking the clock only at
-transaction BEGIN or before waiting for a row lock is insufficient; staging a write before cutoff does not
-permit committing it after cutoff. The owning implementation must specify database/time authority and demonstrate
-bounded lock/commit/cancellation enforcement with conservative margins covering the commit phase. If it cannot
-establish this bound, keep the feature gated rather than claiming a beginning-of-transaction timestamp proves
-commit eligibility. Expiry cancels/rolls back uncommitted work; it cannot erase an already committed effect.
-A proven late commit is a deadline violation requiring visible owner review, never justification to insert a
-second effect or silently delete history. These are runtime proof obligations, not a claim about current code.
+**Exclusive InApp admission (2026-12-13 amendment).** Eligibility is decided at
+the last serialized database decision of a transaction that eventually commits.
+Only the restricted owning routine may create the effect. After acquiring the
+recipient, delivery and attempt locks, validate the exact fact, fence, lease,
+decision revision and grant and stage the unique Inbox item, version increment
+and outcome together. Sample the writable primary clock at final admission.
+Require a finite, fresh clock-health bound. Reject regression, equality and
+`admitted_at + skew >= min(grant.not_after, grant.starts_at, caller deadline, lease_until)`.
+Persist immutable admission time, cutoff, original grant and links to the exact
+winner atomically. No earlier sample authorizes the transaction.
+
+A WAL wait or failover can delay visibility beyond cutoff or contest start.
+Keep the original result. Show the absolute scheduled start and indicate that
+start has passed once reached. Never renew, resend or compensate for delayed
+visibility. Monitor late commit observations and acknowledgements separately.
+An acknowledgement timestamp is an upper bound on commit time, not its exact
+instant. Unknown commit status requires serialized primary recovery. Only
+proven rollback plus exclusion of the old writer can establish no effect.
+This amendment changes neither Email deadlines nor the Contest authorization point.
 
 **Lost response:** recover by querying the Notification primary under the same logical delivery/attempt fence
 and serialization, resolving any in-flight transaction before interpreting absence. If the effect and its
@@ -249,7 +260,7 @@ SMTP INDETERMINATE is imposed on this recoverable local database effect, and no 
 
 In-app and email never share a failure transaction or retry decision. Accepted old-revision grants retain their
 original bound under D01; a new obsolete grant remains forbidden. Database uniqueness, lost-response recovery,
-exclusive commit cutoff, rollback fencing and channel mismatch checks require real M1-10/M2-01 acceptance evidence.
+exclusive serialized admission cutoff, rollback fencing and channel mismatch checks require real M1-10/M2-01 acceptance evidence.
 
 ## Race and recovery acceptance matrix
 
@@ -308,7 +319,7 @@ calls remain design baselines; runtime deadline/fencing measurements and owner a
 | R02-02 in-app transaction rollback | Neither inbox row nor committed outcome exists; completed rollback plus fenced authoritative absence yields EFFECT_NOT_COMMITTED, allowing only a fresh eligible authorization |
 | R02-03 in-app lost successful commit response | Primary/serialized recovery returns the existing inbox row and atomic EFFECT_COMMITTED; no second insert or SMTP-style terminal uncertainty, even after expiry |
 | R02-04 in-app unresolved commit/DB outage | RECOVERING remains nonterminal; absence/timeout does not prove no effect. No new attempt until the old transaction/fence resolves |
-| R02-05 exclusive cutoff | Commit strictly before cutoff is valid; at/after cutoff is forbidden. Lock wait spanning cutoff and pre-cutoff staged writes must not permit a late commit. Recovery after expiry is read-only |
+| R02-05 exclusive cutoff | Admit only before the exclusive cutoff after lock waits. Test equality, cancellation, WAL delay, restart and fenced failover. Late visibility of an admitted committed winner never creates replacement authority. |
 | R02-06 duplicate facts/workers/attempts | Logical database uniqueness returns one effect and the winning attempt evidence; no separate effect from changed fact or grant IDs |
 | R02-07 independent channel failures | Uncertain email remains non-retryable; independent in-app primary recovery may succeed and is not suppressed by SMTP failure |
 

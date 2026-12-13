@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useId, useReducer, useRef, useState, type ComponentType } from 'react';
 import { AdminIcon } from '@/components/admin/AdminIcons';
 import { Icon, SkeletonBar } from '@/components/ui';
 import { timeAgo } from '@/lib/format';
@@ -211,7 +211,23 @@ function NotificationItem({
   resolveDetail?: NotificationInboxController['resolveDetail'];
   onDismiss?: () => void;
 }) {
-  const { title, description, href } = getNotificationTemplate(notification);
+  const { title, description, href, refreshAt } = getNotificationTemplate(notification);
+  const [, refreshSchedule] = useReducer((tick: number) => tick + 1, 0);
+  useEffect(() => {
+    if (refreshAt === undefined) return;
+    let timer: number;
+    function checkStart(start: number) {
+      const remaining = start - Date.now();
+      if (remaining <= 0) {
+        refreshSchedule();
+        return;
+      }
+      // Recheck on wake and cap long waits at the browser timeout limit.
+      timer = window.setTimeout(() => checkStart(start), Math.min(remaining, 2_147_483_647));
+    }
+    checkStart(refreshAt);
+    return () => window.clearTimeout(timer);
+  }, [refreshAt]);
   const unread = notification.read_at === null;
   const CategoryIcon = categoryIcons[notification.kind];
   const date = new Date(notification.created_at);

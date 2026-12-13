@@ -6,11 +6,11 @@
 
 - [x] 1.3 E03 Implement logical aliases and independent channel coordinator. Verify: Normal/catch-up same tuple; per-channel uniqueness; contiguous shared partition frontier and replay effects; no Contest server. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-- [ ] 1.4 E04 Implement local in-app transaction recovery/deadline barrier. Verify: Strict commit cutoff, rollback/fenced-primary proof vs RECOVERING; no SMTP indeterminate state for local effect; gate execution if bound unproven. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.4 E04 Implement local in-app transaction recovery/deadline barrier. Verify: Final serialized admission cutoff, immutable grant/time, delayed visibility, lock/cancel/WAL/restart/failover and absolute start display, rollback/fenced-primary proof vs RECOVERING; no SMTP indeterminate state for local effect; gate execution if bound unproven. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-- [ ] 1.5 E05 Verify typed outcomes and durable native recovery. Verify: R01/R02 matrix plus lost report/Resolve-stored-outcome, full-binding mismatch, out-of-order revision/conflicting evidence; real remote serialization not claimed. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.5 E05 Verify typed outcomes and durable native recovery. Verify: R01/R02 matrix plus lost report/Resolve-stored-outcome, full-binding mismatch, out-of-order revision/conflicting evidence; real remote serialization not claimed. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
-- [ ] 1.6 E06 Publish client-ready and M2-01 joint acceptance handoff. Verify: Mock client conformance enables M2-01 server development; real schedule/grant/deadline/security proof and activation remain joint owner gates. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.6 E06 Publish client-ready and M2-01 joint acceptance handoff. Verify: Mock client conformance enables M2-01 server development; real schedule/grant/deadline/security proof and activation remain joint owner gates. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
 ## Verification and activation
 
