@@ -113,7 +113,8 @@ class NotificationRoutes(unittest.TestCase):
                     else:
                         self.assertEqual(route['match']['safe_regex']['regex'], path_regex)
                     metadata = route['metadata']['filter_metadata']['envoy.filters.http.lua']
-                    self.assertEqual(metadata['query'], ['limit', 'cursor'] if queue else [])
+                    # Let the owning handler reject unknown, repeated and malformed queries.
+                    self.assertEqual(metadata['query'], ['*'] if method == 'GET' else [])
                     self.assertEqual(route['match']['headers'],
                                      [{'name': ':method', 'string_match': {'exact': method}}])
                     self.assertEqual(route['route'], {'cluster': 'problem-service', 'timeout': '3s'})
