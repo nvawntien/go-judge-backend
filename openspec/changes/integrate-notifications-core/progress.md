@@ -65,3 +65,26 @@
 - At e66f3cb4 the composed server defers business work until HTTP listener and TLS setup succeed. TestIntegratedWorkersWaitForBoundListener and TestClaimsWaitAndRespectRebalanceBeforeServing cover failed bind, rejected composition, TLS failure, serving and revoked claims. The first implementation skipped an independently started Email callback during cancellation. The fix preserves the original unbound worker lifecycle. Ten race runs of the new and existing shutdown cases passed, followed by Notification HTTP, Kafka, container, server, testkit race suites and vet.
 - The local TestDurablePair/TestRecoveredClient overlay used the actual NewRuntime, schema-five PostgreSQL, ephemeral TLS and Contest mTLS. A synthetic pending outcome remained unreserved across a polling interval before ServeTLS. After listener startup it acquired a durable acknowledgement. Reopening the runtime, rejecting duplicate registration and joining before pool release passed. Container and socket removal verified. The test used synthetic revocation and direct outbox input, without broker or SMTP.
 - TestBusinessRouterMatchesReviewedOpenAPI previously failed in an isolated layout with only the publication path. Router and TestInboxFrozenRESTConformance now follow one registry and enforce the registered SHA-256. Both passed in the current layout and a temporary publication simulation with unchanged r1 bytes. TestRESTPublicationSelectsOnlyRegisteredBytes rejects missing, ambiguous, changed and unknown-state inputs. The repository keeps its sole reviewed draft. No publication or archive occurred.
+
+## I04–I06 integrated moderation candidate
+
+- At #241 merge `503174c75183b0514ae8beb22f7f605216153863`, temporary race-enabled
+  TestI04Browser passed in 46.62 seconds. A Sarama producer using the Problem
+  TLS identity sent 20 synthetic Quiz changes-requested facts to Kafka 4.0.0.
+  One real Notification consumer committed through schema five on PostgreSQL
+  15.6. Group offset 20, end 20, lag zero. Two runtime instances in one process
+  had distinct pools and SSE hubs. Two Chromium contexts switched streams after
+  ten facts. All 40 visible unread samples passed, p95 2313 ms, maximum 2314 ms
+  from before publish through two animation frames after the count appeared.
+  Read persisted across reload, revocation returned 401 and both streams closed.
+  The initial certificate setup failed before publication. Both runs cleaned up.
+  Gateway claims, credentials, cutoff and incoming facts were synthetic. The
+  prior real Problem decision remains separate. No managed replica claim.
+- On develop `ff90ee81` the canonical #241 bundle matched the staging index.
+  Offline rehearsal split 217 objects with no duplicate ownership. The current
+  signed bootstrap excludes Quiz. The temporary prepublication build included
+  all seven routes and the standalone website built 32 pages with both flags.
+  Seven release tests and five gateway tests passed. Contracts checked 40
+  examples and 14 API cases. Lifecycle checked 50 scenarios. See the
+  [selection and rollback procedure](release-acceptance.md#quiz-moderation-release-preparation-on-schema-five).
+  I04–I07 remain open pending integrated review and outstanding readiness checks.

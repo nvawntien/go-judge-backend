@@ -703,3 +703,18 @@ Check the five Gin routes against the same registered and hash-validated REST
 artifact as the Inbox examples. Publication changes the registered location
 only after actual staging. A missing published artifact cannot fall back to a
 draft. No publication or API changes are part of this implementation.
+
+### I04–I06 Quiz moderation release preparation (NON-BREAKING)
+
+Compose the existing private Auth and Submission bindings and authenticated
+Kafka transport in one unselected backend component. It depends on the staging
+on-demand workload templates. Only Problem Community and Notification moderation
+are added to those prerequisites. Preserve approved template parity, separate
+client identities, owner-specific grants and existing NetworkPolicies. Never
+select Reminder execution, report recovery, Email or Digest with this component.
+
+The gateway bootstrap remains bound to the canonical release. Rehearse the
+seven approved Quiz routes in a temporary rendering with the existing
+Notification and Membership profiles. Never inject routes into an older
+signed release or select the component in any default overlay. Real selection
+requires the private-authority, retained Kafka and release procedures.
