@@ -502,8 +502,8 @@
         "NTF-RT03"
       ],
       "skip_specs": false,
-      "status": "Proposed",
-      "gate1": "pending",
+      "status": "Implementing",
+      "gate1": "approved",
       "gate2": "pending",
       "merge_commit": null,
       "archive_commit": null,
@@ -574,19 +574,37 @@
         "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
       },
       "head_sha": null,
-      "gate1_sha": null,
-      "history": [],
+      "gate1_sha": "4e62933fb2f292262908b4a757a635773caf55f6",
+      "history": [
+        {
+          "from": "Proposed",
+          "to": "Gate1Approved",
+          "evidence": "realtime-gate1",
+          "at": "2026-12-07T15:37:08.643764Z"
+        },
+        {
+          "from": "Gate1Approved",
+          "to": "Implementing",
+          "evidence": "realtime-apply",
+          "at": "2026-12-07T15:37:08.643764Z"
+        }
+      ],
       "receipts": {
-        "gate1": null,
+        "gate1": "realtime-gate1",
         "gate2": null,
         "ci": null,
         "merge": null,
         "staging": null,
         "archive": null,
-        "apply_authorization": null,
+        "apply_authorization": "realtime-apply",
         "archive_authorization": null
       },
-      "contract_refs": {},
+      "contract_refs": {
+        "notification-rest": {
+          "revision": "notification-rest-r1",
+          "sha256": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340"
+        }
+      },
       "readiness_evidence": [],
       "task_evidence_path": "docs/architecture/notification/children/add-notification-realtime.json"
     },
@@ -1802,6 +1820,32 @@
       "scope": "F02 effect target reverse INSERT exclusivity and relevant concurrency only; no active migration allocation, frozen hash/pin change or resource execution approval",
       "synthetic": false,
       "change_id": "add-notifications-core"
+    },
+    "realtime-gate1": {
+      "kind": "gate1_review",
+      "subject_sha": "4e62933fb2f292262908b4a757a635773caf55f6",
+      "reference": "https://github.com/nvawntien/astracode/pull/101#issuecomment-7487202711",
+      "verified_by": "Codex recording explicit Orchestrator instruction",
+      "verified_at": "2026-12-07T15:37:08.643764Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "C01\u2013C04 local implementation and deterministic fixtures only; independent reviewer identity not supplied; not a GitHub approval",
+      "synthetic": false,
+      "change_id": "add-notification-realtime",
+      "author": "Codex 4 (proposal checkpoint)",
+      "reviewer": "Orchestrator reporting independent technical review PASS; reviewer identity not supplied"
+    },
+    "realtime-apply": {
+      "kind": "apply_authorization",
+      "subject_sha": "4e62933fb2f292262908b4a757a635773caf55f6",
+      "reference": "https://github.com/nvawntien/astracode/pull/101#issuecomment-7487202711",
+      "verified_by": "Codex recording explicit Orchestrator instruction",
+      "verified_at": "2026-12-07T15:37:08.643764Z",
+      "verification_method": "orchestrator_instruction",
+      "result": "approved",
+      "scope": "C01\u2013C04 local implementation and deterministic fixtures only; independent reviewer identity not supplied; not a GitHub approval",
+      "synthetic": false,
+      "change_id": "add-notification-realtime"
     },
     "smtp-gate1-technical": {
       "kind": "gate1_review",

@@ -5,7 +5,7 @@ Use the [developer workflow](../../../docs/process/workflow.md) for implementati
 DEV-READY and Gate1/Apply references below describe the original scope. The shared-host hold
 and resource limits remain in force. Use only registered fixtures within the approved scope.
 
-- [ ] 1.1 C01 Issue/verify Notification tickets through shared session policy. Verify: Original session_iat/session_exp and role; exp=min(now+60,session_exp), wrong purpose/owner/cutoff/unavailable negatives; never renew authority. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.1 C01 Issue/verify Notification tickets through shared session policy. Verify: Original session_iat/session_exp and role; exp=min(now+60,session_exp), wrong purpose/owner/cutoff/unavailable negatives; never renew authority. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NTF-RT01; API-06/07/10/13/14. Frozen Tickets/Actor/Revocations. Local wrappers eligible only after child Gate1/Apply.
 
@@ -14,7 +14,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Owned success; original exp<60s; invalid/forged/wrong-purpose/owner/key/expired ticket, missing/untrusted metadata; cutoff between originaliat and ticketiat, unavailable revocation, old/new token roles. Ticket cannot renew session or add current-role RPC. No user_id/body override and correct safe errors/no-store.
 
 
-- [ ] 1.2 C02 Implement coherent snapshot and durable version polling. Verify: Same predicate as REST; snapshot unread/version; committed changes only; bounded one poll per active owner per replica. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.2 C02 Implement coherent snapshot and durable version polling. Verify: Same predicate as REST; snapshot unread/version; committed changes only; bounded one poll per active owner per replica. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NTF-RT02, shared NC-02 visibility; API-08/10/11/14. Frozen RevisionReader/schema2; no dependency on Inbox unmerged code.
 
@@ -23,7 +23,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Remote commit visible, rollback no change, missing0/0, exact maxint64 version; Moderator/User same UUID cannot share forbidden count; separate owners isolated; many tabs one owner bounded poll, coalescing and configured queue/query caps; DB unavailable/cancel cleanup. Actual SQL isolation needs authorized resource evidence, not mock sequence.
 
 
-- [ ] 1.3 C03 Implement bounded SSE output and cleanup. Verify: Fresh session/expiry/revocation checks before private output and heartbeat; session-expiry close, 5min cap, Origin/slot/slow-client/write-failure cleanup. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.3 C03 Implement bounded SSE output and cleanup. Verify: Fresh session/expiry/revocation checks before private output and heartbeat; session-expiry close, 5min cap, Origin/slot/slow-client/write-failure cleanup. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NTF-RT01/03; API-07/09/10/13/14. C01/C02; isolated local HTTP only.
 
@@ -32,7 +32,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Matching/absent vs foreign Origin, exact capacity429, revoked/outage during DB read or heartbeat, pause after session expiry,5min cap, slow-client latest-only, write/flush/cancel/disconnect cleanup and no orphan timer/goroutine. No private output after failed fresh check; accepted token-role refresh policy unchanged; no ticket/URL logging.
 
 
-- [ ] 1.4 C04 Build deterministic reconnect and two-replica fixtures. Verify: Snapshot repairs missed state, Last-Event-ID not replay, old-scope responses ignored; local two-replica test does not enable managed replicas contrary to ADR0007 §5.5. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.4 C04 Build deterministic reconnect and two-replica fixtures. Verify: Snapshot repairs missed state, Last-Event-ID not replay, old-scope responses ignored; local two-replica test does not enable managed replicas contrary to ADR0007 §5.5. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NTF-RT02 reconnect/current-state repair. C02/C03. DEV-READY allows deterministic construction only; actual two-instance/resource execution separately gated.
 
