@@ -139,3 +139,98 @@ func TestReportAndAcknowledgeRecoversLostLocalCommit(t *testing.T) {
 		t.Fatal("missing outcome reported")
 	}
 }
+
+type restartStore struct {
+	acknowledgementStub
+	fence entity.Fence
+	local entity.AttemptState
+}
+
+func (s *restartStore) OutcomeFence(context.Context, LogicalReminder) (entity.Fence, error) {
+	return s.fence, nil
+}
+func (s *restartStore) ReadInAppOutcome(context.Context, LogicalReminder, entity.ReminderDecision) (entity.AttemptState, error) {
+	return clone(s.local), nil
+}
+
+func TestResumeInAppReport(t *testing.T) {
+	for _, mode := range []string{"committed", "aborted", "unreported", "lost report", "wrong fence", "absent", "changed outcome", "unknown", "remote behind", "wrong grant", "conflicting revision", "uncertain ack"} {
+		t.Run(mode, func(t *testing.T) {
+			fact := logicalFixture()
+			id, err := InAppDeliveryID(fact)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f := entity.Fence{DeliveryID: id, AttemptID: uuid.New(), OwnerID: uuid.New(), Generation: 1}
+			b := entity.ReminderBinding{Fence: f, ReminderID: fact.ReminderID, ContestID: fact.ContestID, RecipientID: fact.RecipientID, ScheduleRevision: fact.ScheduleRevision, StartsAt: fact.StartsAt, Kind: entity.ThirtyMinute, Channel: entity.InApp}
+			grant := granted(b, 2)
+			kind := entity.EffectCommitted
+			if mode == "aborted" {
+				kind = entity.EffectNotCommitted
+			}
+			remote := outcome(grant, kind, 11)
+			store := &restartStore{fence: f, local: clone(remote)}
+			store.local.Outcome.OutcomeRevision = 0
+			store.local.Outcome.ContestCommittedAt = time.Time{}
+			wantErr := true
+			wantReports, wantAck, wantReads := 0, 0, 1
+			switch mode {
+			case "committed", "aborted":
+				wantErr = false
+				wantAck = 1
+			case "unreported", "lost report":
+				wantErr = false
+				wantReports = 1
+				wantAck = 1
+				if mode == "lost report" {
+					wantReads = 2
+				}
+			case "wrong fence":
+				store.fence.DeliveryID = uuid.New()
+				wantReads = 0
+			case "absent":
+				store.local.Outcome = nil
+			case "changed outcome":
+				store.local.Outcome.ID = uuid.New()
+			case "unknown":
+				remote = unknown(b)
+			case "remote behind":
+				store.local = clone(remote)
+			case "wrong grant":
+				remote = outcome(granted(b, 2), kind, 11)
+			case "conflicting revision":
+				store.local = clone(remote)
+				store.local.Outcome.OutcomeRevision++
+			case "uncertain ack":
+				store.fail = true
+				wantAck = 1
+			}
+			reports, reads := 0, 0
+			r := NewAttemptRecovery(authorityDouble{
+				resolve: func(ctx context.Context, got entity.ReminderBinding, seal bool) (entity.AttemptState, error) {
+					reads++
+					if got != b || seal {
+						t.Fatal("changed binding or attempted seal")
+					}
+					if reads == 1 && (mode == "unreported" || mode == "lost report" || mode == "remote behind") {
+						return grant, nil
+					}
+					return remote, nil
+				},
+				report: func(ctx context.Context, o entity.OutcomeEvidence) (entity.AttemptState, error) {
+					reports++
+					if !sameOutcome(o, *store.local.Outcome) {
+						t.Fatal("different report")
+					}
+					if mode == "lost report" {
+						return entity.AttemptState{}, domain.ErrUnavailable
+					}
+					return remote, nil
+				}})
+			err = r.ResumeInAppReport(t.Context(), store, fact)
+			if (err != nil) != wantErr || reports != wantReports || store.calls != wantAck || reads != wantReads {
+				t.Fatalf("err=%v reports=%d ack=%d reads=%d", err, reports, store.calls, reads)
+			}
+		})
+	}
+}

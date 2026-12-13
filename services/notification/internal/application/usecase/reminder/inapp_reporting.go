@@ -61,11 +61,76 @@ func (r *InAppRecovery) ReportAndAcknowledge(ctx context.Context, sink InAppAckn
 	if err != nil || pending {
 		return state, true, err
 	}
-	if state.Outcome == nil || state.Outcome.Outcome != entity.EffectCommitted || ValidateAuthorityState(b, state) != nil {
+	if state.Outcome == nil || !effectOutcome(state.Outcome.Outcome) || ValidateAuthorityState(b, state) != nil {
 		return entity.AttemptState{}, true, domain.ErrConflict
 	}
 	if err = sink.AcknowledgeInApp(ctx, state); err != nil {
 		return entity.AttemptState{}, true, safeError(err)
 	}
 	return state, false, nil
+}
+
+// InAppReportStore never admits a delivery. Both reads must bind the original
+// source alias on the owning primary. No transaction spans a Contest RPC.
+type InAppReportStore interface {
+	InAppAcknowledgements
+	OutcomeFence(context.Context, LogicalReminder) (entity.Fence, error)
+	ReadInAppOutcome(context.Context, LogicalReminder, entity.ReminderDecision) (entity.AttemptState, error)
+}
+
+// ResumeInAppReport rehydrates the original grant after a process restart.
+// It returns only an error so no observed grant can escape as execution authority.
+func (r *AttemptRecovery) ResumeInAppReport(ctx context.Context, store InAppReportStore, fact LogicalReminder) error {
+	if r == nil || r.authority == nil || store == nil {
+		return domain.ErrUnavailable
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	id, err := InAppDeliveryID(fact)
+	if err != nil {
+		return err
+	}
+	f, err := store.OutcomeFence(ctx, fact)
+	if err != nil {
+		return safeError(err)
+	}
+	if f.DeliveryID != id || f.Generation != 1 {
+		return domain.ErrStaleFence
+	}
+	b := entity.ReminderBinding{Fence: f, ReminderID: fact.ReminderID, ContestID: fact.ContestID, RecipientID: fact.RecipientID, ScheduleRevision: fact.ScheduleRevision, StartsAt: fact.StartsAt, Kind: entity.ThirtyMinute, Channel: entity.InApp}
+	initial := entity.AttemptState{Decision: entity.ReminderDecision{Binding: b, Decision: entity.DecisionUnknown, Category: entity.RecoveryUnknown}}
+	observed, err := r.Resolve(ctx, b, initial, false)
+	if err != nil {
+		return err
+	}
+	if observed.Decision.Decision != entity.DecisionGranted {
+		return domain.ErrConflict
+	}
+	local, err := store.ReadInAppOutcome(ctx, fact, observed.Decision)
+	if err != nil {
+		return safeError(err)
+	}
+	if validateInApp(b, local) != nil || !sameDecision(local.Decision, observed.Decision) || local.Outcome == nil || !effectOutcome(local.Outcome.Outcome) {
+		return domain.ErrConflict
+	}
+	if observed.Outcome != nil {
+		observed, err = reconcile(b, local, observed)
+	} else if local.Outcome.OutcomeRevision > 0 {
+		// A concurrent acknowledgement may have overtaken the remote read.
+		// Never re-report or regress it on the strength of that older snapshot.
+		return domain.ErrUnavailable
+	} else {
+		observed, err = r.Report(ctx, b, local, *local.Outcome)
+	}
+	if err != nil {
+		return err
+	}
+	if err = store.AcknowledgeInApp(ctx, observed); err != nil {
+		return safeError(err)
+	}
+	return nil
+}
+
+func effectOutcome(o entity.Outcome) bool {
+	return o == entity.EffectCommitted || o == entity.EffectNotCommitted
 }
