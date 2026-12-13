@@ -135,6 +135,7 @@ beforeEach(() => {
 afterEach(async () => {
   await view?.unmount();
   view = undefined;
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -269,6 +270,8 @@ describe('Notification Inbox UI', () => {
   });
 
   it('renders controlled content for all six notification kinds', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-07T04:59:59Z'));
     const items = [
       notification('moderation_approved', ids[0]),
       notification('moderation_changes_requested', ids[1]),
@@ -295,6 +298,71 @@ describe('Notification Inbox UI', () => {
     expect(
       view!.container.querySelectorAll('ul[aria-label="Notification list"] > li'),
     ).toHaveLength(6);
+  });
+
+  it('keeps the scheduled UTC start visible as an open reminder reaches its start', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date('2026-12-07T04:59:59Z'));
+    const item = notification('contest_starting_soon', ids[0]);
+    vi.mocked(api.listMyNotifications).mockResolvedValueOnce(page([item]));
+    await mount();
+    await flush();
+    const row = view!.container.querySelector('li')!;
+    const start = new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'long',
+      timeZone: 'UTC',
+    }).format(new Date('2026-12-07T05:00:00Z'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(999);
+    });
+    expect(row.textContent).toContain('Contest starting soon');
+    expect(row.textContent).toContain(start);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(row.textContent).toContain('Contest started');
+    expect(row.textContent).not.toContain('starting soon');
+    expect(row.textContent).toContain(start);
+    expect(row.querySelector('a')?.getAttribute('href')).toBe(`/contests/${ids[4]}`);
+    expect(api.listMyNotifications).toHaveBeenCalledOnce();
+    expect(api.markMyNotificationRead).not.toHaveBeenCalled();
+  });
+
+  it('handles late visibility and invalid calendar dates without claiming an upcoming contest', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-08T05:00:00Z'));
+    const late = notification('contest_starting_soon', ids[0]);
+    const invalid = notification('contest_starting_soon', ids[1]);
+    if (invalid.kind !== 'contest_starting_soon') throw new Error('Expected contest reminder');
+    invalid.reference.starts_at = '2027-02-30T05:00:00Z';
+    vi.mocked(api.listMyNotifications).mockResolvedValueOnce(page([late, invalid]));
+    await mount();
+    await flush();
+    const rows = Array.from(view!.container.querySelectorAll('li'));
+    expect(rows.find((row) => row.textContent?.includes('Contest started'))?.textContent).toContain(
+      'Scheduled for',
+    );
+    expect(
+      rows.find((row) => row.textContent?.includes('Contest reminder'))?.textContent,
+    ).toContain('Scheduled start unavailable');
+    expect(view!.container.textContent).not.toContain('starting soon');
+  });
+
+  it('does not round a fractional start down and cancels a pending transition on unmount', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date('2026-12-07T05:00:00Z'));
+    const item = notification('contest_starting_soon', ids[0]);
+    if (item.kind !== 'contest_starting_soon') throw new Error('Expected contest reminder');
+    item.reference.starts_at = '2026-12-07T05:00:00.000001Z';
+    vi.mocked(api.listMyNotifications).mockResolvedValueOnce(page([item]));
+    await mount();
+    await flush();
+    expect(view!.container.textContent).toContain('Contest starting soon');
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    await view!.unmount();
+    view = undefined;
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('routes only exact supported Problem IDs and leaves Quiz authors out of staff routes', async () => {
