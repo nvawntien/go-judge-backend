@@ -32,7 +32,7 @@ if [[ "$combined" == 1 ]]; then
     [[ ${ASTRACODE_REVIEW_NOTIFICATION_PASSWORD:-} =~ ^[0-9a-f]{64}$ ]]
     event_assets=${ASTRACODE_REVIEW_EVENT_ASSETS:?}
     event_target=/go-judge-system/docs/architecture/contracts/events
-    [[ "$event_assets" == "$root/docs/architecture/contracts/events" &&
+    [[ "$event_assets" == "$(dirname -- "$artifacts")/events" &&
         $(realpath -e -- "$event_assets") == "$event_assets" &&
         -f "$event_assets/registry.json" && -f "$event_assets/envelope.schema.json" ]]
     [[ -z $(find "$event_assets" -type l -print -quit) ]]

@@ -489,6 +489,8 @@ class CombinedFake:
         self.calls.append(call)
         if args[:3]==['git','rev-parse','HEAD']:return self.source_sha+'\n'
         if args[:3]==['git','rev-parse','HEAD^{tree}']:return self.tree_sha+'\n'
+        if self.label=='event_inventory':
+            return subprocess.check_output(['git','ls-tree','-r','-z','HEAD','--','docs/architecture/contracts/events'],cwd=ROOT,text=True)
         if self.label=='source_clean_after_compile' and self.dirty_after_compile:return ' M services/problem/go.sum\n'
         if args[:3]==['git','status','--porcelain','--untracked-files=normal']:return ''
         if args[:3]==['docker','context','inspect']:return 'unix:///var/run/docker.sock\n'
@@ -544,7 +546,7 @@ class CombinedFake:
         return ''
 
     def paired_proof_output(self):
-        assets=ROOT/'docs/architecture/contracts/events'
+        assets=self.supervisor.kafka_work/'events'
         asset_files=sorted(path for path in assets.rglob('*') if path.is_file())
         event_manifest=''.join(hashlib.sha256(path.read_bytes()).hexdigest()+'  ./'+str(path.relative_to(assets))+'\n' for path in asset_files)
         binary_manifest=''.join(self.supervisor.receipt['artifact_binaries'][name]+'  '+name+'\n'
@@ -630,6 +632,28 @@ class CombinedSafety(unittest.TestCase):
         digest=hashlib.sha256(self.goose.read_bytes()).hexdigest()
         with mock.patch.object(module,'GOOSE_330_SHA256',digest):
             return self.supervisor.run()
+
+    def test_event_mount_matches_only_regular_committed_blobs(self):
+        source=self.state/'docs/architecture/contracts/events'
+        (source/'checks/node_modules').mkdir(parents=True)
+        (source/'checks/node_modules/ignored').write_bytes(b'not enrolled')
+        inventory=''
+        for name in ('registry.json','envelope.schema.json','checks/test.json'):
+            path=source/name
+            path.write_bytes(b'{}')
+            oid=hashlib.sha1(b'blob 2\0{}',usedforsecurity=False).hexdigest()
+            inventory+=f'100644 blob {oid}\t{path.relative_to(self.state)}\0'
+        target=self.state/'mounted'
+        hashes=module.stage_event_assets(self.state,target,inventory)
+        self.assertEqual(len(hashes),3)
+        self.assertFalse((target/'checks/node_modules').exists())
+        self.assertEqual((target/'checks').stat().st_mode & 0o777,0o750)
+        self.assertEqual((target/'checks/test.json').stat().st_mode & 0o777,0o640)
+        (source/'registry.json').write_bytes(b'changed')
+        with self.assertRaises(module.FixtureFailure):
+            module.stage_event_assets(self.state,self.state/'changed',inventory)
+        with self.assertRaises(module.FixtureFailure):
+            module.stage_event_assets(self.state,self.state/'symlink',inventory.replace('100644','120000'))
 
     def test_combined_kafka_launch_enforces_observed_limits(self):
         import shlex

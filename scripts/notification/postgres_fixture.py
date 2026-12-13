@@ -216,6 +216,38 @@ class Runner:
         if process.returncode:raise CommandFailure(process.returncode,out,err)
         return out
 
+def stage_event_assets(root, target, inventory):
+    """Copy only regular event files from the sealed tree, never ignored tooling."""
+    prefix=Path('docs/architecture/contracts/events')
+    target.mkdir(mode=0o750)
+    target.chmod(0o750)
+    hashes={}
+    for entry in inventory.rstrip('\0').split('\0'):
+        meta,sep,name=entry.partition('\t')
+        if not sep or not re.fullmatch(r'100(644|755) blob [0-9a-f]{40}',meta):
+            raise FixtureFailure('Expected regular committed event assets')
+        path=Path(name)
+        if not path.is_relative_to(prefix) or '..' in path.parts or path.as_posix()!=name:
+            raise FixtureFailure('Invalid event inventory path')
+        src=root/path
+        if src.resolve()!=src or not src.is_file():
+            raise FixtureFailure('Expected exact event source path')
+        data=src.read_bytes()
+        # Match the Git object ID before recording the fixture SHA-256.
+        if hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data,usedforsecurity=False).hexdigest()!=meta.split()[-1]:
+            raise FixtureFailure('Event bytes differ from sealed tree')
+        dest=target/path.relative_to(prefix)
+        for parent in reversed(dest.parents):
+            if parent!=target and parent.is_relative_to(target):
+                parent.mkdir(exist_ok=True)
+                parent.chmod(0o750)
+        dest.write_bytes(data)
+        dest.chmod(0o640)
+        hashes[name]=hashlib.sha256(data).hexdigest()
+    if not all((target/name).is_file() for name in ('registry.json','envelope.schema.json')):
+        raise FixtureFailure('Missing event registry or envelope')
+    return hashes
+
 class Supervisor:
     def __init__(self,env,*,runner=None,clock=time.monotonic,root=ROOT,state=None,lock_path=None):
         self.env=dict(env);self.runner=runner or Runner();self.clock=clock;self.root=root;self.state=state;self.lock_path=lock_path or Path(tempfile.gettempdir())/'astracode-owning-postgres-fixtures.lock'
@@ -486,10 +518,6 @@ COMMENT ON DATABASE problem_db IS :'marker';
             self.root/'services/notification/go.mod',self.root/'services/notification/go.sum',
             self.root/'services/problem/cmd/server/main.go',self.root/'infra/kafka/kafka-init.sh',self.root/'go.work',self.root/'go.work.sum',self.root/'pkg/go.mod',self.root/'pkg/go.sum']
         files.extend(problem_migrations);files.extend(notification_migrations)
-        assets=self.root/'docs/architecture/contracts/events'
-        asset_files=sorted(p for p in assets.rglob('*') if p.is_file())
-        if not asset_files or any(p.is_symlink() for p in asset_files):raise FixtureFailure('Exact event assets are unavailable')
-        files.extend(asset_files)
         files.extend([self.root/'services/problem/internal/adapter/outbound/persistence/postgres/review_broker_sql_test.go',
                       self.root/'services/notification/internal/adapter/outbound/persistence/postgres/moderation_committed_broker_live_test.go',
                       self.root/'scripts/notification/image_identity.py'])
@@ -510,6 +538,10 @@ COMMENT ON DATABASE problem_db IS :'marker';
             tree=self.command('source_tree',['git','rev-parse','HEAD^{tree}'],limit=5).strip()
             if not re.fullmatch(r'[0-9a-f]{40}',tree):raise FixtureFailure('Invalid paired source tree')
             self.receipt['source_tree']=tree
+            assets=self.kafka_work/'events'
+            inventory=self.command('event_inventory',['git','ls-tree','-r','-z',source,'--','docs/architecture/contracts/events'],limit=5)
+            event_hashes=stage_event_assets(self.root,assets,inventory)
+            self.receipt['artifact_sha256'].update(event_hashes)
             self.env.update(GOTOOLCHAIN='local',GOWORK=str(self.root/'go.work'),GOFLAGS='',GOENV='off',CGO_ENABLED='0',GOOS='linux',GOARCH='amd64',GOPROXY='off',GOSUMDB='off')
             toolchain=self.command('go_toolchain',['go','version'],limit=5).strip()
             if not re.search(r'go version go1\.25\.8(?:\s|$)',toolchain):raise FixtureFailure('Go 1.25.8 toolchain is required')
@@ -633,7 +665,7 @@ CREATE DATABASE notification_db;
                 'published_ports':0,'read_only_mounts':targets,'uid':1001}.items()):
                 raise FixtureFailure('Kafka resource proof differs from the exact paired envelope')
             assets_observation=json.loads(observation('KAFKA_FIXTURE_ASSETS='))
-            event_manifest=''.join(hashlib.sha256(path.read_bytes()).hexdigest()+'  ./'+str(path.relative_to(assets))+'\n' for path in asset_files)
+            event_manifest=''.join(event_hashes[name]+'  ./'+name.removeprefix('docs/architecture/contracts/events/')+'\n' for name in sorted(event_hashes))
             binary_manifest=''.join(self.receipt['artifact_binaries'][name]+'  '+name+'\n' for name in artifacts)
             if assets_observation!={'uid':1001,'event_manifest_sha256':hashlib.sha256(event_manifest.encode()).hexdigest(),'binary_manifest_sha256':hashlib.sha256(binary_manifest.encode()).hexdigest()}:
                 raise FixtureFailure('Mounted event or executable artifacts differ from the sealed hashes')
