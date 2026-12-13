@@ -142,7 +142,8 @@ class RepositoryShape(unittest.TestCase):
             tasks=archive/'tasks.md'
             tasks.write_text(tasks.read_text().replace('- [ ]','- [x]'))
             model,_=load_repository(root)
-            validate_program(model)
+            with self.assertRaisesRegex(ValueError,'authorized staging'):
+                validate_program(model)
             self.assertEqual(model['locations']['inbox'],'archived')
 
     def test_foundation_checkbox_cannot_invalidate_accepted_record(self):

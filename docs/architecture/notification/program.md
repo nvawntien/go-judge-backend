@@ -106,12 +106,20 @@ Verify real behaviour before claiming acceptance. Controlled Auth verification a
 reset remain required before SMTP archive. Contract publication and live activation retain
 their safety requirements. No feature PR grants permission to send mail or deploy.
 
-**GOV-01 — Approved narrowly scoped M1-10 dependency/staging policy:** allow feature
-code merges behind disabled flags and central integration after their reviewed merges while their archives
-await the common staged assembly. One approved immutable staged release can provide separately mapped evidence
-for multiple child scenarios; then archive children in dependency order and verify each canonical delta/receipt.
-This changes dependency timing, NOT the obligation to stage/archive or obtain resource/deployment approval.
-Do not treat an unarchived dependency as lifecycle complete; the approved timing permits assembly only with the recorded review/CI/disabled-feature boundaries. No unrelated staging exemption is created. Foundation uses its normal independent lifecycle.
+**GOV-01 — Notification delivery and staging**
+
+1. OpenSpec checkboxes track verified implementation. Legacy ledger phases describe history only.
+2. Verify reviewed feature merges on protected develop through GitHub. Assemble compatible
+   source behind disabled flags before child archives. Offline CI checks the candidate source,
+   reviewed contracts, generated artifacts and tests. It cannot certify GitHub reviews or merges.
+3. Verify integrated user journeys on an authorized immutable staged release. One release may
+   cover multiple children with scenarios mapped to each child in its existing staging reference.
+4. Archive completed changes in dependency order after applicable staging using the official CLI.
+   Ordinary children need no additional archive authorization or reconstructed gate history.
+   Preserve controlled SMTP acceptance and publish canonical REST after integrated staging
+   and before integration archive. Archive records specification placement only.
+5. Activation requires separate authorization and runtime acceptance for the staged release.
+   Neither source placement, an archive nor a staging run grants activation.
 
 This ledger records the approved refinement of M1-10's one row into these work
 packages and interpreting M1-10→M2-01 as contract/client checkpoint first, server/joint readiness later. The explicit Orchestrator decision records these semantics; no canonical plan edge is removed.

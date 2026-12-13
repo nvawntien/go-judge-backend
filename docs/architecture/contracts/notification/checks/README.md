@@ -38,7 +38,8 @@ resource-sensitive execution and managed environments still require separate aut
 Follow the [developer workflow](../../../../process/workflow.md). Mark verified work in OpenSpec
 and link PR tests or CI runs. No session notes, duplicate JSON updates or separate review
 packets are required for ordinary tasks. The official archive must resolve uniquely, with
-completed tasks, working links and the correct specification changes.
+completed tasks, working links, the correct specification changes and the applicable
+authorized staging scenarios under [GOV-01](../../../notification/program.md).
 
 Keep existing historical records. Validators check any recorded claims and their provenance
 independently of current progress. The optional legacy `record-task.py` writer remains available

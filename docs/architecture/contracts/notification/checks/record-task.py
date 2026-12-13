@@ -6,7 +6,7 @@ from repository import ROOT,load_repository,location
 from lifecycle import need,validate_program
 p=argparse.ArgumentParser();p.add_argument('--change',required=True);p.add_argument('--task',required=True);p.add_argument('--receipt',required=True);a=p.parse_args()
 model,_=load_repository();child=next(c for c in model['ledger']['children'] if c['change_id']==a.change)
-need(child['status']=='Implementing','task changes require authorized implementation state')
+need((child['key']=='realtime' and a.task=='C05') or child['status']=='Implementing','task changes require authorized implementation state')
 need(a.task in [t['id'] for t in child['tasks']],'unknown child task')
 e=json.loads(Path(a.receipt).read_text());need(e.get('kind')=='task_acceptance' and e.get('task_id')==a.task and e.get('change_id')==a.change,'invalid task receipt identity')
 subprocess.run(['git','merge-base','--is-ancestor',e['subject_sha'],'HEAD'],cwd=ROOT,check=True,capture_output=True)

@@ -70,6 +70,48 @@ class Fixture:
         self.m['contract_paths']['notification-rest']=c['canonical_path'];self.m['notification_authorities']=[c['canonical_path']]
     def check(self):validate_program(self.m)
 
+class ProductDelivery(unittest.TestCase):
+    def test_assembly_uses_reviewed_contracts_without_child_phase_advancement(self):
+        f=Fixture();f.foundation();f.natives()
+        f.m['task_states']['integration']['I01']=True
+        f.check()
+        for key in f.child('integration')['prerequisites']:
+            self.assertEqual(f.child(key)['status'],'Proposed')
+            self.assertIsNone(f.child(key)['receipts']['merge'])
+        with tempfile.TemporaryDirectory() as folder:
+            f.m['root']=Path(folder)
+            from lifecycle import validate_assembly
+            with self.assertRaisesRegex(ValueError,'missing assembly source'):validate_assembly(f.m)
+            del f.m['root']
+        f.m['native']['sets'][0]['generation_evidence']=None
+        with self.assertRaisesRegex(ValueError,'approved native generation'):f.check()
+
+    def test_c05_operational_record_without_gate_history(self):
+        f=Fixture();f.foundation();f.task('realtime',4);f.check()
+        f.m['task_states']['realtime']['C06']=True
+        with self.assertRaisesRegex(ValueError,'C01-C05'):f.check()
+
+    def test_archive_needs_staging_but_grants_no_activation(self):
+        f=Fixture();f.foundation();c=f.child('inbox')
+        for task in f.m['task_states']['inbox']:f.m['task_states']['inbox'][task]=True
+        f.m['locations']['inbox']='archived'
+        with self.assertRaisesRegex(ValueError,'authorized staging'):f.check()
+        c['receipts']['staging']=f.ev('staging','inbox',covered_merge_sha='3'*40,release_sha='4'*40,
+                                     authorization_ref='synthetic-window',scenario_refs=['inbox'])
+        f.check()
+        self.assertIsNone(c['receipts']['archive_authorization'])
+        self.assertIsNone(c['receipts']['merge'])
+        c['activation']='enabled'
+        with self.assertRaisesRegex(ValueError,'real readiness'):f.check()
+        c['readiness_evidence']=[f.ev('runtime_acceptance','inbox',scope='managed_runtime',release_sha='4'*40)]
+        with self.assertRaisesRegex(ValueError,'authorized runtime'):f.check()
+
+    def test_integration_staging_requires_controlled_smtp(self):
+        f=Fixture();f.foundation();f.natives()
+        f.child('integration')['receipts']['staging']=f.ev('staging','integration',covered_merge_sha='3'*40,
+            release_sha='4'*40,authorization_ref='synthetic-window',scenario_refs=['integration'])
+        with self.assertRaisesRegex(ValueError,'SMTP lifecycle'):f.check()
+
 class Positive(unittest.TestCase):
     def test_original_0_of_52(self):Fixture().check()
     def test_foundation_gate1_before_apply(self):
