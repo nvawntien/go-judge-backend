@@ -3,6 +3,7 @@
 import importlib.util
 import copy
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -104,6 +105,104 @@ class NotificationGateway(unittest.TestCase):
             "namespaceSelector": {"matchLabels": {"kubernetes.io/metadata.name": "astracode-app"}},
             "podSelector": {"matchLabels": {"app.kubernetes.io/name": "notification-service"}},
         }], "ports": [{"protocol": "TCP", "port": 8084}]}])
+
+    def test_unselected_quiz_moderation_assembly(self):
+        # Compare the combined profile to the reviewed transport/authority
+        # components. Nothing else may change, including network and RBAC.
+        def render(*components):
+            desired = {
+                "apiVersion": "kustomize.config.k8s.io/v1beta1", "kind": "Kustomization",
+                "resources": ["../../overlays/staging"],
+                "components": ["../../components/" + name for name in ("on-demand", *components)],
+            }
+            return gitops.render(ROOT, desired)
+
+        def inventory(*snapshots):
+            result = {}
+            for snapshot in snapshots:
+                for obj in yaml.safe_load_all(snapshot):
+                    key = obj["kind"], obj["metadata"].get("namespace"), obj["metadata"]["name"]
+                    self.assertNotIn(key, result)
+                    result[key] = obj
+            return result
+
+        prior = inventory(render("auth-private", "kafka-authenticated", "submission-review-solve"))
+        selected = render("notification-moderation")
+        candidate = inventory(selected)
+        namespace = "astracode-app"
+        for service, flag in (("problem-service", "PROBLEM_COMMUNITY_ENABLED"),
+                              ("notification-service", "NOTIFICATION_ENABLE_MODERATION")):
+            deployment = candidate["Deployment", namespace, service]["spec"]["template"]
+            approved = candidate["PodTemplate", namespace, "approved-" + service]["template"]
+            self.assertEqual(deployment["spec"], approved["spec"])
+            for spec in (deployment, approved):
+                entries = next(c["env"] for c in spec["spec"]["containers"] if c["name"] == service)
+                env = {entry["name"]: entry.get("value") for entry in entries}
+                self.assertEqual(len(entries), len(env))
+                self.assertEqual(env["KAFKA_BROKERS"], "kafka.astracode-app.svc:9092")
+                self.assertEqual(env["KAFKA_TLS_ENABLED"], "true")
+                self.assertIn("ASTRA_POD_UID", env)
+                if service == "problem-service":
+                    for owner in ("AUTH", "SUBMISSION"):
+                        prefix = "PROBLEM_COMMUNITY_" + owner
+                        self.assertEqual(env[prefix + "_ADDRESS"], env[prefix + "_SERVER_NAME"] + ":9092")
+                else:
+                    self.assertEqual(env["NOTIFICATION_ENABLE_FEATURES"], "inbox,realtime")
+                    self.assertEqual([k for k in env if k.startswith("NOTIFICATION_ENABLE_")
+                                      and k != "NOTIFICATION_ENABLE_FEATURES"], [flag])
+                entries.remove({"name": flag, "value": "true"})
+            for objects in (self.native, self.stage):
+                pod = self.object(objects, "Deployment", service)["spec"]["template"]["spec"]
+                self.assertFalse(any(e["name"] == flag for c in pod["containers"] for e in c.get("env", [])))
+        self.assertEqual(candidate, prior)
+
+        core, optional = gitops.split_snapshot(selected)
+        inventory(core, optional)
+        self.assertIn(("Deployment", namespace, "notification-service"), inventory(optional))
+        self.assertIn(("Deployment", namespace, "problem-service"), inventory(core))
+        # The backend component alone cannot rewrite an already bound gateway.
+        self.assertEqual(self.envoy(list(yaml.safe_load_all(selected))), self.envoy(self.native))
+
+    def test_quiz_gateway_before_release_binding(self):
+        # The publisher binds the bootstrap before GitOps composes components.
+        # Exercise this order in an isolated source tree.
+        profile = generator.build(True, notifications=True, membership=True, quiz_moderation=True)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for folder in ("base", "components", "observability", "overlays"):
+                relative = Path("infra/kubernetes") / folder
+                shutil.copytree(ROOT / relative, root / relative)
+            shutil.copytree(ROOT / "infra/kafka", root / "infra/kafka")
+            (root / "envoy").mkdir()
+            for name in ("kustomization.yaml", "envoy.prod.yaml", "edge.lua"):
+                shutil.copyfile(ROOT / "envoy" / name, root / "envoy" / name)
+            path = root / "infra/kubernetes/overlays/staging/notification-envoy.prod.yaml"
+            path.write_text(yaml.safe_dump(profile, sort_keys=False))
+            bound = self.envoy(list(yaml.safe_load_all(build.render_bound(root, "staging", "s2", self.sha))))
+        baseline = self.envoy(self.stage)
+        extra = {
+            "PUT /api/v1/quizzes/{quiz_id}/draft",
+            "POST /api/v1/quizzes/{quiz_id}/reviews",
+            "GET /api/v1/content-reviews",
+            "GET /api/v1/content-reviews/{review_id}",
+            "POST /api/v1/content-reviews/{review_id}/claim",
+            "POST /api/v1/content-reviews/{review_id}/decisions",
+            "GET /api/v1/content-reviews/{review_id}/decisions/{decision_id}",
+        }
+        additions = [route for route in routes(bound) if route.get("name") in extra]
+        self.assertCountEqual([route["name"] for route in additions], extra)
+        for route in additions:
+            self.assertEqual(route["route"]["cluster"], "problem-service")
+            policy = route["metadata"]["filter_metadata"]["envoy.filters.http.lua"]
+            self.assertTrue(policy["protected"])
+        # Each path also adds an OPTIONS preflight. Compare the complete
+        # generated route list, including preflights and numbered fallbacks.
+        self.assertEqual(routes(bound), routes(profile))
+        self.assertEqual([r for r in routes(bound) if "metadata" in r and r["name"] not in extra],
+                         [r for r in routes(baseline) if "metadata" in r])
+        routes(bound).clear()
+        routes(baseline).clear()
+        self.assertEqual(bound, baseline)
 
     def test_testing_and_default_gateway_remain_off(self):
         default = generator.build(True)

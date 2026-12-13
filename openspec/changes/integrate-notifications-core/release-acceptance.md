@@ -199,3 +199,65 @@ publication evidence together, and preserve historical Git pins. Run the
 router and Inbox conformance tests, Envoy Notification profile tests, permanent
 contract and lifecycle validators, strict OpenSpec and full checks. A simulated
 move verifies the reader only and cannot authorize publication.
+
+## Quiz moderation release preparation on schema five
+
+The [backend component](../../../infra/kubernetes/components/notification-moderation/kustomization.yaml)
+is unselected. In an authorized candidate render place it after `on-demand`
+in place of the three individual prerequisites. The resulting approved templates
+must match the Deployment pod specs. This combines new business consumers with
+changes to the shared broker and Judge clients. Never apply it as a single
+unattended sync against the retained plaintext broker.
+
+1. Before packaging, generate Envoy in a separate directory with
+   `python3 envoy/generate.py --notifications --membership --quiz-moderation --output-dir "$candidate"`.
+   Use its production bootstrap as the candidate staging overlay input before
+   release binding. Build the matching website with both
+   `NEXT_PUBLIC_NOTIFICATIONS_ENABLED=true` and
+   `NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS=true`. The current publisher does
+   not select the latter. Verify the seven protected Problem operations and
+   preflights alongside all existing routes. Never patch a signed bootstrap.
+2. Verify the [Auth bindings](../../../infra/kubernetes/components/auth-private/README.md)
+   and [Submission solve authority](../../../infra/kubernetes/components/submission-review-solve/README.md)
+   with their separate restricted roles, TLS identities, audience checks and
+   owner-approved capacity. The Auth component also selects its directory and
+   email-recipient RPCs. Verify their prerequisites even though the corresponding
+   Notification workers stay off. Require the Problem owner to reconcile
+   missing canonical review identities and verify Community privileges. Check
+   Notification schema five and effective runtime grants before starting intake.
+3. Follow the [retained Kafka procedure](../../../infra/kubernetes/components/kafka-authenticated/README.md)
+   for the client hold, broker, ACLs, topic-init and recovery sequence. Check
+   authenticated private authorities before admitting Problem traffic. Verify
+   the Notification listener, group and retained offsets before opening the
+   website path. Maintain the managed single-replica limit.
+4. With separate approved accounts verify a Quiz decision, one durable Inbox
+   item, SSE invalidation, private feedback, persistent Read and session retirement.
+   On failure stop new admissions, retain outbox rows and offsets, and follow
+   the Kafka rollback branch appropriate to whether authenticated writes occurred.
+   Restore compatible pinned gateway, website and workload versions together.
+   Verify health, existing Inbox access, SSE and recovery of pending records.
+   Never reset offsets, undo migrations or recreate business decisions.
+
+### Integrated API and feature checks before publication
+
+Use the reviewed [API cases](../../../docs/architecture/contracts/notification/api-cases.json)
+with the revision above. `TestBusinessRouterMatchesReviewedOpenAPI` checks the
+composed route inventory and `TestInboxFrozenRESTConformance` checks Inbox
+responses. Retain the following behavior checks when verifying the staged build.
+
+- API-01–05 and API-11–12 use `TestHandlersAuthVisibilityAndStrictParsing`,
+  `TestInboxSnapshotConsistency` and `TestMarkReadOwnedIdempotentRetryAndInterveningMutation`
+  with the accepted Inbox SQL cases for role filtering, races and ownership.
+- API-06–09 use `TestIssueTicketHTTPRejectsCallerOverridesAndUnsafeSessions`,
+  `TestStreamRejectsInvalidAdmission`, `TestStreamSlowClientGetsLatestPendingVersionOnly`,
+  `TestStreamCapacityRejectsBeforeSnapshot` and the local replica switch.
+- API-10 and API-13–14 use `TestGatewayExpiryAndProvenance`, strict Inbox
+  parsing and response conformance, `TestTicketIssuePreservesOriginalSessionAndExpiry`,
+  `TestTicketTokenRoleAndOwnerRemainBound` and the Auth writer denial and
+  stale-session tests from #238. Verify the real gateway and revocation store
+  separately from tests with synthetic headers.
+- Retain the genuine Quiz decision from #233–234 and the separate Digest
+  recipient and restart checks from #236. The local SMTP relay from #235
+  cannot establish external delivery. The Contest recovery and admission
+  checks from #237–240 do not select schema six. Keep physical workers off
+  pending trusted clock health, managed grants, capacity and activation decisions.

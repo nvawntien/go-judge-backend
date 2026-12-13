@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: problem-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: problem-service
+        env:
+        - name: PROBLEM_COMMUNITY_ENABLED
+          value: 'true'
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: notification-service
+        env:
+        - name: NOTIFICATION_ENABLE_MODERATION
+          value: 'true'
