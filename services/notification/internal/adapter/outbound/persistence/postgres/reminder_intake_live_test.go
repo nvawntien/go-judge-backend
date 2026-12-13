@@ -111,5 +111,16 @@ func TestReminderIntakeExactAliasesSQL(t *testing.T) {
 		if err != nil || attempts != 1 || spent != 1 || effects != 0 {
 			t.Fatalf("attempts=%d spent=%d effects=%d err=%v", attempts, spent, effects, err)
 		}
+
+		// The next registered group scans all due email obligations in this
+		// database. Prove the sibling is untouched, then defer only this fixture's
+		// email row beyond selection without changing its identity or history.
+		tag, err := pool.Exec(ctx, `UPDATE channel_deliveries SET next_eligible_at=expires_at
+ WHERE contest_id=$1 AND recipient_id=$2 AND schedule_revision=$3 AND channel='email'
+ AND state='pending' AND fence=0 AND retry_budget=2 AND owner_id IS NULL
+ AND next_eligible_at=remind_at`, contest, recipient, normal.ScheduleRevision)
+		if err != nil || tag.RowsAffected() != 1 {
+			t.Fatalf("expected one untouched email sibling: %v", err)
+		}
 	})
 }
