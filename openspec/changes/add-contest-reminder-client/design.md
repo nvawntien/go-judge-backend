@@ -110,3 +110,13 @@ those cannot execute through an r2 validator. Frozen Notification categories/val
 new assessments; reviewed typed adoption, exact Contest/Notification and Platform/security decisions,
 promotion and pinned generation are separate prerequisites. Accepted runtime is unchanged. The vectors are
 prepared contract cases, not executed generated-client/server or physical-deadline acceptance.
+
+### E02 first InApp attempt (NON-BREAKING)
+
+The private FirstInAppAttempt port accepts an intake fact and proposed owner. It returns the
+committed fence and whether this transaction created it. Only a confirmed first allocation may
+call Authorize. Existing undecided attempts allow OBSERVE only, using the original owner even
+after a restart. A failed or uncertain database commit returns no usable fence. Recovery starts
+with the same delivery under the primary lock. Lease expiry never permits replacement.
+An observed grant still needs decision persistence and the E04 barrier before execution.
+No new wire method, schema, active listener or worker is introduced.
