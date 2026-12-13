@@ -210,3 +210,31 @@ func TestDigestFanoutRetainsAdmittedCommitObservedAfterCutoff(t *testing.T) {
 		t.Fatalf("cutoff started = %v, err = %v", started, err)
 	}
 }
+
+func TestDigestLostReservationReplySurvivesRestart(t *testing.T) {
+	clock := testkit.NewClock(dueUTC)
+	store := newBatchStore(clock)
+	op := rpcKey{date: dailyKey.Date, source: digest.CountsSource}
+	calls := 0
+	counts := countReader(func(ctx context.Context, id uuid.UUID, due time.Time) (digest.CountsEvidence, error) {
+		calls++
+		if store.rpcBudgets[op].total != 2 || id != store.rpcRequests[op] {
+			t.Fatal("RPC started without the second confirmed reservation")
+		}
+		return fixedCounts(2, 1).Snapshot(ctx, id, due)
+	})
+	store.reserveError = domain.ErrUnavailable
+	runFanout(t, digest.NewFanout(newScheduler(t, clock, newTestLock()), counts, unavailableDirectory, store), domain.ErrUnavailable)
+	request := store.rpcRequests[op]
+	if calls != 0 || request == uuid.Nil || store.rpcBudgets[op].total != 1 || len(store.batches) != 0 {
+		t.Fatal("uncertain reservation was refunded, sent, or frozen")
+	}
+	store.reserveError = nil
+	runFanout(t, digest.NewFanout(newScheduler(t, clock, newTestLock()), counts, fixedDirectory(firstReviewer), store), nil)
+	runFanout(t, digest.NewFanout(newScheduler(t, clock, newTestLock()), unavailableCounts, unavailableDirectory, store), nil)
+	batch := store.batches[dailyKey.Date]
+	if calls != 1 || store.rpcBudgets[op].total != 2 || batch.Counts == nil || batch.Counts.RequestID != request ||
+		len(store.notices) != 1 || store.versions[firstReviewer] != 1 {
+		t.Fatal("restart changed request identity, call budget, or recipient effect")
+	}
+}

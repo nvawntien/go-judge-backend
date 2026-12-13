@@ -122,12 +122,7 @@ func digestSQLFanout(t *testing.T, pool *pgxpool.Pool, date string, authorities 
 	// The official SQL and runtime role remain in effect. Only the fixture's
 	// clock is fixed so scheduled-window cases can run at any time of day.
 	store.acquire = func(ctx context.Context, date string) (digestSession, error) {
-		return acquireDigestSession(ctx, pool, date, digestTiming{
-			now: func(context.Context, pgx.Tx) (time.Time, error) { return now, nil },
-			bound: func(ctx context.Context, _ time.Time) (context.Context, context.CancelFunc) {
-				return context.WithCancel(ctx)
-			},
-		})
+		return acquireDigestSession(ctx, pool, date, digestFixtureTiming(&now))
 	}
 	scheduler, err := digest.NewScheduler(bridgeClock{now: now}, store)
 	if err != nil {
@@ -138,6 +133,40 @@ func digestSQLFanout(t *testing.T, pool *pgxpool.Pool, date string, authorities 
 		batchStore = digestSQLFailingStore{store}
 	}
 	return digest.NewFanout(scheduler, authorities, authorities, batchStore)
+}
+
+func digestFixtureTiming(now *time.Time) digestTiming {
+	return digestTiming{
+		now: func(context.Context, pgx.Tx) (time.Time, error) { return *now, nil },
+		bound: func(ctx context.Context, _ time.Time) (context.Context, context.CancelFunc) {
+			return context.WithCancel(ctx)
+		},
+	}
+}
+
+type digestCutoffWriter struct {
+	digestInboxWriter
+	now    *time.Time
+	cutoff time.Time
+}
+
+func (w digestCutoffWriter) InsertDigestSQL(ctx context.Context, tx pgx.Tx, date string, recipient, target uuid.UUID, problems, quizzes int64) error {
+	if err := w.digestInboxWriter.InsertDigestSQL(ctx, tx, date, recipient, target, problems, quizzes); err != nil {
+		return err
+	}
+	// Advance only the admission clock after the real insert and before COMMIT.
+	*w.now = w.cutoff
+	return nil
+}
+
+func changeDigestFixtureLock(t *testing.T, ctx context.Context, owner *DigestSession, query string) {
+	t.Helper()
+	owner.mu.Lock()
+	defer owner.mu.Unlock()
+	var ok bool
+	if err := owner.conn.QueryRow(ctx, query, digestLockNamespace, owner.lockDay).Scan(&ok); err != nil || !ok {
+		t.Fatalf("lock change: ok=%t err=%v", ok, err)
+	}
 }
 
 func TestDigestNumberedPrefixFanoutSQL(t *testing.T) {
@@ -181,6 +210,103 @@ func TestDigestNumberedPrefixFanoutSQL(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("dedicated_lock_and_generation_takeover", func(t *testing.T) {
+		const date = "2026-12-01"
+		due, _, _, err := digestWindow(date)
+		if err != nil {
+			t.Fatal(err)
+		}
+		timing := digestFixtureTiming(&due)
+		first, err := acquireDigestSession(ctx, pool, date, timing)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer first.Close()
+		if contender, err := acquireDigestSession(ctx, pool, date, timing); !errors.Is(err, domain.ErrStaleFence) {
+			if contender != nil {
+				contender.Close()
+			}
+			t.Fatalf("competing lease: %v", err)
+		}
+		id, err := first.PrepareRequest(ctx, "counts")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if call, err := first.ReserveCall(ctx, "counts", ""); err != nil || call.Ordinal != 1 || call.RequestID != id {
+			t.Fatalf("initial reservation: ordinal=%d err=%v", call.Ordinal, err)
+		}
+		// Keep the original connection alive so each independent fence is exercised.
+		changeDigestFixtureLock(t, ctx, first, "SELECT pg_advisory_unlock($1,$2)")
+		if _, err := first.ReserveCall(ctx, "counts", ""); !errors.Is(err, domain.ErrStaleFence) {
+			t.Fatalf("unlocked predecessor: %v", err)
+		}
+		next, err := acquireDigestSession(ctx, pool, date, timing)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer next.Close()
+		_, oldGen, oldRun := first.Binding()
+		_, newGen, newRun := next.Binding()
+		if newGen != oldGen+1 || oldRun == newRun {
+			t.Fatal("takeover reused generation or run")
+		}
+		if call, err := next.ReserveCall(ctx, "counts", ""); err != nil || call.Ordinal != 2 || call.RequestID != id {
+			t.Fatalf("takeover reservation: ordinal=%d err=%v", call.Ordinal, err)
+		}
+		changeDigestFixtureLock(t, ctx, next, "SELECT pg_advisory_unlock($1,$2)")
+		changeDigestFixtureLock(t, ctx, first, "SELECT pg_try_advisory_lock($1,$2)")
+		if _, err := first.ReserveCall(ctx, "counts", ""); !errors.Is(err, domain.ErrStaleFence) {
+			t.Fatalf("stale generation reacquired the key: %v", err)
+		}
+	})
+
+	t.Run("admitted_before_cutoff_recovered_on_primary", func(t *testing.T) {
+		const date = "2020-12-02"
+		s := digestSQLAuthorities{counts: uuid.New(), directory: uuid.New(), recipient: uuid.New(), problems: 2, quizzes: 3}
+		if started, err := digestSQLFanout(t, pool, date, &s, true).RunDue(ctx); !started || !errors.Is(err, domain.ErrUnavailable) {
+			t.Fatalf("freeze before effect: started=%t err=%v", started, err)
+		}
+		_, cutoff, _, err := digestWindow(date)
+		if err != nil {
+			t.Fatal(err)
+		}
+		now := cutoff.Add(-time.Microsecond)
+		lease, err := acquireDigestSession(ctx, pool, date, digestFixtureTiming(&now))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer lease.Close()
+		target := DigestTargetID(date, s.recipient)
+		writer := digestCutoffWriter{now: &now, cutoff: cutoff, digestInboxWriter: digestInboxWriter{effect: entity.Effect{
+			RecipientID: s.recipient, TargetID: target, Channel: string(entity.InApp), Kind: entity.ModeratorDigest,
+			Reference:  entity.Reference{BatchDate: date, ProblemCount: s.problems, QuizCount: s.quizzes},
+			LogicalKey: "digest:" + target.String(),
+		}}}
+		if _, err := lease.CommitRecipient(ctx, s.recipient, writer); err != nil || !now.Equal(cutoff) {
+			t.Fatalf("pre-cutoff admission: %v", err)
+		}
+		if _, err := lease.CommitRecipient(ctx, s.recipient, writer); !errors.Is(err, domain.ErrDeadline) {
+			t.Fatalf("cutoff admitted a retry: %v", err)
+		}
+		if _, err := ResolveDigestRecipient(ctx, pool, date, s.recipient); !errors.Is(err, domain.ErrUnavailable) {
+			t.Fatalf("recovery bypassed owner: %v", err)
+		}
+		changeDigestFixtureLock(t, ctx, lease, "SELECT pg_advisory_unlock($1,$2)")
+		if err := lease.Close(); err != nil {
+			t.Fatal(err)
+		}
+		got, err := ResolveDigestRecipient(ctx, pool, date, s.recipient)
+		if err != nil || !got.Exists || got.TargetID != target || got.ObservedAt.Before(cutoff) {
+			t.Fatalf("primary failed to recover committed effect: %v", err)
+		}
+		var version, attempts int
+		err = pool.QueryRow(ctx, `SELECT version,(SELECT count(*) FROM digest_effect_attempts WHERE recipient_id=$1)
+ FROM recipient_state WHERE recipient_id=$1`, s.recipient).Scan(&version, &attempts)
+		if err != nil || version != 1 || attempts != 1 {
+			t.Fatalf("version=%d attempts=%d err=%v", version, attempts, err)
+		}
+	})
 
 	t.Run("atomic_effect_and_immutable_replay", func(t *testing.T) {
 		const date = "2026-12-10"

@@ -23,7 +23,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Concurrent duplicate20facts, version/replay/commit-before-ack redelivery, known-field conflict/no overwrite, writer/commit rollback, empty-effect accepted fact, unsupported-first replay and malformed/unselected disposition without dedup poisoning. Later observed completion cannot cover unresolved earlier record; numeric offset gaps and stale rebalance generation. Conflict disposition mapping must be reviewed before completion; no invented category/success ack. Real SQL/atomicity and broker evidence cannot be inferred from doubles.
 
 
-- [ ] 1.3 B03 Implement approved-direction daily scheduler with advisory-lock ownership. Verify: TestDigestAdvisoryLock requires dedicated session while running; loss cancels/fences writes; 09:00 due, [09:00,09:15), Pending+claimed-undecided, zero closes daily batch. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.3 B03 Implement approved-direction daily scheduler with advisory-lock ownership. Verify: TestDigestAdvisoryLock requires dedicated session while running; loss cancels/fences writes; 09:00 due, [09:00,09:15), Pending+claimed-undecided, zero closes daily batch. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-04 scheduled/lock/cutoff scenarios. Approved09:00/[09:00,09:15) direction. Standing local scope permits feature/test work; shared persistence promotion and actual resource proof remain selective gates.
 
@@ -32,7 +32,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** 08:59:59,09:00,09:14:59,exact09:15, UTC/local day boundary; two contenders one owner; lock/session loss during RPC/effect; restart/reacquisition; zero vs unavailable; no historical backlog. Persistent run binding, generation fencing, admission cutoff and actual-commit recovery require reviewed mapping/helper and owning SQL. Retain an actual pre-cutoff-admitted late commit; never infer a physical commit deadline from BEGIN/cancellation or create a post-cutoff replacement.
 
 
-- [ ] 1.4 B04 Generate reviewed count/directory clients before adapter implementation. Verify: Exact digest r2 contracts/ADR0015 now have owner acceptance; adopt approved generated clients before adapters; pinned generation/diff check plus deterministic lost/expired/incomplete snapshot doubles; do not invent wire or wait for real servers to write B01/B02. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.4 B04 Generate reviewed count/directory clients before adapter implementation. Verify: Exact digest r2 contracts/ADR0015 now have owner acceptance; adopt approved generated clients before adapters; pinned generation/diff check plus deterministic lost/expired/incomplete snapshot doubles; do not invent wire or wait for real servers to write B01/B02. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-04 authoritative count/directory. Requires appropriate Foundation/child authorization plus actual ADR0015 architecture/Auth acceptance and exact Auth/Problem native/security/queue reviews before generation.
 
@@ -41,7 +41,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Stable same-request/snapshot/page recovery after lost reply; nonzero/zero and complete empty directory; partial/mixed/expired/looped pages and capacity bound; unavailable differs from zero; exact counts, native ID/time validation;2s/call,3calls/5s plus cutoff; mTLS/method identity and wrong-caller negatives. Actual approved source/generation and owner conformance required; draft descriptor/doubles alone do not complete B04.
 
 
-- [ ] 1.5 B05 Implement frozen daily evidence and unique restartable fanout. Verify: No partial directory complete; immutable successful snapshots; daily recipient uniqueness; concurrent controller/restart/cutoff and uncertain commit recovery; no historical batch catch-up. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.5 B05 Implement frozen daily evidence and unique restartable fanout. Verify: No partial directory complete; immutable successful snapshots; daily recipient uniqueness; concurrent controller/restart/cutoff and uncertain commit recovery; no historical batch catch-up. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-04 frozen/fanout/restart/cutoff. B03 policy; B04 for real adapters; central schema/run/request/expiry mapping and reviewed admission/cancellation/primary-recovery helper. Standing local work may proceed; unpromoted shared persistence must not be invented or adopted without review.
 
@@ -50,7 +50,7 @@ and resource limits remain in force. Use only registered fixtures within the app
   **Acceptance / tests:** Frozen nonzero/zero and complete-empty set; unavailable not zero, partial/expired/mixed snapshots no effect; changed evidence/overflow rejected. Concurrent controllers/duplicate recipients, stable target IDs, partial restart, lock loss, cutoff and uncertain commit response/primary recovery. After cutoff only recover existing commits, never create/retry backlog. Real unique/FK/locking/generation/rollback/primary-recovery and no-new-attempt cutoff acceptance required; admitted late commits remain actual effects; do not manufacture absent columns.
 
 
-- [ ] 1.6 B06 Verify moderation/digest privacy and owning SQL races. Verify: make test-notification-unit SLICE=moderation; separately approved make test-notification-db SLICE=moderation; source outages differ from zero, no raw details/PII, owner-role/snapshot/cutoff cases. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
+- [x] 1.6 B06 Verify moderation/digest privacy and owning SQL races. Verify: make test-notification-unit SLICE=moderation; separately approved make test-notification-db SLICE=moderation; source outages differ from zero, no raw details/PII, owner-role/snapshot/cutoff cases. Owned files and parent cards: [permanent ledger](../../../docs/architecture/notification/program.md#task-accounting).
 
   **Requirements / prerequisites:** NC-03/04 privacy/owning concurrency. Requires actual feature implementation and registered source; independent-machine fixture execution uses standing bounds. Normal lifecycle and shared-host resource gates remain; old one-shot windows are not reused.
 

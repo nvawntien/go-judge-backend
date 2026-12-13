@@ -248,7 +248,7 @@ async function journey(browser, config, step) {
     assert.equal(persisted.id, notice.id);
     assert.equal(persisted.read_at, read.read_at);
     await badge(contributor, count).click();
-    await button(row, 'Read').waitFor();
+    await row.getByText('Read', { exact: true }).filter({ visible: true }).waitFor();
 
     step('open authorized historical feedback from the persisted notification');
     const detailPath = '/api/v1/content-reviews/' + draft.review_id + '/decisions/' + decision;

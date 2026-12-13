@@ -413,6 +413,15 @@ export function validateInboxPage(raw: unknown): InboxPage {
   if (!isNonNegativeSafeInt(raw.unread_count)) {
     throw contractError('Inbox unread_count must be a nonnegative integer');
   }
+  // Totals describe the full eligible inbox, including requests past the last page.
+  const remaining = raw.total - (raw.page - 1) * raw.limit;
+  if (
+    raw.items.length !== Math.max(0, Math.min(raw.limit, remaining)) ||
+    raw.total_pages !== Math.ceil(raw.total / raw.limit) ||
+    raw.unread_count > raw.total
+  ) {
+    throw contractError('Inconsistent inbox pagination');
+  }
   return {
     items: raw.items.map(validateNotification),
     page: raw.page,
@@ -575,7 +584,13 @@ export function createScopedNotificationApi(
             credentialScope,
             credentialInvalidation,
           }),
-        validateInboxPage,
+        (raw) => {
+          const result = validateInboxPage(raw);
+          if (result.page !== page || result.limit !== limit) {
+            throw contractError('Inbox page does not match the requested pagination');
+          }
+          return result;
+        },
       );
     },
 

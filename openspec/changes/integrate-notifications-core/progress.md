@@ -1,5 +1,8 @@
 # progress.md — integrate-notifications-core
 
+## Current source integration
+- I02 uses the approved Auth contracts and directory SQL coverage from issue 97, comment 7655962701. Eleven private transport tests passed under race detection, including TestPrivateServerDirectoryLoopbackMTLS and TestPrivateAdmissionBoundsConcurrencyAndDeadline. I03 uses the reviewed gateway, scoped shell and historical detail integration through PR225 with five gateway and 974 website tests. I01 still needs the final Reminder assembly. I04–I07 require integrated acceptance, publication and review.
+
 ## Retained integration evidence
 - Codex5 is owner-appointed successor Integration/Release Lead; original Codex2 dirty worktrees and all prior accepted source/receipts are preserved. Actual upstream204 MERGEDc722cb1d29fa538b44179c8c2389536129a66a4f after designated exact4b079c4a PASS,17required green checks and no unresolved threads; verdict204/7656948625.
 - Retained exact C4 Problem-prefix PASS111/7656701003: three stages,zero skips,7.827450s; receipt e3656763694882f97d1e770d26c4235ea59ef287bd0ae6b5432e828ee7bf94a9, independent cleanup ddbefcc7d8262e93464e39bf11d2c1a2ea05c5d0983d4a01c6e2eb1862ba5838. No rerun or expansion to new scope.

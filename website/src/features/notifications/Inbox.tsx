@@ -239,9 +239,12 @@ function NotificationItem({
             </Link>
           )}
         </div>
-        {resolveDetail && notification.kind.startsWith('moderation_') && (
-          <ReviewDetails notification={notification} resolveDetail={resolveDetail} />
-        )}
+        {notification.kind.startsWith('moderation_') &&
+          (resolveDetail ? (
+            <ReviewDetails notification={notification} resolveDetail={resolveDetail} />
+          ) : (
+            <p>Review details are unavailable.</p>
+          ))}
       </div>
       <button
         type="button"

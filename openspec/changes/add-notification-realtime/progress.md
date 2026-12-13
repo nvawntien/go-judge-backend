@@ -13,7 +13,7 @@
 - At 8b97c46e516f7aa7c19a560ac310f25fe36085d6, make test-notification-db SLICE=realtime-revision passed TestRevisionLiveSnapshotIsolation, TestRevisionLiveCommittedPolling, TestRevisionLiveVisibilityAndAuthorization and TestRevisionLiveCanceledSnapshotReleasesConnection (19.865746s supervisor). SLICE=realtime passed TestRealtimeReplicaAcceptance including member_feature_assertions (66.250775s supervisor). Both used the registered local PostgreSQL 15.6 fixture, zero skips, verified cleanup. Receipt ordering keeps the independent PR99 ledger delta mergeable.
 
 ## Broken or unverified
-- C05 requires genuine Foundation readiness. C06 requires accepted C05, published F-READY and separately authorized measurement on the final pinned artifacts. No C06 run, capacity claim, live delivery or lifecycle acceptance.
+- Published F-READY and the schema 4 replica and snapshot results above satisfy C05 together with the current Realtime unit suite and 129 passing race cases including subtests. C06 still requires separately authorized measurement and current CI.
 
 ## Next action
 - Obtain independent review and current hosted CI. Verify genuine committed events, reconnect and logout through staging.
