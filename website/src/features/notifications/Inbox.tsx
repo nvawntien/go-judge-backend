@@ -239,7 +239,7 @@ function NotificationItem({
             </Link>
           )}
         </div>
-        {notification.kind.startsWith('moderation_') && (
+        {resolveDetail && notification.kind.startsWith('moderation_') && (
           <ReviewDetails notification={notification} resolveDetail={resolveDetail} />
         )}
       </div>

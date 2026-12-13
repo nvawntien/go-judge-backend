@@ -146,6 +146,17 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 
+it.each(['false', '1', 'true'])(
+  'exposes historical feedback only on exact opt-in %s',
+  async (value) => {
+    vi.stubEnv('NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS', value);
+    view = await renderReact(tree(true));
+    await act(async () => notificationButton().click());
+    expect(dialog()?.textContent?.includes('View review details')).toBe(value === 'true');
+    expect(fetch).not.toHaveBeenCalled();
+  },
+);
+
 it('enables the existing bell and inbox through the build-time flag without per-page wiring', async () => {
   vi.stubEnv('NEXT_PUBLIC_NOTIFICATIONS_ENABLED', 'true');
   view = await renderReact(tree());

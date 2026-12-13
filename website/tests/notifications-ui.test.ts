@@ -312,12 +312,7 @@ describe('Notification Inbox UI', () => {
       [...view!.container.querySelectorAll('a')].map((link) => link.getAttribute('href')),
     ).toEqual(['/contributions/104']);
     expect(view!.container.textContent).toContain('9223372036854775807');
-    const button = view!.container.querySelector<HTMLButtonElement>('button[aria-expanded]')!;
-    await act(async () => button.click());
-    expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(document.getElementById(button.getAttribute('aria-controls')!)?.textContent).toBe(
-      'Details are temporarily unavailable.',
-    );
+    expect(view!.container.textContent).not.toContain('View review details');
     expect(fetch).not.toHaveBeenCalled();
     expect(api.markMyNotificationRead).not.toHaveBeenCalled();
   });

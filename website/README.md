@@ -149,6 +149,8 @@ Envoy owns CORS, JWT verification and explicit API routing. See
 
 ## Notification inbox and realtime
 
+The historical review disclosure is off by default. Set `NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS=true` at build time only for an approved Community profile with the authenticated decision route. Each expansion fetches current authorized feedback.
+
 Set `NEXT_PUBLIC_NOTIFICATIONS_ENABLED=true` before `npm run dev` or `npm run build`
 to enable the existing header bell and inbox throughout the website. It defaults to
 off; only the exact value `true` enables it. An explicit `enabled: false` on the

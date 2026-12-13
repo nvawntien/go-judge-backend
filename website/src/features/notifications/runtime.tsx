@@ -37,7 +37,7 @@ function EnabledNotificationRuntime({
   children,
   api,
   invalidationAdapter,
-  reviewDetailsEnabled,
+  reviewDetailsEnabled = process.env.NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS === 'true',
 }: NotificationRuntimeProviderProps) {
   const { notificationCredentials } = useAuth();
   const scopedApi = useMemo(
