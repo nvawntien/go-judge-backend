@@ -384,6 +384,8 @@ rules:
   - observability-operator-ca
   - observability-operator-tls
   - notification-service-runtime
+  - auth-private-runtime
+  - submission-review-solve-runtime
   resources:
   - secrets
   verbs:
@@ -1009,7 +1011,7 @@ data:
     \              log_format:\n                json_format:\n                  timestamp:\
     \ '%START_TIME(%Y-%m-%dT%H:%M:%S.%9fZ)%'\n                  level: error\n   \
     \               service: envoy\n                  environment: s2\n          \
-    \        version: sha-fce318caec84cf1bf34e935cdf16cb0b9f937adf\n             \
+    \        version: sha-729deec276b14909bca17434c67eb010402771b6\n             \
     \     event: http.request.completed\n                  message: HTTP request completed\n\
     \                  http_route: '%ROUTE_NAME%'\n                  http_status:\
     \ '%RESPONSE_CODE%'\n                  response_bytes: '%BYTES_SENT%'\n      \
@@ -1022,7 +1024,7 @@ data:
     \              log_format:\n                json_format:\n                  timestamp:\
     \ '%START_TIME(%Y-%m-%dT%H:%M:%S.%9fZ)%'\n                  level: warn\n    \
     \              service: envoy\n                  environment: s2\n           \
-    \       version: sha-fce318caec84cf1bf34e935cdf16cb0b9f937adf\n              \
+    \       version: sha-729deec276b14909bca17434c67eb010402771b6\n              \
     \    event: http.request.completed\n                  message: HTTP request completed\n\
     \                  http_route: '%ROUTE_NAME%'\n                  http_status:\
     \ '%RESPONSE_CODE%'\n                  response_bytes: '%BYTES_SENT%'\n      \
@@ -1043,7 +1045,7 @@ data:
     \              log_format:\n                json_format:\n                  timestamp:\
     \ '%START_TIME(%Y-%m-%dT%H:%M:%S.%9fZ)%'\n                  level: info\n    \
     \              service: envoy\n                  environment: s2\n           \
-    \       version: sha-fce318caec84cf1bf34e935cdf16cb0b9f937adf\n              \
+    \       version: sha-729deec276b14909bca17434c67eb010402771b6\n              \
     \    event: http.request.completed\n                  message: HTTP request completed\n\
     \                  http_route: '%ROUTE_NAME%'\n                  http_status:\
     \ '%RESPONSE_CODE%'\n                  response_bytes: '%BYTES_SENT%'\n      \
@@ -3302,298 +3304,703 @@ data:
     \                                    string_match:\n                         \
     \             safe_regex:\n                                        regex: '[0-9]+'\n\
     \                            principals:\n                            - any: true\n\
+    \                  envoy.filters.http.cors: *id001\n              - name: PUT\
+    \ /api/v1/quizzes/{quiz_id}/draft\n                match:\n                  safe_regex:\n\
+    \                    regex: /api/v1/quizzes/[^/]+/draft\n                  headers:\n\
+    \                  - name: :method\n                    string_match:\n      \
+    \                exact: PUT\n                route:\n                  cluster:\
+    \ problem-service\n                  timeout: 3s\n                metadata:\n\
+    \                  filter_metadata:\n                    envoy.filters.http.lua:\n\
+    \                      query: []\n                      protected: true\n    \
+    \            response_headers_to_add:\n                - header:\n           \
+    \         key: cache-control\n                    value: no-store\n          \
+    \        append_action: OVERWRITE_IF_EXISTS_OR_ADD\n                typed_per_filter_config:\n\
+    \                  envoy.filters.http.jwt_authn:\n                    '@type':\
+    \ type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
+    \                    rbac:\n                      rules:\n                   \
+    \     action: ALLOW\n                        policies:\n                     \
+    \     edge_contract:\n                            permissions:\n             \
+    \               - and_rules:\n                                rules:\n       \
+    \                         - metadata:\n                                    filter:\
+    \ astracode.edge\n                                    path:\n                \
+    \                    - key: sanitized\n                                    value:\n\
+    \                                      bool_match: true\n                    \
+    \            - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: sub\n        \
+    \                            value:\n                                      string_match:\n\
+    \                                        safe_regex:\n                       \
+    \                   regex: '[^\\x00-\\x1f\\x7f]+'\n                          \
+    \      - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: username\n   \
+    \                                 value:\n                                   \
+    \   string_match:\n                                        safe_regex:\n     \
+    \                                     regex: '[^\\x00-\\x1f\\x7f]+'\n        \
+    \                        - metadata:\n                                    filter:\
+    \ envoy.filters.http.jwt_authn\n                                    path:\n  \
+    \                                  - key: verified\n                         \
+    \           - key: role\n                                    value:\n        \
+    \                              string_match:\n                               \
+    \         safe_regex:\n                                          regex: user|moderator|admin\n\
+    \                                - metadata:\n                               \
+    \     filter: envoy.filters.http.jwt_authn\n                                 \
+    \   path:\n                                    - key: verified\n             \
+    \                       - key: iat\n                                    value:\n\
+    \                                      double_match:\n                       \
+    \                 range:\n                                          start: 0\n\
+    \                                          end: 9007199254740992\n           \
+    \                     - header:\n                                    name: x-token-iat\n\
+    \                                    string_match:\n                         \
+    \             safe_regex:\n                                        regex: '[0-9]+'\n\
+    \                            principals:\n                            - any: true\n\
+    \                  envoy.filters.http.cors: *id001\n              - name: POST\
+    \ /api/v1/quizzes/{quiz_id}/reviews\n                match:\n                \
+    \  safe_regex:\n                    regex: /api/v1/quizzes/[^/]+/reviews\n   \
+    \               headers:\n                  - name: :method\n                \
+    \    string_match:\n                      exact: POST\n                route:\n\
+    \                  cluster: problem-service\n                  timeout: 3s\n \
+    \               metadata:\n                  filter_metadata:\n              \
+    \      envoy.filters.http.lua:\n                      query: []\n            \
+    \          protected: true\n                response_headers_to_add:\n       \
+    \         - header:\n                    key: cache-control\n                \
+    \    value: no-store\n                  append_action: OVERWRITE_IF_EXISTS_OR_ADD\n\
+    \                typed_per_filter_config:\n                  envoy.filters.http.jwt_authn:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
+    \                    rbac:\n                      rules:\n                   \
+    \     action: ALLOW\n                        policies:\n                     \
+    \     edge_contract:\n                            permissions:\n             \
+    \               - and_rules:\n                                rules:\n       \
+    \                         - metadata:\n                                    filter:\
+    \ astracode.edge\n                                    path:\n                \
+    \                    - key: sanitized\n                                    value:\n\
+    \                                      bool_match: true\n                    \
+    \            - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: sub\n        \
+    \                            value:\n                                      string_match:\n\
+    \                                        safe_regex:\n                       \
+    \                   regex: '[^\\x00-\\x1f\\x7f]+'\n                          \
+    \      - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: username\n   \
+    \                                 value:\n                                   \
+    \   string_match:\n                                        safe_regex:\n     \
+    \                                     regex: '[^\\x00-\\x1f\\x7f]+'\n        \
+    \                        - metadata:\n                                    filter:\
+    \ envoy.filters.http.jwt_authn\n                                    path:\n  \
+    \                                  - key: verified\n                         \
+    \           - key: role\n                                    value:\n        \
+    \                              string_match:\n                               \
+    \         safe_regex:\n                                          regex: user|moderator|admin\n\
+    \                                - metadata:\n                               \
+    \     filter: envoy.filters.http.jwt_authn\n                                 \
+    \   path:\n                                    - key: verified\n             \
+    \                       - key: iat\n                                    value:\n\
+    \                                      double_match:\n                       \
+    \                 range:\n                                          start: 0\n\
+    \                                          end: 9007199254740992\n           \
+    \                     - header:\n                                    name: x-token-iat\n\
+    \                                    string_match:\n                         \
+    \             safe_regex:\n                                        regex: '[0-9]+'\n\
+    \                            principals:\n                            - any: true\n\
+    \                  envoy.filters.http.cors: *id001\n              - name: GET\
+    \ /api/v1/content-reviews\n                match:\n                  path: /api/v1/content-reviews\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: GET\n                route:\n\
+    \                  cluster: problem-service\n                  timeout: 3s\n \
+    \               metadata:\n                  filter_metadata:\n              \
+    \      envoy.filters.http.lua:\n                      query:\n               \
+    \       - '*'\n                      protected: true\n                response_headers_to_add:\n\
+    \                - header:\n                    key: cache-control\n         \
+    \           value: no-store\n                  append_action: OVERWRITE_IF_EXISTS_OR_ADD\n\
+    \                typed_per_filter_config:\n                  envoy.filters.http.jwt_authn:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
+    \                    rbac:\n                      rules:\n                   \
+    \     action: ALLOW\n                        policies:\n                     \
+    \     edge_contract:\n                            permissions:\n             \
+    \               - and_rules:\n                                rules:\n       \
+    \                         - metadata:\n                                    filter:\
+    \ astracode.edge\n                                    path:\n                \
+    \                    - key: sanitized\n                                    value:\n\
+    \                                      bool_match: true\n                    \
+    \            - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: sub\n        \
+    \                            value:\n                                      string_match:\n\
+    \                                        safe_regex:\n                       \
+    \                   regex: '[^\\x00-\\x1f\\x7f]+'\n                          \
+    \      - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: username\n   \
+    \                                 value:\n                                   \
+    \   string_match:\n                                        safe_regex:\n     \
+    \                                     regex: '[^\\x00-\\x1f\\x7f]+'\n        \
+    \                        - metadata:\n                                    filter:\
+    \ envoy.filters.http.jwt_authn\n                                    path:\n  \
+    \                                  - key: verified\n                         \
+    \           - key: role\n                                    value:\n        \
+    \                              string_match:\n                               \
+    \         safe_regex:\n                                          regex: user|moderator|admin\n\
+    \                                - metadata:\n                               \
+    \     filter: envoy.filters.http.jwt_authn\n                                 \
+    \   path:\n                                    - key: verified\n             \
+    \                       - key: iat\n                                    value:\n\
+    \                                      double_match:\n                       \
+    \                 range:\n                                          start: 0\n\
+    \                                          end: 9007199254740992\n           \
+    \                     - header:\n                                    name: x-token-iat\n\
+    \                                    string_match:\n                         \
+    \             safe_regex:\n                                        regex: '[0-9]+'\n\
+    \                            principals:\n                            - any: true\n\
+    \                  envoy.filters.http.cors: *id001\n              - name: GET\
+    \ /api/v1/content-reviews/{review_id}\n                match:\n              \
+    \    safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: GET\n                route:\n\
+    \                  cluster: problem-service\n                  timeout: 3s\n \
+    \               metadata:\n                  filter_metadata:\n              \
+    \      envoy.filters.http.lua:\n                      query:\n               \
+    \       - '*'\n                      protected: true\n                response_headers_to_add:\n\
+    \                - header:\n                    key: cache-control\n         \
+    \           value: no-store\n                  append_action: OVERWRITE_IF_EXISTS_OR_ADD\n\
+    \                typed_per_filter_config:\n                  envoy.filters.http.jwt_authn:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
+    \                    rbac:\n                      rules:\n                   \
+    \     action: ALLOW\n                        policies:\n                     \
+    \     edge_contract:\n                            permissions:\n             \
+    \               - and_rules:\n                                rules:\n       \
+    \                         - metadata:\n                                    filter:\
+    \ astracode.edge\n                                    path:\n                \
+    \                    - key: sanitized\n                                    value:\n\
+    \                                      bool_match: true\n                    \
+    \            - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: sub\n        \
+    \                            value:\n                                      string_match:\n\
+    \                                        safe_regex:\n                       \
+    \                   regex: '[^\\x00-\\x1f\\x7f]+'\n                          \
+    \      - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: username\n   \
+    \                                 value:\n                                   \
+    \   string_match:\n                                        safe_regex:\n     \
+    \                                     regex: '[^\\x00-\\x1f\\x7f]+'\n        \
+    \                        - metadata:\n                                    filter:\
+    \ envoy.filters.http.jwt_authn\n                                    path:\n  \
+    \                                  - key: verified\n                         \
+    \           - key: role\n                                    value:\n        \
+    \                              string_match:\n                               \
+    \         safe_regex:\n                                          regex: user|moderator|admin\n\
+    \                                - metadata:\n                               \
+    \     filter: envoy.filters.http.jwt_authn\n                                 \
+    \   path:\n                                    - key: verified\n             \
+    \                       - key: iat\n                                    value:\n\
+    \                                      double_match:\n                       \
+    \                 range:\n                                          start: 0\n\
+    \                                          end: 9007199254740992\n           \
+    \                     - header:\n                                    name: x-token-iat\n\
+    \                                    string_match:\n                         \
+    \             safe_regex:\n                                        regex: '[0-9]+'\n\
+    \                            principals:\n                            - any: true\n\
+    \                  envoy.filters.http.cors: *id001\n              - name: POST\
+    \ /api/v1/content-reviews/{review_id}/claim\n                match:\n        \
+    \          safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+/claim\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: POST\n                route:\n\
+    \                  cluster: problem-service\n                  timeout: 3s\n \
+    \               metadata:\n                  filter_metadata:\n              \
+    \      envoy.filters.http.lua:\n                      query: []\n            \
+    \          protected: true\n                response_headers_to_add:\n       \
+    \         - header:\n                    key: cache-control\n                \
+    \    value: no-store\n                  append_action: OVERWRITE_IF_EXISTS_OR_ADD\n\
+    \                typed_per_filter_config:\n                  envoy.filters.http.jwt_authn:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
+    \                    rbac:\n                      rules:\n                   \
+    \     action: ALLOW\n                        policies:\n                     \
+    \     edge_contract:\n                            permissions:\n             \
+    \               - and_rules:\n                                rules:\n       \
+    \                         - metadata:\n                                    filter:\
+    \ astracode.edge\n                                    path:\n                \
+    \                    - key: sanitized\n                                    value:\n\
+    \                                      bool_match: true\n                    \
+    \            - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: sub\n        \
+    \                            value:\n                                      string_match:\n\
+    \                                        safe_regex:\n                       \
+    \                   regex: '[^\\x00-\\x1f\\x7f]+'\n                          \
+    \      - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: username\n   \
+    \                                 value:\n                                   \
+    \   string_match:\n                                        safe_regex:\n     \
+    \                                     regex: '[^\\x00-\\x1f\\x7f]+'\n        \
+    \                        - metadata:\n                                    filter:\
+    \ envoy.filters.http.jwt_authn\n                                    path:\n  \
+    \                                  - key: verified\n                         \
+    \           - key: role\n                                    value:\n        \
+    \                              string_match:\n                               \
+    \         safe_regex:\n                                          regex: user|moderator|admin\n\
+    \                                - metadata:\n                               \
+    \     filter: envoy.filters.http.jwt_authn\n                                 \
+    \   path:\n                                    - key: verified\n             \
+    \                       - key: iat\n                                    value:\n\
+    \                                      double_match:\n                       \
+    \                 range:\n                                          start: 0\n\
+    \                                          end: 9007199254740992\n           \
+    \                     - header:\n                                    name: x-token-iat\n\
+    \                                    string_match:\n                         \
+    \             safe_regex:\n                                        regex: '[0-9]+'\n\
+    \                            principals:\n                            - any: true\n\
+    \                  envoy.filters.http.cors: *id001\n              - name: POST\
+    \ /api/v1/content-reviews/{review_id}/decisions\n                match:\n    \
+    \              safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+/decisions\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: POST\n                route:\n\
+    \                  cluster: problem-service\n                  timeout: 3s\n \
+    \               metadata:\n                  filter_metadata:\n              \
+    \      envoy.filters.http.lua:\n                      query: []\n            \
+    \          protected: true\n                response_headers_to_add:\n       \
+    \         - header:\n                    key: cache-control\n                \
+    \    value: no-store\n                  append_action: OVERWRITE_IF_EXISTS_OR_ADD\n\
+    \                typed_per_filter_config:\n                  envoy.filters.http.jwt_authn:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
+    \                    rbac:\n                      rules:\n                   \
+    \     action: ALLOW\n                        policies:\n                     \
+    \     edge_contract:\n                            permissions:\n             \
+    \               - and_rules:\n                                rules:\n       \
+    \                         - metadata:\n                                    filter:\
+    \ astracode.edge\n                                    path:\n                \
+    \                    - key: sanitized\n                                    value:\n\
+    \                                      bool_match: true\n                    \
+    \            - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: sub\n        \
+    \                            value:\n                                      string_match:\n\
+    \                                        safe_regex:\n                       \
+    \                   regex: '[^\\x00-\\x1f\\x7f]+'\n                          \
+    \      - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: username\n   \
+    \                                 value:\n                                   \
+    \   string_match:\n                                        safe_regex:\n     \
+    \                                     regex: '[^\\x00-\\x1f\\x7f]+'\n        \
+    \                        - metadata:\n                                    filter:\
+    \ envoy.filters.http.jwt_authn\n                                    path:\n  \
+    \                                  - key: verified\n                         \
+    \           - key: role\n                                    value:\n        \
+    \                              string_match:\n                               \
+    \         safe_regex:\n                                          regex: user|moderator|admin\n\
+    \                                - metadata:\n                               \
+    \     filter: envoy.filters.http.jwt_authn\n                                 \
+    \   path:\n                                    - key: verified\n             \
+    \                       - key: iat\n                                    value:\n\
+    \                                      double_match:\n                       \
+    \                 range:\n                                          start: 0\n\
+    \                                          end: 9007199254740992\n           \
+    \                     - header:\n                                    name: x-token-iat\n\
+    \                                    string_match:\n                         \
+    \             safe_regex:\n                                        regex: '[0-9]+'\n\
+    \                            principals:\n                            - any: true\n\
+    \                  envoy.filters.http.cors: *id001\n              - name: GET\
+    \ /api/v1/content-reviews/{review_id}/decisions/{decision_id}\n              \
+    \  match:\n                  safe_regex:\n                    regex: /api/v1/content\\\
+    -reviews/[^/]+/decisions/[^/]+\n                  headers:\n                 \
+    \ - name: :method\n                    string_match:\n                      exact:\
+    \ GET\n                route:\n                  cluster: problem-service\n  \
+    \                timeout: 3s\n                metadata:\n                  filter_metadata:\n\
+    \                    envoy.filters.http.lua:\n                      query:\n \
+    \                     - '*'\n                      protected: true\n         \
+    \       response_headers_to_add:\n                - header:\n                \
+    \    key: cache-control\n                    value: no-store\n               \
+    \   append_action: OVERWRITE_IF_EXISTS_OR_ADD\n                typed_per_filter_config:\n\
+    \                  envoy.filters.http.jwt_authn:\n                    '@type':\
+    \ type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
+    \                    rbac:\n                      rules:\n                   \
+    \     action: ALLOW\n                        policies:\n                     \
+    \     edge_contract:\n                            permissions:\n             \
+    \               - and_rules:\n                                rules:\n       \
+    \                         - metadata:\n                                    filter:\
+    \ astracode.edge\n                                    path:\n                \
+    \                    - key: sanitized\n                                    value:\n\
+    \                                      bool_match: true\n                    \
+    \            - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: sub\n        \
+    \                            value:\n                                      string_match:\n\
+    \                                        safe_regex:\n                       \
+    \                   regex: '[^\\x00-\\x1f\\x7f]+'\n                          \
+    \      - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: username\n   \
+    \                                 value:\n                                   \
+    \   string_match:\n                                        safe_regex:\n     \
+    \                                     regex: '[^\\x00-\\x1f\\x7f]+'\n        \
+    \                        - metadata:\n                                    filter:\
+    \ envoy.filters.http.jwt_authn\n                                    path:\n  \
+    \                                  - key: verified\n                         \
+    \           - key: role\n                                    value:\n        \
+    \                              string_match:\n                               \
+    \         safe_regex:\n                                          regex: user|moderator|admin\n\
+    \                                - metadata:\n                               \
+    \     filter: envoy.filters.http.jwt_authn\n                                 \
+    \   path:\n                                    - key: verified\n             \
+    \                       - key: iat\n                                    value:\n\
+    \                                      double_match:\n                       \
+    \                 range:\n                                          start: 0\n\
+    \                                          end: 9007199254740992\n           \
+    \                     - header:\n                                    name: x-token-iat\n\
+    \                                    string_match:\n                         \
+    \             safe_regex:\n                                        regex: '[0-9]+'\n\
+    \                            principals:\n                            - any: true\n\
     \                  envoy.filters.http.cors: *id001\n              - match:\n \
     \                 path: /api/v1/auth/register\n                  headers:\n  \
     \                - name: :method\n                    string_match:\n        \
     \              exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_62\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_69\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/auth/email/verify\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_63\n                typed_per_filter_config:\n       \
+    \            name: edge_70\n                typed_per_filter_config:\n       \
     \           envoy.filters.http.cors: *id001\n              - match:\n        \
     \          path: /api/v1/auth/email/resend-verification\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_64\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_71\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/auth/password/forgot\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_65\n                typed_per_filter_config:\n       \
+    \            name: edge_72\n                typed_per_filter_config:\n       \
     \           envoy.filters.http.cors: *id001\n              - match:\n        \
     \          path: /api/v1/auth/verify-forgot-password\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_66\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_73\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/auth/password/reset\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_67\n                typed_per_filter_config:\n       \
+    \            name: edge_74\n                typed_per_filter_config:\n       \
     \           envoy.filters.http.cors: *id001\n              - match:\n        \
     \          path: /api/v1/auth/login\n                  headers:\n            \
     \      - name: :method\n                    string_match:\n                  \
     \    exact: OPTIONS\n                route:\n                  cluster: auth-service\n\
-    \                  timeout: 3s\n                name: edge_68\n              \
+    \                  timeout: 3s\n                name: edge_75\n              \
     \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  path: /api/v1/auth/refresh-token\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_69\n                typed_per_filter_config:\n       \
+    \            name: edge_76\n                typed_per_filter_config:\n       \
     \           envoy.filters.http.cors: *id001\n              - match:\n        \
     \          path: /api/v1/auth/password/change\n                  headers:\n  \
     \                - name: :method\n                    string_match:\n        \
     \              exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_70\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_77\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/auth/logout\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_71\n                typed_per_filter_config:\n       \
+    \            name: edge_78\n                typed_per_filter_config:\n       \
     \           envoy.filters.http.cors: *id001\n              - match:\n        \
     \          path: /api/v1/auth/logout-all\n                  headers:\n       \
     \           - name: :method\n                    string_match:\n             \
     \         exact: OPTIONS\n                route:\n                  cluster: auth-service\n\
-    \                  timeout: 3s\n                name: edge_72\n              \
+    \                  timeout: 3s\n                name: edge_79\n              \
     \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  path: /api/v1/me\n                \
     \  headers:\n                  - name: :method\n                    string_match:\n\
     \                      exact: OPTIONS\n                route:\n              \
     \    cluster: auth-service\n                  timeout: 3s\n                name:\
-    \ edge_73\n                typed_per_filter_config:\n                  envoy.filters.http.cors:\
+    \ edge_80\n                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/me/profile\n\
-    \                  headers:\n                  - name: :method\n             \
-    \       string_match:\n                      exact: OPTIONS\n                route:\n\
-    \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_74\n                typed_per_filter_config:\n       \
-    \           envoy.filters.http.cors: *id001\n              - match:\n        \
-    \          path: /api/v1/me/avatar\n                  headers:\n             \
-    \     - name: :method\n                    string_match:\n                   \
-    \   exact: OPTIONS\n                route:\n                  cluster: auth-service\n\
-    \                  timeout: 3s\n                name: edge_75\n              \
-    \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
-    \              - match:\n                  path: /api/v1/users/search\n      \
-    \            headers:\n                  - name: :method\n                   \
-    \ string_match:\n                      exact: OPTIONS\n                route:\n\
-    \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_76\n                typed_per_filter_config:\n       \
-    \           envoy.filters.http.cors: *id001\n              - match:\n        \
-    \          safe_regex:\n                    regex: /api/v1/users/[^/]+/profile\n\
-    \                  headers:\n                  - name: :method\n             \
-    \       string_match:\n                      exact: OPTIONS\n                route:\n\
-    \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_77\n                typed_per_filter_config:\n       \
-    \           envoy.filters.http.cors: *id001\n              - match:\n        \
-    \          path: /api/v1/admin/users\n                  headers:\n           \
-    \       - name: :method\n                    string_match:\n                 \
-    \     exact: OPTIONS\n                route:\n                  cluster: auth-service\n\
-    \                  timeout: 3s\n                name: edge_78\n              \
-    \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
-    \              - match:\n                  safe_regex:\n                    regex:\
-    \ /api/v1/admin/users/[^/]+\n                  headers:\n                  - name:\
-    \ :method\n                    string_match:\n                      exact: OPTIONS\n\
-    \                route:\n                  cluster: auth-service\n           \
-    \       timeout: 3s\n                name: edge_79\n                typed_per_filter_config:\n\
-    \                  envoy.filters.http.cors: *id001\n              - match:\n \
-    \                 safe_regex:\n                    regex: /api/v1/admin/users/[^/]+/suspension\n\
-    \                  headers:\n                  - name: :method\n             \
-    \       string_match:\n                      exact: OPTIONS\n                route:\n\
-    \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_80\n                typed_per_filter_config:\n       \
-    \           envoy.filters.http.cors: *id001\n              - match:\n        \
-    \          safe_regex:\n                    regex: /api/v1/admin/users/[^/]+/role\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
     \            name: edge_81\n                typed_per_filter_config:\n       \
     \           envoy.filters.http.cors: *id001\n              - match:\n        \
+    \          path: /api/v1/me/avatar\n                  headers:\n             \
+    \     - name: :method\n                    string_match:\n                   \
+    \   exact: OPTIONS\n                route:\n                  cluster: auth-service\n\
+    \                  timeout: 3s\n                name: edge_82\n              \
+    \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
+    \              - match:\n                  path: /api/v1/users/search\n      \
+    \            headers:\n                  - name: :method\n                   \
+    \ string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: auth-service\n                  timeout: 3s\n    \
+    \            name: edge_83\n                typed_per_filter_config:\n       \
+    \           envoy.filters.http.cors: *id001\n              - match:\n        \
+    \          safe_regex:\n                    regex: /api/v1/users/[^/]+/profile\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: auth-service\n                  timeout: 3s\n    \
+    \            name: edge_84\n                typed_per_filter_config:\n       \
+    \           envoy.filters.http.cors: *id001\n              - match:\n        \
+    \          path: /api/v1/admin/users\n                  headers:\n           \
+    \       - name: :method\n                    string_match:\n                 \
+    \     exact: OPTIONS\n                route:\n                  cluster: auth-service\n\
+    \                  timeout: 3s\n                name: edge_85\n              \
+    \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
+    \              - match:\n                  safe_regex:\n                    regex:\
+    \ /api/v1/admin/users/[^/]+\n                  headers:\n                  - name:\
+    \ :method\n                    string_match:\n                      exact: OPTIONS\n\
+    \                route:\n                  cluster: auth-service\n           \
+    \       timeout: 3s\n                name: edge_86\n                typed_per_filter_config:\n\
+    \                  envoy.filters.http.cors: *id001\n              - match:\n \
+    \                 safe_regex:\n                    regex: /api/v1/admin/users/[^/]+/suspension\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: auth-service\n                  timeout: 3s\n    \
+    \            name: edge_87\n                typed_per_filter_config:\n       \
+    \           envoy.filters.http.cors: *id001\n              - match:\n        \
+    \          safe_regex:\n                    regex: /api/v1/admin/users/[^/]+/role\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: auth-service\n                  timeout: 3s\n    \
+    \            name: edge_88\n                typed_per_filter_config:\n       \
+    \           envoy.filters.http.cors: *id001\n              - match:\n        \
     \          path: /api/v1/problems\n                  headers:\n              \
     \    - name: :method\n                    string_match:\n                    \
     \  exact: OPTIONS\n                route:\n                  cluster: problem-service\n\
-    \                  timeout: 3s\n                name: edge_82\n              \
+    \                  timeout: 3s\n                name: edge_89\n              \
     \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  safe_regex:\n                    regex:\
     \ /api/v1/problems/[^/]+\n                  headers:\n                  - name:\
     \ :method\n                    string_match:\n                      exact: OPTIONS\n\
     \                route:\n                  cluster: problem-service\n        \
-    \          timeout: 3s\n                name: edge_83\n                typed_per_filter_config:\n\
+    \          timeout: 3s\n                name: edge_90\n                typed_per_filter_config:\n\
     \                  envoy.filters.http.cors: *id001\n              - match:\n \
     \                 path: /api/v1/tags\n                  headers:\n           \
     \       - name: :method\n                    string_match:\n                 \
     \     exact: OPTIONS\n                route:\n                  cluster: problem-service\n\
-    \                  timeout: 3s\n                name: edge_84\n              \
+    \                  timeout: 3s\n                name: edge_91\n              \
     \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  path: /api/v1/admin/problems\n    \
     \              headers:\n                  - name: :method\n                 \
     \   string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_85\n                typed_per_filter_config:\n    \
+    \               name: edge_92\n                typed_per_filter_config:\n    \
     \              envoy.filters.http.cors: *id001\n              - match:\n     \
     \             safe_regex:\n                    regex: /api/v1/admin/problems/[^/]+\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_86\n                typed_per_filter_config:\n    \
+    \               name: edge_93\n                typed_per_filter_config:\n    \
     \              envoy.filters.http.cors: *id001\n              - match:\n     \
     \             safe_regex:\n                    regex: /api/v1/admin/problems/[^/]+/publish\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_87\n                typed_per_filter_config:\n    \
+    \               name: edge_94\n                typed_per_filter_config:\n    \
     \              envoy.filters.http.cors: *id001\n              - match:\n     \
     \             safe_regex:\n                    regex: /api/v1/admin/problems/[^/]+/hidden\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_88\n                typed_per_filter_config:\n    \
+    \               name: edge_95\n                typed_per_filter_config:\n    \
     \              envoy.filters.http.cors: *id001\n              - match:\n     \
     \             safe_regex:\n                    regex: /api/v1/admin/problems/[^/]+/testcases\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_89\n                typed_per_filter_config:\n    \
+    \               name: edge_96\n                typed_per_filter_config:\n    \
     \              envoy.filters.http.cors: *id001\n              - match:\n     \
     \             path: /api/v1/my/problems\n                  headers:\n        \
     \          - name: :method\n                    string_match:\n              \
     \        exact: OPTIONS\n                route:\n                  cluster: problem-service\n\
-    \                  timeout: 3s\n                name: edge_90\n              \
+    \                  timeout: 3s\n                name: edge_97\n              \
     \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  path: /api/v1/admin/tags\n        \
     \          headers:\n                  - name: :method\n                    string_match:\n\
     \                      exact: OPTIONS\n                route:\n              \
     \    cluster: problem-service\n                  timeout: 3s\n               \
-    \ name: edge_91\n                typed_per_filter_config:\n                  envoy.filters.http.cors:\
+    \ name: edge_98\n                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/admin/tags/[^/]+\n                  headers:\n       \
     \           - name: :method\n                    string_match:\n             \
     \         exact: OPTIONS\n                route:\n                  cluster: problem-service\n\
-    \                  timeout: 3s\n                name: edge_92\n              \
+    \                  timeout: 3s\n                name: edge_99\n              \
     \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  path: /api/v1/submissions\n       \
     \           headers:\n                  - name: :method\n                    string_match:\n\
     \                      exact: OPTIONS\n                route:\n              \
     \    cluster: submission-service\n                  timeout: 3s\n            \
-    \    name: edge_93\n                typed_per_filter_config:\n               \
-    \   envoy.filters.http.cors: *id001\n              - match:\n                \
-    \  path: /api/v1/submissions/run\n                  headers:\n               \
-    \   - name: :method\n                    string_match:\n                     \
-    \ exact: OPTIONS\n                route:\n                  cluster: submission-service\n\
-    \                  timeout: 3s\n                name: edge_94\n              \
-    \  typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
+    \    name: edge_100\n                typed_per_filter_config:\n              \
+    \    envoy.filters.http.cors: *id001\n              - match:\n               \
+    \   path: /api/v1/submissions/run\n                  headers:\n              \
+    \    - name: :method\n                    string_match:\n                    \
+    \  exact: OPTIONS\n                route:\n                  cluster: submission-service\n\
+    \                  timeout: 3s\n                name: edge_101\n             \
+    \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  safe_regex:\n                    regex:\
     \ /api/v1/submissions/[^/]+/events/ticket\n                  headers:\n      \
     \            - name: :method\n                    string_match:\n            \
     \          exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_95\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_102\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/submissions/[^/]+\n                  headers:\n      \
     \            - name: :method\n                    string_match:\n            \
     \          exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_96\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_103\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/me/submissions\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: submission-service\n                  timeout: 3s\n\
-    \                name: edge_97\n                typed_per_filter_config:\n   \
-    \               envoy.filters.http.cors: *id001\n              - match:\n    \
-    \              path: /api/v1/me/profile-stats\n                  headers:\n  \
-    \                - name: :method\n                    string_match:\n        \
-    \              exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_98\n\
+    \                name: edge_104\n                typed_per_filter_config:\n  \
+    \                envoy.filters.http.cors: *id001\n              - match:\n   \
+    \               path: /api/v1/me/profile-stats\n                  headers:\n \
+    \                 - name: :method\n                    string_match:\n       \
+    \               exact: OPTIONS\n                route:\n                  cluster:\
+    \ submission-service\n                  timeout: 3s\n                name: edge_105\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/admin/submissions\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: submission-service\n                  timeout: 3s\n\
-    \                name: edge_99\n                typed_per_filter_config:\n   \
-    \               envoy.filters.http.cors: *id001\n              - match:\n    \
-    \              safe_regex:\n                    regex: /api/v1/admin/submissions/[^/]+\n\
+    \                name: edge_106\n                typed_per_filter_config:\n  \
+    \                envoy.filters.http.cors: *id001\n              - match:\n   \
+    \               safe_regex:\n                    regex: /api/v1/admin/submissions/[^/]+\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: submission-service\n                  timeout: 3s\n\
-    \                name: edge_100\n                typed_per_filter_config:\n  \
+    \                name: edge_107\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               safe_regex:\n                    regex: /api/v1/admin/submissions/[^/]+/rejudge\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: submission-service\n                  timeout: 3s\n\
-    \                name: edge_101\n                typed_per_filter_config:\n  \
+    \                name: edge_108\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               safe_regex:\n                    regex: /api/v1/problems/id/[^/]+/submissions\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: submission-service\n                  timeout: 3s\n\
-    \                name: edge_102\n                typed_per_filter_config:\n  \
+    \                name: edge_109\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               safe_regex:\n                    regex: /api/v1/users/[^/]+/profile\\\
     -stats\n                  headers:\n                  - name: :method\n      \
     \              string_match:\n                      exact: OPTIONS\n         \
     \       route:\n                  cluster: submission-service\n              \
-    \    timeout: 3s\n                name: edge_103\n                typed_per_filter_config:\n\
+    \    timeout: 3s\n                name: edge_110\n                typed_per_filter_config:\n\
     \                  envoy.filters.http.cors: *id001\n              - match:\n \
     \                 path: /api/v1/notifications\n                  headers:\n  \
     \                - name: :method\n                    string_match:\n        \
     \              exact: OPTIONS\n                route:\n                  cluster:\
-    \ notification-service\n                  timeout: 3s\n                name: edge_104\n\
+    \ notification-service\n                  timeout: 3s\n                name: edge_111\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/notifications/unread-count\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: notification-service\n                  timeout: 3s\n\
-    \                name: edge_105\n                typed_per_filter_config:\n  \
+    \                name: edge_112\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               safe_regex:\n                    regex: /api/v1/notifications/[^/]+/read\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: notification-service\n                  timeout: 3s\n\
-    \                name: edge_106\n                typed_per_filter_config:\n  \
+    \                name: edge_113\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               path: /api/v1/notifications/events/ticket\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ notification-service\n                  timeout: 3s\n                name: edge_107\n\
+    \ notification-service\n                  timeout: 3s\n                name: edge_114\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /events/notifications\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: notification-service\n                  timeout: 3s\n\
-    \                name: edge_108\n              - match:\n                  path:\
+    \                name: edge_115\n              - match:\n                  path:\
     \ /api/v1/me/membership\n                  headers:\n                  - name:\
     \ :method\n                    string_match:\n                      exact: OPTIONS\n\
     \                route:\n                  cluster: auth-service\n           \
-    \       timeout: 3s\n                name: edge_109\n                typed_per_filter_config:\n\
+    \       timeout: 3s\n                name: edge_116\n                typed_per_filter_config:\n\
     \                  envoy.filters.http.cors: *id001\n              - match:\n \
     \                 path: /api/v1/me/membership/checkout\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_110\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_117\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/admin/users/[^/]+/membership\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_111\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_118\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
-    \ *id001\n              - match:\n                  prefix: /api/\n          \
-    \      direct_response:\n                  status: 404\n                name:\
-    \ edge_112\n              - match:\n                  prefix: /events/\n     \
-    \           direct_response:\n                  status: 404\n                name:\
-    \ edge_113\n              - match:\n                  prefix: /avatars/\n    \
-    \            route:\n                  cluster: minio\n                  timeout:\
-    \ 30s\n                name: edge_114\n              - match:\n              \
-    \    prefix: /\n                route:\n                  cluster: website\n \
-    \                 timeout: 45s\n                name: edge_115\n          http_filters:\n\
-    \          - name: envoy.filters.http.header_mutation\n            typed_config:\n\
-    \              '@type': type.googleapis.com/envoy.extensions.filters.http.header_mutation.v3.HeaderMutation\n\
+    \ *id001\n              - match:\n                  safe_regex:\n            \
+    \        regex: /api/v1/quizzes/[^/]+/draft\n                  headers:\n    \
+    \              - name: :method\n                    string_match:\n          \
+    \            exact: OPTIONS\n                route:\n                  cluster:\
+    \ problem-service\n                  timeout: 3s\n                name: edge_119\n\
+    \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
+    \ *id001\n              - match:\n                  safe_regex:\n            \
+    \        regex: /api/v1/quizzes/[^/]+/reviews\n                  headers:\n  \
+    \                - name: :method\n                    string_match:\n        \
+    \              exact: OPTIONS\n                route:\n                  cluster:\
+    \ problem-service\n                  timeout: 3s\n                name: edge_120\n\
+    \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
+    \ *id001\n              - match:\n                  path: /api/v1/content-reviews\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: problem-service\n                  timeout: 3s\n \
+    \               name: edge_121\n                typed_per_filter_config:\n   \
+    \               envoy.filters.http.cors: *id001\n              - match:\n    \
+    \              safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: problem-service\n                  timeout: 3s\n \
+    \               name: edge_122\n                typed_per_filter_config:\n   \
+    \               envoy.filters.http.cors: *id001\n              - match:\n    \
+    \              safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+/claim\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: problem-service\n                  timeout: 3s\n \
+    \               name: edge_123\n                typed_per_filter_config:\n   \
+    \               envoy.filters.http.cors: *id001\n              - match:\n    \
+    \              safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+/decisions\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: problem-service\n                  timeout: 3s\n \
+    \               name: edge_124\n                typed_per_filter_config:\n   \
+    \               envoy.filters.http.cors: *id001\n              - match:\n    \
+    \              safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+/decisions/[^/]+\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: problem-service\n                  timeout: 3s\n \
+    \               name: edge_125\n                typed_per_filter_config:\n   \
+    \               envoy.filters.http.cors: *id001\n              - match:\n    \
+    \              prefix: /api/\n                direct_response:\n             \
+    \     status: 404\n                name: edge_126\n              - match:\n  \
+    \                prefix: /events/\n                direct_response:\n        \
+    \          status: 404\n                name: edge_127\n              - match:\n\
+    \                  prefix: /avatars/\n                route:\n               \
+    \   cluster: minio\n                  timeout: 30s\n                name: edge_128\n\
+    \              - match:\n                  prefix: /\n                route:\n\
+    \                  cluster: website\n                  timeout: 45s\n        \
+    \        name: edge_129\n          http_filters:\n          - name: envoy.filters.http.header_mutation\n\
+    \            typed_config:\n              '@type': type.googleapis.com/envoy.extensions.filters.http.header_mutation.v3.HeaderMutation\n\
     \              mutations:\n                request_mutations:\n              \
     \  - remove: x-user-id\n                - remove: x-role\n                - remove:\
     \ x-username\n                - remove: x-token-iat\n                - remove:\
@@ -3694,7 +4101,7 @@ metadata:
     argocd.argoproj.io/sync-wave: '-5'
   labels:
     astracode.io/environment: s2
-  name: envoy-config-hg6thdkddf
+  name: envoy-config-c497tb2225
   namespace: astracode-app
 ---
 apiVersion: v1
@@ -4228,9 +4635,89 @@ metadata:
 ---
 apiVersion: v1
 data:
-  bundle: sha256:b1f1e4e31f967b814a76c46fda534a61e75603d634339612ca31bb174b558191
+  server.properties: '# Kafka 4.0.0 single-node combined KRaft broker/controller.
+
+    process.roles=broker,controller
+
+    node.id=1
+
+    controller.quorum.voters=1@localhost:9093
+
+    controller.listener.names=CONTROLLER
+
+    inter.broker.listener.name=INTERNAL
+
+    listeners=INTERNAL://:9092,CONTROLLER://localhost:9093
+
+    advertised.listeners=INTERNAL://kafka.astracode-app.svc:9092
+
+    listener.security.protocol.map=INTERNAL:SSL,CONTROLLER:SSL
+
+    log.dirs=/bitnami/kafka/data
+
+    metadata.log.dir=/bitnami/kafka/data
+
+    auto.create.topics.enable=false
+
+    offsets.topic.replication.factor=1
+
+    transaction.state.log.replication.factor=1
+
+    transaction.state.log.min.isr=1
+
+
+    ssl.client.auth=required
+
+    listener.name.internal.ssl.client.auth=required
+
+    listener.name.controller.ssl.client.auth=required
+
+    ssl.endpoint.identification.algorithm=HTTPS
+
+    ssl.keystore.type=PKCS12
+
+    ssl.keystore.location=/run/astra/kafka-pkcs12/broker.p12
+
+    ssl.keystore.password=${file:/run/astra/kafka-pkcs12/broker.properties:keystore.password}
+
+    ssl.key.password=${file:/run/astra/kafka-pkcs12/broker.properties:key.password}
+
+    ssl.truststore.type=PKCS12
+
+    ssl.truststore.location=/run/astra/kafka-pkcs12/client-ca.p12
+
+    ssl.truststore.password=${file:/run/astra/kafka-pkcs12/broker.properties:truststore.password}
+
+
+    config.providers=file
+
+    config.providers.file.class=org.apache.kafka.common.config.provider.FileConfigProvider
+
+    config.providers.file.param.allowed.paths=/run/astra/kafka-pkcs12/broker.properties
+
+
+    authorizer.class.name=org.apache.kafka.metadata.authorizer.StandardAuthorizer
+
+    allow.everyone.if.no.acl.found=false
+
+    early.start.listeners=CONTROLLER
+
+    super.users=User:CN=broker
+
+    '
+kind: ConfigMap
+metadata:
+  annotations:
+    argocd.argoproj.io/compare-options: IgnoreExtraneous
+    argocd.argoproj.io/sync-wave: '-6'
+  name: kafka-native-config
+  namespace: astracode-app
+---
+apiVersion: v1
+data:
+  bundle: sha256:efeede54ed4d6c4914a0345549557ed42d529bcfd7eed122fec343b722af552e
   release_format: application/vnd.astracode.release.v3+json
-  source: fce318caec84cf1bf34e935cdf16cb0b9f937adf
+  source: 729deec276b14909bca17434c67eb010402771b6
 immutable: true
 kind: ConfigMap
 metadata:
@@ -4239,7 +4726,7 @@ metadata:
     argocd.argoproj.io/sync-wave: '-5'
   labels:
     astracode.io/environment: s2
-  name: native-release-fg4tm9kftf
+  name: native-release-k5588t6hc6
   namespace: astracode-app
 ---
 apiVersion: v1
@@ -4478,6 +4965,9 @@ metadata:
   namespace: astracode-app
 spec:
   ports:
+  - name: private-grpc
+    port: 9092
+    targetPort: 9092
   - name: tcp-8081
     port: 8081
     targetPort: 8081
@@ -4627,6 +5117,10 @@ metadata:
   namespace: astracode-app
 spec:
   ports:
+  - name: review-solve-grpc
+    port: 9092
+    protocol: TCP
+    targetPort: 9092
   - name: tcp-8083
     port: 8083
     targetPort: 8083
@@ -5069,7 +5563,7 @@ spec:
             secretKeyRef:
               key: filesystem-bytes
               name: telemetry-storage-identity
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:759393f34da637328b852155319fca753cbde877521862e47a8d089fc6e7342f
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:782d914da56b29ab97113470889d824a174832a3f68be2bca4b1ef228822d7c4
         name: verify-retained-storage
         resources:
           limits:
@@ -5169,6 +5663,26 @@ spec:
         command:
         - /app/app
         env:
+        - name: AUTH_PRIVATE_ENABLE_FEATURES
+          value: review-account
+        - name: AUTH_PRIVATE_LISTEN_ADDRESS
+          value: :9092
+        - name: AUTH_PRIVATE_TLS_CERT_FILE
+          value: /run/astra/auth-private/tls.crt
+        - name: AUTH_PRIVATE_TLS_KEY_FILE
+          value: /run/astra/auth-private/tls.key
+        - name: AUTH_PRIVATE_CLIENT_CA_FILE
+          value: /run/astra/auth-private/client-ca.crt
+        - name: AUTH_PRIVATE_REVIEW_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: AUTH_PRIVATE_REVIEW_DATABASE_URL
+              name: auth-private-runtime
+        - name: AUTH_PRIVATE_PROBLEM_URI
+          valueFrom:
+            secretKeyRef:
+              key: AUTH_PRIVATE_PROBLEM_URI
+              name: auth-private-runtime
         - name: ASTRA_POD_UID
           valueFrom:
             fieldRef:
@@ -5176,7 +5690,7 @@ spec:
         envFrom:
         - secretRef:
             name: auth-service-runtime
-        image: ghcr.io/nvawntien/astracode/auth-service@sha256:2b1da5aff1bb648017434dd27729faba90b38f0403d462081e525cd3c820072a
+        image: ghcr.io/nvawntien/astracode/auth-service@sha256:379f191e27ded4e01a5c2a557c691feaaa41faa3050107d7f44ceb3f1ea0d682
         livenessProbe:
           failureThreshold: 3
           periodSeconds: 20
@@ -5207,12 +5721,20 @@ spec:
           tcpSocket:
             port: 8081
         volumeMounts:
+        - mountPath: /run/astra/auth-private
+          name: auth-private-credentials
+          readOnly: true
+        - mountPath: /run/astra/pg-ca
+          name: postgres-ca
+          readOnly: true
         - mountPath: /app/config
           name: config
           readOnly: true
       enableServiceLinks: false
       imagePullSecrets:
       - name: release-pull
+      securityContext:
+        fsGroup: 2000
       serviceAccountName: auth-service
       tolerations:
       - effect: NoExecute
@@ -5224,6 +5746,21 @@ spec:
         operator: Exists
         tolerationSeconds: 300
       volumes:
+      - name: auth-private-credentials
+        secret:
+          defaultMode: 288
+          items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          - key: client-ca.crt
+            path: client-ca.crt
+          secretName: auth-private-runtime
+      - name: postgres-ca
+        secret:
+          defaultMode: 292
+          secretName: postgres-public-ca
       - configMap:
           name: auth-service-config-672g29tm4d
         name: config
@@ -5340,7 +5877,7 @@ spec:
           defaultMode: 288
           secretName: notification-gateway-tls
       - configMap:
-          name: envoy-config-hg6thdkddf
+          name: envoy-config-c497tb2225
         name: config
       - name: jwk
         secret:
@@ -5403,7 +5940,7 @@ spec:
             secretKeyRef:
               key: GF_SECURITY_ADMIN_PASSWORD
               name: grafana-runtime
-        image: ghcr.io/nvawntien/astracode/grafana@sha256:35ff67fe8827ca14611a1bb4b488898ba1e2071b51e3812eae28c8f88e08b610
+        image: ghcr.io/nvawntien/astracode/grafana@sha256:4b5051b84d80c8ee4a74efb5e254868146e83391d74c929e9b6f8ef95d4fa395
         name: grafana
         ports:
         - containerPort: 3000
@@ -5495,7 +6032,7 @@ spec:
             secretKeyRef:
               key: filesystem-bytes
               name: telemetry-storage-identity
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:759393f34da637328b852155319fca753cbde877521862e47a8d089fc6e7342f
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:782d914da56b29ab97113470889d824a174832a3f68be2bca4b1ef228822d7c4
         name: verify-retained-storage
         resources:
           limits:
@@ -5531,7 +6068,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
-        image: ghcr.io/nvawntien/astracode/grafana@sha256:35ff67fe8827ca14611a1bb4b488898ba1e2071b51e3812eae28c8f88e08b610
+        image: ghcr.io/nvawntien/astracode/grafana@sha256:4b5051b84d80c8ee4a74efb5e254868146e83391d74c929e9b6f8ef95d4fa395
         name: grafana-plugin
         resources:
           limits:
@@ -5616,18 +6153,20 @@ spec:
       automountServiceAccountToken: false
       containers:
       - env:
+        - name: KAFKA_CFG_LISTENERS
+          value: INTERNAL://:9092,CONTROLLER://localhost:9093
+        - name: KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP
+          value: INTERNAL:SSL,CONTROLLER:SSL
+        - name: KAFKA_SKIP_KRAFT_STORAGE_INIT
+          value: 'yes'
         - name: KAFKA_CFG_NODE_ID
           value: '1'
         - name: KAFKA_CFG_PROCESS_ROLES
           value: controller,broker
         - name: KAFKA_CFG_CONTROLLER_QUORUM_VOTERS
           value: 1@localhost:9093
-        - name: KAFKA_CFG_LISTENERS
-          value: INTERNAL://:9092,CONTROLLER://:9093
         - name: KAFKA_CFG_ADVERTISED_LISTENERS
           value: INTERNAL://kafka.astracode-app.svc:9092
-        - name: KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP
-          value: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
         - name: KAFKA_CFG_CONTROLLER_LISTENER_NAMES
           value: CONTROLLER
         - name: KAFKA_CFG_INTER_BROKER_LISTENER_NAME
@@ -5676,6 +6215,13 @@ spec:
           tcpSocket:
             port: 9092
         volumeMounts:
+        - mountPath: /opt/bitnami/kafka/config/server.properties
+          name: broker-config
+          readOnly: true
+          subPath: server.properties
+        - mountPath: /run/astra/kafka-pkcs12
+          name: broker-pkcs12
+          readOnly: true
         - mountPath: /bitnami/kafka
           name: data
           readOnly: false
@@ -5693,6 +6239,23 @@ spec:
         operator: Exists
         tolerationSeconds: 300
       volumes:
+      - configMap:
+          items:
+          - key: server.properties
+            path: server.properties
+          name: kafka-native-config
+        name: broker-config
+      - name: broker-pkcs12
+        secret:
+          defaultMode: 288
+          items:
+          - key: broker.p12
+            path: broker.p12
+          - key: client-ca.p12
+            path: client-ca.p12
+          - key: broker.properties
+            path: broker.properties
+          secretName: kafka-broker-tls
       - name: data
         persistentVolumeClaim:
           claimName: kafka-data
@@ -5932,6 +6495,36 @@ spec:
         command:
         - /app/app
         env:
+        - name: PROBLEM_COMMUNITY_ENABLED
+          value: 'true'
+        - name: PROBLEM_COMMUNITY_TLS_CERT_FILE
+          value: /run/astra/problem-community/tls.crt
+        - name: PROBLEM_COMMUNITY_TLS_KEY_FILE
+          value: /run/astra/problem-community/tls.key
+        - name: PROBLEM_COMMUNITY_AUTH_ADDRESS
+          value: auth-service.astracode-app.svc:9092
+        - name: PROBLEM_COMMUNITY_AUTH_SERVER_NAME
+          value: auth-service.astracode-app.svc
+        - name: PROBLEM_COMMUNITY_AUTH_CA_FILE
+          value: /run/astra/problem-community/auth-ca.crt
+        - name: PROBLEM_COMMUNITY_SUBMISSION_ADDRESS
+          value: submission-service.astracode-app.svc:9092
+        - name: PROBLEM_COMMUNITY_SUBMISSION_SERVER_NAME
+          value: submission-service.astracode-app.svc
+        - name: PROBLEM_COMMUNITY_SUBMISSION_CA_FILE
+          value: /run/astra/problem-community/submission-ca.crt
+        - name: KAFKA_BROKERS
+          value: kafka.astracode-app.svc:9092
+        - name: KAFKA_TLS_ENABLED
+          value: 'true'
+        - name: KAFKA_TLS_CA_FILE
+          value: /run/astra/kafka/ca.crt
+        - name: KAFKA_TLS_CERT_FILE
+          value: /run/astra/kafka/tls.crt
+        - name: KAFKA_TLS_KEY_FILE
+          value: /run/astra/kafka/tls.key
+        - name: KAFKA_TLS_SERVER_NAME
+          value: kafka.astracode-app.svc
         - name: ASTRA_POD_UID
           valueFrom:
             fieldRef:
@@ -5939,7 +6532,7 @@ spec:
         envFrom:
         - secretRef:
             name: problem-service-runtime
-        image: ghcr.io/nvawntien/astracode/problem-service@sha256:fee61bcf8474b8a67763880ae8c2f9b5a8e83286897e79b5ab53ea6a1fbe8af2
+        image: ghcr.io/nvawntien/astracode/problem-service@sha256:fb14c706c2a7365fb071f19feb9ddd116bccefae1efe8fb45d735c55459a0a53
         livenessProbe:
           failureThreshold: 3
           periodSeconds: 20
@@ -5970,12 +6563,20 @@ spec:
           tcpSocket:
             port: 8082
         volumeMounts:
+        - mountPath: /run/astra/problem-community
+          name: problem-community
+          readOnly: true
+        - mountPath: /run/astra/kafka
+          name: kafka-tls
+          readOnly: true
         - mountPath: /app/config
           name: config
           readOnly: true
       enableServiceLinks: false
       imagePullSecrets:
       - name: release-pull
+      securityContext:
+        fsGroup: 1000
       serviceAccountName: problem-service
       tolerations:
       - effect: NoExecute
@@ -5987,6 +6588,30 @@ spec:
         operator: Exists
         tolerationSeconds: 300
       volumes:
+      - name: problem-community
+        secret:
+          defaultMode: 288
+          items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          - key: auth-ca.crt
+            path: auth-ca.crt
+          - key: submission-ca.crt
+            path: submission-ca.crt
+          secretName: problem-community-client-tls
+      - name: kafka-tls
+        secret:
+          defaultMode: 288
+          items:
+          - key: ca.crt
+            path: ca.crt
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          secretName: kafka-problem-tls
       - configMap:
           name: problem-service-config-dfhc56ft49
         name: config
@@ -6104,7 +6729,7 @@ spec:
             secretKeyRef:
               key: filesystem-bytes
               name: telemetry-storage-identity
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:759393f34da637328b852155319fca753cbde877521862e47a8d089fc6e7342f
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:782d914da56b29ab97113470889d824a174832a3f68be2bca4b1ef228822d7c4
         name: verify-retained-storage
         resources:
           limits:
@@ -6296,6 +6921,36 @@ spec:
         command:
         - /app/app
         env:
+        - name: SUBMISSION_PRIVATE_ENABLE_REVIEW_SOLVES
+          value: 'true'
+        - name: SUBMISSION_PRIVATE_LISTEN_ADDRESS
+          value: :9092
+        - name: SUBMISSION_PRIVATE_TLS_CERT_FILE
+          value: /run/astra/submission-review-solve/tls.crt
+        - name: SUBMISSION_PRIVATE_TLS_KEY_FILE
+          value: /run/astra/submission-review-solve/tls.key
+        - name: SUBMISSION_PRIVATE_CLIENT_CA_FILE
+          value: /run/astra/submission-review-solve/client-ca.crt
+        - name: SUBMISSION_PRIVATE_REVIEW_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: SUBMISSION_PRIVATE_REVIEW_DATABASE_URL
+              name: submission-review-solve-runtime
+        - name: SUBMISSION_PRIVATE_PROBLEM_URI
+          valueFrom:
+            secretKeyRef:
+              key: SUBMISSION_PRIVATE_PROBLEM_URI
+              name: submission-review-solve-runtime
+        - name: KAFKA_TLS_ENABLED
+          value: 'true'
+        - name: KAFKA_TLS_CA_FILE
+          value: /run/astra/kafka/ca.crt
+        - name: KAFKA_TLS_CERT_FILE
+          value: /run/astra/kafka/tls.crt
+        - name: KAFKA_TLS_KEY_FILE
+          value: /run/astra/kafka/tls.key
+        - name: KAFKA_TLS_SERVER_NAME
+          value: kafka.astracode-app.svc
         - name: JUDGE_GRPC_ADDRESS
           value: judge-worker.astracode-judge.svc:9093
         - name: ASTRA_POD_UID
@@ -6305,7 +6960,7 @@ spec:
         envFrom:
         - secretRef:
             name: submission-service-runtime
-        image: ghcr.io/nvawntien/astracode/submission-service@sha256:ccb2b73f59975e19633b14a40444a16729b962099b707e5fd923d02fc07dbed5
+        image: ghcr.io/nvawntien/astracode/submission-service@sha256:21f5abd62671d423aa6cc81d619f89b625320eb9513932c6dc5c895765a70362
         livenessProbe:
           failureThreshold: 3
           periodSeconds: 20
@@ -6336,12 +6991,23 @@ spec:
           tcpSocket:
             port: 8083
         volumeMounts:
+        - mountPath: /run/astra/submission-review-solve
+          name: submission-review-solve
+          readOnly: true
+        - mountPath: /run/astra/pg-ca
+          name: postgres-ca
+          readOnly: true
+        - mountPath: /run/astra/kafka
+          name: kafka-tls
+          readOnly: true
         - mountPath: /app/config
           name: config
           readOnly: true
       enableServiceLinks: false
       imagePullSecrets:
       - name: release-pull
+      securityContext:
+        fsGroup: 1000
       serviceAccountName: submission-service
       tolerations:
       - effect: NoExecute
@@ -6353,6 +7019,35 @@ spec:
         operator: Exists
         tolerationSeconds: 300
       volumes:
+      - name: submission-review-solve
+        secret:
+          defaultMode: 288
+          items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          - key: client-ca.crt
+            path: client-ca.crt
+          secretName: submission-review-solve-runtime
+      - name: postgres-ca
+        secret:
+          defaultMode: 292
+          items:
+          - key: ca.crt
+            path: ca.crt
+          secretName: postgres-public-ca
+      - name: kafka-tls
+        secret:
+          defaultMode: 288
+          items:
+          - key: ca.crt
+            path: ca.crt
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          secretName: kafka-submission-tls
       - configMap:
           name: submission-service-config-cmgh4t26mc
         name: config
@@ -6470,7 +7165,7 @@ spec:
             secretKeyRef:
               key: filesystem-bytes
               name: telemetry-storage-identity
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:759393f34da637328b852155319fca753cbde877521862e47a8d089fc6e7342f
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:782d914da56b29ab97113470889d824a174832a3f68be2bca4b1ef228822d7c4
         name: verify-retained-storage
         resources:
           limits:
@@ -6558,7 +7253,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
-        image: ghcr.io/nvawntien/astracode/website@sha256:c3df1dba7cb51abf6adeb17b27aa10e173fc60bf53d389fd041924b4593e53f0
+        image: ghcr.io/nvawntien/astracode/website@sha256:efb6864b44db5280088f34a3b448c9ee79b5358bc32729e6a3e9a046c68a5688
         livenessProbe:
           failureThreshold: 3
           periodSeconds: 20
@@ -6642,6 +7337,16 @@ spec:
         command:
         - /app/app
         env:
+        - name: KAFKA_TLS_ENABLED
+          value: 'true'
+        - name: KAFKA_TLS_CA_FILE
+          value: /run/astra/kafka/ca.crt
+        - name: KAFKA_TLS_CERT_FILE
+          value: /run/astra/kafka/tls.crt
+        - name: KAFKA_TLS_KEY_FILE
+          value: /run/astra/kafka/tls.key
+        - name: KAFKA_TLS_SERVER_NAME
+          value: kafka.astracode-app.svc
         - name: WORKER_POOL_SIZE
           value: '1'
         - name: JUDGE_EXECUTOR_GRPC_ADDRESS
@@ -6654,7 +7359,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
-        image: ghcr.io/nvawntien/astracode/judge-worker@sha256:5ac2644ac8fbda03718b44d0c6ee2bade9a954c6abd73d2b5b58dffce422c133
+        image: ghcr.io/nvawntien/astracode/judge-worker@sha256:dc7ca1adea6ad6a535864e2cebdc1caac5d2e3c7bd3715ccdf1eaff6901734bb
         livenessProbe:
           failureThreshold: 3
           periodSeconds: 20
@@ -6685,6 +7390,9 @@ spec:
           tcpSocket:
             port: 9093
         volumeMounts:
+        - mountPath: /run/astra/kafka
+          name: kafka-tls
+          readOnly: true
         - mountPath: /app/config
           name: config
           readOnly: true
@@ -6778,6 +7486,17 @@ spec:
         operator: Exists
         tolerationSeconds: 300
       volumes:
+      - name: kafka-tls
+        secret:
+          defaultMode: 288
+          items:
+          - key: ca.crt
+            path: ca.crt
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          secretName: kafka-judge-tls
       - configMap:
           name: judge-worker-config-46bm45fbtd
         name: config
@@ -7545,6 +8264,13 @@ spec:
       - command:
         - /bin/bash
         - /scripts/kafka-init.sh
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVER
+          value: kafka.astracode-app.svc:9092
+        - name: KAFKA_TLS_ENABLED
+          value: 'true'
+        - name: KAFKA_COMMAND_CONFIG
+          value: /run/astra/kafka/client.properties
         image: docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0
         name: kafka-init
         resources:
@@ -7562,11 +8288,16 @@ spec:
           seccompProfile:
             type: RuntimeDefault
         volumeMounts:
+        - mountPath: /run/astra/kafka
+          name: kafka-tls
+          readOnly: true
         - mountPath: /scripts
           name: scripts
           readOnly: true
       enableServiceLinks: false
       restartPolicy: Never
+      securityContext:
+        fsGroup: 65532
       serviceAccountName: kafka-init
       tolerations:
       - effect: NoExecute
@@ -7578,6 +8309,17 @@ spec:
         operator: Exists
         tolerationSeconds: 300
       volumes:
+      - name: kafka-tls
+        secret:
+          defaultMode: 288
+          items:
+          - key: client.properties
+            path: client.properties
+          - key: keystore.p12
+            path: keystore.p12
+          - key: truststore.p12
+            path: truststore.p12
+          secretName: kafka-topic-init-tls
       - configMap:
           name: kafka-init-scripts-82gb8cchd4
         name: scripts
@@ -7632,17 +8374,17 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: source
-              name: native-release-fg4tm9kftf
+              name: native-release-k5588t6hc6
         - name: PYTHONDONTWRITEBYTECODE
           value: '1'
         - name: ASTRA_RELEASE_FORMAT
           valueFrom:
             configMapKeyRef:
               key: release_format
-              name: native-release-fg4tm9kftf
+              name: native-release-k5588t6hc6
         - name: ASTRA_MIGRATION_SCOPE
           value: core
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:759393f34da637328b852155319fca753cbde877521862e47a8d089fc6e7342f
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:782d914da56b29ab97113470889d824a174832a3f68be2bca4b1ef228822d7c4
         name: migrate
         resources:
           limits:
@@ -7802,6 +8544,46 @@ spec:
       app.kubernetes.io/name: alloy
   policyTypes:
   - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: auth-private-callers
+  namespace: astracode-app
+spec:
+  egress:
+  - ports:
+    - port: 9092
+      protocol: TCP
+    to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: auth-service
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: problem-service
+  policyTypes:
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: auth-private-ingress
+  namespace: astracode-app
+spec:
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: problem-service
+    ports:
+    - port: 9092
+      protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: auth-service
+  policyTypes:
+  - Ingress
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -8167,6 +8949,30 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
+  name: kafka-from-moderation
+  namespace: astracode-app
+spec:
+  ingress:
+  - from:
+    - podSelector:
+        matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: In
+          values:
+          - notification-service
+          - problem-service
+    ports:
+    - port: 9092
+      protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: kafka
+  policyTypes:
+  - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
   annotations:
     argocd.argoproj.io/sync-wave: '-5'
   labels:
@@ -8328,6 +9134,30 @@ spec:
       app.kubernetes.io/name: minio
   policyTypes:
   - Ingress
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: moderation-to-kafka
+  namespace: astracode-app
+spec:
+  egress:
+  - ports:
+    - port: 9092
+      protocol: TCP
+    to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: kafka
+  podSelector:
+    matchExpressions:
+    - key: app.kubernetes.io/name
+      operator: In
+      values:
+      - notification-service
+      - problem-service
+  policyTypes:
   - Egress
 ---
 apiVersion: networking.k8s.io/v1
@@ -8674,6 +9504,50 @@ spec:
   policyTypes:
   - Ingress
   - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  name: submission-review-solve-egress
+  namespace: astracode-app
+spec:
+  egress:
+  - ports:
+    - port: 9092
+      protocol: TCP
+    to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: submission-service
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: problem-service
+  policyTypes:
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+  name: submission-review-solve-ingress
+  namespace: astracode-app
+spec:
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: problem-service
+    ports:
+    - port: 9092
+      protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: submission-service
+  policyTypes:
+  - Ingress
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -9393,7 +10267,7 @@ template:
           secretKeyRef:
             key: filesystem-bytes
             name: telemetry-storage-identity
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:759393f34da637328b852155319fca753cbde877521862e47a8d089fc6e7342f
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:782d914da56b29ab97113470889d824a174832a3f68be2bca4b1ef228822d7c4
       name: verify-retained-storage
       resources:
         limits:
@@ -9486,6 +10360,26 @@ template:
       command:
       - /app/app
       env:
+      - name: AUTH_PRIVATE_ENABLE_FEATURES
+        value: review-account
+      - name: AUTH_PRIVATE_LISTEN_ADDRESS
+        value: :9092
+      - name: AUTH_PRIVATE_TLS_CERT_FILE
+        value: /run/astra/auth-private/tls.crt
+      - name: AUTH_PRIVATE_TLS_KEY_FILE
+        value: /run/astra/auth-private/tls.key
+      - name: AUTH_PRIVATE_CLIENT_CA_FILE
+        value: /run/astra/auth-private/client-ca.crt
+      - name: AUTH_PRIVATE_REVIEW_DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            key: AUTH_PRIVATE_REVIEW_DATABASE_URL
+            name: auth-private-runtime
+      - name: AUTH_PRIVATE_PROBLEM_URI
+        valueFrom:
+          secretKeyRef:
+            key: AUTH_PRIVATE_PROBLEM_URI
+            name: auth-private-runtime
       - name: ASTRA_POD_UID
         valueFrom:
           fieldRef:
@@ -9493,7 +10387,7 @@ template:
       envFrom:
       - secretRef:
           name: auth-service-runtime
-      image: ghcr.io/nvawntien/astracode/auth-service@sha256:2b1da5aff1bb648017434dd27729faba90b38f0403d462081e525cd3c820072a
+      image: ghcr.io/nvawntien/astracode/auth-service@sha256:379f191e27ded4e01a5c2a557c691feaaa41faa3050107d7f44ceb3f1ea0d682
       livenessProbe:
         failureThreshold: 3
         periodSeconds: 20
@@ -9524,12 +10418,20 @@ template:
         tcpSocket:
           port: 8081
       volumeMounts:
+      - mountPath: /run/astra/auth-private
+        name: auth-private-credentials
+        readOnly: true
+      - mountPath: /run/astra/pg-ca
+        name: postgres-ca
+        readOnly: true
       - mountPath: /app/config
         name: config
         readOnly: true
     enableServiceLinks: false
     imagePullSecrets:
     - name: release-pull
+    securityContext:
+      fsGroup: 2000
     serviceAccountName: auth-service
     tolerations:
     - effect: NoExecute
@@ -9541,6 +10443,21 @@ template:
       operator: Exists
       tolerationSeconds: 300
     volumes:
+    - name: auth-private-credentials
+      secret:
+        defaultMode: 288
+        items:
+        - key: tls.crt
+          path: tls.crt
+        - key: tls.key
+          path: tls.key
+        - key: client-ca.crt
+          path: client-ca.crt
+        secretName: auth-private-runtime
+    - name: postgres-ca
+      secret:
+        defaultMode: 292
+        secretName: postgres-public-ca
     - configMap:
         name: auth-service-config-672g29tm4d
       name: config
@@ -9650,7 +10567,7 @@ template:
         defaultMode: 288
         secretName: notification-gateway-tls
     - configMap:
-        name: envoy-config-hg6thdkddf
+        name: envoy-config-c497tb2225
       name: config
     - name: jwk
       secret:
@@ -9708,7 +10625,7 @@ template:
           secretKeyRef:
             key: GF_SECURITY_ADMIN_PASSWORD
             name: grafana-runtime
-      image: ghcr.io/nvawntien/astracode/grafana@sha256:35ff67fe8827ca14611a1bb4b488898ba1e2071b51e3812eae28c8f88e08b610
+      image: ghcr.io/nvawntien/astracode/grafana@sha256:4b5051b84d80c8ee4a74efb5e254868146e83391d74c929e9b6f8ef95d4fa395
       name: grafana
       ports:
       - containerPort: 3000
@@ -9800,7 +10717,7 @@ template:
           secretKeyRef:
             key: filesystem-bytes
             name: telemetry-storage-identity
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:759393f34da637328b852155319fca753cbde877521862e47a8d089fc6e7342f
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:782d914da56b29ab97113470889d824a174832a3f68be2bca4b1ef228822d7c4
       name: verify-retained-storage
       resources:
         limits:
@@ -9836,7 +10753,7 @@ template:
         valueFrom:
           fieldRef:
             fieldPath: metadata.uid
-      image: ghcr.io/nvawntien/astracode/grafana@sha256:35ff67fe8827ca14611a1bb4b488898ba1e2071b51e3812eae28c8f88e08b610
+      image: ghcr.io/nvawntien/astracode/grafana@sha256:4b5051b84d80c8ee4a74efb5e254868146e83391d74c929e9b6f8ef95d4fa395
       name: grafana-plugin
       resources:
         limits:
@@ -9914,18 +10831,20 @@ template:
     automountServiceAccountToken: false
     containers:
     - env:
+      - name: KAFKA_CFG_LISTENERS
+        value: INTERNAL://:9092,CONTROLLER://localhost:9093
+      - name: KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP
+        value: INTERNAL:SSL,CONTROLLER:SSL
+      - name: KAFKA_SKIP_KRAFT_STORAGE_INIT
+        value: 'yes'
       - name: KAFKA_CFG_NODE_ID
         value: '1'
       - name: KAFKA_CFG_PROCESS_ROLES
         value: controller,broker
       - name: KAFKA_CFG_CONTROLLER_QUORUM_VOTERS
         value: 1@localhost:9093
-      - name: KAFKA_CFG_LISTENERS
-        value: INTERNAL://:9092,CONTROLLER://:9093
       - name: KAFKA_CFG_ADVERTISED_LISTENERS
         value: INTERNAL://kafka.astracode-app.svc:9092
-      - name: KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP
-        value: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
       - name: KAFKA_CFG_CONTROLLER_LISTENER_NAMES
         value: CONTROLLER
       - name: KAFKA_CFG_INTER_BROKER_LISTENER_NAME
@@ -9974,6 +10893,13 @@ template:
         tcpSocket:
           port: 9092
       volumeMounts:
+      - mountPath: /opt/bitnami/kafka/config/server.properties
+        name: broker-config
+        readOnly: true
+        subPath: server.properties
+      - mountPath: /run/astra/kafka-pkcs12
+        name: broker-pkcs12
+        readOnly: true
       - mountPath: /bitnami/kafka
         name: data
         readOnly: false
@@ -9991,6 +10917,23 @@ template:
       operator: Exists
       tolerationSeconds: 300
     volumes:
+    - configMap:
+        items:
+        - key: server.properties
+          path: server.properties
+        name: kafka-native-config
+      name: broker-config
+    - name: broker-pkcs12
+      secret:
+        defaultMode: 288
+        items:
+        - key: broker.p12
+          path: broker.p12
+        - key: client-ca.p12
+          path: client-ca.p12
+        - key: broker.properties
+          path: broker.properties
+        secretName: kafka-broker-tls
     - name: data
       persistentVolumeClaim:
         claimName: kafka-data
@@ -10025,6 +10968,13 @@ template:
     - command:
       - /bin/bash
       - /scripts/kafka-init.sh
+      env:
+      - name: KAFKA_BOOTSTRAP_SERVER
+        value: kafka.astracode-app.svc:9092
+      - name: KAFKA_TLS_ENABLED
+        value: 'true'
+      - name: KAFKA_COMMAND_CONFIG
+        value: /run/astra/kafka/client.properties
       image: docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0
       name: kafka-init
       resources:
@@ -10042,11 +10992,16 @@ template:
         seccompProfile:
           type: RuntimeDefault
       volumeMounts:
+      - mountPath: /run/astra/kafka
+        name: kafka-tls
+        readOnly: true
       - mountPath: /scripts
         name: scripts
         readOnly: true
     enableServiceLinks: false
     restartPolicy: Never
+    securityContext:
+      fsGroup: 65532
     serviceAccountName: kafka-init
     tolerations:
     - effect: NoExecute
@@ -10058,6 +11013,17 @@ template:
       operator: Exists
       tolerationSeconds: 300
     volumes:
+    - name: kafka-tls
+      secret:
+        defaultMode: 288
+        items:
+        - key: client.properties
+          path: client.properties
+        - key: keystore.p12
+          path: keystore.p12
+        - key: truststore.p12
+          path: truststore.p12
+        secretName: kafka-topic-init-tls
     - configMap:
         name: kafka-init-scripts-82gb8cchd4
       name: scripts
@@ -10103,17 +11069,17 @@ template:
         valueFrom:
           configMapKeyRef:
             key: source
-            name: native-release-fg4tm9kftf
+            name: native-release-k5588t6hc6
       - name: PYTHONDONTWRITEBYTECODE
         value: '1'
       - name: ASTRA_RELEASE_FORMAT
         valueFrom:
           configMapKeyRef:
             key: release_format
-            name: native-release-fg4tm9kftf
+            name: native-release-k5588t6hc6
       - name: ASTRA_MIGRATION_SCOPE
         value: core
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:759393f34da637328b852155319fca753cbde877521862e47a8d089fc6e7342f
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:782d914da56b29ab97113470889d824a174832a3f68be2bca4b1ef228822d7c4
       name: migrate
       resources:
         limits:
@@ -10404,6 +11370,36 @@ template:
       command:
       - /app/app
       env:
+      - name: PROBLEM_COMMUNITY_ENABLED
+        value: 'true'
+      - name: PROBLEM_COMMUNITY_TLS_CERT_FILE
+        value: /run/astra/problem-community/tls.crt
+      - name: PROBLEM_COMMUNITY_TLS_KEY_FILE
+        value: /run/astra/problem-community/tls.key
+      - name: PROBLEM_COMMUNITY_AUTH_ADDRESS
+        value: auth-service.astracode-app.svc:9092
+      - name: PROBLEM_COMMUNITY_AUTH_SERVER_NAME
+        value: auth-service.astracode-app.svc
+      - name: PROBLEM_COMMUNITY_AUTH_CA_FILE
+        value: /run/astra/problem-community/auth-ca.crt
+      - name: PROBLEM_COMMUNITY_SUBMISSION_ADDRESS
+        value: submission-service.astracode-app.svc:9092
+      - name: PROBLEM_COMMUNITY_SUBMISSION_SERVER_NAME
+        value: submission-service.astracode-app.svc
+      - name: PROBLEM_COMMUNITY_SUBMISSION_CA_FILE
+        value: /run/astra/problem-community/submission-ca.crt
+      - name: KAFKA_BROKERS
+        value: kafka.astracode-app.svc:9092
+      - name: KAFKA_TLS_ENABLED
+        value: 'true'
+      - name: KAFKA_TLS_CA_FILE
+        value: /run/astra/kafka/ca.crt
+      - name: KAFKA_TLS_CERT_FILE
+        value: /run/astra/kafka/tls.crt
+      - name: KAFKA_TLS_KEY_FILE
+        value: /run/astra/kafka/tls.key
+      - name: KAFKA_TLS_SERVER_NAME
+        value: kafka.astracode-app.svc
       - name: ASTRA_POD_UID
         valueFrom:
           fieldRef:
@@ -10411,7 +11407,7 @@ template:
       envFrom:
       - secretRef:
           name: problem-service-runtime
-      image: ghcr.io/nvawntien/astracode/problem-service@sha256:fee61bcf8474b8a67763880ae8c2f9b5a8e83286897e79b5ab53ea6a1fbe8af2
+      image: ghcr.io/nvawntien/astracode/problem-service@sha256:fb14c706c2a7365fb071f19feb9ddd116bccefae1efe8fb45d735c55459a0a53
       livenessProbe:
         failureThreshold: 3
         periodSeconds: 20
@@ -10442,12 +11438,20 @@ template:
         tcpSocket:
           port: 8082
       volumeMounts:
+      - mountPath: /run/astra/problem-community
+        name: problem-community
+        readOnly: true
+      - mountPath: /run/astra/kafka
+        name: kafka-tls
+        readOnly: true
       - mountPath: /app/config
         name: config
         readOnly: true
     enableServiceLinks: false
     imagePullSecrets:
     - name: release-pull
+    securityContext:
+      fsGroup: 1000
     serviceAccountName: problem-service
     tolerations:
     - effect: NoExecute
@@ -10459,6 +11463,30 @@ template:
       operator: Exists
       tolerationSeconds: 300
     volumes:
+    - name: problem-community
+      secret:
+        defaultMode: 288
+        items:
+        - key: tls.crt
+          path: tls.crt
+        - key: tls.key
+          path: tls.key
+        - key: auth-ca.crt
+          path: auth-ca.crt
+        - key: submission-ca.crt
+          path: submission-ca.crt
+        secretName: problem-community-client-tls
+    - name: kafka-tls
+      secret:
+        defaultMode: 288
+        items:
+        - key: ca.crt
+          path: ca.crt
+        - key: tls.crt
+          path: tls.crt
+        - key: tls.key
+          path: tls.key
+        secretName: kafka-problem-tls
     - configMap:
         name: problem-service-config-dfhc56ft49
       name: config
@@ -10571,7 +11599,7 @@ template:
           secretKeyRef:
             key: filesystem-bytes
             name: telemetry-storage-identity
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:759393f34da637328b852155319fca753cbde877521862e47a8d089fc6e7342f
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:782d914da56b29ab97113470889d824a174832a3f68be2bca4b1ef228822d7c4
       name: verify-retained-storage
       resources:
         limits:
@@ -10749,6 +11777,36 @@ template:
       command:
       - /app/app
       env:
+      - name: SUBMISSION_PRIVATE_ENABLE_REVIEW_SOLVES
+        value: 'true'
+      - name: SUBMISSION_PRIVATE_LISTEN_ADDRESS
+        value: :9092
+      - name: SUBMISSION_PRIVATE_TLS_CERT_FILE
+        value: /run/astra/submission-review-solve/tls.crt
+      - name: SUBMISSION_PRIVATE_TLS_KEY_FILE
+        value: /run/astra/submission-review-solve/tls.key
+      - name: SUBMISSION_PRIVATE_CLIENT_CA_FILE
+        value: /run/astra/submission-review-solve/client-ca.crt
+      - name: SUBMISSION_PRIVATE_REVIEW_DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            key: SUBMISSION_PRIVATE_REVIEW_DATABASE_URL
+            name: submission-review-solve-runtime
+      - name: SUBMISSION_PRIVATE_PROBLEM_URI
+        valueFrom:
+          secretKeyRef:
+            key: SUBMISSION_PRIVATE_PROBLEM_URI
+            name: submission-review-solve-runtime
+      - name: KAFKA_TLS_ENABLED
+        value: 'true'
+      - name: KAFKA_TLS_CA_FILE
+        value: /run/astra/kafka/ca.crt
+      - name: KAFKA_TLS_CERT_FILE
+        value: /run/astra/kafka/tls.crt
+      - name: KAFKA_TLS_KEY_FILE
+        value: /run/astra/kafka/tls.key
+      - name: KAFKA_TLS_SERVER_NAME
+        value: kafka.astracode-app.svc
       - name: JUDGE_GRPC_ADDRESS
         value: judge-worker.astracode-judge.svc:9093
       - name: ASTRA_POD_UID
@@ -10758,7 +11816,7 @@ template:
       envFrom:
       - secretRef:
           name: submission-service-runtime
-      image: ghcr.io/nvawntien/astracode/submission-service@sha256:ccb2b73f59975e19633b14a40444a16729b962099b707e5fd923d02fc07dbed5
+      image: ghcr.io/nvawntien/astracode/submission-service@sha256:21f5abd62671d423aa6cc81d619f89b625320eb9513932c6dc5c895765a70362
       livenessProbe:
         failureThreshold: 3
         periodSeconds: 20
@@ -10789,12 +11847,23 @@ template:
         tcpSocket:
           port: 8083
       volumeMounts:
+      - mountPath: /run/astra/submission-review-solve
+        name: submission-review-solve
+        readOnly: true
+      - mountPath: /run/astra/pg-ca
+        name: postgres-ca
+        readOnly: true
+      - mountPath: /run/astra/kafka
+        name: kafka-tls
+        readOnly: true
       - mountPath: /app/config
         name: config
         readOnly: true
     enableServiceLinks: false
     imagePullSecrets:
     - name: release-pull
+    securityContext:
+      fsGroup: 1000
     serviceAccountName: submission-service
     tolerations:
     - effect: NoExecute
@@ -10806,6 +11875,35 @@ template:
       operator: Exists
       tolerationSeconds: 300
     volumes:
+    - name: submission-review-solve
+      secret:
+        defaultMode: 288
+        items:
+        - key: tls.crt
+          path: tls.crt
+        - key: tls.key
+          path: tls.key
+        - key: client-ca.crt
+          path: client-ca.crt
+        secretName: submission-review-solve-runtime
+    - name: postgres-ca
+      secret:
+        defaultMode: 292
+        items:
+        - key: ca.crt
+          path: ca.crt
+        secretName: postgres-public-ca
+    - name: kafka-tls
+      secret:
+        defaultMode: 288
+        items:
+        - key: ca.crt
+          path: ca.crt
+        - key: tls.crt
+          path: tls.crt
+        - key: tls.key
+          path: tls.key
+        secretName: kafka-submission-tls
     - configMap:
         name: submission-service-config-cmgh4t26mc
       name: config
@@ -10918,7 +12016,7 @@ template:
           secretKeyRef:
             key: filesystem-bytes
             name: telemetry-storage-identity
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:759393f34da637328b852155319fca753cbde877521862e47a8d089fc6e7342f
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:782d914da56b29ab97113470889d824a174832a3f68be2bca4b1ef228822d7c4
       name: verify-retained-storage
       resources:
         limits:
@@ -10999,7 +12097,7 @@ template:
         valueFrom:
           fieldRef:
             fieldPath: metadata.uid
-      image: ghcr.io/nvawntien/astracode/website@sha256:c3df1dba7cb51abf6adeb17b27aa10e173fc60bf53d389fd041924b4593e53f0
+      image: ghcr.io/nvawntien/astracode/website@sha256:efb6864b44db5280088f34a3b448c9ee79b5358bc32729e6a3e9a046c68a5688
       livenessProbe:
         failureThreshold: 3
         periodSeconds: 20
@@ -11076,6 +12174,16 @@ template:
       command:
       - /app/app
       env:
+      - name: KAFKA_TLS_ENABLED
+        value: 'true'
+      - name: KAFKA_TLS_CA_FILE
+        value: /run/astra/kafka/ca.crt
+      - name: KAFKA_TLS_CERT_FILE
+        value: /run/astra/kafka/tls.crt
+      - name: KAFKA_TLS_KEY_FILE
+        value: /run/astra/kafka/tls.key
+      - name: KAFKA_TLS_SERVER_NAME
+        value: kafka.astracode-app.svc
       - name: WORKER_POOL_SIZE
         value: '1'
       - name: JUDGE_EXECUTOR_GRPC_ADDRESS
@@ -11088,7 +12196,7 @@ template:
         valueFrom:
           fieldRef:
             fieldPath: metadata.uid
-      image: ghcr.io/nvawntien/astracode/judge-worker@sha256:5ac2644ac8fbda03718b44d0c6ee2bade9a954c6abd73d2b5b58dffce422c133
+      image: ghcr.io/nvawntien/astracode/judge-worker@sha256:dc7ca1adea6ad6a535864e2cebdc1caac5d2e3c7bd3715ccdf1eaff6901734bb
       livenessProbe:
         failureThreshold: 3
         periodSeconds: 20
@@ -11119,6 +12227,9 @@ template:
         tcpSocket:
           port: 9093
       volumeMounts:
+      - mountPath: /run/astra/kafka
+        name: kafka-tls
+        readOnly: true
       - mountPath: /app/config
         name: config
         readOnly: true
@@ -11212,6 +12323,17 @@ template:
       operator: Exists
       tolerationSeconds: 300
     volumes:
+    - name: kafka-tls
+      secret:
+        defaultMode: 288
+        items:
+        - key: ca.crt
+          path: ca.crt
+        - key: tls.crt
+          path: tls.crt
+        - key: tls.key
+          path: tls.key
+        secretName: kafka-judge-tls
     - configMap:
         name: judge-worker-config-46bm45fbtd
       name: config
