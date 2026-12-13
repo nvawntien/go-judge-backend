@@ -17,7 +17,7 @@ const authoring = '/contributions/quiz/new';
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 function validateInput({ origin, contributor, moderator }) {
-  assert.ok(['https://staging.astracode.app', 'http://localhost:3000'].includes(origin));
+  assert.ok(['https://staging.astracode.app', 'https://localhost:3000'].includes(origin));
   for (const account of [contributor, moderator]) {
     for (const key of ['id', 'identifier', 'password']) {
       assert.ok(typeof account[key] === 'string' && account[key].trim().length);
@@ -398,8 +398,9 @@ test('ignore messages from superseded or closed streams', () => {
 test('reject production targets and reused identities', () => {
   const contributor = { id: '1', identifier: 'first', password: 'fixture' };
   const moderator = { id: '2', identifier: 'second', password: 'fixture' };
-  const origin = 'http://localhost:3000';
+  const origin = 'https://localhost:3000';
   validateInput({ origin, contributor, moderator });
+  assert.throws(() => validateInput({ origin: 'http://localhost:3000', contributor, moderator }));
   assert.throws(() => validateInput({ origin: 'https://astracode.app', contributor, moderator }));
   assert.throws(() => validateInput({ origin, contributor, moderator: contributor }));
 });

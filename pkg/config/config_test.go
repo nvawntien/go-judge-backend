@@ -63,6 +63,19 @@ func TestLoadConfigKafkaTLSDefaultsPreserveLegacyConfig(t *testing.T) {
 	}
 }
 
+func TestLoadKafkaBrokersWithoutKafkaSection(t *testing.T) {
+	clearKafkaTLSEnv(t)
+	dir := t.TempDir()
+	writeConfig(t, dir, []byte("server:\n  name: problem-service\n"))
+	for _, address := range []string{"", "kafka.astracode-app.svc:9092"} {
+		t.Setenv("KAFKA_BROKERS", address)
+		cfg, err := LoadConfig(dir)
+		if err != nil || cfg.Kafka.Brokers != address || cfg.Kafka.TLS.Enabled {
+			t.Fatal("broker address must follow the environment independently of TLS selection")
+		}
+	}
+}
+
 func TestLoadConfigKafkaTLSFromEnvironmentWithoutYAMLKeys(t *testing.T) {
 	setKafkaTLSEnv(t, "true", "/env/ca.pem", "/env/client.pem", "/env/client-key.pem", "broker.internal")
 	dir := t.TempDir()
