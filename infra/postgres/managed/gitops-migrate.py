@@ -15,7 +15,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import uuid
 
-from coordinator import GateError, Session, reconcile
+from coordinator import ControlTransportError, GateError, Session, reconcile
 import release_profile as profiles
 
 # Problem metadata is read by Submission admission and Judge testcase loading.
@@ -27,6 +27,32 @@ OWNER_WORKLOADS = {
     "submission": {"astracode-app": ("submission-service",)},
     "notification": {"astracode-app": ("notification-service",)},
 }
+
+
+def ready_session(owner, lease):
+    # Fresh Pods may start before the PostgreSQL path accepts connections.
+    # Probe on the same verified session that will hold the advisory lock.
+    # Once handed to the coordinator, never reconnect or replay its queries.
+    for delay in (0, 1, 2, 4):
+        if delay:
+            lease()
+            time.sleep(delay)
+        lease()
+        conn = Session(owner)
+        try:
+            if conn.query("SELECT 1") != "1":
+                raise GateError("unexpected migration readiness result")
+            lease()
+        except ControlTransportError:
+            conn.close()
+            if delay == 4:
+                raise
+            print(f"{owner} control transport unavailable before preflight", flush=True)
+        except BaseException:
+            conn.close()
+            raise
+        else:
+            return conn
 
 
 def migration_owners(scope, profile):
@@ -235,6 +261,7 @@ def main():
         migration_files=files, target_versions=versions, rollback_versions=versions)
     print("Verifying and migrating owning schemas with fenced Goose.", flush=True)
     result = reconcile(operation, package, run_goose, lease,
+                       session=lambda owner: ready_session(owner, lease),
                        owners=owners, before_migrate=before_migrate)
     print("Owning schemas verified:", json.dumps(result, sort_keys=True))
 
