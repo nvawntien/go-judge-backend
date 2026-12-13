@@ -27,6 +27,10 @@ class GateError(RuntimeError):
     pass
 
 
+class ControlTransportError(GateError):
+    """Connection transport failed. Never replay a coordinator operation."""
+
+
 class ForwardRequired(GateError):
     def __init__(self, versions):
         super().__init__("writers reconciled; separate forward deployment required")
@@ -91,7 +95,8 @@ class Session:
     def _failed(self):
         if self._reader is not None:
             self._reader.join(timeout=1)
-        raise GateError(f"{self.owner} control session failed ({self._failure})")
+        error = ControlTransportError if self._failure == "transport" else GateError
+        raise error(f"{self.owner} control session failed ({self._failure})")
 
     def close(self):
         try:
