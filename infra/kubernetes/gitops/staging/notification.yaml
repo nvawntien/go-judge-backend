@@ -209,7 +209,7 @@ spec:
             secretKeyRef:
               name: notification-service-runtime
               key: NOTIFICATION_ADMISSION_DATABASE_URL
-        image: ghcr.io/nvawntien/astracode/notification-service@sha256:0122772589bee2226e50203386494a0f340f0c6276dfb28869824180873aa64e
+        image: ghcr.io/nvawntien/astracode/notification-service@sha256:e520a8c1e4a289e1380d616925626ec9d2b6ab176cf1d5882c03381a51f2e85a
         livenessProbe:
           exec:
             command:
@@ -749,7 +749,7 @@ template:
           secretKeyRef:
             name: notification-service-runtime
             key: NOTIFICATION_ADMISSION_DATABASE_URL
-      image: ghcr.io/nvawntien/astracode/notification-service@sha256:0122772589bee2226e50203386494a0f340f0c6276dfb28869824180873aa64e
+      image: ghcr.io/nvawntien/astracode/notification-service@sha256:e520a8c1e4a289e1380d616925626ec9d2b6ab176cf1d5882c03381a51f2e85a
       livenessProbe:
         exec:
           command:
