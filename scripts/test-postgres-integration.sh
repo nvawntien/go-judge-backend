@@ -34,6 +34,9 @@ run_suite() {
         TestProblemMutationPostgresConcurrency|TestTestcaseMutationPostgresConcurrency|TestContentTrackPostgresAccessMatrix)
             owner=problem database=problem_mutation_test password=problem_fixture
             variable=ASTRACODE_PROBLEM_MUTATION_TEST_PGPORT ;;
+        TestPracticeJudgedPostgres)
+            owner=submission database=submission_detail_test password=detail_fixture
+            variable=ASTRACODE_PRACTICE_TEST_PGPORT ;;
         TestGetCurrentDetailPostgresSnapshots)
             owner=submission database=submission_detail_test password=detail_fixture
             variable=ASTRACODE_DETAIL_TEST_PGPORT ;;
@@ -63,7 +66,10 @@ run_suite() {
     [[ "$port" =~ ^127\.0\.0\.1:([0-9]+)$ ]] || { echo "Expected one loopback PostgreSQL port." >&2; return 1; }
     port=${BASH_REMATCH[1]}
     "${docker_cmd[@]}" exec "$fixture" createdb -U postgres "$database"
-    local -a migrate=(up)
+    local -a migrate=(up) extra=()
+    if [[ "$suite" == TestPracticeJudgedPostgres ]]; then
+        extra=(-v "$PWD/services/submission/migrations-learning/00003_practice.sql:/migrations/submission/00003_practice.sql:ro")
+    fi
     if [[ "$suite" == TestAuthAccountStateHistoryPostgres ]]; then migrate=(up-to 3); fi
     if [[ "$owner" == auth ]]; then
         PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
@@ -88,7 +94,7 @@ run_suite() {
             "UPDATE users SET premium_until=NULL WHERE username='legacy-fixture'" >/dev/null
     fi
     PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
-        --entrypoint goose "$image" -dir "/migrations/$owner" postgres \
+        "${extra[@]}" --entrypoint goose "$image" -dir "/migrations/$owner" postgres \
         "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" "${migrate[@]}" 2>&1 |
         tee "$state/migration.log"
     if [[ "$owner" == auth ]]; then
@@ -210,6 +216,7 @@ else
     run_suite TestProblemMutationPostgresConcurrency
     run_suite TestTestcaseMutationPostgresConcurrency
     run_suite TestGetCurrentDetailPostgresSnapshots
+    run_suite TestPracticeJudgedPostgres
     run_suite TestContentTrackPostgresAccessMatrix
     bash scripts/test-content-tracks-inventory.sh
     echo 'Notification owning SQL not executed: use its exclusive separately authorized entry point; no automatic enrollment.'

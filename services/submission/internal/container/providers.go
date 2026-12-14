@@ -241,7 +241,21 @@ func ProvideDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
 	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
 		version = 3
 	}
-	return database.ConnectServiceDatabase(cfg, "submission", version)
+	db, err := database.ConnectServiceDatabase(cfg, "submission", version)
+	if err != nil || version != 3 {
+		return db, err
+	}
+	primary, err := db.DB()
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := postgres.VerifyPracticeMappings(ctx, primary); err != nil {
+		primary.Close()
+		return nil, fmt.Errorf("verify practice outbox mappings: %w", err)
+	}
+	return db, nil
 }
 
 var InfrastructureProviderSet = wire.NewSet(

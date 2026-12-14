@@ -84,7 +84,8 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submis
     psql("astra_bootstrap", "bootstrap.sql", {})
     psql("astra_bootstrap", "fencer-login.sql", {}, "fencer")
     if contract_version>=3:psql("astra_bootstrap", "notification-bootstrap.sql", {})
-    if contract_version==4:psql("astra_bootstrap", "contest-bootstrap.sql", {})
+    if contract_version>=4:psql("astra_bootstrap", "contest-bootstrap.sql", {})
+    if contract_version==5:psql("astra_bootstrap", "learning-bootstrap.sql", {})
     for owner in owners:
         psql("astra_bootstrap_" + owner, "runtime-login.sql", {"owner": owner, **({"is_notification":"true"} if owner=="notification" else {})}, owner)
 
@@ -93,7 +94,7 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submis
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--contract-version",type=int,choices=(1,2,3,4),default=1)
+    parser.add_argument("--contract-version",type=int,choices=(1,2,3,4,5),default=1)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--review-only", action="store_true")
     mode.add_argument("--auth-private", action="store_true")

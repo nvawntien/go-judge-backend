@@ -257,7 +257,21 @@ class NativeMigration(unittest.TestCase):
                 for name in expected:
                     self.assertTrue(any(name in unquote(path) for path in selectors))
 
-    def test_contest_is_exclusive_to_v4(self):
+    def test_learning_adds_one_owner_without_reselecting_prior_images(self):
+        profiles = module["profiles"]
+        select = module["migration_owners"]
+        self.assertEqual(select("all", 5), (*select("all", 4), "learning"))
+        self.assertEqual(select("learning", 5), ("problem", "submission", "learning"))
+        self.assertEqual(select("core", 5), ("auth",))
+        self.assertEqual(profiles.images(5) - profiles.images(4), {"learning-service"})
+        self.assertEqual(profiles.app_workloads(5, "s3"), profiles.app_workloads(4, "s3"))
+        self.assertIn("learning-service", profiles.app_workloads(5, "s2"))
+        self.assertIn("/usr/local/bin/practice-upgrade", module["SCOPED_GOOSE"])
+        for profile in range(1, 5):
+            with self.assertRaises(GateError):
+                select("learning", profile)
+
+    def test_contest_available_from_v4(self):
         profiles = module["profiles"]
         select = module["migration_owners"]
         self.assertEqual(select("all", 4), (*select("all", 3), "contest"))
@@ -403,6 +417,9 @@ class ScopedCoordinator(unittest.TestCase):
                 raise GateError("fixture hash refusal")
         def query(sql):
             self.events.append(("sql", owner, sql))
+            if sql == "SELECT astra_control.practice_status()":
+                self.assertEqual(owner, "submission")
+                return next(self.practice_states)
         connection.preflight.side_effect = preflight
         connection.inspect.side_effect = inspect
         connection.verify_files.side_effect = verify_files
@@ -427,6 +444,45 @@ class ScopedCoordinator(unittest.TestCase):
         return self.reconcile(self.operation, self.package, self.goose,
             lambda: datetime.now(timezone.utc) + timedelta(seconds=20),
             session=self.session, owners=owners, before_migrate=self.before, **kwargs)
+
+    def learning_fixture(self, version, *statuses):
+        self.operation["contract_version"] = 5
+        self.practice_states = iter(statuses)
+        for owner, target in (("contest", 2), ("learning", 2), ("submission", 3)):
+            self.targets[owner] = self.versions[owner] = target
+            (self.package / owner).mkdir(exist_ok=True)
+            (self.package / (owner + ".version")).write_text(str(target))
+            for v in range(target + 1):
+                (self.package / f"{owner}.{v}.catalog").write_text("a" * 64)
+                if v:
+                    path = self.package / owner / f"{v:05d}_fixture.sql"
+                    path.write_text("-- fixture\n")
+                    self.files[str(path.relative_to(self.package))] = hashlib.sha256(path.read_bytes()).hexdigest()
+        self.versions["submission"] = version
+
+    def test_learning_restart_after_goose_before_registry(self):
+        self.learning_fixture(3, "legacy", "legacy", "ready")
+        self.invoke(("problem", "submission", "learning"))
+        self.assertIn(("quiesce", ("submission",)), self.events)
+        self.assertIn(("goose", ("submission",)), self.events)
+
+    def test_learning_refuses_busy_verdicts_before_any_writer(self):
+        self.learning_fixture(2, "busy")
+        self.versions["learning"] = 0
+        with self.assertRaisesRegex(GateError, "drain"):
+            self.invoke(("problem", "submission", "learning"))
+        self.assertFalse(any(e[0] == "goose" or "prepare(" in str(e) for e in self.events))
+
+    def test_learning_refuses_incomplete_postcondition(self):
+        self.learning_fixture(2, "legacy", "legacy")
+        with self.assertRaisesRegex(GateError, "incomplete practice"):
+            self.invoke(("problem", "submission", "learning"))
+        self.assertFalse(any("allow_runtime" in str(e) for e in self.events))
+
+    def test_learning_healthy_restart_during_v2_traffic(self):
+        self.learning_fixture(3, "busy")
+        self.invoke(("problem", "submission", "learning"))
+        self.assertFalse(any(e[0] in ("quiesce", "goose") for e in self.events))
 
     def test_notification_failure_cannot_block_core_and_only_upgrade_gets_writer(self):
         self.versions["problem"] = 0

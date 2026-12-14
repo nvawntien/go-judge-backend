@@ -334,39 +334,48 @@ func (s *Store) Requeue(ctx context.Context, id string, generation int64, action
 
 // Mapping transition is owner-reviewed and drain-only; there is no automatic lane rebucketing.
 func (s *Store) AdvanceMapping(ctx context.Context, producer, kind, key, oldVersion string) error {
+	return s.transaction(ctx, func(tx *sql.Tx) error {
+		return s.AdvanceMappingTx(ctx, tx, producer, kind, key, oldVersion)
+	})
+}
+
+// AdvanceMappingTx keeps an owner's drain checks and mapping transition under
+// the same locks. The caller must roll back the transaction on any error.
+func (s *Store) AdvanceMappingTx(ctx context.Context, tx *sql.Tx, producer, kind, key, oldVersion string) error {
+	if tx == nil {
+		return outbox.ErrInvalid
+	}
 	if oldVersion == s.registry.Version() {
 		return outbox.ErrMapping
 	}
-	return s.transaction(ctx, func(tx *sql.Tx) error {
-		if _, e := tx.ExecContext(ctx, `INSERT INTO outbox_registry_versions(version,fingerprint) VALUES($1,$2) ON CONFLICT DO NOTHING`, s.registry.Version(), s.registry.Fingerprint()); e != nil {
-			return storage(ctx, e)
-		}
-		var fp string
-		if e := tx.QueryRowContext(ctx, `SELECT fingerprint FROM outbox_registry_versions WHERE version=$1 FOR SHARE`, s.registry.Version()).Scan(&fp); e != nil {
-			return storage(ctx, e)
-		}
-		if fp != s.registry.Fingerprint() {
-			return outbox.ErrMapping
-		}
-		var version string
-		e := tx.QueryRowContext(ctx, `SELECT mapping_version FROM outbox_streams WHERE producer=$1 AND kind=$2 AND aggregate_key=$3 FOR UPDATE`, producer, kind, key).Scan(&version)
-		if e != nil {
-			return storage(ctx, e)
-		}
-		if version != oldVersion {
-			return outbox.ErrMapping
-		}
-		var count int
-		e = tx.QueryRowContext(ctx, `SELECT count(*) FROM outbox_publications p JOIN outbox_facts f ON p.fact_id=f.id WHERE f.producer=$1 AND f.kind=$2 AND f.aggregate_key=$3 AND p.state<>'PUBLISHED'`, producer, kind, key).Scan(&count)
-		if e != nil {
-			return storage(ctx, e)
-		}
-		if count != 0 {
-			return outbox.ErrMapping
-		}
-		_, e = tx.ExecContext(ctx, `UPDATE outbox_streams SET mapping_version=$4,mapping_fingerprint=$5 WHERE producer=$1 AND kind=$2 AND aggregate_key=$3`, producer, kind, key, s.registry.Version(), s.registry.Fingerprint())
+	if _, e := tx.ExecContext(ctx, `INSERT INTO outbox_registry_versions(version,fingerprint) VALUES($1,$2) ON CONFLICT DO NOTHING`, s.registry.Version(), s.registry.Fingerprint()); e != nil {
 		return storage(ctx, e)
-	})
+	}
+	var fp string
+	if e := tx.QueryRowContext(ctx, `SELECT fingerprint FROM outbox_registry_versions WHERE version=$1 FOR SHARE`, s.registry.Version()).Scan(&fp); e != nil {
+		return storage(ctx, e)
+	}
+	if fp != s.registry.Fingerprint() {
+		return outbox.ErrMapping
+	}
+	var version string
+	e := tx.QueryRowContext(ctx, `SELECT mapping_version FROM outbox_streams WHERE producer=$1 AND kind=$2 AND aggregate_key=$3 FOR UPDATE`, producer, kind, key).Scan(&version)
+	if e != nil {
+		return storage(ctx, e)
+	}
+	if version != oldVersion {
+		return outbox.ErrMapping
+	}
+	var count int
+	e = tx.QueryRowContext(ctx, `SELECT count(*) FROM outbox_publications p JOIN outbox_facts f ON p.fact_id=f.id WHERE f.producer=$1 AND f.kind=$2 AND f.aggregate_key=$3 AND p.state<>'PUBLISHED'`, producer, kind, key).Scan(&count)
+	if e != nil {
+		return storage(ctx, e)
+	}
+	if count != 0 {
+		return outbox.ErrMapping
+	}
+	_, e = tx.ExecContext(ctx, `UPDATE outbox_streams SET mapping_version=$4,mapping_fingerprint=$5 WHERE producer=$1 AND kind=$2 AND aggregate_key=$3`, producer, kind, key, s.registry.Version(), s.registry.Fingerprint())
+	return storage(ctx, e)
 }
 
 var _ outbox.Store = (*Store)(nil)

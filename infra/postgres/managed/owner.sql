@@ -33,7 +33,7 @@ DECLARE
     service text := split_part(current_database(), '_', 1);
     writer name := service || '_m_' || replace(attempt::text, '-', '');
 BEGIN
-    IF service NOT IN ('auth','problem','submission','notification','contest') OR current_database() <> service || '_db'
+    IF service NOT IN ('auth','problem','submission','notification','contest','learning') OR current_database() <> service || '_db'
        OR expires <= clock_timestamp() OR expires > clock_timestamp() + interval '10 minutes'
        OR password IS NULL OR password !~ '^SCRAM-SHA-256[$]4096:[A-Za-z0-9+/]{22}==[$][A-Za-z0-9+/]{43}=:[A-Za-z0-9+/]{43}=$' THEN
         RAISE EXCEPTION 'invalid target, deadline or writer credential';
@@ -92,7 +92,7 @@ END $$;
 CREATE OR REPLACE FUNCTION astra_control.check_ddl()
 RETURNS event_trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 BEGIN
-    IF session_user !~ '^(auth|problem|submission|notification|contest)_m_[0-9a-f]{32}$' THEN RETURN; END IF;
+    IF session_user !~ '^(auth|problem|submission|notification|contest|learning)_m_[0-9a-f]{32}$' THEN RETURN; END IF;
     PERFORM astra_control.assert_holder(session_user);
     IF tg_event = 'ddl_command_end' THEN
         INSERT INTO astra_control.commit_checks VALUES (session_user);
@@ -278,6 +278,24 @@ BEGIN
         END LOOP;
         RETURN;
     END IF;
+    IF runtime='learning_runtime' THEN
+        REVOKE ALL ON ALL TABLES IN SCHEMA public FROM learning_runtime;
+        GRANT SELECT ON public.goose_db_version,public.learning_roadmaps,public.learning_progress,
+            public.learning_solved_items,public.learning_node_identities,public.learning_node_completions,
+            public.learning_practice_event_receipts,public.outbox_registry_versions,public.outbox_streams,
+            public.outbox_facts,public.outbox_publications,public.outbox_recovery_actions TO learning_runtime;
+        GRANT INSERT,UPDATE ON public.learning_roadmaps,public.learning_progress TO learning_runtime;
+        GRANT INSERT ON public.learning_solved_items TO learning_runtime;
+        GRANT INSERT ON public.learning_node_completions,public.learning_practice_event_receipts,
+            public.outbox_registry_versions,public.outbox_streams,public.outbox_facts,public.outbox_publications TO learning_runtime;
+        GRANT INSERT(roadmap_id,node_id),UPDATE(retired) ON public.learning_node_identities TO learning_runtime;
+        GRANT UPDATE(fingerprint) ON public.outbox_registry_versions TO learning_runtime;
+        GRANT UPDATE(next_sequence) ON public.outbox_streams TO learning_runtime;
+        GRANT UPDATE(state,generation,token,owner,expires_at,next_attempt_at,dispatch_generation,
+            outcome_generation,dispatch_count,retry_steps,failed_send_count,uncertain_count,
+            disposition,reason,partition,broker_offset,published_at) ON public.outbox_publications TO learning_runtime;
+        RETURN;
+    END IF;
     IF runtime='contest_runtime' THEN
         REVOKE ALL ON ALL TABLES IN SCHEMA public FROM contest_runtime;
         GRANT SELECT ON ALL TABLES IN SCHEMA public TO contest_runtime;
@@ -305,6 +323,14 @@ BEGIN
     IF runtime='problem_runtime' AND to_regclass('public.review_publication_facts') IS NOT NULL THEN
         REVOKE ALL ON ALL TABLES IN SCHEMA public FROM problem_runtime;
         GRANT SELECT ON ALL TABLES IN SCHEMA public TO problem_runtime;
+        IF to_regclass('public.quiz_practice_facts') IS NOT NULL THEN
+            GRANT INSERT ON public.quiz_evaluation_attempt_keys, public.quiz_evaluation_attempts,
+                public.quiz_practice_facts TO problem_runtime;
+            -- PostgreSQL requires a column UPDATE privilege for SELECT FOR UPDATE.
+            -- Existing immutable triggers reject actual changes to either attempt table.
+            GRANT UPDATE(attempt_id) ON public.quiz_evaluation_attempts,public.quiz_evaluation_attempt_keys TO problem_runtime;
+            GRANT UPDATE(last_position) ON public.quiz_practice_cursor TO problem_runtime;
+        END IF;
         IF to_regclass('public.problem_contest_reservations') IS NOT NULL THEN
             GRANT INSERT ON public.problem_contest_reservation_operation_keys,
                 public.problem_contest_reservations, public.problem_contest_reservation_operations,
@@ -367,6 +393,10 @@ BEGIN
     LOOP
         IF rel.relname='goose_db_version' THEN
             EXECUTE format('GRANT SELECT ON %s TO %I',rel.obj,runtime);
+        ELSIF runtime='submission_runtime' AND rel.relname='submission_practice_facts' THEN
+            GRANT SELECT,INSERT ON public.submission_practice_facts TO submission_runtime;
+        ELSIF runtime='submission_runtime' AND rel.relname='submission_practice_cursor' THEN
+            GRANT SELECT,UPDATE(last_position) ON public.submission_practice_cursor TO submission_runtime;
         ELSIF rel.relname='goose_db_version_id_seq' THEN
             CONTINUE;
         ELSIF runtime='auth_runtime' AND rel.relname IN (
@@ -466,3 +496,52 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION astra_control.record_file(uuid,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION astra_control.record_file(uuid,text,text) TO astra_fencer;
+
+
+-- Only the claimed Submission writer may enroll its mapping transaction in
+-- the same deferred check that protects Goose DDL.
+\if :{?is_submission}
+BEGIN;
+-- Aggregate checks only. Both v1 and v2 pin the Submission verdict contract.
+CREATE OR REPLACE FUNCTION astra_control.practice_status() RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+BEGIN
+    IF current_database()<>'submission_db' THEN RAISE EXCEPTION 'wrong owner'; END IF;
+    IF EXISTS (SELECT FROM public.outbox_registry_versions
+         WHERE (version,fingerprint) NOT IN (('submission-contest-judged.v1','61094dfbb666fa8788e7972af25e020f5b4f45fe35ad6c90888376dab97383c4'),('submission-judged.v2','bae1cd1fe96b8bf2d37352e430964b3a27d68dc3200c877f95c6745761d20772')))
+       OR EXISTS (SELECT FROM public.outbox_streams s
+         WHERE producer<>'submission' OR kind<>'submission' OR aggregate_key !~ '^[1-9][0-9]*$'
+         OR NOT EXISTS (SELECT FROM public.outbox_registry_versions r
+             WHERE r.version=s.mapping_version AND r.fingerprint=s.mapping_fingerprint))
+    THEN RETURN 'invalid'; END IF;
+    IF EXISTS (SELECT FROM public.submissions WHERE status IN ('PENDING','JUDGING'))
+       OR EXISTS (SELECT FROM public.submission_attempts WHERE status IN ('PENDING','JUDGING'))
+       OR EXISTS (SELECT FROM public.outbox_messages WHERE status<>'PUBLISHED')
+       OR EXISTS (SELECT FROM public.outbox_publications WHERE state<>'PUBLISHED')
+    THEN
+        IF EXISTS (SELECT FROM public.outbox_streams WHERE mapping_version='submission-contest-judged.v1')
+           OR EXISTS (SELECT FROM public.outbox_publications p JOIN public.outbox_facts f ON f.id=p.fact_id
+                      WHERE p.state<>'PUBLISHED' AND f.mapping_version<>'submission-judged.v2')
+        THEN RETURN 'legacy_busy'; END IF;
+        RETURN 'busy';
+    END IF;
+    IF EXISTS (SELECT FROM public.outbox_streams WHERE mapping_version='submission-contest-judged.v1')
+    THEN RETURN 'legacy'; END IF;
+    RETURN 'ready';
+END $$;
+REVOKE ALL ON FUNCTION astra_control.practice_status() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION astra_control.practice_status() TO astra_fencer;
+CREATE OR REPLACE FUNCTION astra_control.guard_practice_upgrade() RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+BEGIN
+    IF current_database()<>'submission_db' OR session_user !~ '^submission_m_[0-9a-f]{32}$'
+       OR pg_is_in_recovery() OR NOT EXISTS (SELECT FROM pg_stat_ssl WHERE pid=pg_backend_pid() AND ssl)
+    THEN RAISE EXCEPTION 'invalid practice writer'; END IF;
+    PERFORM astra_control.assert_holder(session_user);
+    INSERT INTO astra_control.commit_checks VALUES(session_user);
+END $$;
+REVOKE ALL ON FUNCTION astra_control.guard_practice_upgrade() FROM PUBLIC;
+GRANT USAGE ON SCHEMA astra_control TO submission_owner;
+GRANT EXECUTE ON FUNCTION astra_control.guard_practice_upgrade() TO submission_owner;
+COMMIT;
+\endif

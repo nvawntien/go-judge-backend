@@ -28,3 +28,7 @@
 ## Next action
 - Publish strict successor to208; verify hosted CI. Consume accepted209 from develop, test actual shared constructors, run integrated verification and request final exact-head ARCH01–08 plus12-area reference review.
 - Codex2 retains deployment; Codex3 retains Notification/frontend; unavailable Codex1/8 migration/native duties are not assumed. Keep Reading independent of Practice and retain strict binding/transport exceptions documented in the matrix.
+
+## Managed package rehearsal
+
+A local v5 migration image applied the original Problem 10, Submission 3 and Learning 2 SQL with Goose 3.30.0 on disposable PostgreSQL 15.6. The one-use Submission writer advanced a retained Contest registry over verified TLS under the advisory fence. Runtime grant checks and the 257-stream PostgreSQL regression passed. The coordinator tests cover an interruption between Goose and mapping, retained traffic, incomplete adoption and immutable historical profiles. This is offline verification. Managed publication, workload provisioning and the S2 journey remain open under 7.4.

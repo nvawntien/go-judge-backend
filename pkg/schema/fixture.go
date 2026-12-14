@@ -24,8 +24,11 @@ func VerifyFixture(ctx context.Context, db *sql.DB, owner string) error {
 		database, role = "problem_mutation_test", "problem_fixture"
 		dataExists = `SELECT EXISTS (SELECT 1 FROM public.problems UNION ALL SELECT 1 FROM public.tags
 			UNION ALL SELECT 1 FROM public.problem_tags UNION ALL SELECT 1 FROM public.test_cases)`
-	case "submission":
+	case "submission", "submission-practice":
 		version = SubmissionVersion
+		if owner == "submission-practice" {
+			version = 3
+		}
 		database, role = "submission_detail_test", "detail_fixture"
 		dataExists = `SELECT EXISTS (SELECT 1 FROM public.submissions UNION ALL SELECT 1 FROM public.submission_attempts
 			UNION ALL SELECT 1 FROM public.submission_results UNION ALL SELECT 1 FROM public.outbox_messages)`
