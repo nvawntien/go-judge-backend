@@ -56,6 +56,9 @@ func (a *contestReplies) Resolve(_ context.Context, b entity.ReminderBinding, se
 		return entity.AttemptState{}, domain.ErrConflict
 	}
 	if seal {
+		if a.mode == "sealRestart" && a.observe != 3 {
+			return entity.AttemptState{}, domain.ErrConflict
+		}
 		a.seal++
 		if a.state.Decision.Decision == entity.DecisionUnknown {
 			a.state.Decision = entity.ReminderDecision{Binding: b, Revision: 1, ObservedAt: time.Now().UTC(), Decision: entity.DecisionClosed, Category: entity.Sealed}
@@ -109,12 +112,13 @@ func TestInAppRuntimeRecovery(t *testing.T) {
 		return p
 	}
 	db, writer := connect("contest_inapp_test"), connect("contest_writer_test")
-	for index, mode := range []string{"lost", "deferred", "restart", "rollback", "lostCommit", "uncertain"} {
+	for index, mode := range []string{"lost", "deferred", "restart", "rollback", "lostCommit", "sealRestart", "uncertain"} {
 		t.Run(mode, func(t *testing.T) {
 			ctx := t.Context()
 			now := time.Now().UTC().Truncate(time.Microsecond)
 			start := now.Add(time.Minute)
-			if mode == "restart" || mode == "lostCommit" || mode == "uncertain" {
+			expiresSoon := mode == "restart" || mode == "sealRestart" || mode == "lostCommit" || mode == "uncertain"
+			if expiresSoon {
 				start = now.Add(1200 * time.Millisecond)
 			}
 			contest := uuid.New()
@@ -141,7 +145,7 @@ func TestInAppRuntimeRecovery(t *testing.T) {
 					t.Fatalf("recovery selected=%v err=%v want=%v", ok, err, want)
 				}
 			}
-			if mode == "restart" {
+			if mode == "restart" || mode == "sealRestart" {
 				f, fresh, err := worker.store.AdmitFirst(ctx, fact, uuid.New())
 				if err != nil || !fresh {
 					t.Fatal("claim", err)
@@ -156,7 +160,7 @@ func TestInAppRuntimeRecovery(t *testing.T) {
 					t.Fatalf("fault not exercised %v %v", ok, err)
 				}
 			}
-			if mode == "restart" || mode == "uncertain" || mode == "lostCommit" {
+			if expiresSoon {
 				worker.owner = uuid.New()
 				time.Sleep(time.Until(start.Add(10 * time.Millisecond)))
 			}
@@ -176,6 +180,31 @@ func TestInAppRuntimeRecovery(t *testing.T) {
 				time.Sleep(time.Until(authority.state.Decision.RetryAfter.Add(10 * time.Millisecond)))
 				recoverOne(nil)
 				expectedAuth = 2
+			case "sealRestart":
+				// Lose the first reservation before the worker can issue any RPC.
+				item, ok, err := worker.store.UnresolvedInApp(ctx, uuid.Nil)
+				if err != nil || !ok || !item.Seal || item.Fence != authority.state.Decision.Binding.Fence {
+					t.Fatal("missing original expiry reservation", err)
+				}
+				worker = admissionWorker{owner: uuid.New(), store: pg.InAppAdmission{Pool: db}, attempts: reminder.NewAttemptRecovery(authority), writer: w}
+				if ok, err := worker.recoverOne(ctx); ok || err != nil || authority.observe != 1 {
+					t.Fatal("restart bypassed reservation backoff", err)
+				}
+				var due time.Time
+				if err := db.QueryRow(ctx, "SELECT next_eligible_at FROM channel_deliveries WHERE id=$1 AND state='recovering'", item.Fence.DeliveryID).Scan(&due); err != nil {
+					t.Fatal(err)
+				}
+				time.Sleep(time.Until(due.Add(20 * time.Millisecond)))
+				recoverOne(nil)
+				var closed bool
+				err = db.QueryRow(ctx, `SELECT EXISTS(SELECT FROM delivery_attempts
+ WHERE id=$1 AND delivery_id=$2 AND owner_id=$3 AND worker_fence=$4
+ AND decision=$5 AND decision_revision=1)`, item.Fence.AttemptID, item.Fence.DeliveryID,
+					item.Fence.OwnerID, item.Fence.Generation, entity.DecisionClosed).Scan(&closed)
+				if err != nil || !closed || authority.observe != 3 || authority.seal != 1 {
+					t.Fatal("restart did not observe then durably seal the original attempt", err)
+				}
+				expectedItems, expectedReports, expectedWrites, expectedAuth = 0, 0, 0, 0
 			case "restart":
 				recoverOne(nil)
 				if authority.seal != 1 || authority.state.Decision.Decision != entity.DecisionClosed {

@@ -92,8 +92,8 @@ func scanInApp(row pgx.Row, extra ...any) (reminder.LogicalReminder, bool, error
 }
 
 // UnresolvedInApp scans the first fence only. Closing an expired claim fences
-// out the SQL writer and reserves at most one seal intent. A lost seal reply
-// leaves the same attempt observable. Never treat the scan as outcome proof.
+// out the SQL writer. Each reservation covers one recovery window. Expiry
+// remains actionable after a crash until the original decision is resolved.
 func (s InAppAdmission) UnresolvedInApp(ctx context.Context, after uuid.UUID) (reminder.InAppPending, bool, error) {
 	var item reminder.InAppPending
 	if s.Pool == nil {
@@ -102,7 +102,7 @@ func (s InAppAdmission) UnresolvedInApp(ctx context.Context, after uuid.UUID) (r
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
 	row := s.Pool.QueryRow(ctx, `WITH due AS MATERIALIZED (
- SELECT d.id,d.owner_id,a.id AS attempt,a.decision,d.state,
+ SELECT d.id,d.owner_id,a.id AS attempt,a.decision,
    LEAST(d.lease_until,d.expires_at)<=statement_timestamp() AS expired
  FROM public.channel_deliveries d
  JOIN public.delivery_attempts a ON a.delivery_id=d.id AND a.channel=d.channel
@@ -122,7 +122,7 @@ func (s InAppAdmission) UnresolvedInApp(ctx context.Context, after uuid.UUID) (r
  THEN statement_timestamp()+interval '10 seconds' ELSE d.next_eligible_at END
  FROM due WHERE d.id=due.id
  RETURNING d.*,due.attempt,due.decision,due.expired,
- due.state='claimed' AND due.expired AND due.decision IS DISTINCT FROM 'granted' AS seal
+ due.expired AND due.decision IS DISTINCT FROM 'granted' AS seal
 )
 SELECT d.id,d.reminder_id,d.contest_id,d.recipient_id,d.schedule_revision,d.starts_at,
  d.starts_at_submicro_ns,d.remind_at,d.expires_at,r.source,r.event_id,r.event_type,r.subject,r.known_digest,r.occurred_at,

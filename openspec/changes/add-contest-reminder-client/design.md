@@ -115,7 +115,7 @@ prepared contract cases, not executed generated-client/server or physical-deadli
 
 The private FirstInAppAttempt port accepts an intake fact and proposed owner. It returns the
 committed fence and whether this transaction created it. Only a confirmed first allocation may
-call Authorize. Existing undecided attempts allow OBSERVE only, using the original owner even
+call Authorize. Live undecided attempts allow OBSERVE only, using the original owner even
 after a restart. A failed or uncertain database commit returns no usable fence. Recovery starts
 with the same delivery under the primary lock. Lease expiry never permits replacement.
 An observed grant still needs decision persistence and the E04 barrier before execution.
@@ -126,7 +126,7 @@ No new wire method, schema, active listener or worker is introduced.
 The internal first-attempt port also implements the existing StoreDecisionCAS contract.
 RecoverInApp takes the original fact, worker fence and an explicit seal intent. It must verify
 the previously committed binding on the owning primary before any Resolve. It cannot allocate.
-A lost seal reply permits OBSERVE of that attempt only. A racing grant wins. Neither a timeout
+After a lost seal reply the operation may only OBSERVE the same attempt. A racing grant wins. Neither a timeout
 nor UNKNOWN proves closure. Never expose a decision after an uncertain local commit.
 
 Schema 5 stores the decision class, revision and grant identity and times on delivery_attempts.
@@ -255,7 +255,12 @@ claimed and recovering fences independently of pending intake and report retries
 Only the live owner that wins the first durable grant transition can enter the
 serialized writer. Observe existing undecided attempts, reevaluate deferrals
 under the existing lease and retry hint, and seal unresolved decisions once
-the primary observes expiry. A restart cannot inherit execution authority.
+the primary observes expiry. Expired recovering attempts retain closure intent
+across restart until a terminal decision or grant is durable. After each reserved
+backoff, first OBSERVE the original binding. Only a successful UNKNOWN or
+DEFERRED_NO_GRANT observation permits one serialized seal request in that
+operation. An uncertain seal allows only one follow-up OBSERVE within the
+same five-second budget. A restart cannot inherit execution authority.
 Recover grants through the fenced primary reader. Only acknowledged rollback
 of the actual admission transaction permits the existing locked no-effect
 closure. Ambiguous commits stay in recovery. No successor or schema change.

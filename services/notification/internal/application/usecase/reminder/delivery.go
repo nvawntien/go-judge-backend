@@ -113,7 +113,16 @@ func (r *AttemptRecovery) ResumeInApp(ctx context.Context, store InAppRecoverySt
 		defer stop()
 		state, err = r.ReevaluateInApp(call, transition, item.Fact, item.Fence, worker)
 	} else {
-		state, err = r.RecoverInApp(op, transition, item.Fact, item.Fence, item.Seal)
+		// The previous reservation may have stopped before or after sending
+		// the seal. Observe first. Resolve can spend the last two calls on
+		// a serialized seal and, only if its reply is uncertain, an observe.
+		state, err = r.RecoverInApp(op, transition, item.Fact, item.Fence, false)
+		if err == nil && item.Seal {
+			switch state.Decision.Decision {
+			case entity.DecisionUnknown, entity.DecisionDeferred:
+				state, err = r.RecoverInApp(op, transition, item.Fact, item.Fence, true)
+			}
+		}
 	}
 	if err != nil {
 		return err
