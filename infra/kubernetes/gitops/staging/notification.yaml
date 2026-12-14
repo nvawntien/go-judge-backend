@@ -113,9 +113,9 @@ spec:
         - name: NOTIFICATION_ENABLE_INAPP_REPORTS
           value: 'true'
         - name: NOTIFICATION_ENABLE_EMAIL
-          value: 'false'
+          value: 'true'
         - name: NOTIFICATION_ENABLE_INAPP_ADMISSION
-          value: 'false'
+          value: 'true'
         - name: NOTIFICATION_INAPP_TLS_CERT_FILE
           value: /run/astra/competition/cert.pem
         - name: NOTIFICATION_INAPP_TLS_KEY_FILE
@@ -204,6 +204,11 @@ spec:
           value: contest@s2.invalid
         - name: NOTIFICATION_SMTP_HELPER_PATH
           value: /app/smtp-attempt
+        - name: NOTIFICATION_ADMISSION_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: notification-service-runtime
+              key: NOTIFICATION_ADMISSION_DATABASE_URL
         image: ghcr.io/nvawntien/astracode/notification-service@sha256:0122772589bee2226e50203386494a0f340f0c6276dfb28869824180873aa64e
         livenessProbe:
           exec:
@@ -402,7 +407,7 @@ spec:
           secretName: notification-ticket-key
       - name: fixture
         configMap:
-          name: contest-fixture-fed9ef13993fc95c
+          name: contest-fixture-81db8a993493ae48
       - name: clock-ca
         secret:
           secretName: postgres-public-ca
@@ -648,9 +653,9 @@ template:
       - name: NOTIFICATION_ENABLE_INAPP_REPORTS
         value: 'true'
       - name: NOTIFICATION_ENABLE_EMAIL
-        value: 'false'
+        value: 'true'
       - name: NOTIFICATION_ENABLE_INAPP_ADMISSION
-        value: 'false'
+        value: 'true'
       - name: NOTIFICATION_INAPP_TLS_CERT_FILE
         value: /run/astra/competition/cert.pem
       - name: NOTIFICATION_INAPP_TLS_KEY_FILE
@@ -739,6 +744,11 @@ template:
         value: contest@s2.invalid
       - name: NOTIFICATION_SMTP_HELPER_PATH
         value: /app/smtp-attempt
+      - name: NOTIFICATION_ADMISSION_DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            name: notification-service-runtime
+            key: NOTIFICATION_ADMISSION_DATABASE_URL
       image: ghcr.io/nvawntien/astracode/notification-service@sha256:0122772589bee2226e50203386494a0f340f0c6276dfb28869824180873aa64e
       livenessProbe:
         exec:
@@ -937,7 +947,7 @@ template:
         secretName: notification-ticket-key
     - name: fixture
       configMap:
-        name: contest-fixture-fed9ef13993fc95c
+        name: contest-fixture-81db8a993493ae48
     - name: clock-ca
       secret:
         secretName: postgres-public-ca
@@ -1424,39 +1434,47 @@ data:
     \n            or not re.fullmatch(\"[0-9]{1,20}\", ident) or ident != os.environ[\"\
     SYSTEM_ID\"]):\n        raise ValueError(\"wrong primary\")\n    return int(micros)\
     \ * 1000\n\n\ndef utc(ns):\n    return dt.datetime.fromtimestamp(ns / NS, dt.timezone.utc).isoformat(timespec=\"\
-    microseconds\")\n\n\ndef observation(before, after, sample, error, previous):\n\
-    \    start, mono = before\n    end, finish = after\n    if (not 0 < finish - mono\
-    \ <= 400_000_000 or end <= start or error <= 0\n            or abs((end - start)\
-    \ - (finish - mono)) > 2_000_000):\n        raise ValueError(\"clock discontinuity\"\
-    )\n    if previous:\n        last, prior = previous\n        if (sample <= last\
+    microseconds\")\n\n\nclass SlowSample(ValueError):\n    \"\"\"A single probe exceeded\
+    \ its timing budget.\"\"\"\n\n\ndef observation(before, after, sample, error,\
+    \ previous):\n    start, mono = before\n    end, finish = after\n    if (finish\
+    \ <= mono or end <= start or error <= 0\n            or abs((end - start) - (finish\
+    \ - mono)) > 2_000_000):\n        raise ValueError(\"clock discontinuity\")\n\
+    \    if previous:\n        last, prior = previous\n        if (sample <= last\
     \ or start <= prior[0] or mono <= prior[1]\n                or abs(start - prior[0]\
     \ - (mono - prior[1])) > 2_000_000):\n            raise ValueError(\"regression\"\
-    )\n    # Include both ends of the measured interval and 10ms for drift and rounding.\n\
-    \    skew = max(abs(sample - start), abs(sample - end)) + error + 10_000_000\n\
-    \    if skew > 500_000_000:\n        raise ValueError(\"skew budget exceeded\"\
-    )\n    return dict(CheckedAt=utc(sample), ValidUntil=utc(sample + 5 * NS), Skew=skew)\n\
-    \n\ndef monitor():\n    previous = None\n    tmp = CLOCK.with_suffix(\".new\"\
-    )\n    CLOCK.unlink(missing_ok=True)\n    while True:\n        try:\n        \
-    \    error = kernel_error()\n            before = time.time_ns(), time.monotonic_ns()\n\
-    \            sample = primary()\n            after = time.time_ns(), time.monotonic_ns()\n\
-    \            record = observation(before, after, sample, max(error, kernel_error()),\
-    \ previous)\n            tmp.write_text(json.dumps(record))\n            tmp.replace(CLOCK)\n\
-    \            previous = sample, after\n        except Exception:\n           \
-    \ CLOCK.unlink(missing_ok=True)\n            tmp.unlink(missing_ok=True)\n   \
-    \         raise SystemExit(\"clock unavailable\") from None\n        time.sleep(1)\n\
-    \n\nclass Sink(socketserver.StreamRequestHandler):\n    timeout = 3\n\n    def\
-    \ line(self):\n        data = self.rfile.readline(4096)\n        if not data.endswith(b\"\
-    \\r\\n\"):\n            raise ValueError\n        return data[:-2]\n\n    def\
-    \ reply(self, data):\n        self.wfile.write(data + b\"\\r\\n\")\n\n    def\
-    \ handle(self):\n        try:\n            self.reply(b\"220 isolated\")\n   \
-    \         if not self.line().startswith((b\"EHLO \", b\"HELO \")):\n         \
-    \       raise ValueError\n            self.reply(b\"250 isolated\")\n        \
-    \    if self.line() != b\"MAIL FROM:<\" + SENDER + b\">\":\n                raise\
-    \ ValueError\n            self.reply(b\"250 ok\")\n            rcpt = self.line()\n\
-    \            if not rcpt.startswith(b\"RCPT TO:<\") or not rcpt.endswith(b\">\"\
-    ):\n                raise ValueError\n            recipient = rcpt[9:-1]\n   \
-    \         if recipient not in COHORT:\n                raise ValueError\n    \
-    \        receipt = self.server.receipts / hashlib.sha256(recipient).hexdigest()\n\
+    )\n    if finish - mono > 400_000_000:\n        raise SlowSample(\"probe deadline\
+    \ exceeded\")\n    # Include both ends of the measured interval and 10ms for drift\
+    \ and rounding.\n    skew = max(abs(sample - start), abs(sample - end)) + error\
+    \ + 10_000_000\n    if skew > 500_000_000:\n        raise ValueError(\"skew budget\
+    \ exceeded\")\n    return dict(CheckedAt=utc(sample), ValidUntil=utc(sample +\
+    \ 5 * NS), Skew=skew)\n\n\ndef monitor():\n    previous = None\n    misses = 0\n\
+    \    tmp = CLOCK.with_suffix(\".new\")\n    CLOCK.unlink(missing_ok=True)\n  \
+    \  while True:\n        try:\n            error = kernel_error()\n           \
+    \ before = time.time_ns(), time.monotonic_ns()\n            sample = primary()\n\
+    \            after = time.time_ns(), time.monotonic_ns()\n            record =\
+    \ observation(before, after, sample, max(error, kernel_error()), previous)\n \
+    \           tmp.write_text(json.dumps(record))\n            tmp.replace(CLOCK)\n\
+    \            previous = sample, after\n            misses = 0\n        except\
+    \ (subprocess.TimeoutExpired, SlowSample):\n            # Withdraw evidence immediately.\
+    \ Keep the last good monotonic anchor\n            # across independent probes\
+    \ and never extend its validity.\n            CLOCK.unlink(missing_ok=True)\n\
+    \            tmp.unlink(missing_ok=True)\n            misses += 1\n          \
+    \  if misses >= 3:\n                raise SystemExit(\"clock probe deadline repeatedly\
+    \ exceeded\") from None\n        except Exception:\n            CLOCK.unlink(missing_ok=True)\n\
+    \            tmp.unlink(missing_ok=True)\n            raise SystemExit(\"clock\
+    \ unavailable\") from None\n        time.sleep(1)\n\n\nclass Sink(socketserver.StreamRequestHandler):\n\
+    \    timeout = 3\n\n    def line(self):\n        data = self.rfile.readline(4096)\n\
+    \        if not data.endswith(b\"\\r\\n\"):\n            raise ValueError\n  \
+    \      return data[:-2]\n\n    def reply(self, data):\n        self.wfile.write(data\
+    \ + b\"\\r\\n\")\n\n    def handle(self):\n        try:\n            self.reply(b\"\
+    220 isolated\")\n            if not self.line().startswith((b\"EHLO \", b\"HELO\
+    \ \")):\n                raise ValueError\n            self.reply(b\"250 isolated\"\
+    )\n            if self.line() != b\"MAIL FROM:<\" + SENDER + b\">\":\n       \
+    \         raise ValueError\n            self.reply(b\"250 ok\")\n            rcpt\
+    \ = self.line()\n            if not rcpt.startswith(b\"RCPT TO:<\") or not rcpt.endswith(b\"\
+    >\"):\n                raise ValueError\n            recipient = rcpt[9:-1]\n\
+    \            if recipient not in COHORT:\n                raise ValueError\n \
+    \           receipt = self.server.receipts / hashlib.sha256(recipient).hexdigest()\n\
     \            if receipt.exists():\n                raise ValueError\n        \
     \    self.reply(b\"250 ok\")\n            if self.line() != b\"DATA\":\n     \
     \           raise ValueError\n            self.reply(b\"354 send\")\n        \
@@ -1476,7 +1494,7 @@ data:
     \ as server:\n            server.receipts = Path(\"/receipts\")\n            server.serve_forever()\n\
     \    else:\n        raise SystemExit(2)\n"
 metadata:
-  name: contest-fixture-fed9ef13993fc95c
+  name: contest-fixture-81db8a993493ae48
   namespace: astracode-app
   annotations:
     argocd.argoproj.io/sync-wave: '-5'
