@@ -5,8 +5,8 @@
 The system SHALL follow Accepted durable per-attempt Contest authorization, immutable binding/deadlines and exclusive channel outcomes. Uncertain authorization SHALL recover the same attempt; temporary no-grant deferral SHALL not permit replacement. Only terminal no-grant evidence or legal predecessor outcomes SHALL permit a new otherwise eligible attempt. An authorized old revision SHALL retain only its original bounded window. Each committed in-app effect SHALL have immutable final serialized database admission strictly before the earliest grant, contest start, caller and lease cutoff, with valid clock health and conservative skew; unresolved local transactions SHALL recover authoritatively rather than acquire SMTP uncertainty semantics.
 
 #### Scenario: Uncertain deferral and replacement
-- **WHEN** a response is lost, a predecessor remains unresolved or an old assessment arrives
-- **THEN** same-attempt fenced recovery preserves newer evidence and no replacement executes without authoritative closure
+- **WHEN** a response is lost, a worker stops after claiming an InApp attempt, a predecessor remains unresolved or an old assessment arrives
+- **THEN** bounded runtime recovery observes the same attempt, preserves newer evidence, ownership and deadline fences, and never repeats an uncertain effect, derives rollback from absence or executes a replacement without authoritative closure
 
 #### Scenario: Reschedule order
 - **WHEN** rescheduling commits before a new old-revision authorization or after an existing grant
@@ -27,7 +27,3 @@ The system SHALL follow Accepted durable per-attempt Contest authorization, immu
 #### Scenario: Conflicting native recovery response
 - **WHEN** a reply mismatches binding, grant, channel, immutable outcome or revision evidence
 - **THEN** it is rejected or reconciled fail-closed and cannot authorize replacement or regress newer state
-
-#### Scenario: Interrupted InApp attempt before durable outcome
-- **WHEN** a claimed attempt has no outcome after a lost reply or process interruption
-- **THEN** bounded runtime recovery observes the original binding, preserves ownership and deadline fences, and never repeats an uncertain effect or derives rollback from absence
