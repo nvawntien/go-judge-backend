@@ -6,7 +6,6 @@ import (
 	"errors"
 	"sync"
 
-	"go-judge-system/pkg/config"
 	rpc "go-judge-system/pkg/grpc"
 	"go-judge-system/pkg/kafka"
 	"go-judge-system/pkg/outbox/kafkasender"
@@ -26,7 +25,7 @@ func runPractice(ctx context.Context, c ProcessConfig, db *sql.DB, warm chan str
 	if err != nil {
 		return err
 	}
-	cfg := config.KafkaConfig{Brokers: c.Brokers, ConsumerGroup: "learning-practice-v1"}
+	cfg := c.Kafka
 	relay, stop, err := kafkasender.ProcessRunner(store, cfg, "--learning-sender")
 	if err != nil {
 		return err

@@ -39,3 +39,4 @@
 - [ ] 7.4 Verify the combined managed release after separate deployment authorization.
 - [x] 7.5 Verify practice references with Problem before saving interactive definitions and reject missing or hidden items.
 - [x] 7.6 Exercise the combined Goose package for Practice History and verify that the Submission owner can advance only drained, compatible Contest verdict mappings. Preserve existing verdicts and refuse unknown or incomplete streams.
+- [x] 7.7 Validate the NON-BREAKING v5 candidate offline with six owning schemas, authenticated Kafka, private Practice History endpoints and held Learning activation. Preserve prior release readers.

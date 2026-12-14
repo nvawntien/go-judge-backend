@@ -17,7 +17,9 @@ ARTIFACT = "application/vnd.astracode.release.v1+json"
 ARTIFACT_V2 = "application/vnd.astracode.release.v2+json"
 ARTIFACT_V3 = "application/vnd.astracode.release.v3+json"
 ARTIFACT_V4 = "application/vnd.astracode.release.v4+json"
+ARTIFACT_V5 = profiles.artifact(5)
 V4_VERSIONS = {"auth": 4, "problem": 9, "submission": 2, "notification": 6, "contest": 2}
+V5_VERSIONS = dict(V4_VERSIONS,problem=10,submission=3,learning=2)
 OBSERVABILITY = {"alloy", "victorialogs", "prometheus", "grafana"}
 OBSERVABILITY_FILES = {
     "alloy": {"config.alloy"},
@@ -70,6 +72,8 @@ def release_sets(media_type):
         return WORKLOADS | OBSERVABILITY, APPLICATIONS | {"envoy", "migrate"} | OBSERVABILITY
     if media_type == ARTIFACT_V3:
         return WORKLOADS | OBSERVABILITY | {"notification-service"}, APPLICATIONS | {"envoy", "migrate"} | OBSERVABILITY | {"notification-service"}
+    if media_type == ARTIFACT_V5:
+        return profiles.images(5), profiles.workloads(5, "s2")
     if media_type == ARTIFACT_V4:
         return profiles.images(4), profiles.workloads(4, "s2")
     raise Refused("unsupported release media type")
@@ -127,7 +131,7 @@ def evidence(value, sha, run, attempt):
         value.get("source") != sha
         or value.get("run") != str(run)
         or value.get("attempt") != str(attempt)
-        or set(value.get("checks", {})) != (CHECKS | {"notification-contracts"} if type(value.get("contract_version")) is int and value["contract_version"] in (3, 4) else CHECKS)
+        or set(value.get("checks", {})) != (CHECKS | {"notification-contracts"} if type(value.get("contract_version")) is int and value["contract_version"] in (3, 4, 5) else CHECKS)
         or set(value["checks"].values()) != {"success"}
     ):
         raise Refused("missing or failed exact-revision checks")
@@ -177,16 +181,17 @@ def rehearsal_preload(payload):
 def validate_payload(payload, media_type=ARTIFACT):
     image_names, workload_names = release_sets(media_type)
     v3 = media_type == ARTIFACT_V3
-    v4 = media_type == ARTIFACT_V4
+    v4 = media_type in (ARTIFACT_V4, ARTIFACT_V5)
+    inventory = V5_VERSIONS if media_type == ARTIFACT_V5 else V4_VERSIONS
     versions = [v.get("contract_version") for v in (payload, payload.get("ci", {}))]
     if v3 or v4:
-        if any(type(n) is not int or n != (4 if v4 else 3) for n in versions):
+        if any(type(n) is not int or n != profiles.version({"release_format":media_type}) for n in versions):
             raise Refused("payload and CI must match the exact release version")
-    elif any(n in (3, 4) for n in versions):
+    elif any(n in (3, 4, 5) for n in versions):
         raise Refused("new receipt cannot use a legacy descriptor")
-    if v4 and (payload.get("kind") != "canonical" or payload.get("versions") != V4_VERSIONS):
-        raise Refused("V4 requires the canonical Contest migration inventory")
-    owner_names = set(V4_VERSIONS) if v4 else OWNERS | ({"notification"} if v3 else set())
+    if v4 and (payload.get("kind") != "canonical" or payload.get("versions") != inventory):
+        raise Refused("release requires the canonical migration inventory")
+    owner_names = set(inventory) if v4 else OWNERS | ({"notification"} if v3 else set())
     if payload.get("kind") not in {"canonical", "rehearsal"} or not SHA.fullmatch(
         payload.get("source", "")
     ):
@@ -199,7 +204,7 @@ def validate_payload(payload, media_type=ARTIFACT):
         for p in payload["images"].values()
     ):
         raise Refused("incomplete image digest set")
-    if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4}:
+    if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5}:
         observability_binding(payload)
     elif "observability" in payload:
         raise Refused("monitoring binding is outside historical v1")
@@ -230,12 +235,12 @@ def validate_payload(payload, media_type=ARTIFACT):
         "judge-worker",
         "envoy",
     }
-    if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4}:
+    if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5}:
         configured |= OBSERVABILITY
     for slot, config in payload["environments"].items():
         selected_workloads = workload_names
         if slot == "s3":
-            selected_workloads = workload_names - {"notification-service", "contest-service"}
+            selected_workloads = workload_names - {"notification-service", "contest-service", "learning-service"}
         if (
             set(config["workloads"]) != selected_workloads
             or digest(canonical(config["workloads"])) != config["digest"]
@@ -243,9 +248,9 @@ def validate_payload(payload, media_type=ARTIFACT):
             or set(config["configmaps"]) != configured
         ):
             raise Refused("incomplete environment configuration")
-        if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4} and not DIGEST.fullmatch(config.get("render", "")):
+        if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5} and not DIGEST.fullmatch(config.get("render", "")):
             raise Refused("exact v2 platform render digest required")
-        if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4} and any(
+        if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5} and any(
             set(config["files"][name]) != names
             or any(not isinstance(value, str) or len(value.encode()) > 1024 * 1024
                    for value in config["files"][name].values())
@@ -289,11 +294,11 @@ def validate_payload(payload, media_type=ARTIFACT):
         ):
             raise Refused("packaged version differs")
     if v4:
-        for owner, version in V4_VERSIONS.items():
+        for owner, version in inventory.items():
             for i in range(version + 1):
                 data = base64.b64decode(files[f"{owner}.{i}.catalog"], validate=True)
                 if not re.fullmatch(rb"[a-f0-9]{64}\n?", data):
-                    raise Refused("invalid V4 migration fingerprint")
+                    raise Refused("invalid migration fingerprint")
     if set(files) != expected:
         raise Refused("unexpected migration inventory")
     for name, sha in payload["migration_files"].items():

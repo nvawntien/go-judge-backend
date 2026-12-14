@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: problem-service
+  namespace: astracode-app
+spec:
+  ports:
+  - name: practice
+    port: 9100
+    targetPort: 9100
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: problem-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: problem-service
+        env:
+        - name: LEARNING_PRACTICE_TLS_DIR
+          value: /run/astra/competition
+        - name: LEARNING_HISTORY_CALLER_URI
+          value: spiffe://astracode/s2/learning
+        - name: LEARNING_HISTORY_LISTEN
+          value: 0.0.0.0:9100
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: submission-service
+  namespace: astracode-app
+spec:
+  ports:
+  - name: practice
+    port: 9100
+    targetPort: 9100
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: submission-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: submission-service
+        env:
+        - name: LEARNING_PRACTICE_TLS_DIR
+          value: /run/astra/competition
+        - name: LEARNING_HISTORY_CALLER_URI
+          value: spiffe://astracode/s2/learning
+        - name: LEARNING_HISTORY_LISTEN
+          value: 0.0.0.0:9100
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: envoy
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      securityContext:
+        fsGroup: 2000
+      containers:
+      - name: envoy
+        volumeMounts:
+        - name: learning-gateway
+          mountPath: /etc/learning
+          readOnly: true
+      volumes:
+      - name: learning-gateway
+        secret:
+          secretName: learning-gateway-tls
+          defaultMode: 288
