@@ -392,10 +392,11 @@ deployed acceptance. The existing standings table gets scoped minimum width
 and header padding to prevent compressed mobile columns, with no controller edit.
 
 No new environment, flag, service, migration or gateway file. Codex1/Codex2 retain
-actual rating schema/native/visibility/routes/runtime activation. Codex9 must
-provide an accepted username→canonical UUID browser contract before wiring
-`/u/{username}` (the current profile DTO omits UUID); own/canonical-ID journeys
-remain usable independently. Codex5/Codex8 retain actual safe Contest statement
+actual rating schema/native/visibility/routes/runtime activation. Public
+`/u/{username}` now consumes canonical `profile.id` from accepted Auth185's
+existing profile response and reuses ProfileRatings. An older deployed response
+without a valid id shows rating unavailable; usernames and legacy profile.rating
+never supply a fallback identity or rating. Codex5/Codex8 retain actual safe Contest statement
 and paired official Submit DTOs; no practice fallback. Notification remains off.
 
 Smoke after activation: final standings with pending rating → explicit refresh →
@@ -447,3 +448,25 @@ unauthorized statements, account/route changes, uncertain Submit → identical r
 (including post-end), read-only post-end access and no new submission after end.
 Local browser response fixtures prove source/render behavior only, not deployed
 backend acceptance, priority scheduling or runtime integration.
+
+### Public profile rating isolation
+
+The public profile retains its existing Hero, coding statistics and privacy note.
+Current Contest rating/history uses only the successful owning Auth profile UUID
+and independently rechecks rating visibility on every read. Profile success is
+not an ongoing authorization grant. Canonical identity is never sent as a caller
+credential, inferred from a username/search response or replaced with legacy
+profile.rating. Only an explicit owning unrated response can display1500.
+
+The existing credential coordinator scopes signed-in profile/stat reads; Guest
+reads remain public. Profile/account/role keys and response scope ownership hide
+old identity/rating data during route or credential retirement. No new provider,
+lookup endpoint, rating component, environment variable, flag or migration. Old
+deployments omitting id show honest unavailability until the normal Auth rollout.
+
+Smoke after actual Auth and Contest rating readiness: open an eligible public
+profile → authoritative current rating → history Next/Previous; switch viewed
+profile/account or retire credentials during reads and verify prior rating data
+disappears. Hidden profiles deny access, rating-service failure remains unavailable
+and no legacy/default rating is synthesized. Local response fixtures are separate
+from real staging evidence.
