@@ -294,6 +294,11 @@ jobs:
           bash -n infra/azure/cloud-init/install-k3s.sh
           python3 -B infra/azure/cloud-init/tests/host_fixtures.py -v
           PYTHONPATH=infra/azure/lifecycle:infra/postgres/managed:scripts/release python3 -B -m unittest discover -s infra/azure/lifecycle -p 'test_*.py'
+          # Run the real root-only installer in a disposable, offline filesystem.
+          docker run --rm --network=none --read-only --tmpfs /tmp \
+            -v "$PWD:/repo:ro" -w /repo/infra/azure/lifecycle \
+            python:3.12.12-slim@sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c \
+            python3 -B -m unittest test_contest_readers.ContestReaders.test_learning_installer_upgrade
           bash scripts/deploy-judge-node_test.sh
 
           bash infra/kafka/test-kafka-init.sh

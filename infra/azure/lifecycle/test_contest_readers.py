@@ -129,6 +129,10 @@ class ContestReaders(unittest.TestCase):
         manifest, files = package.decode(raw, package.sha(raw), SOURCE)
         self.assertEqual(manifest["formats"], package.FORMATS_V5)
         self.assertEqual(set(files), set(package.inventory(3)) | {"app/learning-bootstrap.sql"})
+
+    @unittest.skipUnless(os.geteuid() == 0, "isolated root mirror required")
+    def test_learning_installer_upgrade(self):
+        raw = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=4)
         for role in ("app", "judge"):
             with self.subTest(role=role), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
