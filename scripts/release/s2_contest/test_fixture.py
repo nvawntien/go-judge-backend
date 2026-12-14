@@ -30,16 +30,48 @@ class ClockTest(unittest.TestCase):
                 f.observation(before, end, sample, error, previous)
 
     @patch.dict(os.environ, SYSTEM_ID="123", CLOCK_PASSWORD="fixture")
-    @patch("fixture.subprocess.run")
-    def test_primary(self, run):
-        row = b"notification_db|contest_clock|123|t|1800000000000000"
-        run.return_value.stdout = row
-        self.assertEqual(f.primary(), 1800000000000000000)
+    @patch("fixture.select.select", return_value=([1], [], []))
+    @patch("fixture.subprocess.Popen")
+    def test_primary(self, run, ready):
+        row = b"notification_db|contest_clock|123|t|1800000000000000\n"
+        child = run.return_value
+        child.stdin.write.side_effect = len
+        child.stdout.read.side_effect = [row, row.replace(b"1800", b"1801")]
+        primary = f.Primary()
+        self.assertEqual(primary(), 1800000000000000000)
+        self.assertEqual(primary(), 1801000000000000000)
+        run.assert_called_once()
+        self.assertEqual(child.stdin.write.call_count, 2)
         self.assertEqual(run.call_args.kwargs["env"]["PGSSLMODE"], "verify-full")
-        for bad in (b"|f|", b"|t|"):
-            run.return_value.stdout = row.replace(b"|t|", bad).replace(b"123", b"123" if bad == b"|f|" else b"124")
+        child.stdout.read.side_effect = None
+        for bad in [row.replace(b"|t|", b"|f|"), row.replace(b"123", b"124"), row[:-1], row + row, b""]:
+            child.stdout.read.return_value = bad
             with self.assertRaises(ValueError):
-                f.primary()
+                primary()
+
+    @patch.dict(os.environ, SYSTEM_ID="123", CLOCK_PASSWORD="fixture")
+    @patch("fixture.select.select", side_effect=[([], [], []), ([1], [], [])])
+    @patch("fixture.subprocess.Popen")
+    def test_late_response_cannot_cross_sessions(self, run, ready):
+        from unittest.mock import MagicMock
+        old, new = MagicMock(), MagicMock()
+        run.side_effect = [old, new]
+        for child in (old, new):
+            child.__enter__.return_value = child
+            child.stdin.write.side_effect = len
+        new.stdout.read.return_value = b"notification_db|contest_clock|123|t|1800000000000000\n"
+        ticks = [1800000000000000000 + n for n in (-f.NS, 0, 1000000)]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(f, "CLOCK", Path(tmp)/"health"), \
+                patch.object(f, "kernel_error", return_value=1000000), \
+                patch.object(f.time, "time_ns", side_effect=ticks), \
+                patch.object(f.time, "monotonic_ns", side_effect=ticks), \
+                patch.object(f.time, "sleep", side_effect=[None, StopIteration]):
+            with self.assertRaises(StopIteration):
+                f.monitor()
+            self.assertEqual(json.loads(f.CLOCK.read_text())["CheckedAt"], f.utc(ticks[1]))
+        old.stdout.read.assert_not_called()
+        old.kill.assert_called_once()
+        new.kill.assert_called_once()
 
     def test_slow_probe_withdraws_then_recovers(self):
         start = 1770000000 * f.NS
@@ -48,7 +80,7 @@ class ClockTest(unittest.TestCase):
         ticks[3] += 400000000
         with tempfile.TemporaryDirectory() as tmp, patch.object(f, "CLOCK", Path(tmp)/"health"), \
                 patch.object(f, "kernel_error", return_value=1000000), \
-                patch.object(f, "primary", side_effect=samples), \
+                patch.object(f.Primary, "__call__", side_effect=samples), \
                 patch.object(f.time, "time_ns", side_effect=ticks), \
                 patch.object(f.time, "monotonic_ns", side_effect=ticks):
             observations = []
@@ -75,7 +107,7 @@ class ClockTest(unittest.TestCase):
         wall[-1] += wall_jump
         with tempfile.TemporaryDirectory() as tmp, patch.object(f, "CLOCK", Path(tmp)/"health"), \
                 patch.object(f, "kernel_error", return_value=1_000_000), \
-                patch.object(f, "primary", side_effect=[start, start + primary_offset]) as probe, \
+                patch.object(f.Primary, "__call__", side_effect=[start, start + primary_offset]) as probe, \
                 patch.object(f.time, "time_ns", side_effect=wall), \
                 patch.object(f.time, "monotonic_ns", side_effect=ticks), \
                 patch.object(f.time, "sleep") as pause, \
@@ -91,7 +123,7 @@ class ClockTest(unittest.TestCase):
     def test_timeout_retries_bounded_and_closed(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(f, "CLOCK", Path(tmp)/"health"), \
                 patch.object(f, "kernel_error", return_value=1000000), \
-                patch.object(f, "primary", side_effect=subprocess.TimeoutExpired("psql", .4)) as probe, \
+                patch.object(f.Primary, "__call__", side_effect=subprocess.TimeoutExpired("psql", .4)) as probe, \
                 patch.object(f.time, "sleep") as pause:
             with self.assertRaises(SystemExit):
                 f.monitor()

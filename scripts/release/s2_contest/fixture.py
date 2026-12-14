@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import select
 import socketserver
 import subprocess
 import sys
@@ -34,21 +35,42 @@ def kernel_error():
     return max(t.maxerror, t.esterror) * 1000
 
 
-def primary():
-    env = dict(PATH="/usr/local/bin:/usr/bin:/bin", PGHOST="postgres.astracode-app.svc",
-               PGUSER="contest_clock", PGDATABASE="notification_db", PGSSLMODE="verify-full",
-               PGSSLROOTCERT="/trust/ca.crt", PGPASSWORD=os.environ["CLOCK_PASSWORD"],
-               PGOPTIONS="-c statement_timeout=200 -c search_path=pg_catalog")
-    sql = """SELECT current_database(),current_user,astra_control.target_id(),
-      NOT pg_is_in_recovery() AND current_setting('transaction_read_only')='off',
-      (extract(epoch from clock_timestamp())*1000000)::bigint"""
-    result = subprocess.run(["psql", "-XAtqw", "-v", "ON_ERROR_STOP=1", "-c", sql],
-                            env=env, timeout=.4, capture_output=True, check=True)
-    db, user, ident, writable, micros = result.stdout.decode().strip().split("|")
-    if (db != "notification_db" or user != "contest_clock" or writable != "t"
-            or not re.fullmatch("[0-9]{1,20}", ident) or ident != os.environ["SYSTEM_ID"]):
-        raise ValueError("wrong primary")
-    return int(micros) * 1000
+class Primary:
+    """One outstanding query. Discard the whole session on a missed response."""
+    process = None
+
+    def close(self):
+        if self.process is not None:
+            with self.process as child:
+                child.kill()
+            self.process = None
+
+    def __call__(self):
+        deadline = time.monotonic() + .4
+        if self.process is None:
+            env = dict(PATH="/usr/local/bin:/usr/bin:/bin", PGHOST="postgres.astracode-app.svc",
+                       PGUSER="contest_clock", PGDATABASE="notification_db", PGSSLMODE="verify-full",
+                       PGSSLROOTCERT="/trust/ca.crt", PGPASSWORD=os.environ["CLOCK_PASSWORD"],
+                       PGOPTIONS="-c statement_timeout=200 -c search_path=pg_catalog")
+            self.process = subprocess.Popen(
+                ["psql", "-XAtqw", "-v", "ON_ERROR_STOP=1"], env=env, bufsize=0,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        child = self.process
+        sql = b"""SELECT current_database(),current_user,astra_control.target_id(),
+          NOT pg_is_in_recovery() AND current_setting('transaction_read_only')='off',
+          (extract(epoch from clock_timestamp())*1000000)::bigint;\n"""
+        if child.stdin.write(sql) != len(sql):
+            raise ValueError("incomplete query")
+        if not select.select([child.stdout], [], [], max(0, deadline - time.monotonic()))[0]:
+            raise SlowSample("probe deadline exceeded")
+        row = child.stdout.read(256)
+        if not row.endswith(b"\n") or row.count(b"\n") != 1:
+            raise ValueError("invalid primary response")
+        db, user, ident, writable, micros = row.decode().strip().split("|")
+        if (db != "notification_db" or user != "contest_clock" or writable != "t"
+                or not re.fullmatch("[0-9]{1,20}", ident) or ident != os.environ["SYSTEM_ID"]):
+            raise ValueError("wrong primary")
+        return int(micros) * 1000
 
 
 def utc(ns):
@@ -80,6 +102,14 @@ def observation(before, after, sample, error, previous):
 
 
 def monitor():
+    probe = Primary()
+    try:
+        monitor_primary(probe)
+    finally:
+        probe.close()
+
+
+def monitor_primary(primary):
     previous = None
     misses = 0
     tmp = CLOCK.with_suffix(".new")
@@ -100,6 +130,7 @@ def monitor():
             # across independent probes and never extend its validity.
             CLOCK.unlink(missing_ok=True)
             tmp.unlink(missing_ok=True)
+            primary.close()
             misses += 1
             if misses >= 3:
                 raise SystemExit("clock probe deadline repeatedly exceeded") from None

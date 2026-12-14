@@ -8554,12 +8554,12 @@ spec:
       \ && object.metadata.labels[\"astracode.io/template\"] in [\"auth-service\"\
       , \"problem-service\", \"submission-service\", \"website\", \"envoy\", \"judge-worker\"\
       , \"postgres\", \"redis\", \"kafka\", \"minio\", \"alloy\", \"victorialogs\"\
-      , \"prometheus\", \"grafana\", \"notification-service\"] && object.metadata.labels\
-      \ == oldObject.metadata.labels && has(object.metadata.ownerReferences) && has(oldObject.metadata.ownerReferences)\
-      \ && object.metadata.ownerReferences == oldObject.metadata.ownerReferences &&\
-      \ oldObject.metadata.ownerReferences.exists(r, r.kind == \"Deployment\"\n\n\
-      \  && r.name == object.metadata.labels[\"astracode.io/template\"] && has(r.controller)\
-      \ && r.controller)\n&& has(object.spec.replicas) && has(oldObject.spec.replicas)\
+      , \"prometheus\", \"grafana\", \"notification-service\", \"contest-service\"\
+      ] && object.metadata.labels == oldObject.metadata.labels && has(object.metadata.ownerReferences)\
+      \ && has(oldObject.metadata.ownerReferences) && object.metadata.ownerReferences\
+      \ == oldObject.metadata.ownerReferences && oldObject.metadata.ownerReferences.exists(r,\
+      \ r.kind == \"Deployment\"\n\n  && r.name == object.metadata.labels[\"astracode.io/template\"\
+      ] && has(r.controller) && r.controller)\n&& has(object.spec.replicas) && has(oldObject.spec.replicas)\
       \ && object.spec.replicas >= 0 && object.spec.replicas <= oldObject.spec.replicas\
       \ && object.spec.template == oldObject.spec.template && object.spec.selector\
       \ == oldObject.spec.selector && has(object.spec.minReadySeconds) == has(oldObject.spec.minReadySeconds)\

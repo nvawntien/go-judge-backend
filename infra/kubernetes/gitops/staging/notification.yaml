@@ -407,7 +407,7 @@ spec:
           secretName: notification-ticket-key
       - name: fixture
         configMap:
-          name: contest-fixture-81db8a993493ae48
+          name: contest-fixture-412ee6849f962c68
       - name: clock-ca
         secret:
           secretName: postgres-public-ca
@@ -947,7 +947,7 @@ template:
         secretName: notification-ticket-key
     - name: fixture
       configMap:
-        name: contest-fixture-81db8a993493ae48
+        name: contest-fixture-412ee6849f962c68
     - name: clock-ca
       secret:
         secretName: postgres-public-ca
@@ -1408,59 +1408,72 @@ data:
   fixture.py: "\"\"\"Isolated S2 operator fixture. Run each mode in a separate unprivileged\
     \ container.\"\"\"\nimport ctypes\nimport datetime as dt\nimport hashlib\nimport\
     \ json\nimport os\nfrom pathlib import Path\nimport platform\nimport re\nimport\
-    \ socketserver\nimport subprocess\nimport sys\nimport time\n\nCLOCK = Path(\"\
-    /health/primary.json\")\nSENDER = b\"contest@s2.invalid\"\nCOHORT = {b\"contest-%02d@s2.invalid\"\
-    \ % n for n in range(1, 61)}\nNS = 1_000_000_000\n\n\nclass Timex(ctypes.Structure):\n\
-    \    # Linux x86_64 struct timex, zero modes means query only.\n    _fields_ =\
-    \ [(\"modes\", ctypes.c_uint), (\"offset\", ctypes.c_long),\n                (\"\
-    freq\", ctypes.c_long), (\"maxerror\", ctypes.c_long),\n                (\"esterror\"\
-    , ctypes.c_long), (\"status\", ctypes.c_int),\n                (\"unused\", ctypes.c_byte\
-    \ * 256)]\n\n\ndef kernel_error():\n    t = Timex()\n    if (platform.machine()\
-    \ != \"x86_64\" or ctypes.CDLL(None).adjtimex(ctypes.byref(t)) != 0\n        \
-    \    or t.status & 0x40 or t.maxerror <= 0 or t.esterror < 0):\n        raise\
-    \ ValueError(\"unbounded kernel clock\")\n    return max(t.maxerror, t.esterror)\
-    \ * 1000\n\n\ndef primary():\n    env = dict(PATH=\"/usr/local/bin:/usr/bin:/bin\"\
-    , PGHOST=\"postgres.astracode-app.svc\",\n               PGUSER=\"contest_clock\"\
-    , PGDATABASE=\"notification_db\", PGSSLMODE=\"verify-full\",\n               PGSSLROOTCERT=\"\
-    /trust/ca.crt\", PGPASSWORD=os.environ[\"CLOCK_PASSWORD\"],\n               PGOPTIONS=\"\
-    -c statement_timeout=200 -c search_path=pg_catalog\")\n    sql = \"\"\"SELECT\
-    \ current_database(),current_user,astra_control.target_id(),\n      NOT pg_is_in_recovery()\
-    \ AND current_setting('transaction_read_only')='off',\n      (extract(epoch from\
-    \ clock_timestamp())*1000000)::bigint\"\"\"\n    result = subprocess.run([\"psql\"\
-    , \"-XAtqw\", \"-v\", \"ON_ERROR_STOP=1\", \"-c\", sql],\n                   \
-    \         env=env, timeout=.4, capture_output=True, check=True)\n    db, user,\
-    \ ident, writable, micros = result.stdout.decode().strip().split(\"|\")\n    if\
-    \ (db != \"notification_db\" or user != \"contest_clock\" or writable != \"t\"\
-    \n            or not re.fullmatch(\"[0-9]{1,20}\", ident) or ident != os.environ[\"\
-    SYSTEM_ID\"]):\n        raise ValueError(\"wrong primary\")\n    return int(micros)\
-    \ * 1000\n\n\ndef utc(ns):\n    return dt.datetime.fromtimestamp(ns / NS, dt.timezone.utc).isoformat(timespec=\"\
-    microseconds\")\n\n\nclass SlowSample(ValueError):\n    \"\"\"A single probe exceeded\
-    \ its timing budget.\"\"\"\n\n\ndef observation(before, after, sample, error,\
-    \ previous):\n    start, mono = before\n    end, finish = after\n    if (finish\
-    \ <= mono or end <= start or error <= 0\n            or abs((end - start) - (finish\
-    \ - mono)) > 2_000_000):\n        raise ValueError(\"clock discontinuity\")\n\
-    \    if previous:\n        last, prior = previous\n        if (sample <= last\
-    \ or start <= prior[0] or mono <= prior[1]\n                or abs(start - prior[0]\
-    \ - (mono - prior[1])) > 2_000_000):\n            raise ValueError(\"regression\"\
-    )\n    if finish - mono > 400_000_000:\n        raise SlowSample(\"probe deadline\
-    \ exceeded\")\n    # Include both ends of the measured interval and 10ms for drift\
-    \ and rounding.\n    skew = max(abs(sample - start), abs(sample - end)) + error\
-    \ + 10_000_000\n    if skew > 500_000_000:\n        raise ValueError(\"skew budget\
-    \ exceeded\")\n    return dict(CheckedAt=utc(sample), ValidUntil=utc(sample +\
-    \ 5 * NS), Skew=skew)\n\n\ndef monitor():\n    previous = None\n    misses = 0\n\
-    \    tmp = CLOCK.with_suffix(\".new\")\n    CLOCK.unlink(missing_ok=True)\n  \
-    \  while True:\n        try:\n            error = kernel_error()\n           \
-    \ before = time.time_ns(), time.monotonic_ns()\n            sample = primary()\n\
-    \            after = time.time_ns(), time.monotonic_ns()\n            record =\
-    \ observation(before, after, sample, max(error, kernel_error()), previous)\n \
-    \           tmp.write_text(json.dumps(record))\n            tmp.replace(CLOCK)\n\
-    \            previous = sample, after\n            misses = 0\n        except\
-    \ (subprocess.TimeoutExpired, SlowSample):\n            # Withdraw evidence immediately.\
-    \ Keep the last good monotonic anchor\n            # across independent probes\
-    \ and never extend its validity.\n            CLOCK.unlink(missing_ok=True)\n\
-    \            tmp.unlink(missing_ok=True)\n            misses += 1\n          \
-    \  if misses >= 3:\n                raise SystemExit(\"clock probe deadline repeatedly\
-    \ exceeded\") from None\n        except Exception:\n            CLOCK.unlink(missing_ok=True)\n\
+    \ select\nimport socketserver\nimport subprocess\nimport sys\nimport time\n\n\
+    CLOCK = Path(\"/health/primary.json\")\nSENDER = b\"contest@s2.invalid\"\nCOHORT\
+    \ = {b\"contest-%02d@s2.invalid\" % n for n in range(1, 61)}\nNS = 1_000_000_000\n\
+    \n\nclass Timex(ctypes.Structure):\n    # Linux x86_64 struct timex, zero modes\
+    \ means query only.\n    _fields_ = [(\"modes\", ctypes.c_uint), (\"offset\",\
+    \ ctypes.c_long),\n                (\"freq\", ctypes.c_long), (\"maxerror\", ctypes.c_long),\n\
+    \                (\"esterror\", ctypes.c_long), (\"status\", ctypes.c_int),\n\
+    \                (\"unused\", ctypes.c_byte * 256)]\n\n\ndef kernel_error():\n\
+    \    t = Timex()\n    if (platform.machine() != \"x86_64\" or ctypes.CDLL(None).adjtimex(ctypes.byref(t))\
+    \ != 0\n            or t.status & 0x40 or t.maxerror <= 0 or t.esterror < 0):\n\
+    \        raise ValueError(\"unbounded kernel clock\")\n    return max(t.maxerror,\
+    \ t.esterror) * 1000\n\n\nclass Primary:\n    \"\"\"One outstanding query. Discard\
+    \ the whole session on a missed response.\"\"\"\n    process = None\n\n    def\
+    \ close(self):\n        if self.process is not None:\n            with self.process\
+    \ as child:\n                child.kill()\n            self.process = None\n\n\
+    \    def __call__(self):\n        deadline = time.monotonic() + .4\n        if\
+    \ self.process is None:\n            env = dict(PATH=\"/usr/local/bin:/usr/bin:/bin\"\
+    , PGHOST=\"postgres.astracode-app.svc\",\n                       PGUSER=\"contest_clock\"\
+    , PGDATABASE=\"notification_db\", PGSSLMODE=\"verify-full\",\n               \
+    \        PGSSLROOTCERT=\"/trust/ca.crt\", PGPASSWORD=os.environ[\"CLOCK_PASSWORD\"\
+    ],\n                       PGOPTIONS=\"-c statement_timeout=200 -c search_path=pg_catalog\"\
+    )\n            self.process = subprocess.Popen(\n                [\"psql\", \"\
+    -XAtqw\", \"-v\", \"ON_ERROR_STOP=1\"], env=env, bufsize=0,\n                stdin=subprocess.PIPE,\
+    \ stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)\n        child = self.process\n\
+    \        sql = b\"\"\"SELECT current_database(),current_user,astra_control.target_id(),\n\
+    \          NOT pg_is_in_recovery() AND current_setting('transaction_read_only')='off',\n\
+    \          (extract(epoch from clock_timestamp())*1000000)::bigint;\\n\"\"\"\n\
+    \        if child.stdin.write(sql) != len(sql):\n            raise ValueError(\"\
+    incomplete query\")\n        if not select.select([child.stdout], [], [], max(0,\
+    \ deadline - time.monotonic()))[0]:\n            raise SlowSample(\"probe deadline\
+    \ exceeded\")\n        row = child.stdout.read(256)\n        if not row.endswith(b\"\
+    \\n\") or row.count(b\"\\n\") != 1:\n            raise ValueError(\"invalid primary\
+    \ response\")\n        db, user, ident, writable, micros = row.decode().strip().split(\"\
+    |\")\n        if (db != \"notification_db\" or user != \"contest_clock\" or writable\
+    \ != \"t\"\n                or not re.fullmatch(\"[0-9]{1,20}\", ident) or ident\
+    \ != os.environ[\"SYSTEM_ID\"]):\n            raise ValueError(\"wrong primary\"\
+    )\n        return int(micros) * 1000\n\n\ndef utc(ns):\n    return dt.datetime.fromtimestamp(ns\
+    \ / NS, dt.timezone.utc).isoformat(timespec=\"microseconds\")\n\n\nclass SlowSample(ValueError):\n\
+    \    \"\"\"A single probe exceeded its timing budget.\"\"\"\n\n\ndef observation(before,\
+    \ after, sample, error, previous):\n    start, mono = before\n    end, finish\
+    \ = after\n    if (finish <= mono or end <= start or error <= 0\n            or\
+    \ abs((end - start) - (finish - mono)) > 2_000_000):\n        raise ValueError(\"\
+    clock discontinuity\")\n    if previous:\n        last, prior = previous\n   \
+    \     if (sample <= last or start <= prior[0] or mono <= prior[1]\n          \
+    \      or abs(start - prior[0] - (mono - prior[1])) > 2_000_000):\n          \
+    \  raise ValueError(\"regression\")\n    if finish - mono > 400_000_000:\n   \
+    \     raise SlowSample(\"probe deadline exceeded\")\n    # Include both ends of\
+    \ the measured interval and 10ms for drift and rounding.\n    skew = max(abs(sample\
+    \ - start), abs(sample - end)) + error + 10_000_000\n    if skew > 500_000_000:\n\
+    \        raise ValueError(\"skew budget exceeded\")\n    return dict(CheckedAt=utc(sample),\
+    \ ValidUntil=utc(sample + 5 * NS), Skew=skew)\n\n\ndef monitor():\n    probe =\
+    \ Primary()\n    try:\n        monitor_primary(probe)\n    finally:\n        probe.close()\n\
+    \n\ndef monitor_primary(primary):\n    previous = None\n    misses = 0\n    tmp\
+    \ = CLOCK.with_suffix(\".new\")\n    CLOCK.unlink(missing_ok=True)\n    while\
+    \ True:\n        try:\n            error = kernel_error()\n            before\
+    \ = time.time_ns(), time.monotonic_ns()\n            sample = primary()\n    \
+    \        after = time.time_ns(), time.monotonic_ns()\n            record = observation(before,\
+    \ after, sample, max(error, kernel_error()), previous)\n            tmp.write_text(json.dumps(record))\n\
+    \            tmp.replace(CLOCK)\n            previous = sample, after\n      \
+    \      misses = 0\n        except (subprocess.TimeoutExpired, SlowSample):\n \
+    \           # Withdraw evidence immediately. Keep the last good monotonic anchor\n\
+    \            # across independent probes and never extend its validity.\n    \
+    \        CLOCK.unlink(missing_ok=True)\n            tmp.unlink(missing_ok=True)\n\
+    \            primary.close()\n            misses += 1\n            if misses >=\
+    \ 3:\n                raise SystemExit(\"clock probe deadline repeatedly exceeded\"\
+    ) from None\n        except Exception:\n            CLOCK.unlink(missing_ok=True)\n\
     \            tmp.unlink(missing_ok=True)\n            raise SystemExit(\"clock\
     \ unavailable\") from None\n        time.sleep(1)\n\n\nclass Sink(socketserver.StreamRequestHandler):\n\
     \    timeout = 3\n\n    def line(self):\n        data = self.rfile.readline(4096)\n\
@@ -1494,7 +1507,7 @@ data:
     \ as server:\n            server.receipts = Path(\"/receipts\")\n            server.serve_forever()\n\
     \    else:\n        raise SystemExit(2)\n"
 metadata:
-  name: contest-fixture-81db8a993493ae48
+  name: contest-fixture-412ee6849f962c68
   namespace: astracode-app
   annotations:
     argocd.argoproj.io/sync-wave: '-5'
