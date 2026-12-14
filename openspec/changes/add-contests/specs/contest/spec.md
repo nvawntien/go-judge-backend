@@ -120,3 +120,72 @@ Contest SHALL support authorized contest management, confirmed DSA selection and
 #### Scenario: Notification dependency unavailable
 - **WHEN** Contest management and participation dependencies are ready but reminder delivery is not
 - **THEN** independent Contest functionality remains usable and reminder execution remains disabled.
+
+### Requirement: Registered read-only statement access from contest start
+
+Registered participants SHALL receive read-only access to the selected confirmed Contest problem statements from starts_at inclusive, including after ends_at, subject on every read to current authentication, account eligibility and owning Problem restrictions. No automatic post-contest statement expiry SHALL be required for this release. Unregistered users SHALL NOT receive reserved statements. Statement access SHALL NOT depend on standings finalization or rating completion. This permission SHALL NOT automatically publish or unhide problems, expose official testcases or reference solutions, or authorize practice submissions against hidden Contest problems.
+
+#### Scenario: Statement access at the start and after the end
+- **WHEN** a currently authenticated eligible registered participant requests a selected statement at starts_at or after ends_at
+- **THEN** read-only access remains allowed by the Contest boundary, with current account and owning Problem restrictions checked separately on every read.
+
+#### Scenario: Early, unregistered or unselected access
+- **WHEN** access is before starts_at, the user is unregistered or the problem is not selected in the current confirmed schedule
+- **THEN** Contest denies statement authority, regardless of supplied staff role or pending schedule selections.
+
+#### Scenario: Read-only access does not extend submission admission
+- **WHEN** a registered participant reads a statement after ends_at
+- **THEN** new Contest submissions remain denied by the exclusive-end rule while previously admitted operations may recover or complete their original binding; hidden-problem practice is not authorized by statement access.
+### Requirement: Whole-manifest Submission finalization cutoff
+Standings finalization SHALL use one durable owning observation of the complete closed admitted set with immutable identity and cutoff. The same request SHALL reject changed membership or admission evidence and recover the original completed snapshot. Unknown, unfinished or nonterminal operations SHALL remain pending. Later rejudges SHALL NOT silently rewrite that snapshot or freeze normal judging; Contest SHALL retain resulting differences as explicit correction work.
+
+#### Scenario: More than one retrieval chunk
+- **WHEN** a closed admitted set requires multiple bounded reads
+- **THEN** all rows come from the same owning observation and independent batch evidence cannot authorize finality
+
+#### Scenario: Pending and retry
+- **WHEN** any admitted operation is unknown, unfinished or nonterminal
+- **THEN** no completed snapshot is returned and the same request can retry without changing its manifest
+
+#### Scenario: Completed replay after rejudge
+- **WHEN** the same completed request is repeated after a newer applicable attempt
+- **THEN** the original snapshot identity, cutoff and rows are returned and newer facts remain separate correction work
+
+#### Scenario: Empty closed manifest
+- **WHEN** the complete closed admitted set is empty
+- **THEN** finality still requires one durable owning snapshot for that empty set
+
+### Requirement: Authorized Contest statement and submission
+Registered verified participants SHALL receive only safe owning statements after authoritative access begins, bound to current confirmed Contest reservation and membership. Before-start, stale/foreign/deleted/non-DSA and unavailable authority SHALL deny access; ordinary practice visibility SHALL remain unchanged. Registered participant read-only access SHALL persist from starts_at inclusive without automatic expiry, including after end, with fresh current Auth and Problem restrictions on every read. New submissions SHALL retain the exclusive ends_at boundary; statement access SHALL NOT authorize hidden-problem practice.
+#### Scenario: Contest submission retry
+- **WHEN** a verified participant repeats the identical canonical Contest operation and payload
+- **THEN** the original numeric Submission and Attempt identity are recovered without duplicate judging, while changed binding or partial/invalid Contest fields fail without practice fallback
+#### Scenario: Statement privacy
+- **WHEN** a registered participant obtains an authorized statement
+- **THEN** only the safe public statement fields and public examples are returned, without official testcase data, private storage, reference source or reservation credentials
+
+### Requirement: Official Contest judging priority
+Verified admitted official Contest submissions SHALL receive preferential dispatch over ordinary practice during competition workload, using durable authoritative classification and existing transactional Outbox/Worker execution. Normal jobs SHALL make bounded progress; otherwise idle capacity SHALL be borrowable and reclaimed only as running jobs complete. Shared RunCode SHALL NOT exhaust reserved Contest execution capacity. Total executor/sandbox limits SHALL remain enforced.
+#### Scenario: Mixed backlog
+- **WHEN** Normal backlog saturates execution and verified Contest jobs arrive
+- **THEN** available capacity preferentially dispatches Contest work while Normal retains bounded progress without preemption
+#### Scenario: Trusted durable classification
+- **WHEN** an admitted original Contest attempt is retried or remains outstanding after end
+- **THEN** its persisted lane and original identity remain, while forged browser priority cannot promote a job
+#### Scenario: Runtime acceptance
+- **WHEN** the integrated scheduler is evaluated under the same mixed workload
+- **THEN** Contest and Practice queue wait p50/p95/p99, recovery/rebalance and shared resource bounds are measured before priority acceptance is claimed
+
+### Requirement: Isolated local demonstration
+The standard Contest build SHALL require four problems and a fixed 90-minute window. An explicitly selected local demonstration build SHALL create three-minute rounds, preserve existing 90-minute schedules and apply the same authoritative admission, reservation, scoring and closure rules. Browser requests SHALL NOT select the duration.
+
+#### Scenario: Short local round ends
+- **WHEN** a registered learner attempts a new submission at the end of a local demonstration round
+- **THEN** the owning server rejects new admission and reconciles existing operations using the normal finalization process
+
+### Requirement: Explicit practice publication
+After finalization, Contest administration SHALL offer individual publication of selected problems through the existing Problem publication API. Problem SHALL retain authorization and editorial restrictions. Neither a statement read nor a rating application grants publication permission.
+
+#### Scenario: Administrator publishes a finished round problem
+- **WHEN** an administrator publishes a selected problem on a finished contest and Problem accepts the mutation
+- **THEN** ordinary practice visibility applies and the website confirms that problem independently of the other selections

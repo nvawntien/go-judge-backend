@@ -18,7 +18,8 @@ func TestEmailSelectionRequiresExplicitDeliverySchema(t *testing.T) {
 		{"true", "4", "inbox,realtime", false},
 		{"true", "5", "", false},
 		{"true", "05", "inbox,realtime", false},
-		{"true", "6", "inbox,realtime", false},
+		{"true", "6", "inbox,realtime", true},
+		{"true", "7", "inbox,realtime", false},
 		{"TRUE", "5", "inbox,realtime", false},
 	} {
 		env := map[string]string{"NOTIFICATION_SCHEMA_VERSION": trial.schema, "NOTIFICATION_ENABLE_EMAIL": trial.flag, "NOTIFICATION_ENABLE_FEATURES": trial.features}

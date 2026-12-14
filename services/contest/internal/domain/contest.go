@@ -1,6 +1,17 @@
 package domain
 
-import "time"
+import (
+	"go-judge-system/pkg/contestwindow"
+	"time"
+)
+
+// ContestDuration is the fixed product window for this release. Transports must
+// use the owning schedule constructor rather than select their own duration.
+const ContestDuration = contestwindow.Duration
+
+func NewSchedule(startsAt time.Time, problemIDs []int64) Schedule {
+	return Schedule{StartsAt: startsAt.UTC(), EndsAt: startsAt.Add(ContestDuration).UTC(), ProblemIDs: append([]int64(nil), problemIDs...)}
+}
 
 type Schedule struct {
 	Revision   int64
@@ -11,6 +22,7 @@ type Schedule struct {
 
 type Intent struct {
 	OperationID string
+	SchedulerID string
 	Schedule    Schedule
 }
 
@@ -24,12 +36,14 @@ type ReservationEvidence struct {
 }
 
 type Contest struct {
-	ID                       string
-	CurrentRevision          int64
-	Pending                  *Intent
-	LastConfirmedOperationID string
-	AdmissionClosedAt        time.Time
-	FinalizationRequestID    string
+	ID                        string
+	CurrentRevision           int64
+	Pending                   *Intent
+	LastConfirmedOperationID  string
+	AdmissionClosedAt         time.Time
+	FinalizationRequestID     string
+	SchedulerIDs              []string
+	SchedulerEvidenceComplete bool
 }
 
 type Registration struct {

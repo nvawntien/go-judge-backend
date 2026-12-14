@@ -11,6 +11,7 @@ import (
 	pkgmiddleware "go-judge-system/pkg/middleware"
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/problem/internal/adapter/inbound/http/handler"
+	userproblem "go-judge-system/services/problem/internal/adapter/inbound/http/handler/user/problem"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
@@ -25,6 +26,18 @@ type Router struct {
 	adminHandler   *handler.AdminHandler
 	authMiddleware gin.HandlerFunc
 	server         *http.Server
+	statement      *userproblem.ContestStatementHandler
+	routesSet      bool
+}
+
+// ConfigureContestStatement is a startup-only binding. The caller supplies the
+// owning use case after authenticated native authorities and schema are ready.
+func (r *Router) ConfigureContestStatement(usecase userproblem.ContestStatementUseCase) error {
+	if r == nil || r.routesSet || usecase == nil || r.statement != nil {
+		return errors.New("contest statement binding requires an unconfigured router before startup")
+	}
+	r.statement = userproblem.NewContestStatementHandler(usecase)
+	return nil
 }
 
 func NewRouter(
@@ -57,6 +70,7 @@ func NewRouterWithMetrics(userHandler *handler.UserHandler,
 }
 
 func (r *Router) SetupRoutes() {
+	r.routesSet = true
 	// Health check — used by Docker HEALTHCHECK / K8s probes
 	r.engine.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
@@ -74,6 +88,11 @@ func (r *Router) SetupRoutes() {
 	{
 		my.GET("/problems", isUser, r.userHandler.ListMyProblems.Handle)
 	}
+	// The default nil handler fails closed with 503. Practice visibility and
+	// existing discovery routes retain their independent restrictions.
+	v1.GET("/contests/:contest_id/problems/:problem_id/statement", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+	}, r.authMiddleware, isUser, r.statement.Handle)
 
 	// Admin routes
 	admin := v1.Group("/admin")

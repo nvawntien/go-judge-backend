@@ -119,7 +119,8 @@ function standing(raw: unknown): ContestStanding {
       problem_id: decimal(problem.problem_id),
       solved: boolean(problem.solved),
       wrong_attempts: integer(problem.wrong_attempts),
-      pending: boolean(problem.pending),
+      pending:
+        typeof problem.pending === 'boolean' ? problem.pending : integer(problem.pending) > 0,
       penalty_minutes: integer(problem.penalty_minutes),
     };
   });

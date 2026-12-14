@@ -121,6 +121,13 @@ expect_rejected_before_cli() {
   [[ ! -s "$MOCK_LOG" ]] || fail "$name reached Kafka CLI before rejection"
 }
 
+expect_rejected_before_cli contest-plaintext env KAFKA_CONTEST_TOPICS=true KAFKA_TLS_ENABLED=false
+: >"$MOCK_LOG"
+run_init env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$COMMAND_CONFIG" KAFKA_CONTEST_TOPICS=true || fail "Contest TLS run failed"
+for topic in judge.submission.jobs.contest astracode.contest.events astracode.submission.events; do
+  grep -Fq "|--command-config|$COMMAND_CONFIG|--create|--if-not-exists|--topic|$topic|" "$MOCK_LOG" || fail "missing authenticated Contest topic"
+done
+
 expect_rejected_before_cli missing-config env KAFKA_TLS_ENABLED=true KAFKA_COMMAND_CONFIG="$TEMP_DIR/missing.properties"
 expect_rejected_before_cli malformed-boolean env -u KAFKA_COMMAND_CONFIG KAFKA_TLS_ENABLED=yes
 grep -Fq 'KAFKA_TLS_ENABLED must be true or false.' "$TEMP_DIR/malformed-boolean.out" || fail "malformed boolean was not rejected by init validation"

@@ -15,6 +15,7 @@ import (
 )
 
 type Server struct {
+	public    *PublicUserServer
 	ready     chan struct{}
 	readyOnce sync.Once
 	server    *googlegrpc.Server
@@ -31,7 +32,7 @@ func NewServerWithMetrics(cfg config.ServerConfig, publicUserServer *PublicUserS
 		sharedgrpc.WithStreamServerInterceptor(sharedgrpc.StreamServerObservability(log, "auth-service", registry)),
 	)
 	authv1.RegisterPublicUserServiceServer(grpcServer, publicUserServer)
-	return &Server{ready: make(chan struct{}), server: grpcServer, address: cfg.ListenAddress(cfg.GRPCPort)}
+	return &Server{public: publicUserServer, ready: make(chan struct{}), server: grpcServer, address: cfg.ListenAddress(cfg.GRPCPort)}
 }
 
 func (s *Server) Start() error {
@@ -55,3 +56,7 @@ func (s *Server) Stop() {
 }
 
 func (s *Server) Ready() <-chan struct{} { return s.ready }
+
+func (s *Server) ServeStatementLookup(addr, dir, caller string) (func(), error) {
+	return sharedgrpc.ServeWorkload(addr, dir, map[string]string{authv1.PublicUserService_ResolvePublicUser_FullMethodName: caller}, func(reg googlegrpc.ServiceRegistrar) { authv1.RegisterPublicUserServiceServer(reg, s.public) })
+}

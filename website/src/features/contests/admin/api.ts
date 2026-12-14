@@ -72,8 +72,15 @@ export const adminContestApi = {
   async get(id: string, options: MutationOptions) {
     return parseAdminContest(await apiRequest<unknown>(path(id), options), id);
   },
-  async rename(id: string, title: string, revision: string, options: MutationOptions) {
+  async rename(
+    id: string,
+    title: string,
+    revision: string,
+    options: MutationOptions,
+    startsAt?: string,
+  ) {
     const body = {
+      ...(startsAt ? { starts_at: startsAt } : {}),
       title: contestTitle(title),
       expected_revision: parseContestInteger(revision, true),
     };

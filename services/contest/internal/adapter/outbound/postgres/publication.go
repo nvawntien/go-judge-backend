@@ -95,6 +95,19 @@ func (p *Publisher) Finalization(ctx context.Context, tx *sql.Tx, v domain.Final
 	}
 	return p.store.Enqueue(ctx, tx, prepared)
 }
+
+// RatingCompletion emits the existing combined fact only inside the transaction
+// committing the complete normal rating application and immutable user history.
+func (p *Publisher) RatingCompletion(ctx context.Context, tx *sql.Tx, v domain.RatingApplication) error {
+	if tx == nil || v.StandingsRevision <= 0 || !domain.IsCanonicalUUID(v.ID) || !domain.IsCanonicalUUID(v.RatingInputID) {
+		return application.ErrInvalid
+	}
+	prepared, err := p.prepare("astracode.contest.finished.v1", v.ContestID, v.FactID, v.PublicationID, v.AppliedAt, map[string]string{"contest_id": v.ContestID, "standings_revision": strconv.FormatInt(v.StandingsRevision, 10), "rating_application_id": v.ID, "rating_input_id": v.RatingInputID})
+	if err != nil {
+		return err
+	}
+	return p.store.Enqueue(ctx, tx, prepared)
+}
 func (p *Publisher) prepareRegistration(v domain.RegistrationPublication, id string) (outbox.Prepared, error) {
 	return p.prepare(registeredType, v.ContestID, v.Registration.ID, id, v.OccurredAt, map[string]string{"contest_id": v.ContestID, "user_id": v.Registration.UserID})
 }

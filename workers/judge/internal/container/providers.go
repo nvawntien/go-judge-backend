@@ -3,6 +3,7 @@ package container
 import (
 	"context"
 	"fmt"
+	"go-judge-system/workers/judge/internal/application/dispatch"
 	"os"
 	"strings"
 	"time"
@@ -70,7 +71,8 @@ var InboundProviderSet = wire.NewSet(
 	wire.Bind(new(inbound.ProcessJudgeJobUseCase), new(*judgeuc.ProcessJudgeJobUseCase)),
 	kafkain.NewDLTPublisher,
 	kafkain.NewJudgeJobConsumer,
-	grpchandler.NewRunCodeHandler,
+	ProvideWorkerPool,
+	grpchandler.NewSharedRunCodeHandler,
 	grpcin.NewJudgeServer,
 	grpcin.NewServerWithMetrics,
 )
@@ -189,4 +191,8 @@ func ProvideMetricsServer(cfg *config.Config, registry *metrics.Registry) *metri
 		return kafka.ReadOwnLag(ctx, cfg.Kafka, "judge.submission.jobs")
 	}})
 	return server
+}
+
+func ProvideWorkerPool(consumer *kafkain.JudgeJobConsumer) *dispatch.Pool {
+	return consumer.SharedPool()
 }

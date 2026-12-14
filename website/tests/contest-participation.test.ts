@@ -425,3 +425,128 @@ it('keeps same-actor draft source through foreground retirement without exposing
   await lease({});
   expect(view!.container.querySelector('textarea')?.value).toBe('// unsaved own code');
 });
+it('warns before reload while an original operation is unresolved and explains its mounted lifetime', async () => {
+  const original = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation((p, o) =>
+    o?.method === 'POST' ? Promise.resolve(response(null, 503)) : original(p, o),
+  );
+  await mount();
+  await click('Submit to Contest');
+  expect(text()).toContain('Leaving or reloading loses this workspace');
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(true);
+  expect(posts()).toHaveLength(1);
+});
+it('cancels ordinary link navigation without replacing or replaying the original operation', async () => {
+  const original = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation((p, o) =>
+    o?.method === 'POST' ? Promise.resolve(response(null, 503)) : original(p, o),
+  );
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  await mount();
+  await click('Submit to Contest');
+  const link = view!.container.querySelector('a')!,
+    downstream = vi.fn();
+  link.addEventListener('click', downstream);
+  const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+  await act(async () => {
+    link.dispatchEvent(event);
+  });
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(event.defaultPrevented).toBe(true);
+  expect(downstream).not.toHaveBeenCalled();
+  const body = posts()[0][1]?.body;
+  await click('Retry original submission');
+  expect(posts()[1][1]?.body).toBe(body);
+});
+it('lets explicitly confirmed navigation proceed without an automatic mutation', async () => {
+  const original = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation((p, o) =>
+    o?.method === 'POST' ? Promise.resolve(response(null, 503)) : original(p, o),
+  );
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  await mount();
+  await click('Submit to Contest');
+  const link = view!.container.querySelector('a')!,
+    downstream = vi.fn((e: Event) => e.preventDefault());
+  link.addEventListener('click', downstream);
+  await act(async () => {
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+  });
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(downstream).toHaveBeenCalledOnce();
+  expect(posts()).toHaveLength(1);
+});
+it('keeps new-tab, modifier, download and hash-only links free of leave prompts', async () => {
+  const original = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation((p, o) =>
+    o?.method === 'POST' ? Promise.resolve(response(null, 503)) : original(p, o),
+  );
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  await mount();
+  await click('Submit to Contest');
+  for (const type of ['blank', 'modifier', 'download', 'hash']) {
+    const link = document.createElement('a');
+    link.href = type === 'hash' ? '#reading' : '/contests';
+    if (type === 'blank') link.target = '_blank';
+    if (type === 'download') link.download = 'source';
+    document.body.append(link);
+    link.addEventListener('click', (e) => e.preventDefault());
+    await act(async () => {
+      link.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          ctrlKey: type === 'modifier',
+        }),
+      );
+    });
+    link.remove();
+  }
+  expect(confirm).not.toHaveBeenCalled();
+  expect(posts()).toHaveLength(1);
+});
+it('removes reload warnings after a receipt and after account retirement', async () => {
+  const original = fetchMock.getMockImplementation()!;
+  let uncertain = true;
+  fetchMock.mockImplementation((p, o) =>
+    o?.method === 'POST' && uncertain ? Promise.resolve(response(null, 503)) : original(p, o),
+  );
+  await mount();
+  await click('Submit to Contest');
+  let event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(true);
+  uncertain = false;
+  await click('Retry original submission');
+  event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(false);
+  await click('Edit a new attempt');
+  uncertain = true;
+  await click('Submit to Contest');
+  auth.user = { ...auth.user!, id: '44444444-4444-4444-8444-444444444444' };
+  await view!.rerender(createElement(ContestWorkspace, { contestId: cid, problemId: pid }));
+  event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(false);
+});
+it('does not recreate or replay an unresolved operation after the workspace remounts', async () => {
+  const original = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation((p, o) =>
+    o?.method === 'POST' ? Promise.resolve(response(null, 503)) : original(p, o),
+  );
+  await mount();
+  await click('Submit to Contest');
+  await view!.unmount();
+  view = undefined;
+  await mount();
+  expect(posts()).toHaveLength(1);
+  expect(text()).not.toContain('Original operation is unconfirmed');
+  expect(text()).toContain('Submit to Contest');
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(false);
+});

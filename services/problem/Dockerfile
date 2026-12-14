@@ -1,4 +1,5 @@
 FROM golang:1.25.8-alpine AS builder
+ARG CONTEST_BUILD_TAGS=""
 
 RUN apk add --no-cache git
 
@@ -25,7 +26,7 @@ ARG COMMIT_SHA
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \
     cd /workspace/services/problem && \
-    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
+    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -tags="$CONTEST_BUILD_TAGS" \
       -trimpath \
       -ldflags="-s -w \
         -X main.version=${VERSION} \

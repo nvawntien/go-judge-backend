@@ -96,6 +96,11 @@ wait_for_kafka_protocol() {
   return 1
 }
 
+case "${KAFKA_CONTEST_TOPICS:-false}" in
+  true) [[ "$kafka_tls_enabled" == true && -z "${LOCAL_CONTEST_TOPICS:-}" ]] || exit 1 ;;
+  false) ;;
+  *) exit 1 ;;
+esac
 wait_for_kafka_protocol || exit 1
 
 kafka_topics --create --if-not-exists --topic judge.submission.jobs --partitions 6 --replication-factor 1
@@ -106,5 +111,11 @@ if [[ "$kafka_tls_enabled" == true ]]; then
   # or consumer. The native cutover seeds exact workload ACLs before this Job.
   kafka_topics --create --if-not-exists --topic astracode.problem.events --partitions 1 --replication-factor 1 \
     --config cleanup.policy=delete --config retention.ms=604800000
+fi
+if [[ "${KAFKA_CONTEST_TOPICS:-}" == true || ( "${LOCAL_CONTEST_TOPICS:-}" == true && "$kafka_tls_enabled" != true ) ]]; then
+  kafka_topics --create --if-not-exists --topic judge.submission.jobs.contest --partitions 6 --replication-factor 1
+  for topic in astracode.contest.events astracode.submission.events; do
+    kafka_topics --create --if-not-exists --topic "$topic" --partitions 3 --replication-factor 1
+  done
 fi
 kafka_topics --list

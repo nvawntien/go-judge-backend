@@ -1,4 +1,5 @@
 FROM golang:1.25.8-alpine AS builder
+ARG CONTEST_BUILD_TAGS=""
 WORKDIR /workspace
 COPY pkg/go.mod pkg/go.sum ./pkg/
 COPY services/contest/go.mod services/contest/go.sum ./services/contest/
@@ -7,7 +8,7 @@ RUN --mount=type=cache,target=/go/pkg/mod cd services/contest && go mod download
 COPY pkg/ ./pkg/
 COPY services/contest/ ./services/contest/
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
- cd services/contest && CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /contest-service ./cmd/server
+ cd services/contest && CGO_ENABLED=0 go build -tags="$CONTEST_BUILD_TAGS" -trimpath -ldflags='-s -w' -o /contest-service ./cmd/server
 
 FROM alpine:3.21
 RUN apk add --no-cache ca-certificates tzdata

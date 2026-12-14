@@ -704,8 +704,15 @@ export const userApi = {
     return apiRequest<{ avatarUrl: string }>('/api/v1/me/avatar', { method: 'POST', formData });
   },
 
-  profile: (username: string, signal?: AbortSignal) =>
-    apiRequest<PublicProfile>(`/api/v1/users/${encodeURIComponent(username)}/profile`, { signal }),
+  profile: (
+    username: string,
+    signal?: AbortSignal,
+    scope: Pick<RequestOptions, 'credentialScope' | 'credentialInvalidation'> = {},
+  ) =>
+    apiRequest<PublicProfile>(`/api/v1/users/${encodeURIComponent(username)}/profile`, {
+      ...scope,
+      signal,
+    }),
 
   searchUsers: (params: SearchUsersParams, signal?: AbortSignal) =>
     apiRequest<SearchUsersResponse>('/api/v1/users/search', {
@@ -936,8 +943,13 @@ export const submissionApi = {
   getMyProfileStats: (signal?: AbortSignal) =>
     apiRequest<MyProfileStats>('/api/v1/me/profile-stats', { signal }),
 
-  getPublicProfileStats: (username: string, signal?: AbortSignal) =>
+  getPublicProfileStats: (
+    username: string,
+    signal?: AbortSignal,
+    scope: Pick<RequestOptions, 'credentialScope' | 'credentialInvalidation'> = {},
+  ) =>
     apiRequest<MyProfileStats>(`/api/v1/users/${encodeURIComponent(username)}/profile-stats`, {
+      ...scope,
       signal,
     }),
 

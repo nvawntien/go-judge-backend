@@ -24,6 +24,10 @@ type InAppDecisions interface {
 
 // BeginInApp persists authority evidence and never launches a local effect.
 func (r *AttemptRecovery) BeginInApp(ctx context.Context, store FirstInAppAttempt, fact LogicalReminder, owner uuid.UUID) (entity.AttemptState, error) {
+	return r.beginInApp(ctx, store, fact, owner, false)
+}
+
+func (r *AttemptRecovery) beginInApp(ctx context.Context, store FirstInAppAttempt, fact LogicalReminder, owner uuid.UUID, freshOnly bool) (entity.AttemptState, error) {
 	if r == nil || r.authority == nil || store == nil {
 		return entity.AttemptState{}, domain.ErrUnavailable
 	}
@@ -40,6 +44,9 @@ func (r *AttemptRecovery) BeginInApp(ctx context.Context, store FirstInAppAttemp
 	}
 	if fence.Generation != 1 || (created && fence.OwnerID != owner) || fence.DeliveryID != delivery {
 		return entity.AttemptState{}, domain.ErrConflict
+	}
+	if freshOnly && !created {
+		return entity.AttemptState{}, domain.ErrStaleFence
 	}
 	return r.decideInApp(ctx, store, fact, fence, created, false)
 }

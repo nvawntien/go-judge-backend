@@ -63,6 +63,8 @@ export interface Me {
 }
 
 export interface PublicProfile {
+  /** Required by the current Auth contract; older deployments omit it. */
+  id?: string;
   full_name: string;
   username: string;
   rating: number;

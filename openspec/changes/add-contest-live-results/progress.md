@@ -1,0 +1,14 @@
+# progress.md — add-contest-live-results
+## Verified state
+- PR147 original source00abefc1/d6081f61 now adopts accepted develop4335c060 (Staff164/ratings173/participation184) through standard merges. Production ContestResults.tsx byte-identical tod6081f61. Source has no designated PASS yet; no173/184 verdict inferred for147.
+- Baseline quick34PASS. Consolidated Go1.25.8/Node22.24.0 final make test PASS924frontend/48files/build, Go/vet/race/contracts/Compose/OpenSpec36/36; log /home/vantien/.cache/astracode/codex3-live-consolidated-full-final.log. Focused55cases/4files incl12live and13rating PASS; typecheck/format/whitespace PASS.
+- First integrated full exposed12old lifecycle test-mock failures: added rating child required credentials absent from old Auth double. Isolated only that independently tested child in polling lifecycle suite; real combined route test remains in ratings suite. No production Auth/controller weakening. Original failed log codex3-live-consolidated-full.log retained.
+## Last session
+- Reapplied installed UI/UX Pro Max generation/Next.js/UX searches to existing master/page guide; retained compact semantic table, focus, signed/self text, honest pending/error/final and bounded mobile scroll. No redesign/new abstraction.
+- Actual production local Next+Chrome9fixture captures: pending desktop plus final1440/1024/768/390 light/dark,0viewport overflow/runtime/protocol errors and2px focus. Observed real4s visible existing GET update of exact revision/server penalty, higher-revision final then no further polling, own verified Auth row, final results independently rating-pending. Artifacts /home/vantien/.cache/astracode/codex3-live-visual/results.json and PNGs.
+- Authoritative revision/finality contract1297626585070 retained; no clock/array/rank inference. Existing REST transport and lifecycle used, no realtime abstraction.147 runtime source alone is not backend acceptance.
+## Broken or unverified
+- New exact-head focused source review/hosted CI pending. Production controller is unchanged; test setup/documentation/evidence and accepted upstream integration are the only consolidation changes.
+- Real S2 browser /library,/contests200→owning catalogs404 at1440/390; no viewport overflow/runtime exception, honest unavailable states. Artifacts /home/vantien/.cache/astracode/codex3-staging-demo/. Actual Learning/Contest registration/native/schema/Judge/history/capability and owner test authority remain dependencies, not completed product demos.
+## Next action
+- Push consolidated PR147 and request missing designated exact-head source PASS; merge only after review/green applicable CI and compatibility. New navigation warning190 is separate; source Auth185 PASS now available for public profile.id integration. Notification stays default-off; no cloud/S3/production operation.

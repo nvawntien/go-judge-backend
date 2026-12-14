@@ -47,7 +47,7 @@ func TestAuthAccountHistoryPrepareFixture(t *testing.T) {
 		t.Fatal("obtain bootstrap fixture connection pool")
 	}
 	t.Cleanup(func() { _ = pool.Close() })
-	if err := schema.VerifyFixture(ctx, pool, "auth"); err != nil {
+	if err := schema.VerifyFixture(ctx, pool, "auth-before-history"); err != nil {
 		t.Fatal("empty disposable Auth fixture verification failed")
 	}
 	prepared, err := os.ReadFile("../../../../../testdata/account_state_history/prepare.sql")

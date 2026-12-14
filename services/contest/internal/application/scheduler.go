@@ -287,3 +287,36 @@ func validReminderPublication(p domain.ReminderPublication, contestID string, re
 		p.ExpiresAt.Equal(p.StartsAt) && p.RemindAt.Equal(p.StartsAt.Add(-30*time.Minute)) &&
 		!p.OccurredAt.Before(p.RemindAt) && p.OccurredAt.Before(p.StartsAt)
 }
+
+// ReminderCandidate is a scan hint only. CatchUp checks eligibility again
+// under the same contest lock used by registration and schedule changes.
+type ReminderCandidate struct {
+	ContestID, UserID string
+	Revision          int64
+}
+type ReminderCandidates interface {
+	DueReminders(context.Context, ReminderCandidate) ([]ReminderCandidate, error)
+}
+
+// Sweep advances past unavailable contests so a failing registration cannot
+// permanently block others. Wrapping retries failures and late registrations.
+func (s *Scheduler) Sweep(ctx context.Context, source ReminderCandidates, after ReminderCandidate) (ReminderCandidate, error) {
+	batch, err := source.DueReminders(ctx, after)
+	if err != nil {
+		return after, err
+	}
+	var failure error
+	for _, hint := range batch {
+		if ctx.Err() != nil {
+			return after, ctx.Err()
+		}
+		if _, err := s.CatchUp(ctx, hint.ContestID, hint.Revision, hint.UserID); err != nil {
+			failure = err
+		}
+		after = hint
+	}
+	if len(batch) < MaxReminderPage {
+		after = ReminderCandidate{}
+	}
+	return after, failure
+}

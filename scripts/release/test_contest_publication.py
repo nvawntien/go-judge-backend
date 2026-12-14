@@ -1,0 +1,88 @@
+"""Exercise the canonical assembler without any registry or environment access."""
+
+import copy
+import hashlib
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import build
+import contest_candidate
+import gitops
+import policy
+
+
+class ContestPublication(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.sha = "a" * 40
+        cls.ci = dict(contract_version=4, source=cls.sha, run="1", attempt="1",
+                      repository="fixture/repo", checks=dict.fromkeys(build.profiles.checks(4), "success"),
+                      run_url="https://github.com/fixture/repo/actions/runs/1/attempts/1")
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.package = package = Path(tmp.name)
+        (package / "release.version").write_text("4\n")
+        for owner, version in policy.V4_VERSIONS.items():
+            (package / owner).mkdir()
+            (package / (owner + ".version")).write_text(f"{version}\n")
+            for i in range(version + 1):
+                (package / f"{owner}.{i}.catalog").write_text("b" * 64 + "\n")
+            migrations = build.ROOT / "services" / owner / "migrations"
+            for path in migrations.rglob("*.sql"):
+                shutil.copyfile(path, package / owner / path.name)
+        (package / "sha256sums").write_text("".join(
+            f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(package)}\n"
+            for p in sorted(package.glob("*/*.sql"))))
+        cls.plan = contest_candidate.build_plan(build.ROOT, build.DOCKERFILES)
+        images = {name: "ghcr.io/fixture/" + name + "@" + policy.digest(name.encode())
+                  for name in cls.plan}
+        cls.record = build.assemble(build.ROOT, "canonical", cls.ci,
+                                    dict(source=cls.sha, base="develop", pull_request=1),
+                                    cls.sha, images, package)
+        cls.payload = policy.verify_record(cls.record, cls.sha)
+
+    def test_standard_build_and_s2_only_configuration(self):
+        self.assertEqual(self.plan["contest-service"]["extra_args"], ["--build-arg", "CONTEST_BUILD_TAGS="])
+        self.assertEqual(self.plan["migrate"]["extra_args"], ["--build-arg", "RELEASE_PROFILE=4"])
+        self.assertIn("NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS=true", self.plan["website"]["extra_args"])
+        self.assertEqual(set(self.payload["images"]), build.profiles.images(4))
+        self.assertIn("notification/00006_inapp_admission.sql", self.payload["migration_files"])
+        env = self.payload["environments"]
+        self.assertIn("contest-service", env["s2"]["workloads"])
+        self.assertNotIn("contest-service", env["s3"]["workloads"])
+        gateway = env["s2"]["files"]["envoy"]["envoy.yaml"]
+        for marker in ("sha-" + self.sha, "contest-service", "content-reviews"):
+            self.assertIn(marker, gateway)
+
+    def test_publication_cannot_select_staging(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(gitops, "latest_source", return_value=self.sha):
+            self.assertFalse(gitops.select(Path(tmp), self.record, self.sha))
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_reject_mixed_or_incomplete_receipts(self):
+        with self.assertRaises(policy.Refused):
+            policy.envelope(self.payload, policy.ARTIFACT_V3)
+        for path in (("ci", "contract_version"), ("ci", "checks", "notification-contracts"),
+                     ("images", "contest-service"), ("versions", "contest"),
+                     ("migration_files", "notification/00006_inapp_admission.sql")):
+            with self.subTest(path=path), self.assertRaises(policy.Refused):
+                payload = copy.deepcopy(self.payload)
+                target = payload
+                for field in path[:-1]:
+                    target = target[field]
+                del target[path[-1]]
+                policy.envelope(payload, policy.ARTIFACT_V4)
+
+    def test_changed_sql_cannot_be_published(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = shutil.copytree(self.package, Path(tmp) / "package")
+            (package / "notification/00006_inapp_admission.sql").write_text("SELECT 1;")
+            with self.assertRaisesRegex(RuntimeError, "migration file differs"):
+                contest_candidate.publication_inputs(package)
+
+
+if __name__ == "__main__":
+    unittest.main()

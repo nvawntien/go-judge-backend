@@ -22,6 +22,7 @@ type Store struct {
 	publishRegistration RegistrationPublisher
 	publishReminder     ReminderPublisher
 	publishFinalization FinalizationPublisher
+	publishRating       RatingPublisher
 }
 
 func New(db *sql.DB, publishRegistration RegistrationPublisher) *Store {
@@ -53,9 +54,11 @@ func (s *Store) Transact(ctx context.Context, contestID string, fn func(applicat
 		return err
 	}
 
-	owned := &transaction{ctx: ctx, tx: dbtx, contestID: contestID, publish: s.publishRegistration, publishReminder: s.publishReminder, publishFinalization: s.publishFinalization}
+	owned := &transaction{ctx: ctx, tx: dbtx, contestID: contestID, publish: s.publishRegistration, publishReminder: s.publishReminder, publishFinalization: s.publishFinalization, publishRating: s.publishRating}
 	if err := fn(owned); err != nil {
 		switch {
+		case errors.Is(err, application.ErrForbidden):
+			return application.ErrForbidden
 		case errors.Is(err, application.ErrInvalid):
 			return application.ErrInvalid
 		case errors.Is(err, application.ErrConflict):
@@ -81,6 +84,7 @@ type transaction struct {
 	publish             RegistrationPublisher
 	publishReminder     ReminderPublisher
 	publishFinalization FinalizationPublisher
+	publishRating       RatingPublisher
 }
 
 var _ application.Tx = (*transaction)(nil)

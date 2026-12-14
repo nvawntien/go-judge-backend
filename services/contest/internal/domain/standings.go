@@ -2,6 +2,7 @@ package domain
 
 import (
 	"errors"
+	"go-judge-system/pkg/contestwindow"
 	"slices"
 	"time"
 )
@@ -48,7 +49,7 @@ type Standing struct {
 // CalculateStandings is independent of broker arrival order and verdict finish
 // time. It does not establish finalization or rating eligibility.
 func CalculateStandings(input StandingsInput) ([]Standing, error) {
-	if input.StartsAt.IsZero() || input.EndsAt.Sub(input.StartsAt) != 90*time.Minute || len(input.ProblemIDs) != 4 {
+	if input.StartsAt.IsZero() || !contestwindow.Valid(input.EndsAt.Sub(input.StartsAt)) || len(input.ProblemIDs) != 4 {
 		return nil, ErrStandingsEvidence
 	}
 	problems := make(map[int64]int, len(input.ProblemIDs))

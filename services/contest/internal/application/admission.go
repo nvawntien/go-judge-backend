@@ -8,6 +8,7 @@ import (
 	"go-judge-system/services/contest/internal/domain"
 )
 
+const ProblemVerificationCaller = "problem-verify-admission"
 const SubmissionAdmissionCaller = "submission-contest-admission"
 
 // AdmissionTx uses the existing Contest anchor and native owning transaction.
@@ -105,7 +106,7 @@ func (a *Admissions) Admit(ctx context.Context, caller string, binding domain.Ad
 // nil result means no committed Contest evidence was observed, not that a remote
 // Submission transaction can no longer commit.
 func (a *Admissions) Resolve(ctx context.Context, caller string, binding domain.AdmissionBinding) (*domain.Admission, error) {
-	if caller != SubmissionAdmissionCaller || !validAdmissionBinding(binding) {
+	if (caller != SubmissionAdmissionCaller && caller != ProblemVerificationCaller) || !validAdmissionBinding(binding) {
 		return nil, ErrInvalid
 	}
 	if a == nil || a.store == nil {

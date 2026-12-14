@@ -42,6 +42,18 @@ func main() {
 	}
 	defer closePrivate()
 
+	if addr := os.Getenv("AUTH_STATEMENT_LISTEN"); addr != "" {
+		stop, err := app.GRPC.ServeStatementLookup(addr, os.Getenv("AUTH_STATEMENT_TLS_DIR"), os.Getenv("STATEMENT_PROBLEM_URI"))
+		if err != nil {
+			bootstrap.Fatal("Statement lookup unavailable")
+		}
+		defer stop()
+	}
+	stopRatings, err := container.ServeRatingAccounts(cfg.Database)
+	if err != nil {
+		bootstrap.Fatal("Rating accounts unavailable")
+	}
+	defer stopRatings()
 	app.PrivateGRPC = private
 	if err := app.Run(); err != nil {
 		app.Logger.Fatal("Service stopped with failure", zap.String("error_type", "runtime"))

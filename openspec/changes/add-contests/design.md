@@ -32,3 +32,22 @@ Implementation doc impact covers `docs/codebase/ARCHITECTURE.md`, `FLOWS.md` and
 - Notification-owned code remains with Codex1/Codex9 unless ownership is explicitly transferred. Keep reminder execution disabled while its dependencies are incomplete. No changes to CI/CD or deployment orchestration without Codex2 coordination.
 
 Concrete full-runtime fields, service-owner handoffs and database requirements: [Contest lifecycle contract](contracts/contest-lifecycle.md). No deployed endpoint/native contract is enabled by that candidate.
+
+## Approved Submission cutoff follow-on
+Issue1297627112329 records the Orchestrator-approved Option1; Codex5 owns the ADR amendment and Contest implementation1dc6b17d. This branch implements only Submission's existing3.5 boundary and tasks5.1–5.4. Capture one durable complete manifest snapshot; independent batches never authorize finality. No global writer/rejudge fence. Later facts remain explicit Contest correction work.
+Normalize full admissions to UTC and sort by operation UUID, reject duplicate operation/submission identities, bind one request UUID per Contest with a versioned digest. Pending replies carry no snapshot identity/cutoff/items; retry same manifest until every item is terminal COMMITTED or known ABORTED. Empty sets require their own durable snapshot. Persist the command anchor before observation, then lock it inside one REPEATABLE READ transaction; bounded reads share that one snapshot. Completed result/cutoff/identity are immutable and replay before current rejudge state. No external RPC within the transaction.
+NON-BREAKING private source contract; constructor and DTO mapping in contracts/submission-finalization.md. Candidate SQL is outside active Goose discovery. Codex1 retains native/workload ACL/schema promotion; Codex5 retains closed-manifest authority/corrections; no shared source or deployment changes.
+
+## Owner-assigned participation and judging priority
+Existing tasks6/7 continue accepted136/140/157 owning source. NON-BREAKING statement route/DTO and paired existing Submit fields are in contracts/participation.md; native/router/gateway bindings are coordinated in Issue129. Codex5 PR163 confirms registered-from-start statement reads without automatic expiry, with fresh current Auth and Problem restrictions on every read. Problem remains sole statement owner. Normal/practice visibility and stored hidden flag do not change.
+Mandatory priority is server-classified from committed original Contest admission, never browser registration/role/countdown. Existing JobMessage/results/AttemptID payloads and submissionwrite.Persist remain; the saved Outbox topic binds classification. Retain normal judge.submission.jobs and add judge.submission.jobs.contest only after compatible consumers, broker ACLs and agreed configuration are ready. Codex5 confirms ordinary administrative rejudges remain NORMAL; only the committed original admitted AttemptID qualifies.
+Only Codex1 changes the shared Worker/RunCode scheduler and authenticated native generation; Codex2 owns provisioning/deployment/aggregate resource limits. Codex8 implements owning transaction classification/routing and bounded fair existing-Outbox destination reads. No second broker, writer, sandbox or pipeline. Unit/source/SQL checks do not establish mixed-load priority acceptance.
+
+## Integrated local runtime
+
+The isolated Compose overlay selects the contestdemo build tag only for Problem
+and Contest. This changes the duration for new local rounds to three minutes.
+Standard builds retain 90 minutes. The website derives duration from the confirmed
+window. Admin remains the scheduling role pending agreement on the broader FRD
+role. Live scores consume the existing judged event. Auth owns current visibility
+and the historical account snapshot at Submission's finalization cutoff.

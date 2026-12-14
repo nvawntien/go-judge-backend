@@ -71,7 +71,7 @@ class Session:
     def __init__(self, owner):
         # libpq service definitions are installed by the protected secret loader.
         self.child = subprocess.Popen(
-            ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1", f"service=astra_fence_{owner}"+(" sslmode=verify-full sslrootcert=/etc/astracode/postgres-ca.crt" if owner=="notification" else "")],
+            ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1", f"service=astra_fence_{owner}"+(" sslmode=verify-full sslrootcert=/etc/astracode/postgres-ca.crt" if owner in ("notification","contest") else "")],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -172,7 +172,7 @@ class Session:
             or str(version) not in prefixes
         ):
             raise GateError(f"{self.owner} unexpected migration history")
-        if self.query(NOTIFICATION_CATALOG if self.owner=="notification" else CATALOG) != prefixes[str(version)]:
+        if self.query(NOTIFICATION_CATALOG if self.owner in ("notification", "contest") else CATALOG) != prefixes[str(version)]:
             raise GateError(f"{self.owner} schema drift at version {version}")
         expected_owner = self.owner + "_owner"
         if (
@@ -183,7 +183,10 @@ class Session:
             != "t"
         ):
             raise GateError(f"{self.owner} has unexpected object owner")
-        if self.owner=="notification" and self.query("SELECT NOT EXISTS(SELECT FROM pg_proc WHERE pronamespace='public'::regnamespace AND pg_get_userbyid(proowner)<>'notification_owner')")!="t":raise GateError("Notification function owner differs")
+        if self.owner in ("notification", "contest") and self.query(
+            f"SELECT NOT EXISTS(SELECT FROM pg_proc WHERE pronamespace='public'::regnamespace AND pg_get_userbyid(proowner)<>'{expected_owner}')"
+        ) != "t":
+            raise GateError(f"{self.owner} function owner differs")
         return version
 
 

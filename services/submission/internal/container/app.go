@@ -15,6 +15,7 @@ import (
 	nethttp "net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
@@ -25,20 +26,24 @@ import (
 )
 
 type App struct {
-	registry       *metrics.Registry
-	reviewSolves   *reviewSolveRuntime
-	Metrics        *metrics.Server
-	Config         *config.Config
-	Database       *gorm.DB
-	Router         *http.Router
-	OutboxRelay    *outbox.OutboxRelay
-	ResultConsumer *resultconsumer.JudgeResultConsumer
-	Logger         *zap.Logger
-	KafkaProducer  sarama.SyncProducer
-	KafkaConsumer  sarama.ConsumerGroup
-	ProblemConn    *googlegrpc.ClientConn
-	AuthConn       AuthClientConn
-	JudgeConn      JudgeClientConn
+	judgedRelay       func(context.Context) error
+	registry          *metrics.Registry
+	reviewSolves      *reviewSolveRuntime
+	bootMu            sync.Mutex
+	started           bool
+	contestConfigured bool
+	Metrics           *metrics.Server
+	Config            *config.Config
+	Database          *gorm.DB
+	Router            *http.Router
+	OutboxRelay       *outbox.OutboxRelay
+	ResultConsumer    *resultconsumer.JudgeResultConsumer
+	Logger            *zap.Logger
+	KafkaProducer     sarama.SyncProducer
+	KafkaConsumer     sarama.ConsumerGroup
+	ProblemConn       *googlegrpc.ClientConn
+	AuthConn          AuthClientConn
+	JudgeConn         JudgeClientConn
 }
 
 func NewApp(
@@ -72,6 +77,16 @@ func NewApp(
 }
 
 func (a *App) Run() (runErr error) {
+	if a == nil {
+		return fmt.Errorf("submission app is nil")
+	}
+	a.bootMu.Lock()
+	if a.started {
+		a.bootMu.Unlock()
+		return fmt.Errorf("submission app already started")
+	}
+	a.started = true
+	a.bootMu.Unlock()
 	var privateErrCh <-chan error
 	if private := a.reviewSolves; private != nil {
 		exit := make(chan error, 1)
@@ -110,6 +125,13 @@ func (a *App) Run() (runErr error) {
 		resultErrCh <- a.ResultConsumer.Start(workerCtx)
 	}()
 
+	var judgedErr <-chan error
+	if a.judgedRelay != nil {
+		done := make(chan error, 1)
+		judgedErr = done
+		go func() { done <- a.judgedRelay(workerCtx); close(done) }()
+		defer func() { workerCancel(); <-done }()
+	}
 	signalCh := make(chan os.Signal, 1)
 	signal.Notify(signalCh, syscall.SIGINT, syscall.SIGTERM)
 	defer signal.Stop(signalCh)
@@ -133,6 +155,10 @@ func (a *App) Run() (runErr error) {
 			err = errors.New("judge result consumer stopped unexpectedly")
 		}
 		return a.shutdownGracefully(err, serverErrCh, workerCancel, outboxErrCh)
+	case <-judgedErr:
+		err := a.shutdownGracefully(errors.New("judged publication relay stopped"), serverErrCh, workerCancel, outboxErrCh)
+		<-resultErrCh
+		return err
 	case <-privateErrCh:
 		err := a.shutdownGracefully(errReviewSolveRuntime, serverErrCh, workerCancel, outboxErrCh)
 		<-resultErrCh

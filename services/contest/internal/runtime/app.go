@@ -5,6 +5,13 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	shared "go-judge-system/pkg/grpc"
+	authpb "go-judge-system/pkg/pb/auth/v1"
+	pb "go-judge-system/pkg/pb/contest/v1"
+	privategrpc "go-judge-system/services/contest/internal/adapter/inbound/grpc"
+	accounts "go-judge-system/services/contest/internal/adapter/outbound/auth"
+	"go-judge-system/services/contest/internal/adapter/outbound/submission"
+	"google.golang.org/grpc"
 	"net"
 	"net/http"
 	"net/netip"
@@ -20,24 +27,34 @@ import (
 	"github.com/redis/go-redis/v9"
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/config"
+	"go-judge-system/pkg/contestwindow"
+	"go-judge-system/pkg/kafka"
+	"go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/middleware"
 	"go-judge-system/pkg/outbox"
+	"go-judge-system/pkg/outbox/kafkasender"
 	outboxpg "go-judge-system/pkg/outbox/postgres"
 	inbound "go-judge-system/services/contest/internal/adapter/inbound/http"
 	judged "go-judge-system/services/contest/internal/adapter/inbound/kafka"
 	"go-judge-system/services/contest/internal/adapter/outbound/postgres"
 	"go-judge-system/services/contest/internal/application"
+	"log"
 )
 
 type Config struct {
 	DatabaseURL, HTTPAddr, RedisURL string
 	TrustedGateways                 []netip.Prefix
 	KafkaBrokers                    []string
+	kafkaTLS                        config.KafkaTLSConfig
+	schedule                        bool
 	reminder                        *reminderConfig
 }
 type Dependencies struct {
-	Problem     application.ProblemReservations
-	Submissions application.SubmissionReconciler
+	Problem           application.ProblemReservations
+	Submissions       application.SubmissionReconciler
+	RatingEligibility application.RatingEligibilitySource
+	RatingVisibility  application.RatingProfileVisibility
 }
 
 func ConfigFromEnv() (Config, error) {
@@ -74,10 +91,45 @@ func ConfigFromEnv() (Config, error) {
 	}
 	var err error
 	c.reminder, err = loadReminderConfig(c.HTTPAddr, os.Getenv)
-	return c, err
+	if err != nil {
+		return c, err
+	}
+	switch os.Getenv("KAFKA_TLS_ENABLED") {
+	case "", "false":
+	case "true":
+		c.kafkaTLS.Enabled = true
+	default:
+		return c, errors.New("invalid Kafka TLS selection")
+	}
+	c.kafkaTLS.CAFile = os.Getenv("KAFKA_TLS_CA_FILE")
+	c.kafkaTLS.CertFile = os.Getenv("KAFKA_TLS_CERT_FILE")
+	c.kafkaTLS.KeyFile = os.Getenv("KAFKA_TLS_KEY_FILE")
+	c.kafkaTLS.ServerName = os.Getenv("KAFKA_TLS_SERVER_NAME")
+	if err = kafka.ConfigureTransport(sarama.NewConfig(), config.KafkaConfig{TLS: c.kafkaTLS}); err != nil {
+		return c, err
+	}
+	switch os.Getenv("CONTEST_REMINDER_FACTS") {
+	case "", "false":
+		c.schedule = contestwindow.LocalDemo && os.Getenv("CONTEST_LOCAL_REMINDER_FACTS") == "true"
+	case "true":
+		if contestwindow.LocalDemo || c.reminder == nil || len(c.KafkaBrokers) == 0 || !c.kafkaTLS.Enabled {
+			return c, errPrivateReminder
+		}
+		c.schedule = true
+	default:
+		return c, errPrivateReminder
+	}
+	return c, nil
 }
 
 func Run(ctx context.Context, c Config, deps Dependencies) error {
+	if !contestwindow.LocalDemo && (os.Getenv("CONTEST_LOCAL_UNSUPPORTED_F22_AND_DQ") != "" || os.Getenv("CONTEST_LOCAL_REMINDER_FACTS") != "") {
+		return errors.New("local Contest options require the contestdemo build")
+	}
+	release, enabled, err := ratingRelease(os.Getenv, contestwindow.LocalDemo)
+	if err != nil {
+		return err
+	}
 	db, err := sql.Open("pgx", c.DatabaseURL)
 	if err != nil {
 		return errors.New("contest database configuration invalid")
@@ -89,7 +141,7 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 	startup, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	if err := postgres.VerifySchema(startup, db); err != nil {
-		return errors.New("contest_db requires Goose schema1 before startup")
+		return errors.New("contest_db requires Goose schema2 before startup")
 	}
 	if c.reminder != nil {
 		if err := postgres.VerifyWritablePrimary(startup, db); err != nil {
@@ -102,9 +154,48 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		return errors.New("contest publication configuration invalid")
 	}
 	store := postgres.NewLifecycleStore(db, publisher)
-	core := application.NewCore(store, newID)
-	results := application.NewResults(store, newID, deps.Submissions)
-	services := inbound.Services{Queries: application.NewQueries(store, store), Management: application.NewManagement(store, core, deps.Problem), Core: core, Results: results}
+	if addr := os.Getenv("CONTEST_STATEMENT_LISTEN"); addr != "" {
+		stop, err := shared.ServeWorkload(addr, os.Getenv("CONTEST_PROBLEM_TLS_DIR"), map[string]string{pb.AdmissionAuthority_Admit_FullMethodName: os.Getenv("CONTEST_SUBMISSION_URI"), pb.AdmissionAuthority_Verify_FullMethodName: os.Getenv("STATEMENT_PROBLEM_URI"), pb.StatementAuthority_Authorize_FullMethodName: os.Getenv("STATEMENT_PROBLEM_URI")}, func(reg grpc.ServiceRegistrar) {
+			pb.RegisterAdmissionAuthorityServer(reg, &privategrpc.Admissions{Authority: application.NewAdmissions(store)})
+			pb.RegisterStatementAuthorityServer(reg, &privategrpc.Statements{Authority: application.NewStatements(store)})
+		})
+		if err != nil {
+			return err
+		}
+		defer stop()
+	}
+	if addr := os.Getenv("CONTEST_SUBMISSION_ADDRESS"); addr != "" {
+		conn, err := shared.DialWorkload(addr, os.Getenv("CONTEST_PROBLEM_TLS_DIR"))
+		if err != nil {
+			return err
+		}
+		defer conn.Close()
+		deps.Submissions = submission.Client{RPC: pb.NewSubmissionAuthorityClient(conn)}
+	}
+	if addr := os.Getenv("CONTEST_RATING_AUTH_ADDRESS"); addr != "" {
+		conn, err := shared.DialWorkload(addr, os.Getenv("CONTEST_PROBLEM_TLS_DIR"))
+		if err != nil {
+			return err
+		}
+		defer conn.Close()
+		reader := accounts.Accounts{Client: authpb.NewRatingAccountsClient(conn)}
+		deps.RatingVisibility = reader
+		if enabled {
+			deps.RatingEligibility = application.NewEligibilityProvider(reader, application.NewDisqualifications(store, release), release, application.UnsupportedFlags{Release: release})
+		}
+	}
+	var ratings *application.Ratings
+	if deps.RatingEligibility != nil {
+		if _, err := store.DueRatings(startup, application.RatingCursor{}, 1); err != nil {
+			return errors.New("rating schema requires coordinated owning migration before activation")
+		}
+		ratings = application.NewRatings(store, newID, deps.RatingEligibility)
+	}
+	services := initializeServices(store, newID, deps)
+	services.Management.WithRelease(release)
+	results := services.Results
+	services.Queries.WithSubmissionAvailability(deps.Submissions != nil && deps.Problem != nil &&
+		len(c.KafkaBrokers) > 0 && os.Getenv("CONTEST_STATEMENT_LISTEN") != "" && os.Getenv("CONTEST_SUBMISSION_URI") != "")
 	var authenticate gin.HandlerFunc
 	if c.RedisURL != "" && len(c.TrustedGateways) > 0 {
 		options, err := redis.ParseURL(c.RedisURL)
@@ -129,7 +220,10 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		}
 		services.ProtectedReady = true
 	}
-	router := inbound.NewRouter(services, authenticate, func(ctx context.Context) error { return postgres.VerifySchema(ctx, db) })
+	httpLog := logger.NewLogger(config.LoggerConfig{Service: "contest-service", Level: "info"}, gin.Mode())
+	defer func() { _ = httpLog.Sync() }()
+	registry := metrics.New("contest-service")
+	router := inbound.NewRouterWithMetrics(services, authenticate, func(ctx context.Context) error { return postgres.VerifySchema(ctx, db) }, httpLog, registry)
 	server := &http.Server{Addr: c.HTTPAddr, Handler: router, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}
 	private, err := c.reminder.bind(store, newID)
 	if err != nil {
@@ -149,7 +243,31 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 	wg.Add(1)
 	go func() { defer wg.Done(); serverErr <- server.Serve(listener) }()
 	wg.Add(1)
-	go func() { defer wg.Done(); finalizeLoop(workCtx, store, results) }()
+	go func() { defer wg.Done(); finalizeLoop(workCtx, store, results, ratings) }()
+	if c.schedule {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			scheduler := application.NewScheduler(store, newID)
+			ticker := time.NewTicker(2 * time.Second)
+			defer ticker.Stop()
+			var cursor application.ReminderCandidate
+			for {
+				select {
+				case <-workCtx.Done():
+					return
+				case <-ticker.C:
+					batch, cancel := context.WithTimeout(workCtx, 2*time.Second)
+					next, err := scheduler.Sweep(batch, store, cursor)
+					cancel()
+					cursor = next
+					if err != nil && workCtx.Err() == nil {
+						log.Print("Contest reminder publication sweep incomplete")
+					}
+				}
+			}
+		}()
+	}
 	var sender *outbox.ProcessSender
 	runnerErr := make(chan error, 2)
 	if len(c.KafkaBrokers) > 0 {
@@ -160,7 +278,14 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 			wg.Wait()
 			return errors.New("contest outbox executable unavailable")
 		}
-		raw, _ := json.Marshal(c.KafkaBrokers)
+		consumerConfig := sarama.NewConfig()
+		if err := kafka.ConfigureTransport(consumerConfig, config.KafkaConfig{TLS: c.kafkaTLS}); err != nil {
+			stop()
+			server.Close()
+			wg.Wait()
+			return err
+		}
+		raw, _ := json.Marshal(kafkasender.Profile{Brokers: c.KafkaBrokers, TLS: c.kafkaTLS})
 		policy := outbox.DefaultPolicy()
 		sender, err = outbox.NewProcessSender(outbox.ProcessConfig{Path: executable, Args: []string{"--outbox-send"}, Capacity: policy.Capacity, MaxFrame: 1 << 20, Deadline: policy.SendTimeout, Cleanup: policy.CleanupTimeout, Configuration: raw})
 		if err != nil {
@@ -192,7 +317,7 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		}
 		wg.Add(1)
 		go func() { defer wg.Done(); runnerErr <- runner.Run(workCtx) }()
-		consumerConfig := sarama.NewConfig()
+
 		consumerConfig.Consumer.Offsets.Initial = sarama.OffsetOldest
 		group, err := sarama.NewConsumerGroup(c.KafkaBrokers, "contest-standings-v1", consumerConfig)
 		if err != nil {
@@ -247,9 +372,12 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 	return result
 }
 
-func finalizeLoop(ctx context.Context, store *postgres.Store, results *application.Results) {
+func finalizeLoop(ctx context.Context, store *postgres.Store, results *application.Results, ratings *application.Ratings) {
 	ticker := time.NewTicker(2 * time.Second)
 	defer ticker.Stop()
+	var cursor application.RatingCursor
+	log := logger.NewLogger(config.LoggerConfig{Service: "contest-service", Version: "dev", Level: "info"}, "release")
+	defer func() { _ = log.Sync() }()
 	for {
 		select {
 		case <-ctx.Done():
@@ -258,30 +386,19 @@ func finalizeLoop(ctx context.Context, store *postgres.Store, results *applicati
 			query, cancel := context.WithTimeout(ctx, 2*time.Second)
 			ids, err := store.DueFinalizations(query, 20)
 			cancel()
-			if err != nil {
-				continue
-			}
-			for _, id := range ids {
-				if ctx.Err() != nil {
-					return
+			if err == nil {
+				for _, id := range ids {
+					if ctx.Err() != nil {
+						return
+					}
+					_, _ = results.Finalize(ctx, id)
 				}
-				_, _ = results.Finalize(ctx, id)
+			}
+			if ratings != nil {
+				ratingTick(ctx, &cursor, store.DueRatings, ratings.Apply, log)
 			}
 		}
 	}
 }
 
-func ServeOutboxSender() error {
-	return outbox.ServeSender(os.Stdin, os.Stdout, 1<<20, func(raw json.RawMessage) (outbox.Transport, error) {
-		var brokers []string
-		if json.Unmarshal(raw, &brokers) != nil || len(brokers) == 0 {
-			return nil, outbox.ErrInvalid
-		}
-		c := sarama.NewConfig()
-		c.Net.DialTimeout = 5 * time.Second
-		c.Net.ReadTimeout = 10 * time.Second
-		c.Net.WriteTimeout = 10 * time.Second
-		c.Producer.Timeout = 10 * time.Second
-		return outbox.NewSaramaTransport(brokers, c)
-	})
-}
+func ServeOutboxSender() error { return kafkasender.Serve() }

@@ -124,7 +124,7 @@ function CreateForm({ user }: { user: Me }) {
     <>
       <AdminPageHeader
         title="Create contest"
-        description="Draft a 90-minute round with four distinct DSA problems. Scheduling is confirmed separately."
+        description="Draft a round with four distinct DSA problems. Scheduling is confirmed separately."
         actions={
           <Link className="ac-button ac-button-secondary" href="/admin/contests">
             Manage contests

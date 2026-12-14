@@ -15,7 +15,7 @@ import (
 
 // CommitReminderIntake records delivery obligations and fact aliases in the
 // existing receipt/effect/disposition transaction. It does not execute either
-// delivery channel. Call only against the accepted Delivery 00005 prefix.
+// delivery channel. Call only against the Delivery schema or its additive admission extension.
 func CommitReminderIntake(ctx context.Context, pool *pgxpool.Pool, fact reminder.LogicalReminder, now time.Time, disposition entity.Disposition, attemptBudget int) (entity.CommitResult, error) {
 	if pool == nil || attemptBudget <= 0 {
 		return entity.CommitResult{}, domain.ErrUnavailable

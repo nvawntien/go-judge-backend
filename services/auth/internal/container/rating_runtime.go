@@ -1,0 +1,54 @@
+package container
+
+import (
+	"errors"
+	"go-judge-system/pkg/config"
+	"go-judge-system/pkg/database"
+	shared "go-judge-system/pkg/grpc"
+	pb "go-judge-system/pkg/pb/auth/v1"
+	"go-judge-system/pkg/schema"
+	in "go-judge-system/services/auth/internal/adapter/inbound/grpc"
+	"go-judge-system/services/auth/internal/adapter/outbound/persistence/postgres"
+	"go-judge-system/services/auth/internal/application/usecase/user"
+	"google.golang.org/grpc"
+	"os"
+)
+
+func ServeRatingAccounts(cfg config.DatabaseConfig) (func(), error) {
+	addr := os.Getenv("AUTH_RATING_LISTEN")
+	if addr == "" {
+		return func() {}, nil
+	}
+	cfg.User = "auth_rating_reader"
+	cfg.Password = os.Getenv("AUTH_RATING_PASSWORD")
+	caller := os.Getenv("AUTH_RATING_CONTEST_URI")
+	if cfg.Password == "" || caller == "" {
+		return nil, errors.New("rating account configuration incomplete")
+	}
+	db, err := database.ConnectServiceDatabase(cfg, "auth", schema.AuthVersion)
+	if err != nil {
+		return nil, err
+	}
+	pool, err := db.DB()
+	if err != nil {
+		return nil, err
+	}
+	current, err := postgres.NewCurrentAccountStateReader(db)
+	if err != nil {
+		pool.Close()
+		return nil, err
+	}
+	snapshots, err := postgres.NewRatingAccountSnapshotStore(db)
+	if err != nil {
+		pool.Close()
+		return nil, err
+	}
+	stop, err := shared.ServeWorkload(addr, os.Getenv("AUTH_STATEMENT_TLS_DIR"), map[string]string{pb.RatingAccounts_Visible_FullMethodName: caller, pb.RatingAccounts_Snapshot_FullMethodName: caller}, func(reg grpc.ServiceRegistrar) {
+		pb.RegisterRatingAccountsServer(reg, &in.RatingAccounts{Visibility: user.NewAccountVisibility(current), History: user.NewRatingAccountSnapshots(snapshots)})
+	})
+	if err != nil {
+		pool.Close()
+		return nil, err
+	}
+	return func() { stop(); pool.Close() }, nil
+}

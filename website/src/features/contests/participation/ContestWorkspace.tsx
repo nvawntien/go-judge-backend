@@ -15,6 +15,7 @@ import {
 import { useEditorPreferences } from '@/features/problem-workspace/hooks/useEditorPreferences';
 import { useEditorDraft } from '@/features/problem-workspace/hooks/useEditorDraft';
 import { EditorToolbar } from '@/features/problem-workspace/components/EditorToolbar';
+import { Countdown } from '../Countdown';
 import { contestApi, isContestId, parseContestInteger } from '../api';
 import { contestError, contestStateLabel } from '../presentation';
 import type { Contest } from '../types';
@@ -249,6 +250,53 @@ function WorkspaceSession({
       window.removeEventListener('pointerdown', outside);
     };
   }, []);
+  const unresolved = !!operation && !operation.receipt;
+  useEffect(() => {
+    if (!unresolved) return;
+    const reload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    const navigate = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (
+        !(link instanceof HTMLAnchorElement) ||
+        link.hasAttribute('download') ||
+        (link.target && !['_self', '_top', '_parent'].includes(link.target))
+      )
+        return;
+      const destination = new URL(link.href, window.location.href);
+      if (
+        destination.origin === window.location.origin &&
+        destination.pathname === window.location.pathname &&
+        destination.search === window.location.search
+      )
+        return;
+      if (
+        !window.confirm(
+          'This Contest submission is unresolved. Leaving loses the original retry identity held only in this workspace. Leave anyway?',
+        )
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener('beforeunload', reload);
+    document.addEventListener('click', navigate, true);
+    return () => {
+      window.removeEventListener('beforeunload', reload);
+      document.removeEventListener('click', navigate, true);
+    };
+  }, [unresolved]);
   const submit = async () => {
     if (!authorized() || !visible?.statement || busy.current || operation?.receipt) return;
     const contest = visible.contest!;
@@ -326,11 +374,21 @@ function WorkspaceSession({
         <div>
           <Link href={`/contests/${contestId}`}>{contest!.title}</Link>
           <h1>{statement.title}</h1>
+          <Countdown contest={contest!} />
           <p>
             {contestStateLabel(contest!.state)} · Problem <code>{problemId}</code>
           </p>
         </div>
         <nav aria-label="Contest workspace">
+          {contest!.problem_ids.map((id, index) => (
+            <Link
+              key={id}
+              aria-current={id === problemId ? 'page' : undefined}
+              href={`/contests/${contestId}/problems/${id}`}
+            >
+              Problem {index + 1}
+            </Link>
+          ))}
           <Link href={`/contests/${contestId}/standings`}>Standings</Link>
           <button
             type="button"
@@ -434,6 +492,10 @@ function WorkspaceSession({
                   {pending
                     ? 'Submitting original Contest operation…'
                     : 'Original operation is unconfirmed. Source and language are frozen.'}
+                </p>
+                <p>
+                  Leaving or reloading loses this workspace’s original retry identity. Recovery is
+                  not stored across reloads.
                 </p>
                 <button
                   type="button"

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"go-judge-system/workers/judge/internal/application/dispatch"
 	"os"
 	"strconv"
 	"strings"
@@ -27,15 +28,17 @@ const (
 )
 
 type JudgeJobConsumer struct {
-	ready        chan struct{}
-	readyOnce    sync.Once
-	group        sarama.ConsumerGroup
-	topic        string
-	useCase      inbound.ProcessJudgeJobUseCase
-	dltPublisher *DLTPublisher
-	maxRetries   int
-	jobSlots     chan struct{}
-	logger       *zap.Logger
+	ready         chan struct{}
+	readyOnce     sync.Once
+	group         sarama.ConsumerGroup
+	topic         string
+	useCase       inbound.ProcessJudgeJobUseCase
+	dltPublisher  *DLTPublisher
+	maxRetries    int
+	jobSlots      chan struct{}
+	pool          *dispatch.Pool
+	officialTopic string
+	logger        *zap.Logger
 }
 
 func NewJudgeJobConsumer(
@@ -57,7 +60,12 @@ func NewJudgeJobConsumer(
 		}
 	}
 
+	var pool *dispatch.Pool
+	if strings.TrimSpace(os.Getenv("KAFKA_CONTEST_JOB_TOPIC")) != "" {
+		pool = dispatch.New(poolSize)
+	}
 	return &JudgeJobConsumer{
+		pool:         pool,
 		ready:        make(chan struct{}),
 		group:        group,
 		topic:        topic,
@@ -68,6 +76,8 @@ func NewJudgeJobConsumer(
 		logger:       logger,
 	}
 }
+
+func (c *JudgeJobConsumer) SharedPool() *dispatch.Pool { return c.pool }
 
 func (c *JudgeJobConsumer) JobSettings() (topic string, poolSize int) {
 	return c.topic, cap(c.jobSlots)
@@ -89,8 +99,17 @@ func (c *JudgeJobConsumer) Run(ctx context.Context) error {
 		logger:       c.logger,
 	}
 
+	topics := []string{c.topic}
+	if contest := strings.TrimSpace(os.Getenv("KAFKA_CONTEST_JOB_TOPIC")); contest != "" {
+		if contest == c.topic {
+			return errors.New("contest lane must have a distinct topic")
+		}
+		topics = append(topics, contest)
+		handler.officialTopic = contest
+		handler.pool = c.pool
+	}
 	for {
-		if err := c.group.Consume(ctx, []string{c.topic}, handler); err != nil {
+		if err := c.group.Consume(ctx, topics, handler); err != nil {
 			if errors.Is(err, context.Canceled) {
 				return nil
 			}
@@ -115,12 +134,14 @@ func (c *JudgeJobConsumer) Close() error {
 // -------------------------------------------------------------------
 
 type judgeJobHandler struct {
-	onReady      func()
-	useCase      inbound.ProcessJudgeJobUseCase
-	dltPublisher *DLTPublisher
-	maxRetries   int
-	jobSlots     chan struct{}
-	logger       *zap.Logger
+	onReady       func()
+	useCase       inbound.ProcessJudgeJobUseCase
+	dltPublisher  *DLTPublisher
+	maxRetries    int
+	jobSlots      chan struct{}
+	pool          *dispatch.Pool
+	officialTopic string
+	logger        *zap.Logger
 }
 
 func (h *judgeJobHandler) Setup(_ sarama.ConsumerGroupSession) error {
@@ -160,7 +181,7 @@ func (h *judgeJobHandler) ConsumeClaim(session sarama.ConsumerGroupSession, clai
 
 func (h *judgeJobHandler) handleMessage(session sarama.ConsumerGroupSession, msg *sarama.ConsumerMessage) error {
 	ctx := session.Context()
-	if !h.acquireJobSlot(ctx) {
+	if !h.acquireJobSlot(ctx, msg.Topic) {
 		h.logger.Debug("judge job skipped because consumer session was cancelled before execution",
 			zap.Int64("offset", msg.Offset),
 		)
@@ -233,7 +254,10 @@ func (h *judgeJobHandler) handleMessage(session sarama.ConsumerGroupSession, msg
 	return h.forwardToDLT(session, msg, lastErr, h.maxRetries, "dlt_forwarded")
 }
 
-func (h *judgeJobHandler) acquireJobSlot(ctx context.Context) bool {
+func (h *judgeJobHandler) acquireJobSlot(ctx context.Context, topic string) bool {
+	if h.pool != nil {
+		return h.pool.Acquire(ctx, topic == h.officialTopic)
+	}
 	if h.jobSlots == nil {
 		return ctx.Err() == nil
 	}
@@ -247,6 +271,10 @@ func (h *judgeJobHandler) acquireJobSlot(ctx context.Context) bool {
 }
 
 func (h *judgeJobHandler) releaseJobSlot() {
+	if h.pool != nil {
+		h.pool.Release()
+		return
+	}
 	if h.jobSlots != nil {
 		<-h.jobSlots
 	}

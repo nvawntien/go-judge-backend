@@ -5,6 +5,8 @@ SET statement_timeout='60s';
 \if :{?private_login}
 SELECT ((current_database()='auth_db' AND :'private_login' IN
           ('auth_review_account_service','auth_directory_service','auth_email_recipient_service'))
+        OR (current_database()='auth_db' AND :'private_login'='auth_rating_reader')
+        OR (current_database()='notification_db' AND :'private_login'='notification_admission_service')
         OR (current_database()='submission_db' AND :'private_login'='submission_review_solve_service'))
     AND astra_control.target_id()=:'expected_system_id'
     AND :'verifier' ~ '^SCRAM-SHA-256[$]4096:[A-Za-z0-9+/]{22}==[$][A-Za-z0-9+/]{43}=:[A-Za-z0-9+/]{43}=$'
@@ -28,7 +30,7 @@ SELECT count(*)=1 AS valid FROM pg_roles r
   SELECT format('ALTER ROLE %I PASSWORD %L', :'private_login', :'verifier') \gexec
   SELECT format('ALTER ROLE %I IN DATABASE %I SET default_transaction_read_only = %L',
                 :'private_login', current_database(), 'on')
-   WHERE :'private_login' <> 'auth_directory_service' \gexec
+   WHERE :'private_login' NOT IN ('auth_directory_service','auth_rating_reader','notification_admission_service') \gexec
 \else
   SELECT 1 / 0;
 \endif
@@ -36,7 +38,7 @@ COMMIT;
 \quit
 \endif
 
-SELECT :'owner' IN ('auth','problem','submission','notification')
+SELECT :'owner' IN ('auth','problem','submission','notification','contest')
     AND current_database()=:'owner' || '_db'
     AND astra_control.target_id()=:'expected_system_id'
     AND :'verifier' ~ '^SCRAM-SHA-256[$]4096:[A-Za-z0-9+/]{22}==[$][A-Za-z0-9+/]{43}=:[A-Za-z0-9+/]{43}=$'

@@ -4,6 +4,7 @@ import (
 	"context"
 	"go-judge-system/pkg/config"
 	pkglogger "go-judge-system/pkg/logger"
+	"go-judge-system/services/submission/internal/container"
 	"go.uber.org/zap"
 	"os"
 )
@@ -15,6 +16,12 @@ var (
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--contest-judged-sender" {
+		if container.ServeJudgedSender() != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	bootstrap := pkglogger.NewLogger(config.LoggerConfig{Service: "submission-service", Version: version}, "release")
 	cfg, err := config.LoadServerConfig()
 	if err != nil {

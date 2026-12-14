@@ -115,7 +115,7 @@ prepared contract cases, not executed generated-client/server or physical-deadli
 
 The private FirstInAppAttempt port accepts an intake fact and proposed owner. It returns the
 committed fence and whether this transaction created it. Only a confirmed first allocation may
-call Authorize. Existing undecided attempts allow OBSERVE only, using the original owner even
+call Authorize. Live undecided attempts allow OBSERVE only, using the original owner even
 after a restart. A failed or uncertain database commit returns no usable fence. Recovery starts
 with the same delivery under the primary lock. Lease expiry never permits replacement.
 An observed grant still needs decision persistence and the E04 barrier before execution.
@@ -126,7 +126,7 @@ No new wire method, schema, active listener or worker is introduced.
 The internal first-attempt port also implements the existing StoreDecisionCAS contract.
 RecoverInApp takes the original fact, worker fence and an explicit seal intent. It must verify
 the previously committed binding on the owning primary before any Resolve. It cannot allocate.
-A lost seal reply permits OBSERVE of that attempt only. A racing grant wins. Neither a timeout
+After a lost seal reply the operation may only OBSERVE the same attempt. A racing grant wins. Neither a timeout
 nor UNKNOWN proves closure. Never expose a decision after an uncertain local commit.
 
 Schema 5 stores the decision class, revision and grant identity and times on delivery_attempts.
@@ -223,10 +223,44 @@ Show the absolute instant of the bound schedule, changing to started when
 that time passes even while the Inbox stays open. No compensating delivery.
 Email is unchanged. No runtime activation before E04–E06 and independent review.
 
-The single unselected Goose migration is kept under contracts/postgres until
+The unselected Goose extension lives under services/notification/migrations/admission until
 schema promotion. The deployed prefix remains 1–5. Assemble 1–5 unchanged
 followed by 00006 for isolated tests. An owner grants routine execution only
 to the dedicated writer. Neither that writer nor an additional runtime feature
 is provisioned by this change. The adapter accepts a trusted primary clock
 sample valid for at most 30 seconds. Use positive skew rounded up and cutoffs
 rounded down to PostgreSQL precision. No default health sample exists.
+
+### Local joint execution
+
+Owner authorized isolated synthetic delivery on 2026-12-14. Keep generic
+effect execution disabled. Only the separate serialized admission path may
+use the schema-six routine with an execute-only writer, a fresh primary clock
+sample and the original worker fence. Verify the actual Inbox row, durable
+acknowledgements and loopback SMTP sink. This grants no managed activation.
+
+### Managed candidate (NON-BREAKING)
+
+Allow explicit schema 6 selection only with the existing reviewed Goose
+prefix and the additive admission migration. Keep the current deployment on
+5. Admission requires separate selection, authenticated intake, reports, a
+dedicated database identity and fresh read-only clock monitor evidence.
+Select only pending unclaimed obligations. Recovery of committed reports
+continues independently. Neither the schema nor the scheduler enables delivery.
+
+### CONTEST-R01 runtime recovery (NON-BREAKING)
+
+Keep one process-local worker identity for the serial InApp loop. Scan original
+claimed and recovering fences independently of pending intake and report retries.
+Only the live owner that wins the first durable grant transition can enter the
+serialized writer. Observe existing undecided attempts, reevaluate deferrals
+under the existing lease and retry hint, and seal unresolved decisions once
+the primary observes expiry. Expired recovering attempts retain closure intent
+across restart until a terminal decision or grant is durable. After each reserved
+backoff, first OBSERVE the original binding. Only a successful UNKNOWN or
+DEFERRED_NO_GRANT observation permits one serialized seal request in that
+operation. An uncertain seal allows only one follow-up OBSERVE within the
+same five-second budget. A restart cannot inherit execution authority.
+Recover grants through the fenced primary reader. Only acknowledged rollback
+of the actual admission transaction permits the existing locked no-effect
+closure. Ambiguous commits stay in recovery. No successor or schema change.
