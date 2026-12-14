@@ -21,11 +21,26 @@ WORKLOADS = (
 ARTIFACT = "application/vnd.astracode.release.v1+json"
 ARTIFACT_V2 = "application/vnd.astracode.release.v2+json"
 ARTIFACT_V3 = "application/vnd.astracode.release.v3+json"
+ARTIFACT_V4 = "application/vnd.astracode.release.v4+json"
 MONITORING = {"alloy", "victorialogs", "prometheus", "grafana"}
 
 
 def digest(data):
     return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def require_reader(media_type):
+    if media_type == ARTIFACT_V4:
+        from reader_capabilities import require_v4
+        return require_v4()
+    if media_type == ARTIFACT_V3:
+        from reader_capabilities import require_v3
+        return require_v3()
+    if media_type == ARTIFACT_V2:
+        from reader_capabilities import require_v2
+        return require_v2()
+    if media_type != ARTIFACT:
+        raise RecoveryRequired('unsupported release descriptor')
 
 
 class Catalog:
@@ -43,12 +58,7 @@ class Catalog:
         # operation. Independent hash checks bind the decoded bytes to that ID.
         key = (self.control.operation, requested, slot)
         if key in self.cache:
-            if profiles.monitoring(self.cache[key].get("release_format")):
-                from reader_capabilities import require_v2
-                if self.cache[key]["release_format"] == ARTIFACT_V2:require_v2()
-                else:
-                    from reader_capabilities import require_v3
-                    require_v3()
+            require_reader(self.cache[key]["release_format"])
             return self.cache[key]
         record = self.control.call(
             "bundle", operation=self.control.operation, digest=requested
@@ -59,7 +69,7 @@ class Catalog:
             raise RecoveryRequired("release manifest digest differs")
         oci = json.loads(manifest)
         media_type = oci.get("artifactType")
-        if not isinstance(media_type, str) or media_type not in {ARTIFACT, ARTIFACT_V2, ARTIFACT_V3}:
+        if not isinstance(media_type, str) or media_type not in {ARTIFACT, ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4}:
             raise RecoveryRequired("unsupported release descriptor")
         if (
             oci["schemaVersion"] != 2
@@ -103,12 +113,7 @@ class Catalog:
             or content_digest(config["workloads"]) != config["digest"]
         ):
             raise RecoveryRequired("missing environment configuration digest")
-        if profiles.monitoring(media_type):
-            from reader_capabilities import require_v2
-            if media_type == ARTIFACT_V2:require_v2()
-            else:
-                from reader_capabilities import require_v3
-                require_v3()
+        require_reader(media_type)
         release = dict(payload, digest=requested, config_digest=config["digest"], release_format=media_type)
         self.cache[key] = release
         return release

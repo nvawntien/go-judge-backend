@@ -11,6 +11,8 @@ import tarfile
 
 FORMATS = ['application/vnd.astracode.release.v1+json', 'application/vnd.astracode.release.v2+json']
 FORMATS_V3 = FORMATS + ['application/vnd.astracode.release.v3+json']
+FORMATS_V4 = FORMATS_V3 + ['application/vnd.astracode.release.v4+json']
+PACKAGE_FORMATS = {1: FORMATS, 2: FORMATS_V3, 3: FORMATS_V4}
 APP_MODULES = '''activation activation_client activation_record app_rollout attempt_secret authority bootstrap_fixture configuration drain_work edge_lease host_services kube_rollout local_rpc migration_job node_state permits redis_acl release_catalog runtime_secrets smoke reader_capabilities reader_package reader_install telemetry_storage telemetry_runtime telemetry_retire operator_access observer_proxy'''.split()
 NODE_MODULES = '''node_agent node_state permits configuration telemetry_storage observer_proxy reader_capabilities reader_package reader_install'''.split()
 SQL_FILES = 'bootstrap-host.py bootstrap.sql catalog.sql coordinator.py drain-login.sql fencer-login.sql owner.sql runtime-login.sql'.split()
@@ -32,24 +34,26 @@ def sha(raw):
 
 
 def inventory(format=1):
-    if type(format) is not int or format not in (1,2):raise ValueError("unsupported reader package format")
+    if type(format) is not int or format not in PACKAGE_FORMATS:raise ValueError("unsupported reader package format")
     files = {'app/' + n + '.py': 'infra/azure/lifecycle/' + n + '.py' for n in APP_MODULES}
     files.update({'node/' + n + '.py': 'infra/azure/lifecycle/' + n + '.py' for n in NODE_MODULES})
     files.update({'app/' + n: 'infra/postgres/managed/' + n for n in SQL_FILES})
     files.update({'app/' + n + '.py': 'scripts/release/' + n + '.py' for n in ['policy', 'transport']})
     files['app/components.lock.json'] = 'tools/observability/components.lock.json'
     files.update({'units/' + n: 'infra/azure/lifecycle/' + n for n in UNITS})
-    if format == 2:
+    if format >= 2:
         files.update({'app/' + n + '.py': 'infra/azure/lifecycle/' + n + '.py' for n in ['release_profile','notification_smoke']})
         files['node/release_profile.py']='infra/azure/lifecycle/release_profile.py'
         files.update({'app/'+n:'infra/postgres/managed/'+n for n in ['notification-bootstrap.sql','notification-catalog.sql']})
+    if format == 3:
+        files['app/contest-bootstrap.sql'] = 'infra/postgres/managed/contest-bootstrap.sql'
     return files
 
 
 def manifest_check(value):
     if (set(value) != {'format', 'source', 'formats', 'files'} or type(value['format']) is not int
-            or value['format'] not in (1,2) or not re.fullmatch('[a-f0-9]{40}', value['source'])
-            or value['formats'] != (FORMATS if value['format']==1 else FORMATS_V3) or set(value['files']) != set(inventory(value['format']))
+            or value['format'] not in PACKAGE_FORMATS or not re.fullmatch('[a-f0-9]{40}', value['source'])
+            or value['formats'] != PACKAGE_FORMATS[value['format']] or set(value['files']) != set(inventory(value['format']))
             or any(not isinstance(h, str) or not re.fullmatch('[a-f0-9]{64}', h) for h in value['files'].values())):
         raise ValueError('exact compatible reader package inventory required')
     return value
@@ -63,6 +67,12 @@ def encode(source, read, format=2):
     read(relative) is Git object access in the CLI; filesystem access in fixtures.
     """
     files = {name: read(relative) for name, relative in inventory(format).items()}
+    if format == 3:
+        # An older source cannot acquire v4 capability by relabelling its manifest.
+        for name in ('app/reader_capabilities.py', 'node/reader_capabilities.py'):
+            tree = ast.parse(files[name])
+            if not any(isinstance(n, ast.FunctionDef) and n.name == 'require_v4' for n in tree.body):
+                raise ValueError('v4 readers missing from package source')
     if format == 1:
         for group in ('app','node'):
             unavailable = {Path(name).stem for name in inventory(2)
@@ -77,7 +87,7 @@ def encode(source, read, format=2):
                                else [node.module or ''] if isinstance(node,ast.ImportFrom) else [])
                     if any(module.split('.')[0] in unavailable for module in modules):
                         raise ValueError('format1 reader source requires format2 dependencies')
-    manifest = manifest_check(dict(format=format, source=source, formats=FORMATS if format==1 else FORMATS_V3,
+    manifest = manifest_check(dict(format=format, source=source, formats=PACKAGE_FORMATS[format],
                                    files={name: sha(raw) for name, raw in files.items()}))
     files['manifest.json'] = canonical(manifest)
     output = io.BytesIO()
@@ -105,7 +115,7 @@ def decode(raw, expected, source):
     files = {}
     with tarfile.open(fileobj=io.BytesIO(raw), mode='r:') as archive:
         for member in archive:
-            if (member.name not in set(inventory(2)) | {'manifest.json'} or member.name in files
+            if (member.name not in set(inventory(3)) | {'manifest.json'} or member.name in files
                     or not member.isfile() or member.linkname or member.pax_headers
                     or member.mode != 0o644 or member.uid or member.gid or member.size > 1024 * 1024):
                 raise ValueError('unsafe or unknown reader archive entry')
@@ -159,8 +169,8 @@ def capability(root=Path('/'), role=None):
     role = actual_role
     value = json.loads(protected(root / CAP))
     if (set(value) != {'format', 'source', 'role', 'package_sha256', 'formats', 'files'}
-            or type(value['format']) is not int or value['format'] not in (1,2) or value['role'] != role
-            or value['formats'] != (FORMATS if value['format']==1 else FORMATS_V3) or not re.fullmatch('[a-f0-9]{64}', value['package_sha256'])):
+            or type(value['format']) is not int or value['format'] not in PACKAGE_FORMATS or value['role'] != role
+            or value['formats'] != PACKAGE_FORMATS[value['format']] or not re.fullmatch('[a-f0-9]{64}', value['package_sha256'])):
         raise ValueError('compatible host reader capability required')
     package = value['package_sha256']
     manifest = manifest_check(json.loads(protected(root / PREFIX / ('node-' + package) / 'reader-package.json')))

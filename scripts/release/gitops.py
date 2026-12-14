@@ -40,20 +40,23 @@ def latest_source(root):
     ], cwd=root, text=True).strip()
 
 
-def manifests(record, source):
+def manifests(record, source, *, contest=False):
     payload = verify_record(record, source)
     if payload["kind"] != "canonical":
         raise Refused("only canonical publication may select staging images")
+    image_names = dict(IMAGE_NAMES)
+    if contest:
+        image_names["contest-service"] = "offline.invalid/astracode/contest-service"
     images = []
     for name, image in sorted(payload["images"].items()):
         if name == "kafka-init":
             if image != payload["images"]["kafka"]:
                 raise Refused("Kafka initialization and broker identities differ")
             continue
-        if name not in IMAGE_NAMES:
+        if name not in image_names:
             raise Refused("unmapped workload: " + name)
         repository, digest = image.rsplit("@", 1)
-        images.append({"name": IMAGE_NAMES[name], "newName": repository, "digest": digest})
+        images.append({"name": image_names[name], "newName": repository, "digest": digest})
     generators = [{
         "name": name + "-config",
         "namespace": "astracode-judge" if name == "judge-worker" else "astracode-app",
