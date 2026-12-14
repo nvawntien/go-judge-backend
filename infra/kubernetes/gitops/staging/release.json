@@ -1,6 +1,6 @@
 {
-  "bundle": "sha256:4617f006b731d25382c4e47de5b5b68ccf37c950c9e4ed6555e104998b0775b9",
-  "configuration_revision": "d19b6f56325b098e5aae7dbdf4898e49b45a6dbf",
+  "bundle": "sha256:4f246e3a9cb0971e28b63184ea92e19421f18b67b20811c784a5cba965dc4c9c",
+  "configuration_revision": "a9dd57a307fcbe0184373f92d1a8ccf5db9d3fd4",
   "images": {
     "alloy": "docker.io/grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
     "auth-service": "ghcr.io/nvawntien/astracode/auth-service@sha256:12b8e1cfe57efce99d0576248a4ef8fdb0d8a0ea92abc3f50bb84d23189da45b",
@@ -13,7 +13,7 @@
     "kafka-init": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
     "migrate": "ghcr.io/nvawntien/astracode/migrate@sha256:ab819ff85a936f13e344c0f1ae6a9624d78d77c1b26a213a00b07b8d378f9b07",
     "minio": "ghcr.io/nvawntien/astracode/dependencies/minio@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2",
-    "notification-service": "ghcr.io/nvawntien/astracode/notification-service@sha256:0122772589bee2226e50203386494a0f340f0c6276dfb28869824180873aa64e",
+    "notification-service": "ghcr.io/nvawntien/astracode/notification-service@sha256:e520a8c1e4a289e1380d616925626ec9d2b6ab176cf1d5882c03381a51f2e85a",
     "postgres": "docker.io/library/postgres@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
     "problem-service": "ghcr.io/nvawntien/astracode/problem-service@sha256:ccb3b35191a26b9b3e42d3354a21bb8b3fc8b64ff229c0a7ef261a0a00d3448e",
     "prometheus": "docker.io/prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
@@ -22,7 +22,7 @@
     "victorialogs": "docker.io/victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1",
     "website": "ghcr.io/nvawntien/astracode/website@sha256:3325a97413df2ac47d29986bbc9530a0b0c2faf5731e7704834b5adc3811767b"
   },
-  "source": "d19b6f56325b098e5aae7dbdf4898e49b45a6dbf",
+  "source": "a9dd57a307fcbe0184373f92d1a8ccf5db9d3fd4",
   "versions": {
     "auth": 4,
     "contest": 2,
