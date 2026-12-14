@@ -32,13 +32,9 @@ class Authority:
         return self.catalog.verified_bundle(digest, self.slot)
 
     def verify_release(self, request, release):
-        from telemetry_runtime import V2
         if profiles.monitoring(release.get('release_format')):
-            from reader_capabilities import require_v2
-            if release['release_format']==V2:installed=require_v2()
-            else:
-                from reader_capabilities import require_v3
-                installed=require_v3()
+            from release_catalog import require_reader
+            installed = require_reader(release['release_format'])
             for role, client in self.clients.items():
                 expected = {key: installed[key] for key in ('source', 'package_sha256', 'formats')}
                 expected['role'] = role
