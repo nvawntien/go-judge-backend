@@ -17,3 +17,10 @@ The website SHALL support current-account follow/unfollow, eligible reading mark
 #### Scenario: Account or route retirement
 - **WHEN** Auth or the roadmap/node changes during a request
 - **THEN** retired content/results disappear and old replies cannot update or replay the current journey
+
+### Requirement: Accessible recommendations
+The website SHALL offer a Continue link only for an accessible recommendation in a full roadmap.
+
+#### Scenario: Membership no longer grants reading access
+- **WHEN** the current response contains a followed roadmap with teaser access and a next node
+- **THEN** the learner sees the membership link and retained progress without a Continue action for the locked node

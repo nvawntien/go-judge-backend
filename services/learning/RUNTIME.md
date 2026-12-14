@@ -2,6 +2,12 @@
 
 ## Local browser demo
 
+For the optional Premium access check, run `python3 -B scripts/learning-membership.py`
+from the repository root after seeding. Use the combined local gateway with
+Membership enabled. This creates a synthetic learner and a published reading
+on the local server, exercises grant, revoke and simulated checkout, then
+signs the learner out of every session. It uses only the loopback mailbox.
+
 Use a fresh local Docker project named learning. Requires Go 1.25.8, Docker
 Compose, OpenSSL, setfacl, Python with PyYAML and requests, and Node 22.
 The standard Judge sandbox still requires privileged execution. Run at the
