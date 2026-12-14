@@ -27,3 +27,7 @@ The system SHALL follow Accepted durable per-attempt Contest authorization, immu
 #### Scenario: Conflicting native recovery response
 - **WHEN** a reply mismatches binding, grant, channel, immutable outcome or revision evidence
 - **THEN** it is rejected or reconciled fail-closed and cannot authorize replacement or regress newer state
+
+#### Scenario: Interrupted InApp attempt before durable outcome
+- **WHEN** a claimed attempt has no outcome after a lost reply or process interruption
+- **THEN** bounded runtime recovery observes the original binding, preserves ownership and deadline fences, and never repeats an uncertain effect or derives rollback from absence

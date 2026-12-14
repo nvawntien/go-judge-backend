@@ -3,8 +3,9 @@ package container
 import (
 	"context"
 	"crypto/tls"
-	"github.com/google/uuid"
 	"time"
+
+	"github.com/google/uuid"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	private "go-judge-system/services/notification/internal/adapter/outbound/grpc"
@@ -45,40 +46,86 @@ func (a *App) EnableInAppReports(ctx context.Context, pool *pgxpool.Pool, target
 	return nil
 }
 
+type admissionWriter interface {
+	reminder.SerializedWriter
+	Ready(context.Context) error
+}
+
+type admissionWorker struct {
+	owner               uuid.UUID
+	pending, unresolved uuid.UUID
+	attempts            *reminder.AttemptRecovery
+	store               postgres.InAppAdmission
+	writer              admissionWriter
+}
+
+// Each cycle services both cursors. An old unresolved grant cannot prevent
+// new deliveries, and a continuous stream of intake cannot starve recovery.
+func (w *admissionWorker) recoverOne(ctx context.Context) (bool, error) {
+	call, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	item, ok, err := w.store.UnresolvedInApp(call, w.unresolved)
+	if err != nil || !ok {
+		w.unresolved = uuid.Nil
+		return false, err
+	}
+	w.unresolved = item.Fence.DeliveryID
+	if item.MayAdvance && item.Fence.OwnerID == w.owner {
+		if err = w.writer.Ready(call); err != nil {
+			return true, err
+		}
+	}
+	return true, w.attempts.ResumeInApp(call, w.store, w.writer, item, w.owner)
+}
+
+func (w *admissionWorker) admitOne(ctx context.Context) (bool, error) {
+	call, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	fact, ok, err := w.store.DueInApp(call, w.pending)
+	if err != nil || !ok {
+		w.pending = uuid.Nil
+		return false, err
+	}
+	w.pending, err = reminder.InAppDeliveryID(fact)
+	if err == nil {
+		err = w.writer.Ready(call)
+	}
+	if err == nil {
+		err = w.attempts.DeliverInApp(call, w.store, w.writer, fact, w.owner)
+	}
+	return true, err
+}
+
 func runAdmissions(ctx context.Context, attempts *reminder.AttemptRecovery, store postgres.InAppAdmission, writer postgres.AdmissionWriter, failed func()) {
-	var cursor uuid.UUID
+	w := admissionWorker{owner: uuid.New(), attempts: attempts, store: store, writer: writer}
 	timer := time.NewTimer(0)
 	defer timer.Stop()
+	var nextSweep time.Time
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-timer.C:
 		}
-		call, cancel := context.WithTimeout(ctx, 10*time.Second)
-		fact, ok, err := store.DueInApp(call, cursor)
-		if ok && err == nil {
-			cursor, err = reminder.InAppDeliveryID(fact)
-			if err == nil {
-				err = writer.Ready(call)
+		var found bool
+		var recoveryErr error
+		if !time.Now().Before(nextSweep) {
+			found, recoveryErr = w.recoverOne(ctx)
+			if !found {
+				nextSweep = time.Now().Add(time.Second)
 			}
-			if err == nil {
-				err = attempts.DeliverInApp(call, store, writer, fact, uuid.New())
-			}
-		} else {
-			cursor = uuid.Nil
 		}
-		cancel()
+		fresh, admitErr := w.admitOne(ctx)
 		if ctx.Err() != nil {
 			return
 		}
-		if err != nil {
+		if recoveryErr != nil || admitErr != nil {
 			failed()
 		}
-		if err != nil || !ok {
-			timer.Reset(time.Second)
-		} else {
+		if (fresh && admitErr == nil) || (found && recoveryErr == nil) {
 			timer.Reset(0)
+		} else {
+			timer.Reset(time.Second)
 		}
 	}
 }

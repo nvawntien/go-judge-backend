@@ -12,7 +12,7 @@ import (
 
 // stagedInAppEffect has deliberately no Commit operation. ADR-0014 requires
 // a physical commit barrier that ordinary pgx transactions cannot supply.
-// No runtime registers a writer. The transaction can only be rolled back.
+// Both the staged fixture and serialized admission use its rollback-only path.
 type stagedInAppEffect struct {
 	tx interface {
 		rowQuerier

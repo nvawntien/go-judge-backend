@@ -247,3 +247,15 @@ prefix and the additive admission migration. Keep the current deployment on
 dedicated database identity and fresh read-only clock monitor evidence.
 Select only pending unclaimed obligations. Recovery of committed reports
 continues independently. Neither the schema nor the scheduler enables delivery.
+
+### CONTEST-R01 runtime recovery (NON-BREAKING)
+
+Keep one process-local worker identity for the serial InApp loop. Scan original
+claimed and recovering fences independently of pending intake and report retries.
+Only the live owner that wins the first durable grant transition can enter the
+serialized writer. Observe existing undecided attempts, reevaluate deferrals
+under the existing lease and retry hint, and seal unresolved decisions once
+the primary observes expiry. A restart cannot inherit execution authority.
+Recover grants through the fenced primary reader. Only acknowledged rollback
+of the actual admission transaction permits the existing locked no-effect
+closure. Ambiguous commits stay in recovery. No successor or schema change.

@@ -45,7 +45,7 @@ const admitInAppSQL = `SELECT inbox_id, admitted_at, cutoff FROM public.notifica
 // The dedicated pool only has
 // EXECUTE on the schema-six routine. The server performs the final admission.
 // A failed COMMIT response always requires recovery on the original fence.
-func admitInApp(ctx context.Context, writer *pgxpool.Pool, fact reminder.LogicalReminder, d entity.ReminderDecision, owner uuid.UUID, h AdmissionClock) (AdmissionResult, error) {
+func admitInApp(ctx context.Context, writer *pgxpool.Pool, reader *InAppPrimaryReader, fact reminder.LogicalReminder, owner uuid.UUID, h AdmissionClock) (AdmissionResult, error) {
 	var zero AdmissionResult
 	if err := ctx.Err(); err != nil {
 		return zero, err
@@ -54,11 +54,10 @@ func admitInApp(ctx context.Context, writer *pgxpool.Pool, fact reminder.Logical
 	if !ok || writer == nil {
 		return zero, domain.ErrUnapproved
 	}
-	reader, err := NewInAppPrimaryReader(writer, fact, d)
-	if err != nil {
-		return zero, err
+	if reader == nil {
+		return zero, domain.ErrUnapproved
 	}
-	d = reader.decision
+	d := reader.decision
 	b, g := d.Binding, d.Grant
 	f := b.Fence
 	if owner != f.OwnerID || f.Generation != 1 || b.PredecessorID != uuid.Nil {
@@ -74,7 +73,16 @@ func admitInApp(ctx context.Context, writer *pgxpool.Pool, fact reminder.Logical
 	if err != nil {
 		return zero, domain.ErrUnavailable
 	}
-	defer rollback(tx)
+	// Only the exact transaction, before attempting COMMIT, can prove an
+	// acknowledged rollback. Close the fence with the independent primary pool.
+	committing := false
+	defer func() {
+		if committing {
+			return
+		}
+		work := stagedInAppEffect{tx: tx, reader: reader, fact: fact}
+		_ = work.abortAndClose(context.WithoutCancel(ctx))
+	}()
 	var result AdmissionResult
 	err = tx.QueryRow(ctx, admitInAppSQL, f.DeliveryID, f.AttemptID, owner, f.Generation, d.Revision,
 		g.ID, g.AuthorizedAt, g.NotAfter.UTC().Truncate(time.Microsecond), b.RecipientID, b.ContestID,
@@ -90,6 +98,7 @@ func admitInApp(ctx context.Context, writer *pgxpool.Pool, fact reminder.Logical
 	if err = ctx.Err(); err != nil {
 		return zero, err
 	}
+	committing = true
 	if tx.Commit(ctx) != nil {
 		return zero, domain.ErrUnavailable
 	}
@@ -184,7 +193,7 @@ func (s *SerializedInApp) CommitAuthorized(ctx context.Context, b entity.Reminde
 	}
 	bounded, cancel := context.WithDeadline(ctx, cutoff)
 	defer cancel()
-	if _, err := admitInApp(bounded, s.writer, s.fact, d, b.Fence.OwnerID, s.health); err != nil {
+	if _, err := admitInApp(bounded, s.writer, s.reader, s.fact, b.Fence.OwnerID, s.health); err != nil {
 		return zero, err
 	}
 	// Returning success requires the durable linked winner. On uncertainty only

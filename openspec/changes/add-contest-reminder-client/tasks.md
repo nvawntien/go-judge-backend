@@ -21,3 +21,4 @@ recovery work. Follow the [developer workflow](../../../docs/process/workflow.md
 operational authorization.
 
 - [x] 1.7 Verify real local Contest and Auth mTLS calls, Kafka intake, serialized InApp admission, loopback Email and durable outcome reporting. Preserve independent managed activation.
+- [x] 1.8 CONTEST-R01 Recover claimed InApp attempts through the runtime using the existing fence, decision CAS, serialized primary reader and positive rollback proof. Exercise restart, lost authorization, deferral, expiry and uncertain commit without duplicate effects.

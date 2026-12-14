@@ -28,13 +28,21 @@ func (s InAppAdmission) CheckInAppBinding(ctx context.Context, fact reminder.Log
 // StoreDecisionCAS records only the schema-five projection. Contest owns
 // the original immutable native reply. No lease, launch or outcome changes.
 func (s InAppAdmission) StoreDecisionCAS(ctx context.Context, f entity.Fence, d entity.ReminderDecision) error {
+	_, err := s.AdvanceDecision(ctx, f, d)
+	return err
+}
+
+// AdvanceDecision distinguishes a newly committed transition from a replay.
+// An ambiguous commit cannot confer permission to start a physical effect.
+func (s InAppAdmission) AdvanceDecision(ctx context.Context, f entity.Fence, d entity.ReminderDecision) (bool, error) {
 	if d.Binding.Fence != f || reminder.ValidateAuthorityState(d.Binding, entity.AttemptState{Decision: d}) != nil {
-		return domain.ErrConflict
+		return false, domain.ErrConflict
 	}
 	if g := d.Grant; g != nil && (!g.AuthorizedAt.Equal(d.ObservedAt) || g.AuthorizedAt.Nanosecond()%1000 != 0) {
-		return domain.ErrConflict
+		return false, domain.ErrConflict
 	}
-	return s.withAttempt(ctx, d.Binding, func(tx pgx.Tx) error {
+	advanced := false
+	err := s.withAttempt(ctx, d.Binding, func(tx pgx.Tx) error {
 		var prior decisionProjection
 		err := tx.QueryRow(ctx, `SELECT decision,decision_revision,authorization_id,authorized_at,not_after
  FROM public.delivery_attempts WHERE id=$1`, f.AttemptID).Scan(&prior.class, &prior.revision, &prior.grant, &prior.at, &prior.until)
@@ -60,8 +68,10 @@ func (s InAppAdmission) StoreDecisionCAS(ctx context.Context, f entity.Fence, d 
 		if tag.RowsAffected() != 1 {
 			return domain.ErrStaleFence
 		}
+		advanced = true
 		return nil
 	})
+	return advanced && err == nil, err
 }
 
 type decisionProjection struct {
