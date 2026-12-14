@@ -9,9 +9,8 @@ import (
 	"fmt"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
-
 	"go-judge-system/pkg/contenttrack"
-	"go-judge-system/services/learning/internal/application"
+	"go-judge-system/services/learning/internal/application/port/outbound"
 	"go-judge-system/services/learning/internal/domain"
 )
 
@@ -21,16 +20,18 @@ import (
 // writes; replacing it requires preserving the complete port consistency contract.
 const transactionLock int64 = 0x4c4541524e
 
-type Store struct{ db *sql.DB }
+type learningRepository struct{ db *sql.DB }
 
-var _ application.Store = (*Store)(nil)
-var _ application.Tx = (*transaction)(nil)
+var _ outbound.LearningRepository = (*learningRepository)(nil)
+var _ outbound.LearningTx = (*transaction)(nil)
 
-// New uses a caller-owned database/sql pool (driver "pgx"). The caller must bind
-// it to Learning's own migrated database. New performs no connection or DDL.
-func New(db *sql.DB) *Store { return &Store{db: db} }
+// NewLearningRepository uses a caller-owned database/sql pool (driver "pgx"). The caller must bind
+// it to Learning's own migrated database. Construction performs no connection or DDL.
+func NewLearningRepository(db *sql.DB) outbound.LearningRepository {
+	return &learningRepository{db: db}
+}
 
-func (s *Store) Transact(ctx context.Context, fn func(application.Tx) error) error {
+func (s *learningRepository) Transact(ctx context.Context, fn func(outbound.LearningTx) error) error {
 	// READ COMMITTED is intentional: queries after the lock must see the preceding
 	// holder's commit, including when BeginTx ran while that holder was active.
 	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
@@ -63,7 +64,7 @@ func (t *transaction) Roadmap(id string) (domain.Roadmap, error) {
 	var nodes []byte
 	err := t.tx.QueryRowContext(t.ctx, `SELECT id,title,owner_id,track,published,nodes FROM public.learning_roadmaps WHERE id=$1`, id).Scan(&r.ID, &r.Title, &r.OwnerID, &r.Track, &r.Published, &nodes)
 	if errors.Is(err, sql.ErrNoRows) {
-		return domain.Roadmap{}, application.ErrNotFound
+		return domain.Roadmap{}, domain.ErrNotFound
 	}
 	if err != nil {
 		return domain.Roadmap{}, fmt.Errorf("read learning roadmap: %w", err)

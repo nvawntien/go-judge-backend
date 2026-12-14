@@ -8,9 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/gin-gonic/gin"
-	"go-judge-system/pkg/auth"
-	learninghttp "go-judge-system/services/learning/internal/adapter/inbound/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -22,10 +19,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gin-gonic/gin"
+	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/pkg/rbac"
-	"go-judge-system/services/learning/internal/application"
+	learninghttp "go-judge-system/services/learning/internal/adapter/inbound/http"
+	"go-judge-system/services/learning/internal/application/dto"
+	"go-judge-system/services/learning/internal/application/port/outbound"
+	"go-judge-system/services/learning/internal/application/usecase/learning"
 	"go-judge-system/services/learning/internal/domain"
+	"go.uber.org/zap"
 )
 
 // Only the dedicated disposable fixture runner opts in; no configurable DSN or
@@ -68,10 +71,10 @@ func TestLearningPostgres(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	fresh := func() *Store {
+	fresh := func() outbound.LearningRepository {
 		_, err := db.ExecContext(ctx, `DELETE FROM public.learning_solved_items; DELETE FROM public.learning_progress; DELETE FROM public.learning_roadmaps`)
 		check(t, err)
-		return New(db)
+		return NewLearningRepository(db)
 	}
 
 	t.Run("SolvedHelperSharesOwningSQLCommitAndRollback", func(t *testing.T) {
@@ -79,16 +82,16 @@ func TestLearningPostgres(t *testing.T) {
 		problem := domain.Item{Kind: domain.Problem, ID: "17"}
 		quiz := domain.Item{Kind: domain.Quiz, ID: "17"}
 		abort := errors.New("later owning transaction operation failed")
-		err := store.Transact(ctx, func(tx application.Tx) error {
-			check(t, application.ApplySolvedInTx(tx, "alice", problem))
-			check(t, application.ApplySolvedInTx(tx, "alice", quiz))
+		err := store.Transact(ctx, func(tx outbound.LearningTx) error {
+			check(t, learning.ApplySolvedInTx(tx, "alice", problem))
+			check(t, learning.ApplySolvedInTx(tx, "alice", quiz))
 			check(t, tx.PutProgress("alice", "roadmap", domain.Progress{Followed: true}))
 			return abort
 		})
 		if !errors.Is(err, abort) {
 			t.Fatal("callback failure lost")
 		}
-		check(t, New(other).Transact(ctx, func(tx application.Tx) error {
+		check(t, NewLearningRepository(other).Transact(ctx, func(tx outbound.LearningTx) error {
 			facts, err := tx.Solved("alice")
 			if err != nil {
 				return err
@@ -102,18 +105,18 @@ func TestLearningPostgres(t *testing.T) {
 			}
 			return nil
 		}))
-		check(t, store.Transact(ctx, func(tx application.Tx) error {
+		check(t, store.Transact(ctx, func(tx outbound.LearningTx) error {
 			for range 2 {
-				if err := application.ApplySolvedInTx(tx, "alice", problem); err != nil {
+				if err := learning.ApplySolvedInTx(tx, "alice", problem); err != nil {
 					return err
 				}
-				if err := application.ApplySolvedInTx(tx, "alice", quiz); err != nil {
+				if err := learning.ApplySolvedInTx(tx, "alice", quiz); err != nil {
 					return err
 				}
 			}
 			return tx.PutProgress("alice", "roadmap", domain.Progress{Followed: true})
 		}))
-		check(t, New(other).Transact(ctx, func(tx application.Tx) error {
+		check(t, NewLearningRepository(other).Transact(ctx, func(tx outbound.LearningTx) error {
 			facts, err := tx.Solved("alice")
 			if err != nil {
 				return err
@@ -135,9 +138,9 @@ func TestLearningPostgres(t *testing.T) {
 	t.Run("AllPortsRoundTripIsolationAndRemovedMarks", func(t *testing.T) {
 		store := fresh()
 		r := roadmap()
-		check(t, store.Transact(ctx, func(tx application.Tx) error {
+		check(t, store.Transact(ctx, func(tx outbound.LearningTx) error {
 			_, err := tx.Roadmap("missing")
-			if !errors.Is(err, application.ErrNotFound) {
+			if !errors.Is(err, domain.ErrNotFound) {
 				return fmt.Errorf("missing roadmap: %w", err)
 			}
 			p, err := tx.Progress("alice", "missing")
@@ -186,7 +189,7 @@ func TestLearningPostgres(t *testing.T) {
 			return nil
 		}))
 		// A separate Store/pool must see durable data and preserve authored slice order.
-		check(t, New(other).Transact(ctx, func(tx application.Tx) error {
+		check(t, NewLearningRepository(other).Transact(ctx, func(tx outbound.LearningTx) error {
 			got, err := tx.Roadmap(r.ID)
 			if err != nil {
 				return err
@@ -239,7 +242,7 @@ func TestLearningPostgres(t *testing.T) {
 			got.Nodes = got.Nodes[1:]
 			return tx.PutRoadmap(got)
 		}))
-		check(t, store.Transact(ctx, func(tx application.Tx) error {
+		check(t, store.Transact(ctx, func(tx outbound.LearningTx) error {
 			p, err := tx.Progress("alice", r.ID)
 			if err != nil {
 				return err
@@ -254,7 +257,7 @@ func TestLearningPostgres(t *testing.T) {
 	t.Run("CallbackSQLErrorContextAndPanicRollback", func(t *testing.T) {
 		store := fresh()
 		sentinel := errors.New("callback refused")
-		err := store.Transact(ctx, func(tx application.Tx) error {
+		err := store.Transact(ctx, func(tx outbound.LearningTx) error {
 			if err := tx.PutRoadmap(roadmap()); err != nil {
 				return err
 			}
@@ -269,7 +272,7 @@ func TestLearningPostgres(t *testing.T) {
 		if !errors.Is(err, sentinel) {
 			t.Fatalf("callback error lost: %v", err)
 		}
-		err = store.Transact(ctx, func(tx application.Tx) error {
+		err = store.Transact(ctx, func(tx outbound.LearningTx) error {
 			if err := tx.PutRoadmap(roadmap()); err != nil {
 				return err
 			}
@@ -279,7 +282,7 @@ func TestLearningPostgres(t *testing.T) {
 			t.Fatal("SQL constraint failure swallowed")
 		}
 		cancelled, stop := context.WithCancel(ctx)
-		err = store.Transact(cancelled, func(tx application.Tx) error {
+		err = store.Transact(cancelled, func(tx outbound.LearningTx) error {
 			if err := tx.PutRoadmap(roadmap()); err != nil {
 				return err
 			}
@@ -296,16 +299,16 @@ func TestLearningPostgres(t *testing.T) {
 					t.Error("callback panic not propagated")
 				}
 			}()
-			_ = store.Transact(ctx, func(tx application.Tx) error {
+			_ = store.Transact(ctx, func(tx outbound.LearningTx) error {
 				if err := tx.PutRoadmap(roadmap()); err != nil {
 					return err
 				}
 				panic("panic-marker")
 			})
 		}()
-		check(t, New(other).Transact(ctx, func(tx application.Tx) error {
+		check(t, NewLearningRepository(other).Transact(ctx, func(tx outbound.LearningTx) error {
 			_, err := tx.Roadmap("r")
-			if !errors.Is(err, application.ErrNotFound) {
+			if !errors.Is(err, domain.ErrNotFound) {
 				t.Fatal("rolled-back roadmap remained")
 			}
 			p, err := tx.Progress("alice", "r")
@@ -325,11 +328,11 @@ func TestLearningPostgres(t *testing.T) {
 
 	t.Run("ConcurrentProgressFactsAndAbsentCreate", func(t *testing.T) {
 		store := fresh()
-		second := New(other)
-		service := application.New(store)
-		actor := application.Actor{UserID: "alice", Role: rbac.RoleUser}
-		staff := application.Actor{UserID: "author", Role: rbac.RoleModerator}
-		def := application.Definition{ID: "r", Title: "Roadmap", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{{ID: "a", Title: "A", Reading: "read"}, {ID: "b", Title: "B", Reading: "read"}}}
+		second := NewLearningRepository(other)
+		service := learning.NewService(store)
+		actor := domain.Actor{UserID: "alice", Role: rbac.RoleUser}
+		staff := domain.Actor{UserID: "author", Role: rbac.RoleModerator}
+		def := dto.Definition{ID: "r", Title: "Roadmap", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{{ID: "a", Title: "A", Reading: "read"}, {ID: "b", Title: "B", Reading: "read"}}}
 		var wg sync.WaitGroup
 		errs := make(chan error, 40)
 		var creates, conflicts atomic.Int32
@@ -341,10 +344,10 @@ func TestLearningPostgres(t *testing.T) {
 				if i%2 == 1 {
 					s = second
 				}
-				err := application.New(s).Create(ctx, staff, def)
+				err := learning.NewService(s).Create(ctx, staff, def)
 				if err == nil {
 					creates.Add(1)
-				} else if errors.Is(err, application.ErrConflict) {
+				} else if errors.Is(err, domain.ErrConflict) {
 					conflicts.Add(1)
 				} else {
 					errs <- err
@@ -363,7 +366,7 @@ func TestLearningPostgres(t *testing.T) {
 				if i%2 == 1 {
 					s = second
 				}
-				svc := application.New(s)
+				svc := learning.NewService(s)
 				if err := svc.Follow(ctx, actor, "r", true, clockAt(time.Unix(123, 0))); err != nil {
 					errs <- err
 					return
@@ -376,7 +379,7 @@ func TestLearningPostgres(t *testing.T) {
 					errs <- err
 					return
 				}
-				if err := application.NewPracticeProjection(s).ApplySolved(ctx, actor.UserID, domain.Item{Kind: domain.Problem, ID: fmt.Sprintf("item-%d", i%6)}); err != nil {
+				if err := learning.NewPracticeProjection(s).ApplySolved(ctx, actor.UserID, domain.Item{Kind: domain.Problem, ID: fmt.Sprintf("item-%d", i%6)}); err != nil {
 					errs <- err
 				}
 			}(i)
@@ -391,7 +394,7 @@ func TestLearningPostgres(t *testing.T) {
 		if !view.Followed || view.Completed != 2 || view.Next != nil {
 			t.Fatal("lost concurrent follow/reading update")
 		}
-		check(t, store.Transact(ctx, func(tx application.Tx) error {
+		check(t, store.Transact(ctx, func(tx outbound.LearningTx) error {
 			facts, err := tx.Solved("alice")
 			if err != nil {
 				return err
@@ -412,7 +415,7 @@ func TestLearningPostgres(t *testing.T) {
 
 	t.Run("SnapshotAndSuccessorSeeCommittedDefinitionAndSharedFacts", func(t *testing.T) {
 		store := fresh()
-		check(t, store.Transact(ctx, func(tx application.Tx) error { return tx.PutRoadmap(roadmap()) }))
+		check(t, store.Transact(ctx, func(tx outbound.LearningTx) error { return tx.PutRoadmap(roadmap()) }))
 		// Pin separate pool to one backend so pg_stat_activity can prove it is waiting.
 		other.SetMaxOpenConns(1)
 		defer other.SetMaxOpenConns(8)
@@ -426,7 +429,7 @@ func TestLearningPostgres(t *testing.T) {
 		firstDone := make(chan error, 1)
 		secondDone := make(chan error, 1)
 		go func() {
-			firstDone <- store.Transact(ctx, func(tx application.Tx) error {
+			firstDone <- store.Transact(ctx, func(tx outbound.LearningTx) error {
 				before, err := tx.Roadmap("r")
 				if err != nil {
 					return err
@@ -453,7 +456,7 @@ func TestLearningPostgres(t *testing.T) {
 		}()
 		<-held
 		go func() {
-			secondDone <- New(other).Transact(ctx, func(tx application.Tx) error {
+			secondDone <- NewLearningRepository(other).Transact(ctx, func(tx outbound.LearningTx) error {
 				r, err := tx.Roadmap("r")
 				if err != nil {
 					return err
@@ -476,7 +479,7 @@ func TestLearningPostgres(t *testing.T) {
 		unlock()
 		check(t, <-firstDone)
 		check(t, <-secondDone)
-		check(t, store.Transact(ctx, func(tx application.Tx) error {
+		check(t, store.Transact(ctx, func(tx outbound.LearningTx) error {
 			r, err := tx.Roadmap("r")
 			if err != nil {
 				return err
@@ -505,7 +508,7 @@ func TestLearningPostgres(t *testing.T) {
 		defer unlock()
 		done := make(chan error, 1)
 		go func() {
-			done <- store.Transact(ctx, func(tx application.Tx) error { close(held); <-release; return nil })
+			done <- store.Transact(ctx, func(tx outbound.LearningTx) error { close(held); <-release; return nil })
 		}()
 		<-held
 		blocked, cancel := context.WithCancel(ctx)
@@ -513,7 +516,7 @@ func TestLearningPostgres(t *testing.T) {
 		var ran atomic.Bool
 		waiter := make(chan error, 1)
 		go func() {
-			waiter <- New(other).Transact(blocked, func(tx application.Tx) error { ran.Store(true); return nil })
+			waiter <- NewLearningRepository(other).Transact(blocked, func(tx outbound.LearningTx) error { ran.Store(true); return nil })
 		}()
 		waitForAdvisoryLock(t, ctx, db, pid)
 		cancel()
@@ -523,13 +526,13 @@ func TestLearningPostgres(t *testing.T) {
 		if err == nil || ran.Load() {
 			t.Fatal("cancelled lock wait ran callback or returned success")
 		}
-		check(t, New(other).Transact(ctx, func(tx application.Tx) error {
+		check(t, NewLearningRepository(other).Transact(ctx, func(tx outbound.LearningTx) error {
 			return tx.MarkSolved("alice", domain.Item{Kind: domain.Problem, ID: "after-cancel"})
 		}))
 	})
 	t.Run("CatalogBytewiseCursorTrackAndPublication", func(t *testing.T) {
 		store := fresh()
-		check(t, store.Transact(ctx, func(tx application.Tx) error {
+		check(t, store.Transact(ctx, func(tx outbound.LearningTx) error {
 			for _, id := range []string{"z", "a", "Z", "A"} {
 				r := roadmap()
 				r.ID = id
@@ -575,14 +578,14 @@ func TestLearningPostgres(t *testing.T) {
 				store := fresh()
 				r := roadmap()
 				r.Track = contenttrack.BeyondLeetcode
-				check(t, store.Transact(ctx, func(tx application.Tx) error {
+				check(t, store.Transact(ctx, func(tx outbound.LearningTx) error {
 					if err := tx.PutRoadmap(r); err != nil {
 						return err
 					}
 					return tx.PutProgress("alice", r.ID, domain.Progress{Followed: true})
 				}))
 				expiry := time.Unix(2000, 0)
-				actor := application.Actor{UserID: "alice", Role: rbac.RoleUser, PremiumUntil: expiry}
+				actor := domain.Actor{UserID: "alice", Role: rbac.RoleUser, PremiumUntil: expiry}
 				var instant, clockCalls atomic.Int64
 				instant.Store(expiry.Add(-time.Nanosecond).UnixNano())
 				clock := func() time.Time { clockCalls.Add(1); return time.Unix(0, instant.Load()) }
@@ -601,7 +604,7 @@ func TestLearningPostgres(t *testing.T) {
 				}
 				done := make(chan outcome, 1)
 				go func() {
-					s := application.New(New(other))
+					s := learning.NewService(NewLearningRepository(other))
 					var v any
 					var e error
 					switch name {
@@ -631,13 +634,13 @@ func TestLearningPostgres(t *testing.T) {
 					t.Fatal("authorization did not sample its trusted clock")
 				}
 				if name == "MarkReading" {
-					if !errors.Is(got.err, application.ErrForbidden) {
+					if !errors.Is(got.err, domain.ErrForbidden) {
 						t.Fatal("expired lock-wait reading mutation authorized")
 					}
 				} else {
 					check(t, got.err)
 				}
-				locked := func(v application.RoadmapView) {
+				locked := func(v dto.RoadmapView) {
 					t.Helper()
 					if v.Access != contenttrack.Teaser {
 						t.Fatal("stale Full entitlement survived lock wait")
@@ -649,23 +652,23 @@ func TestLearningPostgres(t *testing.T) {
 					}
 				}
 				switch v := got.value.(type) {
-				case application.RoadmapView:
+				case dto.RoadmapView:
 					locked(v)
-				case application.NodeView:
+				case dto.NodeView:
 					if v.Content != nil || !v.Locked {
 						t.Fatal("protected node disclosed after expiry")
 					}
-				case []application.RoadmapView:
+				case []dto.RoadmapView:
 					if len(v) != 1 {
 						t.Fatal("missing followed roadmap")
 					}
 					locked(v[0])
-				case application.CatalogPage:
+				case dto.CatalogPage:
 					if len(v.Items) != 1 || v.Items[0].Access != contenttrack.Teaser {
 						t.Fatal("catalog retained stale Full access")
 					}
 				}
-				check(t, store.Transact(ctx, func(tx application.Tx) error {
+				check(t, store.Transact(ctx, func(tx outbound.LearningTx) error {
 					p, e := tx.Progress("alice", r.ID)
 					if e == nil && p.ReadingDone["a"] {
 						t.Fatal("expired request persisted reading progress")
@@ -707,9 +710,9 @@ func TestLearningPostgres(t *testing.T) {
 	})
 
 	t.Run("ActualHTTPAuthoringLibraryAndContinueJourney", func(t *testing.T) {
-		service := application.New(fresh())
+		service := learning.NewService(fresh())
 		actor := auth.Claims{UserID: "00000000-0000-4000-8000-000000000010", Role: rbac.RoleModerator}
-		router := learninghttp.NewRouter(service, func(c *gin.Context) { auth.SetClaims(c, actor); c.Next() })
+		router := learninghttp.NewRouterWithMetrics(service, func(c *gin.Context) { auth.SetClaims(c, actor); c.Next() }, zap.NewNop(), nil)
 		call := func(method, path string, body any, want int) map[string]json.RawMessage {
 			t.Helper()
 			var payload []byte

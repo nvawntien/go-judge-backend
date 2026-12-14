@@ -14,9 +14,13 @@ import (
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/pkg/rbac"
-	"go-judge-system/services/learning/internal/application"
+	"go-judge-system/services/learning/internal/application/port/inbound"
+	"go-judge-system/services/learning/internal/application/port/outbound"
+	learning "go-judge-system/services/learning/internal/application/usecase/learning"
 	"go-judge-system/services/learning/internal/domain"
 )
+
+const bodyLimit = 1 << 20
 
 var clock = time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
 
@@ -29,7 +33,7 @@ type fixtureStore struct {
 	inspect                  func(context.Context)
 }
 
-func fixture() (*application.Service, *fixtureStore) {
+func fixture() (inbound.LearningUseCase, *fixtureStore) {
 	store := &fixtureStore{roads: map[string]domain.Roadmap{}, progress: map[progressKey]domain.Progress{}}
 	for _, track := range []contenttrack.Track{contenttrack.DSA, contenttrack.BeyondLeetcode} {
 		id := string(track)
@@ -42,9 +46,9 @@ func fixture() (*application.Service, *fixtureStore) {
 	draft.ID = "draft"
 	draft.Published = false
 	store.roads[draft.ID] = draft
-	return application.New(store), store
+	return learning.NewService(store), store
 }
-func (s *fixtureStore) Transact(ctx context.Context, f func(application.Tx) error) error {
+func (s *fixtureStore) Transact(ctx context.Context, f func(outbound.LearningTx) error) error {
 	s.calls++
 	if s.inspect != nil {
 		s.inspect(ctx)
@@ -61,7 +65,7 @@ func (s *fixtureStore) Transact(ctx context.Context, f func(application.Tx) erro
 func (s *fixtureStore) Roadmap(id string) (domain.Roadmap, error) {
 	r, ok := s.roads[id]
 	if !ok {
-		return r, application.ErrNotFound
+		return r, domain.ErrNotFound
 	}
 	return r.Clone(), nil
 }
@@ -114,7 +118,7 @@ func (s *fixtureStore) PublishedRoadmaps(after string, track contenttrack.Track,
 func verified(claims auth.Claims) gin.HandlerFunc {
 	return func(c *gin.Context) { auth.SetClaims(c, claims); c.Next() }
 }
-func route(s *application.Service, claims auth.Claims) *gin.Engine {
+func route(s inbound.LearningUseCase, claims auth.Claims) *gin.Engine {
 	return newRouter(s, verified(claims), func() time.Time { return clock })
 }
 func user(id string) auth.Claims  { return auth.Claims{UserID: id, Role: rbac.RoleUser} }
@@ -167,7 +171,7 @@ func data(t *testing.T, w *httptest.ResponseRecorder) map[string]any {
 func TestConstructionFailsClosed(t *testing.T) {
 	s, _ := fixture()
 	for _, tc := range []struct {
-		svc *application.Service
+		svc inbound.LearningUseCase
 		mw  gin.HandlerFunc
 	}{{s, nil}, {nil, verified(user("u"))}} {
 		func() {
@@ -247,7 +251,15 @@ func TestPublicationAndAdminOwnership(t *testing.T) {
 		} else if !strings.Contains(w.Body.String(), "PRIVATE_READING") {
 			t.Fatal("author definition absent")
 		}
-		bytes, _ := json.Marshal(definitionWire(application.Definition{ID: "draft", Title: "Updated", Track: contenttrack.DSA, Nodes: store.roads["draft"].Nodes}))
+		var envelope struct {
+			Data map[string]any `json:"data"`
+		}
+		own := send(route(s, staff("owner")), "GET", "/api/v1/admin/learning/roadmaps/draft", "")
+		if err := json.Unmarshal(own.Body.Bytes(), &envelope); err != nil {
+			t.Fatal(err)
+		}
+		envelope.Data["title"] = "Updated"
+		bytes, _ := json.Marshal(envelope.Data)
 		status(t, send(r, "PUT", "/api/v1/admin/learning/roadmaps/draft", string(bytes)), want)
 		if store.roads["draft"].OwnerID != "owner" {
 			t.Fatal("owner changed")

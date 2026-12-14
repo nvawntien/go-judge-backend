@@ -1,8 +1,9 @@
-package application
+package learning
 
 import (
 	"context"
 	"errors"
+	"go-judge-system/services/learning/internal/application/port/inbound"
 	"sort"
 	"sync"
 	"testing"
@@ -10,13 +11,15 @@ import (
 
 	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/pkg/rbac"
+	"go-judge-system/services/learning/internal/application/dto"
+	"go-judge-system/services/learning/internal/application/port/outbound"
 	"go-judge-system/services/learning/internal/domain"
 )
 
 var testNow = time.Date(2026, 12, 11, 10, 0, 0, 0, time.UTC)
 var ctx = context.Background()
-var staff = Actor{UserID: "author", Role: rbac.RoleModerator}
-var learner = Actor{UserID: "alice", Role: rbac.RoleUser}
+var staff = domain.Actor{UserID: "author", Role: rbac.RoleModerator}
+var learner = domain.Actor{UserID: "alice", Role: rbac.RoleUser}
 var errStorage = errors.New("storage unavailable")
 
 type progressKey struct{ user, roadmap string }
@@ -34,7 +37,7 @@ type memoryStore struct {
 func newStore() *memoryStore {
 	return &memoryStore{state: &memoryTx{roadmaps: map[string]domain.Roadmap{}, progress: map[progressKey]domain.Progress{}, solved: map[string]map[domain.Item]bool{}}}
 }
-func (s *memoryStore) Transact(ctx context.Context, f func(Tx) error) error {
+func (s *memoryStore) Transact(ctx context.Context, f func(outbound.LearningTx) error) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := ctx.Err(); err != nil {
@@ -71,7 +74,7 @@ func (s *memoryTx) Roadmap(id string) (domain.Roadmap, error) {
 	}
 	r, ok := s.roadmaps[id]
 	if !ok {
-		return r, ErrNotFound
+		return r, domain.ErrNotFound
 	}
 	return r.Clone(), nil
 }
@@ -147,16 +150,16 @@ func (s *memoryTx) Followed(user string) ([]string, error) {
 	}
 	return ids, nil
 }
-func definition() Definition {
-	return Definition{ID: "roadmap", Title: "Roadmap", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{
+func definition() dto.Definition {
+	return dto.Definition{ID: "roadmap", Title: "Roadmap", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{
 		{ID: "a", Title: "A", Reading: "PRIVATE_READING_A", Practice: []domain.Item{{Kind: domain.Problem, ID: "PRIVATE_PROBLEM"}, {Kind: domain.Quiz, ID: "PRIVATE_QUIZ"}}, Resources: []domain.Resource{{Title: "PRIVATE_RESOURCE", URL: "https://example.org/PRIVATE_LINK"}}},
 		{ID: "b", Title: "B", Reading: "PRIVATE_READING_B", Prerequisites: []string{"a"}, Practice: []domain.Item{{Kind: domain.Problem, ID: "PRIVATE_PROBLEM"}}},
 	}}
 }
-func setup(t *testing.T, d Definition) (*Service, *memoryStore) {
+func setup(t *testing.T, d dto.Definition) (inbound.LearningUseCase, *memoryStore) {
 	t.Helper()
 	store := newStore()
-	s := New(store)
+	s := NewService(store)
 	must(t, s.Create(ctx, staff, d))
 	return s, store
 }
@@ -172,7 +175,7 @@ func wantErr(t *testing.T, got, want error) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
 }
-func get(t *testing.T, s *Service, a Actor, id string, now time.Time) RoadmapView {
+func get(t *testing.T, s inbound.LearningUseCase, a domain.Actor, id string, now time.Time) dto.RoadmapView {
 	t.Helper()
 	v, err := s.Read(ctx, a, id, clockAt(now))
 	must(t, err)

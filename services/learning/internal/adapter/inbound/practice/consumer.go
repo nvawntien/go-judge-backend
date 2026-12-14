@@ -9,7 +9,8 @@ import (
 	"github.com/IBM/sarama"
 	"github.com/google/uuid"
 	"go-judge-system/pkg/contenttrack"
-	"go-judge-system/services/learning/internal/application"
+	"go-judge-system/services/learning/internal/application/dto"
+	"go-judge-system/services/learning/internal/application/port/inbound"
 	"go-judge-system/services/learning/internal/domain"
 )
 
@@ -26,7 +27,7 @@ type ReadPage func(context.Context, int64, int) ([]HistoryRow, error)
 // Handler must only be bound to an authenticated group with exclusive owner
 // write ACLs. Topic/source matching does not authenticate a broker.
 type Handler struct {
-	Projection        *application.PracticeProjection
+	Projection        inbound.PracticeUseCase
 	SubmissionHistory ReadPage
 }
 
@@ -118,5 +119,5 @@ func (h *Handler) apply(ctx context.Context, topic string, key, value []byte, ro
 	}
 	bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	return h.Projection.Consume(bounded, application.Evidence{Source: f.Source, EventID: f.EventID, AttemptID: f.AttemptID, UserID: f.UserID, Item: f.Item, Digest: digest, Qualified: qualified})
+	return h.Projection.Consume(bounded, dto.Evidence{Source: f.Source, EventID: f.EventID, AttemptID: f.AttemptID, UserID: f.UserID, Item: f.Item, Digest: digest, Qualified: qualified})
 }

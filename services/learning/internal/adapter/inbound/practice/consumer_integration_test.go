@@ -16,7 +16,8 @@ import (
 	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
-	"go-judge-system/services/learning/internal/application"
+	"go-judge-system/services/learning/internal/application/dto"
+	"go-judge-system/services/learning/internal/application/usecase/learning"
 	"go-judge-system/services/learning/internal/domain"
 )
 
@@ -67,11 +68,11 @@ func TestCreditCutover(t *testing.T) {
 	ctx := context.Background()
 	store, err := postgres.NewCreditStore(db)
 	must(err)
-	svc := application.New(store)
-	staff := application.Actor{UserID: "author", Role: rbac.RoleModerator}
-	alice := application.Actor{UserID: userID, Role: rbac.RoleUser}
+	svc := learning.NewService(store)
+	staff := domain.Actor{UserID: "author", Role: rbac.RoleModerator}
+	alice := domain.Actor{UserID: userID, Role: rbac.RoleUser}
 	node := domain.Node{ID: "a", Reading: "Read", Title: "First", Practice: []domain.Item{{Kind: domain.Problem, ID: "17"}}}
-	d := application.Definition{ID: "r", Title: "R", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{node}}
+	d := dto.Definition{ID: "r", Title: "R", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{node}}
 	must(svc.Create(ctx, staff, d))
 	must(svc.MarkReading(ctx, alice, "r", "a", time.Now))
 	d.ID = "second"
@@ -79,7 +80,7 @@ func TestCreditCutover(t *testing.T) {
 	rec := submission("42", "17", "accepted")
 	sum := sha256.Sum256([]byte(rec.value))
 	row := HistoryRow{1, rec.key, eventID, attemptID, []byte(rec.value), sum[:]}
-	h := Handler{Projection: application.NewPracticeProjection(store)}
+	h := Handler{Projection: learning.NewPracticeProjection(store)}
 	session := new(testSession)
 	send := func(r record) error {
 		ch := make(chan *sarama.ConsumerMessage, 1)
@@ -103,7 +104,7 @@ func TestCreditCutover(t *testing.T) {
 			count(table, want)
 		}
 	}
-	if err := h.Projection.ApplySolved(ctx, userID, node.Practice[0]); !errors.Is(err, application.ErrForbidden) {
+	if err := h.Projection.ApplySolved(ctx, userID, node.Practice[0]); !errors.Is(err, domain.ErrForbidden) {
 		t.Fatalf("legacy solve on credit store returned %v, want forbidden", err)
 	}
 	effects(0)
@@ -139,9 +140,9 @@ func TestCreditCutover(t *testing.T) {
 	must(db.QueryRow("SELECT event_id FROM learning_node_completions").Scan(&event))
 	store, err = postgres.NewCreditStore(db)
 	must(err)
-	h.Projection = application.NewPracticeProjection(store)
+	h.Projection = learning.NewPracticeProjection(store)
 	must(send(rec))
-	if !errors.Is(send(submission("42", "18", "accepted")), application.ErrConflict) || session.marked != 1 {
+	if !errors.Is(send(submission("42", "18", "accepted")), domain.ErrConflict) || session.marked != 1 {
 		t.Fatal("conflict advanced offset")
 	}
 	effects(1)
@@ -186,7 +187,7 @@ func TestCreditCutover(t *testing.T) {
 	mixed := domain.Node{ID: "both", Reading: "Practice", Title: "Mixed", Practice: []domain.Item{
 		{Kind: domain.Problem, ID: "23"}, {Kind: domain.Quiz, ID: quizID},
 	}}
-	must(svc.Create(ctx, staff, application.Definition{ID: "mixed", Title: "Mixed practice", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{mixed}}))
+	must(svc.Create(ctx, staff, dto.Definition{ID: "mixed", Title: "Mixed practice", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{mixed}}))
 	must(svc.Follow(ctx, alice, "mixed", true, time.Now))
 	must(svc.MarkReading(ctx, alice, "mixed", "both", time.Now))
 	check := func(solved, complete int) {
@@ -223,13 +224,13 @@ func TestCreditCutover(t *testing.T) {
 	check(2, 1)
 	store, err = postgres.NewCreditStore(db)
 	must(err)
-	svc = application.New(store)
-	h.Projection = application.NewPracticeProjection(store)
+	svc = learning.NewService(store)
+	h.Projection = learning.NewPracticeProjection(store)
 	must(send(correct))
 	must(send(accepted))
 	check(2, 1)
 	count("learning_practice_event_receipts", 5)
-	other, err := svc.Read(ctx, application.Actor{UserID: "b2222222-2222-4222-8222-222222222223", Role: rbac.RoleUser}, "mixed", time.Now)
+	other, err := svc.Read(ctx, domain.Actor{UserID: "b2222222-2222-4222-8222-222222222223", Role: rbac.RoleUser}, "mixed", time.Now)
 	must(err)
 	if other.Completed != 0 || other.Nodes[0].SolvedPractice != 0 || other.Followed {
 		t.Fatal("practice credit leaked across learners")

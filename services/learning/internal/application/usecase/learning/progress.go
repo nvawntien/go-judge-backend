@@ -1,21 +1,24 @@
-package application
+package learning
 
 import (
 	"context"
 	"errors"
+	"go-judge-system/services/learning/internal/application/port/inbound"
 	"sort"
 	"strings"
 	"time"
 
 	"go-judge-system/pkg/contenttrack"
+	"go-judge-system/services/learning/internal/application/dto"
+	"go-judge-system/services/learning/internal/application/port/outbound"
 	"go-judge-system/services/learning/internal/domain"
 )
 
-func (s *Service) Follow(ctx context.Context, a Actor, id string, follow bool, now func() time.Time) error {
-	if !a.signedIn() {
-		return ErrForbidden
+func (s *service) Follow(ctx context.Context, a domain.Actor, id string, follow bool, now func() time.Time) error {
+	if !a.SignedIn() {
+		return domain.ErrForbidden
 	}
-	return s.store.Transact(ctx, func(tx Tx) error {
+	return s.store.Transact(ctx, func(tx outbound.LearningTx) error {
 		// Unfollow remains possible after hiding/expiry; it reads no content.
 		if follow {
 			if _, _, err := accessible(tx, a, id, now); err != nil {
@@ -31,17 +34,17 @@ func (s *Service) Follow(ctx context.Context, a Actor, id string, follow bool, n
 		return tx.PutProgress(a.UserID, id, p)
 	})
 }
-func (s *Service) MarkReading(ctx context.Context, a Actor, roadmapID, nodeID string, now func() time.Time) error {
-	if !a.signedIn() {
-		return ErrForbidden
+func (s *service) MarkReading(ctx context.Context, a domain.Actor, roadmapID, nodeID string, now func() time.Time) error {
+	if !a.SignedIn() {
+		return domain.ErrForbidden
 	}
-	return s.store.Transact(ctx, func(tx Tx) error {
+	return s.store.Transact(ctx, func(tx outbound.LearningTx) error {
 		r, access, err := accessible(tx, a, roadmapID, now)
 		if err != nil {
 			return err
 		}
 		if access != contenttrack.Full {
-			return ErrForbidden
+			return domain.ErrForbidden
 		}
 		p, solved, err := personal(tx, a, r)
 		if err != nil {
@@ -53,27 +56,27 @@ func (s *Service) MarkReading(ctx context.Context, a Actor, roadmapID, nodeID st
 				continue
 			}
 			if !n.Eligible {
-				return ErrLocked
+				return domain.ErrLocked
 			}
 			next := p.Clone()
 			next.ReadingDone[nodeID] = true
 			if err := tx.PutProgress(a.UserID, roadmapID, next); err != nil {
 				return err
 			}
-			if credit, ok := tx.(CreditTx); ok {
+			if credit, ok := tx.(outbound.CreditTx); ok {
 				return recordDelta(credit, a.UserID, r, p, solved, next, solved)
 			}
 			return nil
 		}
-		return ErrNotFound
+		return domain.ErrNotFound
 	})
 }
-func (s *Service) Continue(ctx context.Context, a Actor, now func() time.Time) ([]RoadmapView, error) {
-	if !a.signedIn() {
-		return nil, ErrForbidden
+func (s *service) Continue(ctx context.Context, a domain.Actor, now func() time.Time) ([]dto.RoadmapView, error) {
+	if !a.SignedIn() {
+		return nil, domain.ErrForbidden
 	}
-	result := []RoadmapView{}
-	err := s.store.Transact(ctx, func(tx Tx) error {
+	result := []dto.RoadmapView{}
+	err := s.store.Transact(ctx, func(tx outbound.LearningTx) error {
 		ids, err := tx.Followed(a.UserID)
 		if err != nil {
 			return err
@@ -87,7 +90,7 @@ func (s *Service) Continue(ctx context.Context, a Actor, now func() time.Time) (
 			}
 			previous = id
 			v, err := read(tx, a, id, now)
-			if errors.Is(err, ErrNotFound) {
+			if errors.Is(err, domain.ErrNotFound) {
 				continue
 			}
 			if err != nil {
@@ -105,20 +108,22 @@ func (s *Service) Continue(ctx context.Context, a Actor, now func() time.Time) (
 	return result, nil
 }
 
-// PracticeProjection is ONLY for trusted owner facts (future committed-result
+// practiceProjection is ONLY for trusted owner facts (future committed-result
 // consumer/backfill). It is not a learner use case and must never be exposed as
 // a client complete toggle. Solved facts are monotonic in this initial slice.
-type PracticeProjection struct{ store Store }
+type practiceProjection struct{ store outbound.LearningRepository }
 
-func NewPracticeProjection(store Store) *PracticeProjection { return &PracticeProjection{store: store} }
-func (p *PracticeProjection) ApplySolved(ctx context.Context, userID string, item domain.Item) error {
+func NewPracticeProjection(store outbound.LearningRepository) inbound.PracticeUseCase {
+	return &practiceProjection{store: store}
+}
+func (p *practiceProjection) ApplySolved(ctx context.Context, userID string, item domain.Item) error {
 	if strings.TrimSpace(userID) == "" || !item.Valid() {
 		return domain.ErrInvalid
 	}
-	return p.store.Transact(ctx, func(tx Tx) error {
+	return p.store.Transact(ctx, func(tx outbound.LearningTx) error {
 		// After cutover only Consume can bind a solve to its receipt and completion events.
-		if _, ok := tx.(CreditTx); ok {
-			return ErrForbidden
+		if _, ok := tx.(outbound.CreditTx); ok {
+			return domain.ErrForbidden
 		}
 		return ApplySolvedInTx(tx, userID, item)
 	})
@@ -126,9 +131,9 @@ func (p *PracticeProjection) ApplySolved(ctx context.Context, userID string, ite
 
 // ApplySolvedInTx applies an already-qualified trusted owner fact using the
 // caller's owning transaction. It opens no transaction and must not escape the
-// Store.Transact callback. The caller owns eligibility, receipts and completion
+// outbound.LearningRepository.Transact callback. The caller owns eligibility, receipts and completion
 // publication; this helper establishes none of those contracts.
-func ApplySolvedInTx(tx Tx, userID string, item domain.Item) error {
+func ApplySolvedInTx(tx outbound.LearningTx, userID string, item domain.Item) error {
 	if tx == nil || strings.TrimSpace(userID) == "" || !item.Valid() {
 		return domain.ErrInvalid
 	}

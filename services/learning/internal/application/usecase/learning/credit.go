@@ -1,30 +1,18 @@
-package application
+package learning
 
 import (
 	"context"
+
+	"go-judge-system/services/learning/internal/application/dto"
+	"go-judge-system/services/learning/internal/application/port/outbound"
 	"go-judge-system/services/learning/internal/domain"
 )
 
-// Evidence is supplied only by an authenticated owner adapter.
-type Evidence struct {
-	Source, EventID, AttemptID, UserID string
-	Item                               domain.Item
-	Digest                             [32]byte
-	Qualified                          bool
-}
-
-type CreditTx interface {
-	Tx
-	Seen(Evidence) (bool, error)
-	Record(Evidence) error
-	Complete(string, domain.NodeKey) error
-}
-
-func (p *PracticeProjection) Consume(ctx context.Context, e Evidence) error {
-	return p.store.Transact(ctx, func(base Tx) error {
-		tx, ok := base.(CreditTx)
+func (p *practiceProjection) Consume(ctx context.Context, e dto.Evidence) error {
+	return p.store.Transact(ctx, func(base outbound.LearningTx) error {
+		tx, ok := base.(outbound.CreditTx)
 		if !ok {
-			return ErrForbidden
+			return domain.ErrForbidden
 		}
 		seen, err := tx.Seen(e)
 		if err != nil || seen {
@@ -48,7 +36,7 @@ func (p *PracticeProjection) Consume(ctx context.Context, e Evidence) error {
 	})
 }
 
-func practiceTransitions(tx CreditTx, e Evidence, old map[domain.Item]bool) error {
+func practiceTransitions(tx outbound.CreditTx, e dto.Evidence, old map[domain.Item]bool) error {
 	after, err := tx.Solved(e.UserID)
 	if err != nil {
 		return err
@@ -80,7 +68,7 @@ func practiceTransitions(tx CreditTx, e Evidence, old map[domain.Item]bool) erro
 
 // Exclude pre-cutover successes even when they have no completion row.
 // The unique insert in Complete suppresses already recorded transitions.
-func recordDelta(tx CreditTx, user string, r domain.Roadmap, prior domain.Progress, before map[domain.Item]bool, current domain.Progress, after map[domain.Item]bool) error {
+func recordDelta(tx outbound.CreditTx, user string, r domain.Roadmap, prior domain.Progress, before map[domain.Item]bool, current domain.Progress, after map[domain.Item]bool) error {
 	old, err := domain.NewCompletions(r, prior, before, nil)
 	if err != nil {
 		return err

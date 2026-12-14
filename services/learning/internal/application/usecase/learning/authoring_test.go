@@ -1,4 +1,4 @@
-package application
+package learning
 
 import (
 	"reflect"
@@ -6,44 +6,45 @@ import (
 
 	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/pkg/rbac"
+	"go-judge-system/services/learning/internal/application/dto"
 	"go-judge-system/services/learning/internal/domain"
 )
 
 func TestStaffAuthoringOwnershipAndPublication(t *testing.T) {
-	for _, a := range []Actor{{}, learner, {UserID: "bad", Role: "contributor"}, {Role: rbac.RoleAdmin}} {
-		wantErr(t, New(newStore()).Create(ctx, a, definition()), ErrForbidden)
+	for _, a := range []domain.Actor{{}, learner, {UserID: "bad", Role: "contributor"}, {Role: rbac.RoleAdmin}} {
+		wantErr(t, NewService(newStore()).Create(ctx, a, definition()), domain.ErrForbidden)
 	}
 	s, store := setup(t, definition())
 	if store.state.roadmaps["roadmap"].OwnerID != staff.UserID {
 		t.Fatal("owner not assigned from actor")
 	}
-	wantErr(t, s.Create(ctx, staff, definition()), ErrConflict)
-	other := Actor{UserID: "other-staff", Role: rbac.RoleModerator}
+	wantErr(t, s.Create(ctx, staff, definition()), domain.ErrConflict)
+	other := domain.Actor{UserID: "other-staff", Role: rbac.RoleModerator}
 	d := definition()
 	d.Title = "Changed"
-	wantErr(t, s.Update(ctx, learner, d), ErrForbidden)
-	wantErr(t, s.Update(ctx, other, d), ErrForbidden)
+	wantErr(t, s.Update(ctx, learner, d), domain.ErrForbidden)
+	wantErr(t, s.Update(ctx, other, d), domain.ErrForbidden)
 	if get(t, s, learner, d.ID, testNow).Title != "Roadmap" {
 		t.Fatal("denied mutation persisted")
 	}
 	must(t, s.Update(ctx, staff, d))
-	admin := Actor{UserID: "admin", Role: rbac.RoleAdmin}
+	admin := domain.Actor{UserID: "admin", Role: rbac.RoleAdmin}
 	d.Published = false
 	must(t, s.Update(ctx, admin, d))
 	if store.state.roadmaps[d.ID].OwnerID != staff.UserID {
 		t.Fatal("update changed ownership")
 	}
-	for _, a := range []Actor{{}, learner, staff, admin} {
+	for _, a := range []domain.Actor{{}, learner, staff, admin} {
 		v, err := s.Read(ctx, a, d.ID, clockAt(testNow))
-		wantErr(t, err, ErrNotFound)
-		if !reflect.DeepEqual(v, RoadmapView{}) {
+		wantErr(t, err, domain.ErrNotFound)
+		if !reflect.DeepEqual(v, dto.RoadmapView{}) {
 			t.Fatal("unpublished content leaked")
 		}
 		_, err = s.ReadNode(ctx, a, d.ID, "a", clockAt(testNow))
-		wantErr(t, err, ErrNotFound)
+		wantErr(t, err, domain.ErrNotFound)
 	}
-	wantErr(t, s.Follow(ctx, staff, d.ID, true, clockAt(testNow)), ErrNotFound)
-	wantErr(t, s.MarkReading(ctx, admin, d.ID, "a", clockAt(testNow)), ErrNotFound)
+	wantErr(t, s.Follow(ctx, staff, d.ID, true, clockAt(testNow)), domain.ErrNotFound)
+	wantErr(t, s.MarkReading(ctx, admin, d.ID, "a", clockAt(testNow)), domain.ErrNotFound)
 }
 func TestAuthoringInvalidCandidateIsAtomic(t *testing.T) {
 	s, store := setup(t, definition())
@@ -63,10 +64,10 @@ func TestAuthoringInvalidCandidateIsAtomic(t *testing.T) {
 	}
 	d = definition()
 	d.Track = contenttrack.BeyondLeetcode
-	wantErr(t, s.Update(ctx, staff, d), ErrConflict)
+	wantErr(t, s.Update(ctx, staff, d), domain.ErrConflict)
 	d = definition()
 	d.ID = "missing"
-	wantErr(t, s.Update(ctx, staff, d), ErrNotFound)
+	wantErr(t, s.Update(ctx, staff, d), domain.ErrNotFound)
 	d = definition()
 	must(t, s.Update(ctx, staff, d))
 	d.Nodes[0].Reading = "mutated externally"

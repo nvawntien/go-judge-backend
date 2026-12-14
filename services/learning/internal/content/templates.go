@@ -4,7 +4,7 @@ package content
 
 import (
 	"go-judge-system/pkg/contenttrack"
-	"go-judge-system/services/learning/internal/application"
+	"go-judge-system/services/learning/internal/application/dto"
 	"go-judge-system/services/learning/internal/domain"
 )
 
@@ -13,8 +13,8 @@ import (
 // Callers must authorize staff before exposing bodies and use the application
 // authoring path to persist a draft. Empty Practice is deliberate: these are
 // reading-only until content owners supply real problem/quiz references.
-func Templates() []application.Definition {
-	return []application.Definition{
+func Templates() []dto.Definition {
+	return []dto.Definition{
 		{
 			ID: "dsa-foundations", Title: "DSA foundations", Track: contenttrack.DSA, Published: false,
 			Nodes: []domain.Node{
