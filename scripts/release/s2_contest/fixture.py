@@ -62,8 +62,6 @@ class SlowSample(ValueError):
 def observation(before, after, sample, error, previous):
     start, mono = before
     end, finish = after
-    if finish - mono > 400_000_000:
-        raise SlowSample("probe deadline exceeded")
     if (finish <= mono or end <= start or error <= 0
             or abs((end - start) - (finish - mono)) > 2_000_000):
         raise ValueError("clock discontinuity")
@@ -72,6 +70,8 @@ def observation(before, after, sample, error, previous):
         if (sample <= last or start <= prior[0] or mono <= prior[1]
                 or abs(start - prior[0] - (mono - prior[1])) > 2_000_000):
             raise ValueError("regression")
+    if finish - mono > 400_000_000:
+        raise SlowSample("probe deadline exceeded")
     # Include both ends of the measured interval and 10ms for drift and rounding.
     skew = max(abs(sample - start), abs(sample - end)) + error + 10_000_000
     if skew > 500_000_000:

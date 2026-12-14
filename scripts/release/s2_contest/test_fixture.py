@@ -62,6 +62,32 @@ class ClockTest(unittest.TestCase):
                 f.monitor()
             self.assertEqual(observations, [f.utc(samples[0]), None, f.utc(samples[2])])
 
+    def test_slow_discontinuous_probe_terminates(self):
+        self.assert_slow_integrity_failure(wall_jump=3_000_000, primary_offset=20_000_000)
+
+    def test_slow_regressing_primary_terminates(self):
+        self.assert_slow_integrity_failure(wall_jump=0, primary_offset=-1_000_000)
+
+    def assert_slow_integrity_failure(self, wall_jump, primary_offset):
+        start = 1770000000 * f.NS
+        ticks = [start, start + 1_000_000, start + 20_000_000, start + 421_000_000]
+        wall = ticks.copy()
+        wall[-1] += wall_jump
+        with tempfile.TemporaryDirectory() as tmp, patch.object(f, "CLOCK", Path(tmp)/"health"), \
+                patch.object(f, "kernel_error", return_value=1_000_000), \
+                patch.object(f, "primary", side_effect=[start, start + primary_offset]) as probe, \
+                patch.object(f.time, "time_ns", side_effect=wall), \
+                patch.object(f.time, "monotonic_ns", side_effect=ticks), \
+                patch.object(f.time, "sleep") as pause, \
+                patch.object(Path, "replace", autospec=True, side_effect=Path.replace) as publish:
+            with self.assertRaisesRegex(SystemExit, "clock unavailable"):
+                f.monitor()
+            self.assertEqual(probe.call_count, 2)
+            pause.assert_called_once_with(1)
+            publish.assert_called_once_with(f.CLOCK.with_suffix(".new"), f.CLOCK)
+            self.assertFalse(f.CLOCK.exists())
+            self.assertFalse(f.CLOCK.with_suffix(".new").exists())
+
     def test_timeout_retries_bounded_and_closed(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(f, "CLOCK", Path(tmp)/"health"), \
                 patch.object(f, "kernel_error", return_value=1000000), \
