@@ -1,4 +1,4 @@
-package application
+package learning
 
 import (
 	"reflect"
@@ -6,13 +6,14 @@ import (
 	"testing"
 
 	"go-judge-system/pkg/rbac"
+	"go-judge-system/services/learning/internal/application/dto"
 	"go-judge-system/services/learning/internal/domain"
 )
 
 func TestTrustedPracticeReadingAndPerUserIsolation(t *testing.T) {
 	s, store := setup(t, definition())
 	projection := NewPracticeProjection(store)
-	bob := Actor{UserID: "bob", Role: rbac.RoleUser}
+	bob := domain.Actor{UserID: "bob", Role: rbac.RoleUser}
 	must(t, s.MarkReading(ctx, learner, "roadmap", "a", clockAt(testNow)))
 	problem := domain.Item{Kind: domain.Problem, ID: "PRIVATE_PROBLEM"}
 	quiz := domain.Item{Kind: domain.Quiz, ID: "PRIVATE_QUIZ"}
@@ -52,7 +53,7 @@ func TestTrustedPracticeReadingAndPerUserIsolation(t *testing.T) {
 	}
 	// Consumer facts may arrive before a roadmap or follow exists.
 	must(t, projection.ApplySolved(ctx, "future-user", problem))
-	if get(t, s, Actor{UserID: "future-user", Role: rbac.RoleUser}, d.ID, testNow).Nodes[0].SolvedPractice != 1 {
+	if get(t, s, domain.Actor{UserID: "future-user", Role: rbac.RoleUser}, d.ID, testNow).Nodes[0].SolvedPractice != 1 {
 		t.Fatal("early fact lost")
 	}
 	for _, tc := range []struct {
@@ -64,7 +65,7 @@ func TestTrustedPracticeReadingAndPerUserIsolation(t *testing.T) {
 }
 func TestFollowContinuePersonalDeterministicAndHidden(t *testing.T) {
 	s, _ := setup(t, definition())
-	bob := Actor{UserID: "bob", Role: rbac.RoleUser}
+	bob := domain.Actor{UserID: "bob", Role: rbac.RoleUser}
 	for _, id := range []string{"z", "a", "b"} {
 		d := definition()
 		d.ID = id
@@ -121,11 +122,11 @@ func TestFollowContinuePersonalDeterministicAndHidden(t *testing.T) {
 	if len(list) != 1 || list[0].ID != "a" {
 		t.Fatal("unfollow failed")
 	}
-	wantErr(t, s.Follow(ctx, learner, "missing", true, clockAt(testNow)), ErrNotFound)
-	for _, a := range []Actor{{}, {UserID: "x", Role: "unknown"}} {
-		wantErr(t, s.Follow(ctx, a, "a", false, clockAt(testNow)), ErrForbidden)
+	wantErr(t, s.Follow(ctx, learner, "missing", true, clockAt(testNow)), domain.ErrNotFound)
+	for _, a := range []domain.Actor{{}, {UserID: "x", Role: "unknown"}} {
+		wantErr(t, s.Follow(ctx, a, "a", false, clockAt(testNow)), domain.ErrForbidden)
 		_, err = s.Continue(ctx, a, clockAt(testNow))
-		wantErr(t, err, ErrForbidden)
+		wantErr(t, err, domain.ErrForbidden)
 	}
 }
 func TestProgressFailuresRollbackAndReturnNoPartialRead(t *testing.T) {
@@ -152,12 +153,12 @@ func TestProgressFailuresRollbackAndReturnNoPartialRead(t *testing.T) {
 			store.state.fail = op
 			v, err := s.Read(ctx, learner, "roadmap", clockAt(testNow))
 			wantErr(t, err, errStorage)
-			if !reflect.DeepEqual(v, RoadmapView{}) {
+			if !reflect.DeepEqual(v, dto.RoadmapView{}) {
 				t.Fatal("failed read exposed partial content")
 			}
 			n, err := s.ReadNode(ctx, learner, "roadmap", "a", clockAt(testNow))
 			wantErr(t, err, errStorage)
-			if !reflect.DeepEqual(n, NodeView{}) {
+			if !reflect.DeepEqual(n, dto.NodeView{}) {
 				t.Fatal("failed node read exposed content")
 			}
 			list, err := s.Continue(ctx, learner, clockAt(testNow))

@@ -6,15 +6,16 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"time"
+
 	"github.com/google/uuid"
 	"go-judge-system/pkg/outbox"
 	shared "go-judge-system/pkg/outbox/postgres"
-	"go-judge-system/services/learning/internal/application"
-	"time"
+	"go-judge-system/services/learning/internal/application/port/outbound"
 )
 
 // NewCreditStore is for the coordinated ledger and shared Outbox cutover only.
-func NewCreditStore(db *sql.DB) (application.Store, error) {
+func NewCreditStore(db *sql.DB) (outbound.LearningRepository, error) {
 	const source = "astracode/learning-service"
 	const topic = "astracode.learning.events"
 	const typ = "astracode.learning.node-completed.v1"
@@ -40,7 +41,7 @@ func NewCreditStore(db *sql.DB) (application.Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &creditStore{New(db), func(ctx context.Context, tx *sql.Tx, user, node, event string, at time.Time) error {
+	return &creditStore{NewLearningRepository(db), func(ctx context.Context, tx *sql.Tx, user, node, event string, at time.Time) error {
 		payload, err := json.Marshal(map[string]any{"specversion": "1.0", "id": event, "source": source, "type": typ, "subject": node, "time": at, "datacontenttype": "application/json", "data": map[string]string{"user_id": user, "node_id": node}})
 		if err != nil {
 			return err

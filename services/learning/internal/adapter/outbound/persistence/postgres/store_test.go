@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"go-judge-system/services/learning/internal/application"
+	"go-judge-system/services/learning/internal/application/port/outbound"
 )
 
 // Driver fault probe for failures that cannot reliably be induced by
@@ -68,7 +68,7 @@ func TestTransactionErrorsPropagateWithoutCallbackReplay(t *testing.T) {
 			db := sql.OpenDB(probeConnector{probe})
 			defer db.Close()
 			calls := 0
-			err := New(db).Transact(context.Background(), func(application.Tx) error {
+			err := NewLearningRepository(db).Transact(context.Background(), func(outbound.LearningTx) error {
 				calls++
 				if name == "callback" {
 					return sentinel
@@ -102,7 +102,7 @@ func TestCancelledContextDoesNotBeginCallback(t *testing.T) {
 	probe := &faultProbe{}
 	db := sql.OpenDB(probeConnector{probe})
 	defer db.Close()
-	err := New(db).Transact(ctx, func(application.Tx) error { t.Fatal("cancelled callback ran"); return nil })
+	err := NewLearningRepository(db).Transact(ctx, func(outbound.LearningTx) error { t.Fatal("cancelled callback ran"); return nil })
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("cancel error lost: %v", err)
 	}

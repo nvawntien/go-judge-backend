@@ -28,3 +28,6 @@
 - [x] 5.1 Add actual process/configuration, non-root service packaging and loopback health/readiness around NewServer; verify fail-closed inputs, schema/DML-role checks, TLS and bounded shutdown without auto-seeding.
 - [ ] 5.2 Decode committed owner events with exact numeric/UUID identities and permanent topic/source/key contracts; keep decoding distinct from eligibility/effect/publication acceptance.
 - [ ] 5.3 Complete allocated migration/runtime integration and the two distinct demonstrations through owning contracts; retain2.1/2.2/2.3 until their full evidence exists.
+
+## 6. Owner-directed architecture correction
+- [ ] 6.1 Conform to actual Auth/Problem usecase, inbound/outbound port, domain, DTO, user/admin handler and provider/Wire conventions; retain a source-linked conformance matrix and justified strict-binding/verified-transport exceptions, leaving router registration/middleware composition only; inject configured shared metadata/logger/recovery with unchanged strict parsing, body/deadline limits, private authorization and13 operations. Verify actual router logging/panic/route parity tests, existing R01–R04/process/PostgreSQL tests, full repository verification and exact-head architecture review. No business, API, event or schema changes.

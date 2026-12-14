@@ -148,3 +148,15 @@ preserves the proposed split without allocating a credit migration. Preserved ac
 initial bytes: Up/repeat-Up, empty Down/reapply, retained-data Down refusal
 and unchanged ledger, plus TestLearningPostgres race execution without skips.
 It does not establish credit cutover or staged runtime readiness.
+
+## Owner-directed HTTP architecture correction
+NON-BREAKING internal extraction follows the existing Auth, Problem and Submission handler packages. Learning's named handlers and typed DTOs move under inbound/http/handler; router.go composes routes and shared middleware. The configured logger is injected at container.Config.Logger, with shared release logging as the runtime default. Shared request metadata precedes the completion logger and recovery. Existing private gateway verification, strict JSON, clocks, limits, response mapping and application authorization are preserved. The thirteen-operation OpenAPI contract, owning00001 and business behavior are unchanged. No architecture documentation is changed to relax these requirements. Shared logger service identity enrollment is coordinated with Codex2.
+
+The strict reference-conformance successor follows the actual Auth Membership
+service and Problem repository conventions: unexported implementations return
+consumer interfaces, DTOs live in application/dto, and existing business methods
+live in application/usecase/learning. Named user/admin HTTP handlers use the
+existing pkg/response helpers. Providers use the existing pinned Wire0.7.0 graph
+and common logger/metrics middleware. The precise source comparison and retained
+security/transport exceptions are in reference-conformance.md. Official schema,
+transaction semantics, HTTP/events and business outcomes are preserved.

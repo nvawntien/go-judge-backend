@@ -17,6 +17,8 @@ import (
 	"github.com/redis/go-redis/v9"
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/config"
+	pkglogger "go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/schema"
 	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
 )
@@ -156,6 +158,9 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	}
 	// Only reads Auth-owned records; write TTL and signing remain Auth-owned.
 	revocations := auth.NewRedisLogoutAllIATStore(cache, config.JWTConfig{})
+	if c.Server.Metrics == nil {
+		c.Server.Metrics = metrics.New("learning-service")
+	}
 	server, err := NewServer(startup, c.Server, db, revocations)
 	if err != nil {
 		return err
@@ -172,7 +177,7 @@ func Run(ctx context.Context, c ProcessConfig) error {
 		}
 		return cache.Ping(check).Err()
 	}
-	health := &http.Server{Addr: c.HealthAddr, Handler: healthHandler(ready), ReadHeaderTimeout: time.Second, ReadTimeout: 2 * time.Second, WriteTimeout: 3 * time.Second, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 8 << 10}
+	health := &http.Server{Addr: c.HealthAddr, Handler: healthHandlerWithMetrics(ready, c.Server.Metrics), ReadHeaderTimeout: time.Second, ReadTimeout: 2 * time.Second, WriteTimeout: 3 * time.Second, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 8 << 10}
 	listen := net.ListenConfig{}
 	business, err := listen.Listen(startup, "tcp", server.Addr)
 	if err != nil {
@@ -191,6 +196,10 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	done := make(chan error, 2)
 	go func() { done <- server.ServeTLS(business, "", "") }()
 	go func() { done <- health.Serve(probe) }()
+	// Both owned listeners are bound and startup dependencies have passed.
+	if c.Server.Logger != nil {
+		pkglogger.ServiceStarted(ctx, c.Server.Logger)
+	}
 	var serveErr error
 	received := 0
 	select {
@@ -216,7 +225,13 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	return nil
 }
 func healthHandler(ready func(context.Context) error) http.Handler {
+	return healthHandlerWithMetrics(ready, nil)
+}
+func healthHandlerWithMetrics(ready func(context.Context) error, registry *metrics.Registry) http.Handler {
 	mux := http.NewServeMux()
+	if registry != nil {
+		mux.Handle("GET /metrics", registry.Handler())
+	}
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusOK)

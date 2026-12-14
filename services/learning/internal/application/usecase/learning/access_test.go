@@ -1,4 +1,4 @@
-package application
+package learning
 
 import (
 	"encoding/json"
@@ -9,6 +9,7 @@ import (
 
 	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/pkg/rbac"
+	"go-judge-system/services/learning/internal/application/dto"
 	"go-judge-system/services/learning/internal/domain"
 )
 
@@ -24,21 +25,21 @@ func TestLearningReadAccessMatrix(t *testing.T) {
 	for _, track := range []contenttrack.Track{contenttrack.DSA, contenttrack.BeyondLeetcode} {
 		for _, tc := range []struct {
 			name    string
-			a       Actor
+			a       domain.Actor
 			premium bool
 			denied  bool
 		}{
 			{name: "guest"},
-			{name: "guest forged expiry", a: Actor{PremiumUntil: testNow.Add(time.Hour)}},
+			{name: "guest forged expiry", a: domain.Actor{PremiumUntil: testNow.Add(time.Hour)}},
 			{name: "free user", a: learner},
-			{name: "premium before expiry", a: Actor{UserID: "alice", Role: rbac.RoleUser, PremiumUntil: testNow.Add(time.Nanosecond)}, premium: true},
-			{name: "at exact expiry", a: Actor{UserID: "alice", Role: rbac.RoleUser, PremiumUntil: testNow}},
-			{name: "after expiry", a: Actor{UserID: "alice", Role: rbac.RoleUser, PremiumUntil: testNow.Add(-time.Nanosecond)}},
+			{name: "premium before expiry", a: domain.Actor{UserID: "alice", Role: rbac.RoleUser, PremiumUntil: testNow.Add(time.Nanosecond)}, premium: true},
+			{name: "at exact expiry", a: domain.Actor{UserID: "alice", Role: rbac.RoleUser, PremiumUntil: testNow}},
+			{name: "after expiry", a: domain.Actor{UserID: "alice", Role: rbac.RoleUser, PremiumUntil: testNow.Add(-time.Nanosecond)}},
 			{name: "moderator", a: staff, premium: true},
-			{name: "admin", a: Actor{UserID: "admin", Role: rbac.RoleAdmin}, premium: true},
-			{name: "invalid role", a: Actor{UserID: "alice", Role: "contributor", PremiumUntil: testNow.Add(time.Hour)}, denied: true},
-			{name: "missing identity", a: Actor{Role: rbac.RoleAdmin}, denied: true},
-			{name: "missing role", a: Actor{UserID: "alice"}, denied: true},
+			{name: "admin", a: domain.Actor{UserID: "admin", Role: rbac.RoleAdmin}, premium: true},
+			{name: "invalid role", a: domain.Actor{UserID: "alice", Role: "contributor", PremiumUntil: testNow.Add(time.Hour)}, denied: true},
+			{name: "missing identity", a: domain.Actor{Role: rbac.RoleAdmin}, denied: true},
+			{name: "missing role", a: domain.Actor{UserID: "alice"}, denied: true},
 		} {
 			t.Run(string(track)+"/"+tc.name, func(t *testing.T) {
 				d := definition()
@@ -47,14 +48,14 @@ func TestLearningReadAccessMatrix(t *testing.T) {
 				full := track == contenttrack.DSA || tc.premium
 				v, err := s.Read(ctx, tc.a, d.ID, clockAt(testNow))
 				if tc.denied {
-					wantErr(t, err, ErrForbidden)
-					if !reflect.DeepEqual(v, RoadmapView{}) {
+					wantErr(t, err, domain.ErrForbidden)
+					if !reflect.DeepEqual(v, dto.RoadmapView{}) {
 						t.Fatal("denied read returned data")
 					}
 					_, err = s.ReadNode(ctx, tc.a, d.ID, "a", clockAt(testNow))
-					wantErr(t, err, ErrForbidden)
+					wantErr(t, err, domain.ErrForbidden)
 					_, err = s.Continue(ctx, tc.a, clockAt(testNow))
-					wantErr(t, err, ErrForbidden)
+					wantErr(t, err, domain.ErrForbidden)
 					return
 				}
 				must(t, err)
@@ -83,7 +84,7 @@ func TestLearningReadAccessMatrix(t *testing.T) {
 				locked, err := s.ReadNode(ctx, tc.a, d.ID, "b", clockAt(testNow))
 				must(t, err)
 				assertSafe(t, locked)
-				if tc.a.signedIn() {
+				if tc.a.SignedIn() {
 					must(t, s.Follow(ctx, tc.a, d.ID, true, clockAt(testNow)))
 					continued, err := s.Continue(ctx, tc.a, clockAt(testNow))
 					must(t, err)
@@ -97,13 +98,13 @@ func TestLearningReadAccessMatrix(t *testing.T) {
 					markErr := s.MarkReading(ctx, tc.a, d.ID, "a", clockAt(testNow))
 					if full {
 						must(t, markErr)
-						wantErr(t, s.MarkReading(ctx, tc.a, d.ID, "b", clockAt(testNow)), ErrLocked)
+						wantErr(t, s.MarkReading(ctx, tc.a, d.ID, "b", clockAt(testNow)), domain.ErrLocked)
 					} else {
-						wantErr(t, markErr, ErrForbidden)
+						wantErr(t, markErr, domain.ErrForbidden)
 					}
 				} else {
-					wantErr(t, s.MarkReading(ctx, tc.a, d.ID, "a", clockAt(testNow)), ErrForbidden)
-					wantErr(t, s.Follow(ctx, tc.a, d.ID, true, clockAt(testNow)), ErrForbidden)
+					wantErr(t, s.MarkReading(ctx, tc.a, d.ID, "a", clockAt(testNow)), domain.ErrForbidden)
+					wantErr(t, s.Follow(ctx, tc.a, d.ID, true, clockAt(testNow)), domain.ErrForbidden)
 				}
 			})
 		}
@@ -113,7 +114,7 @@ func TestExactExpiryRechecksAllReadAndMutationPaths(t *testing.T) {
 	d := definition()
 	d.Track = contenttrack.BeyondLeetcode
 	s, store := setup(t, d)
-	a := Actor{UserID: "alice", Role: rbac.RoleUser, PremiumUntil: testNow.Add(time.Second)}
+	a := domain.Actor{UserID: "alice", Role: rbac.RoleUser, PremiumUntil: testNow.Add(time.Second)}
 	must(t, s.Follow(ctx, a, d.ID, true, clockAt(testNow)))
 	before := get(t, s, a, d.ID, testNow)
 	if before.Nodes[0].Content == nil {
@@ -131,7 +132,7 @@ func TestExactExpiryRechecksAllReadAndMutationPaths(t *testing.T) {
 		list, err := s.Continue(ctx, a, clockAt(now))
 		must(t, err)
 		assertSafe(t, list)
-		wantErr(t, s.MarkReading(ctx, a, d.ID, "a", clockAt(now)), ErrForbidden)
+		wantErr(t, s.MarkReading(ctx, a, d.ID, "a", clockAt(now)), domain.ErrForbidden)
 	}
 	if store.state.progress[progressKey{a.UserID, d.ID}].ReadingDone["a"] {
 		t.Fatal("expired reading mark persisted")
@@ -143,19 +144,19 @@ func TestUnsupportedStoredTrackAndUnpublishedFailClosed(t *testing.T) {
 		r := store.state.roadmaps["roadmap"]
 		r.Track = track
 		store.state.roadmaps[r.ID] = r
-		for _, a := range []Actor{{}, learner, staff, {UserID: "admin", Role: rbac.RoleAdmin}} {
+		for _, a := range []domain.Actor{{}, learner, staff, {UserID: "admin", Role: rbac.RoleAdmin}} {
 			_, err := s.Read(ctx, a, r.ID, clockAt(testNow))
-			wantErr(t, err, ErrNotFound)
+			wantErr(t, err, domain.ErrNotFound)
 			_, err = s.ReadNode(ctx, a, r.ID, "a", clockAt(testNow))
-			wantErr(t, err, ErrNotFound)
-			if a.signedIn() {
+			wantErr(t, err, domain.ErrNotFound)
+			if a.SignedIn() {
 				store.state.progress[progressKey{a.UserID, r.ID}] = domain.Progress{Followed: true}
 				list, err := s.Continue(ctx, a, clockAt(testNow))
 				must(t, err)
 				if len(list) != 0 {
 					t.Fatal("unsupported track in continue")
 				}
-				wantErr(t, s.MarkReading(ctx, a, r.ID, "a", clockAt(testNow)), ErrNotFound)
+				wantErr(t, s.MarkReading(ctx, a, r.ID, "a", clockAt(testNow)), domain.ErrNotFound)
 			}
 		}
 	}
@@ -166,8 +167,8 @@ func TestIneligibleNodeCannotBypassPrerequisites(t *testing.T) {
 	d.Nodes[2].ID = "c"
 	d.Nodes[2].Prerequisites = []string{"a", "b"}
 	s, store := setup(t, d)
-	wantErr(t, s.MarkReading(ctx, learner, d.ID, "b", clockAt(testNow)), ErrLocked)
-	wantErr(t, s.MarkReading(ctx, learner, d.ID, "c", clockAt(testNow)), ErrLocked)
+	wantErr(t, s.MarkReading(ctx, learner, d.ID, "b", clockAt(testNow)), domain.ErrLocked)
+	wantErr(t, s.MarkReading(ctx, learner, d.ID, "c", clockAt(testNow)), domain.ErrLocked)
 	if len(store.state.progress) != 0 {
 		t.Fatal("locked mark persisted")
 	}
@@ -178,16 +179,16 @@ func TestIneligibleNodeCannotBypassPrerequisites(t *testing.T) {
 	n, err := s.ReadNode(ctx, learner, d.ID, "c", clockAt(testNow))
 	must(t, err)
 	assertSafe(t, n)
-	wantErr(t, s.MarkReading(ctx, learner, d.ID, "c", clockAt(testNow)), ErrLocked)
+	wantErr(t, s.MarkReading(ctx, learner, d.ID, "c", clockAt(testNow)), domain.ErrLocked)
 	must(t, s.MarkReading(ctx, learner, d.ID, "b", clockAt(testNow)))
 	n, err = s.ReadNode(ctx, learner, d.ID, "c", clockAt(testNow))
 	must(t, err)
 	if n.Content == nil || n.Locked {
 		t.Fatal("eligible node still locked")
 	}
-	wantErr(t, s.MarkReading(ctx, learner, d.ID, "missing", clockAt(testNow)), ErrNotFound)
+	wantErr(t, s.MarkReading(ctx, learner, d.ID, "missing", clockAt(testNow)), domain.ErrNotFound)
 	_, err = s.ReadNode(ctx, learner, d.ID, "missing", clockAt(testNow))
-	wantErr(t, err, ErrNotFound)
+	wantErr(t, err, domain.ErrNotFound)
 }
 func TestReadProjectionsCannotMutateStoredDefinition(t *testing.T) {
 	s, _ := setup(t, definition())
@@ -204,7 +205,7 @@ func TestReadProjectionsCannotMutateStoredDefinition(t *testing.T) {
 
 func TestUnpublishedNeverAppearsForAnyRoleOrTrack(t *testing.T) {
 	for _, track := range []contenttrack.Track{contenttrack.DSA, contenttrack.BeyondLeetcode} {
-		for _, a := range []Actor{learner, staff, {UserID: "admin", Role: rbac.RoleAdmin}, {UserID: "premium", Role: rbac.RoleUser, PremiumUntil: testNow.Add(time.Hour)}} {
+		for _, a := range []domain.Actor{learner, staff, {UserID: "admin", Role: rbac.RoleAdmin}, {UserID: "premium", Role: rbac.RoleUser, PremiumUntil: testNow.Add(time.Hour)}} {
 			d := definition()
 			d.Track = track
 			s, _ := setup(t, d)
@@ -212,17 +213,17 @@ func TestUnpublishedNeverAppearsForAnyRoleOrTrack(t *testing.T) {
 			d.Published = false
 			must(t, s.Update(ctx, staff, d))
 			v, err := s.Read(ctx, a, d.ID, clockAt(testNow))
-			wantErr(t, err, ErrNotFound)
+			wantErr(t, err, domain.ErrNotFound)
 			assertSafe(t, v)
 			n, err := s.ReadNode(ctx, a, d.ID, "a", clockAt(testNow))
-			wantErr(t, err, ErrNotFound)
+			wantErr(t, err, domain.ErrNotFound)
 			assertSafe(t, n)
 			list, err := s.Continue(ctx, a, clockAt(testNow))
 			must(t, err)
 			if len(list) != 0 {
 				t.Fatal("unpublished roadmap in continue")
 			}
-			wantErr(t, s.MarkReading(ctx, a, d.ID, "a", clockAt(testNow)), ErrNotFound)
+			wantErr(t, s.MarkReading(ctx, a, d.ID, "a", clockAt(testNow)), domain.ErrNotFound)
 			must(t, s.Follow(ctx, a, d.ID, false, clockAt(testNow)))
 		}
 	}

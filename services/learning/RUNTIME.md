@@ -22,7 +22,7 @@ Required process inputs (no production defaults):
 | Environment name | Requirement |
 |---|---|
 | LEARNING_DATABASE_URL | Owning learning_db, DML-only runtime login. Remote primary/fallbacks require verified TLS; mount the database CA referenced by the DSN. |
-| LEARNING_SCHEMA_VERSION | Exact official version allocated/promoted by Codex1. Codex1 allocated00001 in issue135 comment7644713847; official SQL promotion/enrollment is still Codex1-owned. Supply1 only after that official chain is available. |
+| LEARNING_SCHEMA_VERSION | Exact official version allocated/promoted by Codex1. Official00001 and enrollment were accepted and merged through PR202/544521e8. Supply1 only after the owning official chain is applied operationally. |
 | LEARNING_REDIS_URL | Existing Auth revocation Redis/database; read the existing logout-all namespace. No alternate TTL or writer. |
 | LEARNING_LISTEN_ADDR | Codex2-assigned private business TLS bind host/port. |
 | LEARNING_HEALTH_ADDR | Separate literal loopback host/port; no business API is mounted here. |
@@ -82,3 +82,17 @@ real PG/Redis. Its explicitly synthetic candidate ledger is not official
 allocation or production activation. Source tests do not establish browser/S2
 acceptance. Deployed Demo A and full mixed-practice Demo B must be recorded
 separately with owners' actual schema/routes/events/history/outbox and real IDs.
+
+HTTP diagnostics use the shared request metadata, completion logger and recovery.
+The executable configures shared release logging with the existing optional
+LOGGER_ENVIRONMENT and LOGGER_LEVEL conventions. No new required runtime input
+is added. Embedded callers may inject container.Config.Logger. Bodies, query
+values and private content are excluded by the shared logging policy.
+
+The HTTP graph follows the existing Auth/Problem application ports, named
+user/admin handlers and pinned Wire provider sets. Shared request metrics use
+the actual registered13-route inventory and expose only the shared registry's
+handler on `/metrics` of the existing literal-loopback administrative listener.
+No metrics route is added to the business router and no extra port is opened.
+Remote database TLS/fallback validation, owning role checks, readiness, bounded
+shutdown and verified gateway/session checks remain unchanged.
