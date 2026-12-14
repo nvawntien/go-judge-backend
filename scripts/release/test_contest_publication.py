@@ -76,6 +76,37 @@ class ContestPublication(unittest.TestCase):
                 del target[path[-1]]
                 policy.envelope(payload, policy.ARTIFACT_V4)
 
+    def test_learning_inventory_and_held_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = shutil.copytree(self.package, Path(tmp) / "package")
+            (package / "release.version").write_text("5\n")
+            for owner in ("learning", "problem", "submission"):
+                version = policy.V5_VERSIONS[owner]
+                (package / owner).mkdir(exist_ok=True)
+                (package / (owner + ".version")).write_text(f"{version}\n")
+                for i in range(version + 1):
+                    (package / f"{owner}.{i}.catalog").write_text("a" * 64 + "\n")
+                source = build.ROOT / "services" / owner
+                for path in source.glob("migrations*/*.sql"):
+                    shutil.copyfile(path, package / owner / path.name)
+            (package / "sha256sums").write_text("".join(
+                f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(package)}\n"
+                for p in sorted(package.glob("*/*.sql"))))
+            plan = contest_candidate.build_plan(build.ROOT, build.DOCKERFILES, 5)
+            self.assertEqual(plan["migrate"]["extra_args"], ["--build-arg", "RELEASE_PROFILE=5"])
+            images = {name: "ghcr.io/fixture/" + name + "@" + policy.digest(name.encode()) for name in plan}
+            record = build.assemble(build.ROOT, "canonical", dict(self.ci, contract_version=5),
+                                    dict(source=self.sha, base="develop", pull_request=1), self.sha, images, package)
+            payload = policy.verify_record(record, self.sha)
+            self.assertEqual(payload["versions"], policy.V5_VERSIONS)
+            self.assertEqual(set(payload["images"]), build.profiles.images(5))
+            self.assertIn("learning-service", payload["environments"]["s2"]["files"]["envoy"]["envoy.yaml"])
+            self.assertNotIn("learning-service", payload["environments"]["s3"]["workloads"])
+            with self.assertRaises(policy.Refused):
+                policy.envelope(payload, policy.ARTIFACT_V4)
+            with patch.object(gitops, "latest_source", return_value=self.sha):
+                self.assertFalse(gitops.select(Path(tmp), record, self.sha))
+
     def test_changed_sql_cannot_be_published(self):
         with tempfile.TemporaryDirectory() as tmp:
             package = shutil.copytree(self.package, Path(tmp) / "package")

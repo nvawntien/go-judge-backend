@@ -234,7 +234,7 @@ def select(root, record, source):
     payload = verify_record(record, source)
     # The protected update workflow issues a write token only for selected=true.
     # V4 publication is independent of the separately authorized S2 campaign.
-    if payload.get("contract_version") == 4:
+    if payload.get("contract_version") in (4, 5):
         print("Hold Contest publication for separate staging authorization.")
         return False
     if (root / "services/contest/go.mod").is_file():

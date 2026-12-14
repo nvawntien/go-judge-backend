@@ -12,12 +12,14 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/IBM/sarama"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/redis/go-redis/v9"
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/config"
 	rpc "go-judge-system/pkg/grpc"
+	"go-judge-system/pkg/kafka"
 	pkglogger "go-judge-system/pkg/logger"
 	"go-judge-system/pkg/metrics"
 	pb "go-judge-system/pkg/pb/learning/v1"
@@ -28,7 +30,8 @@ import (
 
 // ProcessConfig has no schema default. Codex1 allocation must precede deployment.
 type ProcessConfig struct {
-	PracticeTLS, Submission, Quiz, Brokers string
+	PracticeTLS, Submission, Quiz          string
+	Kafka                                  config.KafkaConfig
 	Server                                 Config
 	DatabaseURL, RedisURL, HealthAddr      string
 	CertificateFile, KeyFile, ClientCAFile string
@@ -58,8 +61,24 @@ func LoadProcessConfig(getenv func(string) string) (ProcessConfig, error) {
 		c.PracticeTLS = getenv("LEARNING_PRACTICE_TLS_DIR")
 		c.Submission = getenv("LEARNING_SUBMISSION_HISTORY")
 		c.Quiz = getenv("LEARNING_QUIZ_HISTORY")
-		c.Brokers = getenv("KAFKA_BROKERS")
-		if c.PracticeTLS == "" || c.Submission == "" || c.Quiz == "" || c.Brokers == "" {
+		c.Kafka = config.KafkaConfig{Brokers: getenv("KAFKA_BROKERS"), ConsumerGroup: "learning-practice-v1", TLS: config.KafkaTLSConfig{
+			CAFile: getenv("KAFKA_TLS_CA_FILE"), CertFile: getenv("KAFKA_TLS_CERT_FILE"),
+			KeyFile: getenv("KAFKA_TLS_KEY_FILE"), ServerName: getenv("KAFKA_TLS_SERVER_NAME"),
+		}}
+		switch getenv("KAFKA_TLS_ENABLED") {
+		case "true":
+			c.Kafka.TLS.Enabled = true
+		case "", "false":
+			if c.Server.GatewayURI != "spiffe://astracode.local/gateway" {
+				return ProcessConfig{}, errors.New("managed Learning requires Kafka mTLS")
+			}
+		default:
+			return ProcessConfig{}, errors.New("invalid Kafka TLS selection")
+		}
+		if err := kafka.ConfigureTransport(sarama.NewConfig(), c.Kafka); err != nil {
+			return ProcessConfig{}, err
+		}
+		if c.PracticeTLS == "" || c.Submission == "" || c.Quiz == "" || c.Kafka.Brokers == "" {
 			return ProcessConfig{}, errors.New("missing practice dependencies")
 		}
 	}
