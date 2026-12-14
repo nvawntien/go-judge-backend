@@ -71,7 +71,7 @@ class Session:
     def __init__(self, owner):
         # libpq service definitions are installed by the protected secret loader.
         self.child = subprocess.Popen(
-            ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1", f"service=astra_fence_{owner}"+(" sslmode=verify-full sslrootcert=/etc/astracode/postgres-ca.crt" if owner in ("notification","contest") else "")],
+            ["psql", "-XqAt", "-v", "ON_ERROR_STOP=1", f"service=astra_fence_{owner}"+(" sslmode=verify-full sslrootcert=/etc/astracode/postgres-ca.crt" if owner in ("notification","contest","learning") else "")],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -172,7 +172,7 @@ class Session:
             or str(version) not in prefixes
         ):
             raise GateError(f"{self.owner} unexpected migration history")
-        if self.query(NOTIFICATION_CATALOG if self.owner in ("notification", "contest") else CATALOG) != prefixes[str(version)]:
+        if self.query(NOTIFICATION_CATALOG if self.owner in ("notification", "contest", "learning") else CATALOG) != prefixes[str(version)]:
             raise GateError(f"{self.owner} schema drift at version {version}")
         expected_owner = self.owner + "_owner"
         if (
@@ -183,7 +183,7 @@ class Session:
             != "t"
         ):
             raise GateError(f"{self.owner} has unexpected object owner")
-        if self.owner in ("notification", "contest") and self.query(
+        if self.owner in ("notification", "contest", "learning") and self.query(
             f"SELECT NOT EXISTS(SELECT FROM pg_proc WHERE pronamespace='public'::regnamespace AND pg_get_userbyid(proowner)<>'{expected_owner}')"
         ) != "t":
             raise GateError(f"{self.owner} function owner differs")
@@ -295,6 +295,16 @@ def reconcile(
             sessions[owner] = conn
             before[owner] = conn.inspect(prefixes[owner])
             conn.verify_files(by_owner[owner], before[owner])
+        practice = profiles.version(operation) == 5 and "submission" in sessions
+        def practice_status():
+            status = sessions["submission"].query("SELECT astra_control.practice_status()")
+            if status not in ("ready", "legacy", "busy"):
+                raise GateError("incompatible or undrained retained verdict registry")
+            return status
+
+        # A process can die between the two durable owner transactions.
+        # The ledger alone cannot prove registry adoption.
+        transition = practice and before["submission"] == 3 and practice_status() == "legacy"
         if recovery:
             # A protected recovery names the interrupted operation and the
             # expected live prefixes. Check all owners before clearing any.
@@ -314,9 +324,9 @@ def reconcile(
             assert_lease()
             if erase_attempt is not None:
                 erase_attempt(recovery)
-            if before != targets:
+            if before != targets or transition:
                 raise ForwardRequired(before)
-        if before == targets:
+        if before == targets and not transition:
             # No Goose is needed, but source-correct managed grants still are.
             for conn in sessions.values():
                 assert_lease()
@@ -324,11 +334,16 @@ def reconcile(
             return before
         if operation["action"] != "deploy":
             raise GateError("rollback or restart would require schema changes")
-        changed = tuple(owner for owner in owners if before[owner] < targets[owner])
+        changed = tuple(owner for owner in owners if before[owner] < targets[owner]
+                        or (transition and owner == "submission"))
+        if practice and (not scoped or before["submission"] < 2 or before_migrate is None):
+            raise GateError("Learning requires the scoped, retained Contest upgrade")
         if before_migrate is not None:
             assert_lease()
             before_migrate(changed, dict(before), dict(targets))
             assert_lease()
+        if practice and practice_status() == "busy":
+            raise GateError("drain attempts, jobs and verdicts before migration")
         passwords = {}
         prepared = []
         try:
@@ -366,6 +381,8 @@ def reconcile(
                 if conn.inspect(prefixes[owner]) != targets[owner]:
                     raise GateError(f"{owner} failed the post-migration verification")
                 conn.verify_files(by_owner[owner], targets[owner])
+                if practice and owner == "submission" and practice_status() != "ready":
+                    raise GateError("incomplete practice registry upgrade")
             for conn in sessions.values():
                 if conn not in prepared:
                     assert_lease()

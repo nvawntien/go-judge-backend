@@ -21,6 +21,7 @@ import release_profile as profiles
 # Problem metadata is read by Submission admission and Judge testcase loading.
 # Conservatively freeze both consumers while the owning schema changes.
 OWNER_WORKLOADS = {
+    "learning": {"astracode-app": ("learning-service",)},
     "auth": {"astracode-app": ("auth-service",)},
     "problem": {"astracode-app": ("problem-service", "submission-service"),
                 "astracode-judge": ("judge-worker",)},
@@ -62,8 +63,12 @@ def migration_owners(scope, profile):
         return inventory
     if scope == "contest" and "contest" in inventory:
         return ("contest",)
+    if scope == "learning" and "learning" in inventory:
+        return ("problem", "submission", "learning")
+    if scope == "core" and "learning" in inventory:
+        return ("auth",)
     if scope == "core":
-        return tuple(owner for owner in inventory if owner not in ("notification", "contest"))
+        return tuple(owner for owner in inventory if owner not in ("notification", "contest", "learning"))
     if scope == "notification" and "notification" in inventory:
         return ("notification",)
     raise GateError("invalid migration scope for release profile")
@@ -161,7 +166,7 @@ def quiesce(request=api, *, timeout=120, pause=time.sleep, notification=False,
 SCOPED_GOOSE = r"""
 export PGHOST=postgres.astracode-app.svc PGPORT=5432 PGCONNECT_TIMEOUT=5
 export PGSSLMODE=verify-full PGSSLROOTCERT=/run/astra/pg-ca/ca.crt
-case "$(cat /migrations/release.version)" in 3|4) ;; *) exit 1 ;; esac
+case "$(cat /migrations/release.version)" in 3|4|5) ;; *) exit 1 ;; esac
 [ -r "$PGSSLROOTCERT" ]
 cd /migrations
 sha256sum -c sha256sums
@@ -179,7 +184,17 @@ for owner do
 SELECT astra_control.claim(:'attempt'::uuid);
 SQL
     export PGOPTIONS="-c role=${owner}_owner -c search_path=public -c lock_timeout=3s -c statement_timeout=60s"
-    goose -dir "/migrations/$owner" postgres "dbname=$PGDATABASE" up-to "$(cat "/migrations/$owner.version")"
+    if [ "$owner" = submission ] && [ "$(cat release.version)" = 5 ]; then
+        current=$(psql -XqAt -v ON_ERROR_STOP=1 -c 'SELECT version_id FROM public.goose_db_version ORDER BY id DESC LIMIT 1')
+        case "$current" in
+            2) goose -dir /migrations/submission postgres "dbname=$PGDATABASE" up-to 3 ;;
+            3) ;; # interrupted after Goose, still needs the fenced transition
+            *) exit 1 ;;
+        esac
+        /usr/local/bin/practice-upgrade
+    else
+        goose -dir "/migrations/$owner" postgres "dbname=$PGDATABASE" up-to "$(cat "/migrations/$owner.version")"
+    fi
 done
 """
 
@@ -256,6 +271,9 @@ def main():
             if before.get("notification") != 0:
                 raise GateError("missing established Notification Deployment")
 
+        if "learning" in owners and set(changed).intersection(("problem", "submission", "learning")):
+            # Hold the entire participant set even if only one ledger moves.
+            changed = tuple(dict.fromkeys((*changed, "problem", "submission", "learning", "contest")))
         quiesce(owners=changed, first_notification_install=first_notification_install)
 
     operation = dict(id=str(uuid.UUID(os.environ["ASTRA_POD_UID"])), action="deploy",

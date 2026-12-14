@@ -50,7 +50,7 @@ func NewPracticeCredit(primary *gorm.DB, kafka config.KafkaConfig, deps Practice
 	if err != nil {
 		return nil, fmt.Errorf("practice credit primary: %w", err)
 	}
-	registry, err := outbox.NewRegistry("submission-judged.v2", []outbox.Mapping{postgres.PracticeJudgedMapping()})
+	registry, err := outbox.NewRegistry(postgres.PracticeJudgedVersion, []outbox.Mapping{postgres.PracticeJudgedMapping()})
 	if err != nil {
 		return nil, err
 	}

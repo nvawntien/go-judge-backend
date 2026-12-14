@@ -208,7 +208,7 @@ func TestPracticeJudgedPostgres(t *testing.T) {
 	sqlDB.SetMaxIdleConns(12)
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	if err := schema.VerifyFixture(ctx, sqlDB, "submission"); err != nil {
+	if err := schema.VerifyFixture(ctx, sqlDB, "submission-practice"); err != nil {
 		t.Fatal(err)
 	}
 	var candidateEmpty bool
@@ -225,6 +225,8 @@ func TestPracticeJudgedPostgres(t *testing.T) {
 	check(err)
 	primary, err := db.DB()
 	check(err)
+	check(VerifyPracticeMappings(ctx, primary))
+	t.Run("retained_contest_upgrade", func(t *testing.T) { testRetainedPracticeUpgrade(t, ctx, primary) })
 	store, err := shared.New(primary, registry)
 	check(err)
 
@@ -305,6 +307,7 @@ func TestPracticeJudgedPostgres(t *testing.T) {
 	check(apply(publisher).Execute(ctx, accepted))
 	check(apply(publisher).Execute(ctx, accepted))
 
+	check(VerifyPracticeMappings(ctx, primary))
 	if countEvents(accepted.SubmissionID) != 1 {
 		t.Fatal("duplicate event")
 	}

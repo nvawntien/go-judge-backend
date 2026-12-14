@@ -148,3 +148,22 @@ Preview a fork, select an eligible branch and complete both prerequisites to
 open the practice node. The title names the intended level and goal. Staff
 can edit them in the existing definition. Problem verifies public references
 over the private workload channel before interactive writes.
+
+## Retained Contest migration
+
+The optional managed migration image uses `RELEASE_PROFILE=5`. It preserves
+the four previous formats, adds Learning 2 and appends Problem 10 and Submission
+3 from the local Practice History profile. The standard v4 publication and
+selected deployments remain unchanged. The v5 Job requires the scoped GitOps
+runner, protected operator bindings and an approved Learning Deployment at zero
+replicas. The legacy host entry point refuses v5.
+
+Use the Learning scope for the three participants. Stop admission and drain
+the existing Judge queue, jobs and verdict relay before quiescence. The Job
+rechecks the drained Submission inventory before preparing writers. A pending
+operation requires draining on the current release. The migration writer
+advances only compatible Contest streams, retaining all prior facts. A lost
+response requires the normal operator fence recovery and a forward deployment.
+When Goose 3 is already durable, the next deploy checks the mapping separately
+and can finish it without reapplying SQL. A normal restart permits pending
+v2 deliveries. Keep old runtimes closed after the first forward-only change.

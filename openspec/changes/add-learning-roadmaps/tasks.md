@@ -38,3 +38,4 @@
 - [x] 7.3 Compose Contest with practice history and verify shared local judging and credit isolation.
 - [ ] 7.4 Verify the combined managed release after separate deployment authorization.
 - [x] 7.5 Verify practice references with Problem before saving interactive definitions and reject missing or hidden items.
+- [x] 7.6 Exercise the combined Goose package for Practice History and verify that the Submission owner can advance only drained, compatible Contest verdict mappings. Preserve existing verdicts and refuse unknown or incomplete streams.

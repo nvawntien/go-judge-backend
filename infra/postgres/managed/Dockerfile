@@ -1,19 +1,37 @@
 FROM ghcr.io/pressly/goose:v3.30.0@sha256:be517314f6a530e7e8eb2b026e3607b05ca92742a791e64fb79901d9618f2236 AS goose
+FROM golang:1.25.8-alpine AS transition
+ARG RELEASE_PROFILE=3
+WORKDIR /workspace
+COPY pkg/ ./pkg/
+COPY services/submission/ ./services/submission/
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    mkdir /tools && if [ "$RELEASE_PROFILE" = 5 ]; then \
+      printf 'go 1.25.8\nuse (\n./pkg\n./services/submission\n)\n' > go.work; \
+      CGO_ENABLED=0 go build -trimpath -o /tools/practice-upgrade ./services/submission/cmd/practice-upgrade; \
+    fi
 FROM postgres:15.6-alpine@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec
 RUN apk add --no-cache python3
+COPY --from=transition /tools/ /usr/local/bin/
 COPY --from=goose /usr/local/bin/goose /usr/local/bin/goose
 COPY services/notification/migrations/*.sql /migrations/notification/
 COPY services/auth/migrations/ /migrations/auth/
 COPY services/problem/migrations/ /migrations/problem/
 COPY services/submission/migrations/ /migrations/submission/
 COPY --chmod=0755 infra/postgres/managed/astra-migrate /usr/local/bin/astra-migrate
-# The existing migration image remains v3 unless the v4 inventory is explicitly selected.
+# Historical profiles keep their original SQL inventories.
 ARG RELEASE_PROFILE=3
 COPY services/contest/migrations/ /candidate/contest/
 COPY services/notification/migrations/admission/00006_inapp_admission.sql /candidate/
+COPY services/learning/migrations/*.sql services/learning/migrations-learning/*.sql /candidate/learning/
+COPY services/problem/migrations-learning/00010_practice.sql /candidate/problem/
+COPY services/submission/migrations-learning/00003_practice.sql /candidate/submission/
 WORKDIR /migrations
 RUN set -eu; owners="auth problem submission notification"; \
-    case "$RELEASE_PROFILE" in 3) ;; 4) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
+    case "$RELEASE_PROFILE" in 3) ;; 4|5) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
+    if [ "$RELEASE_PROFILE" = 5 ]; then \
+      cp -R /candidate/learning .; cp /candidate/problem/*.sql problem/; cp /candidate/submission/*.sql submission/; \
+      test -x /usr/local/bin/practice-upgrade; owners="$owners learning"; \
+    fi; \
     sha256sum */*.sql > sha256sums; \
     printf '%s\n' "$RELEASE_PROFILE" > release.version; for service in $owners; do \
       count=0; for file in "$service"/*.sql; do \

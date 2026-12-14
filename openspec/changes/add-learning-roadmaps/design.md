@@ -207,3 +207,7 @@ Problem listener, with the same pinned Learning identity. Return one boolean
 for a published DSA Problem or Quiz, without statements, answers or personal
 data. Validate unique references before authoring writes outside the Learning
 transaction. Recheck staff ownership on write. Fail closed on owner error.
+
+### Retained Submission upgrade (NON-BREAKING)
+
+The private Practice History profile appends the existing opt-in Goose migrations to each owning ledger. Submission 3 requires a quiesced producer, a drained job and event outbox and no unfinished verdict. Use the shared store's per-stream AdvanceMapping under the operator fence. Validate registry fingerprints, preserve historical facts and resume a mixed v1/v2 inventory after interruption. No automated startup migration or fallback to v1. Contest and Learning continue to consume the existing verdict type independently.

@@ -83,7 +83,7 @@ func NewContestParticipation(primary *gorm.DB, normalTopic string, deps ContestP
 	}
 	submissions := postgres.NewSubmissionRepository(primary)
 	mapping := postgres.ContestJudgedMapping()
-	version := "submission-contest-judged.v1"
+	version := postgres.ContestJudgedVersion
 	newPublisher := postgres.NewContestJudgedPublisher
 	if deps.Evidence != nil {
 		if missingContestPort(deps.Evidence.Problems) || missingContestPort(deps.Evidence.Cooldown) {
@@ -91,7 +91,7 @@ func NewContestParticipation(primary *gorm.DB, normalTopic string, deps ContestP
 		}
 		submissions = postgres.NewSubmissionRepositoryWithPracticeTrack(primary)
 		mapping = postgres.PracticeJudgedMapping()
-		version = "submission-judged.v2"
+		version = postgres.PracticeJudgedVersion
 		newPublisher = postgres.NewPracticeAwareJudgedPublisher
 	}
 	attempts := postgres.NewSubmissionAttemptRepository(primary)
