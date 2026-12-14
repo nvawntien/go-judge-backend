@@ -6,7 +6,7 @@ import { AppShell, PageHeading } from '@/components/AppShell';
 import { useAuth } from '@/components/AuthProvider';
 import { RichText } from '@/components/RichText';
 import { EmptyState, ErrorState } from '@/components/ui';
-import { CredentialScopeInvalidation } from '@/lib/api';
+import { CredentialScopeInvalidation, problemApi } from '@/lib/api';
 import type { Me } from '@/lib/types';
 import {
   learningApi,
@@ -87,6 +87,70 @@ function RoadmapCards({ items }: { items: Roadmap[] }) {
   );
 }
 
+// Learning keeps stable owner IDs. Resolve slugs only from visible DSA catalog entries.
+function PracticeLinks({ items }: { items: NonNullable<LearningNode['content']>['practice'] }) {
+  const [links, setLinks] = useState<Map<string, { slug: string; title: string }> | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const wanted = new Set(
+      items
+        .filter(
+          (item) =>
+            item.kind === 'problem' && Number.isSafeInteger(Number(item.id)) && Number(item.id) > 0,
+        )
+        .map((item) => item.id),
+    );
+    const found = new Map<string, { slug: string; title: string }>();
+    async function resolve() {
+      for (let page = 1; wanted.size > 0 && !controller.signal.aborted; page++) {
+        const result = await problemApi.list({ page, limit: 50, track: 'dsa' }, controller.signal);
+        for (const problem of result.items) {
+          if (wanted.delete(String(problem.id))) found.set(String(problem.id), problem);
+        }
+        if (
+          !result.items.length ||
+          result.page !== page ||
+          result.limit < 1 ||
+          page * result.limit >= result.total
+        )
+          break;
+      }
+    }
+    void resolve()
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setLinks(found);
+      });
+    return () => controller.abort();
+  }, [items]);
+  return (
+    <ul>
+      {items.map((item) => {
+        const problem = links?.get(item.id);
+        const quiz = item.kind === 'quiz';
+        const href = quiz
+          ? '/quizzes/' + encodeURIComponent(item.id)
+          : problem
+            ? '/problems/' + encodeURIComponent(problem.slug)
+            : null;
+        return (
+          <li key={item.kind + ':' + item.id}>
+            {href ? (
+              <Link href={href} target="_blank" rel="noopener noreferrer">
+                {quiz ? 'Take quiz' : 'Solve ' + problem?.title}
+              </Link>
+            ) : links ? (
+              'Problem: ' + item.id + ' (unavailable)'
+            ) : (
+              'Finding problem…'
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null }) {
   const { notificationCredentials: credentials } = useAuth();
   const credential = useSyncExternalStore(credentials.subscribe, credentials.capture, () => null);
@@ -98,6 +162,14 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
   const [result, setResult] = useState<{ scope: object; data: Result } | null>(null);
   const [error, setError] = useState<{ scope: object; message: string } | null>(null);
   const [pending, setPending] = useState(false);
+  useEffect(() => {
+    if (!user || !nodeId) return;
+    const refresh = () => {
+      if (!pending) setRetry((n) => n + 1);
+    };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [user, nodeId, pending]);
   const scope = useMemo(
     () => ({ user, token, id, nodeId, continuing, track, after, retry }),
     [user, token, id, nodeId, continuing, track, after, retry],
@@ -343,13 +415,12 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
               {node.content.practice.length > 0 && (
                 <>
                   <h3>Practice references</h3>
-                  <ul>
-                    {node.content.practice.map((p) => (
-                      <li key={`${p.kind}:${p.id}`}>
-                        {p.kind === 'problem' ? 'Problem' : 'Quiz'}: {p.id}
-                      </li>
-                    ))}
-                  </ul>
+                  <PracticeLinks items={node.content.practice} />
+                  {user && (
+                    <button type="button" onClick={reload} disabled={pending}>
+                      Refresh progress
+                    </button>
+                  )}
                   <p>
                     Practice completion comes from accepted submissions or evaluated Quiz attempts.
                   </p>

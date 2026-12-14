@@ -127,3 +127,21 @@ The executable SHALL reuse NewServer and verify owning schema, non-owning DML-on
 #### Scenario: Unsafe process configuration
 - **WHEN** schema/configuration/role/TLS/revocation readiness is missing or the probe address is not literal loopback
 - **THEN** the process cannot activate its business listener and errors do not disclose configuration secrets
+
+### Requirement: Verified practice delivery and recovery
+In the practice profile, Learning SHALL recover original qualified facts through authenticated owner histories on assignment. A broker record alone SHALL NOT authorize a solve. The source, event, attempt, item and original payload digest SHALL agree. Learning SHALL commit the receipt, any new solve, newly satisfied node completions and their outbox publications atomically before acknowledging qualified deliveries.
+
+#### Scenario: Mixed practice after a restart
+- **WHEN** an eligible reading is marked done and its DSA Problem and Quiz receive an accepted non-Contest verdict and a correct evaluation from their owners
+- **THEN** both items count once, the node completes once and replay after restart creates no additional completion or publication
+
+#### Scenario: Missing or conflicting evidence
+- **WHEN** an owner page has a gap, a positive delivery has no matching original receipt or publication storage fails
+- **THEN** the failing delivery remains unacknowledged and no partial completion is committed
+
+### Requirement: Navigable practice references
+The learner UI SHALL use the visible Problem catalog to resolve a numeric ID to a slug, link Quiz IDs to their practice page and refresh progress from Learning after practice.
+
+#### Scenario: Returning to a reading
+- **WHEN** a learner returns from a practice page
+- **THEN** the reading shows server-confirmed progress and offers a refresh while owner events are pending

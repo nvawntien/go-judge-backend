@@ -26,3 +26,4 @@ bench-results/
 tools/benchmark/api/bench-results/
 tools/benchmark/judge/bench-results/
 workers/judge/server
+environment/.learning

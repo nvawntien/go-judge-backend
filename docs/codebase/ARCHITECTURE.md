@@ -130,3 +130,14 @@ disabled. Every finalization, including an empty admitted set, requires one
 Submission-owned immutable complete snapshot after durable admission closure.
 The matching frontend is independently owned by Codex3; gateway/native deployment
 registration remains with Codex1/Codex2. No cross-service table access is added.
+
+## Learning local runtime
+
+The opt-in Learning profile uses the standard service images. Envoy sends the
+thirteen Learning operations to a private TLS listener on port 8086. The
+personal and staff routes require the gateway certificate URI and verified
+claims. Learning checks revocation and TrackAccess on the server. Public reads
+use Guest. Wire binds Gin handlers to application ports and the owning
+PostgreSQL store. Schema 2 also runs a Sarama group and shared completion
+relay. The Submission and Problem history listeners use separate workload
+identities and authorize only Learning. Managed rollout remains separate.

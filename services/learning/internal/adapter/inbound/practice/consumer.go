@@ -9,6 +9,7 @@ import (
 	"github.com/IBM/sarama"
 	"github.com/google/uuid"
 	"go-judge-system/pkg/contenttrack"
+	"go-judge-system/pkg/practicehistory"
 	"go-judge-system/services/learning/internal/application/dto"
 	"go-judge-system/services/learning/internal/application/port/inbound"
 	"go-judge-system/services/learning/internal/domain"
@@ -17,12 +18,8 @@ import (
 const submissionTopic = "astracode.submission.events"
 
 // HistoryRow mirrors the private owner response. Transport stays owner-bound.
-type HistoryRow struct {
-	Position                int64
-	Key, EventID, AttemptID string
-	Value, Digest           []byte
-}
-type ReadPage func(context.Context, int64, int) ([]HistoryRow, error)
+type HistoryRow = practicehistory.Row
+type ReadPage = practicehistory.ReadPage
 
 // Handler must only be bound to an authenticated group with exclusive owner
 // write ACLs. Topic/source matching does not authenticate a broker.
@@ -72,12 +69,15 @@ func (h *Handler) ConsumeClaim(s sarama.ConsumerGroupSession, c sarama.ConsumerG
 	}
 }
 func (h *Handler) recover(ctx context.Context, after int64) (int64, error) {
+	return h.scan(ctx, submissionTopic, h.SubmissionHistory, after)
+}
+func (h *Handler) scan(ctx context.Context, topic string, read ReadPage, after int64) (int64, error) {
 	for {
 		if err := ctx.Err(); err != nil {
 			return after, err
 		}
 		pageCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-		page, err := h.SubmissionHistory(pageCtx, after, 100)
+		page, err := read(pageCtx, after, 100)
 		cancel()
 		if err != nil {
 			return after, err
@@ -92,7 +92,7 @@ func (h *Handler) recover(ctx context.Context, after int64) (int64, error) {
 			if row.Position <= 0 || row.Position != after+1 {
 				return after, ErrInvalid
 			}
-			if err = h.apply(ctx, submissionTopic, []byte(row.Key), row.Value, &row); err != nil {
+			if err = h.apply(ctx, topic, []byte(row.Key), row.Value, &row); err != nil {
 				return after, err
 			}
 			after = row.Position
@@ -110,7 +110,7 @@ func (h *Handler) apply(ctx context.Context, topic string, key, value []byte, ro
 		}
 	}
 	digest := sha256.Sum256(value)
-	qualified := f.Success && f.Contest == nil
+	qualified := f.Success && f.Contest == nil && f.Track == contenttrack.DSA
 	if f.Item.Kind == domain.Problem && f.Track != contenttrack.DSA {
 		return ErrInvalid
 	}
@@ -119,5 +119,8 @@ func (h *Handler) apply(ctx context.Context, topic string, key, value []byte, ro
 	}
 	bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	return h.Projection.Consume(bounded, dto.Evidence{Source: f.Source, EventID: f.EventID, AttemptID: f.AttemptID, UserID: f.UserID, Item: f.Item, Digest: digest, Qualified: qualified})
+	return h.Projection.Consume(bounded, evidence(f, value))
+}
+func evidence(f Fact, value []byte) dto.Evidence {
+	return dto.Evidence{Source: f.Source, EventID: f.EventID, AttemptID: f.AttemptID, UserID: f.UserID, Item: f.Item, Digest: sha256.Sum256(value), Qualified: f.Success && f.Contest == nil && f.Track == contenttrack.DSA}
 }

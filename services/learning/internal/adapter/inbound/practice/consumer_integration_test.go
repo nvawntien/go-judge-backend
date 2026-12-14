@@ -32,6 +32,12 @@ func (s *testSession) Claims() map[string][]int32 {
 func (s *testSession) Context() context.Context                    { return context.Background() }
 func (s *testSession) MarkMessage(*sarama.ConsumerMessage, string) { s.marked++ }
 
+type assignedBoth struct{ *testSession }
+
+func (s assignedBoth) Claims() map[string][]int32 {
+	return map[string][]int32{SubmissionTopic: {0}, QuizTopic: {0}}
+}
+
 type testClaim struct {
 	sarama.ConsumerGroupClaim
 	topic    string
@@ -79,7 +85,7 @@ func TestCreditCutover(t *testing.T) {
 	must(svc.Create(ctx, staff, d))
 	rec := submission("42", "17", "accepted")
 	sum := sha256.Sum256([]byte(rec.value))
-	row := HistoryRow{1, rec.key, eventID, attemptID, []byte(rec.value), sum[:]}
+	row := HistoryRow{Position: 1, Key: rec.key, EventID: eventID, AttemptID: attemptID, Value: []byte(rec.value), Digest: sum[:]}
 	h := Handler{Projection: learning.NewPracticeProjection(store)}
 	session := new(testSession)
 	send := func(r record) error {
@@ -207,27 +213,62 @@ func TestCreditCutover(t *testing.T) {
 	contest = replace(t, contest, `"track":"dsa"`, `"track":"dsa","contest_id":"`+contestID+`","admitted_at":"`+occurred+`"`)
 	must(send(contest))
 	check(0, 0)
-	must(send(accepted))
-	check(1, 0)
 	correct := replace(t, quiz("true"), "beyond-leetcode", "dsa")
+	// Broker bytes have no authority without the matching private owner record.
+	owners := map[string]ReadPage{}
+	v := Verified{Projection: h.Projection, Owners: owners}
+	deliver := func(r record) error {
+		ch := make(chan *sarama.ConsumerMessage, 1)
+		ch <- &sarama.ConsumerMessage{Topic: r.topic, Key: []byte(r.key), Value: []byte(r.value)}
+		close(ch)
+		return v.ConsumeClaim(session, testClaim{topic: r.topic, messages: ch})
+	}
+	empty := func(context.Context, int64, int) ([]HistoryRow, error) { return nil, nil }
+	owners[SubmissionTopic] = empty
+	marked := session.marked
+	if !errors.Is(deliver(accepted), domain.ErrConflict) || session.marked != marked {
+		t.Fatal("unconfirmed broker record marked")
+	}
+	check(0, 0)
+	for _, r := range []record{accepted, correct} {
+		f, err := decode(r)
+		must(err)
+		sum := sha256.Sum256([]byte(r.value))
+		owners[r.topic] = func(_ context.Context, after int64, _ int) ([]HistoryRow, error) {
+			if after > 0 {
+				return nil, nil
+			}
+			return []HistoryRow{{Position: 1, Key: r.key, EventID: f.EventID, AttemptID: f.AttemptID, Value: []byte(r.value), Digest: sum[:]}}, nil
+		}
+	}
+	must(deliver(accepted))
+	check(1, 0)
+	if !errors.Is(deliver(replace(t, accepted, `"problem_id":23`, `"problem_id":24`)), domain.ErrConflict) || session.marked != marked+1 {
+		t.Fatal("forged body acknowledged")
+	}
 	// Reuse the first Submission event UUID. Receipts are scoped by owner.
 	before := session.marked
 	_, err = owner.Exec("REVOKE INSERT ON outbox_publications FROM credit_fixture")
 	must(err)
-	if send(correct) == nil || session.marked != before {
+	if deliver(correct) == nil || session.marked != before {
 		t.Fatal("failed quiz completion acknowledged")
 	}
 	check(1, 0)
 	_, err = owner.Exec("GRANT INSERT ON outbox_publications TO credit_fixture")
 	must(err)
-	must(send(correct))
+	must(deliver(correct))
 	check(2, 1)
 	store, err = postgres.NewCreditStore(db)
 	must(err)
 	svc = learning.NewService(store)
-	h.Projection = learning.NewPracticeProjection(store)
-	must(send(correct))
-	must(send(accepted))
+	v.Projection = learning.NewPracticeProjection(store)
+	before = session.marked
+	must(v.Setup(assignedBoth{session}))
+	if session.marked != before {
+		t.Fatal("recovery marked live offset")
+	}
+	must(deliver(correct))
+	must(deliver(accepted))
 	check(2, 1)
 	count("learning_practice_event_receipts", 5)
 	other, err := svc.Read(ctx, domain.Actor{UserID: "b2222222-2222-4222-8222-222222222223", Role: rbac.RoleUser}, "mixed", time.Now)

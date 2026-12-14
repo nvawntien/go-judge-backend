@@ -9,11 +9,18 @@ import (
 	"github.com/gin-gonic/gin"
 	"go-judge-system/pkg/config"
 	pkglogger "go-judge-system/pkg/logger"
+	"go-judge-system/pkg/outbox/kafkasender"
 	"go-judge-system/services/learning/internal/container"
 	"go.uber.org/zap"
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--learning-sender" {
+		if kafkasender.Serve() != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	gin.SetMode(gin.ReleaseMode)
 	log := pkglogger.NewLogger(config.LoggerConfig{
 		Service: "learning-service", Environment: os.Getenv("LOGGER_ENVIRONMENT"), Level: os.Getenv("LOGGER_LEVEL"),

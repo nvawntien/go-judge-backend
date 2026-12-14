@@ -88,3 +88,21 @@ func recordDelta(tx outbound.CreditTx, user string, r domain.Roadmap, prior doma
 	}
 	return nil
 }
+
+// Confirm requires a committed owner receipt. Kafka bytes alone never grant credit.
+func (p *practiceProjection) Confirm(ctx context.Context, e dto.Evidence) error {
+	return p.store.Transact(ctx, func(base outbound.LearningTx) error {
+		tx, ok := base.(outbound.CreditTx)
+		if !ok {
+			return domain.ErrForbidden
+		}
+		seen, err := tx.Seen(e)
+		if err != nil {
+			return err
+		}
+		if !seen {
+			return domain.ErrConflict
+		}
+		return nil
+	})
+}

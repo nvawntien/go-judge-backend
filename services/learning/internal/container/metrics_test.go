@@ -15,9 +15,9 @@ import (
 func TestComposedRouterUsesSharedMetricsAndLoopbackScrape(t *testing.T) {
 	cert, ca := testCertificate(t)
 	registry := metrics.New("learning-service")
-	db := sql.OpenDB(startupConnector{&startupProbe{database: "learning_db", version: 42}})
+	db := sql.OpenDB(startupConnector{&startupProbe{database: "learning_db", version: 1}})
 	defer db.Close()
-	cfg := Config{Addr: "127.0.0.1:0", ExpectedSchemaVersion: 42,
+	cfg := Config{Addr: "127.0.0.1:0", ExpectedSchemaVersion: 1,
 		GatewayURI: "spiffe://astracode/gateway", Logger: zap.NewNop(), Metrics: registry,
 		TLS: &tls.Config{Certificates: []tls.Certificate{cert}, ClientCAs: ca, ClientAuth: tls.RequireAndVerifyClientCert}}
 	server, err := NewServer(context.Background(), cfg, db, cutoffStore{})

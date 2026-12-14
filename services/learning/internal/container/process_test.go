@@ -15,13 +15,13 @@ func validProcessEnvironment() map[string]string {
 		"LEARNING_REDIS_URL":    "redis://127.0.0.1:6379/0", "LEARNING_LISTEN_ADDR": "127.0.0.1:9443",
 		"LEARNING_HEALTH_ADDR": "127.0.0.1:9080", "LEARNING_GATEWAY_URI": "spiffe://astracode/gateway",
 		"LEARNING_TLS_CERT_FILE": "/fixture/server.crt", "LEARNING_TLS_KEY_FILE": "/fixture/server.key",
-		"LEARNING_CLIENT_CA_FILE": "/fixture/client-ca.crt", "LEARNING_SCHEMA_VERSION": "42",
+		"LEARNING_CLIENT_CA_FILE": "/fixture/client-ca.crt", "LEARNING_SCHEMA_VERSION": "1",
 	}
 }
 func TestProcessRequiresExplicitConfigurationAndAllocation(t *testing.T) {
 	env := validProcessEnvironment()
 	cfg, err := LoadProcessConfig(func(k string) string { return env[k] })
-	if err != nil || cfg.Server.ExpectedSchemaVersion != 42 || cfg.Server.TLS != nil {
+	if err != nil || cfg.Server.ExpectedSchemaVersion != 1 || cfg.Server.TLS != nil {
 		t.Fatal("explicit configuration not retained")
 	}
 	for key := range env {
@@ -144,6 +144,28 @@ func TestDatabaseConfigurationCannotBlessAnotherDBOrUnverifiedRemote(t *testing.
 		cfg, err := databaseConfig(dsn)
 		if err != nil || cfg.ConnectTimeout > 2*time.Second {
 			t.Fatal("valid bounded database configuration rejected")
+		}
+	}
+}
+
+func TestCreditProcessRequiresBothHistories(t *testing.T) {
+	env := validProcessEnvironment()
+	env["LEARNING_SCHEMA_VERSION"] = "2"
+	fields := []string{"LEARNING_PRACTICE_TLS_DIR", "LEARNING_SUBMISSION_HISTORY", "LEARNING_QUIZ_HISTORY", "KAFKA_BROKERS"}
+	for _, field := range fields {
+		env[field] = "fixture"
+	}
+	if _, err := LoadProcessConfig(func(k string) string { return env[k] }); err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range fields {
+		if _, err := LoadProcessConfig(func(k string) string {
+			if k == field {
+				return ""
+			}
+			return env[k]
+		}); err == nil {
+			t.Fatalf("accepted missing %s", field)
 		}
 	}
 }

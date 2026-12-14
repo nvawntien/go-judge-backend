@@ -18,13 +18,13 @@ import (
 func TestNewServerConfiguredLoggerCompletion(t *testing.T) {
 	cert, pool := testCertificate(t)
 	config := Config{
-		Addr: "127.0.0.1:0", ExpectedSchemaVersion: 42,
+		Addr: "127.0.0.1:0", ExpectedSchemaVersion: 1,
 		GatewayURI: "spiffe://astracode/gateway",
 		TLS:        &tls.Config{Certificates: []tls.Certificate{cert}, ClientCAs: pool, ClientAuth: tls.RequireAndVerifyClientCert},
 	}
 	construct := func(t *testing.T, log *zap.Logger) *http.Server {
 		t.Helper()
-		db := sql.OpenDB(startupConnector{&startupProbe{database: "learning_db", version: 42}})
+		db := sql.OpenDB(startupConnector{&startupProbe{database: "learning_db", version: 1}})
 		t.Cleanup(func() { _ = db.Close() })
 		cfg := config
 		cfg.Logger = log

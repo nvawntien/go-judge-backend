@@ -319,6 +319,9 @@ func TestCreateSubmissionValidatesProblemBeforeTransaction(t *testing.T) {
 	if len(cooldown.calls) != 1 || cooldown.calls[0] != (cooldownCall{userID: "trusted-user", problemID: 84}) {
 		t.Fatalf("cooldown calls = %+v", cooldown.calls)
 	}
+	if track := tx.committedSubmission.PracticeTrack; track == nil || *track != problemReader.problem.Track {
+		t.Fatal("practice submission lost the verified Problem track")
+	}
 	if got.ProblemID != 84 || repo.created.ProblemID != 84 {
 		t.Fatalf("canonical problem ID response/stored = %d/%d, want 84", got.ProblemID, repo.created.ProblemID)
 	}

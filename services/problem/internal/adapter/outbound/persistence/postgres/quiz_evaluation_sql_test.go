@@ -24,6 +24,10 @@ import (
 func publishQuizEvaluationFixture(t *testing.T, db *sql.DB, prior *publicationSQLCase) *publicationSQLCase {
 	t.Helper()
 	f, staff := claimedQuizFixture(t, db, prior)
+	return approveQuizFixture(t, db, f, staff)
+}
+func approveQuizFixture(t *testing.T, db *sql.DB, f *publicationSQLCase, staff community.Actor) *publicationSQLCase {
+	t.Helper()
 	u, w := f.unit(t)
 	app := community.NewModeration(NewCommunityReviewLookup(db), u, w, time.Now)
 	d := reviewlifecycle.Decision{ID: uuid.NewString(), Type: "approved"}
@@ -71,6 +75,10 @@ func claimedQuizFixture(t *testing.T, db *sql.DB, prior *publicationSQLCase) (*p
 			t.Fatal(err)
 		}
 	}
+	return claimQuizDraft(t, f)
+}
+func claimQuizDraft(t *testing.T, f *publicationSQLCase) (*publicationSQLCase, community.Actor) {
+	t.Helper()
 	u, w := f.submitCommitted(t)
 	if _, err := u.CompleteQuizPrecheck(context.Background(), w, quizPrecheckInput(f)); err != nil {
 		t.Fatal(err)

@@ -395,3 +395,35 @@ it('rejects locked content, wrong identities, malformed counts and unsafe path I
   await expect(learningApi.roadmap(false, '../admin', {})).rejects.toThrow();
   expect(fetchMock).toHaveBeenCalledTimes(count);
 });
+
+it('links practice to the visible Problem slug and the owner quiz ID', async () => {
+  const original = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation(async (input, init) => {
+    const path = url(input).pathname;
+    if (path === '/api/v1/problems')
+      return response({
+        items: [{ id: 17, slug: 'sum', title: 'Sum' }],
+        total: 1,
+        page: 1,
+        limit: 50,
+      });
+    if (path.endsWith('/nodes/arrays'))
+      return response({
+        ...summary,
+        total_practice: 2,
+        content: {
+          ...content,
+          practice: [
+            { kind: 'problem', id: '17' },
+            { kind: 'quiz', id: 'quiz-1' },
+          ],
+        },
+      });
+    return original(input, init);
+  });
+  view = await renderReact(createElement(LearningJourney, { id: 'dsa-start', nodeId: 'arrays' }));
+  expect(view.container.querySelector('a[href="/problems/sum"]')?.textContent).toBe('Solve Sum');
+  expect(view.container.querySelector('a[href="/quizzes/quiz-1"]')?.getAttribute('rel')).toBe(
+    'noopener noreferrer',
+  );
+});

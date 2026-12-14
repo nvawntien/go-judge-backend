@@ -144,3 +144,18 @@ returns only its safe statement DTO. No result/rating completion dependency,
 automatic problem publication, testcase/reference-solution access or hidden-problem
 practice permission is introduced. Original admission recovery stays independent;
 new submission admission still uses the exclusive end.
+
+## Learning practice
+
+After following a roadmap, a learner can mark an eligible reading and resume
+the next incomplete node from the home page. The client resolves visible
+Problem IDs through the catalog and opens practice in a separate tab. On
+return it reloads personal progress. No client action awards practice credit.
+
+Submission commits the judged result and its outbox publication together.
+Problem does the same for a Quiz evaluation. Only successful DSA practice
+outside a Contest enters the corresponding owner history. Kafka wakes Learning
+to replay original facts over mTLS. A positive delivery needs a matching durable
+receipt before acknowledgement. Assignment replays from zero, so history
+covers missed deliveries. Unknown types, cursor gaps and digest conflicts stop
+advancement. A node completes once its reading, practice and prerequisites hold.

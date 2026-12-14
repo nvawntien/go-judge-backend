@@ -25,4 +25,5 @@ type LearningUseCase interface {
 type PracticeUseCase interface {
 	ApplySolved(context.Context, string, domain.Item) error
 	Consume(context.Context, dto.Evidence) error
+	Confirm(context.Context, dto.Evidence) error
 }

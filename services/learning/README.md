@@ -1,6 +1,6 @@
 # Learning
 
-Learning owns persisted roadmaps, reading progress and trusted practice projections in `learning_db`. The existing Reading executable uses verified gateway mTLS, shared Auth revocation checks, bounded requests and loopback readiness. Actual staging/browser acceptance is separate from source and fixture verification.
+Learning owns persisted roadmaps, reading progress and trusted practice projections in `learning_db`. The existing Reading executable uses verified gateway mTLS, shared Auth revocation checks, bounded requests and loopback readiness. The [local browser demo](RUNTIME.md) uses a separate Compose project. Managed acceptance remains pending.
 
 ## Implementation
 
@@ -20,7 +20,7 @@ Staff authoring retains explicit publication, ownership and immutable track chec
 
 Official `migrations/00001_initial_schema.sql` and workspace/root/CI enrollment were accepted through PR202. Migration packaging, restricted grants, image and verified gateway deployment remain Codex2-owned. The accepted migration bytes are unchanged.
 
-Schema1 supports the independent Reading runtime. Coordinated Practice cutover uses the standard-build `NewCreditStore` and atomic Consume path with source/event/digest receipts, immutable node identities, completion records and shared Outbox. Legacy ApplySolved rejects CreditTx. Do not activate this mode before the additive owning schema, producer authority, authenticated transport, history and registry cutover are ready. Original-event recovery and real producer-to-Learning acceptance remain separate from candidate fixture tests.
+Schema1 supports the independent Reading runtime. Coordinated Practice cutover uses the standard-build `NewCreditStore` and atomic Consume path with source/event/digest receipts, immutable node identities, completion records and shared Outbox. Legacy ApplySolved rejects CreditTx. Do not activate this mode before the additive owning schema, producer authority, authenticated transport, history and registry cutover are ready. The isolated local profile activates these dependencies together.
 
 ## Verification
 

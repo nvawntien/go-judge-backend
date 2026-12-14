@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/services/submission/internal/application/port/outbound"
 	"go-judge-system/services/submission/internal/domain"
 	"go-judge-system/services/submission/internal/domain/entity"
@@ -16,6 +17,8 @@ import (
 )
 
 type SubmissionDAO struct {
+	PracticeTrack *contenttrack.Track `gorm:"column:practice_track;type:text;<-:create"`
+
 	ID               int64     `gorm:"primaryKey;autoIncrement"`
 	ProblemID        int64     `gorm:"not null;index"`
 	ProblemName      string    `gorm:"not null;size:500"`
@@ -36,11 +39,18 @@ type SubmissionDAO struct {
 func (SubmissionDAO) TableName() string { return "submissions" }
 
 type submissionRepository struct {
-	db *gorm.DB
+	capturePracticeTrack bool
+	db                   *gorm.DB
 }
 
 func NewSubmissionRepository(db *gorm.DB) outbound.SubmissionRepository {
 	return &submissionRepository{db: db}
+}
+
+// NewSubmissionRepositoryWithPracticeTrack enables practice evidence after the
+// nullable column is installed and the Problem metadata source is authenticated.
+func NewSubmissionRepositoryWithPracticeTrack(db *gorm.DB) outbound.SubmissionRepository {
+	return &submissionRepository{db: db, capturePracticeTrack: true}
 }
 
 func NewProfileStatsRepository(db *gorm.DB) outbound.ProfileStatsRepository {
@@ -54,6 +64,11 @@ func NewSubmissionStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStrea
 func (r *submissionRepository) Create(ctx context.Context, submission *entity.Submission) error {
 	dao := toSubmissionDAO(submission)
 	db := getDB(ctx, r.db)
+	if !r.capturePracticeTrack || dao.PracticeTrack == nil {
+		db = db.Omit("PracticeTrack")
+	} else if *dao.PracticeTrack != contenttrack.DSA {
+		return errors.New("invalid practice track")
+	}
 	if err := db.Create(dao).Error; err != nil {
 		return fmt.Errorf("create submission: %w", err)
 	}
@@ -347,6 +362,7 @@ func applyListFilters(
 
 func toSubmissionDAO(s *entity.Submission) *SubmissionDAO {
 	return &SubmissionDAO{
+		PracticeTrack:    s.PracticeTrack,
 		ID:               s.ID,
 		ProblemID:        s.ProblemID,
 		ProblemName:      s.ProblemName,
@@ -367,6 +383,7 @@ func toSubmissionDAO(s *entity.Submission) *SubmissionDAO {
 
 func toSubmissionEntity(dao *SubmissionDAO) *entity.Submission {
 	return &entity.Submission{
+		PracticeTrack:    dao.PracticeTrack,
 		ID:               dao.ID,
 		ProblemID:        dao.ProblemID,
 		ProblemName:      dao.ProblemName,

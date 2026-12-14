@@ -143,7 +143,7 @@ func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	outboxObserver := postgres.NewOutboxObserver(db)
 	server := container.ProvideMetricsServer(cfg, registry, outboxObserver)
 	app := container.NewApp(cfg, db, router, outboxRelay, judgeResultConsumer, zapLogger, syncProducer, consumerGroup, clientConn, authClientConn, judgeClientConn, server, registry)
-	runtime := container.WithParticipationPorts(app, createSubmissionUseCase, submissionEventHub)
+	runtime := container.WithParticipationPorts(app, createSubmissionUseCase, submissionEventHub, problemReader, submissionCooldown)
 	return runtime, nil
 }
 

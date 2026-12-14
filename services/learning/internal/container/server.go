@@ -76,7 +76,19 @@ func NewServer(ctx context.Context, cfg Config, db *sql.DB, revocations auth.Log
 	if registry == nil {
 		registry = metrics.New("learning-service")
 	}
-	handler := initializeHTTP(db, privateMiddleware(cfg.GatewayURI, revocations, time.Now), log, registry)
+	var handler *gin.Engine
+	private := privateMiddleware(cfg.GatewayURI, revocations, time.Now)
+	switch cfg.ExpectedSchemaVersion {
+	case 1:
+		handler = initializeHTTP(db, private, log, registry)
+	case 2:
+		handler, err = initializeCreditHTTP(db, private, log, registry)
+		if err != nil {
+			return nil, err
+		}
+	default:
+		return nil, errors.New("unsupported Learning schema")
+	}
 	return &http.Server{Addr: cfg.Addr, Handler: handler, TLSConfig: tlsConfig, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}, nil
 }
 

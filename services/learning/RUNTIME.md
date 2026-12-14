@@ -1,9 +1,56 @@
-# Learning reading runtime handoff
+# Learning runtime
 
-This process reuses the accepted NewServer, PostgreSQL/application/HTTP stack and
-Auth revocation reader. It starts no seeding, publication or practice consumer.
-The local process fixture uses the numbered reading migration. Browser and
-managed deployment acceptance remain open.
+## Local browser demo
+
+Use a fresh local Docker project named learning. Requires Go 1.25.8, Docker
+Compose, OpenSSL, setfacl, Python with PyYAML and requests, and Node 22.
+The standard Judge sandbox still requires privileged execution. Run at the
+repository root in a dedicated checkout with the default local environment.
+
+```bash
+export GOTOOLCHAIN=go1.25.8
+scripts/learning-local.sh prepare
+scripts/learning-local.sh build
+scripts/learning-local.sh start
+python3 scripts/learning-seed.py
+cd website
+npm ci
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8180 npm run dev -- --hostname 127.0.0.1 --port 3100
+```
+
+Open http://127.0.0.1:3100/library. The mode-0600 file
+`environment/.learning/accounts.json` contains synthetic logins. Use
+`lesson_user` for the first journey and `lesson_guest` for a fresh second
+account. Staff can edit the roadmap at /admin/learning. The script uses local
+Auth and MailHog, promotes only the fixture author and publishes a real
+Problem and roadmap. The Quiz setup uses the Problem test fixture with
+synthetic admission and an owning moderation transaction. It creates no
+answers, verdicts or progress.
+
+For a fresh lesson_user, run the browser check in a second terminal. It submits
+a solution to the isolated Judge. Screenshots stay under environment/.learning.
+
+```bash
+npm install --prefix environment/.learning/browser playwright@1.57.0
+environment/.learning/browser/node_modules/.bin/playwright install chromium
+NODE_PATH="$PWD/environment/.learning/browser/node_modules" node scripts/learning-browser.cjs
+```
+
+Use `scripts/learning-local.sh down` to stop this project while retaining data.
+Prepare creates isolated, 30-day local test identities. Run it only with the
+project stopped. No staging credentials or managed deployment are involved.
+
+## Runtime profiles
+
+Schema 1 runs reading only. Schema 2 adds the shared completion outbox and
+practice consumer. The local helper stages the optional migrations/learning
+files with each owning Goose chain on a fresh database. Use Problem 10,
+Submission 3 and Learning 2 together. Existing registries require a quiesced
+cutover before adopting the practice profile. See the
+[owner contract](../../openspec/changes/add-learning-roadmaps/contracts/submission-practice.md).
+The local broker is isolated. Private owner histories use mTLS and supply all
+solved-item authority. Managed use requires separate authenticated Kafka
+configuration, workload authorization and release integration.
 
 Build from the repository root:
 
@@ -14,15 +61,18 @@ existing pinned Go1.25.8/scratch pattern produces /app/learning and /app/healthc
 running UID/GID65532. Codex2 owns image publication/registration and GitOps.
 Supply the existing VERSION/COMMIT_SHA/BUILD_TIME/SOURCE_DATE_EPOCH build arguments.
 Release uses the same immutable CI image digest verified on staging; a local
-review tag is not a release artifact. No shared workflow, Compose, Kubernetes,
-gateway or Terraform file is changed.
+review tag is not a release artifact.
 
-Required process inputs (no production defaults):
+Schema 2 also requires LEARNING_PRACTICE_TLS_DIR, LEARNING_SUBMISSION_HISTORY,
+LEARNING_QUIZ_HISTORY and KAFKA_BROKERS. Both owners pin LEARNING_HISTORY_CALLER_URI
+and bind LEARNING_HISTORY_LISTEN on the private network.
+
+Required process inputs
 
 | Environment name | Requirement |
 |---|---|
 | LEARNING_DATABASE_URL | Owning learning_db, DML-only runtime login. Remote primary/fallbacks require verified TLS; mount the database CA referenced by the DSN. |
-| LEARNING_SCHEMA_VERSION | Set to `1` after applying `migrations/00001_initial_schema.sql` with Goose. |
+| LEARNING_SCHEMA_VERSION | Pin 1 for reading or 2 for practice after the matching Goose migrations. |
 | LEARNING_REDIS_URL | Existing Auth revocation Redis/database; read the existing logout-all namespace. No alternate TTL or writer. |
 | LEARNING_LISTEN_ADDR | Codex2-assigned private business TLS bind host/port. |
 | LEARNING_HEALTH_ADDR | Separate literal loopback host/port; no business API is mounted here. |
@@ -57,7 +107,7 @@ Health and readiness:
 - Startup dependency/listen deadline is5s; business header/read/write limits are
   3s/10s/10s, request context5s. SIGTERM/SIGINT drains both servers within5s then
   forces connection close. Allow a platform termination grace greater than5s.
-- Readiness currently establishes reading-runtime availability, not Practice/Demo B.
+- Schema 2 also waits for initial owner recovery before readiness.
 
 Migration and rollback:
 

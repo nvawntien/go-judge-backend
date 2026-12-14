@@ -57,10 +57,18 @@ try:
     env.update(GOTOOLCHAIN='go1.25.8', GOWORK='off', ASTRACODE_LEARNING_TEST_PGPORT=binding.rsplit(':', 1)[1], ASTRACODE_LEARNING_PROCESS_PGPORT=binding.rsplit(':',1)[1], ASTRACODE_LEARNING_PROCESS_REDIS_PORT=cache_binding.rsplit(':',1)[1])
     if sys.argv[1:] == ['--credit']:
         run(['docker', 'exec', name, 'createdb', '-U', 'postgres', 'learning_credit_test'])
-        schema = candidate.decode().split('-- +goose Down')[0]
-        schema += (root / 'openspec/changes/add-learning-roadmaps/contracts/completion-storage.sql').read_text()
-        schema += (root / 'pkg/outbox/postgres/testdata/schema.sql').read_text()
-        schema += """
+        with tempfile.TemporaryDirectory(prefix='learning-credit-') as directory:
+            staged = pathlib.Path(directory)
+            staged.chmod(0o755)
+            for name_sql in ('00001_initial_schema.sql', 'learning/00002_practice.sql'):
+                source = root / 'services/learning/migrations' / name_sql
+                (staged/source.name).write_bytes(source.read_bytes())
+                (staged/source.name).chmod(0o644)
+            for _ in range(2):
+                run(['docker', 'run', '--rm', '--network', 'container:'+name, '-v', str(staged)+':/candidate:ro',
+                     '--entrypoint', 'goose', 'astracode-migrations:integration', '-dir', '/candidate', 'postgres',
+                     'host=127.0.0.1 user=postgres dbname=learning_credit_test sslmode=disable', 'up'])
+        schema = """
         CREATE ROLE credit_fixture LOGIN;
         COMMENT ON DATABASE learning_credit_test IS 'disposable credit integration';
         GRANT SELECT,INSERT,UPDATE ON ALL TABLES IN SCHEMA public TO credit_fixture;

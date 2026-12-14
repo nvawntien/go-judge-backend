@@ -3,24 +3,31 @@ package postgres
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"os"
 	"strconv"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
 	"go-judge-system/pkg/auth"
+	"go-judge-system/pkg/contenttrack"
 	judge "go-judge-system/pkg/judge"
 	"go-judge-system/pkg/outbox"
 	shared "go-judge-system/pkg/outbox/postgres"
 	"go-judge-system/pkg/rbac"
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/submission/internal/application/port/outbound"
 	contestuc "go-judge-system/services/submission/internal/application/usecase/contest"
 	resultuc "go-judge-system/services/submission/internal/application/usecase/result"
 	op "go-judge-system/services/submission/internal/domain/contestoperation"
 	"go-judge-system/services/submission/internal/domain/entity"
+	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 type judgedSQLPublisherFunc func(context.Context, int64, string) error
@@ -175,4 +182,270 @@ func testContestJudgedPublicationSQL(t *testing.T, db *gorm.DB, contest *contest
 	if countEvents(practice.ID) != 0 {
 		t.Fatal("Contest-only producer inferred practice authority")
 	}
+}
+
+func TestPracticeJudgedPostgres(t *testing.T) {
+	text := os.Getenv("ASTRACODE_PRACTICE_TEST_PGPORT")
+	if text == "" {
+		t.Skip("requires enrolled disposable PG15.6 fixture with operations, shared Outbox and practice evidence")
+	}
+	port, err := strconv.Atoi(text)
+	if err != nil || port < 1 || port > 65535 {
+		t.Fatal("invalid fixture port")
+	}
+	t.Setenv("PGSERVICE", "")
+	dsn := fmt.Sprintf("host=127.0.0.1 port=%d user=detail_fixture password=detail_fixture dbname=submission_detail_test sslmode=disable connect_timeout=5", port)
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
+	if err != nil {
+		t.Fatal("connect disposable fixture failed")
+	}
+	sqlDB, err := db.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = sqlDB.Close() })
+	sqlDB.SetMaxOpenConns(12)
+	sqlDB.SetMaxIdleConns(12)
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	if err := schema.VerifyFixture(ctx, sqlDB, "submission"); err != nil {
+		t.Fatal(err)
+	}
+	var candidateEmpty bool
+	if err := db.WithContext(ctx).Raw(`SELECT NOT EXISTS(SELECT 1 FROM contest_submission_operations) AND NOT EXISTS(SELECT 1 FROM contest_submission_reconciliations)`).Scan(&candidateEmpty).Error; err != nil || !candidateEmpty {
+		t.Fatal("install candidate SQL on a data-empty fixture before this test")
+	}
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	registry, err := outbox.NewRegistry("submission-judged.v2", []outbox.Mapping{PracticeJudgedMapping()})
+	check(err)
+	primary, err := db.DB()
+	check(err)
+	store, err := shared.New(primary, registry)
+	check(err)
+
+	submissions, attempts, results, tx := NewSubmissionRepository(db), NewSubmissionAttemptRepository(db), NewSubmissionResultRepository(db), NewTransactionManager(db)
+	hub := &judgedSQLHub{}
+	apply := func(p outbound.JudgedPublisher) interface {
+		Execute(context.Context, judge.ResultMessage) error
+	} {
+		return resultuc.NewApplyJudgeResultUseCaseWithJudgedPublisher(submissions, results, tx, hub, nil, nil, p, attempts)
+	}
+	user := uuid.NewString()
+	countEvents := func(id int64) int {
+		t.Helper()
+		var n int
+		check(primary.QueryRowContext(ctx, `SELECT count(*) FROM outbox_facts WHERE producer='submission' AND kind='submission' AND aggregate_key=$1`, strconv.FormatInt(id, 10)).Scan(&n))
+		return n
+	}
+	rejudge := func(id int64) string {
+		nextID := uuid.NewString()
+		check(tx.ExecuteInTx(ctx, func(txCtx context.Context) error {
+			s, err := submissions.GetByIDForUpdate(txCtx, id)
+			if err != nil {
+				return err
+			}
+			s.CurrentAttemptID = nextID
+			s.ResetForRejudge()
+			if err := submissions.Update(txCtx, s); err != nil {
+				return err
+			}
+			return attempts.Create(txCtx, entity.NewSubmissionAttempt(s.ID, nextID, entity.AttemptTriggerAdminRejudge, user))
+		}))
+		return nextID
+	}
+	publisher := NewPracticeAwareJudgedPublisher(store, registry)
+	tracked := NewSubmissionRepositoryWithPracticeTrack(db)
+	create := func(track *contenttrack.Track) judge.ResultMessage {
+		s := entity.NewSubmission(42, "Synthetic practice", user, "synthetic", entity.LanguageGo, "private", uuid.NewString())
+		s.PracticeTrack = track
+		check(tx.ExecuteInTx(ctx, func(c context.Context) error {
+			if err := tracked.Create(c, s); err != nil {
+				return err
+			}
+			return attempts.Create(c, entity.NewSubmissionAttempt(s.ID, s.CurrentAttemptID, entity.AttemptTriggerSubmission, user))
+		}))
+		return judge.ResultMessage{SubmissionID: s.ID, AttemptID: s.CurrentAttemptID, Status: "ACCEPTED"}
+	}
+	legacy := create(nil)
+	check(apply(publisher).Execute(ctx, legacy))
+	if countEvents(legacy.SubmissionID) != 0 {
+		t.Fatal("legacy track inferred")
+	}
+	dsa := contenttrack.DSA
+	accepted := create(&dsa)
+	history := NewPracticeHistory(db)
+	before := len(hub.events)
+	injected := errors.New("forced after enqueue and fact insert")
+	fail := judgedSQLPublisherFunc(func(c context.Context, id int64, attempt string) error {
+		if err := publisher.PublishJudged(c, id, attempt); err != nil {
+			return err
+		}
+		return injected
+	})
+	if err := apply(fail).Execute(ctx, accepted); !errors.Is(err, injected) {
+		t.Fatalf("rollback: %v", err)
+	}
+	pending, err := submissions.GetByID(ctx, accepted.SubmissionID)
+	check(err)
+	attempt, err := attempts.GetByAttemptID(ctx, accepted.AttemptID)
+	check(err)
+	if pending.Status != entity.StatusPending || attempt.Status != entity.StatusPending || countEvents(accepted.SubmissionID) != 0 || len(hub.events) != before {
+		t.Fatal("partial practice commit")
+	}
+	rolledBack, err := history.ReadQualifiedPracticeFacts(ctx, 0, 100)
+	check(err)
+	if len(rolledBack) != 0 {
+		t.Fatal("rolled back fact visible")
+	}
+	check(apply(publisher).Execute(ctx, accepted))
+	check(apply(publisher).Execute(ctx, accepted))
+
+	if countEvents(accepted.SubmissionID) != 1 {
+		t.Fatal("duplicate event")
+	}
+	var payload []byte
+	var eventID string
+	key := strconv.FormatInt(accepted.SubmissionID, 10)
+	check(primary.QueryRowContext(ctx, `SELECT p.payload,f.event_id FROM outbox_facts f JOIN outbox_publications p ON p.fact_id=f.id WHERE f.producer='submission' AND f.kind='submission' AND f.aggregate_key=$1`, key).Scan(&payload, &eventID))
+	var earned contestJudgedEnvelope
+	check(json.Unmarshal(payload, &earned))
+	if earned.ID != eventID || earned.Data.AttemptID != accepted.AttemptID || earned.Data.Track != "dsa" || earned.Data.Verdict != "accepted" || bytes.Contains(payload, []byte("contest_id")) || bytes.Contains(payload, []byte("admitted_at")) {
+		t.Fatal("invalid practice evidence")
+	}
+	digest := sha256.Sum256(payload)
+	verify := func() {
+		t.Helper()
+		facts, err := history.ReadQualifiedPracticeFacts(ctx, 0, 100)
+		check(err)
+		if len(facts) != 1 {
+			t.Fatal("expected one recovered fact")
+		}
+		fact := facts[0]
+		if fact.Position != 1 || fact.EventID != eventID || fact.Key != key || fact.AttemptID != accepted.AttemptID || !bytes.Equal(fact.Value, payload) || !bytes.Equal(fact.Digest, digest[:]) {
+			t.Fatal("recovery differs from committed publication")
+		}
+		tail, err := history.ReadQualifiedPracticeFacts(ctx, fact.Position, 100)
+		check(err)
+		if len(tail) != 0 {
+			t.Fatal("cursor replayed fact")
+		}
+	}
+	verify()
+	replacement := judge.ResultMessage{SubmissionID: accepted.SubmissionID, AttemptID: rejudge(accepted.SubmissionID), Status: "WRONG_ANSWER"}
+	check(apply(publisher).Execute(ctx, accepted))
+	check(apply(publisher).Execute(ctx, replacement))
+	current, err := submissions.GetByID(ctx, accepted.SubmissionID)
+	check(err)
+	if current.Status != entity.StatusWrongAnswer || countEvents(accepted.SubmissionID) != 1 {
+		t.Fatal("rejudge did not preserve original practice event")
+	}
+	verify()
+
+	// Delay the first commit after allocating its position. A competing verdict
+	// cannot publish a later cursor while the first fact is still invisible.
+	first, second := create(&dsa), create(&dsa)
+	locked := make(chan int, 1)
+	release := make(chan struct{})
+	defer close(release)
+	hold := judgedSQLPublisherFunc(func(c context.Context, id int64, attempt string) error {
+		if err := publisher.PublishJudged(c, id, attempt); err != nil {
+			return err
+		}
+		var pid int
+		if err := getDB(c, db).Raw("SELECT pg_backend_pid()").Scan(&pid).Error; err != nil {
+			return err
+		}
+		locked <- pid
+		select {
+		case <-release:
+			return nil
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	})
+	done := make(chan error, 2)
+	go func() { done <- apply(hold).Execute(ctx, first) }()
+	var pid int
+	select {
+	case pid = <-locked:
+	case err := <-done:
+		t.Fatalf("first writer exited early: %v", err)
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
+	}
+	other := resultuc.NewApplyJudgeResultUseCaseWithJudgedPublisher(submissions, results, tx, &judgedSQLHub{}, nil, nil, publisher, attempts)
+	go func() { done <- other.Execute(ctx, second) }()
+	for {
+		var waiting bool
+		check(primary.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid)))", pid).Scan(&waiting))
+		if waiting {
+			break
+		}
+		select {
+		case err := <-done:
+			t.Fatalf("writer bypassed cursor serialization: %v", err)
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+	verify()
+	release <- struct{}{}
+	check(<-done)
+	check(<-done)
+	for i, msg := range []judge.ResultMessage{first, second} {
+		page, err := history.ReadQualifiedPracticeFacts(ctx, int64(i+1), 1)
+		check(err)
+		if len(page) != 1 || page[0].Position != int64(i+2) || page[0].AttemptID != msg.AttemptID {
+			t.Fatal("late commit lost or reordered")
+		}
+	}
+	t.Run("missing tail fails closed", func(t *testing.T) {
+		sentinel := errors.New("rollback counter corruption")
+		err := db.Transaction(func(local *gorm.DB) error {
+			if err := local.Exec("UPDATE submission_practice_cursor SET last_position=last_position+1").Error; err != nil {
+				return err
+			}
+			facts, err := NewPracticeHistory(local).ReadQualifiedPracticeFacts(ctx, 4, 100)
+			if err == nil || len(facts) != 0 {
+				t.Fatal("missing anchor at caught-up cursor")
+			}
+			facts, err = NewPracticeHistory(local).ReadQualifiedPracticeFacts(ctx, 3, 100)
+			if err == nil || len(facts) != 0 {
+				t.Fatal("missing tail appeared caught up")
+			}
+			facts, err = NewPracticeHistory(local).ReadQualifiedPracticeFacts(ctx, 0, 100)
+			if err == nil || len(facts) != 0 {
+				t.Fatal("missing tail returned partial page")
+			}
+			return sentinel
+		})
+		if !errors.Is(err, sentinel) {
+			t.Fatal(err)
+		}
+	})
+	if _, err := history.ReadQualifiedPracticeFacts(ctx, 4, 100); err == nil {
+		t.Fatal("foreign future cursor accepted")
+	}
+
+	t.Run("foreign shared fact rejected at tail", func(t *testing.T) {
+		sentinel := errors.New("rollback foreign fact")
+		err := db.Transaction(func(local *gorm.DB) error {
+			if err := local.Exec("UPDATE outbox_facts SET producer='foreign' WHERE event_id=(SELECT event_id FROM submission_practice_facts WHERE position=3)").Error; err != nil {
+				return err
+			}
+			rows, err := NewPracticeHistory(local).ReadQualifiedPracticeFacts(ctx, 3, 100)
+			if err == nil || len(rows) != 0 {
+				t.Fatal("foreign fact accepted")
+			}
+			return sentinel
+		})
+		if !errors.Is(err, sentinel) {
+			t.Fatal(err)
+		}
+	})
+
 }

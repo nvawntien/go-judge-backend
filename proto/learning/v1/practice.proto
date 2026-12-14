@@ -1,0 +1,21 @@
+syntax = "proto3";
+package learning.v1;
+option go_package = "go-judge-system/pkg/pb/learning/v1;learningv1";
+
+// Each owner serves its own committed, qualifying practice facts over mTLS.
+service PracticeHistory {
+  rpc Read(ReadRequest) returns (Page);
+}
+message ReadRequest {
+  int64 after = 1;
+  int32 limit = 2;
+}
+message Page { repeated Fact facts = 1; }
+message Fact {
+  int64 position = 1;
+  string key = 2;
+  string event_id = 3;
+  string attempt_id = 4;
+  bytes value = 5;
+  bytes digest = 6;
+}

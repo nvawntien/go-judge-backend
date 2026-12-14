@@ -162,3 +162,24 @@ existing pkg/response helpers. Providers use the existing pinned Wire0.7.0 graph
 and common logger/metrics middleware. The precise source comparison and retained
 security/transport exceptions are in reference-conformance.md. Official schema,
 transaction semantics, HTTP/events and business outcomes are preserved.
+
+## Local practice integration (NON-BREAKING)
+
+The optional Learning profile adds verified gateway routes for the existing
+Learning HTTP contract and Quiz detail and answers. An authenticated workload
+RPC (learning.v1.PracticeHistory/Read) implements the private recovery contract
+for each owner. Only the configured Learning URI may request a contiguous
+page of 1–100 original facts after a nonnegative exclusive cursor. Submission
+and Problem retain their own records. Learning receives no database access to
+either owner. Original topic, key, SHA-256, event and attempt identity must
+agree before credit. Kafka deliveries wake the consumer. In local Compose
+they cannot authorize a solve independently of authenticated owner history.
+On assignment recover both streams from zero, retain receipts across restarts,
+and leave offsets unmarked on failure. Keep the existing v1 envelopes and
+shared outbox, including node-completed publication on astracode.learning.events.
+
+For fresh isolated installations, stage additive Goose migrations for Problem
+10, Submission 3 and Learning 2. Select them explicitly with the paired runtime.
+Leave the standard reading and Contest inventories unchanged. A retained target
+requires a quiesced registry cutover and forward-only recovery. No managed
+activation is part of this local integration.

@@ -12,14 +12,14 @@ import (
 	"go-judge-system/services/learning/internal/application/port/outbound"
 )
 
-// NewCreditStore is for the coordinated ledger and shared Outbox cutover only.
-func NewCreditStore(db *sql.DB) (outbound.LearningRepository, error) {
-	const source = "astracode/learning-service"
-	const topic = "astracode.learning.events"
-	const typ = "astracode.learning.node-completed.v1"
-	const kind = "roadmap-node"
-	const lane = "node-progress"
-	registry, err := outbox.NewRegistry("learning-completion-v1", []outbox.Mapping{{KeyFormat: outbox.UUIDKey, Producer: "learning", Kind: kind, Type: typ, Source: source, Destination: topic, Lane: lane, Cohort: lane, ValidateData: func(raw json.RawMessage) error {
+const source = "astracode/learning-service"
+const topic = "astracode.learning.events"
+const typ = "astracode.learning.node-completed.v1"
+const kind = "roadmap-node"
+const lane = "node-progress"
+
+func completionRegistry() (*outbox.Registry, error) {
+	return outbox.NewRegistry("learning-completion-v1", []outbox.Mapping{{KeyFormat: outbox.UUIDKey, Producer: "learning", Kind: kind, Type: typ, Source: source, Destination: topic, Lane: lane, Cohort: lane, ValidateData: func(raw json.RawMessage) error {
 		var data map[string]string
 		if json.Unmarshal(raw, &data) != nil {
 			return outbox.ErrInvalid
@@ -32,6 +32,16 @@ func NewCreditStore(db *sql.DB) (outbound.LearningRepository, error) {
 		}
 		return nil
 	}}})
+}
+func CompletionPublications(db *sql.DB) (*shared.Store, error) {
+	registry, err := completionRegistry()
+	if err != nil {
+		return nil, err
+	}
+	return shared.New(db, registry)
+}
+func NewCreditStore(db *sql.DB) (outbound.LearningRepository, error) {
+	registry, err := completionRegistry()
 	if err != nil {
 		return nil, err
 	}

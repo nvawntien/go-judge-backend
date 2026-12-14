@@ -31,3 +31,16 @@ func initializeHTTP(db *sql.DB, private gin.HandlerFunc, log *zap.Logger, regist
 	engine := http.NewRouterWithHandlers(handler, adminHandler, private, log, registry)
 	return engine
 }
+
+func initializeCreditHTTP(db *sql.DB, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
+	learningRepository, err := postgres.NewCreditStore(db)
+	if err != nil {
+		return nil, err
+	}
+	learningUseCase := learning.NewService(learningRepository)
+	v := ProvideClock()
+	handler := user.NewHandler(learningUseCase, v)
+	adminHandler := admin.NewHandler(learningUseCase, v)
+	engine := http.NewRouterWithHandlers(handler, adminHandler, private, log, registry)
+	return engine, nil
+}

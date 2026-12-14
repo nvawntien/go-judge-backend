@@ -3,7 +3,7 @@ package container
 import (
 	"context"
 	"encoding/json"
-
+	"errors"
 	"os"
 	"strings"
 	"time"
@@ -13,6 +13,7 @@ import (
 	"go-judge-system/pkg/outbox"
 	"go-judge-system/pkg/outbox/kafkasender"
 	pb "go-judge-system/pkg/pb/contest/v1"
+	"go-judge-system/pkg/practicehistory"
 	in "go-judge-system/services/submission/internal/adapter/inbound/grpc"
 	"go-judge-system/services/submission/internal/adapter/outbound/competition"
 	"go-judge-system/services/submission/internal/application/port/inbound/user"
@@ -21,11 +22,13 @@ import (
 )
 
 // WithParticipationPorts retains the Wire-owned practice path and SSE hub.
-func WithParticipationPorts(app *App, practice user.CreateSubmissionUseCase, hub outbound.SubmissionEventHub) *Runtime {
-	return &Runtime{App: app, practice: practice, hub: hub}
+func WithParticipationPorts(app *App, practice user.CreateSubmissionUseCase, hub outbound.SubmissionEventHub, problems outbound.ProblemReader, cooldown outbound.SubmissionCooldown) *Runtime {
+	return &Runtime{App: app, practice: practice, hub: hub, problems: problems, cooldown: cooldown}
 }
 
 type Runtime struct {
+	problems outbound.ProblemReader
+	cooldown outbound.SubmissionCooldown
 	*App
 	practice user.CreateSubmissionUseCase
 	hub      outbound.SubmissionEventHub
@@ -33,6 +36,27 @@ type Runtime struct {
 
 func (r *Runtime) Run() error {
 	dir := os.Getenv("SUBMISSION_CONTEST_TLS_DIR")
+	if tlsDir := os.Getenv("LEARNING_PRACTICE_TLS_DIR"); tlsDir != "" {
+		if dir != "" {
+			return errors.New("independent practice and contest profiles overlap")
+		}
+		graph, err := r.ConfigurePracticeCredit(PracticeCreditDependencies{Problems: r.problems, Cooldown: r.cooldown, EventHub: r.hub, Metrics: r.registry})
+		if err != nil {
+			return err
+		}
+		stop, err := practicehistory.Serve(os.Getenv("LEARNING_HISTORY_LISTEN"), tlsDir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), graph.History.ReadQualifiedPracticeFacts)
+		if err != nil {
+			return err
+		}
+		defer stop()
+		runner, closeSender, err := kafkasender.ProcessRunner(graph.JudgedStore, r.Config.Kafka, "--contest-judged-sender")
+		if err != nil {
+			return err
+		}
+		defer closeSender()
+		r.judgedRelay = runner.Run
+		return r.App.Run()
+	}
 	if dir == "" {
 		return r.App.Run()
 	}

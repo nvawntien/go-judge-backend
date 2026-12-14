@@ -26,3 +26,4 @@ tools/benchmark/judge/bench-results/
 /envoy/__pycache__/
 /envoy/tests/__pycache__/
 /environment/.contest/
+/environment/.learning/
