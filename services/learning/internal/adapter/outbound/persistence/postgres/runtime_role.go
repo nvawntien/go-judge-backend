@@ -24,7 +24,10 @@ func VerifyRuntimeRole(ctx context.Context, db *sql.DB) error {
 	}
 	for _, table := range []string{"learning_roadmaps", "learning_progress", "learning_solved_items"} {
 		err = db.QueryRowContext(ctx, `SELECT has_table_privilege(current_user,$1,'SELECT') AND has_table_privilege(current_user,$1,'INSERT')
-   AND has_table_privilege(current_user,$1,'UPDATE') AND has_table_privilege(current_user,$1,'DELETE')
+   AND ($1='public.learning_solved_items' OR has_table_privilege(current_user,$1,'UPDATE'))
+   AND (current_user<>'learning_service' OR (
+     NOT has_table_privilege(current_user,$1,'DELETE')
+     AND ($1<>'public.learning_solved_items' OR NOT has_any_column_privilege(current_user,$1,'UPDATE'))))
    AND NOT has_table_privilege(current_user,$1,'TRUNCATE,REFERENCES,TRIGGER')
    AND NOT has_any_column_privilege(current_user,$1,'REFERENCES')`, "public."+table).Scan(&safe)
 		if err != nil || !safe {

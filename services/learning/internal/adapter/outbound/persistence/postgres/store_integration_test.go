@@ -686,7 +686,17 @@ func TestLearningPostgres(t *testing.T) {
 		defer owner.Close()
 		// This is the already-guarded disposable fixture administrator, never a
 		// runtime credential or arbitrary configured database.
+		t.Run("MinimalPracticeGrants", func(t *testing.T) {
+			_, err := owner.ExecContext(ctx, "REVOKE DELETE ON learning_roadmaps,learning_progress,learning_solved_items FROM learning_fixture; REVOKE UPDATE ON learning_solved_items FROM learning_fixture")
+			check(t, err)
+			defer func() {
+				_, err := owner.ExecContext(ctx, "GRANT DELETE ON learning_roadmaps,learning_progress,learning_solved_items TO learning_fixture; GRANT UPDATE ON learning_solved_items TO learning_fixture")
+				check(t, err)
+			}()
+			check(t, VerifyRuntimeRole(ctx, db))
+		})
 		cases := []struct{ name, grant, revoke string }{
+			{"missing-progress-update", "REVOKE UPDATE ON learning_progress FROM learning_fixture", "GRANT UPDATE ON learning_progress TO learning_fixture"},
 			{"schema-create", "GRANT CREATE ON SCHEMA public TO learning_fixture", "REVOKE CREATE ON SCHEMA public FROM learning_fixture"},
 			{"history-write", "GRANT INSERT ON public.goose_db_version TO learning_fixture", "REVOKE INSERT ON public.goose_db_version FROM learning_fixture"},
 			{"history-column-write", "GRANT UPDATE (is_applied) ON public.goose_db_version TO learning_fixture", "REVOKE UPDATE (is_applied) ON public.goose_db_version FROM learning_fixture"},
