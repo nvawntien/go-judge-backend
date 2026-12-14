@@ -130,3 +130,21 @@ rejection, and a running-process mTLS reading journey/restart/revocation using
 real PostgreSQL and Redis. Use `--credit` for the separate mixed-practice
 fixture. Deployment still requires managed schema, route, history, outbox and
 browser checks with actual owner inputs.
+
+## Combined local stack
+
+After starting the isolated Learning project and seeding fixtures, run
+`scripts/contest-local.sh --with-learning` from the repository root. This
+selects standard builds, a separate local competition network and the same
+Learning project on port 8180. It keeps one Submission result consumer,
+one Judge worker and the v2 registry. The independent Contest project on
+8080 is unaffected. The combined helper refuses legacy streams, outstanding
+publications or pending submissions. Never manually edit mapping versions.
+Use the owner drain and mapping procedure before adopting a retained registry.
+The local combined profile leaves reminder delivery disabled.
+
+Explore /library/algorithm-paths and /admin/learning/edit/algorithm-paths.
+Preview a fork, select an eligible branch and complete both prerequisites to
+open the practice node. The title names the intended level and goal. Staff
+can edit them in the existing definition. Problem verifies public references
+over the private workload channel before interactive writes.

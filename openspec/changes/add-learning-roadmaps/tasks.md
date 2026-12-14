@@ -30,4 +30,11 @@
 - [x] 5.3 Run the local owning Goose chains. Demonstrate a reading-only completion and a mixed node through a real judged submission and Quiz answer, then verify restart and account isolation.
 
 ## 6. Owner-directed architecture correction
-- [ ] 6.1 Conform to actual Auth/Problem usecase, inbound/outbound port, domain, DTO, user/admin handler and provider/Wire conventions; retain a source-linked conformance matrix and justified strict-binding/verified-transport exceptions, leaving router registration/middleware composition only; inject configured shared metadata/logger/recovery with unchanged strict parsing, body/deadline limits, private authorization and13 operations. Verify actual router logging/panic/route parity tests, existing R01–R04/process/PostgreSQL tests, full repository verification and exact-head architecture review. No business, API, event or schema changes.
+- [x] 6.1 Align Gin, Wire, domain, application ports, DTOs and observability with Auth and Problem. Owner confirmed focused architecture acceptance of the initial PR #252 implementation. The interactive increment requires separate review.
+
+## 7. Interactive Learning
+- [x] 7.1 Render the server graph and recommendation with keyboard access, mobile navigation, progress and locked prerequisite explanations. Reuse the layout for staff preview.
+- [x] 7.2 Exercise a published branching roadmap and its personal progress in a browser with real reading and practice.
+- [x] 7.3 Compose Contest with practice history and verify shared local judging and credit isolation.
+- [ ] 7.4 Verify the combined managed release after separate deployment authorization.
+- [x] 7.5 Verify practice references with Problem before saving interactive definitions and reject missing or hidden items.

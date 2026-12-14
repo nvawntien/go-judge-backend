@@ -19,3 +19,13 @@ message Fact {
   bytes value = 5;
   bytes digest = 6;
 }
+
+// Only Problem exposes this read to the authenticated Learning workload.
+service PracticeCatalog {
+  rpc Check(Reference) returns (Availability);
+}
+message Reference {
+  string kind = 1;
+  string id = 2;
+}
+message Availability { bool available = 1; }

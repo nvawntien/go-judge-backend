@@ -41,11 +41,46 @@ func (s server) Read(ctx context.Context, r *pb.ReadRequest) (*pb.Page, error) {
 	return p, nil
 }
 func Serve(addr, dir, identity string, read ReadPage) (func(), error) {
+	return serve(addr, dir, identity, read, nil)
+}
+
+type Check func(context.Context, string, string) (bool, error)
+type catalog struct {
+	pb.UnimplementedPracticeCatalogServer
+	check Check
+}
+
+func (c catalog) Check(ctx context.Context, r *pb.Reference) (*pb.Availability, error) {
+	if r == nil {
+		return nil, status.Error(codes.InvalidArgument, "missing reference")
+	}
+	ok, err := c.check(ctx, r.Kind, r.Id)
+	if err != nil {
+		return nil, status.Error(codes.Unavailable, "practice catalog unavailable")
+	}
+	return &pb.Availability{Available: ok}, nil
+}
+func ServeProblem(addr, dir, identity string, read ReadPage, check Check) (func(), error) {
+	if check == nil {
+		return nil, errors.New("practice catalog required")
+	}
+	return serve(addr, dir, identity, read, check)
+}
+func serve(addr, dir, identity string, read ReadPage, check Check) (func(), error) {
 	u, e := url.Parse(identity)
 	if e != nil || u.Scheme != "spiffe" || u.Host == "" || u.User != nil || addr == "" || dir == "" || read == nil {
 		return nil, errors.New("invalid Learning history binding")
 	}
-	return shared.ServeWorkload(addr, dir, map[string]string{pb.PracticeHistory_Read_FullMethodName: identity}, func(r grpc.ServiceRegistrar) { pb.RegisterPracticeHistoryServer(r, server{read: read}) })
+	acl := map[string]string{pb.PracticeHistory_Read_FullMethodName: identity}
+	if check != nil {
+		acl[pb.PracticeCatalog_Check_FullMethodName] = identity
+	}
+	return shared.ServeWorkload(addr, dir, acl, func(r grpc.ServiceRegistrar) {
+		pb.RegisterPracticeHistoryServer(r, server{read: read})
+		if check != nil {
+			pb.RegisterPracticeCatalogServer(r, catalog{check: check})
+		}
+	})
 }
 func Client(c grpc.ClientConnInterface) ReadPage {
 	client := pb.NewPracticeHistoryClient(c)

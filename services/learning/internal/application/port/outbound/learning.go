@@ -35,3 +35,8 @@ type CreditTx interface {
 	Record(dto.Evidence) error
 	Complete(string, domain.NodeKey) error
 }
+
+// PracticeCatalog verifies publishable material without exposing the content.
+type PracticeCatalog interface {
+	Available(context.Context, domain.Item) (bool, error)
+}

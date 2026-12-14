@@ -1,16 +1,10 @@
 package container
 
 import (
-	"context"
-	"encoding/json"
 	"errors"
 	"os"
-	"strings"
-	"time"
 
-	"github.com/google/uuid"
 	shared "go-judge-system/pkg/grpc"
-	"go-judge-system/pkg/outbox"
 	"go-judge-system/pkg/outbox/kafkasender"
 	pb "go-judge-system/pkg/pb/contest/v1"
 	"go-judge-system/pkg/practicehistory"
@@ -36,10 +30,8 @@ type Runtime struct {
 
 func (r *Runtime) Run() error {
 	dir := os.Getenv("SUBMISSION_CONTEST_TLS_DIR")
-	if tlsDir := os.Getenv("LEARNING_PRACTICE_TLS_DIR"); tlsDir != "" {
-		if dir != "" {
-			return errors.New("independent practice and contest profiles overlap")
-		}
+	tlsDir := os.Getenv("LEARNING_PRACTICE_TLS_DIR")
+	if tlsDir != "" && dir == "" {
 		graph, err := r.ConfigurePracticeCredit(PracticeCreditDependencies{Problems: r.problems, Cooldown: r.cooldown, EventHub: r.hub, Metrics: r.registry})
 		if err != nil {
 			return err
@@ -71,7 +63,11 @@ func (r *Runtime) Run() error {
 	}
 	defer problem.Close()
 	clients := competition.Clients{Contest: pb.NewAdmissionAuthorityClient(contest), Problem: pb.NewReservedProblemClient(problem)}
-	graph, err := r.ConfigureContestParticipation(ContestParticipationDependencies{Practice: r.practice, Admission: clients, Problems: clients, ContestJobTopic: os.Getenv("KAFKA_CONTEST_JOB_TOPIC"), Metrics: r.registry, EventHub: r.hub})
+	deps := ContestParticipationDependencies{Practice: r.practice, Admission: clients, Problems: clients, ContestJobTopic: os.Getenv("KAFKA_CONTEST_JOB_TOPIC"), Metrics: r.registry, EventHub: r.hub}
+	if tlsDir != "" {
+		deps.Evidence = &PracticeEvidence{Problems: r.problems, Cooldown: r.cooldown}
+	}
+	graph, err := r.ConfigureContestParticipation(deps)
 	if err != nil {
 		return err
 	}
@@ -82,28 +78,21 @@ func (r *Runtime) Run() error {
 		return err
 	}
 	defer stop()
-	path, err := os.Executable()
+	if tlsDir != "" {
+		if graph.History == nil {
+			return errors.New("practice history unavailable")
+		}
+		stopHistory, err := practicehistory.Serve(os.Getenv("LEARNING_HISTORY_LISTEN"), tlsDir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), graph.History.ReadQualifiedPracticeFacts)
+		if err != nil {
+			return err
+		}
+		defer stopHistory()
+	}
+	runner, closeSender, err := kafkasender.ProcessRunner(graph.JudgedStore, r.Config.Kafka, "--contest-judged-sender")
 	if err != nil {
 		return err
 	}
-	raw, err := json.Marshal(kafkasender.Profile{Brokers: strings.Split(r.Config.Kafka.Brokers, ","), TLS: r.Config.Kafka.TLS})
-	if err != nil {
-		return err
-	}
-	policy := outbox.DefaultPolicy()
-	sender, err := outbox.NewProcessSender(outbox.ProcessConfig{Path: path, Args: []string{"--contest-judged-sender"}, Capacity: policy.Capacity, MaxFrame: 1 << 20, Deadline: policy.SendTimeout, Cleanup: policy.CleanupTimeout, Configuration: raw})
-	if err != nil {
-		return err
-	}
-	defer func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		sender.Close(ctx)
-	}()
-	runner, err := outbox.NewRunner(graph.JudgedStore, sender, outbox.WallClock{}, policy, uuid.NewString())
-	if err != nil {
-		return err
-	}
+	defer closeSender()
 	r.judgedRelay = runner.Run
 	return r.App.Run()
 }

@@ -123,3 +123,109 @@ var PracticeHistory_ServiceDesc = grpc.ServiceDesc{
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "learning/v1/practice.proto",
 }
+
+const (
+	PracticeCatalog_Check_FullMethodName = "/learning.v1.PracticeCatalog/Check"
+)
+
+// PracticeCatalogClient is the client API for PracticeCatalog service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// Only Problem exposes this read to the authenticated Learning workload.
+type PracticeCatalogClient interface {
+	Check(ctx context.Context, in *Reference, opts ...grpc.CallOption) (*Availability, error)
+}
+
+type practiceCatalogClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewPracticeCatalogClient(cc grpc.ClientConnInterface) PracticeCatalogClient {
+	return &practiceCatalogClient{cc}
+}
+
+func (c *practiceCatalogClient) Check(ctx context.Context, in *Reference, opts ...grpc.CallOption) (*Availability, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Availability)
+	err := c.cc.Invoke(ctx, PracticeCatalog_Check_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// PracticeCatalogServer is the server API for PracticeCatalog service.
+// All implementations must embed UnimplementedPracticeCatalogServer
+// for forward compatibility.
+//
+// Only Problem exposes this read to the authenticated Learning workload.
+type PracticeCatalogServer interface {
+	Check(context.Context, *Reference) (*Availability, error)
+	mustEmbedUnimplementedPracticeCatalogServer()
+}
+
+// UnimplementedPracticeCatalogServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedPracticeCatalogServer struct{}
+
+func (UnimplementedPracticeCatalogServer) Check(context.Context, *Reference) (*Availability, error) {
+	return nil, status.Error(codes.Unimplemented, "method Check not implemented")
+}
+func (UnimplementedPracticeCatalogServer) mustEmbedUnimplementedPracticeCatalogServer() {}
+func (UnimplementedPracticeCatalogServer) testEmbeddedByValue()                         {}
+
+// UnsafePracticeCatalogServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to PracticeCatalogServer will
+// result in compilation errors.
+type UnsafePracticeCatalogServer interface {
+	mustEmbedUnimplementedPracticeCatalogServer()
+}
+
+func RegisterPracticeCatalogServer(s grpc.ServiceRegistrar, srv PracticeCatalogServer) {
+	// If the following call panics, it indicates UnimplementedPracticeCatalogServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&PracticeCatalog_ServiceDesc, srv)
+}
+
+func _PracticeCatalog_Check_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Reference)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PracticeCatalogServer).Check(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PracticeCatalog_Check_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PracticeCatalogServer).Check(ctx, req.(*Reference))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// PracticeCatalog_ServiceDesc is the grpc.ServiceDesc for PracticeCatalog service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var PracticeCatalog_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "learning.v1.PracticeCatalog",
+	HandlerType: (*PracticeCatalogServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Check",
+			Handler:    _PracticeCatalog_Check_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "learning/v1/practice.proto",
+}

@@ -20,12 +20,14 @@ import (
 	"go-judge-system/pkg/middleware"
 	"go-judge-system/pkg/response"
 	"go-judge-system/pkg/schema"
+	"go-judge-system/services/learning/internal/application/port/outbound"
 	"go.uber.org/zap"
 )
 
 // ExpectedSchemaVersion is supplied only after Codex1 allocates the owning
 // migration. No Learning version, listener, certificate or deployment is selected here.
 type Config struct {
+	Catalog outbound.PracticeCatalog
 	// Logger is process-configured. Nil uses shared release logging for embedded callers.
 	Logger                *zap.Logger
 	Metrics               *metrics.Registry
@@ -82,7 +84,7 @@ func NewServer(ctx context.Context, cfg Config, db *sql.DB, revocations auth.Log
 	case 1:
 		handler = initializeHTTP(db, private, log, registry)
 	case 2:
-		handler, err = initializeCreditHTTP(db, private, log, registry)
+		handler, err = initializeCreditHTTP(db, cfg.Catalog, private, log, registry)
 		if err != nil {
 			return nil, err
 		}

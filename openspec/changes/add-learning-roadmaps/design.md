@@ -183,3 +183,27 @@ For fresh isolated installations, stage additive Goose migrations for Problem
 Leave the standard reading and Contest inventories unchanged. A retained target
 requires a quiesced registry cutover and forward-only recovery. No managed
 activation is part of this local integration.
+
+## Branching progression and combined runtime (NON-BREAKING)
+
+Order each level by definition order and place a skill one level below its
+deepest prerequisite. Use the same layout for draft preview and the personal
+projection. Expose prerequisites as text as well as edges. Never derive
+permission from a layout position. Use the existing recommendation and reload
+personal state on return. Catalog cards show scope from skill names and workload
+from the definition. No new API or event fields are required.
+
+With both profiles, supply PracticeEvidence to the Contest graph. Keep one
+result consumer, priority dispatch, a v2 judged store and the private history
+listener. Fresh local databases may start at v2. Retained installations must
+first drain the prior registry and advance each mapping through the owning
+store. No live upgrade is part of local testing.
+
+### Practice reference validation (NON-BREAKING)
+
+The current history only includes solved items. It cannot establish whether
+an unsolved reference is valid. Add PracticeCatalog.Check on the same private
+Problem listener, with the same pinned Learning identity. Return one boolean
+for a published DSA Problem or Quiz, without statements, answers or personal
+data. Validate unique references before authoring writes outside the Learning
+transaction. Recheck staff ownership on write. Fail closed on owner error.

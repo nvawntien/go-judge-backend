@@ -108,3 +108,21 @@ func TestPracticeCreditBootRejectsUnsafeOrLateReplacement(t *testing.T) {
 		t.Fatal("nil app accepted")
 	}
 }
+
+func TestCombinedGraphKeepsSingleContestConsumerAndPracticeHistory(t *testing.T) {
+	app, deps, _, _ := contestBootFixture(t)
+	practice := practiceBootDependencies(deps)
+	deps.Evidence = &PracticeEvidence{Problems: practice.Problems, Cooldown: practice.Cooldown}
+	old := app.ResultConsumer
+	graph, err := app.ConfigureContestParticipation(deps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if graph.History == nil || graph.Operations == nil || graph.JudgedStore == nil || graph.Finalization == nil || app.ResultConsumer == nil || app.ResultConsumer == old {
+		t.Fatal("combined graph incomplete")
+	}
+	selected := app.ResultConsumer
+	if _, err := app.ConfigurePracticeCredit(practice); err == nil || app.ResultConsumer != selected {
+		t.Fatal("second consumer replaced combined graph")
+	}
+}

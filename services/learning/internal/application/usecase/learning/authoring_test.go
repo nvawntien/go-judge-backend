@@ -1,6 +1,7 @@
 package learning
 
 import (
+	"context"
 	"reflect"
 	"testing"
 
@@ -93,5 +94,40 @@ func TestAuthoringStorageFailureRollsBack(t *testing.T) {
 				t.Fatal("create not rolled back")
 			}
 		})
+	}
+}
+
+type practiceLookup struct {
+	calls     int
+	available bool
+	err       error
+}
+
+func (p *practiceLookup) Available(context.Context, domain.Item) (bool, error) {
+	p.calls++
+	return p.available, p.err
+}
+func TestInteractiveAuthoringRequiresOwnerConfirmation(t *testing.T) {
+	store := newStore()
+	lookup := &practiceLookup{}
+	service, err := NewInteractiveService(store, lookup)
+	must(t, err)
+	d := definition()
+	wantErr(t, service.Create(ctx, staff, d), domain.ErrInvalid)
+	if len(store.state.roadmaps) != 0 {
+		t.Fatal("unavailable practice saved")
+	}
+	lookup.available = true
+	must(t, service.Create(ctx, staff, d))
+	calls := lookup.calls
+	d.Title = "Changed"
+	wantErr(t, service.Update(ctx, domain.Actor{UserID: "other-staff", Role: rbac.RoleModerator}, d), domain.ErrForbidden)
+	if lookup.calls != calls {
+		t.Fatal("unauthorized lookup")
+	}
+	lookup.err = context.DeadlineExceeded
+	wantErr(t, service.Update(ctx, staff, d), context.DeadlineExceeded)
+	if store.state.roadmaps[d.ID].Title == d.Title {
+		t.Fatal("failed owner lookup changed definition")
 	}
 }

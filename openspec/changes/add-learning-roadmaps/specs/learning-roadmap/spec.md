@@ -145,3 +145,25 @@ The learner UI SHALL use the visible Problem catalog to resolve a numeric ID to 
 #### Scenario: Returning to a reading
 - **WHEN** a learner returns from a practice page
 - **THEN** the reading shows server-confirmed progress and offers a refresh while owner events are pending
+
+### Requirement: Interactive branching progression
+Learning SHALL display each roadmap as a connected graph from its definition, show current server progress and recommendation, and allow staff to preview the same connections before publication.
+
+#### Scenario: Branch and merge
+- **WHEN** two available skills share a predecessor and a later skill requires both
+- **THEN** the learner can choose either branch and inspect the remaining prerequisites until the server unlocks the merge
+
+#### Scenario: Progress survives a new session
+- **WHEN** a learner returns from practice, reloads, or signs in again
+- **THEN** the graph and Continue Learning reflect the current personal projection without manufacturing completion
+
+### Requirement: Shared judging
+A combined runtime SHALL use one Submission consumer and preserve Contest context and ordinary practice credit isolation.
+
+#### Scenario: Official and ordinary accepted results
+- **WHEN** a Contest result and a practice result commit through the combined graph
+- **THEN** only the ordinary qualifying DSA result enters practice history and Contest judging remains attempt-aware
+
+#### Scenario: Author associates unavailable practice
+- **WHEN** an authorized author saves an invalid, hidden or missing practice reference in the interactive profile
+- **THEN** Learning refuses the write and preserves the prior definition without revealing any answer or hidden statement

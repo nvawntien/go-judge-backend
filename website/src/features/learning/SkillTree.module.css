@@ -1,0 +1,92 @@
+.tree {
+  min-width: 0;
+}
+.scroll {
+  overflow: auto;
+  padding: 8px 0;
+  border-radius: var(--radius-md);
+  background: var(--surface2);
+}
+.map {
+  position: relative;
+  margin: auto;
+}
+.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke-width: 2;
+  fill: none;
+  pointer-events: none;
+}
+.row {
+  display: flex;
+  justify-content: center;
+  height: 160px;
+  position: relative;
+}
+.slot {
+  padding: 0 7px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 4px var(--border);
+  background: var(--surface);
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  width: 100%;
+  height: 118px;
+  padding: 6px;
+  font: inherit;
+  cursor: pointer;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.tile strong {
+  font-size: 15px;
+  line-height: 1.2;
+}
+.badge {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--accent-fg);
+}
+.tile small {
+  font-size: 12px;
+  color: var(--text2);
+}
+.tile[data-state='Completed'] {
+  background: var(--accent-soft);
+  border-color: var(--accent-mid);
+}
+.tile[data-state='Locked'] {
+  border-style: dashed;
+  color: var(--text2);
+}
+.tile[data-state='Locked'] .badge {
+  color: inherit;
+}
+.tile[data-next='true'],
+.tile:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px var(--accent);
+}
+.tile:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.reason {
+  padding: 14px;
+  background: var(--accent-soft);
+  border-radius: 12px;
+}

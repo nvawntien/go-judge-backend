@@ -94,3 +94,29 @@ if "roadmap" not in saved:
              dict(id="sum", title="Adding distances", prerequisites=["read"], reading="Add the two distances and print their sum. This takes one addition, regardless of the distance.", resources=[],
                   practice=[dict(kind=k, id=saved[k]) for k in ("problem", "quiz")])]))
     save("roadmap", True)
+
+
+def skill(key, title, prerequisites, reading, *activities):
+    return dict(id=key, title=title, prerequisites=prerequisites, reading=reading,
+                practice=[dict(kind=kind, id=saved[kind]) for kind in activities], resources=[])
+
+
+# A second real definition showcases branching. The browser check for first-steps
+# uses exact titles and remains independent of this roadmap.
+if "branches" not in saved:
+    post("/admin/learning/roadmaps", json=dict(
+        id="algorithm-paths", title="Beginner DSA · From input to a running sum",
+        track="dsa", published=True, nodes=[
+            skill("start", "Programming foundations", [],
+                  "An algorithm is a precise set of steps. Start with two distances. Read the input, add the distances, then print the result."),
+            skill("data", "Reading integers", ["start"],
+                  "Read the two distances as integers. In Go, scan into the addresses of both variables.\n\n```go\nvar a, b int\nfmt.Scan(&a, &b)\n```"),
+            skill("math", "Addition", ["start"], "Combine two numbers with one addition. Adding 2 and 3 produces 5.", "quiz"),
+            skill("river", "River crossing", ["math", "data"],
+                  "Read two integers, add them, then print their sum with fmt.Println. Use the linked problem to test your implementation.", "problem"),
+            skill("sum", "Running totals", ["river"],
+                  "Start with total = 0. Add each distance once. After each step, the total equals the sum of distances seen so far."),
+            skill("cost", "Time complexity", ["river"],
+                  "Two distances take constant time. For n distances, one pass takes O(n) time and O(1) additional space."),
+        ]))
+    save("branches", True)

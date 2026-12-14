@@ -201,6 +201,102 @@ func (x *Fact) GetDigest() []byte {
 	return nil
 }
 
+type Reference struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Reference) Reset() {
+	*x = Reference{}
+	mi := &file_learning_v1_practice_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Reference) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Reference) ProtoMessage() {}
+
+func (x *Reference) ProtoReflect() protoreflect.Message {
+	mi := &file_learning_v1_practice_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Reference.ProtoReflect.Descriptor instead.
+func (*Reference) Descriptor() ([]byte, []int) {
+	return file_learning_v1_practice_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Reference) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *Reference) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type Availability struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Available     bool                   `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Availability) Reset() {
+	*x = Availability{}
+	mi := &file_learning_v1_practice_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Availability) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Availability) ProtoMessage() {}
+
+func (x *Availability) ProtoReflect() protoreflect.Message {
+	mi := &file_learning_v1_practice_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Availability.ProtoReflect.Descriptor instead.
+func (*Availability) Descriptor() ([]byte, []int) {
+	return file_learning_v1_practice_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *Availability) GetAvailable() bool {
+	if x != nil {
+		return x.Available
+	}
+	return false
+}
+
 var File_learning_v1_practice_proto protoreflect.FileDescriptor
 
 const file_learning_v1_practice_proto_rawDesc = "" +
@@ -218,9 +314,16 @@ const file_learning_v1_practice_proto_rawDesc = "" +
 	"\n" +
 	"attempt_id\x18\x04 \x01(\tR\tattemptId\x12\x14\n" +
 	"\x05value\x18\x05 \x01(\fR\x05value\x12\x16\n" +
-	"\x06digest\x18\x06 \x01(\fR\x06digest2F\n" +
+	"\x06digest\x18\x06 \x01(\fR\x06digest\"/\n" +
+	"\tReference\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\",\n" +
+	"\fAvailability\x12\x1c\n" +
+	"\tavailable\x18\x01 \x01(\bR\tavailable2F\n" +
 	"\x0fPracticeHistory\x123\n" +
-	"\x04Read\x12\x18.learning.v1.ReadRequest\x1a\x11.learning.v1.PageB/Z-go-judge-system/pkg/pb/learning/v1;learningv1b\x06proto3"
+	"\x04Read\x12\x18.learning.v1.ReadRequest\x1a\x11.learning.v1.Page2M\n" +
+	"\x0fPracticeCatalog\x12:\n" +
+	"\x05Check\x12\x16.learning.v1.Reference\x1a\x19.learning.v1.AvailabilityB/Z-go-judge-system/pkg/pb/learning/v1;learningv1b\x06proto3"
 
 var (
 	file_learning_v1_practice_proto_rawDescOnce sync.Once
@@ -234,18 +337,22 @@ func file_learning_v1_practice_proto_rawDescGZIP() []byte {
 	return file_learning_v1_practice_proto_rawDescData
 }
 
-var file_learning_v1_practice_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_learning_v1_practice_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_learning_v1_practice_proto_goTypes = []any{
-	(*ReadRequest)(nil), // 0: learning.v1.ReadRequest
-	(*Page)(nil),        // 1: learning.v1.Page
-	(*Fact)(nil),        // 2: learning.v1.Fact
+	(*ReadRequest)(nil),  // 0: learning.v1.ReadRequest
+	(*Page)(nil),         // 1: learning.v1.Page
+	(*Fact)(nil),         // 2: learning.v1.Fact
+	(*Reference)(nil),    // 3: learning.v1.Reference
+	(*Availability)(nil), // 4: learning.v1.Availability
 }
 var file_learning_v1_practice_proto_depIdxs = []int32{
 	2, // 0: learning.v1.Page.facts:type_name -> learning.v1.Fact
 	0, // 1: learning.v1.PracticeHistory.Read:input_type -> learning.v1.ReadRequest
-	1, // 2: learning.v1.PracticeHistory.Read:output_type -> learning.v1.Page
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
+	3, // 2: learning.v1.PracticeCatalog.Check:input_type -> learning.v1.Reference
+	1, // 3: learning.v1.PracticeHistory.Read:output_type -> learning.v1.Page
+	4, // 4: learning.v1.PracticeCatalog.Check:output_type -> learning.v1.Availability
+	3, // [3:5] is the sub-list for method output_type
+	1, // [1:3] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name
@@ -262,9 +369,9 @@ func file_learning_v1_practice_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_learning_v1_practice_proto_rawDesc), len(file_learning_v1_practice_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   5,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   2,
 		},
 		GoTypes:           file_learning_v1_practice_proto_goTypes,
 		DependencyIndexes: file_learning_v1_practice_proto_depIdxs,

@@ -8,6 +8,8 @@ import (
 	"github.com/google/wire"
 	"go-judge-system/pkg/metrics"
 	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
+	"go-judge-system/services/learning/internal/application/port/outbound"
+	"go-judge-system/services/learning/internal/application/usecase/learning"
 	"go.uber.org/zap"
 )
 
@@ -18,7 +20,7 @@ func initializeHTTP(db *sql.DB, private gin.HandlerFunc, log *zap.Logger, regist
 	return nil
 }
 
-func initializeCreditHTTP(db *sql.DB, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
-	wire.Build(postgres.NewCreditStore, UseCaseProviderSet, InboundProviderSet)
+func initializeCreditHTTP(db *sql.DB, catalog outbound.PracticeCatalog, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
+	wire.Build(postgres.NewCreditStore, learning.NewInteractiveService, InboundProviderSet)
 	return nil, nil
 }

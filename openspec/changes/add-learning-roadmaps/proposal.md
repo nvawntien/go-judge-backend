@@ -19,3 +19,10 @@ None. No canonical learning-roadmap specification exists on the base.
 
 ## Impact
 Writes only new `services/learning/**` and this change folder. ADR-0007 assigns future storage to `learning_db`. Add the owning executable and non-root packaging around existing NewServer with loopback health/readiness; no auto-seeding or publication. No shared workspace, Auth, Problem, Quiz, deployed gateway or frontend changes. Runtime composition requires verified owning schema and gateway TLS identity. The schema remains an unnumbered candidate. Event/backfill, migration allocation, deployment and client work remain incomplete; no listener is activated or full F-15 delivery claimed.
+
+## Interactive roadmap increment
+
+Use the existing DAG for a connected learner tree and a staff preview. Keep
+eligibility, recommendations, reading and practice credit with their owners.
+Compose the existing practice evidence option with Contest in one Submission
+runtime. The protected Contest deployment remains independent.

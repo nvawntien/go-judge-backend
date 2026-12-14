@@ -10,6 +10,7 @@ import {
 } from '@/components/admin/AdminStates';
 import { roleAtLeast } from '@/components/admin/roles';
 import { ErrorState, EmptyState } from '@/components/ui';
+import { SkillTree } from '../SkillTree';
 import { ApiError, CredentialScopeInvalidation } from '@/lib/api';
 import { isLearningId, learningError } from '../api';
 import { staffLearningApi } from './api';
@@ -479,6 +480,10 @@ function StaffSession({
               </select>
             </label>
           </section>
+          <details>
+            <summary>Preview skill tree</summary>
+            <SkillTree draft={draft.nodes} onSelect={setSelected} />
+          </details>
           <div className={styles.editor}>
             <aside className={styles.outline} aria-label="Ordered nodes">
               <h2>Nodes</h2>

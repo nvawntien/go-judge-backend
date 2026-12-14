@@ -1,5 +1,6 @@
 'use client';
 
+import { SkillTree } from './SkillTree';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppShell, PageHeading } from '@/components/AppShell';
@@ -72,13 +73,28 @@ function RoadmapCards({ items }: { items: Roadmap[] }) {
             {item.track === 'dsa' ? 'DSA' : 'Beyond LeetCode'} · {item.completed} / {item.total}{' '}
             nodes complete
           </p>
+          <p>
+            {item.nodes
+              .slice(0, 3)
+              .map((n) => n.title)
+              .join(' · ')}
+            {item.nodes.length > 3 ? ' …' : ''}
+          </p>
+          <p>
+            {item.nodes.reduce((sum, n) => sum + n.total_practice, 0)} practice activities ·{' '}
+            {item.nodes.some((n) => n.prerequisites.length > 1)
+              ? 'Multiple prerequisites'
+              : 'Step by step'}
+          </p>
           {item.access !== 'full' && (
             <p>
               Membership required for full access. <Link href="/membership">View membership</Link>
             </p>
           )}
           {item.next && (
-            <Link href={nodeHref(item.id, item.next.id)}>Continue: {item.next.title}</Link>
+            <Link className="ac-button ac-button-primary" href={nodeHref(item.id, item.next.id)}>
+              Continue: {item.next.title}
+            </Link>
           )}
           {!item.next && item.completed === item.total && <p>All nodes complete.</p>}
         </article>
@@ -163,13 +179,13 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
   const [error, setError] = useState<{ scope: object; message: string } | null>(null);
   const [pending, setPending] = useState(false);
   useEffect(() => {
-    if (!user || !nodeId) return;
+    if (!user || !id) return;
     const refresh = () => {
       if (!pending) setRetry((n) => n + 1);
     };
     window.addEventListener('focus', refresh);
     return () => window.removeEventListener('focus', refresh);
-  }, [user, nodeId, pending]);
+  }, [user, id, pending]);
   const scope = useMemo(
     () => ({ user, token, id, nodeId, continuing, track, after, retry }),
     [user, token, id, nodeId, continuing, track, after, retry],
@@ -356,26 +372,17 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
           {!nodeId && (
             <>
               {roadmap.next && (
-                <Link href={nodeHref(id!, roadmap.next.id)}>Continue: {roadmap.next.title}</Link>
+                <Link className="ac-button ac-button-primary" href={nodeHref(id!, roadmap.next.id)}>
+                  Continue: {roadmap.next.title}
+                </Link>
               )}
-              <ol>
-                {roadmap.nodes.map((n) => (
-                  <li key={n.id} style={{ marginBottom: 16 }}>
-                    <Link href={nodeHref(id!, n.id)}>{n.title}</Link> ·{' '}
-                    {n.complete
-                      ? 'Complete'
-                      : n.locked
-                        ? 'Locked'
-                        : n.eligible
-                          ? 'Ready to read'
-                          : 'Prerequisites required'}
-                    <p>
-                      Reading {n.reading_done ? 'done' : 'not done'} · Practice {n.solved_practice}{' '}
-                      / {n.total_practice} solved
-                    </p>
-                  </li>
-                ))}
-              </ol>
+              <progress
+                aria-label="Roadmap progress"
+                value={roadmap.completed}
+                max={roadmap.total || 1}
+                style={{ width: '100%' }}
+              />
+              <SkillTree roadmap={roadmap} />
             </>
           )}
         </>
@@ -383,6 +390,11 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
       {node && (
         <article className="ac-panel" style={{ padding: 20, minWidth: 0 }}>
           <h2>{node.title}</h2>
+          {node.complete && roadmap?.next && (
+            <Link className="ac-button ac-button-primary" href={nodeHref(id!, roadmap.next.id)}>
+              Continue: {roadmap.next.title}
+            </Link>
+          )}
           <p>
             Reading {node.reading_done ? 'done' : 'not done'} · Practice {node.solved_practice} /{' '}
             {node.total_practice} solved · {node.complete ? 'Node complete' : 'Node incomplete'}
@@ -422,7 +434,8 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
                     </button>
                   )}
                   <p>
-                    Practice completion comes from accepted submissions or evaluated Quiz attempts.
+                    Solve the linked problems and answer each quiz correctly to earn practice
+                    credit.
                   </p>
                 </>
               )}

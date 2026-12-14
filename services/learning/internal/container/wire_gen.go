@@ -14,6 +14,7 @@ import (
 	"go-judge-system/services/learning/internal/adapter/inbound/http/handler/admin"
 	"go-judge-system/services/learning/internal/adapter/inbound/http/handler/user"
 	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
+	"go-judge-system/services/learning/internal/application/port/outbound"
 	"go-judge-system/services/learning/internal/application/usecase/learning"
 	"go.uber.org/zap"
 )
@@ -32,12 +33,15 @@ func initializeHTTP(db *sql.DB, private gin.HandlerFunc, log *zap.Logger, regist
 	return engine
 }
 
-func initializeCreditHTTP(db *sql.DB, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
+func initializeCreditHTTP(db *sql.DB, catalog outbound.PracticeCatalog, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
 	learningRepository, err := postgres.NewCreditStore(db)
 	if err != nil {
 		return nil, err
 	}
-	learningUseCase := learning.NewService(learningRepository)
+	learningUseCase, err := learning.NewInteractiveService(learningRepository, catalog)
+	if err != nil {
+		return nil, err
+	}
 	v := ProvideClock()
 	handler := user.NewHandler(learningUseCase, v)
 	adminHandler := admin.NewHandler(learningUseCase, v)

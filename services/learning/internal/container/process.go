@@ -17,9 +17,12 @@ import (
 	"github.com/redis/go-redis/v9"
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/config"
+	rpc "go-judge-system/pkg/grpc"
 	pkglogger "go-judge-system/pkg/logger"
 	"go-judge-system/pkg/metrics"
+	pb "go-judge-system/pkg/pb/learning/v1"
 	"go-judge-system/pkg/schema"
+	"go-judge-system/services/learning/internal/adapter/outbound/catalog"
 	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
 )
 
@@ -169,6 +172,14 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	revocations := auth.NewRedisLogoutAllIATStore(cache, config.JWTConfig{})
 	if c.Server.Metrics == nil {
 		c.Server.Metrics = metrics.New("learning-service")
+	}
+	if c.Server.ExpectedSchemaVersion == 2 {
+		owner, err := rpc.DialWorkload(c.Quiz, c.PracticeTLS)
+		if err != nil {
+			return err
+		}
+		defer owner.Close()
+		c.Server.Catalog = catalog.Client{Owner: pb.NewPracticeCatalogClient(owner)}
 	}
 	server, err := NewServer(startup, c.Server, db, revocations)
 	if err != nil {
