@@ -27,3 +27,7 @@
 ## Notes for reviewer
 - Logs: /tmp/codex4-membership-foundation-full.log, /tmp/codex4-membership-gateway-foundation.log, /tmp/codex4-membership-foundation-db.log, /tmp/codex4-membership-revocation.log, /tmp/codex4-membership-auth-race-final.log, /tmp/codex4-membership-frontend-format.log, /tmp/codex4-membership-eslint.log.
 - Handoff/API/OpenAPI are in contracts/; no new env vars/process/flag; Auth00002 must migrate before starting schema2 Auth. Gateway patch is a reviewable owner dependency, not an executed rollout.
+
+## Local checkout and renewal
+
+The combined Learning and Contest gateway now selects the existing Membership routes. A fresh verified synthetic learner purchased and renewed through Auth in Chromium at 390 px. Two receipts survived reload with expiry advancing 30 days. Both requests contained only request_id, expected_actor_id and confirm. The PostgreSQL membership suite checked concurrent checkout, stable receipt identity, account isolation, grant, revoke and replay. The website membership suites passed 25 cases. Managed rollout and full premium content coverage remain open.

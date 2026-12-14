@@ -51,7 +51,7 @@ if [[ ! -s $dir/submission/cert.pem || ! -s $dir/auth/cert.pem || ! -s $dir/ca.p
   done
 fi
 if "$combined"; then
-  python3 envoy/generate.py --learning --contest --output-dir "$dir/envoy"
+  python3 envoy/generate.py --learning --membership --contest --output-dir "$dir/envoy"
   chmod 644 "$dir/envoy/envoy.yaml"
   sed -i 's@http://localhost:3000@http://127.0.0.1:3100@g' "$dir/envoy/envoy.yaml"
   python3 - "$dir" <<'PYTHON'

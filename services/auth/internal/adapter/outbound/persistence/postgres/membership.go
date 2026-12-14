@@ -96,3 +96,11 @@ func (w *membershipWriter) AppendAudit(ctx context.Context, audit *entity.Member
 		ActorID: audit.ActorID, UserID: audit.UserID, Action: audit.Action,
 		PreviousPremiumUntil: audit.PreviousPremiumUntil, PremiumUntil: audit.PremiumUntil, CreatedAt: audit.CreatedAt}).Error
 }
+
+func (r *membershipRepository) RecentCheckouts(ctx context.Context, id string, limit int) ([]entity.MembershipAudit, error) {
+	var rows []entity.MembershipAudit
+	err := r.db.WithContext(ctx).Model(&membershipAuditDAO{}).Select("id, created_at, premium_until").
+		Where("user_id = ? AND actor_id = ? AND action = ?", id, id, entity.MembershipCheckout).
+		Order("created_at DESC, id DESC").Limit(limit).Find(&rows).Error
+	return rows, err
+}

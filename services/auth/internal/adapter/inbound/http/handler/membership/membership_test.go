@@ -45,6 +45,7 @@ func TestMembershipHTTPPayloadAndCredentials(t *testing.T) {
 	}{
 		{"confirmed", `{"request_id":"12345678-1234-4234-8234-123456789abc","confirm":true}`, "application/json", 200, 1},
 		{"unknown_fields", `{"confirm":true,"premium_until":"tomorrow"}`, "application/json", 400, 0},
+		{"payment_fields", `{"confirm":true,"card_number":"synthetic","cvv":"demo"}`, "application/json", 400, 0},
 		{"multiple_values", `{} {}`, "application/json", 400, 0},
 		{"wrong_type", `{"confirm":"true"}`, "application/json", 400, 0},
 		{"broken_json", `{`, "application/json", 400, 0},

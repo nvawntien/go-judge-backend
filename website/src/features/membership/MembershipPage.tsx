@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { Card, ErrorState } from '@/components/ui';
+import { ReceiptHistory, SimulatedCheckout } from './SimulatedCheckout';
 import { membershipApi } from './api';
 import {
   durationDescription,
@@ -31,6 +32,7 @@ function MembershipSession() {
   const userId = user!.id;
   const read = useCallback((signal: AbortSignal) => membershipApi.me(signal, userId), [userId]);
   const { membership, setMembership, loading, error, retry } = useMembershipRead(read);
+  const [cardIndex, setCardIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [sessionWarning, setSessionWarning] = useState(false);
   return (
@@ -45,6 +47,7 @@ function MembershipSession() {
           This is a simulated checkout. No payment is collected and no payment details are needed.
         </p>
         <p>Each confirmed activation or renewal adds {durationDescription}</p>
+        {!confirming && <SimulatedCheckout cardIndex={cardIndex} onSelect={setCardIndex} />}
         {!confirming && (
           <button
             type="button"
@@ -60,9 +63,20 @@ function MembershipSession() {
         <MembershipConfirmation
           label="Confirm mock checkout"
           description="Confirm this simulated membership activation or renewal. No money will be charged."
-          execute={async (id, signal) =>
-            (await membershipApi.checkout(id, signal, user!.id)).membership
-          }
+          execute={async (id, signal) => {
+            const { membership: current, receipt } = await membershipApi.checkout(
+              id,
+              signal,
+              userId,
+            );
+            const previous = membership?.receipts ?? [];
+            return {
+              ...current,
+              receipts: receipt
+                ? [receipt, ...previous.filter((r) => r.id !== receipt.id)].slice(0, 50)
+                : previous,
+            };
+          }}
           onSuccess={async (result, signal) => {
             setMembership(result);
             // Cookies are HttpOnly; credentials must never be stored in browser storage.
@@ -76,6 +90,7 @@ function MembershipSession() {
           onClose={() => setConfirming(false)}
         />
       )}
+      {membership && <ReceiptHistory receipts={membership.receipts ?? []} />}
       {sessionWarning && (
         <p role="alert">
           Membership was updated, but the session could not be refreshed. Sign in again to reconcile

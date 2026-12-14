@@ -545,6 +545,17 @@ func TestMembershipOldCheckoutReplayAfterRevokeUsesCurrentExpiry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if replay.Receipt != first.Receipt || replay.Receipt.ID == "" || !replay.Receipt.PremiumUntil.Equal(granted) {
+		t.Fatal("unstable checkout receipt")
+	}
+	self, e := s.GetSelf(context.Background(), m)
+	if e != nil || len(self.Receipts) != 1 || self.Receipts[0] != first.Receipt {
+		t.Fatal("missing own checkout")
+	}
+	admin, e := s.GetAdmin(context.Background(), a, m.UserID)
+	if e != nil || len(admin.Receipts) != 0 {
+		t.Fatal("admin receipt disclosure")
+	}
 	if replay.Membership.Active || replay.Membership.PremiumUntil != nil || r.users[m.UserID].PremiumUntil != nil {
 		t.Fatal("old checkout replay resurrected revoked entitlement")
 	}
@@ -692,4 +703,14 @@ func TestMembershipMissingAccountsAndStorageErrors(t *testing.T) {
 			})
 		}
 	}
+}
+
+func (r *membershipRepoFake) RecentCheckouts(_ context.Context, id string, limit int) ([]entity.MembershipAudit, error) {
+	var rows []entity.MembershipAudit
+	for _, a := range r.audits {
+		if a.UserID == id && a.ActorID == id && a.Action == entity.MembershipCheckout && len(rows) < limit {
+			rows = append(rows, *a)
+		}
+	}
+	return rows, nil
 }

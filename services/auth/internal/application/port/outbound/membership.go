@@ -13,6 +13,7 @@ type MembershipWriter interface {
 }
 
 type MembershipRepository interface {
+	RecentCheckouts(context.Context, string, int) ([]entity.MembershipAudit, error)
 	GetUser(context.Context, string) (*entity.User, error)
 	WithLockedUser(context.Context, string, func(*entity.User, MembershipWriter) error) error
 }
