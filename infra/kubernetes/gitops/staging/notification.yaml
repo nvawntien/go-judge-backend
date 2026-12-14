@@ -106,6 +106,36 @@ spec:
         command:
         - /app/notification
         env:
+        - name: NOTIFICATION_SCHEMA_VERSION
+          value: '6'
+        - name: NOTIFICATION_ENABLE_REMINDER_INTAKE
+          value: 'true'
+        - name: NOTIFICATION_ENABLE_INAPP_REPORTS
+          value: 'true'
+        - name: NOTIFICATION_ENABLE_EMAIL
+          value: 'false'
+        - name: NOTIFICATION_ENABLE_INAPP_ADMISSION
+          value: 'false'
+        - name: NOTIFICATION_INAPP_TLS_CERT_FILE
+          value: /run/astra/competition/cert.pem
+        - name: NOTIFICATION_INAPP_TLS_KEY_FILE
+          value: /run/astra/competition/key.pem
+        - name: NOTIFICATION_INAPP_CONTEST_TARGET
+          value: contest-service.astracode-app.svc:9099
+        - name: NOTIFICATION_INAPP_CONTEST_CA_FILE
+          value: /run/astra/competition/ca.pem
+        - name: NOTIFICATION_EMAIL_TLS_CERT_FILE
+          value: /run/astra/competition/cert.pem
+        - name: NOTIFICATION_EMAIL_TLS_KEY_FILE
+          value: /run/astra/competition/key.pem
+        - name: NOTIFICATION_EMAIL_CONTEST_TARGET
+          value: contest-service.astracode-app.svc:9099
+        - name: NOTIFICATION_EMAIL_CONTEST_CA_FILE
+          value: /run/astra/competition/ca.pem
+        - name: NOTIFICATION_EMAIL_AUTH_TARGET
+          value: auth-service.astracode-app.svc:9092
+        - name: NOTIFICATION_EMAIL_AUTH_CA_FILE
+          value: /run/astra/competition/ca.pem
         - name: NOTIFICATION_ENABLE_MODERATION
           value: 'true'
         - name: KAFKA_BROKERS
@@ -160,7 +190,21 @@ spec:
             secretKeyRef:
               key: NOTIFICATION_REDIS_URL
               name: notification-service-runtime
-        image: ghcr.io/nvawntien/astracode/notification-service@sha256:54f53f44e6148d96df17b41272ce7c5e401f27b7f0bb6f635aaf38d02fbc9a8e
+        - name: NOTIFICATION_ADMISSION_CLOCK_FILE
+          value: /health/primary.json
+        - name: NOTIFICATION_SMTP_HOST
+          value: 127.0.0.1
+        - name: NOTIFICATION_SMTP_PORT
+          value: '1025'
+        - name: NOTIFICATION_SMTP_SECURITY
+          value: none
+        - name: NOTIFICATION_SMTP_TIMEOUT
+          value: 3s
+        - name: NOTIFICATION_SMTP_FROM
+          value: contest@s2.invalid
+        - name: NOTIFICATION_SMTP_HELPER_PATH
+          value: /app/smtp-attempt
+        image: ghcr.io/nvawntien/astracode/notification-service@sha256:0122772589bee2226e50203386494a0f340f0c6276dfb28869824180873aa64e
         livenessProbe:
           exec:
             command:
@@ -201,6 +245,9 @@ spec:
           periodSeconds: 5
           timeoutSeconds: 5
         volumeMounts:
+        - mountPath: /run/astra/competition
+          name: competition
+          readOnly: true
         - mountPath: /run/astra/kafka
           name: kafka-tls
           readOnly: true
@@ -219,11 +266,90 @@ spec:
         - mountPath: /run/astra/notification-ticket
           name: notification-ticket
           readOnly: true
+        - name: health
+          mountPath: /health
+          readOnly: true
+      - name: contest-sink
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ab819ff85a936f13e344c0f1ae6a9624d78d77c1b26a213a00b07b8d378f9b07
+        command:
+        - python3
+        - -I
+        - -B
+        - /fixture/fixture.py
+        - sink
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          seccompProfile:
+            type: RuntimeDefault
+          runAsUser: 65532
+          runAsNonRoot: true
+        volumeMounts:
+        - name: fixture
+          mountPath: /fixture
+          readOnly: true
+        - name: receipts
+          mountPath: /receipts
+      - name: contest-clock
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ab819ff85a936f13e344c0f1ae6a9624d78d77c1b26a213a00b07b8d378f9b07
+        command:
+        - python3
+        - -I
+        - -B
+        - /fixture/fixture.py
+        - clock
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          seccompProfile:
+            type: RuntimeDefault
+          runAsUser: 65532
+          runAsNonRoot: true
+        volumeMounts:
+        - name: fixture
+          mountPath: /fixture
+          readOnly: true
+        - name: health
+          mountPath: /health
+        - name: clock-ca
+          mountPath: /trust
+          readOnly: true
+        env:
+        - name: CLOCK_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: contest-clock
+              key: CLOCK_PASSWORD
+        - name: SYSTEM_ID
+          valueFrom:
+            secretKeyRef:
+              name: contest-clock
+              key: SYSTEM_ID
       enableServiceLinks: false
       imagePullSecrets:
       - name: release-pull
       securityContext:
-        fsGroup: 65532
+        fsGroup: 2000
         runAsGroup: 65532
         runAsNonRoot: true
         runAsUser: 65532
@@ -239,6 +365,10 @@ spec:
         operator: Exists
         tolerationSeconds: 300
       volumes:
+      - name: competition
+        secret:
+          defaultMode: 288
+          secretName: competition-notification-tls
       - name: kafka-tls
         secret:
           defaultMode: 288
@@ -270,6 +400,23 @@ spec:
         secret:
           defaultMode: 288
           secretName: notification-ticket-key
+      - name: fixture
+        configMap:
+          name: contest-fixture-fed9ef13993fc95c
+      - name: clock-ca
+        secret:
+          secretName: postgres-public-ca
+          items:
+          - key: ca.crt
+            path: ca.crt
+      - name: health
+        emptyDir:
+          medium: Memory
+          sizeLimit: 1Mi
+      - name: receipts
+        emptyDir:
+          medium: Memory
+          sizeLimit: 1Mi
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
@@ -494,6 +641,36 @@ template:
       command:
       - /app/notification
       env:
+      - name: NOTIFICATION_SCHEMA_VERSION
+        value: '6'
+      - name: NOTIFICATION_ENABLE_REMINDER_INTAKE
+        value: 'true'
+      - name: NOTIFICATION_ENABLE_INAPP_REPORTS
+        value: 'true'
+      - name: NOTIFICATION_ENABLE_EMAIL
+        value: 'false'
+      - name: NOTIFICATION_ENABLE_INAPP_ADMISSION
+        value: 'false'
+      - name: NOTIFICATION_INAPP_TLS_CERT_FILE
+        value: /run/astra/competition/cert.pem
+      - name: NOTIFICATION_INAPP_TLS_KEY_FILE
+        value: /run/astra/competition/key.pem
+      - name: NOTIFICATION_INAPP_CONTEST_TARGET
+        value: contest-service.astracode-app.svc:9099
+      - name: NOTIFICATION_INAPP_CONTEST_CA_FILE
+        value: /run/astra/competition/ca.pem
+      - name: NOTIFICATION_EMAIL_TLS_CERT_FILE
+        value: /run/astra/competition/cert.pem
+      - name: NOTIFICATION_EMAIL_TLS_KEY_FILE
+        value: /run/astra/competition/key.pem
+      - name: NOTIFICATION_EMAIL_CONTEST_TARGET
+        value: contest-service.astracode-app.svc:9099
+      - name: NOTIFICATION_EMAIL_CONTEST_CA_FILE
+        value: /run/astra/competition/ca.pem
+      - name: NOTIFICATION_EMAIL_AUTH_TARGET
+        value: auth-service.astracode-app.svc:9092
+      - name: NOTIFICATION_EMAIL_AUTH_CA_FILE
+        value: /run/astra/competition/ca.pem
       - name: NOTIFICATION_ENABLE_MODERATION
         value: 'true'
       - name: KAFKA_BROKERS
@@ -548,7 +725,21 @@ template:
           secretKeyRef:
             key: NOTIFICATION_REDIS_URL
             name: notification-service-runtime
-      image: ghcr.io/nvawntien/astracode/notification-service@sha256:54f53f44e6148d96df17b41272ce7c5e401f27b7f0bb6f635aaf38d02fbc9a8e
+      - name: NOTIFICATION_ADMISSION_CLOCK_FILE
+        value: /health/primary.json
+      - name: NOTIFICATION_SMTP_HOST
+        value: 127.0.0.1
+      - name: NOTIFICATION_SMTP_PORT
+        value: '1025'
+      - name: NOTIFICATION_SMTP_SECURITY
+        value: none
+      - name: NOTIFICATION_SMTP_TIMEOUT
+        value: 3s
+      - name: NOTIFICATION_SMTP_FROM
+        value: contest@s2.invalid
+      - name: NOTIFICATION_SMTP_HELPER_PATH
+        value: /app/smtp-attempt
+      image: ghcr.io/nvawntien/astracode/notification-service@sha256:0122772589bee2226e50203386494a0f340f0c6276dfb28869824180873aa64e
       livenessProbe:
         exec:
           command:
@@ -589,6 +780,9 @@ template:
         periodSeconds: 5
         timeoutSeconds: 5
       volumeMounts:
+      - mountPath: /run/astra/competition
+        name: competition
+        readOnly: true
       - mountPath: /run/astra/kafka
         name: kafka-tls
         readOnly: true
@@ -607,11 +801,90 @@ template:
       - mountPath: /run/astra/notification-ticket
         name: notification-ticket
         readOnly: true
+      - name: health
+        mountPath: /health
+        readOnly: true
+    - name: contest-sink
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ab819ff85a936f13e344c0f1ae6a9624d78d77c1b26a213a00b07b8d378f9b07
+      command:
+      - python3
+      - -I
+      - -B
+      - /fixture/fixture.py
+      - sink
+      resources:
+        requests:
+          cpu: 25m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        readOnlyRootFilesystem: true
+        seccompProfile:
+          type: RuntimeDefault
+        runAsUser: 65532
+        runAsNonRoot: true
+      volumeMounts:
+      - name: fixture
+        mountPath: /fixture
+        readOnly: true
+      - name: receipts
+        mountPath: /receipts
+    - name: contest-clock
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ab819ff85a936f13e344c0f1ae6a9624d78d77c1b26a213a00b07b8d378f9b07
+      command:
+      - python3
+      - -I
+      - -B
+      - /fixture/fixture.py
+      - clock
+      resources:
+        requests:
+          cpu: 25m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        readOnlyRootFilesystem: true
+        seccompProfile:
+          type: RuntimeDefault
+        runAsUser: 65532
+        runAsNonRoot: true
+      volumeMounts:
+      - name: fixture
+        mountPath: /fixture
+        readOnly: true
+      - name: health
+        mountPath: /health
+      - name: clock-ca
+        mountPath: /trust
+        readOnly: true
+      env:
+      - name: CLOCK_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: contest-clock
+            key: CLOCK_PASSWORD
+      - name: SYSTEM_ID
+        valueFrom:
+          secretKeyRef:
+            name: contest-clock
+            key: SYSTEM_ID
     enableServiceLinks: false
     imagePullSecrets:
     - name: release-pull
     securityContext:
-      fsGroup: 65532
+      fsGroup: 2000
       runAsGroup: 65532
       runAsNonRoot: true
       runAsUser: 65532
@@ -627,6 +900,10 @@ template:
       operator: Exists
       tolerationSeconds: 300
     volumes:
+    - name: competition
+      secret:
+        defaultMode: 288
+        secretName: competition-notification-tls
     - name: kafka-tls
       secret:
         defaultMode: 288
@@ -658,6 +935,23 @@ template:
       secret:
         defaultMode: 288
         secretName: notification-ticket-key
+    - name: fixture
+      configMap:
+        name: contest-fixture-fed9ef13993fc95c
+    - name: clock-ca
+      secret:
+        secretName: postgres-public-ca
+        items:
+        - key: ca.crt
+          path: ca.crt
+    - name: health
+      emptyDir:
+        medium: Memory
+        sizeLimit: 1Mi
+    - name: receipts
+      emptyDir:
+        medium: Memory
+        sizeLimit: 1Mi
 ---
 apiVersion: batch/v1
 kind: Job
@@ -709,17 +1003,17 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: source
-              name: notification-native-release-tt9t526gtg
+              name: notification-native-release-985fdm72b4
         - name: PYTHONDONTWRITEBYTECODE
           value: '1'
         - name: ASTRA_RELEASE_FORMAT
           valueFrom:
             configMapKeyRef:
               key: release_format
-              name: notification-native-release-tt9t526gtg
+              name: notification-native-release-985fdm72b4
         - name: ASTRA_MIGRATION_SCOPE
           value: notification
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:25038fff5d2a2405053b10ab727346a70152e61d9608ccd920ad6e03f7ddf077
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ab819ff85a936f13e344c0f1ae6a9624d78d77c1b26a213a00b07b8d378f9b07
         name: migrate
         resources:
           limits:
@@ -837,17 +1131,17 @@ template:
         valueFrom:
           configMapKeyRef:
             key: source
-            name: notification-native-release-tt9t526gtg
+            name: notification-native-release-985fdm72b4
       - name: PYTHONDONTWRITEBYTECODE
         value: '1'
       - name: ASTRA_RELEASE_FORMAT
         valueFrom:
           configMapKeyRef:
             key: release_format
-            name: notification-native-release-tt9t526gtg
+            name: notification-native-release-985fdm72b4
       - name: ASTRA_MIGRATION_SCOPE
         value: notification
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:25038fff5d2a2405053b10ab727346a70152e61d9608ccd920ad6e03f7ddf077
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ab819ff85a936f13e344c0f1ae6a9624d78d77c1b26a213a00b07b8d378f9b07
       name: migrate
       resources:
         limits:
@@ -1083,9 +1377,9 @@ spec:
 ---
 apiVersion: v1
 data:
-  bundle: sha256:afe767a66652ce458b032441da5b8ae69fb0e4f33bb630608f3062db9b79c318
-  release_format: application/vnd.astracode.release.v3+json
-  source: 3e401a9fc639b060ee7fb3b41cc19f2001d2fe99
+  bundle: sha256:4617f006b731d25382c4e47de5b5b68ccf37c950c9e4ed6555e104998b0775b9
+  release_format: application/vnd.astracode.release.v4+json
+  source: d19b6f56325b098e5aae7dbdf4898e49b45a6dbf
 immutable: true
 kind: ConfigMap
 metadata:
@@ -1094,5 +1388,95 @@ metadata:
     argocd.argoproj.io/sync-wave: '-5'
   labels:
     astracode.io/environment: s2
-  name: notification-native-release-tt9t526gtg
+  name: notification-native-release-985fdm72b4
   namespace: astracode-app
+---
+apiVersion: v1
+kind: ConfigMap
+immutable: true
+data:
+  fixture.py: "\"\"\"Isolated S2 operator fixture. Run each mode in a separate unprivileged\
+    \ container.\"\"\"\nimport ctypes\nimport datetime as dt\nimport hashlib\nimport\
+    \ json\nimport os\nfrom pathlib import Path\nimport platform\nimport re\nimport\
+    \ socketserver\nimport subprocess\nimport sys\nimport time\n\nCLOCK = Path(\"\
+    /health/primary.json\")\nSENDER = b\"contest@s2.invalid\"\nCOHORT = {b\"contest-%02d@s2.invalid\"\
+    \ % n for n in range(1, 61)}\nNS = 1_000_000_000\n\n\nclass Timex(ctypes.Structure):\n\
+    \    # Linux x86_64 struct timex, zero modes means query only.\n    _fields_ =\
+    \ [(\"modes\", ctypes.c_uint), (\"offset\", ctypes.c_long),\n                (\"\
+    freq\", ctypes.c_long), (\"maxerror\", ctypes.c_long),\n                (\"esterror\"\
+    , ctypes.c_long), (\"status\", ctypes.c_int),\n                (\"unused\", ctypes.c_byte\
+    \ * 256)]\n\n\ndef kernel_error():\n    t = Timex()\n    if (platform.machine()\
+    \ != \"x86_64\" or ctypes.CDLL(None).adjtimex(ctypes.byref(t)) != 0\n        \
+    \    or t.status & 0x40 or t.maxerror <= 0 or t.esterror < 0):\n        raise\
+    \ ValueError(\"unbounded kernel clock\")\n    return max(t.maxerror, t.esterror)\
+    \ * 1000\n\n\ndef primary():\n    env = dict(PATH=\"/usr/local/bin:/usr/bin:/bin\"\
+    , PGHOST=\"postgres.astracode-app.svc\",\n               PGUSER=\"contest_clock\"\
+    , PGDATABASE=\"notification_db\", PGSSLMODE=\"verify-full\",\n               PGSSLROOTCERT=\"\
+    /trust/ca.crt\", PGPASSWORD=os.environ[\"CLOCK_PASSWORD\"],\n               PGOPTIONS=\"\
+    -c statement_timeout=200 -c search_path=pg_catalog\")\n    sql = \"\"\"SELECT\
+    \ current_database(),current_user,astra_control.target_id(),\n      NOT pg_is_in_recovery()\
+    \ AND current_setting('transaction_read_only')='off',\n      (extract(epoch from\
+    \ clock_timestamp())*1000000)::bigint\"\"\"\n    result = subprocess.run([\"psql\"\
+    , \"-XAtqw\", \"-v\", \"ON_ERROR_STOP=1\", \"-c\", sql],\n                   \
+    \         env=env, timeout=.4, capture_output=True, check=True)\n    db, user,\
+    \ ident, writable, micros = result.stdout.decode().strip().split(\"|\")\n    if\
+    \ (db != \"notification_db\" or user != \"contest_clock\" or writable != \"t\"\
+    \n            or not re.fullmatch(\"[0-9]{1,20}\", ident) or ident != os.environ[\"\
+    SYSTEM_ID\"]):\n        raise ValueError(\"wrong primary\")\n    return int(micros)\
+    \ * 1000\n\n\ndef utc(ns):\n    return dt.datetime.fromtimestamp(ns / NS, dt.timezone.utc).isoformat(timespec=\"\
+    microseconds\")\n\n\ndef observation(before, after, sample, error, previous):\n\
+    \    start, mono = before\n    end, finish = after\n    if (not 0 < finish - mono\
+    \ <= 400_000_000 or end <= start or error <= 0\n            or abs((end - start)\
+    \ - (finish - mono)) > 2_000_000):\n        raise ValueError(\"clock discontinuity\"\
+    )\n    if previous:\n        last, prior = previous\n        if (sample <= last\
+    \ or start <= prior[0] or mono <= prior[1]\n                or abs(start - prior[0]\
+    \ - (mono - prior[1])) > 2_000_000):\n            raise ValueError(\"regression\"\
+    )\n    # Include both ends of the measured interval and 10ms for drift and rounding.\n\
+    \    skew = max(abs(sample - start), abs(sample - end)) + error + 10_000_000\n\
+    \    if skew > 500_000_000:\n        raise ValueError(\"skew budget exceeded\"\
+    )\n    return dict(CheckedAt=utc(sample), ValidUntil=utc(sample + 5 * NS), Skew=skew)\n\
+    \n\ndef monitor():\n    previous = None\n    tmp = CLOCK.with_suffix(\".new\"\
+    )\n    CLOCK.unlink(missing_ok=True)\n    while True:\n        try:\n        \
+    \    error = kernel_error()\n            before = time.time_ns(), time.monotonic_ns()\n\
+    \            sample = primary()\n            after = time.time_ns(), time.monotonic_ns()\n\
+    \            record = observation(before, after, sample, max(error, kernel_error()),\
+    \ previous)\n            tmp.write_text(json.dumps(record))\n            tmp.replace(CLOCK)\n\
+    \            previous = sample, after\n        except Exception:\n           \
+    \ CLOCK.unlink(missing_ok=True)\n            tmp.unlink(missing_ok=True)\n   \
+    \         raise SystemExit(\"clock unavailable\") from None\n        time.sleep(1)\n\
+    \n\nclass Sink(socketserver.StreamRequestHandler):\n    timeout = 3\n\n    def\
+    \ line(self):\n        data = self.rfile.readline(4096)\n        if not data.endswith(b\"\
+    \\r\\n\"):\n            raise ValueError\n        return data[:-2]\n\n    def\
+    \ reply(self, data):\n        self.wfile.write(data + b\"\\r\\n\")\n\n    def\
+    \ handle(self):\n        try:\n            self.reply(b\"220 isolated\")\n   \
+    \         if not self.line().startswith((b\"EHLO \", b\"HELO \")):\n         \
+    \       raise ValueError\n            self.reply(b\"250 isolated\")\n        \
+    \    if self.line() != b\"MAIL FROM:<\" + SENDER + b\">\":\n                raise\
+    \ ValueError\n            self.reply(b\"250 ok\")\n            rcpt = self.line()\n\
+    \            if not rcpt.startswith(b\"RCPT TO:<\") or not rcpt.endswith(b\">\"\
+    ):\n                raise ValueError\n            recipient = rcpt[9:-1]\n   \
+    \         if recipient not in COHORT:\n                raise ValueError\n    \
+    \        receipt = self.server.receipts / hashlib.sha256(recipient).hexdigest()\n\
+    \            if receipt.exists():\n                raise ValueError\n        \
+    \    self.reply(b\"250 ok\")\n            if self.line() != b\"DATA\":\n     \
+    \           raise ValueError\n            self.reply(b\"354 send\")\n        \
+    \    message = bytearray()\n            while True:\n                line = self.line()\n\
+    \                if line == b\".\":\n                    break\n             \
+    \   message.extend(line.removeprefix(b\".\") + b\"\\r\\n\")\n                if\
+    \ len(message) > 65536:\n                    raise ValueError\n            headers,\
+    \ _, body = message.partition(b\"\\r\\n\\r\\n\")\n            if not body.strip()\
+    \ or b\"To: \" + recipient not in headers.split(b\"\\r\\n\"):\n              \
+    \  raise ValueError\n            with receipt.open(\"x\") as out:\n          \
+    \      out.write(hashlib.sha256(message).hexdigest())\n            self.reply(b\"\
+    250 captured\")\n            if self.line() == b\"QUIT\":\n                self.reply(b\"\
+    221 closing\")\n        except ValueError:\n            self.reply(b\"550 refused\"\
+    )\n        except OSError:\n            return\n\n\nif __name__ == \"__main__\"\
+    :\n    if sys.argv[1:] == [\"clock\"]:\n        monitor()\n    elif sys.argv[1:]\
+    \ == [\"sink\"]:\n        with socketserver.TCPServer((\"127.0.0.1\", 1025), Sink)\
+    \ as server:\n            server.receipts = Path(\"/receipts\")\n            server.serve_forever()\n\
+    \    else:\n        raise SystemExit(2)\n"
+metadata:
+  name: contest-fixture-fed9ef13993fc95c
+  namespace: astracode-app
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
