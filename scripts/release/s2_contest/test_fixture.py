@@ -41,6 +41,38 @@ class ClockTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 f.primary()
 
+    def test_slow_probe_withdraws_then_recovers(self):
+        start = 1770000000 * f.NS
+        ticks = [start + i * f.NS + j for i in range(3) for j in (0, 1000000)]
+        samples = [start, start + f.NS, start + 2*f.NS]
+        ticks[3] += 400000000
+        with tempfile.TemporaryDirectory() as tmp, patch.object(f, "CLOCK", Path(tmp)/"health"), \
+                patch.object(f, "kernel_error", return_value=1000000), \
+                patch.object(f, "primary", side_effect=samples), \
+                patch.object(f.time, "time_ns", side_effect=ticks), \
+                patch.object(f.time, "monotonic_ns", side_effect=ticks):
+            observations = []
+
+            def pause(_):
+                observations.append(json.loads(f.CLOCK.read_text())["CheckedAt"] if f.CLOCK.exists() else None)
+                if len(observations) == 3:
+                    raise StopIteration
+
+            with patch.object(f.time, "sleep", side_effect=pause), self.assertRaises(StopIteration):
+                f.monitor()
+            self.assertEqual(observations, [f.utc(samples[0]), None, f.utc(samples[2])])
+
+    def test_timeout_retries_bounded_and_closed(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(f, "CLOCK", Path(tmp)/"health"), \
+                patch.object(f, "kernel_error", return_value=1000000), \
+                patch.object(f, "primary", side_effect=subprocess.TimeoutExpired("psql", .4)) as probe, \
+                patch.object(f.time, "sleep") as pause:
+            with self.assertRaises(SystemExit):
+                f.monitor()
+            self.assertFalse(f.CLOCK.exists())
+            self.assertEqual(probe.call_count, 3)
+            self.assertEqual(pause.call_count, 2)
+
     def test_remove_stale(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(f, "CLOCK", Path(tmp)/"health"), \
                 patch.object(f, "kernel_error", side_effect=ValueError):

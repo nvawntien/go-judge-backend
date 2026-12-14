@@ -55,10 +55,16 @@ def utc(ns):
     return dt.datetime.fromtimestamp(ns / NS, dt.timezone.utc).isoformat(timespec="microseconds")
 
 
+class SlowSample(ValueError):
+    """A single probe exceeded its timing budget."""
+
+
 def observation(before, after, sample, error, previous):
     start, mono = before
     end, finish = after
-    if (not 0 < finish - mono <= 400_000_000 or end <= start or error <= 0
+    if finish - mono > 400_000_000:
+        raise SlowSample("probe deadline exceeded")
+    if (finish <= mono or end <= start or error <= 0
             or abs((end - start) - (finish - mono)) > 2_000_000):
         raise ValueError("clock discontinuity")
     if previous:
@@ -75,6 +81,7 @@ def observation(before, after, sample, error, previous):
 
 def monitor():
     previous = None
+    misses = 0
     tmp = CLOCK.with_suffix(".new")
     CLOCK.unlink(missing_ok=True)
     while True:
@@ -87,6 +94,15 @@ def monitor():
             tmp.write_text(json.dumps(record))
             tmp.replace(CLOCK)
             previous = sample, after
+            misses = 0
+        except (subprocess.TimeoutExpired, SlowSample):
+            # Withdraw evidence immediately. Keep the last good monotonic anchor
+            # across independent probes and never extend its validity.
+            CLOCK.unlink(missing_ok=True)
+            tmp.unlink(missing_ok=True)
+            misses += 1
+            if misses >= 3:
+                raise SystemExit("clock probe deadline repeatedly exceeded") from None
         except Exception:
             CLOCK.unlink(missing_ok=True)
             tmp.unlink(missing_ok=True)
