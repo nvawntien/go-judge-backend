@@ -294,11 +294,16 @@ class NotificationGateway(unittest.TestCase):
                     raise CapturedBuild()
                 raise AssertionError("Unexpected command before Docker build")
             with self.subTest(kind=kind, image=name), tempfile.TemporaryDirectory() as directory:
+                # This V3 fixture predates Contest. Give it the original owner inventory.
+                source = Path(directory) / "v3"
+                (source / "services").mkdir(parents=True)
+                for entry in ("services/notification", "infra", "tools", "build"):
+                    (source / entry).symlink_to(ROOT / entry, target_is_directory=True)
                 with patch.dict(os.environ, {"GITHUB_RUN_ID": ci["run"], "GITHUB_RUN_ATTEMPT": ci["attempt"]}), \
                         patch.dict(sys.modules, {"grafana": grafana}), \
                         patch.object(quiz, "selected", return_value=moderation), \
                         patch.object(build, "output", side_effect=output), \
-                        patch.object(build, "source_tree", return_value=ROOT), \
+                        patch.object(build, "source_tree", return_value=source), \
                         patch.object(build, "DOCKERFILES", {name: build.DOCKERFILES[name]}), \
                         patch.object(build.subprocess, "run", side_effect=run):
                     with self.assertRaises(CapturedBuild):

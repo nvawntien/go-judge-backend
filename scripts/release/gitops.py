@@ -228,8 +228,15 @@ def select(root, record, source):
     if latest_source(root) != source:
         print("Skip stale publication; develop has advanced.")
         return False
-    desired = manifests(record, source)
     payload = verify_record(record, source)
+    # The protected update workflow issues a write token only for selected=true.
+    # V4 publication is independent of the separately authorized S2 campaign.
+    if payload.get("contract_version") == 4:
+        print("Hold Contest publication for separate staging authorization.")
+        return False
+    if (root / "services/contest/go.mod").is_file():
+        raise Refused("Contest source cannot select a legacy receipt")
+    desired = manifests(record, source)
     moderation = quiz.selected(root)
     if moderation:
         tracked = subprocess.check_output(

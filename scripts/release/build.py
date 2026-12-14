@@ -15,12 +15,14 @@ import shutil
 import yaml
 
 import quiz
+import contest_candidate
 
 from policy import (
     APPLICATIONS,
     ARTIFACT,
     ARTIFACT_V2,
     ARTIFACT_V3,
+    ARTIFACT_V4,
     OBSERVABILITY,
     Refused,
     SHA,
@@ -59,7 +61,7 @@ def expanded_source(root):
     return marker.is_file() and "../observability" in yaml.safe_load(base.read_text())["resources"]
 
 
-def render_bound(root, overlay, slot, sha, *, moderation=False):
+def render_bound(root, overlay, slot, sha, *, moderation=False, contest=False):
     if not expanded_source(root):
         return output("kustomize", "build", "infra/kubernetes/overlays/" + overlay, cwd=root)
     with tempfile.TemporaryDirectory(prefix="astra-render-") as temporary:
@@ -99,6 +101,10 @@ def render_bound(root, overlay, slot, sha, *, moderation=False):
                 value = yaml.safe_load(path.read_text())
                 bind(value)
                 path.write_text(yaml.safe_dump(value, sort_keys=False, width=110))
+        if contest:
+            if not moderation:
+                raise Refused("Contest requires the approved S2 Quiz profile")
+            return contest_candidate.render(root, configured=destination, source=sha).strip()
         return output("kustomize", "build", "infra/kubernetes/overlays/" + overlay, cwd=destination)
 
 
@@ -172,10 +178,13 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
     moderation = kind == "canonical" and quiz.selected(root)
     expanded = expanded_source(root)
     profile = profiles.version(ci)
-    if (root/"services/notification/go.mod").exists() and (profile != 3 or not expanded):
-        raise Refused("Notification source requires explicit V3 exact-source CI and monitoring")
-    if profile == 3 and not (root/"services/notification/go.mod").exists():
-        raise Refused("V3 requires owning Notification source")
+    contest = (root / "services/contest/go.mod").is_file()
+    if contest != (profile == 4) or (contest and not (expanded and moderation)):
+        raise Refused("Contest requires V4 canonical CI and the reviewed Quiz profile")
+    if (root/"services/notification/go.mod").exists() and (profile not in (3, 4) or not expanded):
+        raise Refused("Notification source requires matching CI and monitoring")
+    if profile in (3, 4) and not (root/"services/notification/go.mod").exists():
+        raise Refused("missing owning Notification source")
     grafana_context = None
     if expanded:
         lock = observability_lock()
@@ -191,8 +200,13 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
         grafana.prepare(plugin_archive, grafana_context, lock,
                         (root / "build/observability/Dockerfile").read_bytes())
     images = {}
-    for name, (context, dockerfile) in DOCKERFILES.items():
-        if name == "notification-service" and profile != 3:
+    plan = contest_candidate.build_plan(root, DOCKERFILES) if contest else {
+        name: dict(context=context, dockerfile=dockerfile, extra_args=quiz.website_args(kind, name, moderation))
+        for name, (context, dockerfile) in DOCKERFILES.items()
+    }
+    for name, inputs in plan.items():
+        context, dockerfile = inputs["context"], inputs["dockerfile"]
+        if name == "notification-service" and profile < 3:
             continue
         if name == "grafana":
             if not expanded:
@@ -226,7 +240,7 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
                 "BUILD_TIME=" + timestamp,
                 "--build-arg",
                 "SOURCE_DATE_EPOCH=" + epoch,
-                *quiz.website_args(kind, name, moderation),
+                *inputs["extra_args"],
                 "--file",
                 dockerfile,
                 context,
@@ -261,15 +275,20 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
 
 
 def assemble(root, kind, ci, merge, sha, images, package):
-    profile=profiles.version(ci)
-    if profile==3 and not expanded_source(root):raise Refused("V3 requires monitoring source")
+    profile = profiles.version(ci)
+    if profile >= 3 and not expanded_source(root):
+        raise Refused("monitoring source required")
+    v4 = profile == 4
+    if v4 and (kind != "canonical" or not quiz.selected(root)):
+        raise Refused("Contest requires canonical S2 Quiz source")
+    inputs = contest_candidate.publication_inputs(package, root) if v4 else None
     environments = {}
     expanded = expanded_source(root)
     configured = ALL_FILES if expanded else FILES
     controlled = APPLICATIONS | {"envoy", "migrate"} | (OBSERVABILITY if expanded else set())
     for overlay, slot in (("testing", "s3"), ("staging", "s2")):
         moderation = kind == "canonical" and slot == "s2" and quiz.selected(root)
-        rendered = render_bound(root, overlay, slot, sha, moderation=moderation)
+        rendered = render_bound(root, overlay, slot, sha, moderation=moderation, contest=v4 and slot == "s2")
         objects = list(yaml.safe_load_all(rendered))
         configs = {
             o["metadata"]["name"]: o for o in objects if o["kind"] == "ConfigMap"
@@ -281,12 +300,12 @@ def assemble(root, kind, ci, merge, sha, images, package):
             spec = obj["spec"]["template"]["spec"]
             for c in spec["containers"]:
                 name = c["name"]
-                if name not in DOCKERFILES:
+                if name not in (inputs["builds"] if v4 else DOCKERFILES):
                     reference = qualified(c["image"])
                     if name in images and images[name] != reference:
                         raise Refused("dependency pins differ between environments")
                     images[name] = reference
-                if name not in (controlled | ({"notification-service"} if profile==3 and slot=="s2" else set())):
+                if name not in (profiles.workloads(profile, slot) if profile >= 3 else controlled):
                     continue
                 workloads[name] = content_digest({})
                 if name in configured:
@@ -326,6 +345,8 @@ def assemble(root, kind, ci, merge, sha, images, package):
         for owner in versions
         for path in (root / "services" / owner / "migrations").glob("*.sql")
     }
+    if v4:
+        source_files = inputs["migration_files"]
     if migration_files != source_files:
         raise Refused("migration image differs from owning source SQL")
     names = set(migration_files)
@@ -333,7 +354,7 @@ def assemble(root, kind, ci, merge, sha, images, package):
         names.add(owner + ".version")
         names.update(f"{owner}.{i}.catalog" for i in range(version + 1))
     payload = dict(
-            **({"contract_version":3} if profile==3 else {}),
+            **({"contract_version": profile} if profile >= 3 else {}),
             kind=kind,
             source=sha,
             images=images,
@@ -349,11 +370,13 @@ def assemble(root, kind, ci, merge, sha, images, package):
                 for n in sorted(names)
             },
         )
-    if kind == "canonical" and quiz.selected(root):
+    if not v4 and kind == "canonical" and quiz.selected(root):
         quiz.check_release(root, sha, payload)
     if expanded:
         lock = observability_lock()
         payload["observability"] = {"plugin": lock["plugin"], "grafana_base": lock["components"]["grafana_base"]["image"]}
+    if v4:
+        return envelope(payload, ARTIFACT_V4)
     return envelope(payload, ARTIFACT_V3 if profile==3 else ARTIFACT_V2 if expanded else ARTIFACT)
 
 

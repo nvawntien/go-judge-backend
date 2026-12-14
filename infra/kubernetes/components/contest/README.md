@@ -5,8 +5,11 @@ with the repository's kustomize on PATH. It renders the existing S2 overlay
 with the standard Envoy generator, Auth private services, authenticated Kafka,
 Notification moderation and Contest. This is an offline check. The unselected
 image and zero replicas deliberately prevent rollout. Keep the existing
-release checks and Argo ownership. The protected publisher must support the
-v4 inventory and supply tested image digests before selection. Preserve the
+release checks and Argo ownership. The protected publisher builds the
+v4 inventory from exact-source CI. The staging updater verifies the receipt
+and returns `selected=false` before requesting a write token. Keep the current
+GitOps snapshot until a separately authorized S2 selection binds the protected
+source and tested digests. Preserve the
 previously selected Quiz and membership routes. Do not apply this output.
 
 For protected publisher preparation run
