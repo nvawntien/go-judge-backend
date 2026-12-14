@@ -2,17 +2,21 @@ package application
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
+	"time"
+
 	"github.com/google/uuid"
 	d "go-judge-system/services/contest/internal/domain"
-	"time"
 )
 
-// UnsupportedRelease is selected explicitly by the local release profile.
+// UnsupportedRelease is a bounded declaration for two explicitly deferred capabilities.
 // An unavailable implemented capability must never select this provider.
 type UnsupportedRelease struct {
-	Start time.Time
-	End   time.Time
+	Standard bool
+	Start    time.Time
+	End      time.Time
 }
 
 func (r UnsupportedRelease) Capability(_ context.Context, q d.RatingEligibilityRequest) (string, error) {
@@ -41,6 +45,25 @@ func (r UnsupportedRelease) Snapshot(ctx context.Context, q d.RatingEligibilityR
 type UnsupportedFlags struct{ Release UnsupportedRelease }
 
 func (f UnsupportedFlags) Snapshot(ctx context.Context, q d.RatingEligibilityRequest) (d.RatingFlagEvidence, error) {
-	v, e := f.Release.evidence(ctx, q, "unsupported-f22-release-v1")
+	v, e := f.Release.evidence(ctx, q, UnsupportedF22Policy)
 	return d.RatingFlagEvidence{Capability: v, FlaggedUserIDs: []string{}}, e
+}
+
+const UnsupportedF22Policy = "unsupported-f22-release-v1"
+
+// Binding is immutable for the exact approved policy pair and UTC interval.
+// Local-only historic rounds never receive a standard binding.
+func (r UnsupportedRelease) Binding(created time.Time) string {
+	if !r.Standard || r.Start.IsZero() || created.Before(r.Start) || !created.Before(r.End) {
+		return ""
+	}
+	raw := d.UnsupportedDisqualificationPolicy + "|" + UnsupportedF22Policy + "|" + r.Start.UTC().Format(time.RFC3339Nano) + "|" + r.End.UTC().Format(time.RFC3339Nano)
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(raw)))
+}
+
+func (r UnsupportedRelease) CoversCreation(metadata d.Metadata) bool {
+	if !r.Standard {
+		return metadata.RatingReleaseID == ""
+	}
+	return metadata.RatingReleaseID != "" && metadata.RatingReleaseID == r.Binding(metadata.CreatedAt)
 }

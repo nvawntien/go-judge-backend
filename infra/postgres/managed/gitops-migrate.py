@@ -25,6 +25,7 @@ OWNER_WORKLOADS = {
     "problem": {"astracode-app": ("problem-service", "submission-service"),
                 "astracode-judge": ("judge-worker",)},
     "submission": {"astracode-app": ("submission-service",)},
+    "contest": {"astracode-app": ("contest-service", "submission-service", "notification-service")},
     "notification": {"astracode-app": ("notification-service",)},
 }
 
@@ -59,8 +60,10 @@ def migration_owners(scope, profile):
     inventory = profiles.owners(profile)
     if scope == "all":
         return inventory
+    if scope == "contest" and "contest" in inventory:
+        return ("contest",)
     if scope == "core":
-        return tuple(owner for owner in inventory if owner != "notification")
+        return tuple(owner for owner in inventory if owner not in ("notification", "contest"))
     if scope == "notification" and "notification" in inventory:
         return ("notification",)
     raise GateError("invalid migration scope for release profile")
@@ -158,7 +161,7 @@ def quiesce(request=api, *, timeout=120, pause=time.sleep, notification=False,
 SCOPED_GOOSE = r"""
 export PGHOST=postgres.astracode-app.svc PGPORT=5432 PGCONNECT_TIMEOUT=5
 export PGSSLMODE=verify-full PGSSLROOTCERT=/run/astra/pg-ca/ca.crt
-[ "$(cat /migrations/release.version)" = 3 ]
+case "$(cat /migrations/release.version)" in 3|4) ;; *) exit 1 ;; esac
 [ -r "$PGSSLROOTCERT" ]
 cd /migrations
 sha256sum -c sha256sums

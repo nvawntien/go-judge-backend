@@ -257,6 +257,19 @@ class NativeMigration(unittest.TestCase):
                 for name in expected:
                     self.assertTrue(any(name in unquote(path) for path in selectors))
 
+    def test_contest_is_exclusive_to_v4(self):
+        profiles = module["profiles"]
+        select = module["migration_owners"]
+        self.assertEqual(select("all", 4), (*select("all", 3), "contest"))
+        self.assertEqual(select("contest", 4), ("contest",))
+        self.assertEqual(select("core", 4), select("core", 3))
+        self.assertEqual(profiles.app_workloads(4, "s3"), profiles.app_workloads(3, "s3"))
+        self.assertIn("contest-service", profiles.app_workloads(4, "s2"))
+        for version in (1, 2, 3):
+            self.assertNotIn("contest-service", profiles.images(version))
+            with self.assertRaises(GateError):
+                select("contest", version)
+
     def test_validated_scope_is_independent_of_profile_inventory(self):
         select = module["migration_owners"]
         self.assertEqual(select("core", 3), ("auth", "problem", "submission"))

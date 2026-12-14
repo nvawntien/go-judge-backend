@@ -69,7 +69,7 @@ func seedRatingContestAt(t *testing.T, ctx context.Context, store *Store, count 
 	return seedRatingContestPolicy(t, ctx, store, count, at, false)
 }
 
-func seedRatingContestPolicy(t *testing.T, ctx context.Context, store *Store, count int, at *time.Time, releasePolicy bool) (string, []string) {
+func seedRatingContestPolicy(t *testing.T, ctx context.Context, store *Store, count int, at *time.Time, releasePolicy bool, releases ...application.UnsupportedRelease) (string, []string) {
 	t.Helper()
 	id := uuid.NewString()
 	var previousSubmission int64
@@ -95,6 +95,9 @@ func seedRatingContestPolicy(t *testing.T, ctx context.Context, store *Store, co
 		}
 		metadata := domain.Metadata{Title: "Historical rating fixture", CreatorID: sqlIDPrefix + "90", Draft: schedule, CreatedAt: now.Add(-4 * time.Hour)}
 		if releasePolicy {
+			if len(releases) > 0 {
+				metadata.RatingReleaseID = releases[0].Binding(metadata.CreatedAt)
+			}
 			metadata.DisqualificationPolicy = &domain.DisqualificationDeclaration{Policy: domain.UnsupportedDisqualificationPolicy, RecordedAt: metadata.CreatedAt}
 		}
 		if err := base.(application.MetadataTx).SaveMetadata(metadata); err != nil {

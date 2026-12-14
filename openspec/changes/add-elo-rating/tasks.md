@@ -11,3 +11,4 @@
 - [x] 1.9 Implement explicit new-contest unsupported-disqualification release evidence and strict eligibility proof validation; verify scope/retry identity, no historical backfill, real capability failure versus intentionally unsupported, no fallback after capability introduction, and preserved Auth/F22/creator/scheduler/empty-pool rules.
 
 - [x] 1.10 Compose historical account, owning disqualification and explicit F22 evidence using the existing eligibility port; enforce identical frozen scope, proven capability coverage, complete canonical members, immutable provenance and fail-closed dependency behavior. Verify composite unit and PostgreSQL application/recovery fixtures; preserve native/deployment ownership.
+- [x] 1.11 Compose standard historical eligibility with the approved F-22 and disciplinary deferrals. Verify creation binding, cutoff boundaries, missing evidence and profile isolation.

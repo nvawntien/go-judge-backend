@@ -2,14 +2,20 @@ FROM ghcr.io/pressly/goose:v3.30.0@sha256:be517314f6a530e7e8eb2b026e3607b05ca927
 FROM postgres:15.6-alpine@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec
 RUN apk add --no-cache python3
 COPY --from=goose /usr/local/bin/goose /usr/local/bin/goose
-COPY services/notification/migrations/ /migrations/notification/
+COPY services/notification/migrations/*.sql /migrations/notification/
 COPY services/auth/migrations/ /migrations/auth/
 COPY services/problem/migrations/ /migrations/problem/
 COPY services/submission/migrations/ /migrations/submission/
 COPY --chmod=0755 infra/postgres/managed/astra-migrate /usr/local/bin/astra-migrate
+# The existing migration image remains v3 unless the v4 inventory is explicitly selected.
+ARG RELEASE_PROFILE=3
+COPY services/contest/migrations/ /candidate/contest/
+COPY services/notification/migrations/admission/00006_inapp_admission.sql /candidate/
 WORKDIR /migrations
-RUN set -eu; sha256sum */*.sql > sha256sums; \
-    printf '3\n' > release.version; for service in auth problem submission notification; do \
+RUN set -eu; owners="auth problem submission notification"; \
+    case "$RELEASE_PROFILE" in 3) ;; 4) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
+    sha256sum */*.sql > sha256sums; \
+    printf '%s\n' "$RELEASE_PROFILE" > release.version; for service in $owners; do \
       count=0; for file in "$service"/*.sql; do \
         count=$((count + 1)); version=$(printf '%05d' "$count"); \
         case "$file" in "$service/$version"_*.sql) ;; *) exit 1 ;; esac; \

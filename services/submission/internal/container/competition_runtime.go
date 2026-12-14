@@ -3,15 +3,15 @@ package container
 import (
 	"context"
 	"encoding/json"
-	"errors"
+
 	"os"
 	"strings"
 	"time"
 
-	"github.com/IBM/sarama"
 	"github.com/google/uuid"
 	shared "go-judge-system/pkg/grpc"
 	"go-judge-system/pkg/outbox"
+	"go-judge-system/pkg/outbox/kafkasender"
 	pb "go-judge-system/pkg/pb/contest/v1"
 	in "go-judge-system/services/submission/internal/adapter/inbound/grpc"
 	"go-judge-system/services/submission/internal/adapter/outbound/competition"
@@ -35,9 +35,6 @@ func (r *Runtime) Run() error {
 	dir := os.Getenv("SUBMISSION_CONTEST_TLS_DIR")
 	if dir == "" {
 		return r.App.Run()
-	}
-	if r.Config.Kafka.TLS.Enabled {
-		return errors.New("local competition profile requires local Kafka")
 	}
 	contest, err := shared.DialWorkload(os.Getenv("SUBMISSION_CONTEST_ADDRESS"), dir)
 	if err != nil {
@@ -65,7 +62,7 @@ func (r *Runtime) Run() error {
 	if err != nil {
 		return err
 	}
-	raw, err := json.Marshal(strings.Split(r.Config.Kafka.Brokers, ","))
+	raw, err := json.Marshal(kafkasender.Profile{Brokers: strings.Split(r.Config.Kafka.Brokers, ","), TLS: r.Config.Kafka.TLS})
 	if err != nil {
 		return err
 	}
@@ -86,17 +83,4 @@ func (r *Runtime) Run() error {
 	r.judgedRelay = runner.Run
 	return r.App.Run()
 }
-func ServeJudgedSender() error {
-	return outbox.ServeSender(os.Stdin, os.Stdout, 1<<20, func(raw json.RawMessage) (outbox.Transport, error) {
-		var brokers []string
-		if json.Unmarshal(raw, &brokers) != nil || len(brokers) == 0 {
-			return nil, outbox.ErrInvalid
-		}
-		c := sarama.NewConfig()
-		c.Net.DialTimeout = 5 * time.Second
-		c.Net.ReadTimeout = 10 * time.Second
-		c.Net.WriteTimeout = 10 * time.Second
-		c.Producer.Timeout = 10 * time.Second
-		return outbox.NewSaramaTransport(brokers, c)
-	})
-}
+func ServeJudgedSender() error { return kafkasender.Serve() }

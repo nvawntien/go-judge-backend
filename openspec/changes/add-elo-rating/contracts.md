@@ -200,3 +200,18 @@ and return account-only evidence. A separately credentialed Auth reader owns
 these reads and snapshot insertions. The local Contest release explicitly
 declares disqualification and F22 unimplemented from profile enrollment until
 withdrawn. No unknown capability or missing historical interval permits rating.
+
+## Standard release (NON-BREAKING)
+
+The owner approved deferring F-22 for newly created contests while unimplemented
+on 2026-12-14. Issue 129 decision 7644592914 covers disciplinary evidence.
+Only the exact pair CONTEST_F22_POLICY=unsupported-f22-release-v1 and
+CONTEST_DQ_POLICY=unsupported-disqualification-release-v1, with explicit
+CONTEST_POLICY_START and CONTEST_POLICY_END UTC boundaries and a private
+CONTEST_RATING_AUTH_ADDRESS, selects this release. Deployment owns those
+immutable boundaries. Record a fingerprint of both policies and the interval
+at creation, never on retry or edit. Both creation and snapshot cutoff must be
+inside the same half-open interval. A changed policy, introduced capability,
+historical gap or failed authority cannot become an empty set. Remove the
+unsupported selection before introducing either capability. Unconfigured
+standings remain independently available.

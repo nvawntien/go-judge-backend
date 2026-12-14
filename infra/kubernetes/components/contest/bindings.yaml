@@ -1,0 +1,256 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: auth-service
+        env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: AUTH_RATING_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: auth-rating-runtime
+              key: password
+        - name: AUTH_RATING_LISTEN
+          value: $(POD_IP):9098
+        - name: AUTH_RATING_CONTEST_URI
+          valueFrom:
+            secretKeyRef:
+              name: competition-identities
+              key: contest-uri
+        - name: AUTH_STATEMENT_LISTEN
+          value: $(POD_IP):9097
+        - name: AUTH_STATEMENT_TLS_DIR
+          value: /run/astra/competition
+        - name: STATEMENT_PROBLEM_URI
+          valueFrom:
+            secretKeyRef:
+              name: competition-identities
+              key: problem-uri
+        volumeMounts:
+        - name: competition
+          mountPath: /run/astra/competition
+          readOnly: true
+      volumes:
+      - name: competition
+        secret:
+          secretName: competition-auth-tls
+          defaultMode: 288
+      securityContext:
+        fsGroup: 2000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+  namespace: astracode-app
+spec:
+  ports:
+  - name: statement
+    port: 9097
+    targetPort: 9097
+  - name: rating
+    port: 9098
+    targetPort: 9098
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: problem-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: problem-service
+        env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: PROBLEM_STATEMENT_CONTEST
+          value: contest-service.astracode-app.svc:9097
+        - name: PROBLEM_METADATA_LISTEN
+          value: $(POD_IP):9098
+        - name: PROBLEM_SUBMISSION_URI
+          valueFrom:
+            secretKeyRef:
+              name: competition-identities
+              key: submission-uri
+        - name: PROBLEM_STATEMENT_AUTH
+          value: auth-service.astracode-app.svc:9097
+        - name: PROBLEM_RESERVATION_LISTEN
+          value: $(POD_IP):9097
+        - name: PROBLEM_RESERVATION_TLS_DIR
+          value: /run/astra/competition
+        - name: PROBLEM_RESERVATION_CALLER_URI
+          valueFrom:
+            secretKeyRef:
+              name: competition-identities
+              key: contest-uri
+        volumeMounts:
+        - name: competition
+          mountPath: /run/astra/competition
+          readOnly: true
+      volumes:
+      - name: competition
+        secret:
+          secretName: competition-problem-tls
+          defaultMode: 288
+      securityContext:
+        fsGroup: 2000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: problem-service
+  namespace: astracode-app
+spec:
+  ports:
+  - name: reservation
+    port: 9097
+    targetPort: 9097
+  - name: metadata
+    port: 9098
+    targetPort: 9098
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: submission-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: submission-service
+        env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: KAFKA_CONTEST_JOB_TOPIC
+          value: judge.submission.jobs.contest
+        - name: SUBMISSION_CONTEST_ADDRESS
+          value: contest-service.astracode-app.svc:9097
+        - name: SUBMISSION_RESERVED_PROBLEM_ADDRESS
+          value: problem-service.astracode-app.svc:9098
+        - name: SUBMISSION_CONTEST_TLS_DIR
+          value: /run/astra/competition
+        - name: SUBMISSION_SNAPSHOT_LISTEN
+          value: $(POD_IP):9097
+        - name: SUBMISSION_CONTEST_URI
+          valueFrom:
+            secretKeyRef:
+              name: competition-identities
+              key: contest-uri
+        volumeMounts:
+        - name: competition
+          mountPath: /run/astra/competition
+          readOnly: true
+      volumes:
+      - name: competition
+        secret:
+          secretName: competition-submission-tls
+          defaultMode: 288
+      securityContext:
+        fsGroup: 2000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: submission-service
+  namespace: astracode-app
+spec:
+  ports:
+  - name: snapshot
+    port: 9097
+    targetPort: 9097
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: judge-worker
+  namespace: astracode-judge
+spec:
+  template:
+    spec:
+      containers:
+      - name: judge-worker
+        env:
+        - name: KAFKA_CONTEST_JOB_TOPIC
+          value: judge.submission.jobs.contest
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-init
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: kafka-init
+        env:
+        - name: KAFKA_CONTEST_TOPICS
+          value: 'true'
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: notification-service
+        env:
+        - name: NOTIFICATION_SCHEMA_VERSION
+          value: '6'
+        - name: NOTIFICATION_ENABLE_REMINDER_INTAKE
+          value: 'true'
+        - name: NOTIFICATION_ENABLE_INAPP_REPORTS
+          value: 'true'
+        - name: NOTIFICATION_ENABLE_EMAIL
+          value: 'false'
+        - name: NOTIFICATION_ENABLE_INAPP_ADMISSION
+          value: 'false'
+        - name: NOTIFICATION_INAPP_TLS_CERT_FILE
+          value: /run/astra/competition/cert.pem
+        - name: NOTIFICATION_INAPP_TLS_KEY_FILE
+          value: /run/astra/competition/key.pem
+        - name: NOTIFICATION_INAPP_CONTEST_TARGET
+          value: contest-service.astracode-app.svc:9099
+        - name: NOTIFICATION_INAPP_CONTEST_CA_FILE
+          value: /run/astra/competition/ca.pem
+        - name: NOTIFICATION_EMAIL_TLS_CERT_FILE
+          value: /run/astra/competition/cert.pem
+        - name: NOTIFICATION_EMAIL_TLS_KEY_FILE
+          value: /run/astra/competition/key.pem
+        - name: NOTIFICATION_EMAIL_CONTEST_TARGET
+          value: contest-service.astracode-app.svc:9099
+        - name: NOTIFICATION_EMAIL_CONTEST_CA_FILE
+          value: /run/astra/competition/ca.pem
+        - name: NOTIFICATION_EMAIL_AUTH_TARGET
+          value: auth-service.astracode-app.svc:9092
+        - name: NOTIFICATION_EMAIL_AUTH_CA_FILE
+          value: /run/astra/competition/ca.pem
+        volumeMounts:
+        - name: competition
+          mountPath: /run/astra/competition
+          readOnly: true
+      volumes:
+      - name: competition
+        secret:
+          secretName: competition-notification-tls
+          defaultMode: 288
+      securityContext:
+        fsGroup: 2000

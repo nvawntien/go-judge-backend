@@ -3,6 +3,7 @@ package domain
 import "time"
 
 type Metadata struct {
+	RatingReleaseID        string `json:",omitempty"`
 	Title                  string
 	CreatorID              string
 	Draft                  Schedule

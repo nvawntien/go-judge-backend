@@ -223,10 +223,27 @@ Show the absolute instant of the bound schedule, changing to started when
 that time passes even while the Inbox stays open. No compensating delivery.
 Email is unchanged. No runtime activation before E04–E06 and independent review.
 
-The single unselected Goose migration is kept under contracts/postgres until
+The unselected Goose extension lives under services/notification/migrations/admission until
 schema promotion. The deployed prefix remains 1–5. Assemble 1–5 unchanged
 followed by 00006 for isolated tests. An owner grants routine execution only
 to the dedicated writer. Neither that writer nor an additional runtime feature
 is provisioned by this change. The adapter accepts a trusted primary clock
 sample valid for at most 30 seconds. Use positive skew rounded up and cutoffs
 rounded down to PostgreSQL precision. No default health sample exists.
+
+### Local joint execution
+
+Owner authorized isolated synthetic delivery on 2026-12-14. Keep generic
+effect execution disabled. Only the separate serialized admission path may
+use the schema-six routine with an execute-only writer, a fresh primary clock
+sample and the original worker fence. Verify the actual Inbox row, durable
+acknowledgements and loopback SMTP sink. This grants no managed activation.
+
+### Managed candidate (NON-BREAKING)
+
+Allow explicit schema 6 selection only with the existing reviewed Goose
+prefix and the additive admission migration. Keep the current deployment on
+5. Admission requires separate selection, authenticated intake, reports, a
+dedicated database identity and fresh read-only clock monitor evidence.
+Select only pending unclaimed obligations. Recovery of committed reports
+continues independently. Neither the schema nor the scheduler enables delivery.

@@ -5,7 +5,7 @@ set -eu
 export PGHOST=postgres.astracode-app.svc PGPORT=5432 PGCONNECT_TIMEOUT=5
 # New migration images are explicitly V3; historical V1/V2 image bytes remain unchanged.
 export PGSSLMODE=verify-full PGSSLROOTCERT=/run/astra/pg-ca/ca.crt
-[ "$(cat /migrations/release.version)" = 3 ]
+# The package selects its exact inventory below.
 [ -r "$PGSSLROOTCERT" ]
 cd /migrations
 sha256sum -c sha256sums
@@ -13,7 +13,9 @@ test "$(goose -version 2>&1)" = 'goose version: v3.30.0'
 credentials=${ASTRA_MIGRATION_CREDENTIAL_DIR:-/run/astra/db}
 attempt=$(cat "$credentials/operation")
 printf '%s\n' "$attempt" | grep -Eq '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
-for owner in auth problem submission notification; do
+owners="auth problem submission notification"
+case "$(cat /migrations/release.version)" in 3) ;; 4) owners="$owners contest" ;; *) exit 1 ;; esac
+for owner in $owners; do
     PGDATABASE="${owner}_db"
     PGUSER="${owner}_m_$(printf %s "$attempt" | tr -d '-')"
     PGPASSWORD=$(cat "$credentials/$owner")

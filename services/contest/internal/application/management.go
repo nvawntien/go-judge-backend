@@ -24,13 +24,19 @@ type ProblemReservations interface {
 }
 
 type Management struct {
+	release UnsupportedRelease
 	store   Store
 	core    *Core
 	problem ProblemReservations
 }
 
 func NewManagement(store Store, core *Core, problem ProblemReservations) *Management {
-	return &Management{store, core, problem}
+	return &Management{store: store, core: core, problem: problem}
+}
+
+func (m *Management) WithRelease(r UnsupportedRelease) *Management {
+	m.release = r
+	return m
 }
 
 func (m *Management) Create(ctx context.Context, id, title string, draft domain.Schedule, actor auth.Claims) (domain.Metadata, error) {
@@ -75,7 +81,7 @@ func (m *Management) Create(ctx context.Context, id, title string, draft domain.
 		if err = tx.SaveContest(domain.Contest{ID: id, SchedulerEvidenceComplete: true}); err != nil {
 			return err
 		}
-		result = domain.Metadata{Title: title, CreatorID: actor.UserID, Draft: draft, CreatedAt: now.UTC(), DisqualificationPolicy: &domain.DisqualificationDeclaration{Policy: domain.UnsupportedDisqualificationPolicy, RecordedAt: now.UTC()}}
+		result = domain.Metadata{RatingReleaseID: m.release.Binding(now), Title: title, CreatorID: actor.UserID, Draft: draft, CreatedAt: now.UTC(), DisqualificationPolicy: &domain.DisqualificationDeclaration{Policy: domain.UnsupportedDisqualificationPolicy, RecordedAt: now.UTC()}}
 		return tx.SaveMetadata(result)
 	})
 	if err != nil {

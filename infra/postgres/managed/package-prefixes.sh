@@ -7,13 +7,15 @@ trap 'pg_ctl -D "$base/data" -m immediate stop >/dev/null 2>&1 || true; rm -rf "
 initdb -A trust --no-locale -E UTF8 -D "$base/data" >/dev/null
 pg_ctl -D "$base/data" -o "-k $base -c listen_addresses=''" -w start >/dev/null
 export PGHOST="$base"
-for owner in auth problem submission notification; do
+owners="auth problem submission notification"
+case "$(cat /migrations/release.version)" in 3) ;; 4) owners="$owners contest" ;; *) exit 1 ;; esac
+for owner in $owners; do
     PGDATABASE="${owner}_db"
     createdb "$PGDATABASE"
     export PGDATABASE
     target=$(cat "$owner.version")
     catalog=/platform/catalog.sql
-    [ "$owner" != notification ] || catalog=/platform/notification-catalog.sql
+    case "$owner" in notification|contest) catalog=/platform/notification-catalog.sql ;; esac
     version=0
     while [ "$version" -le "$target" ]; do
         if [ "$version" -gt 0 ]; then

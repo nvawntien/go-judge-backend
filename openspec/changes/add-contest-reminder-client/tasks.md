@@ -19,3 +19,5 @@ recovery work. Follow the [developer workflow](../../../docs/process/workflow.md
 [design](design.md). Intake records obligations only. Keep physical execution disabled pending the
 [ADR-0014 guarantees](../../../docs/architecture/adr/0014-contest-reminder-authorization.md) and separate
 operational authorization.
+
+- [x] 1.7 Verify real local Contest and Auth mTLS calls, Kafka intake, serialized InApp admission, loopback Email and durable outcome reporting. Preserve independent managed activation.

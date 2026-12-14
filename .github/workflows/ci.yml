@@ -502,6 +502,9 @@ jobs:
           - image: website
             context: ./website
             dockerfile: ./website/Dockerfile
+          - image: contest-service
+            context: .
+            dockerfile: ./services/contest/Dockerfile
           - image: notification-service
             context: .
             dockerfile: ./services/notification/Dockerfile

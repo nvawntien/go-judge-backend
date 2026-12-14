@@ -33,7 +33,7 @@ DECLARE
     service text := split_part(current_database(), '_', 1);
     writer name := service || '_m_' || replace(attempt::text, '-', '');
 BEGIN
-    IF service NOT IN ('auth','problem','submission','notification') OR current_database() <> service || '_db'
+    IF service NOT IN ('auth','problem','submission','notification','contest') OR current_database() <> service || '_db'
        OR expires <= clock_timestamp() OR expires > clock_timestamp() + interval '10 minutes'
        OR password IS NULL OR password !~ '^SCRAM-SHA-256[$]4096:[A-Za-z0-9+/]{22}==[$][A-Za-z0-9+/]{43}=:[A-Za-z0-9+/]{43}=$' THEN
         RAISE EXCEPTION 'invalid target, deadline or writer credential';
@@ -92,7 +92,7 @@ END $$;
 CREATE OR REPLACE FUNCTION astra_control.check_ddl()
 RETURNS event_trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 BEGIN
-    IF session_user !~ '^(auth|problem|submission|notification)_m_[0-9a-f]{32}$' THEN RETURN; END IF;
+    IF session_user !~ '^(auth|problem|submission|notification|contest)_m_[0-9a-f]{32}$' THEN RETURN; END IF;
     PERFORM astra_control.assert_holder(session_user);
     IF tg_event = 'ddl_command_end' THEN
         INSERT INTO astra_control.commit_checks VALUES (session_user);
@@ -250,6 +250,17 @@ BEGIN
             GRANT UPDATE(outcome_revision,contest_committed_at,report_pending,report_next_at)
                 ON public.attempt_evidence TO notification_runtime;
         END IF;
+        IF to_regclass('public.notification_inapp_admissions') IS NOT NULL THEN
+            GRANT SELECT ON public.notification_inapp_admissions TO notification_runtime;
+            IF to_regrole('notification_admission_service') IS NOT NULL THEN
+                GRANT CONNECT ON DATABASE notification_db TO notification_admission_service;
+                GRANT USAGE ON SCHEMA public TO notification_admission_service;
+                GRANT EXECUTE ON FUNCTION public.notification_admit_inapp(
+                    uuid,uuid,uuid,bigint,bigint,uuid,timestamptz,timestamptz,uuid,uuid,bigint,uuid,
+                    timestamptz,smallint,uuid,bytea,timestamptz,timestamptz,timestamptz,timestamptz,bigint)
+                    TO notification_admission_service;
+            END IF;
+        END IF;
         -- Only the position-lock entry point may be executable by runtime.
         FOR rel IN SELECT oid,proowner,proacl FROM pg_proc WHERE oid IN (
             to_regprocedure('public.notification_serialize_effect_targets()'),
@@ -267,10 +278,40 @@ BEGIN
         END LOOP;
         RETURN;
     END IF;
+    IF runtime='contest_runtime' THEN
+        REVOKE ALL ON ALL TABLES IN SCHEMA public FROM contest_runtime;
+        GRANT SELECT ON ALL TABLES IN SCHEMA public TO contest_runtime;
+        GRANT INSERT ON public.contests, public.contest_schedules, public.contest_registrations,
+            public.contest_reminders, public.contest_reminder_slots, public.contest_reminder_attempts,
+            public.contest_reminder_decisions, public.contest_reminder_outcomes,
+            public.contest_reminder_publications, public.contest_admissions, public.contest_metadata,
+            public.contest_submission_projections, public.contest_judged_receipts,
+            public.contest_result_corrections, public.contest_admission_reconciliations,
+            public.contest_result_states, public.contest_rejected_events, public.contest_user_ratings,
+            public.contest_rating_applications, public.contest_rating_history,
+            public.outbox_registry_versions, public.outbox_streams, public.outbox_facts,
+            public.outbox_publications TO contest_runtime;
+        GRANT UPDATE ON public.contests, public.contest_reminder_slots, public.contest_metadata,
+            public.contest_submission_projections, public.contest_result_states,
+            public.contest_user_ratings TO contest_runtime;
+        GRANT UPDATE(fingerprint) ON public.outbox_registry_versions TO contest_runtime;
+        GRANT UPDATE(next_sequence) ON public.outbox_streams TO contest_runtime;
+        GRANT UPDATE(state,generation,token,owner,expires_at,next_attempt_at,dispatch_generation,
+            outcome_generation,dispatch_count,retry_steps,failed_send_count,uncertain_count,
+            disposition,reason,partition,broker_offset,published_at) ON public.outbox_publications TO contest_runtime;
+        RETURN;
+    END IF;
     -- Problem lifecycle runtime grants for the authoritative version-8 prefix.
     IF runtime='problem_runtime' AND to_regclass('public.review_publication_facts') IS NOT NULL THEN
         REVOKE ALL ON ALL TABLES IN SCHEMA public FROM problem_runtime;
         GRANT SELECT ON ALL TABLES IN SCHEMA public TO problem_runtime;
+        IF to_regclass('public.problem_contest_reservations') IS NOT NULL THEN
+            GRANT INSERT ON public.problem_contest_reservation_operation_keys,
+                public.problem_contest_reservations, public.problem_contest_reservation_operations,
+                public.problem_contest_reservation_claims TO problem_runtime;
+            GRANT UPDATE(operation_id) ON public.problem_contest_reservation_operation_keys TO problem_runtime;
+            GRANT UPDATE(revision,current_operation_id) ON public.problem_contest_reservations TO problem_runtime;
+        END IF;
         GRANT INSERT,UPDATE,DELETE ON public.problems,public.tags,public.problem_tags,public.test_cases TO problem_runtime;
         GRANT USAGE,SELECT ON SEQUENCE public.problems_id_seq,public.tags_id_seq,public.test_cases_id_seq TO problem_runtime;
         GRANT INSERT ON public.quizzes,public.review_contents,public.content_revisions,public.quiz_revisions,

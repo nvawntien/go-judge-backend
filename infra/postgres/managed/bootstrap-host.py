@@ -8,7 +8,7 @@ import subprocess
 from coordinator import OWNERS, password_verifier, profiles
 
 
-def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submission_private=False, review_only=False):
+def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submission_private=False, review_only=False, contest_private=None):
     owners=profiles.owners(contract_version)
     if not re.fullmatch(r"[0-9]+", system_id):
         raise ValueError("expected PostgreSQL system identifier")
@@ -46,11 +46,17 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submis
             timeout=180,
         )
 
-    if auth_private or submission_private or review_only:
-        if sum((auth_private, submission_private, review_only)) != 1:
+    if auth_private or submission_private or review_only or contest_private:
+        if sum((auth_private, submission_private, review_only, bool(contest_private))) != 1:
             raise ValueError("select one owning private provisioning mode")
         owner = "submission" if submission_private else "auth"
-        if submission_private:
+        if contest_private:
+            if contract_version != 4 or contest_private not in ("auth","notification"):
+                raise ValueError("Contest private logins require v4 and explicit owner")
+            owner = contest_private
+            credentials = ({"auth_rating_reader":"auth-rating"} if owner=="auth"
+                           else {"notification_admission_service":"notification-admission"})
+        elif submission_private:
             credentials = {"submission_review_solve_service": "submission-review-solve"}
         else:
             credentials = {"auth_review_account_service": "auth-review-account"}
@@ -77,7 +83,8 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submis
 
     psql("astra_bootstrap", "bootstrap.sql", {})
     psql("astra_bootstrap", "fencer-login.sql", {}, "fencer")
-    if contract_version==3:psql("astra_bootstrap", "notification-bootstrap.sql", {})
+    if contract_version>=3:psql("astra_bootstrap", "notification-bootstrap.sql", {})
+    if contract_version==4:psql("astra_bootstrap", "contest-bootstrap.sql", {})
     for owner in owners:
         psql("astra_bootstrap_" + owner, "runtime-login.sql", {"owner": owner, **({"is_notification":"true"} if owner=="notification" else {})}, owner)
 
@@ -86,12 +93,13 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submis
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--contract-version",type=int,choices=(1,2,3),default=1)
+    parser.add_argument("--contract-version",type=int,choices=(1,2,3,4),default=1)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--review-only", action="store_true")
     mode.add_argument("--auth-private", action="store_true")
+    mode.add_argument("--contest-private", choices=("auth","notification"))
     mode.add_argument("--submission-private", action="store_true")
     parser.add_argument("--system-id", required=True)
     parser.add_argument("--credential-directory", required=True, type=Path)
     args = parser.parse_args()
-    bootstrap(args.system_id, args.credential_directory, args.contract_version, args.auth_private, args.submission_private, args.review_only)
+    bootstrap(args.system_id, args.credential_directory, args.contract_version, args.auth_private, args.submission_private, args.review_only, args.contest_private)

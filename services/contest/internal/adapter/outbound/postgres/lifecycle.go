@@ -22,7 +22,21 @@ func (t *transaction) Metadata() (*domain.Metadata, error) {
 	return readBody[domain.Metadata](t, `SELECT body FROM contest_metadata WHERE contest_id=$1`, t.contestID)
 }
 func (t *transaction) SaveMetadata(v domain.Metadata) error {
-	return t.writeBody(v, `INSERT INTO contest_metadata(contest_id,body) VALUES($1,$2::jsonb) ON CONFLICT(contest_id) DO UPDATE SET body=EXCLUDED.body`, t.contestID)
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	result, err := t.tx.ExecContext(t.ctx, `INSERT INTO contest_metadata(contest_id,body) VALUES($1,$2::jsonb)
+ ON CONFLICT(contest_id) DO UPDATE SET body=EXCLUDED.body
+ WHERE (contest_metadata.body->'RatingReleaseID') IS NOT DISTINCT FROM (EXCLUDED.body->'RatingReleaseID')
+ AND (contest_metadata.body->'CreatedAt') IS NOT DISTINCT FROM (EXCLUDED.body->'CreatedAt')`, t.contestID, string(raw))
+	if err != nil {
+		return err
+	}
+	if n, err := result.RowsAffected(); err != nil || n != 1 {
+		return application.ErrConflict
+	}
+	return nil
 }
 func (t *transaction) Admissions() ([]domain.Admission, error) {
 	return readBodies[domain.Admission](t, `SELECT body FROM contest_admissions WHERE contest_id=$1 ORDER BY operation_id`, t.contestID)

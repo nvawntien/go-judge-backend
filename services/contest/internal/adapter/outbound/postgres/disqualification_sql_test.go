@@ -19,6 +19,10 @@ import (
 
 type disqualificationCapability func(context.Context, domain.RatingEligibilityRequest) (string, error)
 
+func (disqualificationCapability) CoversCreation(m domain.Metadata) bool {
+	return m.RatingReleaseID == ""
+}
+
 func (f disqualificationCapability) Capability(ctx context.Context, r domain.RatingEligibilityRequest) (string, error) {
 	return f(ctx, r)
 }

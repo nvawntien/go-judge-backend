@@ -13,6 +13,9 @@ import (
 var owningTables = []string{"event_receipts", "effect_receipts", "recipient_state", "inbox_items", "channel_deliveries", "reminder_fact_aliases", "delivery_attempts", "attempt_evidence", "digest_batches", "digest_recipients", "transport_dispositions"}
 
 func snapshotTables(version int) []string {
+	if version == postgres.AdmissionSchemaVersion {
+		return append(slices.Clone(owningTables), "notification_email_candidate_state", "notification_inapp_admissions")
+	}
 	if version == postgres.DeliverySchemaVersion {
 		return append(slices.Clone(owningTables), "notification_email_candidate_state")
 	}

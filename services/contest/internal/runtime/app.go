@@ -28,10 +28,12 @@ import (
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/config"
 	"go-judge-system/pkg/contestwindow"
+	"go-judge-system/pkg/kafka"
 	"go-judge-system/pkg/logger"
 	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/middleware"
 	"go-judge-system/pkg/outbox"
+	"go-judge-system/pkg/outbox/kafkasender"
 	outboxpg "go-judge-system/pkg/outbox/postgres"
 	inbound "go-judge-system/services/contest/internal/adapter/inbound/http"
 	judged "go-judge-system/services/contest/internal/adapter/inbound/kafka"
@@ -44,6 +46,8 @@ type Config struct {
 	DatabaseURL, HTTPAddr, RedisURL string
 	TrustedGateways                 []netip.Prefix
 	KafkaBrokers                    []string
+	kafkaTLS                        config.KafkaTLSConfig
+	schedule                        bool
 	reminder                        *reminderConfig
 }
 type Dependencies struct {
@@ -87,12 +91,44 @@ func ConfigFromEnv() (Config, error) {
 	}
 	var err error
 	c.reminder, err = loadReminderConfig(c.HTTPAddr, os.Getenv)
-	return c, err
+	if err != nil {
+		return c, err
+	}
+	switch os.Getenv("KAFKA_TLS_ENABLED") {
+	case "", "false":
+	case "true":
+		c.kafkaTLS.Enabled = true
+	default:
+		return c, errors.New("invalid Kafka TLS selection")
+	}
+	c.kafkaTLS.CAFile = os.Getenv("KAFKA_TLS_CA_FILE")
+	c.kafkaTLS.CertFile = os.Getenv("KAFKA_TLS_CERT_FILE")
+	c.kafkaTLS.KeyFile = os.Getenv("KAFKA_TLS_KEY_FILE")
+	c.kafkaTLS.ServerName = os.Getenv("KAFKA_TLS_SERVER_NAME")
+	if err = kafka.ConfigureTransport(sarama.NewConfig(), config.KafkaConfig{TLS: c.kafkaTLS}); err != nil {
+		return c, err
+	}
+	switch os.Getenv("CONTEST_REMINDER_FACTS") {
+	case "", "false":
+		c.schedule = contestwindow.LocalDemo && os.Getenv("CONTEST_LOCAL_REMINDER_FACTS") == "true"
+	case "true":
+		if contestwindow.LocalDemo || c.reminder == nil || len(c.KafkaBrokers) == 0 || !c.kafkaTLS.Enabled {
+			return c, errPrivateReminder
+		}
+		c.schedule = true
+	default:
+		return c, errPrivateReminder
+	}
+	return c, nil
 }
 
 func Run(ctx context.Context, c Config, deps Dependencies) error {
 	if !contestwindow.LocalDemo && (os.Getenv("CONTEST_LOCAL_UNSUPPORTED_F22_AND_DQ") != "" || os.Getenv("CONTEST_LOCAL_REMINDER_FACTS") != "") {
 		return errors.New("local Contest options require the contestdemo build")
+	}
+	release, enabled, err := ratingRelease(os.Getenv, contestwindow.LocalDemo)
+	if err != nil {
+		return err
 	}
 	db, err := sql.Open("pgx", c.DatabaseURL)
 	if err != nil {
@@ -144,16 +180,7 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		defer conn.Close()
 		reader := accounts.Accounts{Client: authpb.NewRatingAccountsClient(conn)}
 		deps.RatingVisibility = reader
-		if os.Getenv("CONTEST_LOCAL_UNSUPPORTED_F22_AND_DQ") == "true" {
-			start, e := time.Parse(time.RFC3339, os.Getenv("CONTEST_POLICY_START"))
-			if e != nil {
-				return errors.New("missing release boundary")
-			}
-			end, e := time.Parse(time.RFC3339, os.Getenv("CONTEST_POLICY_END"))
-			if e != nil || !end.After(start) {
-				return errors.New("invalid release interval")
-			}
-			release := application.UnsupportedRelease{Start: start, End: end}
+		if enabled {
 			deps.RatingEligibility = application.NewEligibilityProvider(reader, application.NewDisqualifications(store, release), release, application.UnsupportedFlags{Release: release})
 		}
 	}
@@ -165,6 +192,7 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		ratings = application.NewRatings(store, newID, deps.RatingEligibility)
 	}
 	services := initializeServices(store, newID, deps)
+	services.Management.WithRelease(release)
 	results := services.Results
 	services.Queries.WithSubmissionAvailability(deps.Submissions != nil && deps.Problem != nil &&
 		len(c.KafkaBrokers) > 0 && os.Getenv("CONTEST_STATEMENT_LISTEN") != "" && os.Getenv("CONTEST_SUBMISSION_URI") != "")
@@ -216,7 +244,7 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 	go func() { defer wg.Done(); serverErr <- server.Serve(listener) }()
 	wg.Add(1)
 	go func() { defer wg.Done(); finalizeLoop(workCtx, store, results, ratings) }()
-	if contestwindow.LocalDemo && os.Getenv("CONTEST_LOCAL_REMINDER_FACTS") == "true" {
+	if c.schedule {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -250,7 +278,14 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 			wg.Wait()
 			return errors.New("contest outbox executable unavailable")
 		}
-		raw, _ := json.Marshal(c.KafkaBrokers)
+		consumerConfig := sarama.NewConfig()
+		if err := kafka.ConfigureTransport(consumerConfig, config.KafkaConfig{TLS: c.kafkaTLS}); err != nil {
+			stop()
+			server.Close()
+			wg.Wait()
+			return err
+		}
+		raw, _ := json.Marshal(kafkasender.Profile{Brokers: c.KafkaBrokers, TLS: c.kafkaTLS})
 		policy := outbox.DefaultPolicy()
 		sender, err = outbox.NewProcessSender(outbox.ProcessConfig{Path: executable, Args: []string{"--outbox-send"}, Capacity: policy.Capacity, MaxFrame: 1 << 20, Deadline: policy.SendTimeout, Cleanup: policy.CleanupTimeout, Configuration: raw})
 		if err != nil {
@@ -282,7 +317,7 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		}
 		wg.Add(1)
 		go func() { defer wg.Done(); runnerErr <- runner.Run(workCtx) }()
-		consumerConfig := sarama.NewConfig()
+
 		consumerConfig.Consumer.Offsets.Initial = sarama.OffsetOldest
 		group, err := sarama.NewConsumerGroup(c.KafkaBrokers, "contest-standings-v1", consumerConfig)
 		if err != nil {
@@ -366,17 +401,4 @@ func finalizeLoop(ctx context.Context, store *postgres.Store, results *applicati
 	}
 }
 
-func ServeOutboxSender() error {
-	return outbox.ServeSender(os.Stdin, os.Stdout, 1<<20, func(raw json.RawMessage) (outbox.Transport, error) {
-		var brokers []string
-		if json.Unmarshal(raw, &brokers) != nil || len(brokers) == 0 {
-			return nil, outbox.ErrInvalid
-		}
-		c := sarama.NewConfig()
-		c.Net.DialTimeout = 5 * time.Second
-		c.Net.ReadTimeout = 10 * time.Second
-		c.Net.WriteTimeout = 10 * time.Second
-		c.Producer.Timeout = 10 * time.Second
-		return outbox.NewSaramaTransport(brokers, c)
-	})
-}
+func ServeOutboxSender() error { return kafkasender.Serve() }

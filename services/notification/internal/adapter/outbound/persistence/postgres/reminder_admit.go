@@ -42,7 +42,7 @@ func (h AdmissionClock) bounds(now, deadline time.Time) (time.Duration, error) {
 const admitInAppSQL = `SELECT inbox_id, admitted_at, cutoff FROM public.notification_admit_inapp(
  $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`
 
-// admitInApp is not wired into runtime execution. The dedicated pool only has
+// The dedicated pool only has
 // EXECUTE on the schema-six routine. The server performs the final admission.
 // A failed COMMIT response always requires recovery on the original fence.
 func admitInApp(ctx context.Context, writer *pgxpool.Pool, fact reminder.LogicalReminder, d entity.ReminderDecision, owner uuid.UUID, h AdmissionClock) (AdmissionResult, error) {
@@ -197,4 +197,26 @@ func (s *SerializedInApp) CommitAuthorized(ctx context.Context, b entity.Reminde
 		return zero, domain.ErrUnavailable
 	}
 	return *state.Outcome, nil
+}
+
+// AdmissionWriter obtains fresh trusted health for each serialized decision.
+// No default clock, pool or authority is selected.
+type AdmissionWriter struct {
+	Primary, Writer *pgxpool.Pool
+	Health          func(context.Context) (AdmissionClock, error)
+}
+
+func (w AdmissionWriter) AdmitDecision(ctx context.Context, fact reminder.LogicalReminder, d entity.ReminderDecision, owner uuid.UUID, cutoff time.Time) (entity.OutcomeEvidence, error) {
+	if w.Health == nil || d.Grant == nil {
+		return entity.OutcomeEvidence{}, domain.ErrUnapproved
+	}
+	health, err := w.Health(ctx)
+	if err != nil {
+		return entity.OutcomeEvidence{}, domain.ErrUnavailable
+	}
+	admission, err := NewSerializedInApp(w.Primary, w.Writer, fact, d, owner, health)
+	if err != nil {
+		return entity.OutcomeEvidence{}, err
+	}
+	return admission.CommitAuthorized(ctx, d.Binding, *d.Grant, cutoff)
 }

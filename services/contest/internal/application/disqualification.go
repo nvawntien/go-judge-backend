@@ -16,6 +16,7 @@ const RatingDisqualificationCaller = "contest-rating-eligibility"
 // Capability must explicitly resolve this cutoff/scope. Nil, failure and unknown
 // are NOT evidence that a capability is intentionally unimplemented.
 type DisqualificationCapabilitySource interface {
+	CoversCreation(domain.Metadata) bool
 	Capability(context.Context, domain.RatingEligibilityRequest) (string, error)
 }
 
@@ -78,6 +79,9 @@ func (d *Disqualifications) Snapshot(ctx context.Context, caller string, request
 			return err
 		}
 		if metadata == nil || metadata.DisqualificationPolicy == nil || !metadata.DisqualificationPolicy.RecordedAt.Equal(metadata.CreatedAt) {
+			return ErrUnavailable
+		}
+		if !d.capability.CoversCreation(*metadata) {
 			return ErrUnavailable
 		}
 		result, err = unsupportedDisqualificationEvidence(scope, metadata.DisqualificationPolicy)

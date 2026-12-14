@@ -88,3 +88,40 @@ func TestRatingPostgreSQLCompositeEligibilityApplicationRecovery(t *testing.T) {
 		t.Fatalf("duplicate effects applications=%d history=%d publications=%d", applications, histories, publications)
 	}
 }
+
+func TestStandardReleasePostgreSQL(t *testing.T) {
+	ctx, _, store, _, _ := newRatingFixture(t, 2)
+	release := application.UnsupportedRelease{Standard: true, Start: time.Now().UTC().Add(-24 * time.Hour), End: time.Now().UTC().Add(24 * time.Hour)}
+	apply := func(id string, r application.UnsupportedRelease) error {
+		provider := application.NewEligibilityProvider(compositeSQLAccounts{}, application.NewDisqualifications(store, r), r, application.UnsupportedFlags{Release: r})
+		_, err := application.NewRatings(store, newUUID, provider).Apply(ctx, id)
+		return err
+	}
+	legacy, _ := seedRatingContestPolicy(t, ctx, store, 2, nil, true)
+	if err := apply(legacy, release); !errors.Is(err, application.ErrUnavailable) {
+		t.Fatal("legacy application", err)
+	}
+	id, _ := seedRatingContestPolicy(t, ctx, store, 2, nil, true, release)
+	for _, contest := range []string{legacy, id} {
+		err := store.Transact(ctx, contest, func(base application.Tx) error {
+			tx := base.(application.MetadataTx)
+			m, err := tx.Metadata()
+			if err != nil {
+				return err
+			}
+			m.RatingReleaseID = "replaced"
+			return tx.SaveMetadata(*m)
+		})
+		if !errors.Is(err, application.ErrConflict) {
+			t.Fatal("release binding changed", err)
+		}
+	}
+	changed := release
+	changed.End = changed.End.Add(time.Second)
+	if err := apply(id, changed); !errors.Is(err, application.ErrUnavailable) {
+		t.Fatal("changed release", err)
+	}
+	if err := apply(id, release); err != nil {
+		t.Fatal(err)
+	}
+}

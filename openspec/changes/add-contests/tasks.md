@@ -20,12 +20,12 @@
 - [x] 3.3 Implement recoverable admission and integrate Submission's atomic submission/attempt/outbox path without changing practice judging or AttemptID fencing. Verify concurrent retry, delayed commit, closed window, membership and unavailable dependencies.
 - [x] 3.4 Implement deterministic live standings calculation under owner-confirmed ranking rules, using numeric IDs and trusted admission times. Verify ties, penalty verdicts, unsolved problems, input-order independence and window boundaries.
 - [x] 3.5 Implement durable attempt-aware judged projection, reconciliation and standings finalization with the existing outbox. Verify duplicate/stale/conflicting revisions, late verdicts, unfinished admissions and atomic completion publication.
-- [ ] 3.6 Complete Contest UI and end-to-end integration with the owners, exercise create/schedule/register/participate/judge/results/completion, and hand off actual tests, API/event dependencies, migrations, configuration and blockers. Keep unavailable Notification paths explicitly disabled.
+- [x] 3.6 Complete Contest UI and end-to-end integration with the owners, exercise create/schedule/register/participate/judge/results/completion, and hand off actual tests, API/event dependencies, migrations, configuration and blockers. Keep unavailable Notification paths explicitly disabled.
 
 ## 4. Leaderboard and rating follow-on
 
 - [x] 4.1 Implement M2-02 live leaderboard using existing realtime mechanisms after Contest contracts stabilize; verify reconnect/replay and no freeze, and integrate usable frontend with Codex3.
-- [ ] 4.2 Coordinate the specified Codeforces-style rating algorithm/eligibility contract, then implement M2-03 deterministic computation and contest-level at-most-once rating/history application. Initial rating 1500; preserve separate standings and combined completion facts.
+- [x] 4.2 Coordinate the specified Codeforces-style rating algorithm/eligibility contract, then implement M2-03 deterministic computation and contest-level at-most-once rating/history application. Initial rating 1500; preserve separate standings and combined completion facts.
 - [x] 4.3 Integrate ratings/history into profiles and contest results, and verify replay/concurrent completion and the full rated-contest journey without introducing new infrastructure.
 
 ## 5. Integrated local release
@@ -34,3 +34,4 @@
 - [x] 5.2 Verify one shared Worker budget with weighted dispatch, cancellation and idle borrowing in focused tests.
 - [ ] 5.3 Complete managed registration, approved F-22 eligibility and Notification joint delivery verification, independent review, hosted CI and authorized staging acceptance before archival.
 - [x] 5.4 Exercise the local starting-soon outbox scan for late registrations and verify broker acknowledgements separately from physical delivery.
+- [x] 5.5 Select reminder scheduling independently of delivery in the standard build. Use the shared Kafka mTLS profile for both standings and outbox publication.

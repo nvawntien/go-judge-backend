@@ -144,3 +144,21 @@ rating. Do not deploy the demo profile. Starting-soon facts use the existing sch
 pending ADR-0014 joint acceptance. Registration, standings-finalized and finished
 events are sent through the transactional outbox. Kafka publication alone
 does not establish receipt or delivery to an inbox.
+
+### Standard release
+
+Use the ordinary Contest and Problem builds. Set `CONTEST_RATING_AUTH_ADDRESS`
+to the private Auth RatingAccounts endpoint. Auth reads historical state with
+its scoped reader. A current visibility response cannot supply history.
+The release needs both `CONTEST_DQ_POLICY=unsupported-disqualification-release-v1`
+and `CONTEST_F22_POLICY=unsupported-f22-release-v1`. Supply approved canonical
+UTC instants in `CONTEST_POLICY_START` and `CONTEST_POLICY_END`. Both creation
+and the rating cutoff must fall inside that half-open interval. Creation
+binds the exact pair and interval. An older round, a changed interval or
+missing account history leaves a nonempty application pending. Preserve the
+original configuration through recovery. Stop using these policies when
+either capability is introduced.
+
+The standard scheduler additionally requires `CONTEST_REMINDER_FACTS=true`,
+the private authority, Kafka brokers and the shared `KAFKA_TLS_*` profile.
+Only Notification can select delivery. See the [managed component](../../infra/kubernetes/components/contest/README.md).

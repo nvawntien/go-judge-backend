@@ -98,3 +98,10 @@ application without introducing a new account/disqualification/anti-cheat author
 - **WHEN** an owning declaration explicitly marks a capability not implemented
 - **THEN** the empty-set policy applies only within its proven cutoff coverage and matching frozen scope
 - **AND** a failed lookup or introduced capability never falls back to that declaration
+
+### Requirement: Standard rating release binding
+The standard runtime SHALL compose historical Auth evidence with the approved deferred F-22 and disciplinary policies only for new contests with matching immutable creation and cutoff coverage.
+
+#### Scenario: Policy changed after creation
+- **WHEN** either policy or coverage differs from the creation binding or the binding is absent
+- **THEN** a nonempty application remains pending without changing standings, history or completion publications
