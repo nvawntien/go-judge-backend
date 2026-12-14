@@ -1,5 +1,3 @@
-//go:build learning_outbox
-
 package practice
 
 import (
@@ -8,17 +6,19 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"github.com/IBM/sarama"
-	"go-judge-system/pkg/contenttrack"
-	"go-judge-system/pkg/rbac"
-	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
-	"go-judge-system/services/learning/internal/application"
-	"go-judge-system/services/learning/internal/domain"
 	"os"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/IBM/sarama"
+	"go-judge-system/pkg/contenttrack"
+	"go-judge-system/pkg/rbac"
+	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
+	"go-judge-system/services/learning/internal/application/dto"
+	"go-judge-system/services/learning/internal/application/usecase/learning"
+	"go-judge-system/services/learning/internal/domain"
 )
 
 type testSession struct {
@@ -26,16 +26,26 @@ type testSession struct {
 	marked int
 }
 
+func (s *testSession) Claims() map[string][]int32 {
+	return map[string][]int32{submissionTopic: {0}}
+}
 func (s *testSession) Context() context.Context                    { return context.Background() }
 func (s *testSession) MarkMessage(*sarama.ConsumerMessage, string) { s.marked++ }
 
+type assignedBoth struct{ *testSession }
+
+func (s assignedBoth) Claims() map[string][]int32 {
+	return map[string][]int32{SubmissionTopic: {0}, QuizTopic: {0}}
+}
+
 type testClaim struct {
 	sarama.ConsumerGroupClaim
+	topic    string
 	messages chan *sarama.ConsumerMessage
 }
 
 func (c testClaim) Messages() <-chan *sarama.ConsumerMessage { return c.messages }
-func (c testClaim) Topic() string                            { return submissionTopic }
+func (c testClaim) Topic() string                            { return c.topic }
 func (c testClaim) Partition() int32                         { return 0 }
 
 func TestCreditCutover(t *testing.T) {
@@ -64,25 +74,25 @@ func TestCreditCutover(t *testing.T) {
 	ctx := context.Background()
 	store, err := postgres.NewCreditStore(db)
 	must(err)
-	svc := application.New(store)
-	staff := application.Actor{UserID: "author", Role: rbac.RoleModerator}
-	alice := application.Actor{UserID: userID, Role: rbac.RoleUser}
+	svc := learning.NewService(store)
+	staff := domain.Actor{UserID: "author", Role: rbac.RoleModerator}
+	alice := domain.Actor{UserID: userID, Role: rbac.RoleUser}
 	node := domain.Node{ID: "a", Reading: "Read", Title: "First", Practice: []domain.Item{{Kind: domain.Problem, ID: "17"}}}
-	d := application.Definition{ID: "r", Title: "R", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{node}}
+	d := dto.Definition{ID: "r", Title: "R", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{node}}
 	must(svc.Create(ctx, staff, d))
 	must(svc.MarkReading(ctx, alice, "r", "a", time.Now))
 	d.ID = "second"
 	must(svc.Create(ctx, staff, d))
 	rec := submission("42", "17", "accepted")
 	sum := sha256.Sum256([]byte(rec.value))
-	row := HistoryRow{1, rec.key, eventID, attemptID, []byte(rec.value), sum[:]}
-	h := Handler{Projection: application.NewPracticeProjection(store)}
+	row := HistoryRow{Position: 1, Key: rec.key, EventID: eventID, AttemptID: attemptID, Value: []byte(rec.value), Digest: sum[:]}
+	h := Handler{Projection: learning.NewPracticeProjection(store)}
 	session := new(testSession)
 	send := func(r record) error {
 		ch := make(chan *sarama.ConsumerMessage, 1)
 		ch <- &sarama.ConsumerMessage{Topic: r.topic, Key: []byte(r.key), Value: []byte(r.value)}
 		close(ch)
-		return h.ConsumeClaim(session, testClaim{messages: ch})
+		return h.ConsumeClaim(session, testClaim{topic: r.topic, messages: ch})
 	}
 	count := func(table string, want int) {
 		t.Helper()
@@ -100,7 +110,7 @@ func TestCreditCutover(t *testing.T) {
 			count(table, want)
 		}
 	}
-	if err := h.Projection.ApplySolved(ctx, userID, node.Practice[0]); !errors.Is(err, application.ErrForbidden) {
+	if err := h.Projection.ApplySolved(ctx, userID, node.Practice[0]); !errors.Is(err, domain.ErrForbidden) {
 		t.Fatalf("legacy solve on credit store returned %v, want forbidden", err)
 	}
 	effects(0)
@@ -127,19 +137,18 @@ func TestCreditCutover(t *testing.T) {
 		}
 		return nil, nil
 	}
-	pos, err := h.recover(ctx, 0)
-	must(err)
-	if pos != 1 {
-		t.Fatal(pos)
+	must(h.Setup(session))
+	if session.marked != 0 {
+		t.Fatal("history recovery marked a live offset")
 	}
 	effects(1)
 	var event string
 	must(db.QueryRow("SELECT event_id FROM learning_node_completions").Scan(&event))
 	store, err = postgres.NewCreditStore(db)
 	must(err)
-	h.Projection = application.NewPracticeProjection(store)
+	h.Projection = learning.NewPracticeProjection(store)
 	must(send(rec))
-	if !errors.Is(send(submission("42", "18", "accepted")), application.ErrConflict) || session.marked != 1 {
+	if !errors.Is(send(submission("42", "18", "accepted")), domain.ErrConflict) || session.marked != 1 {
 		t.Fatal("conflict advanced offset")
 	}
 	effects(1)
@@ -170,12 +179,101 @@ func TestCreditCutover(t *testing.T) {
 	count("outbox_publications", 2)
 	count("learning_practice_event_receipts", 2)
 	row.Position = 2
-	if pos, err = h.recover(ctx, 0); err == nil || pos != 0 {
+	if pos, err := h.recover(ctx, 0); err == nil || pos != 0 {
 		t.Fatal("gap skipped")
 	}
 	row.Position = 1
 	row.Digest = nil
-	if pos, err = h.recover(ctx, 0); err == nil || pos != 0 {
+	if pos, err := h.recover(ctx, 0); err == nil || pos != 0 {
 		t.Fatal("digest ignored")
+	}
+
+	// A committed Quiz result and a non-Contest solve are both required.
+	// The two owner contracts may reuse an attempt UUID across sources.
+	mixed := domain.Node{ID: "both", Reading: "Practice", Title: "Mixed", Practice: []domain.Item{
+		{Kind: domain.Problem, ID: "23"}, {Kind: domain.Quiz, ID: quizID},
+	}}
+	must(svc.Create(ctx, staff, dto.Definition{ID: "mixed", Title: "Mixed practice", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{mixed}}))
+	must(svc.Follow(ctx, alice, "mixed", true, time.Now))
+	must(svc.MarkReading(ctx, alice, "mixed", "both", time.Now))
+	check := func(solved, complete int) {
+		t.Helper()
+		views, err := svc.Continue(ctx, alice, time.Now)
+		must(err)
+		if len(views) != 1 || views[0].Completed != complete || len(views[0].Nodes) != 1 || views[0].Nodes[0].SolvedPractice != solved || (views[0].Next == nil) != (complete == 1) {
+			t.Fatalf("unexpected mixed progress: %+v", views)
+		}
+		count("outbox_publications", 2+complete)
+		count("learning_node_completions", 2+complete)
+	}
+	accepted := replace(t, submission("43", "23", "accepted"), eventID, "a1111111-1111-4111-8111-111111111113")
+	accepted = replace(t, accepted, attemptID, "c3333333-3333-4333-8333-333333333334")
+	contest := replace(t, accepted, "a1111111-1111-4111-8111-111111111113", "a1111111-1111-4111-8111-111111111114")
+	contest = replace(t, contest, "c3333333-3333-4333-8333-333333333334", "c3333333-3333-4333-8333-333333333335")
+	contest = replace(t, contest, `"track":"dsa"`, `"track":"dsa","contest_id":"`+contestID+`","admitted_at":"`+occurred+`"`)
+	must(send(contest))
+	check(0, 0)
+	correct := replace(t, quiz("true"), "beyond-leetcode", "dsa")
+	// Broker bytes have no authority without the matching private owner record.
+	owners := map[string]ReadPage{}
+	v := Verified{Projection: h.Projection, Owners: owners}
+	deliver := func(r record) error {
+		ch := make(chan *sarama.ConsumerMessage, 1)
+		ch <- &sarama.ConsumerMessage{Topic: r.topic, Key: []byte(r.key), Value: []byte(r.value)}
+		close(ch)
+		return v.ConsumeClaim(session, testClaim{topic: r.topic, messages: ch})
+	}
+	empty := func(context.Context, int64, int) ([]HistoryRow, error) { return nil, nil }
+	owners[SubmissionTopic] = empty
+	marked := session.marked
+	if !errors.Is(deliver(accepted), domain.ErrConflict) || session.marked != marked {
+		t.Fatal("unconfirmed broker record marked")
+	}
+	check(0, 0)
+	for _, r := range []record{accepted, correct} {
+		f, err := decode(r)
+		must(err)
+		sum := sha256.Sum256([]byte(r.value))
+		owners[r.topic] = func(_ context.Context, after int64, _ int) ([]HistoryRow, error) {
+			if after > 0 {
+				return nil, nil
+			}
+			return []HistoryRow{{Position: 1, Key: r.key, EventID: f.EventID, AttemptID: f.AttemptID, Value: []byte(r.value), Digest: sum[:]}}, nil
+		}
+	}
+	must(deliver(accepted))
+	check(1, 0)
+	if !errors.Is(deliver(replace(t, accepted, `"problem_id":23`, `"problem_id":24`)), domain.ErrConflict) || session.marked != marked+1 {
+		t.Fatal("forged body acknowledged")
+	}
+	// Reuse the first Submission event UUID. Receipts are scoped by owner.
+	before := session.marked
+	_, err = owner.Exec("REVOKE INSERT ON outbox_publications FROM credit_fixture")
+	must(err)
+	if deliver(correct) == nil || session.marked != before {
+		t.Fatal("failed quiz completion acknowledged")
+	}
+	check(1, 0)
+	_, err = owner.Exec("GRANT INSERT ON outbox_publications TO credit_fixture")
+	must(err)
+	must(deliver(correct))
+	check(2, 1)
+	store, err = postgres.NewCreditStore(db)
+	must(err)
+	svc = learning.NewService(store)
+	v.Projection = learning.NewPracticeProjection(store)
+	before = session.marked
+	must(v.Setup(assignedBoth{session}))
+	if session.marked != before {
+		t.Fatal("recovery marked live offset")
+	}
+	must(deliver(correct))
+	must(deliver(accepted))
+	check(2, 1)
+	count("learning_practice_event_receipts", 5)
+	other, err := svc.Read(ctx, domain.Actor{UserID: "b2222222-2222-4222-8222-222222222223", Role: rbac.RoleUser}, "mixed", time.Now)
+	must(err)
+	if other.Completed != 0 || other.Nodes[0].SolvedPractice != 0 || other.Followed {
+		t.Fatal("practice credit leaked across learners")
 	}
 }

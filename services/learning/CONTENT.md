@@ -4,7 +4,7 @@ This increment supplies original node readings for delivery-plan M2-05 (DSA)
 and the M2-11 Beyond LeetCode pilot, **OS basics**. It is a small set of staff
 authoring templates, not a separate library framework or an automatic seed.
 
-`internal/content.Templates()` returns fresh `application.Definition` values in
+`internal/content.Templates()` returns fresh `dto.Definition` values in
 stable order. Every call allocates independent node and prerequisite slices.
 All definitions have `Published: false`, no owner field, no Practice items, and
 no Resources links. Bodies contain original explanations, worked examples and

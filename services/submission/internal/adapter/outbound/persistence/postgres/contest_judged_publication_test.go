@@ -157,3 +157,64 @@ func TestContestJudgedPublicationRejectsYearZeroTimes(t *testing.T) {
 		}
 	}
 }
+
+func TestPracticeJudgedPublication(t *testing.T) {
+	registry, err := outbox.NewRegistry("submission-judged.v2", []outbox.Mapping{PracticeJudgedMapping()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	row := contestJudgedRow{
+		PracticeTrack: "dsa", SubmissionID: 101, UserID: uuid.NewString(), ProblemID: 42,
+		AttemptID: uuid.NewString(), AttemptRevision: 319, Status: "ACCEPTED", AttemptStatus: "ACCEPTED",
+		SubmittedAt: now.Add(-time.Minute), CompletedAt: now,
+	}
+	prepared, err := prepareContestJudged(context.Background(), registry, row, row.SubmissionID, row.AttemptID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records := prepared.Records()
+	if len(records) != 1 {
+		t.Fatal("expected one judged event")
+	}
+	record := records[0]
+	var event contestJudgedEnvelope
+	if err := json.Unmarshal(record.Input.Payload, &event); err != nil {
+		t.Fatal(err)
+	}
+	if event.ID != record.Fact.EventID || event.Data.AttemptID != row.AttemptID || event.Data.AttemptRevision != "319" || event.Data.Track != "dsa" || event.Data.Verdict != "accepted" || record.Input.Lane != ContestJudgedLane || record.Input.Destination != ContestJudgedTopic || record.Input.Type != ContestJudgedType {
+		t.Fatal("practice identity or mapping changed")
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(record.Input.Payload, &fields); err != nil {
+		t.Fatal(err)
+	}
+	raw := string(fields["data"])
+	if validateContestJudgedData(fields["data"]) == nil {
+		t.Fatal("legacy mapping accepted practice")
+	}
+	if strings.Contains(raw, "contest_id") || strings.Contains(raw, "admitted_at") {
+		t.Fatal("practice included contest metadata")
+	}
+	for _, suffix := range []string{`,"contest_id":null}`, `,"admitted_at":""}`, `,"contest_id":"` + uuid.NewString() + `"}`, `,"admitted_at":"2026-12-12T00:00:00Z"}`} {
+		if validateJudgedData([]byte(strings.TrimSuffix(raw, "}")+suffix)) != outbox.ErrInvalid {
+			t.Fatal("partial contest binding accepted")
+		}
+	}
+	for _, change := range []func(*contestJudgedRow){
+		func(r *contestJudgedRow) { r.PracticeTrack = "" },
+		func(r *contestJudgedRow) { r.PracticeTrack = "beyond_leetcode" },
+		func(r *contestJudgedRow) { r.AttemptStatus = "PENDING" },
+		func(r *contestJudgedRow) { r.Status = "WRONG_ANSWER"; r.AttemptStatus = r.Status },
+		func(r *contestJudgedRow) { r.OperationID = uuid.NewString() },
+		func(r *contestJudgedRow) { r.AttemptID = uuid.NewString() },
+		func(r *contestJudgedRow) { r.AttemptRevision = 0 },
+		func(r *contestJudgedRow) { r.SubmissionID++ },
+	} {
+		changed := row
+		change(&changed)
+		if _, err := changed.data(row.SubmissionID, row.AttemptID); err != outbox.ErrInvalid {
+			t.Fatal("ineligible practice fact prepared")
+		}
+	}
+}

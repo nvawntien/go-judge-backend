@@ -136,6 +136,8 @@ func (uc *createSubmissionUseCase) Execute(
 		attemptID,
 	)
 
+	submission.PracticeTrack = &problem.Track
+
 	err = uc.txManager.ExecuteInTx(ctx, func(txCtx context.Context) error {
 		return submissionwrite.Persist(txCtx, uc.submissionRepo, uc.attemptRepo, uc.judgePublisher, submission, problem.Slug)
 	})

@@ -3,6 +3,7 @@ package container
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -236,7 +237,11 @@ func ProvideAdminHandler(
 }
 
 func ProvideDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
-	return database.ConnectServiceDatabase(cfg, "submission", schema.SubmissionVersion)
+	version := schema.SubmissionVersion
+	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
+		version = 3
+	}
+	return database.ConnectServiceDatabase(cfg, "submission", version)
 }
 
 var InfrastructureProviderSet = wire.NewSet(

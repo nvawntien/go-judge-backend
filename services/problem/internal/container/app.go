@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"golang.org/x/sync/errgroup"
 	nethttp "net/http"
 	"os/signal"
 	"syscall"
@@ -19,6 +20,7 @@ import (
 )
 
 type App struct {
+	quizRelay         func(context.Context) error
 	Metrics           *metrics.Server
 	Config            *config.Config
 	Router            *http.Router
@@ -56,9 +58,18 @@ func (a *App) RunContext(ctx context.Context) error {
 	pkglogger.ServiceStarted(ctx, a.Logger, a.Router.Ready(), a.GRPC.Ready())
 	a.Router.SetupRoutes()
 
-	var runProducer func(context.Context) error
+	runProducer := a.quizRelay
 	if a.communityProducer != nil {
-		runProducer = a.communityProducer.Run
+		if a.quizRelay == nil {
+			runProducer = a.communityProducer.Run
+		} else {
+			runProducer = func(ctx context.Context) error {
+				group, ctx := errgroup.WithContext(ctx)
+				group.Go(func() error { return a.communityProducer.Run(ctx) })
+				group.Go(func() error { return a.quizRelay(ctx) })
+				return group.Wait()
+			}
+		}
 	}
 	return a.runServers(ctx, 10*time.Second, runProducer)
 }

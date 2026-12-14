@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"go-judge-system/pkg/outbox/kafkasender"
 	"io"
 	"net"
 	"os"
@@ -59,6 +60,12 @@ func newProblemServer(app *container.App, primary *gorm.DB, registry *metrics.Re
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--quiz-sender" {
+		if kafkasender.Serve() != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	if err := executeProblem(os.Args[1:], os.Stdin, os.Stdout, loadCommunityModeration, kafka.ConfigureTransport); err != nil {
 		// The supervised child's stdout carries frames only.
 		if len(os.Args) == 1 {
@@ -173,6 +180,11 @@ func runServer(loadModeration func(*config.Config) (*moderationBinding, error), 
 		return err
 	}
 
+	closePractice, err := server.app.ConfigureLearning(server.primary)
+	if err != nil {
+		return err
+	}
+	defer closePractice()
 	if err := server.withReservations(ctx, func(active context.Context) error { return server.runWithDigest(active, moderation, configure) }); err != nil && err != ctx.Err() {
 		return err
 	}

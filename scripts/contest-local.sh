@@ -4,22 +4,30 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
 dir=environment/.contest
+combined=false
+if [[ ${1:-} == --with-learning ]]; then
+  combined=true
+  dir=environment/.learning/competition
+  [[ -f environment/.learning/base.yml ]] || { echo 'Prepare and start Learning first.' >&2; exit 1; }
+fi
 mkdir -p "$dir"
-for f in postgres redis service; do
-  [[ -f environment/$f.env ]] || cp "environment/$f.env.example" "environment/$f.env"
-done
-(
-  unset JWT_ACCESS_SECRET
-  set -a
-  source environment/service.env
-  JWK_OUTPUT_PATH=envoy/symmetric.json go run envoy/gen_jwk.go
-)
+if ! "$combined"; then
+  for f in postgres redis service; do
+    [[ -f environment/$f.env ]] || cp "environment/$f.env.example" "environment/$f.env"
+  done
+  (
+    unset JWT_ACCESS_SECRET
+    set -a
+    source environment/service.env
+    JWK_OUTPUT_PATH=envoy/symmetric.json go run envoy/gen_jwk.go
+  )
+fi
 if [[ ! -f $dir/database.env ]]; then
   printf 'GOOSE_DBSTRING=postgres://contest_app:%s@postgres:5432/contest_db?sslmode=disable\n' "$(openssl rand -hex 24)" >"$dir/database.env"
 fi
 (
   source "$dir/database.env"
-  source environment/service.env
+  if "$combined"; then source environment/.learning/redis.env; else source environment/service.env; fi
   if [[ ! -f $dir/release.env ]]; then
     printf 'CONTEST_POLICY_START=%s\nCONTEST_POLICY_END=%s\n' "$(date -u +%FT%TZ)" "$(date -u -d '+30 days' +%FT%TZ)" >"$dir/release.env"
   fi
@@ -42,13 +50,45 @@ if [[ ! -s $dir/submission/cert.pem || ! -s $dir/auth/cert.pem || ! -s $dir/ca.p
     setfacl -m "u:$uid:r" "$target"/*.pem
   done
 fi
-python3 envoy/generate.py --contest --output-dir "$dir/envoy"
-chmod 644 "$dir/envoy/envoy.yaml"
-sed 's/container_name: judge_/container_name: contest_local_/;s/"8080:8080"/"127.0.0.1:8080:8080"/' docker-compose.yml >"$dir/base.yml"
+if "$combined"; then
+  python3 envoy/generate.py --learning --contest --output-dir "$dir/envoy"
+  chmod 644 "$dir/envoy/envoy.yaml"
+  sed -i 's@http://localhost:3000@http://127.0.0.1:3100@g' "$dir/envoy/envoy.yaml"
+  python3 - "$dir" <<'PYTHON'
+import sys, yaml
+from pathlib import Path
+d=Path(sys.argv[1])
+text=Path("environment/contest.compose.yml").read_text()
+overlay=yaml.safe_load(text.replace("environment/.contest",str(d)).replace('172.30.247.', '172.30.246.'))
+services=overlay['services']
+del services['problem-service']['build']
+del services['contest-service']['build']['args']
+env=services['contest-service']['environment']
+del env['CONTEST_LOCAL_UNSUPPORTED_F22_AND_DQ'],env['CONTEST_LOCAL_REMINDER_FACTS']
+env.update(CONTEST_DQ_POLICY='unsupported-disqualification-release-v1',
+           CONTEST_F22_POLICY='unsupported-f22-release-v1',CONTEST_REMINDER_FACTS='false')
+(d/'overlay.yml').write_text(yaml.safe_dump(overlay))
+PYTHON
+else
+  python3 envoy/generate.py --contest --output-dir "$dir/envoy"
+  chmod 644 "$dir/envoy/envoy.yaml"
+  sed 's/container_name: judge_/container_name: contest_local_/;s/"8080:8080"/"127.0.0.1:8080:8080"/' docker-compose.yml >"$dir/base.yml"
+fi
 if [[ ! -f $dir/auth.env ]]; then
   printf 'LOCAL_AUTH_RUNTIME_PASSWORD=%s\nLOCAL_AUTH_RATING_PASSWORD=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" >"$dir/auth.env"
 fi
-compose=(docker compose --env-file "$dir/auth.env" --project-directory "$PWD" -p contest -f "$dir/base.yml" -f environment/contest.compose.yml --profile dev --profile worker)
+if "$combined"; then
+  compose=(scripts/learning-local.sh --env-file "$dir/auth.env" -f "$dir/overlay.yml")
+  # Never select a different mapping on a retained registry.
+  [[ $("${compose[@]}" exec -T postgres sh -ec 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d submission_db -At' <<'SQL'
+SELECT NOT EXISTS (SELECT FROM outbox_streams WHERE mapping_version <> 'submission-judged.v2')
+ AND NOT EXISTS (SELECT FROM outbox_publications WHERE state <> 'PUBLISHED')
+ AND NOT EXISTS (SELECT FROM submissions WHERE status='PENDING');
+SQL
+  ) == t ]] || { echo 'Drain and reconcile the existing registry and pending submissions first.' >&2; exit 1; }
+else
+  compose=(docker compose --env-file "$dir/auth.env" --project-directory "$PWD" -p contest -f "$dir/base.yml" -f environment/contest.compose.yml --profile dev --profile worker)
+fi
 "${compose[@]}" up -d --wait postgres
 # Only provision the owning database and role. Goose owns the entire schema.
 (
@@ -79,6 +119,11 @@ GRANT SELECT ON auth_account_state_coverage, auth_account_state_facts, auth_rati
 GRANT INSERT ON auth_rating_account_snapshots TO auth_rating_reader;
 SQL
 ) | "${compose[@]}" exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d auth_db'
+if "$combined"; then
+  "${compose[@]}" build contest-migrate contest-service submission-service problem-service learning-service
+  "${compose[@]}" up -d --wait envoy judge-worker
+  exit
+fi
 "${compose[@]}" up -d --build
 "${compose[@]}" up -d --no-deps --force-recreate envoy
 if [[ ! -e $dir/accounts.json ]]; then

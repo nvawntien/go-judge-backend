@@ -5,14 +5,19 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"go-judge-system/services/learning/internal/application"
-	"go-judge-system/services/learning/internal/domain"
 	"time"
+
+	"go-judge-system/services/learning/internal/application/dto"
+	"go-judge-system/services/learning/internal/application/port/outbound"
+	"go-judge-system/services/learning/internal/domain"
 )
+
+var _ outbound.CreditTx = (*creditTx)(nil)
+var _ outbound.LearningRepository = (*creditStore)(nil)
 
 type enqueueCompletion func(context.Context, *sql.Tx, string, string, string, time.Time) error
 type creditStore struct {
-	*Store
+	outbound.LearningRepository
 	enqueue enqueueCompletion
 }
 type creditTx struct {
@@ -20,16 +25,16 @@ type creditTx struct {
 	enqueue enqueueCompletion
 }
 
-// Only the post-cutover composition provides CreditTx. Schema 1 keeps New.
-func (s *creditStore) Transact(ctx context.Context, f func(application.Tx) error) error {
-	return s.Store.Transact(ctx, func(base application.Tx) error {
+// Only the post-cutover composition provides CreditTx. Schema 1 keeps NewLearningRepository.
+func (s *creditStore) Transact(ctx context.Context, f func(outbound.LearningTx) error) error {
+	return s.LearningRepository.Transact(ctx, func(base outbound.LearningTx) error {
 		return f(&creditTx{base.(*transaction), s.enqueue})
 	})
 }
 
 func (t *creditTx) PutRoadmap(r domain.Roadmap) error {
 	old, err := t.Roadmap(r.ID)
-	if errors.Is(err, application.ErrNotFound) {
+	if errors.Is(err, domain.ErrNotFound) {
 		old.ID = r.ID
 	} else if err != nil {
 		return err
@@ -57,11 +62,11 @@ func (t *creditTx) PutRoadmap(r domain.Roadmap) error {
 		return err
 	}
 	if len(active) != len(old.Nodes) {
-		return application.ErrConflict
+		return domain.ErrConflict
 	}
 	for _, n := range old.Nodes {
 		if !active[n.ID] {
-			return application.ErrConflict
+			return domain.ErrConflict
 		}
 	}
 	if err = domain.ValidateNodeRevision(old, r, retired); err != nil {
@@ -87,7 +92,7 @@ func (t *creditTx) PutRoadmap(r domain.Roadmap) error {
 	return nil
 }
 
-func (t *creditTx) Seen(e application.Evidence) (bool, error) {
+func (t *creditTx) Seen(e dto.Evidence) (bool, error) {
 	var digest []byte
 	var matches bool
 	err := t.tx.QueryRowContext(t.ctx, `SELECT payload_sha256,user_id=$3 AND kind=$4 AND item_id=$5 AND attempt_id=$6 AND qualified=$7 FROM learning_practice_event_receipts WHERE source=$1 AND event_id=$2`, e.Source, e.EventID, e.UserID, e.Item.Kind, e.Item.ID, e.AttemptID, e.Qualified).Scan(&digest, &matches)
@@ -98,11 +103,11 @@ func (t *creditTx) Seen(e application.Evidence) (bool, error) {
 		return false, err
 	}
 	if !matches || !bytes.Equal(digest, e.Digest[:]) {
-		return false, application.ErrConflict
+		return false, domain.ErrConflict
 	}
 	return true, nil
 }
-func (t *creditTx) Record(e application.Evidence) error {
+func (t *creditTx) Record(e dto.Evidence) error {
 	_, err := t.tx.ExecContext(t.ctx, `INSERT INTO learning_practice_event_receipts(source,event_id,payload_sha256,user_id,kind,item_id,attempt_id,qualified) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, e.Source, e.EventID, e.Digest[:], e.UserID, e.Item.Kind, e.Item.ID, e.AttemptID, e.Qualified)
 	return err
 }

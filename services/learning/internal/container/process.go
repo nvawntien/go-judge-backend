@@ -17,12 +17,18 @@ import (
 	"github.com/redis/go-redis/v9"
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/config"
+	rpc "go-judge-system/pkg/grpc"
+	pkglogger "go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
+	pb "go-judge-system/pkg/pb/learning/v1"
 	"go-judge-system/pkg/schema"
+	"go-judge-system/services/learning/internal/adapter/outbound/catalog"
 	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
 )
 
 // ProcessConfig has no schema default. Codex1 allocation must precede deployment.
 type ProcessConfig struct {
+	PracticeTLS, Submission, Quiz, Brokers string
 	Server                                 Config
 	DatabaseURL, RedisURL, HealthAddr      string
 	CertificateFile, KeyFile, ClientCAFile string
@@ -44,10 +50,19 @@ func LoadProcessConfig(getenv func(string) string) (ProcessConfig, error) {
 	}
 	raw := getenv("LEARNING_SCHEMA_VERSION")
 	version, err := strconv.Atoi(raw)
-	if err != nil || version <= 0 || strconv.Itoa(version) != raw {
+	if err != nil || (version != 1 && version != 2) || strconv.Itoa(version) != raw {
 		return ProcessConfig{}, errors.New("allocated LEARNING_SCHEMA_VERSION is required")
 	}
 	c.Server.ExpectedSchemaVersion = version
+	if version == 2 {
+		c.PracticeTLS = getenv("LEARNING_PRACTICE_TLS_DIR")
+		c.Submission = getenv("LEARNING_SUBMISSION_HISTORY")
+		c.Quiz = getenv("LEARNING_QUIZ_HISTORY")
+		c.Brokers = getenv("KAFKA_BROKERS")
+		if c.PracticeTLS == "" || c.Submission == "" || c.Quiz == "" || c.Brokers == "" {
+			return ProcessConfig{}, errors.New("missing practice dependencies")
+		}
+	}
 	if _, err = HealthURL(c.HealthAddr); err != nil {
 		return ProcessConfig{}, err
 	}
@@ -114,8 +129,7 @@ func databaseConfig(dsn string) (*pgx.ConnConfig, error) {
 	return c, nil
 }
 
-// Run reuses NewServer. It never migrates, seeds, publishes, changes grants or
-// invents practice facts. Readiness covers the reading journey, not DemoB.
+// Run owns the listeners and the schema-2 practice group and completion relay.
 func Run(ctx context.Context, c ProcessConfig) error {
 	if c.Server.ExpectedSchemaVersion <= 0 {
 		return errors.New("allocated Learning schema version is required")
@@ -156,6 +170,17 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	}
 	// Only reads Auth-owned records; write TTL and signing remain Auth-owned.
 	revocations := auth.NewRedisLogoutAllIATStore(cache, config.JWTConfig{})
+	if c.Server.Metrics == nil {
+		c.Server.Metrics = metrics.New("learning-service")
+	}
+	if c.Server.ExpectedSchemaVersion == 2 {
+		owner, err := rpc.DialWorkload(c.Quiz, c.PracticeTLS)
+		if err != nil {
+			return err
+		}
+		defer owner.Close()
+		c.Server.Catalog = catalog.Client{Owner: pb.NewPracticeCatalogClient(owner)}
+	}
 	server, err := NewServer(startup, c.Server, db, revocations)
 	if err != nil {
 		return err
@@ -163,7 +188,15 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	if err = postgres.VerifyRuntimeRole(startup, db); err != nil {
 		return err
 	}
+	warm := make(chan struct{})
 	ready := func(check context.Context) error {
+		if c.Server.ExpectedSchemaVersion == 2 {
+			select {
+			case <-warm:
+			default:
+				return errors.New("practice recovery pending")
+			}
+		}
 		if err := schema.VerifyVersion(check, db, "learning_db", c.Server.ExpectedSchemaVersion); err != nil {
 			return err
 		}
@@ -172,7 +205,7 @@ func Run(ctx context.Context, c ProcessConfig) error {
 		}
 		return cache.Ping(check).Err()
 	}
-	health := &http.Server{Addr: c.HealthAddr, Handler: healthHandler(ready), ReadHeaderTimeout: time.Second, ReadTimeout: 2 * time.Second, WriteTimeout: 3 * time.Second, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 8 << 10}
+	health := &http.Server{Addr: c.HealthAddr, Handler: healthHandlerWithMetrics(ready, c.Server.Metrics), ReadHeaderTimeout: time.Second, ReadTimeout: 2 * time.Second, WriteTimeout: 3 * time.Second, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 8 << 10}
 	listen := net.ListenConfig{}
 	business, err := listen.Listen(startup, "tcp", server.Addr)
 	if err != nil {
@@ -188,9 +221,20 @@ func Run(ctx context.Context, c ProcessConfig) error {
 		return err
 	}
 	cancel()
-	done := make(chan error, 2)
+	done := make(chan error, 3)
+	count := 2
+	workers, shutdown := context.WithCancel(ctx)
+	defer shutdown()
+	if c.Server.ExpectedSchemaVersion == 2 {
+		count++
+		go func() { done <- runPractice(workers, c, db, warm) }()
+	}
 	go func() { done <- server.ServeTLS(business, "", "") }()
 	go func() { done <- health.Serve(probe) }()
+	// Both owned listeners are bound and startup dependencies have passed.
+	if c.Server.Logger != nil {
+		pkglogger.ServiceStarted(ctx, c.Server.Logger)
+	}
 	var serveErr error
 	received := 0
 	select {
@@ -198,6 +242,7 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	case serveErr = <-done:
 		received = 1
 	}
+	shutdown()
 	stop, finish := context.WithTimeout(context.Background(), 5*time.Second)
 	defer finish()
 	if server.Shutdown(stop) != nil {
@@ -206,17 +251,23 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	if health.Shutdown(stop) != nil {
 		health.Close()
 	}
-	for received < 2 {
+	for received < count {
 		<-done
 		received++
 	}
-	if serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
+	if ctx.Err() == nil && serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
 		return errors.New("Learning listener stopped unexpectedly")
 	}
 	return nil
 }
 func healthHandler(ready func(context.Context) error) http.Handler {
+	return healthHandlerWithMetrics(ready, nil)
+}
+func healthHandlerWithMetrics(ready func(context.Context) error, registry *metrics.Registry) http.Handler {
 	mux := http.NewServeMux()
+	if registry != nil {
+		mux.Handle("GET /metrics", registry.Handler())
+	}
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusOK)

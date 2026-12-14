@@ -125,3 +125,14 @@ snapshot and rating-input references. Trusted Admins have a paginated read path.
 Shared Outbox tables reuse pkg/outbox's owning table contract. Rating application,
 combined rating completion and new cross-service schema requirements remain
 separate; no Auth/Problem/Submission table is read directly by Contest.
+
+## Learning ownership
+
+The isolated Learning profile extends Problem through Goose 10 (Quiz attempts
+and original practice references), Submission through 3 (frozen practice track
+and original judged references) and Learning through 2. Each owner serializes
+its own history cursor inside the fact transaction. Learning stores a receipt
+keyed by source and event ID with the original SHA-256. The solve, completion
+for a stable internal node UUID and outgoing publication share the receipt
+transaction. Retirement prevents node ID reuse. Only the owner can read its
+tables. Schema changes run before service startup and require forward recovery.

@@ -127,3 +127,43 @@ The executable SHALL reuse NewServer and verify owning schema, non-owning DML-on
 #### Scenario: Unsafe process configuration
 - **WHEN** schema/configuration/role/TLS/revocation readiness is missing or the probe address is not literal loopback
 - **THEN** the process cannot activate its business listener and errors do not disclose configuration secrets
+
+### Requirement: Verified practice delivery and recovery
+In the practice profile, Learning SHALL recover original qualified facts through authenticated owner histories on assignment. A broker record alone SHALL NOT authorize a solve. The source, event, attempt, item and original payload digest SHALL agree. Learning SHALL commit the receipt, any new solve, newly satisfied node completions and their outbox publications atomically before acknowledging qualified deliveries.
+
+#### Scenario: Mixed practice after a restart
+- **WHEN** an eligible reading is marked done and its DSA Problem and Quiz receive an accepted non-Contest verdict and a correct evaluation from their owners
+- **THEN** both items count once, the node completes once and replay after restart creates no additional completion or publication
+
+#### Scenario: Missing or conflicting evidence
+- **WHEN** an owner page has a gap, a positive delivery has no matching original receipt or publication storage fails
+- **THEN** the failing delivery remains unacknowledged and no partial completion is committed
+
+### Requirement: Navigable practice references
+The learner UI SHALL use the visible Problem catalog to resolve a numeric ID to a slug, link Quiz IDs to their practice page and refresh progress from Learning after practice.
+
+#### Scenario: Returning to a reading
+- **WHEN** a learner returns from a practice page
+- **THEN** the reading shows server-confirmed progress and offers a refresh while owner events are pending
+
+### Requirement: Interactive branching progression
+Learning SHALL display each roadmap as a connected graph from its definition, show current server progress and recommendation, and allow staff to preview the same connections before publication.
+
+#### Scenario: Branch and merge
+- **WHEN** two available skills share a predecessor and a later skill requires both
+- **THEN** the learner can choose either branch and inspect the remaining prerequisites until the server unlocks the merge
+
+#### Scenario: Progress survives a new session
+- **WHEN** a learner returns from practice, reloads, or signs in again
+- **THEN** the graph and Continue Learning reflect the current personal projection without manufacturing completion
+
+### Requirement: Shared judging
+A combined runtime SHALL use one Submission consumer and preserve Contest context and ordinary practice credit isolation.
+
+#### Scenario: Official and ordinary accepted results
+- **WHEN** a Contest result and a practice result commit through the combined graph
+- **THEN** only the ordinary qualifying DSA result enters practice history and Contest judging remains attempt-aware
+
+#### Scenario: Author associates unavailable practice
+- **WHEN** an authorized author saves an invalid, hidden or missing practice reference in the interactive profile
+- **THEN** Learning refuses the write and preserves the prior definition without revealing any answer or hidden statement

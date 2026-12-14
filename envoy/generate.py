@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 JWT = "envoy.filters.http.jwt_authn"
 TYPE = "type.googleapis.com/envoy.extensions.filters.http."
 PORTS = {"auth-service": 8081, "problem-service": 8082, "submission-service": 8083,
-         "website": 3000, "minio": 9000, "notification-service": 8084, "contest-service": 8085}
+         "website": 3000, "minio": 9000, "notification-service": 8084, "contest-service": 8085, "learning-service": 8086}
 
 
 def metadata_permission(namespace, path, value):
@@ -49,15 +49,18 @@ def cluster(name, production=False):
             "lb_policy": "ROUND_ROBIN", "load_assignment": {"cluster_name": name,
             "endpoints": [{"lb_endpoints": [{"endpoint": {"address": {"socket_address": {
                 "address": "contest-gateway-upstream" if name == "contest-service" and not production else name, "port_value": PORTS[name]}}}}]}]}}
-    if name == "notification-service":
+    if name in ("learning-service", "notification-service"):
+        cert = "/etc/learning/cert.pem" if name == "learning-service" else "/etc/envoy/secrets/notification-gateway/tls.crt"
+        key = "/etc/learning/key.pem" if name == "learning-service" else "/etc/envoy/secrets/notification-gateway/tls.key"
+        ca = "/etc/learning/ca.pem" if name == "learning-service" else "/etc/envoy/secrets/notification-upstream/ca.crt"
         result["transport_socket"] = {"name": "envoy.transport_sockets.tls", "typed_config": {
             "@type": "type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext",
-            "sni": "notification-service", "common_tls_context": {
+            "sni": name, "common_tls_context": {
                 "tls_params": {"tls_minimum_protocol_version": "TLSv1_2"},
-                "tls_certificates": [{"certificate_chain": {"filename": "/etc/envoy/secrets/notification-gateway/tls.crt"},
-                                      "private_key": {"filename": "/etc/envoy/secrets/notification-gateway/tls.key"}}],
-                "validation_context": {"trusted_ca": {"filename": "/etc/envoy/secrets/notification-upstream/ca.crt"},
-                    "match_typed_subject_alt_names": [{"san_type": "DNS", "matcher": {"exact": "notification-service"}}]}}}}
+                "tls_certificates": [{"certificate_chain": {"filename": cert},
+                                      "private_key": {"filename": key}}],
+                "validation_context": {"trusted_ca": {"filename": ca},
+                    "match_typed_subject_alt_names": [{"san_type": "DNS", "matcher": {"exact": name}}]}}}}
     return result
 
 
@@ -85,7 +88,7 @@ def access_logs():
         for level, filter_ in branches]
 
 
-def build(production=False, notifications=False, *, contest=False, membership=False, quiz_moderation=False):
+def build(production=False, notifications=False, *, contest=False, membership=False, quiz_moderation=False, learning=False):
     features = {None}
     if contest:
         features.add("contest")
@@ -93,6 +96,8 @@ def build(production=False, notifications=False, *, contest=False, membership=Fa
         features.add("notifications")
     if membership:
         features.add("membership")
+    if learning:
+        features.add("learning")
     if quiz_moderation:
         features.add("quiz-moderation")
     inventory = [item for item in json.loads((ROOT / "routes.json").read_text())
@@ -159,7 +164,7 @@ def build(production=False, notifications=False, *, contest=False, membership=Fa
     untrusted_headers = ("x-user-id", "x-role", "x-username", "x-token-iat", "x-token-exp", "x-client-ip",
                          "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-real-ip", "forwarded")
     premium_header = ""
-    if membership:
+    if membership or learning:
         untrusted_headers += ("x-user-premium-until",)
         # Match auth.ParsePremiumUntil. JWT header mapping coerces numeric scalars to strings.
         premium_header = '''  local premium = jwt and jwt.verified and jwt.verified.premium_until
@@ -223,6 +228,8 @@ end
 '''}}},
                {"name": "envoy.filters.http.router", "typed_config": {"@type": TYPE + "router.v3.Router"}}]}
     names = ["auth-service", "problem-service", "submission-service"]
+    if learning:
+        names.append("learning-service")
     if contest:
         names.append("contest-service")
     if production:
@@ -242,12 +249,13 @@ def main():
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--contest", action="store_true", help="Render Contest routes")
     parser.add_argument("--notifications", action="store_true", help="Render default-off Notification routes with verified mTLS upstream")
+    parser.add_argument("--learning", action="store_true", help="Enable Learning and Quiz practice")
     parser.add_argument("--membership", action="store_true", help="Render default-off Membership routes and verified premium expiry")
     parser.add_argument("--quiz-moderation", action="store_true", help="Render default-off S2 Quiz authoring and moderation routes")
     parser.add_argument("--output-dir", type=Path, default=ROOT, help="Destination for rendered bootstraps/inventory")
     args = parser.parse_args()
     output_dir = args.output_dir.resolve()
-    if (args.contest or args.notifications or args.membership or args.quiz_moderation) and output_dir == ROOT:
+    if (args.contest or args.notifications or args.membership or args.learning or args.quiz_moderation) and output_dir == ROOT:
         parser.error("Feature profiles require a separate --output-dir")
     if not args.check:
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -255,7 +263,7 @@ def main():
         path = output_dir / ("envoy.prod.yaml" if production else "envoy.yaml")
         output = "# Generated by envoy/generate.py; edit routes.json, edge.lua or generate.py.\n" + yaml.safe_dump(
             copy.deepcopy(build(production, args.notifications, contest=args.contest, membership=args.membership,
-                                quiz_moderation=args.quiz_moderation)), sort_keys=False, width=110)
+                                quiz_moderation=args.quiz_moderation, learning=args.learning)), sort_keys=False, width=110)
         if args.check:
             if not path.exists() or path.read_text() != output:
                 raise SystemExit(f"Stale generated configuration: {path}")

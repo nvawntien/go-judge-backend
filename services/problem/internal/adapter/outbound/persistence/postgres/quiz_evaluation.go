@@ -18,6 +18,7 @@ import (
 // QuizEvaluation is dormant owning-primary persistence. The candidate schema
 // must be installed by its owner; this constructor runs no DDL or registration.
 type QuizEvaluation struct {
+	capture  bool
 	primary  *sql.DB
 	registry *shared.Registry
 	store    *outboxstore.Store
@@ -136,6 +137,7 @@ type quizAttemptTx struct {
 	quizID, contentID, attemptID string
 	active                       bool
 	failed                       error
+	qualifyingAttempt            string
 }
 
 func (t *quizAttemptTx) check(ctx context.Context) error {
@@ -195,6 +197,11 @@ func (s *QuizEvaluation) WithQuiz(ctx context.Context, id string, fn func(quiz.A
 	}
 	if ctx.Err() != nil {
 		return quiz.ErrUnavailable
+	}
+	if s.capture && t.qualifyingAttempt != "" {
+		if err = captureQualifiedQuiz(ctx, tx, t.qualifyingAttempt); err != nil {
+			return quiz.ErrUnavailable
+		}
 	}
 	return quizStorageError(ctx, tx.Commit())
 }
@@ -314,5 +321,10 @@ func (t *quizAttemptTx) InsertAttemptAndEnqueue(ctx context.Context, r quiz.Rece
 	if err = t.owner.store.Enqueue(ctx, t.tx, prepared); err != nil {
 		return quiz.ErrUnavailable
 	}
+	if t.owner.capture && r.Correct && r.Track == contenttrack.DSA {
+		t.qualifyingAttempt = r.AttemptID
+	}
 	return quizStorageError(ctx, nil)
 }
+
+func (s *QuizEvaluation) Publications() shared.Store { return s.store }

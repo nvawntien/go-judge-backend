@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { SkillTree, levels } from '../src/features/learning/SkillTree';
 import { act, createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { LearningJourney, ContinueLearning } from '../src/features/learning/LearningJourney';
@@ -394,4 +395,79 @@ it('rejects locked content, wrong identities, malformed counts and unsafe path I
   const count = fetchMock.mock.calls.length;
   await expect(learningApi.roadmap(false, '../admin', {})).rejects.toThrow();
   expect(fetchMock).toHaveBeenCalledTimes(count);
+});
+
+it('links practice to the visible Problem slug and the owner quiz ID', async () => {
+  const original = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation(async (input, init) => {
+    const path = url(input).pathname;
+    if (path === '/api/v1/problems')
+      return response({
+        items: [{ id: 17, slug: 'sum', title: 'Sum' }],
+        total: 1,
+        page: 1,
+        limit: 50,
+      });
+    if (path.endsWith('/nodes/arrays'))
+      return response({
+        ...summary,
+        total_practice: 2,
+        content: {
+          ...content,
+          practice: [
+            { kind: 'problem', id: '17' },
+            { kind: 'quiz', id: 'quiz-1' },
+          ],
+        },
+      });
+    return original(input, init);
+  });
+  view = await renderReact(createElement(LearningJourney, { id: 'dsa-start', nodeId: 'arrays' }));
+  expect(view.container.querySelector('a[href="/problems/sum"]')?.textContent).toBe('Solve Sum');
+  expect(view.container.querySelector('a[href="/quizzes/quiz-1"]')?.getAttribute('rel')).toBe(
+    'noopener noreferrer',
+  );
+});
+
+it('lays out branches in author order and explains an incomplete merge', async () => {
+  const nodes = [
+    {
+      ...summary,
+      id: 'merge',
+      title: 'Merge',
+      eligible: false,
+      locked: true,
+      prerequisites: ['a', 'b'],
+    },
+    { ...summary, id: 'b', title: 'Branch B', reading_done: true, prerequisites: ['root'] },
+    { ...summary, id: 'root', title: 'Root', complete: true },
+    { ...summary, id: 'a', title: 'Branch A', complete: true, prerequisites: ['root'] },
+  ];
+  expect(levels(nodes)?.map((row) => row.map((n) => n.id))).toEqual([
+    ['root'],
+    ['b', 'a'],
+    ['merge'],
+  ]);
+  expect(levels([{ ...summary, prerequisites: ['missing'] }])).toBeNull();
+  expect(levels([{ ...summary, prerequisites: ['arrays'] }])).toBeNull();
+  view = await renderReact(
+    createElement(SkillTree, {
+      roadmap: {
+        ...roadmap,
+        track: 'dsa',
+        access: 'full',
+        nodes,
+        total: 4,
+        completed: 2,
+        next: nodes[1],
+      },
+    }),
+  );
+  expect(view.container.querySelectorAll('svg path')).toHaveLength(4);
+  expect(view.container.querySelector('a[data-next="true"]')?.textContent).toContain('In progress');
+  expect(view.container.querySelector('a[href$="/merge"]')).toBeNull();
+  await act(async () => view!.container.querySelector('button')!.click());
+  expect(view.container.querySelector('[role="status"]')?.textContent).toContain(
+    'Complete Branch B to unlock',
+  );
 });

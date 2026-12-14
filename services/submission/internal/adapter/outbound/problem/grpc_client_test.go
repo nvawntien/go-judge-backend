@@ -151,3 +151,11 @@ func TestMetadataMixedVersionClassification(t *testing.T) {
 		}
 	}
 }
+
+func TestMetadataRejectsForeignPracticeTrack(t *testing.T) {
+	client := &fakeProblemServiceClient{response: &problemv1.GetProblemResponse{ProblemId: 43, Title: "Foreign", Slug: "foreign", Track: "dsa"}}
+	_, err := NewGRPCProblemReader(client, time.Second).GetProblem(context.Background(), 42, dto.ProblemActor{UserID: "user-1", Role: rbac.RoleUser})
+	if err != domain.ErrProblemServiceUnavailable {
+		t.Fatalf("foreign metadata: %v", err)
+	}
+}

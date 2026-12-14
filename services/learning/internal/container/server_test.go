@@ -143,7 +143,7 @@ func TestCompositionRejectsMissingAllocationTLSAndUnverifiedSchema(t *testing.T)
 		t.Fatal(err)
 	}
 	db.Close()
-	valid := Config{Addr: "127.0.0.1:0", ExpectedSchemaVersion: 42, GatewayURI: "spiffe://astracode/gateway", TLS: &tls.Config{Certificates: []tls.Certificate{cert}, ClientCAs: pool, ClientAuth: tls.RequireAndVerifyClientCert}}
+	valid := Config{Addr: "127.0.0.1:0", ExpectedSchemaVersion: 1, GatewayURI: "spiffe://astracode/gateway", TLS: &tls.Config{Certificates: []tls.Certificate{cert}, ClientCAs: pool, ClientAuth: tls.RequireAndVerifyClientCert}}
 	for _, name := range []string{"unallocated", "no-tls", "unverified-client", "no-revocations", "unverified-schema"} {
 		t.Run(name, func(t *testing.T) {
 			cfg := valid
@@ -254,10 +254,10 @@ func (r *startupRows) Next(dst []driver.Value) error {
 
 func TestConstructionVerifiesOwningSchemaBeforeProvidingBoundedServer(t *testing.T) {
 	cert, pool := testCertificate(t)
-	cfg := Config{Addr: "127.0.0.1:0", ExpectedSchemaVersion: 42, GatewayURI: "spiffe://astracode/gateway", TLS: &tls.Config{Certificates: []tls.Certificate{cert}, ClientCAs: pool, ClientAuth: tls.RequireAndVerifyClientCert}}
+	cfg := Config{Addr: "127.0.0.1:0", ExpectedSchemaVersion: 1, GatewayURI: "spiffe://astracode/gateway", TLS: &tls.Config{Certificates: []tls.Certificate{cert}, ClientCAs: pool, ClientAuth: tls.RequireAndVerifyClientCert}}
 	for _, name := range []string{"verified", "wrong-database", "wrong-version", "missing-columns", "cancelled"} {
 		t.Run(name, func(t *testing.T) {
-			probe := &startupProbe{database: "learning_db", version: 42}
+			probe := &startupProbe{database: "learning_db", version: 1}
 			switch name {
 			case "wrong-database":
 				probe.database = "auth_db"

@@ -1,9 +1,56 @@
-# Learning reading runtime handoff
+# Learning runtime
 
-This process reuses the accepted NewServer, PostgreSQL/application/HTTP stack and
-Auth revocation reader. It starts no seeding, publication or practice consumer.
-Demo A source fixtures are separate from official migration and deployed/browser
-acceptance. Task2.1/2.2/2.3 remain open until their full evidence exists.
+## Local browser demo
+
+Use a fresh local Docker project named learning. Requires Go 1.25.8, Docker
+Compose, OpenSSL, setfacl, Python with PyYAML and requests, and Node 22.
+The standard Judge sandbox still requires privileged execution. Run at the
+repository root in a dedicated checkout with the default local environment.
+
+```bash
+export GOTOOLCHAIN=go1.25.8
+scripts/learning-local.sh prepare
+scripts/learning-local.sh build
+scripts/learning-local.sh start
+python3 scripts/learning-seed.py
+cd website
+npm ci
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8180 npm run dev -- --hostname 127.0.0.1 --port 3100
+```
+
+Open http://127.0.0.1:3100/library. The mode-0600 file
+`environment/.learning/accounts.json` contains synthetic logins. Use
+`lesson_user` for the first journey and `lesson_guest` for a fresh second
+account. Staff can edit the roadmap at /admin/learning. The script uses local
+Auth and MailHog, promotes only the fixture author and publishes a real
+Problem and roadmap. The Quiz setup uses the Problem test fixture with
+synthetic admission and an owning moderation transaction. It creates no
+answers, verdicts or progress.
+
+For a fresh lesson_user, run the browser check in a second terminal. It submits
+a solution to the isolated Judge. Screenshots stay under environment/.learning.
+
+```bash
+npm install --prefix environment/.learning/browser playwright@1.57.0
+environment/.learning/browser/node_modules/.bin/playwright install chromium
+NODE_PATH="$PWD/environment/.learning/browser/node_modules" node scripts/learning-browser.cjs
+```
+
+Use `scripts/learning-local.sh down` to stop this project while retaining data.
+Prepare creates isolated, 30-day local test identities. Run it only with the
+project stopped. No staging credentials or managed deployment are involved.
+
+## Runtime profiles
+
+Schema 1 runs reading only. Schema 2 adds the shared completion outbox and
+practice consumer. The local helper stages the optional migrations-learning
+files with each owning Goose chain on a fresh database. Use Problem 10,
+Submission 3 and Learning 2 together. Existing registries require a quiesced
+cutover before adopting the practice profile. See the
+[owner contract](../../openspec/changes/add-learning-roadmaps/contracts/submission-practice.md).
+The local broker is isolated. Private owner histories use mTLS and supply all
+solved-item authority. Managed use requires separate authenticated Kafka
+configuration, workload authorization and release integration.
 
 Build from the repository root:
 
@@ -14,15 +61,18 @@ existing pinned Go1.25.8/scratch pattern produces /app/learning and /app/healthc
 running UID/GID65532. Codex2 owns image publication/registration and GitOps.
 Supply the existing VERSION/COMMIT_SHA/BUILD_TIME/SOURCE_DATE_EPOCH build arguments.
 Release uses the same immutable CI image digest verified on staging; a local
-review tag is not a release artifact. No shared workflow, Compose, Kubernetes,
-gateway or Terraform file is changed.
+review tag is not a release artifact.
 
-Required process inputs (no production defaults):
+Schema 2 also requires LEARNING_PRACTICE_TLS_DIR, LEARNING_SUBMISSION_HISTORY,
+LEARNING_QUIZ_HISTORY and KAFKA_BROKERS. Both owners pin LEARNING_HISTORY_CALLER_URI
+and bind LEARNING_HISTORY_LISTEN on the private network.
+
+Required process inputs
 
 | Environment name | Requirement |
 |---|---|
 | LEARNING_DATABASE_URL | Owning learning_db, DML-only runtime login. Remote primary/fallbacks require verified TLS; mount the database CA referenced by the DSN. |
-| LEARNING_SCHEMA_VERSION | Exact official version allocated/promoted by Codex1. Codex1 allocated00001 in issue135 comment7644713847; official SQL promotion/enrollment is still Codex1-owned. Supply1 only after that official chain is available. |
+| LEARNING_SCHEMA_VERSION | Pin 1 for reading or 2 for practice after the matching Goose migrations. |
 | LEARNING_REDIS_URL | Existing Auth revocation Redis/database; read the existing logout-all namespace. No alternate TTL or writer. |
 | LEARNING_LISTEN_ADDR | Codex2-assigned private business TLS bind host/port. |
 | LEARNING_HEALTH_ADDR | Separate literal loopback host/port; no business API is mounted here. |
@@ -57,14 +107,13 @@ Health and readiness:
 - Startup dependency/listen deadline is5s; business header/read/write limits are
   3s/10s/10s, request context5s. SIGTERM/SIGINT drains both servers within5s then
   forces connection close. Allow a platform termination grace greater than5s.
-- Readiness currently establishes reading-runtime availability, not Practice/Demo B.
+- Schema 2 also waits for initial owner recovery before readiness.
 
 Migration and rollback:
 
-Promote the existing Goose candidate only after Codex1 allocation and run that
-official chain before this image. Repeat-up and actual allocated-schema readiness
-must be verified separately. The local process fixture stages the candidate under
-a synthetic filename and is explicitly **not** that official evidence.
+Apply the official Learning Goose chain before starting the image. Verify the
+target version and grants on the actual database. The credit storage draft is
+excluded from the reading process.
 Retained definitions/progress/solved facts make Down refuse atomically. Roll back
 only to a source/image compatible with the retained allocated schema; keep the
 database and use a forward migration fix when needed. For the first rollout, if
@@ -78,7 +127,24 @@ Source smoke:
 
 The disposable fixture verifies the unchanged HTTP journey and R01–R03, DML-role
 rejection, and a running-process mTLS reading journey/restart/revocation using
-real PG/Redis. Its explicitly synthetic candidate ledger is not official
-allocation or production activation. Source tests do not establish browser/S2
-acceptance. Deployed Demo A and full mixed-practice Demo B must be recorded
-separately with owners' actual schema/routes/events/history/outbox and real IDs.
+real PostgreSQL and Redis. Use `--credit` for the separate mixed-practice
+fixture. Deployment still requires managed schema, route, history, outbox and
+browser checks with actual owner inputs.
+
+## Combined local stack
+
+After starting the isolated Learning project and seeding fixtures, run
+`scripts/contest-local.sh --with-learning` from the repository root. This
+selects standard builds, a separate local competition network and the same
+Learning project on port 8180. It keeps one Submission result consumer,
+one Judge worker and the v2 registry. The independent Contest project on
+8080 is unaffected. The combined helper refuses legacy streams, outstanding
+publications or pending submissions. Never manually edit mapping versions.
+Use the owner drain and mapping procedure before adopting a retained registry.
+The local combined profile leaves reminder delivery disabled.
+
+Explore /library/algorithm-paths and /admin/learning/edit/algorithm-paths.
+Preview a fork, select an eligible branch and complete both prerequisites to
+open the practice node. The title names the intended level and goal. Staff
+can edit them in the existing definition. Problem verifies public references
+over the private workload channel before interactive writes.

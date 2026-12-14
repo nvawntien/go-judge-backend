@@ -23,11 +23,19 @@ import (
 	"gorm.io/gorm"
 )
 
+// PracticeEvidence is supplied only after the owning schema and v2 registry
+// cutover. Reuse the existing cooldown and authenticated Problem metadata.
+type PracticeEvidence struct {
+	Problems outbound.ProblemReader
+	Cooldown outbound.SubmissionCooldown
+}
+
 // ContestParticipationDependencies is an explicit boot opt-in. Admission and
 // Problems must be authenticated owning-authority adapters. This package provides
 // no native transport, permissive substitute, schema installation or topic setup.
 // Practice is the existing use case and retains its original publisher/read path.
 type ContestParticipationDependencies struct {
+	Evidence  *PracticeEvidence
 	Practice  userinbound.CreateSubmissionUseCase
 	Admission outbound.ContestAdmissionClient
 	Problems  outbound.ContestProblemReader
@@ -42,6 +50,7 @@ type ContestParticipationDependencies struct {
 // ContestParticipation exposes private application seams only. Native adapters
 // must still authenticate the exact workload/method before invoking them.
 type ContestParticipation struct {
+	History          *postgres.PracticeHistory
 	Operations       *contestusecase.Operations
 	Finalization     *contestusecase.FinalizationSnapshots
 	Submit           userinbound.CreateSubmissionUseCase
@@ -56,7 +65,7 @@ type ContestParticipation struct {
 // Participation requires the promoted Contest and shared-outbox schema;
 // the default graph never queries either schema for practice/result processing.
 func NewContestParticipation(primary *gorm.DB, normalTopic string, deps ContestParticipationDependencies, log *zap.Logger) (*ContestParticipation, error) {
-	if primary == nil || missingContestPort(deps.Practice) || missingContestPort(deps.Admission) || missingContestPort(deps.Problems) || deps.ContestJobTopic == "" {
+	if primary == nil || (deps.Evidence == nil && missingContestPort(deps.Practice)) || missingContestPort(deps.Admission) || missingContestPort(deps.Problems) || deps.ContestJobTopic == "" {
 		return nil, fmt.Errorf("contest participation requires primary, practice, authority ports and Contest job topic")
 	}
 	if missingContestPort(deps.EventHub) {
@@ -73,8 +82,23 @@ func NewContestParticipation(primary *gorm.DB, normalTopic string, deps ContestP
 		return nil, err
 	}
 	submissions := postgres.NewSubmissionRepository(primary)
+	mapping := postgres.ContestJudgedMapping()
+	version := "submission-contest-judged.v1"
+	newPublisher := postgres.NewContestJudgedPublisher
+	if deps.Evidence != nil {
+		if missingContestPort(deps.Evidence.Problems) || missingContestPort(deps.Evidence.Cooldown) {
+			return nil, fmt.Errorf("practice evidence requires authenticated metadata and the submission cooldown")
+		}
+		submissions = postgres.NewSubmissionRepositoryWithPracticeTrack(primary)
+		mapping = postgres.PracticeJudgedMapping()
+		version = "submission-judged.v2"
+		newPublisher = postgres.NewPracticeAwareJudgedPublisher
+	}
 	attempts := postgres.NewSubmissionAttemptRepository(primary)
 	tx := postgres.NewTransactionManager(primary)
+	if deps.Evidence != nil {
+		deps.Practice = ProvideCreateSubmissionUseCase(submissions, tx, publisher, attemptid.NewUUIDAttemptIDGenerator(), deps.Evidence.Problems, deps.Evidence.Cooldown, log, attempts)
+	}
 	operations := contestusecase.NewOperations(postgres.NewContestOperationRepository(primary), tx, submissions, attempts, publisher, attemptid.NewUUIDAttemptIDGenerator(), deps.Problems, deps.Admission)
 	graph := &ContestParticipation{
 		Operations:   operations,
@@ -82,7 +106,10 @@ func NewContestParticipation(primary *gorm.DB, normalTopic string, deps ContestP
 		Submit:       userusecase.NewCreateSubmissionWithContestUseCase(deps.Practice, operations),
 		jobOutbox:    jobs,
 	}
-	graph.JudgedRegistry, err = sharedoutbox.NewRegistry("submission-contest-judged.v1", []sharedoutbox.Mapping{postgres.ContestJudgedMapping()})
+	if deps.Evidence != nil {
+		graph.History = postgres.NewPracticeHistory(primary)
+	}
+	graph.JudgedRegistry, err = sharedoutbox.NewRegistry(version, []sharedoutbox.Mapping{mapping})
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +117,7 @@ func NewContestParticipation(primary *gorm.DB, normalTopic string, deps ContestP
 	if err != nil {
 		return nil, err
 	}
-	judged := postgres.NewContestJudgedPublisher(graph.JudgedStore, graph.JudgedRegistry)
+	judged := newPublisher(graph.JudgedStore, graph.JudgedRegistry)
 	graph.ApplyJudgeResult = resultusecase.NewApplyJudgeResultUseCaseWithJudgedPublisher(submissions, postgres.NewSubmissionResultRepository(primary), tx, deps.EventHub, log, deps.Metrics, judged, attempts)
 	return graph, nil
 }

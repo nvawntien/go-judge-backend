@@ -110,8 +110,10 @@ authoring, reading and practice when the ledger is officially enabled. Stop
 schema 1 writers before cutover. Reverting to a writer unaware of identities
 would violate retirement guarantees. Preserve data and use a forward fix.
 
-The learning_outbox build tag isolates the binding until shared pkg/outbox
-lands on develop. The binding uses the existing Registry and PostgreSQL Enqueue
+Shared pkg/outbox is now on develop. Compile the credit store in the standard
+build and keep schema 1 on the reading store until ledger cutover. Verify mixed
+problem and quiz completion on disposable PostgreSQL, including replay and
+rollback. The binding uses the existing Registry and PostgreSQL Enqueue
 on the same sql.Tx. No local relay or alternate event schema. The proposed
 registry learning-completion-v1 uses roadmap-node, node-progress, UUID subject
 and astracode.learning.events. Reserve it with the shared registry owner.
@@ -148,3 +150,60 @@ preserves the proposed split without allocating a credit migration. Preserved ac
 initial bytes: Up/repeat-Up, empty Down/reapply, retained-data Down refusal
 and unchanged ledger, plus TestLearningPostgres race execution without skips.
 It does not establish credit cutover or staged runtime readiness.
+
+## Owner-directed HTTP architecture correction
+NON-BREAKING internal extraction follows the existing Auth, Problem and Submission handler packages. Learning's named handlers and typed DTOs move under inbound/http/handler; router.go composes routes and shared middleware. The configured logger is injected at container.Config.Logger, with shared release logging as the runtime default. Shared request metadata precedes the completion logger and recovery. Existing private gateway verification, strict JSON, clocks, limits, response mapping and application authorization are preserved. The thirteen-operation OpenAPI contract, owning00001 and business behavior are unchanged. No architecture documentation is changed to relax these requirements. Shared logger service identity enrollment is coordinated with Codex2.
+
+The strict reference-conformance successor follows the actual Auth Membership
+service and Problem repository conventions: unexported implementations return
+consumer interfaces, DTOs live in application/dto, and existing business methods
+live in application/usecase/learning. Named user/admin HTTP handlers use the
+existing pkg/response helpers. Providers use the existing pinned Wire0.7.0 graph
+and common logger/metrics middleware. The precise source comparison and retained
+security/transport exceptions are in reference-conformance.md. Official schema,
+transaction semantics, HTTP/events and business outcomes are preserved.
+
+## Local practice integration (NON-BREAKING)
+
+The optional Learning profile adds verified gateway routes for the existing
+Learning HTTP contract and Quiz detail and answers. An authenticated workload
+RPC (learning.v1.PracticeHistory/Read) implements the private recovery contract
+for each owner. Only the configured Learning URI may request a contiguous
+page of 1–100 original facts after a nonnegative exclusive cursor. Submission
+and Problem retain their own records. Learning receives no database access to
+either owner. Original topic, key, SHA-256, event and attempt identity must
+agree before credit. Kafka deliveries wake the consumer. In local Compose
+they cannot authorize a solve independently of authenticated owner history.
+On assignment recover both streams from zero, retain receipts across restarts,
+and leave offsets unmarked on failure. Keep the existing v1 envelopes and
+shared outbox, including node-completed publication on astracode.learning.events.
+
+For fresh isolated installations, stage additive Goose migrations for Problem
+10, Submission 3 and Learning 2. Select them explicitly with the paired runtime.
+Leave the standard reading and Contest inventories unchanged. A retained target
+requires a quiesced registry cutover and forward-only recovery. No managed
+activation is part of this local integration.
+
+## Branching progression and combined runtime (NON-BREAKING)
+
+Order each level by definition order and place a skill one level below its
+deepest prerequisite. Use the same layout for draft preview and the personal
+projection. Expose prerequisites as text as well as edges. Never derive
+permission from a layout position. Use the existing recommendation and reload
+personal state on return. Catalog cards show scope from skill names and workload
+from the definition. No new API or event fields are required.
+
+With both profiles, supply PracticeEvidence to the Contest graph. Keep one
+result consumer, priority dispatch, a v2 judged store and the private history
+listener. Fresh local databases may start at v2. Retained installations must
+first drain the prior registry and advance each mapping through the owning
+store. No live upgrade is part of local testing.
+
+### Practice reference validation (NON-BREAKING)
+
+The current history only includes solved items. It cannot establish whether
+an unsolved reference is valid. Add PracticeCatalog.Check on the same private
+Problem listener, with the same pinned Learning identity. Return one boolean
+for a published DSA Problem or Quiz, without statements, answers or personal
+data. Validate unique references before authoring writes outside the Learning
+transaction. Recheck staff ownership on write. Fail closed on owner error.

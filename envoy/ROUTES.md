@@ -107,6 +107,21 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | GET | `/api/v1/contest-ratings/users/{user_id}` | contest-service | Public | Public | None | 3s |  |
 | GET | `/api/v1/contest-ratings/users/{user_id}/history` | contest-service | Public | Public | page, page_size | 3s |  |
 | GET | `/api/v1/contests/{contest_id}/problems/{problem_id}/statement` | problem-service | Required | Registered participant | None | 4s |  |
+| GET | `/api/v1/learning/roadmaps` | learning-service | Public | Guest projection | track, after, limit | 5s |  |
+| GET | `/api/v1/learning/roadmaps/{id}` | learning-service | Public | Guest projection | None | 5s |  |
+| GET | `/api/v1/learning/roadmaps/{id}/nodes/{node}` | learning-service | Public | Guest projection | None | 5s |  |
+| GET | `/api/v1/me/learning/roadmaps` | learning-service | Required | Authenticated; own learner projection | track, after, limit | 5s |  |
+| GET | `/api/v1/me/learning/roadmaps/{id}` | learning-service | Required | Authenticated; own learner projection | None | 5s |  |
+| GET | `/api/v1/me/learning/roadmaps/{id}/nodes/{node}` | learning-service | Required | Authenticated; own learner projection | None | 5s |  |
+| GET | `/api/v1/me/learning/continue` | learning-service | Required | Authenticated; own Continue Learning | None | 5s |  |
+| PUT | `/api/v1/me/learning/roadmaps/{id}/follow` | learning-service | Required | Authenticated; own follow state | None | 5s |  |
+| POST | `/api/v1/me/learning/roadmaps/{id}/nodes/{node}/reading` | learning-service | Required | Authenticated; own reading progress and current eligibility | None | 5s |  |
+| GET | `/api/v1/admin/learning/templates` | learning-service | Required | Moderator/Admin | None | 5s |  |
+| POST | `/api/v1/admin/learning/roadmaps` | learning-service | Required | Moderator/Admin | None | 5s |  |
+| GET | `/api/v1/admin/learning/roadmaps/{id}` | learning-service | Required | Owning Moderator or Admin | None | 5s |  |
+| PUT | `/api/v1/admin/learning/roadmaps/{id}` | learning-service | Required | Owning Moderator or Admin | None | 5s |  |
+| GET | `/api/v1/quizzes/{quiz_id}` | problem-service | Public | Guest projection | None | 5s |  |
+| POST | `/api/v1/quizzes/{quiz_id}/answers` | problem-service | Required | Authenticated learner | None | 5s |  |
 
 Additional edge routes: GET `/envoy-health` returns 200; GET
 `/events/submissions/{submission_id}` goes to Submission with timeout 0 and idle

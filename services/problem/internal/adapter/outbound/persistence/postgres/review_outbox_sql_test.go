@@ -96,6 +96,10 @@ type publicationSQLCase struct {
 
 func newPublicationSQLCase(t *testing.T, db *sql.DB) *publicationSQLCase {
 	t.Helper()
+	return publicationDraft(t, db, "Synthetic fixture question", "Synthetic fixture explanation")
+}
+func publicationDraft(t *testing.T, db *sql.DB, question, explanation string) *publicationSQLCase {
+	t.Helper()
 	f := &publicationSQLCase{db: db, author: uuid.NewString(), quiz: uuid.NewString(), content: uuid.NewString(), revision: uuid.NewString(), review: uuid.NewString(), admission: uuid.NewString()}
 	f.command = reviewlifecycle.Command{ID: uuid.NewString(), AuthorID: f.author, ActorID: f.author, ContentID: f.content, RevisionID: f.revision, Purpose: "submit", PayloadSHA256: strings.Repeat("a", 64)}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -113,7 +117,7 @@ func newPublicationSQLCase(t *testing.T, db *sql.DB) *publicationSQLCase {
 		{`INSERT INTO public.quizzes(id,author_id,track) VALUES($1,$2,'dsa')`, []any{f.quiz, f.author}},
 		{`INSERT INTO public.review_contents(id,kind,quiz_id,author_id,track) VALUES($1,'quiz',$2,$3,'dsa')`, []any{f.content, f.quiz, f.author}},
 		{`INSERT INTO public.content_revisions(id,content_id,kind,revision_number) VALUES($1,$2,'quiz',1)`, []any{f.revision, f.content}},
-		{`INSERT INTO public.quiz_revisions(revision_id,validator_revision,question,options,correct_option,explanation) VALUES($1,'quiz-v1','Synthetic fixture question',ARRAY['one','two','three','four'],1,'Synthetic fixture explanation')`, []any{f.revision}},
+		{`INSERT INTO public.quiz_revisions(revision_id,validator_revision,question,options,correct_option,explanation) VALUES($1,'quiz-v1',$2,ARRAY['one','two','three','four'],1,$3)`, []any{f.revision, question, explanation}},
 		{`UPDATE public.review_contents SET draft_revision_id=$2 WHERE id=$1`, []any{f.content, f.revision}},
 	}
 	for _, w := range writes {

@@ -9,8 +9,8 @@
 
 ## 2. Remaining runtime integration
 - [x] 2.1 Add learning_db PostgreSQL Store adapter and transactional concurrency tests, then integrate the owning numbered Goose migration; verify PostgreSQL integration suites. Codex1 adopted enrollment9ce7babc onto current develop03443e64, promoting byte-identical00001; actual Goose3.30.0 guarded migration and PostgreSQL/process race suites PASS. See progress.md. Managed deployment remains separate under2.3.
-- [ ] 2.2 Integrate owner-committed practice events, deduplication, backfill and completion outbox after reviewed contracts/runtime prerequisites; verify actual producer/consumer recovery tests (Quiz contract handoff alone is insufficient). Extract the solved-fact write into a transaction-scoped helper before consumer composition; verify owning commit/rollback without nested transactions. This partial refactor does not close2.2. Owner envelope/payload decoding remains a partial source increment, without producer authority, eligibility or durable effects.
-- [ ] 2.3 Add authenticated runtime/read routes and client UI via Codex3, deployment wiring and canonical architecture documentation in coordinated follow-up; verify end-to-end access and Continue Learning flows.
+- [x] 2.2 Consume authenticated owner-committed practice facts with transaction-scoped solves, receipts, history recovery and completion outbox. Verify rollback, forged delivery, duplicate replay and both real producers.
+- [x] 2.3 Integrate authenticated routes, practice links, progress refresh, local deployment wiring and canonical architecture documentation. Verify personal access and Continue Learning in Chromium.
 
 ## 3. Authorized HTTP and content increment
 - [x] 3.1 Add bounded paged catalog and staff definition reads, preserving safe projections, publication/ownership and exact-expiry access; verify application and PostgreSQL tests.
@@ -26,5 +26,15 @@
 
 ## 5. Reading runtime and trusted practice integration
 - [x] 5.1 Add actual process/configuration, non-root service packaging and loopback health/readiness around NewServer; verify fail-closed inputs, schema/DML-role checks, TLS and bounded shutdown without auto-seeding.
-- [ ] 5.2 Decode committed owner events with exact numeric/UUID identities and permanent topic/source/key contracts; keep decoding distinct from eligibility/effect/publication acceptance.
-- [ ] 5.3 Complete allocated migration/runtime integration and the two distinct demonstrations through owning contracts; retain2.1/2.2/2.3 until their full evidence exists.
+- [x] 5.2 Decode committed owner events with exact numeric/UUID identities and permanent topic/source/key contracts; keep decoding distinct from eligibility/effect/publication acceptance.
+- [x] 5.3 Run the local owning Goose chains. Demonstrate a reading-only completion and a mixed node through a real judged submission and Quiz answer, then verify restart and account isolation.
+
+## 6. Owner-directed architecture correction
+- [x] 6.1 Align Gin, Wire, domain, application ports, DTOs and observability with Auth and Problem. Owner confirmed focused architecture acceptance of the initial PR #252 implementation. The interactive increment requires separate review.
+
+## 7. Interactive Learning
+- [x] 7.1 Render the server graph and recommendation with keyboard access, mobile navigation, progress and locked prerequisite explanations. Reuse the layout for staff preview.
+- [x] 7.2 Exercise a published branching roadmap and its personal progress in a browser with real reading and practice.
+- [x] 7.3 Compose Contest with practice history and verify shared local judging and credit isolation.
+- [ ] 7.4 Verify the combined managed release after separate deployment authorization.
+- [x] 7.5 Verify practice references with Problem before saving interactive definitions and reject missing or hidden items.

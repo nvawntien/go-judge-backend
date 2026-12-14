@@ -1,12 +1,13 @@
 'use client';
 
+import { SkillTree } from './SkillTree';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppShell, PageHeading } from '@/components/AppShell';
 import { useAuth } from '@/components/AuthProvider';
 import { RichText } from '@/components/RichText';
 import { EmptyState, ErrorState } from '@/components/ui';
-import { CredentialScopeInvalidation } from '@/lib/api';
+import { CredentialScopeInvalidation, problemApi } from '@/lib/api';
 import type { Me } from '@/lib/types';
 import {
   learningApi,
@@ -72,18 +73,97 @@ function RoadmapCards({ items }: { items: Roadmap[] }) {
             {item.track === 'dsa' ? 'DSA' : 'Beyond LeetCode'} · {item.completed} / {item.total}{' '}
             nodes complete
           </p>
+          <p>
+            {item.nodes
+              .slice(0, 3)
+              .map((n) => n.title)
+              .join(' · ')}
+            {item.nodes.length > 3 ? ' …' : ''}
+          </p>
+          <p>
+            {item.nodes.reduce((sum, n) => sum + n.total_practice, 0)} practice activities ·{' '}
+            {item.nodes.some((n) => n.prerequisites.length > 1)
+              ? 'Multiple prerequisites'
+              : 'Step by step'}
+          </p>
           {item.access !== 'full' && (
             <p>
               Membership required for full access. <Link href="/membership">View membership</Link>
             </p>
           )}
           {item.next && (
-            <Link href={nodeHref(item.id, item.next.id)}>Continue: {item.next.title}</Link>
+            <Link className="ac-button ac-button-primary" href={nodeHref(item.id, item.next.id)}>
+              Continue: {item.next.title}
+            </Link>
           )}
           {!item.next && item.completed === item.total && <p>All nodes complete.</p>}
         </article>
       ))}
     </div>
+  );
+}
+
+// Learning keeps stable owner IDs. Resolve slugs only from visible DSA catalog entries.
+function PracticeLinks({ items }: { items: NonNullable<LearningNode['content']>['practice'] }) {
+  const [links, setLinks] = useState<Map<string, { slug: string; title: string }> | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const wanted = new Set(
+      items
+        .filter(
+          (item) =>
+            item.kind === 'problem' && Number.isSafeInteger(Number(item.id)) && Number(item.id) > 0,
+        )
+        .map((item) => item.id),
+    );
+    const found = new Map<string, { slug: string; title: string }>();
+    async function resolve() {
+      for (let page = 1; wanted.size > 0 && !controller.signal.aborted; page++) {
+        const result = await problemApi.list({ page, limit: 50, track: 'dsa' }, controller.signal);
+        for (const problem of result.items) {
+          if (wanted.delete(String(problem.id))) found.set(String(problem.id), problem);
+        }
+        if (
+          !result.items.length ||
+          result.page !== page ||
+          result.limit < 1 ||
+          page * result.limit >= result.total
+        )
+          break;
+      }
+    }
+    void resolve()
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setLinks(found);
+      });
+    return () => controller.abort();
+  }, [items]);
+  return (
+    <ul>
+      {items.map((item) => {
+        const problem = links?.get(item.id);
+        const quiz = item.kind === 'quiz';
+        const href = quiz
+          ? '/quizzes/' + encodeURIComponent(item.id)
+          : problem
+            ? '/problems/' + encodeURIComponent(problem.slug)
+            : null;
+        return (
+          <li key={item.kind + ':' + item.id}>
+            {href ? (
+              <Link href={href} target="_blank" rel="noopener noreferrer">
+                {quiz ? 'Take quiz' : 'Solve ' + problem?.title}
+              </Link>
+            ) : links ? (
+              'Problem: ' + item.id + ' (unavailable)'
+            ) : (
+              'Finding problem…'
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -98,6 +178,14 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
   const [result, setResult] = useState<{ scope: object; data: Result } | null>(null);
   const [error, setError] = useState<{ scope: object; message: string } | null>(null);
   const [pending, setPending] = useState(false);
+  useEffect(() => {
+    if (!user || !id) return;
+    const refresh = () => {
+      if (!pending) setRetry((n) => n + 1);
+    };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [user, id, pending]);
   const scope = useMemo(
     () => ({ user, token, id, nodeId, continuing, track, after, retry }),
     [user, token, id, nodeId, continuing, track, after, retry],
@@ -284,26 +372,17 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
           {!nodeId && (
             <>
               {roadmap.next && (
-                <Link href={nodeHref(id!, roadmap.next.id)}>Continue: {roadmap.next.title}</Link>
+                <Link className="ac-button ac-button-primary" href={nodeHref(id!, roadmap.next.id)}>
+                  Continue: {roadmap.next.title}
+                </Link>
               )}
-              <ol>
-                {roadmap.nodes.map((n) => (
-                  <li key={n.id} style={{ marginBottom: 16 }}>
-                    <Link href={nodeHref(id!, n.id)}>{n.title}</Link> ·{' '}
-                    {n.complete
-                      ? 'Complete'
-                      : n.locked
-                        ? 'Locked'
-                        : n.eligible
-                          ? 'Ready to read'
-                          : 'Prerequisites required'}
-                    <p>
-                      Reading {n.reading_done ? 'done' : 'not done'} · Practice {n.solved_practice}{' '}
-                      / {n.total_practice} solved
-                    </p>
-                  </li>
-                ))}
-              </ol>
+              <progress
+                aria-label="Roadmap progress"
+                value={roadmap.completed}
+                max={roadmap.total || 1}
+                style={{ width: '100%' }}
+              />
+              <SkillTree roadmap={roadmap} />
             </>
           )}
         </>
@@ -311,6 +390,11 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
       {node && (
         <article className="ac-panel" style={{ padding: 20, minWidth: 0 }}>
           <h2>{node.title}</h2>
+          {node.complete && roadmap?.next && (
+            <Link className="ac-button ac-button-primary" href={nodeHref(id!, roadmap.next.id)}>
+              Continue: {roadmap.next.title}
+            </Link>
+          )}
           <p>
             Reading {node.reading_done ? 'done' : 'not done'} · Practice {node.solved_practice} /{' '}
             {node.total_practice} solved · {node.complete ? 'Node complete' : 'Node incomplete'}
@@ -343,15 +427,15 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
               {node.content.practice.length > 0 && (
                 <>
                   <h3>Practice references</h3>
-                  <ul>
-                    {node.content.practice.map((p) => (
-                      <li key={`${p.kind}:${p.id}`}>
-                        {p.kind === 'problem' ? 'Problem' : 'Quiz'}: {p.id}
-                      </li>
-                    ))}
-                  </ul>
+                  <PracticeLinks items={node.content.practice} />
+                  {user && (
+                    <button type="button" onClick={reload} disabled={pending}>
+                      Refresh progress
+                    </button>
+                  )}
                   <p>
-                    Practice completion comes from accepted submissions or evaluated Quiz attempts.
+                    Solve the linked problems and answer each quiz correctly to earn practice
+                    credit.
                   </p>
                 </>
               )}

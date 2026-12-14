@@ -32,6 +32,14 @@ func ContestJudgedMapping() outbox.Mapping {
 	return outbox.Mapping{Producer: "submission", Kind: "submission", Type: ContestJudgedType, Source: contestJudgedSource, Destination: ContestJudgedTopic, Lane: ContestJudgedLane, Cohort: "submission-verdict", KeyFormat: outbox.DecimalKey, ValidateData: validateContestJudgedData}
 }
 
+// PracticeJudgedMapping preserves the permanent wire type and lane. Use a
+// distinct registry version because the accepted data variants have expanded.
+func PracticeJudgedMapping() outbox.Mapping {
+	m := ContestJudgedMapping()
+	m.ValidateData = validateJudgedData
+	return m
+}
+
 type contestJudgedData struct {
 	UserID          string `json:"user_id"`
 	SubmissionID    int64  `json:"submission_id"`
@@ -42,8 +50,8 @@ type contestJudgedData struct {
 	AttemptRevision string `json:"attempt_revision"`
 	CompletedAt     string `json:"completed_at"`
 	Track           string `json:"track"`
-	ContestID       string `json:"contest_id"`
-	AdmittedAt      string `json:"admitted_at"`
+	ContestID       string `json:"contest_id,omitempty"`
+	AdmittedAt      string `json:"admitted_at,omitempty"`
 }
 
 func judgedTime(s string) bool {
@@ -51,6 +59,13 @@ func judgedTime(s string) bool {
 	return err == nil && !t.IsZero() && t.Year() >= 1 && t.Year() <= 9999 && strings.HasSuffix(s, "Z")
 }
 func validateContestJudgedData(raw json.RawMessage) error {
+	var d contestJudgedData
+	if json.Unmarshal(raw, &d) != nil || d.ContestID == "" {
+		return outbox.ErrInvalid
+	}
+	return validateJudgedData(raw)
+}
+func validateJudgedData(raw json.RawMessage) error {
 	var data contestJudgedData
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
@@ -63,7 +78,21 @@ func validateContestJudgedData(raw json.RawMessage) error {
 	}
 	revision, err := strconv.ParseInt(data.AttemptRevision, 10, 64)
 	status := entity.Status(strings.ToUpper(data.Verdict))
-	if !op.CanonicalUUID(data.UserID) || !op.CanonicalUUID(data.AttemptID) || !op.CanonicalUUID(data.ContestID) || data.SubmissionID <= 0 || data.ProblemID <= 0 || err != nil || revision <= 0 || strconv.FormatInt(revision, 10) != data.AttemptRevision || !entity.IsTerminalStatus(status) || strings.ToLower(string(status)) != data.Verdict || data.Track != "dsa" || !judgedTime(data.SubmittedAt) || !judgedTime(data.CompletedAt) || !judgedTime(data.AdmittedAt) {
+	if !op.CanonicalUUID(data.UserID) || !op.CanonicalUUID(data.AttemptID) || data.SubmissionID <= 0 || data.ProblemID <= 0 || err != nil || revision <= 0 || strconv.FormatInt(revision, 10) != data.AttemptRevision || !entity.IsTerminalStatus(status) || strings.ToLower(string(status)) != data.Verdict || data.Track != "dsa" || !judgedTime(data.SubmittedAt) || !judgedTime(data.CompletedAt) {
+		return outbox.ErrInvalid
+	}
+	if data.ContestID == "" && data.AdmittedAt == "" {
+		// Neither null nor empty Contest fields are evidence of practice.
+		var fields map[string]json.RawMessage
+		if status != entity.StatusAccepted || json.Unmarshal(raw, &fields) != nil {
+			return outbox.ErrInvalid
+		}
+		for key := range fields {
+			if strings.EqualFold(key, "contest_id") || strings.EqualFold(key, "admitted_at") {
+				return outbox.ErrInvalid
+			}
+		}
+	} else if !op.CanonicalUUID(data.ContestID) || !judgedTime(data.AdmittedAt) {
 		return outbox.ErrInvalid
 	}
 	return nil
@@ -82,6 +111,7 @@ type contestJudgedEnvelope struct {
 }
 
 type contestJudgedRow struct {
+	PracticeTrack           string
 	OperationID             string
 	ContestID               string
 	UserID                  string
@@ -100,14 +130,33 @@ type contestJudgedRow struct {
 }
 
 func (r contestJudgedRow) data(submissionID int64, attemptID string) (contestJudgedData, error) {
-	binding := op.Binding{OperationID: r.OperationID, ContestID: r.ContestID, UserID: r.UserID, ProblemID: r.ProblemID, SubmissionID: r.SubmissionID}
-	var admission op.Admission
-	if binding.Validate() != nil || binding.SubmissionID != submissionID || r.State != op.Committed || json.Unmarshal(r.Admission, &admission) != nil || admission.Validate(binding) != nil || !op.CanonicalUUID(r.OriginalAttemptID) || r.OriginalAttemptRevision <= 0 || r.AttemptRevision < r.OriginalAttemptRevision || r.AttemptID != attemptID || !op.CanonicalUUID(r.AttemptID) || r.Status != r.AttemptStatus || !entity.IsTerminalStatus(entity.Status(r.Status)) {
+	if r.SubmissionID != submissionID || r.AttemptID != attemptID || r.Status != r.AttemptStatus {
 		return contestJudgedData{}, outbox.ErrInvalid
 	}
-	data := contestJudgedData{UserID: r.UserID, SubmissionID: r.SubmissionID, ProblemID: r.ProblemID, AttemptID: r.AttemptID, SubmittedAt: r.SubmittedAt.UTC().Format(time.RFC3339Nano), Verdict: strings.ToLower(r.Status), AttemptRevision: strconv.FormatInt(r.AttemptRevision, 10), CompletedAt: r.CompletedAt.UTC().Format(time.RFC3339Nano), Track: "dsa", ContestID: r.ContestID, AdmittedAt: admission.AdmittedAt.UTC().Format(time.RFC3339Nano)}
+	data := contestJudgedData{
+		UserID: r.UserID, SubmissionID: r.SubmissionID, ProblemID: r.ProblemID,
+		AttemptID: r.AttemptID, AttemptRevision: strconv.FormatInt(r.AttemptRevision, 10),
+		SubmittedAt: r.SubmittedAt.UTC().Format(time.RFC3339Nano),
+		CompletedAt: r.CompletedAt.UTC().Format(time.RFC3339Nano),
+		Verdict:     strings.ToLower(r.Status),
+	}
+	if r.PracticeTrack != "" {
+		if r.PracticeTrack != "dsa" || r.Status != string(entity.StatusAccepted) || r.OperationID != "" || r.ContestID != "" || r.State != "" || len(r.Admission) != 0 || r.OriginalAttemptID != "" || r.OriginalAttemptRevision != 0 {
+			return contestJudgedData{}, outbox.ErrInvalid
+		}
+		data.Track = r.PracticeTrack
+	} else {
+		binding := op.Binding{OperationID: r.OperationID, ContestID: r.ContestID, UserID: r.UserID, ProblemID: r.ProblemID, SubmissionID: r.SubmissionID}
+		var admission op.Admission
+		if binding.Validate() != nil || r.State != op.Committed || json.Unmarshal(r.Admission, &admission) != nil || admission.Validate(binding) != nil || !op.CanonicalUUID(r.OriginalAttemptID) || r.OriginalAttemptRevision <= 0 || r.AttemptRevision < r.OriginalAttemptRevision || !entity.IsTerminalStatus(entity.Status(r.Status)) {
+			return contestJudgedData{}, outbox.ErrInvalid
+		}
+		data.Track = "dsa"
+		data.ContestID = r.ContestID
+		data.AdmittedAt = admission.AdmittedAt.UTC().Format(time.RFC3339Nano)
+	}
 	raw, err := json.Marshal(data)
-	if err != nil || validateContestJudgedData(raw) != nil {
+	if err != nil || validateJudgedData(raw) != nil {
 		return contestJudgedData{}, outbox.ErrInvalid
 	}
 	return data, nil
@@ -116,6 +165,7 @@ func (r contestJudgedRow) data(submissionID int64, attemptID string) (contestJud
 type contestJudgedPublisher struct {
 	store    *shared.Store
 	registry *outbox.Registry
+	practice bool
 }
 
 // NewContestJudgedPublisher requires a store and the exact same shared registry
@@ -124,6 +174,13 @@ type contestJudgedPublisher struct {
 func NewContestJudgedPublisher(store *shared.Store, registry *outbox.Registry) outbound.JudgedPublisher {
 	return &contestJudgedPublisher{store: store, registry: registry}
 }
+
+// NewPracticeAwareJudgedPublisher requires the practice evidence schema.
+// The Contest-only constructor remains usable before that migration.
+func NewPracticeAwareJudgedPublisher(store *shared.Store, registry *outbox.Registry) outbound.JudgedPublisher {
+	return &contestJudgedPublisher{store: store, registry: registry, practice: true}
+}
+
 func (p *contestJudgedPublisher) PublishJudged(ctx context.Context, submissionID int64, attemptID string) (err error) {
 	latch, ok := ctx.Value(submissionPublicationFailureKey{}).(*submissionPublicationFailure)
 	if !ok || latch == nil {
@@ -158,6 +215,17 @@ func (p *contestJudgedPublisher) PublishJudged(ctx context.Context, submissionID
  LEFT JOIN submission_attempts oa ON oa.submission_id=s.id AND oa.attempt_id=o.attempt_id::text
  LEFT JOIN submission_attempts a ON a.submission_id=s.id AND a.attempt_id=s.current_attempt_id
  WHERE o.submission_id=?`, submissionID).Scan(&row)
+	// Only consult verified practice metadata after ruling out any Contest
+	// operation under the submission lock. NULL legacy tracks cannot qualify.
+	practice := p.practice && query.Error == nil && query.RowsAffected == 0
+	if practice {
+		query = managed.WithContext(ctx).Raw(`SELECT s.id AS submission_id,s.user_id,s.problem_id,s.practice_track,
+ s.current_attempt_id AS attempt_id,a.id AS attempt_revision,s.status,a.status AS attempt_status,
+ s.created_at AS submitted_at,a.updated_at AS completed_at
+ FROM submissions s
+ LEFT JOIN submission_attempts a ON a.submission_id=s.id AND a.attempt_id=s.current_attempt_id
+ WHERE s.id=? AND s.practice_track='dsa' AND s.status=?`, submissionID, entity.StatusAccepted).Scan(&row)
+	}
 	if query.Error != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -166,12 +234,18 @@ func (p *contestJudgedPublisher) PublishJudged(ctx context.Context, submissionID
 	}
 	if query.RowsAffected == 0 {
 		return ctx.Err()
-	} // No Contest association: no practice track inference.
+	}
 	prepared, err := prepareContestJudged(ctx, p.registry, row, submissionID, attemptID)
 	if err != nil {
 		return err
 	}
-	return EnqueueSubmissionPublication(ctx, p.store, prepared)
+	if err := EnqueueSubmissionPublication(ctx, p.store, prepared); err != nil {
+		return err
+	}
+	if practice {
+		return insertPracticeFact(ctx, managed, submissionID, attemptID, prepared.Records()[0].Fact.EventID)
+	}
+	return ctx.Err()
 }
 
 func prepareContestJudged(ctx context.Context, registry *outbox.Registry, row contestJudgedRow, submissionID int64, attemptID string) (outbox.Prepared, error) {

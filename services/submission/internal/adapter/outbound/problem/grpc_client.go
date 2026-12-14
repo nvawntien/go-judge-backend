@@ -64,7 +64,7 @@ func (r *grpcProblemReader) GetProblem(
 			return dto.ProblemMetadata{}, domain.ErrProblemServiceUnavailable.Wrap(err)
 		}
 	}
-	if response == nil || response.GetProblemId() <= 0 || strings.TrimSpace(response.GetTitle()) == "" || strings.TrimSpace(response.GetSlug()) == "" {
+	if response == nil || response.GetProblemId() <= 0 || response.GetProblemId() != problemID || strings.TrimSpace(response.GetTitle()) == "" || strings.TrimSpace(response.GetSlug()) == "" {
 		return dto.ProblemMetadata{}, domain.ErrProblemServiceUnavailable
 	}
 

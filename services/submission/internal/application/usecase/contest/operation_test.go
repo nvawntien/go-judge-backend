@@ -209,6 +209,9 @@ func TestContestCommitRecoveryUsesOriginalPipelineAndBinding(t *testing.T) {
 		t.Fatal("fixture did not commit")
 	}
 	first := *m.submission
+	if first.PracticeTrack != nil {
+		t.Fatal("contest submission carried practice evidence")
+	}
 	// A response lost after commit must recover without any remote dependency.
 	u.admission = admissionFunc(func(context.Context, op.Binding) (op.Admission, error) {
 		t.Fatal("committed replay called Contest")
