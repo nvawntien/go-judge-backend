@@ -48,7 +48,25 @@ func (s *service) GetSelf(ctx context.Context, claims auth.Claims) (dto.Membersh
 	if err := validActor(claims, false); err != nil {
 		return dto.MembershipStatus{}, err
 	}
-	return s.get(ctx, claims.UserID, true)
+	res, err := s.get(ctx, claims.UserID, true)
+	if err != nil {
+		return dto.MembershipStatus{}, err
+	}
+	rows, err := s.repo.RecentCheckouts(ctx, claims.UserID, 50)
+	if err != nil {
+		return dto.MembershipStatus{}, membershipError(err)
+	}
+	for _, a := range rows {
+		if a.PremiumUntil == nil {
+			return dto.MembershipStatus{}, domain.ErrInternalServer
+		}
+		res.Receipts = append(res.Receipts, receipt(&a))
+	}
+	return res, nil
+}
+
+func receipt(a *entity.MembershipAudit) dto.CheckoutReceipt {
+	return dto.CheckoutReceipt{ID: a.ID, CreatedAt: a.CreatedAt, PremiumUntil: *a.PremiumUntil}
 }
 
 func (s *service) GetAdmin(ctx context.Context, claims auth.Claims, id string) (dto.MembershipStatus, error) {
@@ -97,7 +115,7 @@ func (s *service) Checkout(ctx context.Context, claims auth.Claims, req dto.Chec
 	if !req.Confirm {
 		return nil, response.NewAppError(response.CodeBadRequest, "mock checkout confirmation is required", nil)
 	}
-	user, err := s.change(ctx, claims, claims.UserID, req.RequestID, entity.MembershipCheckout)
+	user, audit, err := s.change(ctx, claims, claims.UserID, req.RequestID, entity.MembershipCheckout)
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +135,10 @@ func (s *service) Checkout(ctx context.Context, claims auth.Claims, req dto.Chec
 	if cutoff > 0 && claims.TokenIssuedAt <= cutoff {
 		return nil, domain.ErrInvalidOrExpiredToken
 	}
-	return &dto.CheckoutResponse{Membership: status(user, s.now()), Credentials: credentials}, nil
+	if audit == nil || audit.PremiumUntil == nil {
+		return nil, domain.ErrInternalServer
+	}
+	return &dto.CheckoutResponse{Receipt: receipt(audit), Membership: status(user, s.now()), Credentials: credentials}, nil
 }
 
 func (s *service) Grant(ctx context.Context, claims auth.Claims, id string, req dto.MembershipRequest) (dto.MembershipStatus, error) {
@@ -135,7 +156,7 @@ func (s *service) adminChange(ctx context.Context, claims auth.Claims, id string
 	if err := expectedActor(claims, req.ExpectedActorID); err != nil {
 		return dto.MembershipStatus{}, err
 	}
-	user, err := s.change(ctx, claims, id, req.RequestID, action)
+	user, _, err := s.change(ctx, claims, id, req.RequestID, action)
 	if err != nil {
 		return dto.MembershipStatus{}, err
 	}
@@ -159,13 +180,14 @@ func expectedActor(claims auth.Claims, expected string) error {
 	return nil
 }
 
-func (s *service) change(ctx context.Context, claims auth.Claims, id, requestID string, action entity.MembershipAction) (*entity.User, error) {
+func (s *service) change(ctx context.Context, claims auth.Claims, id, requestID string, action entity.MembershipAction) (*entity.User, *entity.MembershipAudit, error) {
 	if _, err := uuid.Parse(id); err != nil {
-		return nil, response.NewAppError(response.CodeBadRequest, "invalid user id", nil)
+		return nil, nil, response.NewAppError(response.CodeBadRequest, "invalid user id", nil)
 	}
 	if _, err := uuid.Parse(requestID); err != nil {
-		return nil, response.NewAppError(response.CodeBadRequest, "invalid request id", nil)
+		return nil, nil, response.NewAppError(response.CodeBadRequest, "invalid request id", nil)
 	}
+	var committed *entity.MembershipAudit
 	var result *entity.User
 	err := s.repo.WithLockedUser(ctx, id, func(user *entity.User, writer outbound.MembershipWriter) error {
 		if action != entity.MembershipRevoke {
@@ -181,6 +203,7 @@ func (s *service) change(ctx context.Context, claims auth.Claims, id, requestID 
 			if prior.UserID != user.ID || prior.Action != action {
 				return response.NewAppError(response.CodeConflict, "request id is already used for another membership operation", nil)
 			}
+			committed = prior
 			result = user
 			return nil
 		}
@@ -200,13 +223,14 @@ func (s *service) change(ctx context.Context, claims auth.Claims, id, requestID 
 		if err := writer.AppendAudit(ctx, audit); err != nil {
 			return err
 		}
+		committed = audit
 		result = user
 		return nil
 	})
 	if err != nil {
-		return nil, membershipError(err)
+		return nil, nil, membershipError(err)
 	}
-	return result, nil
+	return result, committed, nil
 }
 
 func membershipError(err error) error {

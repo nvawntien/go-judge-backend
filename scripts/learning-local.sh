@@ -90,7 +90,7 @@ for topic in astracode.submission.events astracode.problem.events astracode.lear
   kafka_topics --create --if-not-exists --topic "$topic" --partitions 1 --replication-factor 1
 done
 SH
-  python3 envoy/generate.py --learning --output-dir "$d"
+  python3 envoy/generate.py --learning --membership --output-dir "$d"
   sed -i 's@http://localhost:3000@http://127.0.0.1:3100@g' "$d/envoy.yaml"
   python3 - "$d" <<'PY'
 import sys,yaml

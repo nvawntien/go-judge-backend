@@ -78,3 +78,14 @@ The system SHALL expose only reviewed title, structure and teaser metadata to ca
 #### Scenario: Denied premium submission
 - **WHEN** a free or expired User attempts a premium Run or Submit
 - **THEN** no Judge call, submission, attempt, outbox entry or secondary event is created
+
+### Requirement: Private simulated checkout receipts
+Auth SHALL return a stable receipt for a confirmed simulated 30-day checkout and list the account's latest 50 checkout receipts on its own membership read. Receipts SHALL contain only an audit identifier, checkout time and resulting expiry. The website SHALL offer only synthetic card choices and send no payment fields.
+
+#### Scenario: A learner renews and retries
+- **WHEN** the learner retries the confirmed request after an entitlement change
+- **THEN** the receipt retains its original identity and expiry while access reflects the current entitlement
+
+#### Scenario: A different account reads membership
+- **WHEN** another learner reads their membership or an administrator looks up the original learner
+- **THEN** the original learner's checkout history is absent

@@ -205,6 +205,14 @@ it('requires confirmation, sends only mock checkout fields, locks clicks and cre
   await reply(calls[0], inactive);
   expect(view.container.querySelectorAll('input')).toHaveLength(0);
   expect(view.container.textContent).toContain('No payment is collected');
+  const card = view.container.querySelectorAll('select')[1];
+  await act(async () => {
+    card.value = '1';
+    card.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  expect(view.container.textContent).toContain('Sample Learner');
+  expect(view.container.textContent).toContain('0000 0000 0000 0002');
+  expect(view.container.querySelectorAll('input,textarea,[contenteditable]')).toHaveLength(0);
   await click('Activate membership');
   expect(calls).toHaveLength(1);
   await act(async () => {
@@ -219,7 +227,13 @@ it('requires confirmation, sends only mock checkout fields, locks clicks and cre
     expected_actor_id: '12345678-1234-4234-8234-123456789abc',
   });
   expect(calls[1].init.credentials).toBe('include');
-  await reply(calls[1], { membership: active, credentials: {} });
+  const receipt = {
+    id: 'receipt-one',
+    created_at: '2026-01-01T00:00:00Z',
+    premium_until: active.premium_until,
+  };
+  await reply(calls[1], { membership: active, credentials: {}, receipt });
+  expect(view.container.textContent).toContain('Receipt receipt-one');
   expect(view.container.querySelector('time')?.textContent).toBe(active.premium_until);
   expect(session.refresh).toHaveBeenCalledTimes(1);
   expect(view.container.textContent).toContain('Membership updated.');

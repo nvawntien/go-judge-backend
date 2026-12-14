@@ -1,12 +1,20 @@
 import { apiRequest, authApi } from '@/lib/api';
 
+export interface Receipt {
+  id: string;
+  created_at: string;
+  premium_until: string;
+}
+
 export interface Membership {
+  receipts?: Receipt[];
   user_id: string;
   premium_until: string | null;
   active: boolean;
 }
 
 export interface CheckoutResult {
+  receipt?: Receipt;
   membership: Membership;
   credentials: {
     access_token: string;

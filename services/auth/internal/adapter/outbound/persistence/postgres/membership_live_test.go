@@ -105,6 +105,18 @@ func TestMembershipPostgresFlow(t *testing.T) {
 			}
 		}
 		count(1)
+		own, e := uc.GetSelf(ctx, actor)
+		if e != nil || len(own.Receipts) != 1 {
+			t.Fatalf("checkout receipts: %v", e)
+		}
+		otherStatus, e := uc.GetSelf(ctx, admin)
+		if e != nil || len(otherStatus.Receipts) != 0 {
+			t.Fatal("foreign checkout disclosed")
+		}
+		replayed, e := uc.Checkout(ctx, actor, request)
+		if e != nil || replayed.Receipt.ID == "" || replayed.Receipt.ID != own.Receipts[0].ID || !replayed.Receipt.PremiumUntil.Equal(own.Receipts[0].PremiumUntil) {
+			t.Fatal("unstable receipt")
+		}
 		current, err := repo.GetUser(ctx, user.ID)
 		if err != nil || current.PremiumUntil == nil || time.Until(*current.PremiumUntil) > entity.MembershipDuration {
 			t.Fatal("checkout must grant only one30-day duration")

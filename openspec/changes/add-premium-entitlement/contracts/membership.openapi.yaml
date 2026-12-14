@@ -329,6 +329,14 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    Receipt:
+      type: object
+      additionalProperties: false
+      required: [id, created_at, premium_until]
+      properties:
+        id: {type: string, format: uuid}
+        created_at: {type: string, format: date-time}
+        premium_until: {type: string, format: date-time}
     Membership:
       type: object
       required:
@@ -346,6 +354,12 @@ components:
           format: date-time
         active:
           type: boolean
+        receipts:
+          description: Only on the authenticated self read
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/Receipt'
       additionalProperties: false
     Mutation:
       type: object
@@ -405,6 +419,8 @@ components:
       properties:
         membership:
           $ref: '#/components/schemas/Membership'
+        receipt:
+          $ref: '#/components/schemas/Receipt'
         credentials:
           $ref: '#/components/schemas/Credentials'
       additionalProperties: false

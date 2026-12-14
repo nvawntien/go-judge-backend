@@ -316,3 +316,10 @@ Disable this listener by removing `AUTH_PRIVATE_ENABLE_FEATURES` and restarting
 Auth; do not downgrade the database or change public Auth credentials. Deployment
 Secret objects and certificate issuance belong to Codex2; these file-path variables
 do not imply that any Secret has been provisioned.
+
+### Simulated receipts
+
+The membership page uses two fixed demo cards. Card details stay in the browser.
+The authenticated self read returns up to 50 recent checkout receipts from
+membership_audit. Checkout returns its original receipt even on a retry after
+revocation. Use current membership and TrackAccess for authorization.

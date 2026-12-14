@@ -16,3 +16,7 @@
 ## 4. Integration
 
 - [ ] 4.1 Update affected codebase/contract documentation and deliver focused PRs to develop with peer review, smoke scenario, migrations/configuration/dependencies and actual CI status. Verify every delta scenario, GOTOOLCHAIN=go1.25.8 make test, applicable owning PostgreSQL suites, strict OpenSpec and git diff --check before feature completion. Do not mark the whole feature complete from the shared contract slice.
+
+## 5. Simulated card checkout
+
+- [x] 5.1 Offer the fixed 30-day plan with browser-only synthetic cards. Confirm the same transaction across retries and show private receipts after reload. Verify the PostgreSQL flow and a mobile browser purchase and renewal through Envoy.
