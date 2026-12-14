@@ -57,7 +57,8 @@ class Trust(unittest.TestCase):
 class Selection(unittest.TestCase):
     def test_actual_publication(self):
         receipt = json.loads(Path(os.environ["CONTEST_RECEIPT"]).read_text())
-        base = s.build.ROOT / s.gitops.VERSION_PATH
+        temp = self.enterContext(tempfile.TemporaryDirectory())
+        base = s.build.source_tree(s.build.ROOT, s.SOURCE, Path(temp)) / s.gitops.VERSION_PATH
         closed = s.candidate(receipt, s.build.ROOT, prestage=True)
         for filename in ("notification.yaml", "release.json"):
             self.assertEqual(closed[filename], (base / filename).read_text())
@@ -70,6 +71,10 @@ class Selection(unittest.TestCase):
         self.assertEqual(s.one(after, "Deployment", "contest-service")["spec"]["replicas"], 0)
         selected = s.candidate(receipt, s.build.ROOT)
         docs = list(yaml.safe_load_all(selected["workloads.yaml"])) + list(yaml.safe_load_all(selected["notification.yaml"]))
+        rule, = s.one(docs, "ValidatingAdmissionPolicy", "astracode-workloads")["spec"]["matchConditions"]
+        original, = s.one(before, "ValidatingAdmissionPolicy", "astracode-workloads")["spec"]["matchConditions"]
+        self.assertIn('"contest-service"', rule["expression"])
+        self.assertEqual(rule["expression"].replace(', "contest-service"]', ']'), original["expression"])
         self.assertEqual(s.one(docs, "Deployment", "contest-service")["spec"]["replicas"], 1)
         self.assertEqual(s.one(docs, "Job", "migrate-contest")["metadata"]["annotations"][s.WAVE], "-1")
         for name in ("notification-service", "contest-service", "auth-service"):

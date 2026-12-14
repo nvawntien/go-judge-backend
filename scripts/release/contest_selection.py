@@ -73,6 +73,16 @@ def migration(core, optional):
     db["spec"]["ingress"][0]["from"][0]["podSelector"]["matchLabels"]["app.kubernetes.io/name"] = name
 
 
+def contest_retirement(core):
+    policy = one(core, "ValidatingAdmissionPolicy", "astracode-workloads")
+    rule, = policy["spec"]["matchConditions"]
+    anchor = '"notification-service"]'
+    if (rule["name"] != "unchanged-replicaset-retirement"
+            or rule["expression"].count(anchor) != 1 or '"contest-service"' in rule["expression"]):
+        raise Refused("unexpected retirement policy")
+    rule["expression"] = rule["expression"].replace(anchor, '"notification-service", "contest-service"]')
+
+
 def candidate(record, repo, *, prestage=False):
     if record["bundle"] != BUNDLE:
         raise Refused("release outside campaign")
@@ -116,6 +126,7 @@ def candidate(record, repo, *, prestage=False):
             files["workloads.yaml"] = yaml.safe_dump_all(previous, sort_keys=False)
             return files
     migration(core, optional)
+    contest_retirement(core)
     contest = one(core, "Deployment", "contest-service")
     contest["spec"]["replicas"] = 1
     contest["metadata"].setdefault("annotations", {})[WAVE] = "0"
