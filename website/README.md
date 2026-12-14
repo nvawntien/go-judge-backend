@@ -247,6 +247,22 @@ state. Switch accounts during a pending registration and verify that old success
 does not appear for the new account. Missing routes should show unavailable with
 retry. Browser/live-backend acceptance remains separate from response-double tests.
 
+Pending standings now refresh through the existing public GET every four seconds
+while the tab is visible, with one active client request. Hiding the tab, changing
+rounds or unmounting cancels requests/timers. An unavailable service stops automatic
+work; the last available rows remain visible with a warning, and **Refresh
+standings** or returning to the tab obtains current state. No new stream protocol
+or transport registration is introduced. This consumes the existing backend; it
+does not claim the owning runtime/gateway is already deployed.
+
+Only the server's `finalized` flag marks final results. Codex5's confirmed
+revision rules (issue1297626585070 / backendc3f3bd5f) preserve the nondecreasing
+counter across schedule changes, reject old schedule/counter replies, permit
+equal-counter nonfinal roster/visibility updates from the current account epoch,
+and require a higher counter for finalization. Confirmed final snapshots are kept
+against failed or contradictory refreshes and stop periodic polling. Current Auth
+identity highlights only your own standing; no participant names are invented.
+
 ### Contest administration
 
 Admins can open **Admin Console → Contests** to create a draft or reopen one by
