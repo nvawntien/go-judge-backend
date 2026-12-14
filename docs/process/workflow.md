@@ -46,11 +46,25 @@ review where the rules permit. A review grants no operational authority.
 
 ### Owner-authorized review exception
 
-For PRs into `develop`, the repository owner designates ChatGPT as the
-independent technical reviewer. Codex may use the existing owner bypass for
+During the owner-authorized accelerated AstraCode feature campaign, exact-head
+technical self-review may satisfy the independent technical review requirement
+for campaign PRs into `develop`. This covers delivery of the 20 features in
+scope, their integration and archival, and this policy clarification. F-18 and
+F-19 remain outside the campaign. The exception ends with the campaign.
+
+Inspect the full diff against the intended base using Gate 2, including
+authorization, privacy, concurrency, idempotency, contract and migration
+compatibility, and failure recovery. Correct defects and repeat the affected
+review on the final head. Record the SHA, findings and tests in the PR.
+A separate reviewer can assist. A technical self-review never counts as
+a GitHub approval. The existing owner exception can satisfy only that GitHub
+approval gate after all other conditions below pass.
+
+Outside the campaign the repository owner designates ChatGPT as the
+independent technical reviewer for PRs into `develop`. Codex may use the existing owner bypass for
 the GitHub approval requirement alone when all of the following hold.
 
-- An independent ChatGPT technical PASS covers the exact current PR head.
+- An independent ChatGPT technical PASS or the campaign review above covers the exact current PR head.
   Record the reviewed SHA and scope in the PR. Preserve unchanged accepted
   scope and review any new delta and affected dependencies.
 - All required CI passes on the current merge candidate. Confirm base
