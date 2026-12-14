@@ -12,7 +12,6 @@ import (
 	inbound "go-judge-system/services/problem/internal/application/port/inbound"
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/domain"
-	"go-judge-system/services/problem/internal/domain/entity"
 
 	"go.uber.org/zap"
 	"golang.org/x/sync/singleflight"
@@ -78,7 +77,7 @@ func (uc *getProblemUseCase) Execute(
 	if problem == nil {
 		return inbound.ProblemMetadata{}, domain.ErrInternalServer
 	}
-	if problem.IsDeleted() || !canAccessProblem(problem, strings.TrimSpace(req.ActorUserID), req.ActorRole) {
+	if problem.IsDeleted() || !canAccessPractice(problem.Track, problem.IsHidden, problem.AuthorID, req, time.Now()) {
 		return inbound.ProblemMetadata{}, domain.ErrProblemNotFound
 	}
 
@@ -103,7 +102,7 @@ func (uc *cachedGetProblemUseCase) Execute(
 	if err != nil {
 		return inbound.ProblemMetadata{}, mapSubmissionProblemReadError(err)
 	}
-	if !canAccessSubmissionProblem(problem, strings.TrimSpace(req.ActorUserID), req.ActorRole) {
+	if !canAccessPractice(problem.Track, problem.IsHidden, problem.AuthorID, req, time.Now()) {
 		return inbound.ProblemMetadata{}, domain.ErrProblemNotFound
 	}
 
@@ -220,12 +219,18 @@ func mapSubmissionProblemReadError(err error) error {
 	}
 }
 
-func canAccessSubmissionProblem(problem outbound.SubmissionProblemMetadata, actorUserID string, actorRole rbac.Role) bool {
-	return problem.Track == contenttrack.DSA && canAccessProblemState(problem.IsHidden, problem.AuthorID, actorUserID, actorRole)
-}
-
-func canAccessProblem(problem *entity.Problem, actorUserID string, actorRole rbac.Role) bool {
-	return problem.Track == contenttrack.DSA && canAccessProblemState(problem.IsHidden, problem.AuthorID, actorUserID, actorRole)
+func canAccessPractice(track contenttrack.Track, hidden bool, author string, actor inbound.GetProblemRequest, now time.Time) bool {
+	if !canAccessProblemState(hidden, author, strings.TrimSpace(actor.ActorUserID), actor.ActorRole) {
+		return false
+	}
+	if track == contenttrack.DSA {
+		return true
+	}
+	expiry := actor.ActorPremiumUntil
+	if expiry == nil || *expiry < 0 || *expiry > 253402300799 {
+		return false
+	}
+	return contenttrack.TrackAccess(track, actor.ActorRole, time.Unix(*expiry, 0), now) == contenttrack.Full
 }
 
 func canAccessProblemState(isHidden bool, authorID, actorUserID string, actorRole rbac.Role) bool {

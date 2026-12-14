@@ -31,3 +31,28 @@ First slice requires no migration, configuration, service registration, feature 
 ## Documentation impact
 
 Publish the shared interface here with its tests and PR handoff. At runtime completion update existing codebase Auth/Problem/Submission and website documentation and contract index; never directly edit canonical specs. PR92's infrastructure work stays with Codex2.
+
+## Practice entitlement integration
+
+The NON-BREAKING ProblemService.GetProblem request adds optional int64
+actor_premium_until at field 4. Only Submission supplies it from the verified
+Auth context, as UTC Unix seconds. Zero represents no paid expiry. Absence
+identifies a legacy caller which can only request DSA. Invalid values never
+grant access. Staff roles retain TrackAccess precedence but may not bypass
+visibility. The response contains the owning classification and no credentials.
+Problem checks the caller after metadata lookup, including cache hits, and
+Submission checks the returned classification against the current clock before
+execution or durable effects. Neither caches an entitlement decision. Existing
+Contest-specific admission and immutable snapshots do not use this RPC.
+
+NON-BREAKING protected GET routes /api/v1/me/problems/{slug} and
+/api/v1/me/quizzes/{quiz_id} reuse the existing detail responses with
+no-store and verified identity. Public detail routes remain Guest reads.
+Only safe published metadata is eligible for a locked catalog projection.
+The DSA-only storage constraints remain until secondary paths and history
+are covered and both services are compatible.
+
+The same NON-BREAKING response adds premium_access_checked (bool, field 7).
+Problem sets it only after checking an entitled premium request. An old
+response defaults to false and cannot authorize premium execution, even for
+staff. This per-call indication is never stored in shared metadata caches.

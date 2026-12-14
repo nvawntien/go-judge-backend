@@ -142,12 +142,15 @@ func (x *GetTestCaseResponse) GetMemoryLimitKb() int64 {
 }
 
 type GetProblemRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ProblemId     int64                  `protobuf:"varint,1,opt,name=problem_id,json=problemId,proto3" json:"problem_id,omitempty"`
-	ActorUserId   string                 `protobuf:"bytes,2,opt,name=actor_user_id,json=actorUserId,proto3" json:"actor_user_id,omitempty"`
-	ActorRole     string                 `protobuf:"bytes,3,opt,name=actor_role,json=actorRole,proto3" json:"actor_role,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	ProblemId   int64                  `protobuf:"varint,1,opt,name=problem_id,json=problemId,proto3" json:"problem_id,omitempty"`
+	ActorUserId string                 `protobuf:"bytes,2,opt,name=actor_user_id,json=actorUserId,proto3" json:"actor_user_id,omitempty"`
+	ActorRole   string                 `protobuf:"bytes,3,opt,name=actor_role,json=actorRole,proto3" json:"actor_role,omitempty"`
+	// Verified session expiry in UTC Unix seconds. Zero means no paid term.
+	// Absent on legacy requests, which remain DSA-only.
+	ActorPremiumUntil *int64 `protobuf:"varint,4,opt,name=actor_premium_until,json=actorPremiumUntil,proto3,oneof" json:"actor_premium_until,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *GetProblemRequest) Reset() {
@@ -201,17 +204,26 @@ func (x *GetProblemRequest) GetActorRole() string {
 	return ""
 }
 
+func (x *GetProblemRequest) GetActorPremiumUntil() int64 {
+	if x != nil && x.ActorPremiumUntil != nil {
+		return *x.ActorPremiumUntil
+	}
+	return 0
+}
+
 type GetProblemResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Canonical classification. M1-03 admission succeeds for dsa only.
-	Track         string  `protobuf:"bytes,6,opt,name=track,proto3" json:"track,omitempty"`
-	ProblemId     int64   `protobuf:"varint,1,opt,name=problem_id,json=problemId,proto3" json:"problem_id,omitempty"`
-	Title         string  `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	Slug          string  `protobuf:"bytes,3,opt,name=slug,proto3" json:"slug,omitempty"`
-	TimeLimit     float64 `protobuf:"fixed64,4,opt,name=time_limit,json=timeLimit,proto3" json:"time_limit,omitempty"`
-	MemoryLimit   int32   `protobuf:"varint,5,opt,name=memory_limit,json=memoryLimit,proto3" json:"memory_limit,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Canonical classification. Submission rechecks entitlement at admission.
+	Track string `protobuf:"bytes,6,opt,name=track,proto3" json:"track,omitempty"`
+	// True only for authorized premium metadata. Never a reusable grant.
+	PremiumAccessChecked bool    `protobuf:"varint,7,opt,name=premium_access_checked,json=premiumAccessChecked,proto3" json:"premium_access_checked,omitempty"`
+	ProblemId            int64   `protobuf:"varint,1,opt,name=problem_id,json=problemId,proto3" json:"problem_id,omitempty"`
+	Title                string  `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Slug                 string  `protobuf:"bytes,3,opt,name=slug,proto3" json:"slug,omitempty"`
+	TimeLimit            float64 `protobuf:"fixed64,4,opt,name=time_limit,json=timeLimit,proto3" json:"time_limit,omitempty"`
+	MemoryLimit          int32   `protobuf:"varint,5,opt,name=memory_limit,json=memoryLimit,proto3" json:"memory_limit,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *GetProblemResponse) Reset() {
@@ -249,6 +261,13 @@ func (x *GetProblemResponse) GetTrack() string {
 		return x.Track
 	}
 	return ""
+}
+
+func (x *GetProblemResponse) GetPremiumAccessChecked() bool {
+	if x != nil {
+		return x.PremiumAccessChecked
+	}
+	return false
 }
 
 func (x *GetProblemResponse) GetProblemId() int64 {
@@ -301,15 +320,18 @@ const file_proto_problem_v1_problem_proto_rawDesc = "" +
 	"test_count\x18\x02 \x01(\x05R\ttestCount\x12\x18\n" +
 	"\aversion\x18\x03 \x01(\x05R\aversion\x12\"\n" +
 	"\rtime_limit_ms\x18\x04 \x01(\x03R\vtimeLimitMs\x12&\n" +
-	"\x0fmemory_limit_kb\x18\x05 \x01(\x03R\rmemoryLimitKb\"u\n" +
+	"\x0fmemory_limit_kb\x18\x05 \x01(\x03R\rmemoryLimitKb\"\xc2\x01\n" +
 	"\x11GetProblemRequest\x12\x1d\n" +
 	"\n" +
 	"problem_id\x18\x01 \x01(\x03R\tproblemId\x12\"\n" +
 	"\ractor_user_id\x18\x02 \x01(\tR\vactorUserId\x12\x1d\n" +
 	"\n" +
-	"actor_role\x18\x03 \x01(\tR\tactorRole\"\xb5\x01\n" +
+	"actor_role\x18\x03 \x01(\tR\tactorRole\x123\n" +
+	"\x13actor_premium_until\x18\x04 \x01(\x03H\x00R\x11actorPremiumUntil\x88\x01\x01B\x16\n" +
+	"\x14_actor_premium_until\"\xeb\x01\n" +
 	"\x12GetProblemResponse\x12\x14\n" +
-	"\x05track\x18\x06 \x01(\tR\x05track\x12\x1d\n" +
+	"\x05track\x18\x06 \x01(\tR\x05track\x124\n" +
+	"\x16premium_access_checked\x18\a \x01(\bR\x14premiumAccessChecked\x12\x1d\n" +
 	"\n" +
 	"problem_id\x18\x01 \x01(\x03R\tproblemId\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x12\n" +
@@ -358,6 +380,7 @@ func file_proto_problem_v1_problem_proto_init() {
 	if File_proto_problem_v1_problem_proto != nil {
 		return
 	}
+	file_proto_problem_v1_problem_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

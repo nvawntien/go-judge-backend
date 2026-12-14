@@ -20,3 +20,9 @@
 ## 5. Simulated card checkout
 
 - [x] 5.1 Offer the fixed 30-day plan with browser-only synthetic cards. Confirm the same transaction across retries and show private receipts after reload. Verify the PostgreSQL flow and a mobile browser purchase and renewal through Envoy.
+
+## 6. Practice and content enforcement
+
+- [x] 6.1 Carry verified expiry to Problem and enforce admission after lookup on both sides. Test mixed versions, warm caches, visibility, staff and expiry without denied side effects.
+- [ ] 6.2 Serve protected Problem and Quiz details and safe public projections. Verify direct API and browser behavior across roles.
+- [ ] 6.3 Verify secondary access, immutable practice classification and credit before removing the owning DSA-only storage restrictions.

@@ -89,3 +89,19 @@ Auth SHALL return a stable receipt for a confirmed simulated 30-day checkout and
 #### Scenario: A different account reads membership
 - **WHEN** another learner reads their membership or an administrator looks up the original learner
 - **THEN** the original learner's checkout history is absent
+
+### Requirement: Practice entitlement at admission
+
+Problem and Submission SHALL independently require full track access for Run and Submit. Classification SHALL come from Problem and entitlement from the verified session. Existing visibility rules SHALL still apply.
+
+#### Scenario: Shared metadata cache
+- **WHEN** a paid learner and a free learner request the same published premium exercise from a warm cache
+- **THEN** only the paid learner receives the authorized metadata and the free request creates no execution or durable effects
+
+#### Scenario: An entitlement expires during lookup
+- **WHEN** a paid user's expiry is reached before Submission receives the premium metadata
+- **THEN** Submission refuses admission before cooldown, execution, attempt, submission or outbox writes
+
+#### Scenario: A legacy caller has no entitlement field
+- **WHEN** an old caller requests a premium exercise
+- **THEN** Problem denies the request even for a staff role and preserves the existing DSA behavior
