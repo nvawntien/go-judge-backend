@@ -31,6 +31,7 @@ from policy import (
     envelope,
     evidence,
     reusable_executor,
+    verify_record,
     observability_lock,
 )
 from transport import Registry, verify_archive
@@ -136,6 +137,28 @@ def source_tree(root, sha, destination):
     return sealed
 
 
+def notification_repair(root, sha, merge, record):
+    """PR 258 only. Reuse the approved Contest bundle except Notification."""
+    from contest_selection import SOURCE, BUNDLE
+    base = "51bd94b8d84aaa71b2d59f76cfc70b79fb734a17"
+    if (merge != dict(source=sha, pull_request=258, base="develop")
+            or output("git", "rev-parse", sha + "^1", cwd=root) != base
+            or record["bundle"] != BUNDLE):
+        raise Refused("unexpected Notification repair provenance")
+    changed = set(output("git", "diff", "--name-only", base, sha, cwd=root).splitlines())
+    if changed != {"scripts/release/build.py", "scripts/release/test_contest_selection.py",
+                   "services/notification/cmd/server/main.go",
+                   "services/notification/cmd/server/supervisor.go",
+                   "services/notification/cmd/server/supervisor_test.go"}:
+        raise Refused("unexpected Notification repair scope")
+    payload = verify_record(record, SOURCE)
+    selected = json.loads((root / "infra/kubernetes/gitops/staging/release.json").read_text())
+    if (selected["bundle"] != BUNDLE or selected["source"] != SOURCE
+            or selected["images"] != payload["images"] or selected["versions"] != payload["versions"]):
+        raise Refused("repair differs from the protected selection")
+    return {k: v for k, v in payload["images"].items() if k != "notification-service"}
+
+
 def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, executor_source=None, executor_digest=None, archive=None):
     sha = output("git", "rev-parse", "HEAD", cwd=root)
     evidence(ci, sha, os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"])
@@ -174,6 +197,15 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
             repository + ("/rehearsal" if kind == "rehearsal" else "") + "/release",
             os.environ["GITHUB_ACTOR"], os.environ["GH_TOKEN"],
         ).verify(executor_record, archive=archive)
+    retained = {}
+    if kind == "canonical" and merge.get("pull_request") == 258:
+        from catalog import store, registry as release_registry
+        from contest_selection import SOURCE
+        record_base = json.loads(store().read(SOURCE + ".json"))
+        retained = notification_repair(root, sha, merge, record_base)
+        release_registry(kind).verify(record_base)
+        if executor and retained["go-judge"] != executor:
+            raise Refused("executor differs from the approved Contest bundle")
     root = source_tree(root, sha, temporary)
     moderation = kind == "canonical" and quiz.selected(root)
     expanded = expanded_source(root)
@@ -186,7 +218,7 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
     if profile in (3, 4) and not (root/"services/notification/go.mod").exists():
         raise Refused("missing owning Notification source")
     grafana_context = None
-    if expanded:
+    if expanded and not retained:
         lock = observability_lock()
         if canonical(json.loads((root / "tools/observability/components.lock.json").read_text())) != canonical(lock):
             raise Refused("candidate monitoring lock differs from protected publisher")
@@ -199,12 +231,14 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
         grafana_context.mkdir()
         grafana.prepare(plugin_archive, grafana_context, lock,
                         (root / "build/observability/Dockerfile").read_bytes())
-    images = {}
+    images = retained.copy()
     plan = contest_candidate.build_plan(root, DOCKERFILES) if contest else {
         name: dict(context=context, dockerfile=dockerfile, extra_args=quiz.website_args(kind, name, moderation))
         for name, (context, dockerfile) in DOCKERFILES.items()
     }
     for name, inputs in plan.items():
+        if name in retained:
+            continue
         context, dockerfile = inputs["context"], inputs["dockerfile"]
         if name == "notification-service" and profile < 3:
             continue
@@ -266,6 +300,12 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
     finally:
         subprocess.run(["docker", "rm", donor], check=True, stdout=subprocess.DEVNULL)
     record = assemble(root, kind, ci, merge, sha, images, package)
+    if retained:
+        payload = verify_record(record, sha)
+        if any(payload["images"][k] != v for k, v in retained.items()):
+            raise Refused("retained image changed")
+        payload["retained_images"] = dict(source=SOURCE, bundle=record_base["bundle"], images=retained)
+        record = envelope(payload, ARTIFACT_V4)
     if preload is not None:
         payload = json.loads(base64.b64decode(record["payload"], validate=True))
         payload["rehearsal_preload"] = preload

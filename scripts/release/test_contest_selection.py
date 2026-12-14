@@ -92,3 +92,22 @@ class Selection(unittest.TestCase):
                 self.assertEqual(env["CONTEST_REMINDER_FACTS"], "false")
             else:
                 self.assertEqual(env["AUTH_PRIVATE_ENABLE_FEATURES"], "email-recipient,review-account")
+
+    def test_notification_only_repair(self):
+        receipt = json.loads(Path(os.environ["CONTEST_RECEIPT"]).read_text())
+        sha = "1" * 40
+        base = "51bd94b8d84aaa71b2d59f76cfc70b79fb734a17"
+        proof = dict(source=sha, base="develop", pull_request=258)
+        changes = "\n".join(["scripts/release/build.py", "scripts/release/test_contest_selection.py",
+                             "services/notification/cmd/server/main.go",
+                             "services/notification/cmd/server/supervisor.go",
+                             "services/notification/cmd/server/supervisor_test.go"])
+        with patch.object(s.build, "output", side_effect=[base, changes]):
+            retained = s.build.notification_repair(s.build.ROOT, sha, proof, receipt)
+        expected = s.verify_record(receipt, s.SOURCE)["images"].copy()
+        del expected["notification-service"]
+        self.assertEqual(retained, expected)
+        for parent, scope, bundle in [(sha, changes, s.BUNDLE), (base, changes + "\npkg/other.go", s.BUNDLE),
+                                      (base, changes, "sha256:" + "0"*64)]:
+            with patch.object(s.build, "output", side_effect=[parent, scope]), self.assertRaises(s.Refused):
+                s.build.notification_repair(s.build.ROOT, sha, proof, dict(receipt, bundle=bundle))
