@@ -79,7 +79,7 @@ SQL
     mkdir -p "$d/migrations/$service"
     cp services/"$service"/migrations/*.sql "$d/migrations/$service/"
     if [[ $service != auth ]]; then
-      cp services/"$service"/migrations/learning/*.sql "$d/migrations/$service/"
+      cp services/"$service"/migrations-learning/*.sql "$d/migrations/$service/"
     fi
   done
   cp infra/postgres/migrate.sh "$d/migrate.sh"

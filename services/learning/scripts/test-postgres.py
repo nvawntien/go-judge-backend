@@ -60,8 +60,8 @@ try:
         with tempfile.TemporaryDirectory(prefix='learning-credit-') as directory:
             staged = pathlib.Path(directory)
             staged.chmod(0o755)
-            for name_sql in ('00001_initial_schema.sql', 'learning/00002_practice.sql'):
-                source = root / 'services/learning/migrations' / name_sql
+            for name_sql in ('migrations/00001_initial_schema.sql', 'migrations-learning/00002_practice.sql'):
+                source = root / 'services/learning' / name_sql
                 (staged/source.name).write_bytes(source.read_bytes())
                 (staged/source.name).chmod(0o644)
             for _ in range(2):

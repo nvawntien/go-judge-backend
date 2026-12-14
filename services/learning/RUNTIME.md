@@ -43,7 +43,7 @@ project stopped. No staging credentials or managed deployment are involved.
 ## Runtime profiles
 
 Schema 1 runs reading only. Schema 2 adds the shared completion outbox and
-practice consumer. The local helper stages the optional migrations/learning
+practice consumer. The local helper stages the optional migrations-learning
 files with each owning Goose chain on a fresh database. Use Problem 10,
 Submission 3 and Learning 2 together. Existing registries require a quiesced
 cutover before adopting the practice profile. See the
