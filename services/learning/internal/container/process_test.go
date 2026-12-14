@@ -151,6 +151,7 @@ func TestDatabaseConfigurationCannotBlessAnotherDBOrUnverifiedRemote(t *testing.
 func TestCreditProcessRequiresBothHistories(t *testing.T) {
 	env := validProcessEnvironment()
 	env["LEARNING_SCHEMA_VERSION"] = "2"
+	env["LEARNING_GATEWAY_URI"] = "spiffe://astracode.local/gateway"
 	fields := []string{"LEARNING_PRACTICE_TLS_DIR", "LEARNING_SUBMISSION_HISTORY", "LEARNING_QUIZ_HISTORY", "KAFKA_BROKERS"}
 	for _, field := range fields {
 		env[field] = "fixture"
@@ -167,5 +168,26 @@ func TestCreditProcessRequiresBothHistories(t *testing.T) {
 		}); err == nil {
 			t.Fatalf("accepted missing %s", field)
 		}
+	}
+}
+
+func TestManagedPracticeRequiresKafkaIdentity(t *testing.T) {
+	env := validProcessEnvironment()
+	env["LEARNING_SCHEMA_VERSION"] = "2"
+	for _, key := range []string{"LEARNING_PRACTICE_TLS_DIR", "LEARNING_SUBMISSION_HISTORY", "LEARNING_QUIZ_HISTORY", "KAFKA_BROKERS"} {
+		env[key] = "fixture"
+	}
+	read := func(k string) string { return env[k] }
+	for _, flag := range []string{"", "false", "maybe", "true"} {
+		env["KAFKA_TLS_ENABLED"] = flag
+		if _, err := LoadProcessConfig(read); err == nil {
+			t.Fatalf("managed transport without client identity accepted for %q", flag)
+		}
+	}
+	env["LEARNING_GATEWAY_URI"] = "spiffe://astracode.local/gateway"
+	env["KAFKA_TLS_ENABLED"] = "false"
+	env["KAFKA_TLS_KEY_FILE"] = "partial"
+	if _, err := LoadProcessConfig(read); err == nil {
+		t.Fatal("silently ignored partial transport")
 	}
 }

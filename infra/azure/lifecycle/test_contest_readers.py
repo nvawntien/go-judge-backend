@@ -25,7 +25,7 @@ def encode():
 
 class ContestReaders(unittest.TestCase):
     def test_versioned_migration_paths(self):
-        for version in range(1, 5):
+        for version in range(1, 6):
             owners = profiles.owners(version)
             sql = {owner + "/00001_initial.sql": "" for owner in owners}
             files = {owner + suffix: "" for owner in owners
@@ -34,7 +34,8 @@ class ContestReaders(unittest.TestCase):
                            migration_files=sql, migration_package={**files, **sql})
             with self.subTest(version=version), tempfile.TemporaryDirectory() as root:
                 unpack_migrations(release, root)
-                self.assertEqual((Path(root) / "contest").exists(), version == 4)
+                self.assertEqual((Path(root) / "contest").exists(), version >= 4)
+                self.assertEqual((Path(root) / "learning").exists(), version == 5)
             for path in ("../00001_initial.sql", "contest/../00001_initial.sql",
                          ("contest" if version < 4 else "unknown") + "/00002_extra.sql"):
                 bad = copy.deepcopy(release)
@@ -122,6 +123,26 @@ class ContestReaders(unittest.TestCase):
                 self.assertEqual((Path(tmp) / name).read_bytes(), base64.b64decode(encoded, validate=True))
             self.assertEqual(len(list(Path(tmp).glob("*/*.sql"))), 23)
         self.check_fallback(release)
+
+    def test_learning_requires_format_four_and_preserves_contest(self):
+        raw = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=4)
+        manifest, files = package.decode(raw, package.sha(raw), SOURCE)
+        self.assertEqual(manifest["formats"], package.FORMATS_V5)
+        self.assertEqual(set(files), set(package.inventory(3)) | {"app/learning-bootstrap.sql"})
+        for role in ("app", "judge"):
+            with self.subTest(role=role), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "etc/astracode").mkdir(parents=True)
+                (root / "etc/astracode/node-role").write_text(role)
+                prior = encode()
+                reader_install.install(prior, package.sha(prior), SOURCE, role,
+                                       root=root, observe=lambda _: None)
+                with self.assertRaises(RecoveryRequired):
+                    reader_capabilities.require_v5(root=root, role=role)
+                reader_install.install(raw, package.sha(raw), SOURCE, role,
+                                       root=root, observe=lambda _: None)
+                reader_capabilities.require_v4(root=root, role=role)
+                reader_capabilities.require_v5(root=root, role=role)
 
     def test_v4_exact_inventory(self):
         raw = encode()

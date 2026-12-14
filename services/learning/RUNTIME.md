@@ -167,3 +167,15 @@ response requires the normal operator fence recovery and a forward deployment.
 When Goose 3 is already durable, the next deploy checks the mapping separately
 and can finish it without reapplying SQL. A normal restart permits pending
 v2 deliveries. Keep old runtimes closed after the first forward-only change.
+
+## Managed candidate
+
+The v5 package includes Learning schema 2 and the Practice History owners.
+Publication leaves automatic selection on hold. Render Learning at zero replicas
+until the owner upgrades, connection identities and migration checks are complete.
+The runtime secret supplies LEARNING_DATABASE_URL with verified PostgreSQL TLS
+and LEARNING_REDIS_URL for the read-only logout check. The gateway uses a
+dedicated client certificate. The Learning workload uses its service identity
+for both history RPCs and its separate Kafka identity for practice ingestion
+and completion publication. Broker TLS is mandatory for the S2 gateway URI.
+Neither rendering nor publication verifies live event delivery.
