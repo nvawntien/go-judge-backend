@@ -1,31 +1,33 @@
 {
-  "bundle": "sha256:afe767a66652ce458b032441da5b8ae69fb0e4f33bb630608f3062db9b79c318",
-  "configuration_revision": "3e401a9fc639b060ee7fb3b41cc19f2001d2fe99",
+  "bundle": "sha256:4617f006b731d25382c4e47de5b5b68ccf37c950c9e4ed6555e104998b0775b9",
+  "configuration_revision": "d19b6f56325b098e5aae7dbdf4898e49b45a6dbf",
   "images": {
     "alloy": "docker.io/grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
-    "auth-service": "ghcr.io/nvawntien/astracode/auth-service@sha256:9eb29d176082ec85583ef277e033e52e119421b91cec778347be7c2eef65c6cd",
+    "auth-service": "ghcr.io/nvawntien/astracode/auth-service@sha256:12b8e1cfe57efce99d0576248a4ef8fdb0d8a0ea92abc3f50bb84d23189da45b",
+    "contest-service": "ghcr.io/nvawntien/astracode/contest-service@sha256:0996b9a2e782d63edcfd6c3c07a9bd27f28db1155a365bd6046ec026204f3e0a",
     "envoy": "docker.io/envoyproxy/envoy@sha256:daca6a3f353ba289cc786d2162d13d4ec2b16d921c6c3f2fc57ce6f7900ab3d9",
     "go-judge": "ghcr.io/nvawntien/astracode/go-judge@sha256:203df472ee2db09f46b1c8f90085e0bb52aa0c998565d7c84bb509c22d4f6f0e",
-    "grafana": "ghcr.io/nvawntien/astracode/grafana@sha256:5966e63aaff3fd6f2be28d7e64bae21b8243b290a872d51bbdc545d3a7febebe",
-    "judge-worker": "ghcr.io/nvawntien/astracode/judge-worker@sha256:146b42ddcdf32b1679e96d262a0921f7ff792c8ae033d35a75fe1578b68f8d6b",
+    "grafana": "ghcr.io/nvawntien/astracode/grafana@sha256:0d63fa6fce943d40e278b1a16f0a2368da7a5d36657305c43a4bf16bd523ed85",
+    "judge-worker": "ghcr.io/nvawntien/astracode/judge-worker@sha256:f103dc04c47fcb156b88496862e8f4fed26703ca3c6d0731f1c00e68fc4afedb",
     "kafka": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
     "kafka-init": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
-    "migrate": "ghcr.io/nvawntien/astracode/migrate@sha256:25038fff5d2a2405053b10ab727346a70152e61d9608ccd920ad6e03f7ddf077",
+    "migrate": "ghcr.io/nvawntien/astracode/migrate@sha256:ab819ff85a936f13e344c0f1ae6a9624d78d77c1b26a213a00b07b8d378f9b07",
     "minio": "ghcr.io/nvawntien/astracode/dependencies/minio@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2",
-    "notification-service": "ghcr.io/nvawntien/astracode/notification-service@sha256:54f53f44e6148d96df17b41272ce7c5e401f27b7f0bb6f635aaf38d02fbc9a8e",
+    "notification-service": "ghcr.io/nvawntien/astracode/notification-service@sha256:0122772589bee2226e50203386494a0f340f0c6276dfb28869824180873aa64e",
     "postgres": "docker.io/library/postgres@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
-    "problem-service": "ghcr.io/nvawntien/astracode/problem-service@sha256:8336d415a5b4de9aa4327b4e2149e0382acd9c60e8f0fe3af3ea32516beca84d",
+    "problem-service": "ghcr.io/nvawntien/astracode/problem-service@sha256:ccb3b35191a26b9b3e42d3354a21bb8b3fc8b64ff229c0a7ef261a0a00d3448e",
     "prometheus": "docker.io/prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
     "redis": "docker.io/library/redis@sha256:dfa18828cbc07b3ae6a95ec7343f6c214fdee2d836197b4be8e9904420762cd8",
-    "submission-service": "ghcr.io/nvawntien/astracode/submission-service@sha256:f4da4cd7aeace31bf790c07ffec6a175928a9a34fbb5914818b1ad77dd884bd8",
+    "submission-service": "ghcr.io/nvawntien/astracode/submission-service@sha256:05419bedfabfff84b63893edc7a862d4e613ec41bc7f1252c3797a3105fbf3d0",
     "victorialogs": "docker.io/victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1",
-    "website": "ghcr.io/nvawntien/astracode/website@sha256:4d80b0f199cf8848b3dbf4b36f3acce3ddd9eaf107038c21b5a703a5438be709"
+    "website": "ghcr.io/nvawntien/astracode/website@sha256:3325a97413df2ac47d29986bbc9530a0b0c2faf5731e7704834b5adc3811767b"
   },
-  "source": "3e401a9fc639b060ee7fb3b41cc19f2001d2fe99",
+  "source": "d19b6f56325b098e5aae7dbdf4898e49b45a6dbf",
   "versions": {
-    "auth": 3,
-    "notification": 5,
-    "problem": 8,
-    "submission": 1
+    "auth": 4,
+    "contest": 2,
+    "notification": 6,
+    "problem": 9,
+    "submission": 2
   }
 }
