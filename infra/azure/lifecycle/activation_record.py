@@ -435,21 +435,26 @@ class Journal:
             digest_map[fallback] = fallback_source
             candidate = self.catalog.load(digest, source)
             rollback = self.catalog.load(fallback, fallback_source)
-            candidate_profile=profiles.version(candidate)
-            rollback_profile=profiles.version(rollback)
-            retained_owners=set().union(*(set(row.get("versions",{})) for row in state["verified_releases"].values()))
+            candidate_profile = profiles.version(candidate)
+            rollback_profile = profiles.version(rollback)
+            owners = set(profiles.owners(candidate_profile))
+            if (set(candidate["versions"]) != owners
+                    or set(rollback["versions"]) != set(profiles.owners(rollback_profile))):
+                raise RecoveryRequired("version map differs from release profile")
+            retained = [row.get("versions", {}) for row in state["verified_releases"].values()]
             if old:
-                retained_owners.update(old.get("expected",{}).get("versions",{}))
-            if "notification" in retained_owners and set(candidate["versions"]) != set(profiles.owners(3)):
-                raise RecoveryRequired("retained four-owner target cannot admit a legacy release")
-            if candidate_profile == 3 or rollback_profile == 3:
-                if (candidate_profile != 3 or rollback_profile != 3
+                retained.append(old.get("expected", {}).get("versions", {}))
+            for versions in retained:
+                if not owners.issuperset(versions) or any(
+                    candidate["versions"][owner] < version for owner, version in versions.items()
+                ):
+                    raise RecoveryRequired("cannot drop a retained owner or downgrade its schema")
+            exact_fallback = max(candidate_profile, rollback_profile) >= 3
+            if exact_fallback:
+                if (candidate_profile != rollback_profile
                         or candidate["migration_files"] != rollback["migration_files"]
                         or candidate["migration_package"] != rollback["migration_package"]):
-                    raise RecoveryRequired("V3 requires exact same-map SQL/prefix/catalog fallback")
-                if (action == "deploy" and fallback not in state["verified_releases"]
-                        and fallback not in self.settings.get("reviewed_forward_rollback", [])):
-                    raise RecoveryRequired("V3 fallback has no separately reviewed history")
+                    raise RecoveryRequired("exact same-profile SQL/prefix/catalog fallback required")
             if rollback["versions"] != candidate["versions"] or (
                 self.slot == "s3"
                 and rollback["migration_package"] != candidate["migration_package"]
@@ -457,7 +462,7 @@ class Journal:
                 raise RecoveryRequired("approved fallback cannot use the target schema")
             if (
                 action == "deploy"
-                and state["last_verified"]
+                and (exact_fallback or state["last_verified"])
                 and (
                     fallback not in state["verified_releases"]
                     and fallback
@@ -567,7 +572,8 @@ class Journal:
                     deadline=(now + timedelta(minutes=10)).isoformat(),
                 ),
                 expected=dict(
-                    **({"contract_version":3,"source":candidate['source']} if profiles.version(candidate)==3 else {}),
+                    **({"contract_version": candidate_profile, "source": candidate["source"]}
+                       if candidate_profile >= 3 else {}),
                     images=candidate["images"],
                     versions=candidate["versions"],
                     workloads=config["workloads"],

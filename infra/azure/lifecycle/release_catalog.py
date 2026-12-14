@@ -12,7 +12,6 @@ from kube_rollout import APP, EXECUTION
 from node_state import RecoveryRequired
 from permits import DIGEST
 
-OWNERS = ("auth", "problem", "submission")
 WORKLOADS = (
     set(APP)
     | set(EXECUTION)
@@ -123,20 +122,23 @@ def unpack_migrations(release, root):
     # The release payload carries the exact migration image's packaged files.
     # Only the known layout can be materialized, with no archive extraction.
     root = Path(root)
+    owners = profiles.owners(release)
+    if set(release["versions"]) != set(owners):
+        raise RecoveryRequired("migration owners differ from release profile")
     files = release["migration_package"]
     expected = set(release["migration_files"])
+    for name in expected:
+        match = re.fullmatch(r"([a-z]+)/[0-9]{5}_[a-z0-9_]+\.sql", name)
+        if not match or match[1] not in owners:
+            raise RecoveryRequired("unrecognized migration package path")
     for owner, version in release["versions"].items():
         expected.add(owner + ".version")
         expected.update(f"{owner}.{i}.catalog" for i in range(version + 1))
-        (root / owner).mkdir()
     if set(files) != expected:
         raise RecoveryRequired("migration package inventory differs")
+    for owner in owners:
+        (root / owner).mkdir()
     for name, value in files.items():
-        if not re.fullmatch(
-            r"(auth|submission|problem|notification)(/[0-9]{5}_[a-z0-9_]+\.sql|\.version|\.[0-9]+\.catalog)",
-            name,
-        ):
-            raise RecoveryRequired("unrecognized migration package path")
         (root / name).write_bytes(base64.b64decode(value, validate=True))
 
 
