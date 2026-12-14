@@ -9,6 +9,15 @@ release checks and Argo ownership. The protected publisher must support the
 v4 inventory and supply tested image digests before selection. Preserve the
 previously selected Quiz and membership routes. Do not apply this output.
 
+For protected publisher preparation run
+`python3 -B scripts/release/contest_candidate.py --package /path/to/extracted/migrations`
+in the exact source checkout. Supply the extracted `/migrations` directory
+from the candidate image. This also checks the render, all owner SQL hashes,
+target versions, catalog inventory and build inputs. The JSON describes
+additional build arguments for the existing publisher. It grants no authority
+to publish or deploy. Compare the retained catalog prefixes with the previous
+verified package before promotion.
+
 Use the managed migration image with `RELEASE_PROFILE=4`. The default v3
 inventory is unchanged. V4 includes Auth 4, Problem 9, Submission 2,
 Notification 6 and Contest 2. Use protected bootstrap-host with version 4
