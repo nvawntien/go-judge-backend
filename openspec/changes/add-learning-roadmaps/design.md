@@ -110,8 +110,10 @@ authoring, reading and practice when the ledger is officially enabled. Stop
 schema 1 writers before cutover. Reverting to a writer unaware of identities
 would violate retirement guarantees. Preserve data and use a forward fix.
 
-The learning_outbox build tag isolates the binding until shared pkg/outbox
-lands on develop. The binding uses the existing Registry and PostgreSQL Enqueue
+Shared pkg/outbox is now on develop. Compile the credit store in the standard
+build and keep schema 1 on the reading store until ledger cutover. Verify mixed
+problem and quiz completion on disposable PostgreSQL, including replay and
+rollback. The binding uses the existing Registry and PostgreSQL Enqueue
 on the same sql.Tx. No local relay or alternate event schema. The proposed
 registry learning-completion-v1 uses roadmap-node, node-progress, UUID subject
 and astracode.learning.events. Reserve it with the shared registry owner.

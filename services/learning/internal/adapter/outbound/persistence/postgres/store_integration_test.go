@@ -55,7 +55,7 @@ func TestLearningPostgres(t *testing.T) {
 	check(t, db.QueryRow(`SELECT current_setting('server_version_num')::int,current_user,current_database(),shobj_description(oid,'pg_database') FROM pg_database WHERE datname=current_database()`).Scan(&version, &role, &database, &comment))
 	check(t, db.QueryRow(`SELECT rolsuper,has_schema_privilege(current_user,'public','CREATE') FROM pg_roles WHERE rolname=current_user`).Scan(&super, &create))
 	_, source, _, _ := runtime.Caller(0)
-	candidate, err := os.ReadFile(filepath.Join(filepath.Dir(source), "../../../../../../../openspec/changes/add-learning-roadmaps/contracts/learning-schema.sql"))
+	candidate, err := os.ReadFile(filepath.Join(filepath.Dir(source), "../../../../../migrations/00001_initial_schema.sql"))
 	check(t, err)
 	expected := fmt.Sprintf("AstraCode disposable Learning candidate %x", sha256.Sum256(candidate))
 	if version != 150006 || role != "learning_fixture" || database != "learning_persistence_test" || comment != expected || super || create {

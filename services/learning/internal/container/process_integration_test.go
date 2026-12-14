@@ -24,9 +24,8 @@ import (
 	"go-judge-system/pkg/auth"
 )
 
-// This real-process source fixture deliberately uses the UNALLOCATED candidate.
-// It is not official chain activation or deployed/browser DemoA acceptance.
-func TestReadingProcessCandidateFixture(t *testing.T) {
+// Run the schema 1 reading process against an isolated, migrated database.
+func TestReadingProcessFixture(t *testing.T) {
 	port := os.Getenv("ASTRACODE_LEARNING_PROCESS_PGPORT")
 	cachePort := os.Getenv("ASTRACODE_LEARNING_PROCESS_REDIS_PORT")
 	if port == "" && cachePort == "" {
@@ -47,7 +46,7 @@ func TestReadingProcessCandidateFixture(t *testing.T) {
 	}
 	defer db.Close()
 	_, source, _, _ := runtime.Caller(0)
-	candidate, e := os.ReadFile(filepath.Join(filepath.Dir(source), "../../../../openspec/changes/add-learning-roadmaps/contracts/learning-schema.sql"))
+	candidate, e := os.ReadFile(filepath.Join(filepath.Dir(source), "../../migrations/00001_initial_schema.sql"))
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -93,7 +92,6 @@ func TestReadingProcessCandidateFixture(t *testing.T) {
 		return a
 	}
 	cfg := ProcessConfig{Server: Config{Addr: freeAddress(), ExpectedSchemaVersion: 1, GatewayURI: "spiffe://astracode/gateway"}, DatabaseURL: dsn, RedisURL: fmt.Sprintf("redis://127.0.0.1:%d/0", rPort), HealthAddr: freeAddress(), CertificateFile: certPath, KeyFile: keyPath, ClientCAFile: caPath}
-	// Version1 here is the temp candidate filename, never a production allocation.
 	healthURL, e := HealthURL(cfg.HealthAddr)
 	if e != nil {
 		t.Fatal(e)

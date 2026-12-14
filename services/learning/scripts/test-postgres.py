@@ -24,12 +24,12 @@ try:
     else:
         raise RuntimeError('fixture unavailable')
     run(['docker','exec',name,'createdb','-U','postgres','learning_db'],stdout=subprocess.DEVNULL)
-    candidate = (root / 'openspec/changes/add-learning-roadmaps/contracts/learning-schema.sql').read_bytes()
-    # Synthetic fixture filename only. This does not allocate Learning's migration.
+    candidate = (root / 'services/learning/migrations/00001_initial_schema.sql').read_bytes()
+    # Exercise the numbered reading migration in isolation from the credit draft.
     with tempfile.TemporaryDirectory(prefix='learning-goose-candidate-') as directory:
         staged=pathlib.Path(directory)
         staged.chmod(0o755)
-        sql=staged/'00001_candidate_fixture_only.sql'
+        sql=staged/'00001_initial_schema.sql'
         sql.write_bytes(candidate)
         sql.chmod(0o644)
         for database in ('learning_persistence_test','learning_db'):
@@ -55,7 +55,6 @@ try:
     binding = subprocess.check_output(['docker', 'port', name, '5432/tcp'], text=True).strip()
     env = os.environ.copy()
     env.update(GOTOOLCHAIN='go1.25.8', GOWORK='off', ASTRACODE_LEARNING_TEST_PGPORT=binding.rsplit(':', 1)[1], ASTRACODE_LEARNING_PROCESS_PGPORT=binding.rsplit(':',1)[1], ASTRACODE_LEARNING_PROCESS_REDIS_PORT=cache_binding.rsplit(':',1)[1])
-    flags = []
     if sys.argv[1:] == ['--credit']:
         run(['docker', 'exec', name, 'createdb', '-U', 'postgres', 'learning_credit_test'])
         schema = candidate.decode().split('-- +goose Down')[0]
@@ -71,7 +70,6 @@ try:
         """
         run(['docker','exec','-i',name,'psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','learning_credit_test'], input=schema)
         env['LEARNING_CREDIT_FIXTURE_PORT'] = env['ASTRACODE_LEARNING_TEST_PGPORT']
-        flags = ['-tags', 'learning_outbox']
-    run(['go', 'test', '-race', '-count=1', '-v', *flags, './...'], cwd=root / 'services/learning', env=env)
+    run(['go', 'test', '-race', '-count=1', '-v', './...'], cwd=root / 'services/learning', env=env)
 finally:
     subprocess.run(['docker', 'rm', '-fv', name, cache_name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

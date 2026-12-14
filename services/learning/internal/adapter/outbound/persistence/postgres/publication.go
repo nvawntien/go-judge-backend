@@ -1,5 +1,3 @@
-//go:build learning_outbox
-
 package postgres
 
 import (

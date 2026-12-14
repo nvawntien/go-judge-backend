@@ -2,8 +2,8 @@
 
 This process reuses the accepted NewServer, PostgreSQL/application/HTTP stack and
 Auth revocation reader. It starts no seeding, publication or practice consumer.
-Demo A source fixtures are separate from official migration and deployed/browser
-acceptance. Task2.1/2.2/2.3 remain open until their full evidence exists.
+The local process fixture uses the numbered reading migration. Browser and
+managed deployment acceptance remain open.
 
 Build from the repository root:
 
@@ -22,7 +22,7 @@ Required process inputs (no production defaults):
 | Environment name | Requirement |
 |---|---|
 | LEARNING_DATABASE_URL | Owning learning_db, DML-only runtime login. Remote primary/fallbacks require verified TLS; mount the database CA referenced by the DSN. |
-| LEARNING_SCHEMA_VERSION | Exact official version allocated/promoted by Codex1. Codex1 allocated00001 in issue135 comment7644713847; official SQL promotion/enrollment is still Codex1-owned. Supply1 only after that official chain is available. |
+| LEARNING_SCHEMA_VERSION | Set to `1` after applying `migrations/00001_initial_schema.sql` with Goose. |
 | LEARNING_REDIS_URL | Existing Auth revocation Redis/database; read the existing logout-all namespace. No alternate TTL or writer. |
 | LEARNING_LISTEN_ADDR | Codex2-assigned private business TLS bind host/port. |
 | LEARNING_HEALTH_ADDR | Separate literal loopback host/port; no business API is mounted here. |
@@ -61,10 +61,9 @@ Health and readiness:
 
 Migration and rollback:
 
-Promote the existing Goose candidate only after Codex1 allocation and run that
-official chain before this image. Repeat-up and actual allocated-schema readiness
-must be verified separately. The local process fixture stages the candidate under
-a synthetic filename and is explicitly **not** that official evidence.
+Apply the official Learning Goose chain before starting the image. Verify the
+target version and grants on the actual database. The credit storage draft is
+excluded from the reading process.
 Retained definitions/progress/solved facts make Down refuse atomically. Roll back
 only to a source/image compatible with the retained allocated schema; keep the
 database and use a forward migration fix when needed. For the first rollout, if
@@ -78,7 +77,6 @@ Source smoke:
 
 The disposable fixture verifies the unchanged HTTP journey and R01–R03, DML-role
 rejection, and a running-process mTLS reading journey/restart/revocation using
-real PG/Redis. Its explicitly synthetic candidate ledger is not official
-allocation or production activation. Source tests do not establish browser/S2
-acceptance. Deployed Demo A and full mixed-practice Demo B must be recorded
-separately with owners' actual schema/routes/events/history/outbox and real IDs.
+real PostgreSQL and Redis. Use `--credit` for the separate mixed-practice
+fixture. Deployment still requires managed schema, route, history, outbox and
+browser checks with actual owner inputs.

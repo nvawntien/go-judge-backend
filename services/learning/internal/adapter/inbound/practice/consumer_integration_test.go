@@ -1,5 +1,3 @@
-//go:build learning_outbox
-
 package practice
 
 import (
@@ -8,17 +6,18 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
 	"github.com/IBM/sarama"
 	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
 	"go-judge-system/services/learning/internal/application"
 	"go-judge-system/services/learning/internal/domain"
-	"os"
-	"strconv"
-	"strings"
-	"testing"
-	"time"
 )
 
 type testSession struct {
@@ -26,16 +25,20 @@ type testSession struct {
 	marked int
 }
 
+func (s *testSession) Claims() map[string][]int32 {
+	return map[string][]int32{submissionTopic: {0}}
+}
 func (s *testSession) Context() context.Context                    { return context.Background() }
 func (s *testSession) MarkMessage(*sarama.ConsumerMessage, string) { s.marked++ }
 
 type testClaim struct {
 	sarama.ConsumerGroupClaim
+	topic    string
 	messages chan *sarama.ConsumerMessage
 }
 
 func (c testClaim) Messages() <-chan *sarama.ConsumerMessage { return c.messages }
-func (c testClaim) Topic() string                            { return submissionTopic }
+func (c testClaim) Topic() string                            { return c.topic }
 func (c testClaim) Partition() int32                         { return 0 }
 
 func TestCreditCutover(t *testing.T) {
@@ -82,7 +85,7 @@ func TestCreditCutover(t *testing.T) {
 		ch := make(chan *sarama.ConsumerMessage, 1)
 		ch <- &sarama.ConsumerMessage{Topic: r.topic, Key: []byte(r.key), Value: []byte(r.value)}
 		close(ch)
-		return h.ConsumeClaim(session, testClaim{messages: ch})
+		return h.ConsumeClaim(session, testClaim{topic: r.topic, messages: ch})
 	}
 	count := func(table string, want int) {
 		t.Helper()
@@ -127,10 +130,9 @@ func TestCreditCutover(t *testing.T) {
 		}
 		return nil, nil
 	}
-	pos, err := h.recover(ctx, 0)
-	must(err)
-	if pos != 1 {
-		t.Fatal(pos)
+	must(h.Setup(session))
+	if session.marked != 0 {
+		t.Fatal("history recovery marked a live offset")
 	}
 	effects(1)
 	var event string
@@ -170,12 +172,66 @@ func TestCreditCutover(t *testing.T) {
 	count("outbox_publications", 2)
 	count("learning_practice_event_receipts", 2)
 	row.Position = 2
-	if pos, err = h.recover(ctx, 0); err == nil || pos != 0 {
+	if pos, err := h.recover(ctx, 0); err == nil || pos != 0 {
 		t.Fatal("gap skipped")
 	}
 	row.Position = 1
 	row.Digest = nil
-	if pos, err = h.recover(ctx, 0); err == nil || pos != 0 {
+	if pos, err := h.recover(ctx, 0); err == nil || pos != 0 {
 		t.Fatal("digest ignored")
+	}
+
+	// A committed Quiz result and a non-Contest solve are both required.
+	// The two owner contracts may reuse an attempt UUID across sources.
+	mixed := domain.Node{ID: "both", Reading: "Practice", Title: "Mixed", Practice: []domain.Item{
+		{Kind: domain.Problem, ID: "23"}, {Kind: domain.Quiz, ID: quizID},
+	}}
+	must(svc.Create(ctx, staff, application.Definition{ID: "mixed", Title: "Mixed practice", Track: contenttrack.DSA, Published: true, Nodes: []domain.Node{mixed}}))
+	must(svc.Follow(ctx, alice, "mixed", true, time.Now))
+	must(svc.MarkReading(ctx, alice, "mixed", "both", time.Now))
+	check := func(solved, complete int) {
+		t.Helper()
+		views, err := svc.Continue(ctx, alice, time.Now)
+		must(err)
+		if len(views) != 1 || views[0].Completed != complete || len(views[0].Nodes) != 1 || views[0].Nodes[0].SolvedPractice != solved || (views[0].Next == nil) != (complete == 1) {
+			t.Fatalf("unexpected mixed progress: %+v", views)
+		}
+		count("outbox_publications", 2+complete)
+		count("learning_node_completions", 2+complete)
+	}
+	accepted := replace(t, submission("43", "23", "accepted"), eventID, "a1111111-1111-4111-8111-111111111113")
+	accepted = replace(t, accepted, attemptID, "c3333333-3333-4333-8333-333333333334")
+	contest := replace(t, accepted, "a1111111-1111-4111-8111-111111111113", "a1111111-1111-4111-8111-111111111114")
+	contest = replace(t, contest, "c3333333-3333-4333-8333-333333333334", "c3333333-3333-4333-8333-333333333335")
+	contest = replace(t, contest, `"track":"dsa"`, `"track":"dsa","contest_id":"`+contestID+`","admitted_at":"`+occurred+`"`)
+	must(send(contest))
+	check(0, 0)
+	must(send(accepted))
+	check(1, 0)
+	correct := replace(t, quiz("true"), "beyond-leetcode", "dsa")
+	// Reuse the first Submission event UUID. Receipts are scoped by owner.
+	before := session.marked
+	_, err = owner.Exec("REVOKE INSERT ON outbox_publications FROM credit_fixture")
+	must(err)
+	if send(correct) == nil || session.marked != before {
+		t.Fatal("failed quiz completion acknowledged")
+	}
+	check(1, 0)
+	_, err = owner.Exec("GRANT INSERT ON outbox_publications TO credit_fixture")
+	must(err)
+	must(send(correct))
+	check(2, 1)
+	store, err = postgres.NewCreditStore(db)
+	must(err)
+	svc = application.New(store)
+	h.Projection = application.NewPracticeProjection(store)
+	must(send(correct))
+	must(send(accepted))
+	check(2, 1)
+	count("learning_practice_event_receipts", 5)
+	other, err := svc.Read(ctx, application.Actor{UserID: "b2222222-2222-4222-8222-222222222223", Role: rbac.RoleUser}, "mixed", time.Now)
+	must(err)
+	if other.Completed != 0 || other.Nodes[0].SolvedPractice != 0 || other.Followed {
+		t.Fatal("practice credit leaked across learners")
 	}
 }

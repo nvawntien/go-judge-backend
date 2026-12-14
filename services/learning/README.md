@@ -2,11 +2,12 @@
 
 Issue [#135](https://github.com/nvawntien/astracode/issues/135), OpenSpec
 [add-learning-roadmaps](../../openspec/changes/add-learning-roadmaps/proposal.md).
-This independent module implements domain/application rules. It has no activated server. The HTTP adapter and bounded runtime composition
-are implemented; no process or listener is started by this module. The PostgreSQL Store adapter is implemented; its schema remains a draft
-until Codex1 assigns the owning migration number in issue #135.
+The reading process uses the Learning-owned Goose schema 1 and the authenticated
+HTTP stack. See [RUNTIME.md](RUNTIME.md) for startup and rollback. The practice
+consumer and credit store compile in the standard build. Production activation
+requires the separate ledger migration, authenticated owner feeds and recovery.
 
-Run from this directory (the shared go.work intentionally does not enroll it):
+Run from this module to verify it independently of the shared workspace.
 
 ```sh
 GOTOOLCHAIN=go1.25.8 GOWORK=off go test -count=1 ./...
@@ -46,40 +47,26 @@ in application tests. Definition
 replacement keeps marks for stable node IDs; authors must allocate a new node ID
 when changing a reading's completion meaning. Removed-node marks are ignored.
 
-Before runtime integration:
+## Persistence and practice credit
 
-- Integrate the Learning-owned numbered Goose migration and expected schema version
-  after Codex1 allocation; the adapter and real concurrency/rollback tests are
-  implemented. Never read another service's tables.
-- Review owner event/backfill/correction contracts, durable consumer deduplication
-  and node-completed outbox. Quiz contract e9c75187 is a handoff, not runtime readiness.
-- Codex2 integrates actual gateway routes/certificates; Codex3 owns the client UI.
-  The composition requires verified gateway TLS and existing revocation checks;
-  live metadata/events and process/deployment wiring remain incomplete.
-- Update canonical architecture/data/flow documentation through coordinated follow-up.
-
-No installed migration, activated listener, deployed gateway, deployment, frontend
-or shared workspace changes are part of this module. Full F-15 and runtime delivery remain incomplete.
-
-The full Learning feature is already authorized. The remaining integration work
-requires normal owner/contract coordination, not a new user approval gate.
-
-Persistence verification (from repository root, Docker and Python 3 required):
+Run the following from the repository root with Docker, Python 3 and the local
+Goose v3.30.0 integration image available.
 
 ```sh
-python3 services/learning/scripts/test-postgres.py
+python3 services/learning/scripts/test-postgres.py --credit
 ```
 
-The runner creates and removes its own PostgreSQL 15.6 container, applies only the
-exact draft Up SQL, grants a DML-only role, and runs all module tests with the race
-detector. Tests accept only a numeric loopback port and require the fixed fixture
-database/role, exact PostgreSQL version, empty tables and candidate fingerprint.
-This exercises five real database scenarios, including concurrent absent-ID
-creates, reading updates/shared facts, rollback and cancellation while locked.
-Ordinary module tests skip this database suite unless the disposable runner opts in.
-The candidate lives at `openspec/changes/add-learning-roadmaps/contracts/learning-schema.sql`;
-it is not an allocated/applied migration. Separate official Goose v3.30.0 candidate
-up/repeat/down/reapply verification is recorded in the change progress.
+The runner applies the numbered reading migration twice on disposable PostgreSQL
+15.6, creates restricted fixture roles and runs the race suite with isolated
+Redis. A separate database exercises the proposed credit ledger and shared
+outbox. Omit `--credit` for the reading process and store tests alone.
+
+The mixed-practice test passes owner-shaped messages through the consumer.
+It verifies a Contest verdict gives no practice credit, a practice solve and a
+correct quiz complete the reading, and another learner sees no progress.
+A failed outbox insert rolls back credit and leaves the message unacknowledged.
+Replaying with a reconstructed store preserves a single completion. Live owner
+publication, recovery coverage, delivery and browser acceptance remain open.
 
 HTTP contract: `openspec/changes/add-learning-roadmaps/contracts/learning.openapi.yaml`
 (NON-BREAKING;13 operations). Public catalog/roadmap/node paths always use Guest;
@@ -109,4 +96,3 @@ Roadmap/node identifiers are case-sensitive1..64ASCII characters matching
 `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`. Mutation JSON uses exact declared keys, rejects
 duplicates/nulls, and permits omitted update id but requires a supplied id to be
 nonempty and match the path. See the focused regression suites for these rules.
-\nSee [RUNTIME.md](RUNTIME.md) for the single process/build/configuration/probe/rollback\nhandoff. Codex1 allocated first version00001; official chain promotion/enrollment\nremains with that owner. The executable is not activated without those actual\ninputs and Codex2 deployment bindings. Reading process source fixtures are separate\nfrom allocated-schema and browser/staging acceptance or full mixed-practice DemoB.\n

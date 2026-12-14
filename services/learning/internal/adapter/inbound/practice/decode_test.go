@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -422,5 +423,49 @@ func TestDecodeCanonicalizesUUIDIdentityWithoutChangingSubjectBinding(t *testing
 			upper.key = original.key
 			reject(t, upper)
 		}
+	}
+}
+
+// Use the permanent contract examples independently of the local record builders.
+// A successful Contest verdict is still identified as Contest by the decoder.
+func TestDecodeOwnerContractExamples(t *testing.T) {
+	raw, err := os.ReadFile("../../../../../../docs/architecture/contracts/events/examples.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var examples []struct {
+		Name, Topic, Key string
+		Event            json.RawMessage
+	}
+	if err := json.Unmarshal(raw, &examples); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, example := range examples {
+		switch example.Name {
+		case "quiz-answered", "submission-judged":
+		default:
+			continue
+		}
+		seen[example.Name] = true
+		t.Run(example.Name, func(t *testing.T) {
+			f, err := Decode(example.Topic, []byte(example.Key), example.Event)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !f.Success || f.Subject != example.Key || f.UserID != "fa9b767f-be10-48e4-9640-000000000065" || f.AttemptID != "fa9b767f-be10-48e4-9640-000000000068" {
+				t.Fatal("owner identity or outcome changed")
+			}
+			if example.Name == "quiz-answered" {
+				if f.Item != (domain.Item{Kind: domain.Quiz, ID: "fa9b767f-be10-48e4-9640-00000000006a"}) || f.Contest != nil {
+					t.Fatal("quiz identity changed")
+				}
+			} else if f.Item != (domain.Item{Kind: domain.Problem, ID: "17"}) || f.SubmissionID != 81 || f.AttemptRevision != 1 || f.Contest == nil || f.Contest.ID != "fa9b767f-be10-48e4-9640-000000000066" {
+				t.Fatal("submission identity or contest context changed")
+			}
+		})
+	}
+	if len(seen) != 2 {
+		t.Fatal("missing owner examples")
 	}
 }

@@ -26,5 +26,5 @@
 
 ## 5. Reading runtime and trusted practice integration
 - [x] 5.1 Add actual process/configuration, non-root service packaging and loopback health/readiness around NewServer; verify fail-closed inputs, schema/DML-role checks, TLS and bounded shutdown without auto-seeding.
-- [ ] 5.2 Decode committed owner events with exact numeric/UUID identities and permanent topic/source/key contracts; keep decoding distinct from eligibility/effect/publication acceptance.
+- [x] 5.2 Decode committed owner events with exact numeric/UUID identities and permanent topic/source/key contracts; keep decoding distinct from eligibility/effect/publication acceptance.
 - [ ] 5.3 Complete allocated migration/runtime integration and the two distinct demonstrations through owning contracts; retain2.1/2.2/2.3 until their full evidence exists.
