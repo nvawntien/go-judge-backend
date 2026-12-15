@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 const httpReview = "11111111-1111-4111-8111-111111111111"
@@ -34,7 +35,7 @@ func detailHTTP(t *testing.T, claims bool, review string, uc historyGetFunc) (*h
 	router := gin.New()
 	if claims {
 		router.Use(func(c *gin.Context) {
-			auth.SetClaims(c, auth.Claims{UserID: "55555555-5555-4555-8555-555555555555", Role: rbac.RoleUser, TokenIssuedAt: 101})
+			auth.SetClaims(c, auth.Claims{UserID: "55555555-5555-4555-8555-555555555555", Role: rbac.RoleUser, TokenIssuedAt: 101, PremiumUntil: time.Unix(123456789, 0)})
 			c.Next()
 		})
 	}
@@ -43,6 +44,7 @@ func detailHTTP(t *testing.T, claims bool, review string, uc historyGetFunc) (*h
 	req := httptest.NewRequest(http.MethodGet, "/content-reviews/"+review+"/decisions/"+httpDecision, nil)
 	req.Header.Set("X-User-ID", "55555555-5555-4555-8555-555555555555")
 	req.Header.Set("X-Role", "admin")
+	req.Header.Set("X-User-Premium-Until", "253402300799")
 	out := httptest.NewRecorder()
 	router.ServeHTTP(out, req)
 	return out, called
@@ -64,7 +66,7 @@ func TestModerationDetailHTTPRequiresTrustedClaims(t *testing.T) {
 func TestModerationDetailHTTPMinimizedPlainText(t *testing.T) {
 	reason := "<script>private plain text</script>"
 	out, called := detailHTTP(t, true, httpReview, func(_ context.Context, a moderationdetail.Actor, r, d string) (dto.ModerationDetail, error) {
-		if a.Role != rbac.RoleUser || r != httpReview || d != httpDecision {
+		if a.Role != rbac.RoleUser || !a.PremiumUntil.Equal(time.Unix(123456789, 0)) || r != httpReview || d != httpDecision {
 			t.Fatal("claim/path binding lost")
 		}
 		return dto.ModerationDetail{ReviewID: r, DecisionID: d, ContentKind: "problem", Subject: "9223372036854775807", Decision: "rejected", ReasonCategory: "quality", Reason: &reason, DecidedAt: "2026-12-10T02:00:00Z"}, nil

@@ -125,3 +125,8 @@ Learning SHALL require each practice reference to belong to the same track as th
 - **WHEN** a guest selects the Beyond LeetCode problem track
 - **THEN** only visible published problem identifiers, titles, slugs, track and difficulty are disclosed
 - **AND** a tag predicate cannot reveal private tags through result counts or page contents
+
+#### Scenario: Following a moderation decision link
+- **WHEN** the author or authorized staff opens a decision concerning Beyond LeetCode
+- **THEN** Problem rechecks current visibility and TrackAccess after reading the decision
+- **AND** an expired author, a different learner or a caller requesting hidden content receives no reason or comment
