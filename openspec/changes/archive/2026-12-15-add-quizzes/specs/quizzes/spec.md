@@ -1,5 +1,5 @@
 ## Purpose
-Define a bounded, dormant Quiz contract for safe published content and authenticated revision-bound answer evaluation.
+Define a bounded Quiz contract for safe published content and authenticated revision-bound answer evaluation.
 
 ## ADDED Requirements
 

@@ -23,3 +23,9 @@
 
 ## Notes for the reviewer
 - Documentation-only additive contract within existing Quiz change. No implementation, event schema, gateway, CI, Platform or production source edited.
+
+## Acceptance on 2026-12-15
+
+The reviewed #144 evaluation transaction is retained. The owning Learning profile composes Problem's Quiz evaluator and private practice reader after Goose, owner publication mapping, and authenticated gateway installation. The protected #270 rollout exercised a real correct answer through Learning in Chromium. The archived Learning acceptance records the locked node, merge and persisted completion. The #306 hosted foundation job ran the quick and full checks.
+
+The #306 tree passed TestQuizRecoveryPostgres on disposable Problem Goose 15. A test-only Go overlay exported its first committed qualified row after comparison with the original event bytes, key and digest. A separate disposable Learning database with the restricted credit role consumed that same row concurrently through Verified.Setup and ConsumeClaim. Reopening the store and replaying both paths preserved one solved item, receipt, node completion, fact and publication. The two live deliveries marked two offsets. This check used the claim and history adapters in process. Managed transport and credit were verified in the Learning journey.
