@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package problem.v1;
+
+option go_package = "go-judge-system/pkg/pb/problem/v1;problemv1";
+
+// Private Problem listener only. Claims are irreversible and cannot be retried.
+service ReferenceExecution {
+  rpc Claim(ReferenceClaimRequest) returns (ReferenceClaim);
+  rpc Seal(ReferenceVerdict) returns (ReferenceConfirmation);
+  rpc Confirm(ReferenceVerdict) returns (ReferenceConfirmation);
+}
+
+message ReferenceClaimRequest {}
+
+// Empty means no work. Never log this message.
+message ReferenceClaim {
+  bytes binding_json = 1;
+  string binding_sha256 = 2;
+  string source = 3;
+  string download_url = 4;
+}
+
+message ReferenceVerdict {
+  string attempt_id = 1;
+  string binding_sha256 = 2;
+  string status = 3;
+  repeated string cases = 4;
+}
+
+message ReferenceConfirmation {
+  bool confirmed = 1;
+}

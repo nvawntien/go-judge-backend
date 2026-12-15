@@ -46,11 +46,14 @@ func quizAuthor(c *gin.Context) (community.Actor, error) {
 // Both concrete commands reject duplicate/unknown/null fields before application
 // invocation. This parser is local to these two authoring DTOs, not a framework.
 func quizAuthoringBody(body io.Reader, dst any, allowed ...string) error {
+	return strictAuthoringBody(body, 128*1024, dst, allowed...)
+}
+func strictAuthoringBody(body io.Reader, limit int, dst any, allowed ...string) error {
 	if body == nil {
 		return reviewlifecycle.ErrInvalid
 	}
-	const limit = 128 * 1024
-	raw, err := io.ReadAll(io.LimitReader(body, limit+1))
+
+	raw, err := io.ReadAll(io.LimitReader(body, int64(limit+1)))
 	if err != nil || len(raw) > limit || !utf8.Valid(raw) {
 		return reviewlifecycle.ErrInvalid
 	}

@@ -1,0 +1,113 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+- network.yaml
+patches:
+- target:
+    kind: Deployment
+    name: judge-worker
+    namespace: astracode-judge
+  patch: |
+    - op: test
+      path: /spec/template/spec/containers/0/name
+      value: judge-worker
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: CODING_REFERENCE_ENABLED
+        value: 'true'
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: REFERENCE_PROBLEM_ADDRESS
+        value: problem-service.astracode-app.svc:9100
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: REFERENCE_JUDGE_TLS_DIR
+        value: /run/astra/reference
+    - op: add
+      path: /spec/template/spec/containers/0/volumeMounts/-
+      value:
+        name: reference-tls
+        mountPath: /run/astra/reference
+        readOnly: true
+    - op: add
+      path: /spec/template/spec/volumes/-
+      value:
+        name: reference-tls
+        secret:
+          secretName: judge-reference-tls
+          defaultMode: 288
+- target:
+    kind: PodTemplate
+    name: approved-judge-worker
+    namespace: astracode-judge
+  patch: |
+    - op: test
+      path: /template/spec/containers/0/name
+      value: judge-worker
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: CODING_REFERENCE_ENABLED
+        value: 'true'
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: REFERENCE_PROBLEM_ADDRESS
+        value: problem-service.astracode-app.svc:9100
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: REFERENCE_JUDGE_TLS_DIR
+        value: /run/astra/reference
+    - op: add
+      path: /template/spec/containers/0/volumeMounts/-
+      value:
+        name: reference-tls
+        mountPath: /run/astra/reference
+        readOnly: true
+    - op: add
+      path: /template/spec/volumes/-
+      value:
+        name: reference-tls
+        secret:
+          secretName: judge-reference-tls
+          defaultMode: 288
+- target:
+    kind: Deployment
+    name: problem-service
+    namespace: astracode-app
+  patch: |
+    - op: test
+      path: /spec/template/spec/containers/0/name
+      value: problem-service
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: CODING_REFERENCE_ENABLED
+        value: 'true'
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: REFERENCE_JUDGE_URI
+        value: spiffe://astracode/s2/judge
+- target:
+    kind: PodTemplate
+    name: approved-problem-service
+    namespace: astracode-app
+  patch: |
+    - op: test
+      path: /template/spec/containers/0/name
+      value: problem-service
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: CODING_REFERENCE_ENABLED
+        value: 'true'
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: REFERENCE_JUDGE_URI
+        value: spiffe://astracode/s2/judge

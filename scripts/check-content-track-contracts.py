@@ -41,13 +41,18 @@ for path in paths:
         assert Draft202012Validator(schemas[name]).is_valid(value) == expected, (path, name)
         assertions += 1
     operations = [operation for methods in document['paths'].values() for operation in methods.values()]
-    expected_operations = 25 if path == paths[0] else 15
+    expected_operations = 27 if path == paths[0] else 15
     assert len(operations) == len({operation['operationId'] for operation in operations}) == expected_operations
     for operation in operations:
         assert not operation['security'] or operation['security'] == [
             {'gatewayCookie': []}, {'gatewayBearer': []}]
     if path == paths[0]:
-        for route in ['/api/v1/me/problems', '/api/v1/me/problems/{slug}', '/api/v1/me/quizzes/{quiz_id}']:
+        queue = expanded['paths']['/api/v1/moderation/interview-reviews']['get']
+        page = queue['responses']['200']['content']['application/json']['schema']['properties']['data']
+        rows = page['properties']['items']
+        assert rows['maxItems'] == 10 and rows['items']['additionalProperties'] is False
+        assert not {'source', 'testcases', 'author_id'} & rows['items']['properties'].keys()
+        for route in ['/api/v1/moderation/interview-reviews', '/api/v1/me/problems', '/api/v1/me/problems/{slug}', '/api/v1/me/quizzes/{quiz_id}']:
             operation = expanded['paths'][route]['get']
             assert operation['security']
             assert operation['responses']['200']['headers']['Cache-Control']['schema']['const'] == 'no-store'

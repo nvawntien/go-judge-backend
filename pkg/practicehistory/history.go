@@ -10,6 +10,7 @@ import (
 	"go-judge-system/pkg/contenttrack"
 	shared "go-judge-system/pkg/grpc"
 	pb "go-judge-system/pkg/pb/learning/v1"
+	problem "go-judge-system/pkg/pb/problem/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -126,7 +127,19 @@ func ServeProblem(addr, dir, identity string, read ReadPage, check Check, tags R
 	}
 	return serve(addr, dir, identity, read, check, nil, tags)
 }
+
+// ServeReferences shares the existing private Problem listener while keeping
+// the Judge and Learning method allowlists disjoint.
+func ServeReferences(addr, dir, identity string, read ReadPage, check Check, tags ReadTags, judgeURI string, server problem.ReferenceExecutionServer) (func(), error) {
+	if check == nil || server == nil || judgeURI == "" {
+		return nil, errors.New("reference server requires catalog and judge")
+	}
+	return servePrivate(addr, dir, identity, read, check, nil, tags, judgeURI, server)
+}
 func serve(addr, dir, identity string, read ReadPage, check Check, contest ReadPage, tags ReadTags) (func(), error) {
+	return servePrivate(addr, dir, identity, read, check, contest, tags, "", nil)
+}
+func servePrivate(addr, dir, identity string, read ReadPage, check Check, contest ReadPage, tags ReadTags, judgeURI string, serverImpl problem.ReferenceExecutionServer) (func(), error) {
 	u, e := url.Parse(identity)
 	if e != nil || u.Scheme != "spiffe" || u.Host == "" || u.User != nil || addr == "" || dir == "" || read == nil {
 		return nil, errors.New("invalid Learning history binding")
@@ -138,7 +151,21 @@ func serve(addr, dir, identity string, read ReadPage, check Check, contest ReadP
 	if check != nil {
 		acl[pb.PracticeCatalog_Check_FullMethodName] = identity
 	}
+	if serverImpl != nil {
+		root := "spiffe://" + u.Host
+		local := identity == root+"/learning" && judgeURI == root+"/judge"
+		staging := identity == root+"/s2/learning" && judgeURI == root+"/s2/judge"
+		if !local && !staging {
+			return nil, errors.New("invalid Judge identity")
+		}
+		for _, method := range []string{problem.ReferenceExecution_Claim_FullMethodName, problem.ReferenceExecution_Seal_FullMethodName, problem.ReferenceExecution_Confirm_FullMethodName} {
+			acl[method] = judgeURI
+		}
+	}
 	return shared.ServeWorkload(addr, dir, acl, func(r grpc.ServiceRegistrar) {
+		if serverImpl != nil {
+			problem.RegisterReferenceExecutionServer(r, serverImpl)
+		}
 		pb.RegisterPracticeHistoryServer(r, server{read: read, contest: contest})
 		if check != nil {
 			pb.RegisterPracticeCatalogServer(r, catalog{check: check, tags: tags})

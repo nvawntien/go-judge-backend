@@ -124,7 +124,7 @@ func InitializeApp(cfg *config.Config) (*problemServer, error) {
 	server := grpc.NewServerWithMetrics(serverConfig, grpcProblemServer, zapLogger, registry)
 	metricsServer := metrics.NewServer(cfg, registry)
 	app := container.NewApp(cfg, router, server, zapLogger, metricsServer)
-	mainProblemServer := newProblemServer(app, db, registry)
+	mainProblemServer := newProblemServer(app, db, registry, testCaseStorage)
 	return mainProblemServer, nil
 }
 

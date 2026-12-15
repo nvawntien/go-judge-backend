@@ -41,7 +41,12 @@ type ReviewLookup interface {
 	Get(context.Context, string) (Review, error)
 }
 
+type ReferenceVerifier interface {
+	VerifyPassedReference(context.Context, reviewlifecycle.FrozenBinding) error
+}
+
 type Moderation struct {
+	references   ReferenceVerifier
 	lookup       ReviewLookup
 	unit         outbound.ReviewUnitOfWork
 	publications outbound.ReviewPublications
@@ -53,6 +58,14 @@ func NewModeration(lookup ReviewLookup, unit outbound.ReviewUnitOfWork, publicat
 		now = time.Now
 	}
 	return &Moderation{lookup: lookup, unit: unit, publications: publications, now: now}
+}
+
+// NewReferenceModeration enables only the staff path backed by a committed
+// reference claim and pass. Ordinary quiz-only profiles remain closed.
+func NewReferenceModeration(lookup ReviewLookup, unit outbound.ReviewUnitOfWork, publications outbound.ReviewPublications, now func() time.Time, refs ReferenceVerifier) *Moderation {
+	u := NewModeration(lookup, unit, publications, now)
+	u.references = refs
+	return u
 }
 
 func validID(value string) bool {
@@ -94,6 +107,9 @@ func (u *Moderation) load(ctx context.Context, actor Actor, reviewID string) (Re
 		return Review{}, reviewlifecycle.ErrUnavailable
 	}
 	if r.Binding.Kind == reviewlifecycle.Problem {
+		if r.AuthorID == actor.ID {
+			return Review{}, domain.ErrPermissionDenied
+		}
 		id, err := strconv.ParseInt(r.Subject, 10, 64)
 		if err != nil || id <= 0 || strconv.FormatInt(id, 10) != r.Subject {
 			return Review{}, reviewlifecycle.ErrUnavailable
@@ -104,8 +120,17 @@ func (u *Moderation) load(ctx context.Context, actor Actor, reviewID string) (Re
 	if r.Deleted {
 		return Review{}, domain.ErrProblemNotFound
 	}
-	if contenttrack.TrackAccess(r.Track, actor.Role, actor.PremiumUntil, u.now()) != contenttrack.Full || (r.Binding.Kind == reviewlifecycle.Problem && r.Track != contenttrack.DSA) {
+	if contenttrack.TrackAccess(r.Track, actor.Role, actor.PremiumUntil, u.now()) != contenttrack.Full {
 		return Review{}, domain.ErrPermissionDenied
+	}
+	if r.Binding.Kind == reviewlifecycle.Problem {
+		if u.references == nil {
+			if r.Track != contenttrack.DSA {
+				return Review{}, domain.ErrPermissionDenied
+			}
+		} else if err := u.references.VerifyPassedReference(ctx, r.Binding); err != nil {
+			return Review{}, operationError(ctx, err)
+		}
 	}
 	return r, nil
 }

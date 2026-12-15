@@ -2,7 +2,11 @@ package minio
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"time"
@@ -160,4 +164,21 @@ func (s *testcaseStorage) EnsureBucket(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+// PackageSHA256 reads the same owner-selected immutable object later fetched
+// by the official loader. Bound reads to the existing upload ceiling.
+func (s *testcaseStorage) PackageSHA256(ctx context.Context, key string) (string, error) {
+	obj, err := s.client.GetObject(ctx, s.bucket, key, minio.GetObjectOptions{})
+	if err != nil {
+		return "", errors.New("unavailable reference package")
+	}
+	defer obj.Close()
+	hash := sha256.New()
+	const max = 50 << 20
+	n, err := io.Copy(hash, io.LimitReader(obj, max+1))
+	if err != nil || n < 1 || n > max {
+		return "", errors.New("unavailable reference package")
+	}
+	return hex.EncodeToString(hash.Sum(nil)), nil
 }

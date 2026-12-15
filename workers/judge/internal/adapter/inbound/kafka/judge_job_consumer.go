@@ -61,7 +61,7 @@ func NewJudgeJobConsumer(
 	}
 
 	var pool *dispatch.Pool
-	if strings.TrimSpace(os.Getenv("KAFKA_CONTEST_JOB_TOPIC")) != "" {
+	if strings.TrimSpace(os.Getenv("KAFKA_CONTEST_JOB_TOPIC")) != "" || os.Getenv("CODING_REFERENCE_ENABLED") == "true" {
 		pool = dispatch.New(poolSize)
 	}
 	return &JudgeJobConsumer{
@@ -96,6 +96,7 @@ func (c *JudgeJobConsumer) Run(ctx context.Context) error {
 		dltPublisher: c.dltPublisher,
 		maxRetries:   c.maxRetries,
 		jobSlots:     c.jobSlots,
+		pool:         c.pool,
 		logger:       c.logger,
 	}
 
@@ -106,7 +107,6 @@ func (c *JudgeJobConsumer) Run(ctx context.Context) error {
 		}
 		topics = append(topics, contest)
 		handler.officialTopic = contest
-		handler.pool = c.pool
 	}
 	for {
 		if err := c.group.Consume(ctx, topics, handler); err != nil {

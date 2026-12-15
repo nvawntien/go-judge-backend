@@ -18,14 +18,45 @@ type QuizSubmissionInput struct {
 // QuizAdmissions adapts the existing owning admission writer and draft lookup.
 // Admit must reload and Recheck original evidence under its owning locks and
 // commit the admission, reservation and existing publication atomically.
-type QuizAdmissions interface {
-	Find(context.Context, string, QuizSubmissionInput) (reviewlifecycle.Outcome, bool, error)
-	DraftLookup(string, QuizSubmissionInput) ReviewLookup
-	Admit(context.Context, Actor, QuizSubmissionInput, AdmissionEvidence) (reviewlifecycle.Outcome, error)
+type QuizAdmissions = Admissions[QuizSubmissionInput]
+
+// CodingSubmissionInput uses the author's immutable review content identity.
+// The dataset, source and attempt are always derived from the owning revision.
+type CodingSubmissionInput struct {
+	CommandID, RequestID, AdmissionID, ReviewID string
+	ContentID, RevisionID                       string
 }
 
-type QuizSubmission struct {
-	admissions QuizAdmissions
+type submissionInput interface {
+	QuizSubmissionInput | CodingSubmissionInput
+	identity() submissionIdentity
+}
+
+type submissionIdentity struct {
+	command, request, admission, review, subject, revision string
+	kind                                                   reviewlifecycle.Kind
+}
+
+func (v QuizSubmissionInput) identity() submissionIdentity {
+	return submissionIdentity{v.CommandID, v.RequestID, v.AdmissionID, v.ReviewID, v.QuizID, v.RevisionID, reviewlifecycle.Quiz}
+}
+
+func (v CodingSubmissionInput) identity() submissionIdentity {
+	return submissionIdentity{v.CommandID, v.RequestID, v.AdmissionID, v.ReviewID, v.ContentID, v.RevisionID, reviewlifecycle.Problem}
+}
+
+type CodingAdmissions = Admissions[CodingSubmissionInput]
+type Admissions[T submissionInput] interface {
+	Find(context.Context, string, T) (reviewlifecycle.Outcome, bool, error)
+	DraftLookup(string, T) ReviewLookup
+	Admit(context.Context, Actor, T, AdmissionEvidence) (reviewlifecycle.Outcome, error)
+}
+
+type QuizSubmission = Submission[QuizSubmissionInput]
+type CodingSubmission = Submission[CodingSubmissionInput]
+
+type Submission[T submissionInput] struct {
+	admissions Admissions[T]
 	accounts   outbound.ReviewAccountAuthority
 	solves     outbound.ReviewSolveAuthority
 	policy     string
@@ -37,10 +68,14 @@ func NewQuizSubmission(admissions QuizAdmissions, accounts outbound.ReviewAccoun
 	return &QuizSubmission{admissions, accounts, solves, policy, lifetime, now}
 }
 
+func NewCodingSubmission(admissions CodingAdmissions, accounts outbound.ReviewAccountAuthority, solves outbound.ReviewSolveAuthority, policy string, lifetime time.Duration, now func() time.Time) *CodingSubmission {
+	return &CodingSubmission{admissions, accounts, solves, policy, lifetime, now}
+}
+
 // Submit resolves a committed command before observing mutable owner state.
 // Observations happen outside the owning transaction. Success confirms only
 // admission; structural precheck/publication remain separate owning commands.
-func (u *QuizSubmission) Submit(ctx context.Context, actor Actor, in QuizSubmissionInput) (reviewlifecycle.Outcome, error) {
+func (u *Submission[T]) Submit(ctx context.Context, actor Actor, in T) (reviewlifecycle.Outcome, error) {
 	fail := func(err error) (reviewlifecycle.Outcome, error) {
 		return reviewlifecycle.Outcome{}, operationError(ctx, err)
 	}
@@ -50,7 +85,8 @@ func (u *QuizSubmission) Submit(ctx context.Context, actor Actor, in QuizSubmiss
 	if err := actor.validate(); err != nil {
 		return reviewlifecycle.Outcome{}, err
 	}
-	for _, id := range []string{in.CommandID, in.RequestID, in.AdmissionID, in.ReviewID, in.QuizID, in.RevisionID} {
+	ids := in.identity()
+	for _, id := range []string{ids.command, ids.request, ids.admission, ids.review, ids.subject, ids.revision} {
 		if !validID(id) {
 			return fail(reviewlifecycle.ErrInvalid)
 		}
@@ -63,7 +99,7 @@ func (u *QuizSubmission) Submit(ctx context.Context, actor Actor, in QuizSubmiss
 		return fail(err)
 	}
 	if found {
-		if result.ID != in.ReviewID {
+		if result.ID != ids.review {
 			return fail(reviewlifecycle.ErrUnavailable)
 		}
 		return result, nil
@@ -73,11 +109,11 @@ func (u *QuizSubmission) Submit(ctx context.Context, actor Actor, in QuizSubmiss
 	}
 	lookup := u.admissions.DraftLookup(actor.ID, in)
 	authorities := NewEligibilityAuthorities(lookup, u.accounts, u.solves, u.lifetime, u.now)
-	evidence, err := authorities.ObserveAdmission(ctx, actor, in.RequestID, in.ReviewID, u.policy)
+	evidence, err := authorities.ObserveAdmission(ctx, actor, ids.request, ids.review, u.policy)
 	if err != nil {
 		return fail(err)
 	}
-	if evidence.Eligibility.Binding.Kind != reviewlifecycle.Quiz || evidence.Eligibility.Binding.RevisionID != in.RevisionID {
+	if evidence.Eligibility.Binding.Kind != ids.kind || evidence.Eligibility.Binding.RevisionID != ids.revision || (ids.kind == reviewlifecycle.Problem && evidence.Eligibility.Binding.ContentID != ids.subject) {
 		return fail(reviewlifecycle.ErrConflict)
 	}
 	if err := ctx.Err(); err != nil {
@@ -87,7 +123,7 @@ func (u *QuizSubmission) Submit(ctx context.Context, actor Actor, in QuizSubmiss
 	if err != nil {
 		return fail(err)
 	}
-	if ctx.Err() != nil || result.ID != in.ReviewID {
+	if ctx.Err() != nil || result.ID != ids.review {
 		return fail(reviewlifecycle.ErrCommitUncertain)
 	}
 	return result, nil

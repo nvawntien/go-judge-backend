@@ -176,6 +176,21 @@ class ContestReaders(unittest.TestCase):
                 reader_capabilities.require_v9(root=root, role=role)
                 reader_capabilities.require_v8(root=root, role=role)
 
+                with self.assertRaises(RecoveryRequired):
+                    reader_capabilities.require_v10(root=root, role=role)
+                reference = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=9)
+                reader_install.install(reference, package.sha(reference), SOURCE, role,
+                                       root=root, observe=lambda _: None)
+                reader_capabilities.require_v10(root=root, role=role)
+                reader_capabilities.require_v9(root=root, role=role)
+
+    def test_reference_requires_new_reader(self):
+        def old_reader(path):
+            data = (ROOT / path).read_bytes()
+            return data.replace(b'def require_v10(', b'def unsupported(')
+        with self.assertRaisesRegex(ValueError, 'v10 readers missing'):
+            package.encode(SOURCE, old_reader, format=9)
+
     def test_community_requires_new_reader(self):
         def old_reader(path):
             data = (ROOT / path).read_bytes()

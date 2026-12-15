@@ -13,12 +13,18 @@ var errCommunityRuntimeSchema = errors.New("Problem community schema or runtime 
 // VerifyCommunityRuntimeSchema is called by the owning executable before it
 // registers contributor, moderation or relay paths.
 func VerifyCommunityRuntimeSchema(ctx context.Context, db *sql.DB) error {
-	if db == nil || schema.VerifyVersion(ctx, db, "problem_db", schema.ProblemRuntimeVersion()) != nil {
+	version := schema.ProblemRuntimeVersion()
+	if db == nil || schema.VerifyVersion(ctx, db, "problem_db", version) != nil {
 		return errCommunityRuntimeSchema
 	}
 	var valid bool
 	if err := db.QueryRowContext(ctx, communityRuntimeCatalogSQL).Scan(&valid); err != nil || !valid {
 		return errCommunityRuntimeSchema
+	}
+	if version == 14 {
+		if err := db.QueryRowContext(ctx, referenceRuntimeCatalogSQL).Scan(&valid); err != nil || !valid {
+			return errCommunityRuntimeSchema
+		}
 	}
 	return nil
 }
@@ -74,3 +80,23 @@ SELECT NOT r.rolsuper AND NOT r.rolcreaterole AND NOT r.rolcreatedb AND NOT r.ro
  AND NOT has_any_column_privilege(current_user,'public.outbox_facts','UPDATE')
  AND NOT has_column_privilege(current_user,'public.outbox_publications','payload','UPDATE')
 FROM pg_roles r WHERE r.rolname=current_user`
+
+// A reference worker must never start with mutable evidence or a disabled publication guard.
+const referenceRuntimeCatalogSQL = `
+WITH evidence(tab, immutable, no_truncate) AS (VALUES
+ ('problem_testcase_revisions','review_revision_immutable','review_revision_no_truncate'),
+ ('reference_solution_revisions','review_revision_immutable','review_revision_no_truncate'),
+ ('problem_review_revisions','review_revision_immutable','review_revision_no_truncate'),
+ ('review_reference_dispatches','reference_dispatch_immutable','reference_dispatch_no_truncate'),
+ ('review_reference_claims','reference_claim_immutable','reference_claim_no_truncate')
+)
+SELECT NOT EXISTS (
+ SELECT FROM evidence e WHERE
+   NOT has_table_privilege(current_user,'public.'||e.tab,'SELECT')
+   OR NOT has_table_privilege(current_user,'public.'||e.tab,'INSERT')
+   OR has_any_column_privilege(current_user,'public.'||e.tab,'UPDATE')
+   OR has_table_privilege(current_user,'public.'||e.tab,'DELETE,TRUNCATE,TRIGGER')
+   OR 2 <> (SELECT count(*) FROM pg_trigger t WHERE t.tgrelid=to_regclass('public.'||e.tab)
+             AND t.tgname IN (e.immutable,e.no_truncate) AND t.tgenabled IN ('O','A'))
+) AND EXISTS (SELECT FROM pg_trigger WHERE tgrelid='public.problems'::regclass
+              AND tgname='coding_publication_guard' AND tgenabled IN ('O','A'))`

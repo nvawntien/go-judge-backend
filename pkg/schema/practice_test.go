@@ -52,3 +52,20 @@ func TestGradingRequiresPremiumPractice(t *testing.T) {
 		t.Fatal("unknown setting accepted")
 	}
 }
+
+func TestCodingReferenceRequiresGradedPractice(t *testing.T) {
+	t.Setenv("LEARNING_PRACTICE_TLS_DIR", "/run/practice")
+	t.Setenv("PREMIUM_PRACTICE_ENABLED", "true")
+	t.Setenv("QUIZ_DIFFICULTY_ENABLED", "true")
+	for value, want := range map[string]int{"": 13, "false": 13, "true": 14, "1": -1} {
+		t.Setenv("CODING_REFERENCE_ENABLED", value)
+		if ProblemRuntimeVersion() != want {
+			t.Fatal(value)
+		}
+	}
+	t.Setenv("CODING_REFERENCE_ENABLED", "true")
+	t.Setenv("QUIZ_DIFFICULTY_ENABLED", "false")
+	if ProblemRuntimeVersion() != -1 {
+		t.Fatal("reference without graded practice")
+	}
+}
