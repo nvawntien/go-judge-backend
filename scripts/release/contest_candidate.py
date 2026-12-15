@@ -11,7 +11,7 @@ import yaml
 
 from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS, V6_VERSIONS, V7_VERSIONS, V8_VERSIONS
 
-SOCIAL_GATEWAY_SHA256 = "be8d55058597c1423168254d66d0771f829e838031261fdac93d28af08de9135"
+SOCIAL_GATEWAY_SHA256 = "c24588984012e86e99f07dc297bc79b8bda1afe470a7292347698d69e11c1876"
 LEARNING_GATEWAY_SHA256 = "2e73a090aac748fc8e1dd42a5ff95b872413c33b336d2b4e17113ffb41340875"
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,7 +98,7 @@ def render(root=ROOT, *, configured=None, source=None, learning=False, premium=F
         candidate = Path(tmp)
         subprocess.run([sys.executable, str(root / "envoy/generate.py"), "--contest",
                         "--notifications", "--membership", "--quiz-moderation",
-                        *(["--social", "--contest-focus"] if social else []),
+                        *(["--social", "--contest-focus", "--rankings"] if social else []),
                         *(["--learning"] if learning else []), "--output-dir", tmp], check=True)
         if source:
             path = candidate / "envoy.prod.yaml"
@@ -155,16 +155,18 @@ configMapGenerator:
                 expected = ["3" if activity else "2"] if name == "learning-service" else (["true"] if activity else [])
                 if flags != expected:
                     raise ValueError("unexpected activity profile")
-            if social and name in ("auth-service", "notification-service", "contest-service"):
+            if social and name in ("auth-service", "notification-service", "contest-service", "learning-service"):
                 env = spec["containers"][0]["env"]
                 required = {
-                    "auth-service": {"AUTH_FOLLOW_ENABLED": "true", "KAFKA_TLS_ENABLED": "true",
+                    "auth-service": {"AUTH_RANKING_LEARNING_URI": "spiffe://astracode/s2/learning",
+                                     "AUTH_FOLLOW_ENABLED": "true", "KAFKA_TLS_ENABLED": "true",
                                      "KAFKA_BROKERS": "kafka.astracode-app.svc:9092",
                                      "KAFKA_TLS_SERVER_NAME": "kafka.astracode-app.svc"},
                     "notification-service": {"NOTIFICATION_ENABLE_FOLLOW": "true", "NOTIFICATION_SCHEMA_VERSION": "7",
                                              "NOTIFICATION_ENABLE_MODERATION": "true", "KAFKA_TLS_ENABLED": "true",
                                              "NOTIFICATION_ENABLE_FEATURES": "inbox,realtime"},
-                    "contest-service": {"CONTEST_F22_POLICY": "contest-tab-switch-v1"},
+                    "contest-service": {"CONTEST_F22_POLICY": "contest-tab-switch-v1", "CONTEST_GLOBAL_RANKING": "true"},
+                    "learning-service": {"LEARNING_RANKING_AUTH_ADDRESS": "auth-service.astracode-app.svc:9098"},
                 }[name]
                 for key, value in required.items():
                     if [e.get("value") for e in env if e["name"] == key] != [value]:
