@@ -1,6 +1,9 @@
 package container
 
 import (
+	authpb "go-judge-system/pkg/pb/auth/v1"
+	"go-judge-system/pkg/rankings/directory"
+
 	"context"
 	"crypto/tls"
 	"crypto/x509"
@@ -30,15 +33,16 @@ import (
 
 // ProcessConfig has no schema default. Codex1 allocation must precede deployment.
 type ProcessConfig struct {
-	PracticeTLS, Submission, Quiz          string
-	Kafka                                  config.KafkaConfig
-	Server                                 Config
-	DatabaseURL, RedisURL, HealthAddr      string
-	CertificateFile, KeyFile, ClientCAFile string
+	RankingAuth, PracticeTLS, Submission, Quiz string
+	Kafka                                      config.KafkaConfig
+	Server                                     Config
+	DatabaseURL, RedisURL, HealthAddr          string
+	CertificateFile, KeyFile, ClientCAFile     string
 }
 
 func LoadProcessConfig(getenv func(string) string) (ProcessConfig, error) {
 	var c ProcessConfig
+	c.RankingAuth = getenv("LEARNING_RANKING_AUTH_ADDRESS")
 	fields := map[string]*string{
 		"LEARNING_DATABASE_URL": &c.DatabaseURL, "LEARNING_REDIS_URL": &c.RedisURL,
 		"LEARNING_LISTEN_ADDR": &c.Server.Addr, "LEARNING_HEALTH_ADDR": &c.HealthAddr,
@@ -199,6 +203,17 @@ func Run(ctx context.Context, c ProcessConfig) error {
 		}
 		defer owner.Close()
 		c.Server.Catalog = catalog.Client{Owner: pb.NewPracticeCatalogClient(owner)}
+	}
+	if c.RankingAuth != "" {
+		if c.Server.ExpectedSchemaVersion != 3 {
+			return errors.New("rankings require activity")
+		}
+		conn, err := rpc.DialWorkload(c.RankingAuth, c.PracticeTLS)
+		if err != nil {
+			return err
+		}
+		defer conn.Close()
+		c.Server.Directory = directory.Lookup(authpb.NewRankingDirectoryClient(conn).LearningHandles)
 	}
 	server, err := NewServer(startup, c.Server, db, revocations)
 	if err != nil {
