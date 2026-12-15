@@ -14,7 +14,7 @@ func TestLoadDefaultsAndProviderlessMode(t *testing.T) {
 	if c.Addr != ":8087" || c.GatewayURL != "http://envoy:8080" || c.APIKey != "" || c.Redis.Host != "redis" || c.Redis.Port != 6379 {
 		t.Fatalf("%+v", c)
 	}
-	if c.BaseURL != "https://api.openai.com/v1" || c.EmbeddingModel == "" || c.ChatModel == "" {
+	if c.BaseURL != "https://openrouter.ai/api/v1" || c.EmbeddingModel != "mongodb/voyage-4-lite" || c.ChatModel != "deepseek/deepseek-v4.1-flash-1214" {
 		t.Fatalf("%+v", c)
 	}
 }

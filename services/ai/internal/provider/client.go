@@ -1,4 +1,4 @@
-// Package provider talks to an OpenAI-compatible embeddings and chat API.
+// Package provider talks to the configured embeddings, chat and decisions API.
 package provider
 
 import (

@@ -41,14 +41,14 @@ func main() {
 	defer rdb.Close()
 
 	var embedder assistant.Embedder
-	var chat assistant.Chat
+	var model assistant.Model
 	if cfg.APIKey != "" {
 		client := provider.NewClient(cfg.BaseURL, cfg.APIKey, cfg.EmbeddingModel, cfg.ChatModel)
-		embedder, chat = provider.NewEmbeddings(client, cfg.EmbeddingModel, embeddingCacheEntries), client
+		embedder, model = provider.NewEmbeddings(client, cfg.EmbeddingModel, embeddingCacheEntries), client
 	} else {
 		log.Warn("AI_API_KEY is empty; serving keyword search results only")
 	}
-	service := assistant.New(gateway.New(cfg.GatewayURL), embedder, chat, 0)
+	service := assistant.New(gateway.New(cfg.GatewayURL), embedder, model, 0)
 	revocations := auth.NewRedisLogoutAllIATStore(rdb, sharedconfig.JWTConfig{})
 	limiter := assistant.NewLimiter(httpapi.RateLimit, httpapi.RateWindow, time.Now)
 	server := httpapi.NewServer(cfg.Addr, httpapi.NewRouter(service, revocations, limiter, log))

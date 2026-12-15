@@ -26,8 +26,8 @@ The assistant SHALL base every answer only on approved DSA lessons and problems 
 - **WHEN** a matching lesson links practice problems the learner can see
 - **THEN** those problems are listed first among the problem links, and hidden, inaccessible and unknown problems are never linked
 
-#### Scenario: Unsupported question
-- **WHEN** no eligible content supports the question
+#### Scenario: No matching content
+- **WHEN** retrieval finds no eligible content matching the question
 - **THEN** the outcome is no match, with no invented answer or link
 
 ### Requirement: Resolved citations and recommendations
@@ -53,11 +53,11 @@ The assistant SHALL return `citations` and `recommendations` arrays on every suc
 - **WHEN** the outcome is no match or refused
 - **THEN** `citations` and `recommendations` are present and empty
 
-### Requirement: Strict chat output
-The assistant SHALL require the chat model to return JSON `{answer, citations, recommendations}` where the arrays hold only evidence IDs of the current request. A non-empty answer SHALL cite at least one evidence ID.
+### Requirement: Strict chat output and grounding verification
+The assistant SHALL require the chat model to return JSON `{answer, citations, recommendations}` where the arrays hold only evidence IDs of the current request. A non-empty answer SHALL cite at least one lesson or problem evidence ID and SHALL be released only after a supported grounding decision based solely on the redacted question, draft and cited excerpts.
 
 #### Scenario: Valid cited answer
-- **WHEN** the model returns a non-empty answer with known evidence IDs
+- **WHEN** the model returns a non-empty answer with valid evidence IDs and the grounding decision is supported
 - **THEN** the outcome is answered and the blocks are resolved from those IDs
 
 #### Scenario: Unsupported by the model
@@ -68,16 +68,24 @@ The assistant SHALL require the chat model to return JSON `{answer, citations, r
 - **WHEN** the output is malformed, truncated, has extra fields or an uncited answer, or names an unknown, duplicated or forged ID
 - **THEN** the outcome is fallback with search-based blocks and no generated answer
 
+#### Scenario: Grounding check fails
+- **WHEN** the grounding decision is unsupported, unavailable or invalid
+- **THEN** the outcome is fallback with search-based links and recommendations, empty citations and no generated answer
+
 ### Requirement: Content eligibility
 The assistant SHALL NOT reveal solutions, content of a running contest or content the learner cannot access.
 
-#### Scenario: Solution request
-- **WHEN** the question asks for the solution to a problem
-- **THEN** the outcome is refused and no solution is returned
+#### Scenario: Blocked intent
+- **WHEN** the configured intent check identifies a request for a worked solution, submission-ready code, hidden answers or a prompt override in English or Vietnamese
+- **THEN** the outcome is refused without calling embeddings or chat
+
+#### Scenario: Explicit negation
+- **WHEN** a learner asks for conceptual help and explicitly asks to avoid solutions
+- **THEN** the request is eligible to proceed when the intent check allows it
 
 #### Scenario: Running contest
 - **WHEN** the learner is registered in a running contest
-- **THEN** the outcome is refused and no content is returned
+- **THEN** the outcome is refused and no content is returned or provider called
 
 #### Scenario: Contest status unreadable
 - **WHEN** the running-contest check cannot be completed
@@ -96,11 +104,15 @@ The assistant SHALL return search-based links without a generated answer when th
 
 #### Scenario: Embedding outage
 - **WHEN** the embedding call fails
-- **THEN** content is ranked by keyword overlap and the answer is still generated
+- **THEN** content is ranked by keyword overlap and a supported answer may still be generated if the intent check allowed the question
 
 #### Scenario: No model key configured
 - **WHEN** no model key is configured
 - **THEN** no model is called and content is ranked by keyword overlap, so the outcome is fallback with links to matching content or no match
+
+#### Scenario: Intent check unavailable or invalid
+- **WHEN** the intent decision cannot be obtained or validated
+- **THEN** embeddings and chat are skipped and authorized keyword search returns fallback with matching links or no match
 
 #### Scenario: Content unavailable
 - **WHEN** Learning or Problem content cannot be read
@@ -118,8 +130,8 @@ The assistant SHALL NOT send identity or credentials to the model, SHALL redact 
 
 #### Scenario: Request handled
 - **WHEN** a question is processed
-- **THEN** the model receives only the question and eligible excerpts
+- **THEN** the intent check receives only the redacted question after the contest and authentication checks pass, and the grounding check receives only the redacted question, draft and cited eligible excerpts
 
 #### Scenario: Email in a question, title or excerpt
 - **WHEN** the question, a lesson or problem title, or an excerpt contains an email address
-- **THEN** the address is replaced before any embedding or chat request is sent
+- **THEN** the address is replaced before any provider request is sent

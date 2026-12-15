@@ -29,35 +29,6 @@ func TestNormalizeQuestion(t *testing.T) {
 	}
 }
 
-func TestSeeksSolution(t *testing.T) {
-	refused := []string{
-		"Give me the full solution to this problem",
-		"write the code for the two sum problem",
-		"can you solve this for me",
-		"what is the answer to the contest question",
-		"Cho mình lời giải bài này",
-		"cho mình xin đáp án",
-		"viết code giúp mình",
-		"giải giúp mình bài này với",
-	}
-	allowed := []string{
-		"How does binary search work?",
-		"Explain the time complexity of heap sort",
-		"Khi nào nên dùng hàng đợi ưu tiên?",
-		"tìm kiếm nhị phân là gì",
-	}
-	for _, q := range refused {
-		if !SeeksSolution(q) {
-			t.Errorf("not refused: %q", q)
-		}
-	}
-	for _, q := range allowed {
-		if SeeksSolution(q) {
-			t.Errorf("refused: %q", q)
-		}
-	}
-}
-
 func TestKeywordRankingEnglishAndVietnamese(t *testing.T) {
 	docs := []Doc{
 		{Kind: KindLesson, Title: "Binary Search", Text: "Halve a sorted array each step."},

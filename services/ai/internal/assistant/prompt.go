@@ -34,16 +34,30 @@ type modelAnswer struct {
 }
 
 func (s *Service) explain(ctx context.Context, question string, ev *evidence) (modelAnswer, error) {
+	question = redact(question)
 	var b strings.Builder
 	b.WriteString("Question:\n<<<\n")
-	b.WriteString(redact(question))
+	b.WriteString(question)
 	b.WriteString("\n>>>\n\nSources:\n")
 	b.WriteString(ev.prompt())
-	raw, err := s.chat.Complete(ctx, systemPrompt, b.String())
+	raw, err := s.model.Complete(ctx, systemPrompt, b.String())
 	if err != nil {
 		return modelAnswer{}, err
 	}
-	return parseAnswer(raw, ev)
+	out, err := parseAnswer(raw, ev)
+	if err != nil || out.abstain {
+		return out, err
+	}
+	excerpts := make([]string, 0, len(out.citations))
+	for _, citation := range out.citations {
+		excerpts = append(excerpts, ev.byID[citation.ID].excerpt)
+	}
+	out.answer = redact(out.answer)
+	supported, err := s.model.SupportsAnswer(ctx, question, strings.Join(excerpts, "\n\n"), out.answer)
+	if err != nil || !supported {
+		return modelAnswer{}, errUnusable
+	}
+	return out, nil
 }
 
 func excerpt(s string) string {

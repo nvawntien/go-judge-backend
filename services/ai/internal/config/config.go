@@ -15,9 +15,9 @@ import (
 
 const (
 	defaultListenAddr     = ":8087"
-	defaultBaseURL        = "https://api.openai.com/v1"
-	defaultEmbeddingModel = "text-embedding-3-small"
-	defaultChatModel      = "gpt-4o-mini"
+	defaultBaseURL        = "https://openrouter.ai/api/v1"
+	defaultEmbeddingModel = "mongodb/voyage-4-lite"
+	defaultChatModel      = "deepseek/deepseek-v4.1-flash-1214"
 )
 
 type Config struct {

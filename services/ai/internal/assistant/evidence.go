@@ -21,6 +21,7 @@ const (
 type item struct {
 	block   Block
 	prompt  string
+	excerpt string
 	citable bool
 }
 
@@ -89,18 +90,22 @@ func (s *Service) gather(ctx context.Context, cred Credential, lessons, problems
 	ev := &evidence{byID: map[string]item{}}
 	for i, l := range lessons {
 		id := fmt.Sprintf("L%d", i+1)
+		text := excerpt(l.doc.Text)
 		done := l.doc.Complete
 		ev.add(item{
 			block:   Block{ID: id, Kind: BlockLesson, Title: title(l.doc.Title), URL: l.doc.URL},
-			prompt:  fmt.Sprintf("[%s] %s (%s)\n%s\n\n", id, oneLine(l.doc.Title), progressWord(done), excerpt(l.doc.Text)),
+			prompt:  fmt.Sprintf("[%s] %s (%s)\n%s\n\n", id, oneLine(l.doc.Title), progressWord(done), text),
+			excerpt: text,
 			citable: true,
 		})
 	}
 	for i, p := range problems {
 		id := fmt.Sprintf("P%d", i+1)
+		text := excerpt(p.doc.Text)
 		ev.add(item{
 			block:   Block{ID: id, Kind: BlockProblem, Title: title(p.doc.Title), URL: p.doc.URL},
-			prompt:  fmt.Sprintf("[%s] %s (%s)\n%s\n\n", id, oneLine(p.doc.Title), oneLine(p.doc.Detail), excerpt(p.doc.Text)),
+			prompt:  fmt.Sprintf("[%s] %s (%s)\n%s\n\n", id, oneLine(p.doc.Title), oneLine(p.doc.Detail), text),
+			excerpt: text,
 			citable: true,
 		})
 	}

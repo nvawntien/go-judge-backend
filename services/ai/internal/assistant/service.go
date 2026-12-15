@@ -16,16 +16,16 @@ const (
 type Service struct {
 	source        Source
 	embedder      Embedder
-	chat          Chat
+	model         Model
 	minSimilarity float64
 }
 
-// New wires the service. A nil embedder or chat disables that provider.
-func New(source Source, embedder Embedder, chat Chat, minSimilarity float64) *Service {
+// New wires the service. A nil model serves keyword search only.
+func New(source Source, embedder Embedder, model Model, minSimilarity float64) *Service {
 	if minSimilarity <= 0 {
 		minSimilarity = DefaultMinSimilarity
 	}
-	return &Service{source: source, embedder: embedder, chat: chat, minSimilarity: minSimilarity}
+	return &Service{source: source, embedder: embedder, model: model, minSimilarity: minSimilarity}
 }
 
 func refused(answer string) Result {
@@ -39,9 +39,6 @@ func noMatch() Result {
 // Ask answers one already-normalized question. Content is read fresh with the
 // learner's own credential so every access gate is applied by its owner.
 func (s *Service) Ask(ctx context.Context, cred Credential, question string) (Result, error) {
-	if SeeksSolution(question) {
-		return refused(answerRefusedSolution), nil
-	}
 	running, err := s.source.RegisteredInRunningContest(ctx, cred)
 	if err != nil {
 		return Result{}, err
@@ -49,12 +46,21 @@ func (s *Service) Ask(ctx context.Context, cred Credential, question string) (Re
 	if running {
 		return refused(answerRefusedContest), nil
 	}
+	// NOTE: The contest list is public. The scoped corpus reads authenticate the credential before any provider call.
 	lessons, problems, err := s.corpus(ctx, cred)
 	if err != nil {
 		return Result{}, err
 	}
+	allowed := false
+	if s.model != nil {
+		intentAllowed, err := s.model.AllowsQuestion(ctx, redact(question))
+		if err == nil && !intentAllowed {
+			return refused(answerRefusedSolution), nil
+		}
+		allowed = err == nil && intentAllowed
+	}
 	docs := append(lessons, problems...)
-	scores, threshold := s.score(ctx, question, docs)
+	scores, threshold := s.score(ctx, question, docs, allowed)
 	topLessons, topProblems := selectTop(docs, scores, threshold)
 	if len(topLessons)+len(topProblems) == 0 {
 		return noMatch(), nil
@@ -67,7 +73,7 @@ func (s *Service) Ask(ctx context.Context, cred Credential, question string) (Re
 		Lessons: links(topLessons), Problems: links(topProblems),
 		Citations: []Block{}, Recommendations: []Block{},
 	}
-	if s.chat != nil {
+	if allowed {
 		if out, err := s.explain(ctx, question, ev); err == nil {
 			if out.abstain {
 				return noMatch(), nil
@@ -100,8 +106,8 @@ func (s *Service) corpus(ctx context.Context, cred Credential) (lessons, problem
 
 // score ranks by embedding similarity and falls back to keyword overlap when
 // no provider is configured or it fails. The threshold matches the scorer.
-func (s *Service) score(ctx context.Context, question string, docs []Doc) ([]float64, float64) {
-	if s.embedder != nil && len(docs) > 0 {
+func (s *Service) score(ctx context.Context, question string, docs []Doc, allowed bool) ([]float64, float64) {
+	if allowed && s.embedder != nil && len(docs) > 0 {
 		if scores, err := s.similarities(ctx, question, docs); err == nil {
 			return scores, s.minSimilarity
 		}

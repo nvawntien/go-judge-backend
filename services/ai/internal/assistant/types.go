@@ -123,6 +123,8 @@ type Embedder interface {
 	EmbedQuery(ctx context.Context, text string) ([]float32, error)
 }
 
-type Chat interface {
+type Model interface {
+	AllowsQuestion(ctx context.Context, question string) (bool, error)
+	SupportsAnswer(ctx context.Context, question, excerpts, answer string) (bool, error)
 	Complete(ctx context.Context, system, user string) (string, error)
 }
