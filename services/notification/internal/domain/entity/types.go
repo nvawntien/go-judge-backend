@@ -63,6 +63,7 @@ type Fact struct {
 	OccurredAt    time.Time
 }
 type Effect struct {
+	PremiumMail           PremiumMail
 	RecipientID, TargetID uuid.UUID
 	Channel               string
 	Kind                  Kind

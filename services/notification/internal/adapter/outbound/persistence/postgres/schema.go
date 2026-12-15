@@ -15,12 +15,17 @@ const AdmissionSchemaVersion = 6
 const SocialSchemaVersion = 7
 const CommunitySchemaVersion = 8
 const PremiumSchemaVersion = 9
+const SyntheticMailVersion = 10
 
-func SupportsCommunity(v int) bool { return v == CommunitySchemaVersion || v == PremiumSchemaVersion }
+func SupportsPremium(v int) bool { return v == PremiumSchemaVersion || v == SyntheticMailVersion }
+
+func SupportsCommunity(v int) bool { return v == CommunitySchemaVersion || SupportsPremium(v) }
 
 // ExpectedSchemaVersion binds the executable to an explicit managed migration version.
 func ExpectedSchemaVersion(value string) (int, error) {
 	switch value {
+	case "10":
+		return SyntheticMailVersion, nil
 	case "9":
 		return PremiumSchemaVersion, nil
 	case "8":
@@ -173,6 +178,23 @@ func verifySchemaVersion(ctx context.Context, pool schemaReader, expected int) e
 		}
 		if !safe {
 			return errors.New("Notification Coordination privileges are invalid")
+		}
+	}
+	if expected == SyntheticMailVersion {
+		if role != "notification_app" {
+			return errors.New("synthetic mail requires the local fixture")
+		}
+		err = pool.QueryRow(ctx, `SELECT has_table_privilege(current_user,'public.premium_mail','SELECT')
+ AND has_table_privilege(current_user,'public.premium_mail','INSERT')
+ AND has_column_privilege(current_user,'public.premium_mail','owner_id','UPDATE')
+ AND has_column_privilege(current_user,'public.premium_mail','attempt_id','UPDATE')
+ AND has_column_privilege(current_user,'public.premium_mail','outcome','UPDATE')
+ AND NOT has_table_privilege(current_user,'public.premium_mail','UPDATE')
+ AND NOT has_table_privilege(current_user,'public.premium_mail','DELETE')
+ AND NOT has_table_privilege(current_user,'public.premium_mail','TRUNCATE')
+ AND NOT has_column_privilege(current_user,'public.premium_mail','recipient_id','UPDATE')`).Scan(&safe)
+		if err != nil || !safe {
+			return errors.New("invalid synthetic mail permissions")
 		}
 	}
 	if role == "notification_service" {

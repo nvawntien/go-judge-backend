@@ -66,5 +66,5 @@ func PlanPremium(ctx context.Context, a outbound.PremiumAuthority, f entity.Fact
 		return nil, true, err
 	}
 	id := uuid.NewSHA1(uuid.NameSpaceOID, []byte(Source+"/"+term.String()+"/"+user.String()+"/"+string(kind)+"/"+string(entity.InApp)))
-	return []entity.Effect{{RecipientID: user, TargetID: id, Channel: string(entity.InApp), Kind: kind, LogicalKey: "premium:" + id.String()}}, true, nil
+	return []entity.Effect{{PremiumMail: entity.PremiumMail{InboxID: id, RecipientID: user, TermID: term, Notice: change, ExpiresAt: end.UTC()}, RecipientID: user, TargetID: id, Channel: string(entity.InApp), Kind: kind, LogicalKey: "premium:" + id.String()}}, true, nil
 }

@@ -31,3 +31,14 @@ Notification SHALL honor preferences, bind effects to the recipient and deduplic
 #### Scenario: Duplicate event
 - **WHEN** a granted, reminder or expiry fact is redelivered
 - **THEN** no duplicate Inbox or Email effect is produced
+
+### Requirement: Isolated mail admission
+The synthetic Notification profile SHALL consume at most one launch right per eligible account, term and notice kind. It SHALL use the existing supervised SMTP transport and retain uncertainty without replay.
+
+#### Scenario: Lost admission response
+- **WHEN** the launch right commits but the worker cannot establish the outcome
+- **THEN** no replacement attempt is issued and no delivery success is inferred
+
+#### Scenario: Changed eligibility
+- **WHEN** preferences are muted before admission, the current recipient is not synthetic or the term is superseded before launch
+- **THEN** no SMTP request occurs

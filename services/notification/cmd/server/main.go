@@ -14,7 +14,7 @@ import (
 )
 
 func main() {
-	if needsEmailSupervisor(os.Getpid(), os.Getenv("NOTIFICATION_ENABLE_EMAIL")) {
+	if needsEmailSupervisor(os.Getpid(), os.Getenv("NOTIFICATION_ENABLE_EMAIL")) || needsEmailSupervisor(os.Getpid(), os.Getenv("NOTIFICATION_SYNTHETIC_PREMIUM_MAIL")) {
 		os.Exit(superviseEmailServer())
 	}
 	version, err := postgres.ExpectedSchemaVersion(os.Getenv("NOTIFICATION_SCHEMA_VERSION"))
@@ -100,7 +100,19 @@ func main() {
 }
 
 func validFollowSelection(getenv func(string) string, version int) bool {
-	if version == postgres.PremiumSchemaVersion && getenv("NOTIFICATION_ENABLE_DISCUSSION") != "true" {
+	switch getenv("NOTIFICATION_SYNTHETIC_PREMIUM_MAIL") {
+	case "", "false":
+		if version == postgres.SyntheticMailVersion {
+			return false
+		}
+	case "true":
+		if version != postgres.SyntheticMailVersion || getenv("NOTIFICATION_ENABLE_EMAIL") == "true" {
+			return false
+		}
+	default:
+		return false
+	}
+	if postgres.SupportsPremium(version) && getenv("NOTIFICATION_ENABLE_DISCUSSION") != "true" {
 		return false
 	}
 	switch getenv("NOTIFICATION_ENABLE_DISCUSSION") {
