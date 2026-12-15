@@ -215,7 +215,7 @@ account/role/route changes cancel and discard obsolete requests. Public metadata
 does not carry personalized registration state.
 
 The client follows Codex5's PR116 `7e03f02a` Public wire appendix in
-`openspec/changes/add-contests/contracts/contest-lifecycle.md` (on the backend branch).
+`openspec/changes/archive/2026-12-15-add-contests/contracts/contest-lifecycle.md`.
 It reuses `apiRequest`, cookies, no-store and existing errors. Catalog pagination is
 `page`/`page_size`; problem IDs and revisions stay exact decimal strings. Production
 calls the owning backend; unavailable routes show an honest retry state, never demo
@@ -432,7 +432,7 @@ The frozen operation is held only in the mounted account/route session; this sli
 does not claim cross-reload operation lookup or recovery.
 
 Contracts: Codex8 PR167637c70cb and PR168e4396f6d,
-`openspec/changes/add-contests/contracts/participation.md`; Codex5 lifecycle and
+`openspec/changes/archive/2026-12-15-add-contests/contracts/participation.md`; Codex5 lifecycle and
 statement authorization. Codex1/Codex2/owners retain private registration, owning
 schema, gateway route, consumer/producer and Judge activation. In particular register
 GET `/api/v1/contests/{id}/problems/{problem_id}/statement` to Problem with verified
