@@ -589,11 +589,16 @@ p {
 
 .ac-workspace-shell {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   grid-template-rows: auto;
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
+}
+
+/* Track width is explicit (never `auto`), so it cannot depend on content or first-paint timing. */
+.ac-workspace-shell:has(> aside[data-collapsed]) {
+  grid-template-columns: var(--sidebar-collapsed) minmax(0, 1fr);
 }
 
 /* Header and main share one grid row so the sticky header's containing block is the full

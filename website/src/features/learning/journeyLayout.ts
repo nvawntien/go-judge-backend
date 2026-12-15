@@ -38,7 +38,9 @@ export const ZIGZAG = [0, 18, 26, 18, 0, -18, -26, -18] as const;
 
 const TOP_PAD = 56; // room for the "current node" bubble
 const BOTTOM_PAD = 24;
-const LABEL_BELOW = 56; // label block under a node in a branch row
+const LABEL_BELOW = 84; // extra pitch for the label block under a node in a branch row
+const BELOW_START = 78; // an edge leaves a below-labelled node under its label
+const BUBBLE_CLEARANCE = 34; // an edge into the current node stops above its Start/Continue bubble
 const BASE_GAP = 52;
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const round = (value: number) => Math.round(value * 10) / 10;
@@ -47,6 +49,7 @@ export function layoutJourney(
   rows: JourneySkill[][],
   lane: number,
   compact: boolean,
+  currentId?: string | null,
 ): JourneyLayout {
   const all = rows.flat();
   const required = new Set(all.flatMap((skill) => skill.prerequisites));
@@ -71,7 +74,11 @@ export function layoutJourney(
     );
     const rowSize = Math.max(...sizes);
     if (previous) {
-      cursor += previous.size / 2 + (previous.below ? LABEL_BELOW : 0) + BASE_GAP + rowSize / 2;
+      // The row holding the current node gets extra room for its Start/Continue bubble.
+      const bubble =
+        currentId && row.some((skill) => skill.id === currentId) ? BUBBLE_CLEARANCE : 0;
+      cursor +=
+        previous.size / 2 + (previous.below ? LABEL_BELOW : 0) + BASE_GAP + bubble + rowSize / 2;
     } else {
       cursor += rowSize / 2;
     }
@@ -112,8 +119,8 @@ export function layoutJourney(
     for (const prerequisite of skill.prerequisites) {
       const from = byId.get(prerequisite);
       if (!from) continue;
-      const startY = from.y + from.size / 2 + 4 + (from.side === 'below' ? LABEL_BELOW - 12 : 0);
-      const endY = to.y - to.size / 2 - 6;
+      const startY = from.y + from.size / 2 + (from.side === 'below' ? BELOW_START : 4);
+      const endY = to.y - to.size / 2 - 6 - (to.id === currentId ? BUBBLE_CLEARANCE : 0);
       const span = to.row - from.row;
       let d: string;
       if (span > 1) {

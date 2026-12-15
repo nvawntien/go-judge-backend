@@ -493,7 +493,7 @@ it('lays out branches in author order and explains an incomplete merge', async (
       },
     }),
   );
-  expect(view.container.querySelectorAll('svg path')).toHaveLength(4);
+  expect(view.container.querySelectorAll('svg[data-journey-connectors] path')).toHaveLength(4);
   expect(view.container.querySelector('a[data-next="true"]')?.textContent).toContain('In progress');
   expect(view.container.querySelector('a[href$="/merge"]')).toBeNull();
   await act(async () => view!.container.querySelector('button')!.click());

@@ -43,6 +43,7 @@ export function AppSidebar({
   const pathname = usePathname();
   const { user } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
+  const [ready, setReady] = useState(false);
   const panel = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -51,6 +52,9 @@ export function AppSidebar({
     } catch {
       /* storage unavailable: stay expanded */
     }
+    // Enable transitions only after the persisted state has been applied.
+    const frame = window.requestAnimationFrame(() => setReady(true));
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const toggleCollapsed = () => {
@@ -160,6 +164,7 @@ export function AppSidebar({
         data-collapsed={compactRail || undefined}
         data-drawer={drawerMode || undefined}
         data-open={open || undefined}
+        data-ready={ready || undefined}
         role={drawerMode ? 'dialog' : undefined}
         aria-modal={drawerMode && open ? true : undefined}
         aria-label={drawerMode ? 'Navigation' : undefined}

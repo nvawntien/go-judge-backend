@@ -1,0 +1,292 @@
+/* Astra Journey path. Geometry comes from journeyLayout.ts; this file only paints it.
+   States map 1:1 to backend fields (see DESIGN.md → Learning Tree). */
+
+.tree {
+  min-width: 0;
+}
+
+.lane {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  visibility: hidden;
+}
+
+.lane[data-measured] {
+  visibility: visible;
+}
+
+.connectors {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--border2);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+}
+
+.edge[data-done] {
+  stroke: color-mix(in srgb, var(--success) 55%, var(--border2));
+  stroke-dasharray: none;
+}
+
+.edge[data-replay] {
+  stroke-dasharray: 1;
+  animation: acPathDraw 500ms var(--ease-out) 150ms backwards;
+}
+
+.nodes {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.node {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.node:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 7px;
+}
+
+/* ---- the node disc: a tactile circle with a restrained bottom edge ---- */
+
+.disc {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.face {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border: 2px solid var(--accent-mid);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--border2);
+  color: var(--accent-fg);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-press) var(--ease-out);
+}
+
+.node:not([data-state='Locked']):hover .face {
+  transform: translateY(-1px);
+}
+
+.node:active .face {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--border2);
+}
+
+.disc[data-state='Completed'] .face {
+  border-color: color-mix(in srgb, var(--success) 50%, var(--surface));
+  background: var(--success-bg);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--success) 35%, var(--surface3));
+  color: var(--success);
+}
+
+.disc[data-state='Locked'] .face {
+  border-color: var(--border);
+  background: var(--surface2);
+  box-shadow: none;
+  color: var(--text3);
+}
+
+.disc[data-progress] {
+  padding: 4px;
+  background: conic-gradient(var(--accent) var(--p), var(--border2) 0);
+}
+
+.disc[data-final] .face {
+  border-color: var(--milestone);
+  background: var(--milestone-bg);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--milestone) 35%, var(--surface3));
+  color: var(--milestone);
+}
+
+.disc[data-final][data-state='Locked'] .face {
+  border-color: color-mix(in srgb, var(--milestone) 30%, var(--border));
+  background: var(--surface2);
+  box-shadow: none;
+  color: color-mix(in srgb, var(--milestone) 55%, var(--text3));
+}
+
+.disc[data-next='true'] {
+  box-shadow: 0 0 0 6px var(--accent-soft);
+}
+
+.disc[data-next='true'] .face {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 3px 0 var(--accent-active);
+  color: var(--accent-ink);
+}
+
+.disc[data-next='true'][data-progress] {
+  background: conic-gradient(var(--accent-active) var(--p), var(--accent-soft2) 0);
+}
+
+.disc[data-fresh] .face {
+  animation: acCheckIn var(--dur-node) var(--ease-out) backwards;
+}
+
+.disc[data-reveal] {
+  animation: acRingOnce var(--dur-milestone) var(--ease-out) 350ms backwards;
+}
+
+.bubble {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.bubble::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  content: '';
+  transform: translate(-50%, -4px) rotate(45deg);
+}
+
+/* ---- labels ---- */
+
+.label {
+  position: absolute;
+  display: grid;
+  width: max-content;
+  gap: 2px;
+}
+
+.label[data-side='right'] {
+  top: 50%;
+  left: calc(100% + 14px);
+  text-align: left;
+  transform: translateY(-50%);
+}
+
+.label[data-side='left'] {
+  top: 50%;
+  right: calc(100% + 14px);
+  text-align: right;
+  transform: translateY(-50%);
+}
+
+.label[data-side='below'] {
+  top: calc(100% + 10px);
+  left: 50%;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.meta {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text2);
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node[data-state='Locked'] .title {
+  color: var(--text2);
+}
+
+/* ---- locked-skill explanation (live region) ---- */
+
+.popover {
+  position: absolute;
+  z-index: 5;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.popover[data-open] {
+  width: 264px;
+  height: auto;
+  padding: 12px 14px;
+  overflow: visible;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  clip-path: none;
+  animation: acPopIn var(--dur-pop) var(--ease-out);
+}
+
+.reason {
+  margin: 0;
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.reason strong {
+  color: var(--text);
+  font-weight: 600;
+}

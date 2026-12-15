@@ -73,3 +73,12 @@ it('routes an edge that skips a level through the lane edge', () => {
   const edge = layout.edges.find((item) => item.from === 'a' && item.to === 'c')!;
   expect(edge.d).toMatch(/^M[\d. ]+C(14|486) /);
 });
+
+it('stops the edge into the current node above its Start/Continue bubble', () => {
+  const plain = layoutJourney(rows, 560, false).edges.find((edge) => edge.to === 'merge')!;
+  const current = layoutJourney(rows, 560, false, 'merge').edges.find(
+    (edge) => edge.to === 'merge',
+  )!;
+  const endY = (d: string) => Number(d.trim().split(' ').at(-1));
+  expect(endY(current.d)).toBeLessThan(endY(plain.d));
+});

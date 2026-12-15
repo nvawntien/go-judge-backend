@@ -5,19 +5,19 @@
   display: flex;
   grid-column: 1;
   grid-row: 1 / -1;
-  width: var(--sidebar-width);
+  width: 100%;
+  min-width: 0;
   height: 100dvh;
+  align-self: start;
   flex-direction: column;
   gap: var(--space-2);
   padding: 12px;
   border-right: 1px solid var(--border);
   background: var(--surface);
   overflow-y: auto;
-  transition: width var(--dur-drawer) var(--ease-out);
 }
 
 .sidebar[data-collapsed] {
-  width: var(--sidebar-collapsed);
   padding-inline: 10px;
 }
 
@@ -193,18 +193,25 @@
     border-right: 1px solid var(--border);
     box-shadow: var(--shadow-lg);
     transform: translateX(-102%);
+    visibility: hidden;
+  }
+
+  /* Drawer motion is enabled only after mount, so first paint never animates. */
+  .sidebar[data-ready] {
     transition:
       transform var(--dur-drawer) var(--ease-exit),
       visibility 0s linear var(--dur-drawer);
-    visibility: hidden;
   }
 
   .sidebar[data-open] {
     transform: none;
+    visibility: visible;
+  }
+
+  .sidebar[data-ready][data-open] {
     transition:
       transform var(--dur-drawer) var(--ease-out),
       visibility 0s;
-    visibility: visible;
   }
 
   .link,
