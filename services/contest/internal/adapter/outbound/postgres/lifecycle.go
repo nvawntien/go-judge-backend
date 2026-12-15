@@ -29,6 +29,7 @@ func (t *transaction) SaveMetadata(v domain.Metadata) error {
 	result, err := t.tx.ExecContext(t.ctx, `INSERT INTO contest_metadata(contest_id,body) VALUES($1,$2::jsonb)
  ON CONFLICT(contest_id) DO UPDATE SET body=EXCLUDED.body
  WHERE (contest_metadata.body->'RatingReleaseID') IS NOT DISTINCT FROM (EXCLUDED.body->'RatingReleaseID')
+ AND (contest_metadata.body->'TabSwitchRule') IS NOT DISTINCT FROM (EXCLUDED.body->'TabSwitchRule')
  AND (contest_metadata.body->'CreatedAt') IS NOT DISTINCT FROM (EXCLUDED.body->'CreatedAt')`, t.contestID, string(raw))
 	if err != nil {
 		return err

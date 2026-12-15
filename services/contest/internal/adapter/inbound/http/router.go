@@ -15,6 +15,7 @@ import (
 )
 
 type Services struct {
+	Focus          *application.Focus
 	RatingQueries  *application.RatingQueries
 	Queries        *application.Queries
 	Management     *application.Management
@@ -39,7 +40,7 @@ func NewRouterWithMetrics(s Services, authenticate gin.HandlerFunc, ready func(c
 	users := user.NewHandler(s.Queries, s.Core, s.Results, s.ProtectedReady)
 	admins := admin.NewHandler(s.Queries, s.Management, s.Results, s.ProtectedReady)
 
-	r.GET("/healthz", requireSchema(ready), handler.Health)
+	r.GET("/healthz", requireSchema(ready), handler.Health(s.Focus != nil))
 	v1 := r.Group("/api/v1")
 	v1.GET("/contests", users.ListContests)
 	v1.GET("/contests/:contest_id", users.GetContest)
@@ -54,6 +55,11 @@ func NewRouterWithMetrics(s Services, authenticate gin.HandlerFunc, ready func(c
 	protected.GET("/contests/:contest_id/registration", users.GetRegistration)
 	protected.POST("/contests/:contest_id/registrations", users.Register)
 
+	if s.Focus != nil {
+		focus := user.Focus{UseCase: s.Focus}
+		protected.POST("/contests/:contest_id/tab-switches", focus.Report)
+		protected.GET("/moderation/contests/:contest_id/tab-switches", focus.Review)
+	}
 	management := protected.Group("/admin/contests", requireAdmin)
 	management.GET("/:contest_id", admins.GetContest)
 	management.GET("/:contest_id/corrections", admins.ListCorrections)

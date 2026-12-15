@@ -82,6 +82,9 @@ function contest(raw: unknown, expectedId?: string, administration = false): Con
   if (capabilities.reminders !== false) return invalid();
   return {
     contest_id: id,
+    ...(value.tab_switch_rule === undefined
+      ? {}
+      : { tab_switch_rule: boolean(value.tab_switch_rule) }),
     title: value.title,
     starts_at: starts,
     ends_at: ends,
@@ -199,6 +202,9 @@ export const contestApi = {
       schedule_revision: decimal(value.schedule_revision),
       standings_revision: decimal(value.standings_revision, !finalized),
       finalized,
+      ...(value.tab_switch_rule === undefined
+        ? {}
+        : { tab_switch_rule: boolean(value.tab_switch_rule) }),
       rows,
     };
   },

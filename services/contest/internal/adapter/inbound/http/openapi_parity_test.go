@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+	"go-judge-system/services/contest/internal/application"
 )
 
 func TestOwningOpenAPIExactlyMatchesRegisteredCoreRoutes(t *testing.T) {
@@ -38,7 +39,10 @@ func TestOwningOpenAPIExactlyMatchesRegisteredCoreRoutes(t *testing.T) {
 		}
 	}
 	actual := map[string]bool{}
-	for _, route := range NewRouter(Services{}, nil, nil).Routes() {
+	if len(NewRouter(Services{}, nil, nil).Routes()) != 14 {
+		t.Fatal("unexpected default routes")
+	}
+	for _, route := range NewRouter(Services{Focus: &application.Focus{}}, nil, nil).Routes() {
 		segments := strings.Split(route.Path, "/")
 		for i, segment := range segments {
 			if strings.HasPrefix(segment, ":") {
@@ -57,7 +61,7 @@ func TestOwningOpenAPIExactlyMatchesRegisteredCoreRoutes(t *testing.T) {
 		}
 	}
 	// Includes three rating reads. Private RPCs are excluded.
-	if len(actual) != 14 || len(expected) != 14 {
+	if len(actual) != 16 || len(expected) != 16 {
 		t.Fatalf("unexpected core route count actual%d expected%d", len(actual), len(expected))
 	}
 	var checkRefs func(any)

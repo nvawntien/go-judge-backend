@@ -70,3 +70,22 @@ func TestStandardReminderSelection(t *testing.T) {
 		t.Fatal("missing Kafka credentials")
 	}
 }
+
+func TestProspectiveTabSwitchPolicy(t *testing.T) {
+	values := map[string]string{"CONTEST_RATING_AUTH_ADDRESS": "auth:9098", "CONTEST_DQ_POLICY": domain.UnsupportedDisqualificationPolicy, "CONTEST_F22_POLICY": application.TabSwitchPolicy, "CONTEST_POLICY_START": "2026-12-14T00:00:00Z", "CONTEST_POLICY_END": "2027-01-01T00:00:00Z"}
+	policy, enabled, err := ratingRelease(func(k string) string { return values[k] }, false)
+	if err != nil || !enabled || !policy.TabSwitches {
+		t.Fatalf("policy disabled %v", err)
+	}
+	legacy := policy
+	legacy.TabSwitches = false
+	old := domain.Metadata{CreatedAt: policy.Start, RatingReleaseID: legacy.Binding(policy.Start)}
+	current := domain.Metadata{CreatedAt: policy.Start, RatingReleaseID: policy.Binding(policy.Start), TabSwitchRule: true}
+	if !policy.CoversCreation(old) || !policy.CoversCreation(current) || legacy.CoversCreation(current) {
+		t.Fatal("incorrect policy coverage")
+	}
+	current.TabSwitchRule = false
+	if policy.CoversCreation(current) {
+		t.Fatal("missing creation rule must not defer flag eligibility")
+	}
+}

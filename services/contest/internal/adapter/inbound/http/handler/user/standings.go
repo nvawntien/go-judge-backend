@@ -11,6 +11,7 @@ import (
 )
 
 type standingsResponse struct {
+	TabSwitchRule     bool          `json:"tab_switch_rule,omitempty"`
 	ContestID         string        `json:"contest_id"`
 	ScheduleRevision  string        `json:"schedule_revision"`
 	StandingsRevision string        `json:"standings_revision"`
@@ -51,6 +52,7 @@ func (h *Handler) GetStandings(c *gin.Context) {
 		rows = append(rows, mapStanding(row))
 	}
 	response.Success(c, response.CodeRetrieved, standingsResponse{
+		TabSwitchRule:     view.Metadata.TabSwitchRule && view.State() == "running" && !state.Finalized,
 		ContestID:         view.ID,
 		ScheduleRevision:  strconv.FormatInt(view.Schedule.Revision, 10),
 		StandingsRevision: strconv.FormatInt(state.Revision, 10),
