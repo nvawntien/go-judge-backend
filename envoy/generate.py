@@ -116,6 +116,8 @@ def build(production=False, notifications=False, *, contest=False, membership=Fa
                    "route": {"cluster": "submission-service", "timeout": "0s", "idle_timeout": "75s"}})
     for item in inventory:
         assert item["path"] == item["upstream"], "Add an explicit rewrite before changing paths"
+        if rankings and item.get("rankings_query"):
+            item["query"].extend(item["rankings_query"])
         route = {"name": item["method"] + " " + item["path"],
                  "match": match(item["method"], item["path"]),
                  "route": {"cluster": item["service"], "timeout": item["timeout"]},
@@ -313,7 +315,7 @@ in routes.json. Query allowlists below retain repeated values and original encod
     for item in inventory:
         table += "| " + " | ".join([item["method"], "`" + item["path"] + "`", item["service"],
             "Required" if item["auth"] else "Public", item["authorization"],
-            ", ".join(item["query"]) or "None", item["timeout"],
+            ", ".join(item["query"] + [q + " (--rankings)" for q in item.get("rankings_query", [])]) or "None", item["timeout"],
             item.get("note", "Multipart streaming" if item["upload"] or item["path"].endswith("/avatar") else "")]) + " |\n"
     table += """
 Additional edge routes: GET `/envoy-health` returns 200; GET

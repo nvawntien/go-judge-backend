@@ -35,7 +35,12 @@ function Results({
   useEffect(() => {
     const controller = new AbortController();
     apiRequest<Board>('/api/v1/me/problem-leaderboard', {
-      query: { problem_id: problem, language, order, submission_id: submission },
+      query: {
+        problem_id: problem,
+        language,
+        order: order === 'memory' ? order : undefined,
+        submission_id: submission,
+      },
       signal: controller.signal,
     }).then(
       (data) => {
