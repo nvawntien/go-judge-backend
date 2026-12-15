@@ -4,6 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"go-judge-system/pkg/outbox"
+	"go-judge-system/pkg/outbox/kafkasender"
+	"go-judge-system/pkg/schema"
+	"go-judge-system/services/auth/internal/adapter/outbound/persistence/postgres"
+	"gorm.io/gorm"
 	nethttp "net/http"
 	"os"
 	"os/signal"
@@ -20,13 +25,14 @@ import (
 )
 
 type App struct {
-	Metrics     *metrics.Server
-	Registry    *metrics.Registry
-	Config      *config.Config
-	Router      *http.Router
-	GRPC        *authgrpc.Server
-	PrivateGRPC *authgrpc.PrivateServer
-	Logger      *zap.Logger
+	followPublications outbox.Store
+	Metrics            *metrics.Server
+	Registry           *metrics.Registry
+	Config             *config.Config
+	Router             *http.Router
+	GRPC               *authgrpc.Server
+	PrivateGRPC        *authgrpc.PrivateServer
+	Logger             *zap.Logger
 }
 
 func NewApp(cfg *config.Config, router *http.Router, grpcServer *authgrpc.Server, logger *zap.Logger, metricsServer *metrics.Server, registry *metrics.Registry,
@@ -41,9 +47,32 @@ func NewApp(cfg *config.Config, router *http.Router, grpcServer *authgrpc.Server
 	}
 }
 
+func NewAppWithFollow(cfg *config.Config, router *http.Router, grpcServer *authgrpc.Server, logger *zap.Logger, metricsServer *metrics.Server, registry *metrics.Registry, db *gorm.DB) (*App, error) {
+	app := NewApp(cfg, router, grpcServer, logger, metricsServer, registry)
+	if schema.AuthRuntimeVersion() == 5 {
+		store, err := postgres.FollowPublications(db)
+		if err != nil {
+			return nil, err
+		}
+		app.followPublications = store
+	}
+	return app, nil
+}
+
 func (a *App) Run() error {
 	startupCtx, startupCancel := context.WithCancel(context.Background())
 	defer startupCancel()
+	var followErr chan error
+	if a.followPublications != nil {
+		runner, stop, err := kafkasender.ProcessRunner(a.followPublications, a.Config.Kafka, "--follow-sender")
+		if err != nil {
+			return err
+		}
+		followErr = make(chan error, 1)
+		done := make(chan struct{})
+		go func() { defer close(done); followErr <- runner.Run(startupCtx) }()
+		defer func() { startupCancel(); <-done; stop() }()
+	}
 	metrics.Start(startupCtx, a.Metrics, a.Logger)
 	defer a.Metrics.Close()
 	readiness := []<-chan struct{}{a.Router.Ready(), a.GRPC.Ready()}
@@ -83,6 +112,9 @@ func (a *App) Run() error {
 	defer signal.Stop(signalCh)
 
 	select {
+	case <-followErr:
+		a.GRPC.Stop()
+		return errors.Join(errors.New("follow publication stopped"), a.shutdownHTTP(httpErrCh), a.waitForGRPC(grpcErrCh))
 	case err := <-privateErrCh:
 		privateErrCh = nil
 		if err == nil {

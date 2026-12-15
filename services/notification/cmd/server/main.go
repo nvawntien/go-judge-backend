@@ -18,7 +18,7 @@ func main() {
 		os.Exit(superviseEmailServer())
 	}
 	version, err := postgres.ExpectedSchemaVersion(os.Getenv("NOTIFICATION_SCHEMA_VERSION"))
-	if err != nil || validateInAppReports(os.Getenv, version) != nil || validateEmailSelection(os.Getenv, version) != nil || validateReminderIntakeSelection(os.Getenv, version) != nil || validateModerationSelection(os.Getenv) != nil || validateDigestSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
+	if err != nil || !validFollowSelection(os.Getenv, version) || validateInAppReports(os.Getenv, version) != nil || validateEmailSelection(os.Getenv, version) != nil || validateReminderIntakeSelection(os.Getenv, version) != nil || validateModerationSelection(os.Getenv) != nil || validateDigestSelection(os.Getenv) != nil || os.Getenv("NOTIFICATION_DATABASE_URL") == "" || (os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "" && os.Getenv("NOTIFICATION_ENABLE_FEATURES") != "inbox,realtime") {
 		log.Fatal("Notification requires owning runtime database and supported feature selection")
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -96,5 +96,16 @@ func main() {
 		if !errors.Is(err, http.ErrServerClosed) {
 			log.Print("Notification listener failed")
 		}
+	}
+}
+
+func validFollowSelection(getenv func(string) string, version int) bool {
+	switch getenv("NOTIFICATION_ENABLE_FOLLOW") {
+	case "", "false":
+		return version != postgres.SocialSchemaVersion
+	case "true":
+		return version == postgres.SocialSchemaVersion && getenv("NOTIFICATION_ENABLE_MODERATION") == "true" && getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" && getenv("KAFKA_TLS_ENABLED") == "true"
+	default:
+		return false
 	}
 }

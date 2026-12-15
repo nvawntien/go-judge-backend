@@ -14,6 +14,12 @@ export interface NotificationTemplateContent {
 /** Render only fields explicitly approved by the notification REST contract. */
 export function getNotificationTemplate(notification: Notification): NotificationTemplateContent {
   switch (notification.kind) {
+    case 'user_followed':
+      return {
+        title: 'New follower',
+        description: 'Someone followed you. View your followers on your profile.',
+        href: '/profile',
+      };
     case 'moderation_approved':
       return {
         title: 'Contribution approved',

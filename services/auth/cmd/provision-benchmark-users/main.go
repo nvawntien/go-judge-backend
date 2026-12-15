@@ -135,7 +135,7 @@ func openCommandRuntime(configDir string) (commandRuntime, error) {
 	if err != nil {
 		return commandRuntime{}, err
 	}
-	db, err := database.ConnectServiceDatabase(cfg.Database, "auth", schema.AuthVersion)
+	db, err := database.ConnectServiceDatabase(cfg.Database, "auth", schema.AuthRuntimeVersion())
 	if err != nil {
 		return commandRuntime{}, errors.New("connect configured Auth database")
 	}

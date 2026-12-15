@@ -3,6 +3,7 @@ package kafka
 import (
 	"context"
 	"errors"
+	"go-judge-system/services/notification/internal/application/usecase/social"
 	"time"
 
 	"go-judge-system/services/notification/internal/adapter/inbound/kafka/base"
@@ -13,6 +14,7 @@ import (
 
 // ModerationConsumer handles one ordered stream of broker records per claim.
 type ModerationConsumer struct {
+	follow  bool
 	decoder *base.Decoder
 	effects outbound.EffectUnitOfWork
 	clock   outbound.Clock
@@ -21,6 +23,8 @@ type ModerationConsumer struct {
 func NewModerationConsumer(decoder *base.Decoder, effects outbound.EffectUnitOfWork, clock outbound.Clock) *ModerationConsumer {
 	return &ModerationConsumer{decoder: decoder, effects: effects, clock: clock}
 }
+
+func (c *ModerationConsumer) IncludeFollow() { c.follow = true }
 
 // moderationSession is the part of a Sarama session used by the claim.
 type moderationSession interface {
@@ -92,6 +96,16 @@ func (c *ModerationConsumer) persist(ctx context.Context, record base.Record) er
 		SeenAt:   c.clock.Now().UTC(),
 	}
 	if decoded.Fact != nil {
+		if c.follow && record.Topic == FollowTopic && decoded.Fact.Type == social.FollowType {
+			effect, valid := social.Follow(*decoded.Fact, decoded.Data)
+			if !valid {
+				disposition.Category = "routing_mismatch"
+				return c.effects.RecordDisposition(ctx, disposition)
+			}
+			disposition.Category = "completed"
+			_, err := c.effects.ApplyFactOnce(ctx, *decoded.Fact, []entity.Effect{effect}, disposition)
+			return err
+		}
 		effects, selected := moderation.PlanAuthorOutcome(*decoded.Fact, decoded.Data)
 		if selected {
 			disposition.Category = "completed"

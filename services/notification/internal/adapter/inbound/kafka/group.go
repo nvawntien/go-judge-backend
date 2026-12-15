@@ -16,6 +16,7 @@ import (
 	"go-judge-system/services/notification/internal/domain/entity"
 )
 
+const FollowTopic = "astracode.auth.events"
 const ModerationTopic = "astracode.problem.events"
 const ModerationGroupID = "notification-moderation-v1"
 
@@ -103,17 +104,21 @@ func RunModerationGroup(ctx context.Context, group sarama.ConsumerGroup, consume
 	if consumer == nil {
 		return domain.ErrUnavailable
 	}
-	return runGroup(ctx, group, ModerationTopic, consumer.ConsumeClaim, ready)
+	topics := []string{ModerationTopic}
+	if consumer.follow {
+		topics = append(topics, FollowTopic)
+	}
+	return runGroup(ctx, group, topics, consumer.ConsumeClaim, ready)
 }
 
 func RunReminderGroup(ctx context.Context, group sarama.ConsumerGroup, consumer *ReminderConsumer, ready chan struct{}) error {
 	if consumer == nil {
 		return domain.ErrUnavailable
 	}
-	return runGroup(ctx, group, ReminderTopic, consumer.ConsumeClaim, ready)
+	return runGroup(ctx, group, []string{ReminderTopic}, consumer.ConsumeClaim, ready)
 }
 
-func runGroup(ctx context.Context, group sarama.ConsumerGroup, topic string,
+func runGroup(ctx context.Context, group sarama.ConsumerGroup, topics []string,
 	consume func(moderationSession, string, int32, <-chan base.Record) error, ready chan struct{},
 ) (err error) {
 	if group == nil || ready == nil {
@@ -140,7 +145,7 @@ func runGroup(ctx context.Context, group sarama.ConsumerGroup, topic string,
 				}
 			}
 		}()
-		consumeErr := group.Consume(attempt, []string{topic}, handler)
+		consumeErr := group.Consume(attempt, topics, handler)
 		cancel()
 		<-drained
 		if ctx.Err() != nil {

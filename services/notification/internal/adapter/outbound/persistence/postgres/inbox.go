@@ -223,15 +223,15 @@ func queryInboxItems(ctx context.Context, tx readTx, recipientID uuid.UUID, incl
 
 func scanInboxItem(rows pgx.Rows) (entity.Item, error) {
 	var (
-		id, recipientID                    pgtype.UUID
-		kindStr                            string
-		occurredAt, createdAt              time.Time
-		readAt, startsAt                   pgtype.Timestamptz
-		contentKind, contentID, reasonCat  pgtype.Text
-		reviewID, decisionID, contestID    pgtype.UUID
-		scheduleRevision, problemCount     pgtype.Int8
-		quizCount                          pgtype.Int8
-		batchDate                          pgtype.Date
+		id, recipientID                   pgtype.UUID
+		kindStr                           string
+		occurredAt, createdAt             time.Time
+		readAt, startsAt                  pgtype.Timestamptz
+		contentKind, contentID, reasonCat pgtype.Text
+		reviewID, decisionID, contestID   pgtype.UUID
+		scheduleRevision, problemCount    pgtype.Int8
+		quizCount                         pgtype.Int8
+		batchDate                         pgtype.Date
 	)
 	if err := rows.Scan(
 		&id, &recipientID, &kindStr, &occurredAt, &createdAt, &readAt,
@@ -281,7 +281,7 @@ func scanInboxItem(rows pgx.Rows) (entity.Item, error) {
 
 func validInboxKind(kind entity.Kind) bool {
 	switch kind {
-	case entity.PrecheckFailed,
+	case entity.UserFollowed, entity.PrecheckFailed,
 		entity.ModerationApproved,
 		entity.ModerationChangesRequested,
 		entity.ModerationRejected,

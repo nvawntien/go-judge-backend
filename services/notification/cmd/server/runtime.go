@@ -15,6 +15,7 @@ import (
 	"go-judge-system/pkg/logger"
 	"go-judge-system/pkg/metrics"
 	notificationKafka "go-judge-system/services/notification/internal/adapter/inbound/kafka"
+	"go-judge-system/services/notification/internal/adapter/outbound/persistence/postgres"
 	"go-judge-system/services/notification/internal/adapter/outbound/revocation"
 	"go-judge-system/services/notification/internal/container"
 	"go-judge-system/services/notification/internal/domain/auth"
@@ -85,7 +86,7 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 			cleanup()
 			return nil, nil, fail
 		}
-		if app.EnableModeration(ctx, brokerStartup, pool, os.DirFS(assets), group) != nil {
+		if app.EnableInboxEvents(ctx, brokerStartup, pool, os.DirFS(assets), group, version == postgres.SocialSchemaVersion) != nil {
 			if app.Close(context.Background()) != nil {
 				// Main must terminate; do not release shared dependencies under a live worker.
 				return nil, nil, fail

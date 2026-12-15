@@ -8,6 +8,7 @@ export type NotificationVersion = string;
  * Approved notification kinds in `notification-rest-r1`.
  */
 export type NotificationKind =
+  | 'user_followed'
   | 'moderation_approved'
   | 'moderation_changes_requested'
   | 'moderation_rejected'
@@ -98,6 +99,11 @@ export interface ContestStartingSoonNotification extends NotificationBase {
 }
 
 export type Notification =
+  | (NotificationBase & {
+      kind: 'user_followed';
+      reference: Record<string, never>;
+      reason_category?: never;
+    })
   | ModerationApprovedNotification
   | ModerationChangesRequestedNotification
   | ModerationRejectedNotification

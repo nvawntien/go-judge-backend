@@ -42,6 +42,10 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | POST | `/api/v1/me/avatar` | auth-service | Required | Authenticated session | None | 3s | Multipart streaming |
 | GET | `/api/v1/users/search` | auth-service | Public | Public | q, page, limit | 3s |  |
 | GET | `/api/v1/users/{username}/profile` | auth-service | Public | Public | None | 3s |  |
+| GET | `/api/v1/me/following/{username}` | auth-service | Required | Authenticated viewer only | None | 3s |  |
+| PUT | `/api/v1/me/following/{username}` | auth-service | Required | Authenticated viewer only | None | 3s |  |
+| DELETE | `/api/v1/me/following/{username}` | auth-service | Required | Authenticated viewer only | None | 3s |  |
+| GET | `/api/v1/users/{username}/connections` | auth-service | Public | Public handles only | direction, after | 3s |  |
 | GET | `/api/v1/admin/users` | auth-service | Required | Admin | None | 3s |  |
 | GET | `/api/v1/admin/users/{user_id}` | auth-service | Required | Admin | None | 3s |  |
 | PATCH | `/api/v1/admin/users/{user_id}/suspension` | auth-service | Required | Admin | None | 3s |  |

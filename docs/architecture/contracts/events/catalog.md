@@ -22,6 +22,7 @@ This permanent catalog is the inventory used by the contract suite, independent 
 | Auth · D05 publication follow-up | `astracode.auth.user-registered.v1` | User | Account creation commits. Analytics. |
 | Auth · D05 publication follow-up | `astracode.auth.user-verified.v1` | User | Account verification commits. Analytics. |
 | Auth · M1-04 | `astracode.auth.entitlement-changed.v1` | User | Premium is granted, extended or revoked. Analytics and later Notification. |
+| Auth · F-12 | `astracode.auth.user-followed.v1` | User | A new follower edge committed. Notification Inbox for the target. |
 
 See the [registry](registry.json) for payload schemas, producer source/topic, key and aggregate/cohort metadata;
 [examples](examples.json) for all types; [semantics](semantics.md) for transaction, revision and lifecycle rules;

@@ -16,7 +16,6 @@ import (
 	"go-judge-system/pkg/minio"
 	"go-judge-system/services/auth/internal/adapter/inbound/grpc"
 	handler2 "go-judge-system/services/auth/internal/adapter/inbound/grpc/handler"
-	"go-judge-system/services/auth/internal/adapter/inbound/http"
 	"go-judge-system/services/auth/internal/adapter/inbound/http/handler"
 	admin2 "go-judge-system/services/auth/internal/adapter/inbound/http/handler/admin"
 	auth2 "go-judge-system/services/auth/internal/adapter/inbound/http/handler/auth"
@@ -117,13 +116,22 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	membershipRepository := postgres.NewMembershipRepository(db)
 	membershipUseCase := membership.NewService(membershipRepository, jwtProvider, logoutAllIATStore)
 	membershipHandler := membership2.NewHandler(membershipUseCase)
-	router := http.NewRouterWithMembership(authHandler, userHandler, adminHandler, handlerFunc, zapLogger, registry, membershipHandler)
+	followStore, err := postgres.NewFollowStore(db)
+	if err != nil {
+		return nil, err
+	}
+	follow := user.NewFollow(followStore)
+	followHandler := user2.NewFollowHandler(follow)
+	router := container.ProvideRouter(authHandler, userHandler, adminHandler, handlerFunc, zapLogger, registry, membershipHandler, followHandler)
 	resolvePublicUserUseCase := user.NewResolvePublicUserUseCase(userRepository)
 	resolvePublicUserHandler := handler2.NewResolvePublicUserHandler(resolvePublicUserUseCase)
 	publicUserServer := grpc.NewPublicUserServer(resolvePublicUserHandler)
 	server := grpc.NewServerWithMetrics(serverConfig, publicUserServer, zapLogger, registry)
 	metricsServer := metrics.NewServer(cfg, registry)
-	app := container.NewApp(cfg, router, server, zapLogger, metricsServer, registry)
+	app, err := container.NewAppWithFollow(cfg, router, server, zapLogger, metricsServer, registry, db)
+	if err != nil {
+		return nil, err
+	}
 	return app, nil
 }
 

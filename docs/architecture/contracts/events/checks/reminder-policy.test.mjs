@@ -40,9 +40,9 @@ test('D02 normal and catch-up use the same kind, trigger and expiry contract', (
     assert.ok(Date.parse(record.event.time) < Date.parse(record.event.data.expires_at));
   }
 });
-test('14 event types retain six approved ordering cohorts', () => {
-  assert.equal(Object.keys(registry.events).length, 14);
-  assert.equal(new Set(Object.values(registry.events).map(x => x.orderingCohort)).size, 6);
+test('15 event types cover seven ordering cohorts', () => {
+  assert.equal(Object.keys(registry.events).length, 15);
+  assert.equal(new Set(Object.values(registry.events).map(x => x.orderingCohort)).size, 7);
 });
 test('D01 reschedule before authorization refuses a new obsolete grant', () => {
   const c = new AuthorizationFixture(); c.reschedule(3700);

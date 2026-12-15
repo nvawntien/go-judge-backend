@@ -9,6 +9,7 @@ import (
 
 	"go-judge-system/services/auth/internal/adapter/inbound/http/handler"
 	membershiphandler "go-judge-system/services/auth/internal/adapter/inbound/http/handler/membership"
+	userhandler "go-judge-system/services/auth/internal/adapter/inbound/http/handler/user"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
@@ -26,9 +27,12 @@ type Router struct {
 	user       *handler.UserHandler
 	admin      *handler.AdminHandler
 	membership *membershiphandler.Handler
+	follow     *userhandler.FollowHandler
 	middleware gin.HandlerFunc
 	server     *http.Server
 }
+
+func (r *Router) RegisterFollow(handler *userhandler.FollowHandler) { r.follow = handler }
 
 func NewRouterWithMembership(authHandler *handler.AuthHandler, userHandler *handler.UserHandler, adminHandler *handler.AdminHandler, authMiddleware gin.HandlerFunc, logger *zap.Logger, registry *metrics.Registry, membership *membershiphandler.Handler) *Router {
 	router := NewRouterWithMetrics(authHandler, userHandler, adminHandler, authMiddleware, logger, registry)
@@ -93,6 +97,11 @@ func (r *Router) SetupRoutes() {
 		me.GET("", r.user.GetMe.Handle)
 		me.PATCH("/profile", r.user.UpdateProfile.Handle)
 		me.POST("/avatar", r.user.UploadAvatar.Handle)
+		if r.follow != nil {
+			me.GET("/following/:username", r.follow.State)
+			me.PUT("/following/:username", r.follow.Add)
+			me.DELETE("/following/:username", r.follow.Remove)
+		}
 		if r.membership != nil {
 			me.GET("/membership", r.membership.Self)
 			me.POST("/membership/checkout", r.membership.Checkout)
@@ -103,6 +112,9 @@ func (r *Router) SetupRoutes() {
 	{
 		user.GET("/search", r.user.SearchPublicUsers.Handle)
 		user.GET("/:username/profile", r.user.GetProfile.Handle)
+		if r.follow != nil {
+			user.GET("/:username/connections", r.follow.List)
+		}
 	}
 
 	// admin api

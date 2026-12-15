@@ -10,6 +10,7 @@ import (
 type Kind string
 
 const (
+	UserFollowed               Kind = "user_followed"
 	PrecheckFailed             Kind = "precheck_failed"
 	ModerationApproved         Kind = "moderation_approved"
 	ModerationChangesRequested Kind = "moderation_changes_requested"

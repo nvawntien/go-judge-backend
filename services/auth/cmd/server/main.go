@@ -4,6 +4,7 @@ import (
 	"context"
 	"go-judge-system/pkg/config"
 	pkglogger "go-judge-system/pkg/logger"
+	"go-judge-system/pkg/outbox/kafkasender"
 	"go-judge-system/services/auth/internal/adapter/outbound/mail"
 	"go-judge-system/services/auth/internal/container"
 	"go.uber.org/zap"
@@ -19,6 +20,12 @@ var (
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--follow-sender" {
+		if kafkasender.Serve() != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	bootstrap := pkglogger.NewLogger(config.LoggerConfig{Service: "auth-service", Version: version}, "release")
 	cfg, err := config.LoadServerConfig()
 	if err != nil {

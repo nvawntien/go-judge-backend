@@ -12,8 +12,11 @@ func VerifyFixture(ctx context.Context, db *sql.DB, owner string) error {
 	var database, role, dataExists string
 	var version int
 	switch owner {
-	case "auth", "auth-before-history":
+	case "auth", "auth-follow", "auth-before-history":
 		version = AuthVersion
+		if owner == "auth-follow" {
+			version = 5
+		}
 		if owner == "auth-before-history" {
 			version = 3
 		}

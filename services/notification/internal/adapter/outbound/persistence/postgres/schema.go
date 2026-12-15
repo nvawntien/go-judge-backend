@@ -12,10 +12,13 @@ import (
 const SchemaVersion = 4
 const DeliverySchemaVersion = 5
 const AdmissionSchemaVersion = 6
+const SocialSchemaVersion = 7
 
 // ExpectedSchemaVersion binds the executable to an explicit managed migration version.
 func ExpectedSchemaVersion(value string) (int, error) {
 	switch value {
+	case "7":
+		return SocialSchemaVersion, nil
 	case "6":
 		return AdmissionSchemaVersion, nil
 	case "4":
@@ -52,7 +55,7 @@ func OpenRuntime(ctx context.Context, dsn string, version int) (*pgxpool.Pool, e
 func VerifySchema(ctx context.Context, pool *pgxpool.Pool) error { return verifySchema(ctx, pool) }
 
 func VerifySchemaVersion(ctx context.Context, pool *pgxpool.Pool, version int) error {
-	if version != SchemaVersion && version != DeliverySchemaVersion && version != AdmissionSchemaVersion {
+	if version != SchemaVersion && version != DeliverySchemaVersion && version != AdmissionSchemaVersion && version != SocialSchemaVersion {
 		return errors.New("unsupported Notification schema version")
 	}
 	return verifySchemaVersion(ctx, pool, version)

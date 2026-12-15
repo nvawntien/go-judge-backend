@@ -44,6 +44,8 @@ function notification(
     read_at: readAt,
   };
   switch (kind) {
+    case 'user_followed':
+      return { ...base, kind, reference: {} };
     case 'moderation_approved':
       return {
         ...base,
@@ -615,4 +617,14 @@ describe('Notification Inbox UI', () => {
     ).not.toBeNull();
     expect(view!.container.querySelector('li[data-unread="true"]')).not.toBeNull();
   });
+});
+
+it('allows an identity-free follower notice and rejects unexpected reference data', () => {
+  const item = notification('user_followed', ids[0]);
+  expect(validateInboxPage(page([item])).items[0]).toEqual(item);
+  expect(() =>
+    validateInboxPage(
+      page([{ ...item, reference: { follower_id: ids[1] } } as unknown as Notification]),
+    ),
+  ).toThrow();
 });

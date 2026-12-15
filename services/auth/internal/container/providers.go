@@ -1,6 +1,7 @@
 package container
 
 import (
+	"github.com/gin-gonic/gin"
 	auth "go-judge-system/pkg/auth"
 	"go-judge-system/pkg/cache"
 	"go-judge-system/pkg/config"
@@ -29,13 +30,14 @@ import (
 	authusecase "go-judge-system/services/auth/internal/application/usecase/auth"
 	membershipusecase "go-judge-system/services/auth/internal/application/usecase/membership"
 	userusecase "go-judge-system/services/auth/internal/application/usecase/user"
+	"go.uber.org/zap"
 
 	"github.com/google/wire"
 	"gorm.io/gorm"
 )
 
 func ProvideDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
-	return database.ConnectServiceDatabase(cfg, "auth", schema.AuthVersion)
+	return database.ConnectServiceDatabase(cfg, "auth", schema.AuthRuntimeVersion())
 }
 
 var InfrastructureProviderSet = wire.NewSet(
@@ -50,6 +52,7 @@ var InfrastructureProviderSet = wire.NewSet(
 var OutboundProviderSet = wire.NewSet(
 	postgres.NewUserRepository,
 	postgres.NewMembershipRepository,
+	postgres.NewFollowStore,
 	redis.NewTokenRepository,
 	redis.NewAuthAbuseLimiter,
 	redis.NewAbuseAdmission,
@@ -79,6 +82,7 @@ var UseCaseProviderSet = wire.NewSet(
 
 	userusecase.NewGetMeUseCase,
 	userusecase.NewGetProfileUseCase,
+	userusecase.NewFollow,
 	userusecase.NewResolvePublicUserUseCase,
 	userusecase.NewSearchPublicUsersUseCase,
 	userusecase.NewUpdateProfileUseCase,
@@ -106,6 +110,7 @@ var InboundProviderSet = wire.NewSet(
 
 	userhandler.NewGetMeHandler,
 	userhandler.NewGetProfileHandler,
+	userhandler.NewFollowHandler,
 	userhandler.NewSearchPublicUsersHandler,
 	userhandler.NewUpdateProfileHandler,
 	userhandler.NewUploadAvatarHandler,
@@ -116,5 +121,13 @@ var InboundProviderSet = wire.NewSet(
 	handler.NewAuthHandler,
 	handler.NewUserHandler,
 	handler.NewAdminHandler,
-	http.NewRouterWithMembership,
+	ProvideRouter,
 )
+
+func ProvideRouter(a *handler.AuthHandler, u *handler.UserHandler, admin *handler.AdminHandler, m gin.HandlerFunc, log *zap.Logger, metrics *metrics.Registry, membership *membershiphandler.Handler, follow *userhandler.FollowHandler) *http.Router {
+	r := http.NewRouterWithMembership(a, u, admin, m, log, metrics, membership)
+	if schema.AuthRuntimeVersion() == 5 {
+		r.RegisterFollow(follow)
+	}
+	return r
+}

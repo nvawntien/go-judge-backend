@@ -141,6 +141,11 @@ func projectNotification(item entity.Item) (NotificationDTO, error) {
 	}
 
 	switch item.Kind {
+	case entity.UserFollowed:
+		if item.Reference != (entity.Reference{}) {
+			return NotificationDTO{}, errors.New("invalid follow reference")
+		}
+		dto.Reference = struct{}{}
 	case entity.ModerationApproved, entity.ModerationChangesRequested, entity.ModerationRejected:
 		if !validContentSubject(item.Reference.ContentKind, item.Reference.Subject) || item.Reference.ReviewID == uuid.Nil || item.Reference.DecisionID == uuid.Nil {
 			return NotificationDTO{}, errors.New("invalid moderation notification reference")

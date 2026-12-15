@@ -83,7 +83,7 @@ func openSource(configDir string) (source, error) {
 	// Reuse existing bounded connection/schema checks without composing a server,
 	// Redis, SMTP, migrations or any background worker.
 	cfg.Database.MaxOpenConns, cfg.Database.MaxIdleConns = 1, 1
-	db, err := database.ConnectServiceDatabase(cfg.Database, "auth", schema.AuthVersion)
+	db, err := database.ConnectServiceDatabase(cfg.Database, "auth", schema.AuthRuntimeVersion())
 	if err != nil {
 		return source{}, d.ErrUnavailable
 	}

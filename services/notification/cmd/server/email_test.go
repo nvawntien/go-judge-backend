@@ -32,3 +32,22 @@ func TestEmailSelectionRequiresExplicitDeliverySchema(t *testing.T) {
 		}
 	}
 }
+
+func TestSocialInboxSelection(t *testing.T) {
+	env := map[string]string{"NOTIFICATION_SCHEMA_VERSION": "7", "NOTIFICATION_ENABLE_FOLLOW": "true", "NOTIFICATION_ENABLE_MODERATION": "true", "NOTIFICATION_ENABLE_FEATURES": "inbox,realtime", "KAFKA_TLS_ENABLED": "true"}
+	get := func(k string) string { return env[k] }
+	if !validFollowSelection(get, postgres.SocialSchemaVersion) || validFollowSelection(get, postgres.AdmissionSchemaVersion) {
+		t.Fatal("schema binding")
+	}
+	if !deliveryProfile(get, postgres.SocialSchemaVersion) {
+		t.Fatal("report recovery not preserved")
+	}
+	for _, k := range []string{"NOTIFICATION_ENABLE_FOLLOW", "KAFKA_TLS_ENABLED", "NOTIFICATION_ENABLE_MODERATION", "NOTIFICATION_ENABLE_FEATURES"} {
+		saved := env[k]
+		delete(env, k)
+		if validFollowSelection(get, postgres.SocialSchemaVersion) {
+			t.Fatal(k)
+		}
+		env[k] = saved
+	}
+}
