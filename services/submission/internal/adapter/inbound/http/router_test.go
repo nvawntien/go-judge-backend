@@ -202,6 +202,7 @@ func newTestUserHandler(
 	publicProfileStatsUseCase *fakeRouterGetPublicProfileStatsUseCase,
 ) *handler.UserHandler {
 	return handler.NewUserHandler(
+		userhandler.NewLeaderboardHandler(nil),
 		userhandler.NewCreateSubmissionHandler(createUseCase),
 		userhandler.NewRunCodeHandler(runUseCase),
 		userhandler.NewGetSubmissionHandler(getUseCase),

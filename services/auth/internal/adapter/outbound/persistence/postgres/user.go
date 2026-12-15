@@ -148,6 +148,19 @@ func (r *userRepository) ListUsers(ctx context.Context, filter outbound.ListUser
 // Keep this separate from ListUsers: admin search intentionally includes email
 // and account-state filters that must never become public discovery behavior.
 func (r *userRepository) SearchPublicUsers(ctx context.Context, filter outbound.SearchPublicUsersFilter) (outbound.SearchPublicUsersResult, error) {
+	if len(filter.ExactUsernames) > 0 {
+		var rows []UserDAO
+		err := r.db.WithContext(ctx).Model(&UserDAO{}).Select("id", "username", "is_active", "is_suspended").
+			Where("is_active AND NOT is_suspended AND username IN ?", filter.ExactUsernames).Limit(filter.Limit).Find(&rows).Error
+		if err != nil {
+			return outbound.SearchPublicUsersResult{}, err
+		}
+		results := outbound.SearchPublicUsersResult{Total: int64(len(rows))}
+		for i := range rows {
+			results.Items = append(results.Items, toUserEntity(&rows[i]))
+		}
+		return results, nil
+	}
 	pattern := "%" + escapeLikePattern(strings.TrimSpace(filter.Query)) + "%"
 	query := r.db.WithContext(ctx).Model(&UserDAO{}).
 		Where("is_active = ? AND is_suspended = ?", true, false).

@@ -21,11 +21,14 @@ import {
 } from '@/lib/format';
 import type { Problem, SubmissionDetail, SubmissionListItem } from '@/lib/types';
 
-export type ProblemTab = 'description' | 'submissions' | 'solutions' | 'discussion';
+import { ProblemLeaderboard } from './ProblemLeaderboard';
+
+export type ProblemTab = 'leaderboard' | 'description' | 'submissions' | 'solutions' | 'discussion';
 
 const TABS: { key: ProblemTab; label: string }[] = [
   { key: 'description', label: 'Description' },
   { key: 'submissions', label: 'Submissions' },
+  { key: 'leaderboard', label: 'Leaderboard' },
   { key: 'solutions', label: 'Solutions' },
   { key: 'discussion', label: 'Discussion' },
 ];
@@ -398,6 +401,9 @@ export function ProblemPanel({
           />
         )}
 
+        {tab === 'leaderboard' && (accountId
+          ? <ProblemLeaderboard key={historyOwnerKey + ':' + historyRefreshKey} problem={problem.id} />
+          : <p>Sign in to view the leaderboard.</p>)}
         {tab === 'solutions' && (
           <EmptyState
             title="Editorials are not available yet"

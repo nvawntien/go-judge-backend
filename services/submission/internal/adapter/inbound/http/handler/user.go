@@ -3,6 +3,7 @@ package handler
 import "go-judge-system/services/submission/internal/adapter/inbound/http/handler/user"
 
 type UserHandler struct {
+	Leaderboard           *user.LeaderboardHandler
 	CreateSubmission      *user.CreateSubmissionHandler
 	RunCode               *user.RunCodeHandler
 	GetSubmission         *user.GetSubmissionHandler
@@ -14,6 +15,7 @@ type UserHandler struct {
 }
 
 func NewUserHandler(
+	leaderboard *user.LeaderboardHandler,
 	createSubmission *user.CreateSubmissionHandler,
 	runCode *user.RunCodeHandler,
 	getSubmission *user.GetSubmissionHandler,
@@ -24,6 +26,7 @@ func NewUserHandler(
 	submissionEvents *user.SubmissionEventsHandler,
 ) *UserHandler {
 	return &UserHandler{
+		Leaderboard:           leaderboard,
 		CreateSubmission:      createSubmission,
 		RunCode:               runCode,
 		GetSubmission:         getSubmission,

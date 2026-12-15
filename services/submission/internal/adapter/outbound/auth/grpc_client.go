@@ -54,3 +54,30 @@ func (r *grpcPublicUserResolver) ResolvePublicUser(ctx context.Context, username
 
 	return outbound.PublicUser{ID: response.GetUserId(), Username: response.GetUsername()}, nil
 }
+
+func NewPublicHandles(client authv1.PublicUserServiceClient, timeout time.Duration) outbound.PublicHandles {
+	return &grpcPublicUserResolver{client: client, timeout: timeout}
+}
+
+func (r *grpcPublicUserResolver) ResolveHandles(ctx context.Context, names []string) (map[string]string, error) {
+	visible := make(map[string]string, len(names))
+	if len(names) == 0 {
+		return visible, nil
+	}
+	if len(names) > 20 {
+		return nil, domain.ErrAuthServiceUnavailable
+	}
+	callCtx, cancel := context.WithTimeout(ctx, r.timeout)
+	defer cancel()
+	result, err := r.client.ResolvePublicUser(callCtx, &authv1.ResolvePublicUserRequest{Usernames: names})
+	if err != nil || result == nil || len(result.Visible) > len(names) {
+		return nil, domain.ErrAuthServiceUnavailable
+	}
+	for _, u := range result.Visible {
+		if u.GetUsername() == "" || u.GetUserId() == "" || visible[u.Username] != "" {
+			return nil, domain.ErrAuthServiceUnavailable
+		}
+		visible[u.Username] = u.UserId
+	}
+	return visible, nil
+}

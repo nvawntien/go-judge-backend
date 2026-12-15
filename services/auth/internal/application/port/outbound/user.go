@@ -25,9 +25,10 @@ type ListUsersResult struct {
 // SearchPublicUsersFilter is deliberately limited to public discovery fields.
 // Visibility is enforced by the repository implementation, not supplied by a caller.
 type SearchPublicUsersFilter struct {
-	Query  string
-	Limit  int
-	Offset int
+	ExactUsernames []string
+	Query          string
+	Limit          int
+	Offset         int
 }
 
 type SearchPublicUsersResult struct {

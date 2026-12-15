@@ -35,10 +35,14 @@ type GetProfileRequest struct {
 // ResolvePublicUserRequest is an internal service-to-service request. The
 // resolver intentionally returns only stable identity fields for public data.
 type ResolvePublicUserRequest struct {
-	Username string
+	Usernames []string
+	Username  string
 }
 
+type VisibleIdentity struct{ UserID, Username string }
+
 type ResolvePublicUserResponse struct {
+	Visible  []VisibleIdentity
 	UserID   string
 	Username string
 }

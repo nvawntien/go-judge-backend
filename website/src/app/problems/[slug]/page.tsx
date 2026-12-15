@@ -15,6 +15,7 @@ import {
 } from '@/components/workspace/ProblemPanel';
 import { Icon } from '@/components/ui';
 import { ApiError, NetworkError, problemApi } from '@/lib/api';
+import { PerformanceComparison } from '@/components/workspace/ProblemLeaderboard';
 import { LANGUAGES, formatDateTime, languageMeta, verdictMeta } from '@/lib/format';
 import { useDismissable, useOnline, useViewportWidth } from '@/lib/hooks';
 import { fetchProgress, invalidateProgress, type Progress } from '@/lib/progress';
@@ -898,6 +899,10 @@ export default function WorkspacePage() {
                             View Run result
                           </button>
                         )}
+                        {resultSource === 'submission' && submission?.status === 'ACCEPTED' &&
+                          submission.user_id === accountId && submission.problem_id === problem.id && (
+                            <PerformanceComparison key={submission.id} submission={submission} />
+                          )}
                         <ResultPanel
                           source={resultSource}
                           submitting={submitting}
