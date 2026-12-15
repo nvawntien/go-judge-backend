@@ -157,9 +157,7 @@ it('posts the whitespace-normalized question and renders the answer as text with
   expect(
     view!.container.querySelector('a[href="/library/dsa-start/nodes/hash-maps"]')?.textContent,
   ).toBe('Hash maps');
-  expect(view!.container.querySelector('a[href="/problems/two-sum"]')?.textContent).toBe(
-    'Two Sum',
-  );
+  expect(view!.container.querySelector('a[href="/problems/two-sum"]')?.textContent).toBe('Two Sum');
 });
 
 it.each([
