@@ -8,7 +8,13 @@ import (
 )
 
 // CodingPrecheckEvidence contains only facts needed for decision and replay.
-type CodingPrecheckEvidence struct {
+type CodingPrecheckEvidence struct{ receipt CodingReceipt }
+
+// Receipt returns a copy. A transport cannot construct trusted evidence by
+// decoding a client-supplied verdict or modifying the returned fields.
+func (e CodingPrecheckEvidence) Receipt() CodingReceipt { return e.receipt }
+
+type CodingReceipt struct {
 	Attempt  reviewlifecycle.ReferenceAttempt
 	Verdict  string
 	Executed int
@@ -39,5 +45,47 @@ func ObserveCodingPrecheck(ctx context.Context, reader outbound.ReferenceAuthori
 	if err != nil {
 		return empty, err
 	}
-	return CodingPrecheckEvidence{Attempt: a, Verdict: result.Status, Executed: len(result.Cases), Target: state}, nil
+	return CodingPrecheckEvidence{receipt: CodingReceipt{Attempt: a, Verdict: result.Status, Executed: len(result.Cases), Target: state}}, nil
+}
+
+// CodingCheck is issued by the owning review process, never by an HTTP caller.
+type CodingCheck struct {
+	CommandID, PrecheckID, AuthorID string
+	Attempt                         reviewlifecycle.ReferenceAttempt
+}
+
+type CodingCompletionStore interface {
+	FindCodingCompletion(context.Context, CodingCheck) (reviewlifecycle.Outcome, bool, error)
+	CommitCodingCompletion(context.Context, CodingCheck, CodingPrecheckEvidence) (reviewlifecycle.Outcome, error)
+}
+
+func CompleteCodingPrecheck(ctx context.Context, store CodingCompletionStore, reader outbound.ReferenceAuthority, in CodingCheck) (reviewlifecycle.Outcome, error) {
+	var empty reviewlifecycle.Outcome
+	if err := ctx.Err(); err != nil {
+		return empty, err
+	}
+	if !validID(in.CommandID) || !validID(in.PrecheckID) || !validID(in.AuthorID) || in.Attempt.Validate() != nil {
+		return empty, reviewlifecycle.ErrInvalid
+	}
+	if store == nil {
+		return empty, reviewlifecycle.ErrUnavailable
+	}
+	out, found, err := store.FindCodingCompletion(ctx, in)
+	if err != nil {
+		return empty, err
+	}
+	if !found {
+		evidence, err := ObserveCodingPrecheck(ctx, reader, in.Attempt)
+		if err != nil {
+			return empty, err
+		}
+		out, err = store.CommitCodingCompletion(ctx, in, evidence)
+		if err != nil {
+			return empty, err
+		}
+	}
+	if out.ID != in.PrecheckID || ctx.Err() != nil {
+		return empty, reviewlifecycle.ErrCommitUncertain
+	}
+	return out, nil
 }

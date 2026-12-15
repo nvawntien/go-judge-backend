@@ -84,6 +84,10 @@ type communityLookupSQLCase struct {
 
 func seedCommunityLookupSQL(t *testing.T, db *sql.DB, kind string) communityLookupSQLCase {
 	t.Helper()
+	return seedLookupWithAttempt(t, db, kind, "")
+}
+func seedLookupWithAttempt(t *testing.T, db *sql.DB, kind, attempt string) communityLookupSQLCase {
+	t.Helper()
 	f := communityLookupSQLCase{review: uuid.NewString(), content: uuid.NewString(), revision: uuid.NewString(), author: uuid.NewString(), quiz: uuid.NewString(), dataset: uuid.NewString(), reference: uuid.NewString()}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -111,8 +115,13 @@ func seedCommunityLookupSQL(t *testing.T, db *sql.DB, kind string) communityLook
 		exec(`INSERT INTO public.review_contents(id,kind,problem_id,author_id,track) VALUES($1,'problem',$2,$3,'dsa')`, f.content, f.problem, f.author)
 		exec(`INSERT INTO public.content_revisions(id,content_id,kind,revision_number) VALUES($1,$2,'problem',1)`, f.revision, f.content)
 		exec(`INSERT INTO public.problem_testcase_revisions(id,problem_id,object_key,checksum,test_count,policy_version) VALUES($1,$2,$3,$4,1,'fixture')`, f.dataset, f.problem, "private/"+f.dataset, strings.Repeat("a", 64))
-		exec(`INSERT INTO public.reference_solution_revisions(id,content_id,problem_id,language,source,source_sha256,policy_version) VALUES($1,$2,$3,'go','Synthetic private source',$4,'fixture')`, f.reference, f.content, f.problem, strings.Repeat("b", 64))
-		exec(`INSERT INTO public.problem_review_revisions(revision_id,content_id,problem_id,statement,metadata,dataset_id,reference_solution_revision_id) VALUES($1,$2,$3,'Synthetic private statement','{}'::jsonb,$4,$5)`, f.revision, f.content, f.problem, f.dataset, f.reference)
+		if attempt == "" {
+			exec(`INSERT INTO public.reference_solution_revisions(id,content_id,problem_id,language,source,source_sha256,policy_version) VALUES($1,$2,$3,'go','Synthetic private source',$4,'fixture')`, f.reference, f.content, f.problem, strings.Repeat("b", 64))
+			exec(`INSERT INTO public.problem_review_revisions(revision_id,content_id,problem_id,statement,metadata,dataset_id,reference_solution_revision_id) VALUES($1,$2,$3,'Synthetic private statement','{}'::jsonb,$4,$5)`, f.revision, f.content, f.problem, f.dataset, f.reference)
+		} else {
+			exec(`INSERT INTO public.reference_solution_revisions(id,content_id,problem_id,language,source,source_sha256,policy_version) VALUES($1,$2,$3,'go','Synthetic private source',encode(sha256(convert_to('Synthetic private source','UTF8')),'hex'),'fixture')`, f.reference, f.content, f.problem)
+			exec(`INSERT INTO public.problem_review_revisions(revision_id,content_id,problem_id,statement,metadata,dataset_id,reference_solution_revision_id) VALUES($1,$2,$3,'Synthetic private statement',jsonb_build_object('reference_attempt_id',$6::text,'dataset_version',1),$4,$5)`, f.revision, f.content, f.problem, f.dataset, f.reference, attempt)
+		}
 	}
 	exec(`UPDATE public.review_contents SET draft_revision_id=$2 WHERE id=$1`, f.content, f.revision)
 	seedCommunityLookupReview(t, ctx, tx, f, kind)

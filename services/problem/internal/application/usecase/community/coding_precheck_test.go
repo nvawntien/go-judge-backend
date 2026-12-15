@@ -45,7 +45,7 @@ func TestReferenceAuthorityRequired(t *testing.T) {
 			})
 			got, err := ObserveCodingPrecheck(ctx, reader, input)
 			if scenario == "passed" {
-				if err != nil || got.Attempt != a || got.Target != d.Pending || got.Executed != 1 || got.Verdict != "ACCEPTED" {
+				if err != nil || got.Receipt().Attempt != a || got.Receipt().Target != d.Pending || got.Receipt().Executed != 1 || got.Receipt().Verdict != "ACCEPTED" {
 					t.Fatalf("missing complete observation %v", err)
 				}
 				return
