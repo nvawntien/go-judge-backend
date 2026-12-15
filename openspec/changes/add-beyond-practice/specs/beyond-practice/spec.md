@@ -21,6 +21,15 @@ The system SHALL preserve company tags for interview exercises and require eligi
 - **WHEN** a qualified contributor submits a tagged exercise
 - **THEN** it remains unavailable to learners until staff approval and its original track remains immutable
 
+#### Scenario: Filter attributed company exercises
+- **WHEN** staff define a company label with a public attribution and attach it to a problem
+- **THEN** the existing Problem catalog can filter by its stable tag slug and shows the company label on visible exercises
+- **AND** the tag cannot grant access to the statement or change the publication state
+
+#### Scenario: Protect attribution
+- **WHEN** a staff member attempts to erase a company attribution or repurpose a company identity through a tag edit
+- **THEN** the write is refused and previously tagged exercises retain their classification
+
 ### Requirement: Reproducible content imports
 The importer SHALL bind external content to a pinned revision, attribution and verified files. It SHALL exclude interactive, special-checker and ambiguous-output tasks from standard judging.
 

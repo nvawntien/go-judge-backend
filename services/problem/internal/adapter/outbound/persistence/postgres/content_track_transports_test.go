@@ -58,6 +58,7 @@ func testContentTrackTransports(t *testing.T, db *gorm.DB, repo outbound.Problem
 	guard := middleware.NewAuthMiddleware(sessions)
 	router.GET("/api/v1/problems", userhandler.NewListProblemsHandler(user.NewListProblemsUseCase(repo)).Handle)
 	router.GET("/api/v1/problems/:slug", userhandler.NewGetProblemHandler(user.NewGetProblemUseCase(repo)).Handle)
+	router.GET("/api/v1/me/problems", guard, middleware.RequireRole(rbac.RoleUser), userhandler.NewListProblemsHandler(user.NewListProblemsUseCase(repo)).HandlePersonal)
 	router.GET("/api/v1/my/problems", guard, userhandler.NewListMyProblemsHandler(user.NewListMyProblemsUseCase(repo)).Handle)
 	router.GET("/api/v1/admin/problems", guard, middleware.RequireRole(rbac.RoleModerator), adminhandler.NewListProblemsHandler(admin.NewListProblemsUseCase(repo)).Handle)
 	router.GET("/api/v1/admin/problems/:problem_id", guard, adminhandler.NewGetProblemHandler(admin.NewGetProblemUseCase(repo, postgres.NewTestCaseRepository(db))).Handle)
@@ -121,6 +122,23 @@ func testContentTrackTransports(t *testing.T, db *gorm.DB, repo outbound.Problem
 			if result.Data.Total != 0 || len(result.Data.Items) != 0 {
 				t.Fatal("private tag predicate exposed membership")
 			}
+		}
+		personal := "/api/v1/me/problems?track=beyond-leetcode&tag_slug=graph"
+		request(t, "GET", personal, "", "", "", 401)
+		var free, staff struct {
+			Data dto.ListProblemsResponse `json:"data"`
+		}
+		requireMutation(t, json.Unmarshal([]byte(request(t, "GET", personal, "", trackOwner, "user", 200)), &free))
+		if len(free.Data.Items) != 0 || free.Data.Total != 0 {
+			t.Fatal("free user learned paid tag membership")
+		}
+		requireMutation(t, json.Unmarshal([]byte(request(t, "GET", personal, "", trackOther, "moderator", 200)), &staff))
+		if staff.Data.Total != 1 || len(staff.Data.Items) != 1 {
+			t.Fatal("expected one visible tagged exercise")
+		}
+		selected := staff.Data.Items[0]
+		if selected.ID != 26 || len(selected.Tags) != 1 || selected.Tags[0].Slug != "graph" || selected.Description != "" || selected.AuthorID != "" {
+			t.Fatal("unexpected private catalog projection")
 		}
 		request(t, "GET", "/api/v1/problems/fixture-26", "", "", "", 404)
 		for _, query := range []string{"track=", "track=system-design", "track=dsa&track=dsa", "page=0", "limit=101", "difficulty=Easy"} {

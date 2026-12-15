@@ -3,6 +3,7 @@ package problem
 import (
 	"context"
 	"strings"
+	"time"
 
 	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/services/problem/internal/application/dto"
@@ -47,9 +48,13 @@ func (uc *listProblemsUseCase) Execute(ctx context.Context, req dto.ListProblems
 	search := strings.TrimSpace(req.Search)
 	tagSlug := strings.ToLower(strings.TrimSpace(req.TagSlug))
 	offset := (page - 1) * limit
-	teaser := tracks.Track == contenttrack.BeyondLeetcode
-	if teaser {
-		if tagSlug != "" {
+	premium := tracks.Track == contenttrack.BeyondLeetcode
+	entitled := func() bool {
+		return strings.TrimSpace(req.Actor.UserID) != "" && contenttrack.TrackAccess(tracks.Track, req.Actor.Role, req.Actor.PremiumUntil, time.Now()) == contenttrack.Full
+	}
+	includeTags := premium && entitled()
+	if premium {
+		if tagSlug != "" && !includeTags {
 			return dto.ListProblemsResponse{Items: []dto.ProblemResponse{}, Page: page, Limit: limit}, nil
 		}
 		tracks.AllowPremium = true
@@ -67,19 +72,30 @@ func (uc *listProblemsUseCase) Execute(ctx context.Context, req dto.ListProblems
 
 	items := make([]dto.ProblemResponse, 0, len(problems))
 	for _, problem := range problems {
-		if problem == nil || problem.IsHidden || problem.IsDeleted() || !problem.Track.Valid() || (problem.Track == contenttrack.BeyondLeetcode) != teaser {
+		if problem == nil || problem.IsHidden || problem.IsDeleted() || !problem.Track.Valid() || (problem.Track == contenttrack.BeyondLeetcode) != premium {
 			return dto.ListProblemsResponse{}, domain.ErrInvalidInput
 		}
-		if teaser {
-			items = append(items, dto.ProblemResponse{
+		if premium {
+			item := dto.ProblemResponse{
 				ID: problem.ID, Track: problem.Track, Slug: problem.TitleSlug,
 				Title: problem.Title, Difficulty: string(problem.Difficulty),
-			})
+			}
+			if includeTags {
+				for _, tag := range problem.Tags {
+					if tag.IsActive {
+						item.Tags = append(item.Tags, usecase.MapTagToResponse(&tag))
+					}
+				}
+			}
+			items = append(items, item)
 			continue
 		}
 		items = append(items, usecase.MapProblemToResponse(problem, false))
 	}
 
+	if includeTags && !entitled() {
+		return dto.ListProblemsResponse{}, domain.ErrPermissionDenied
+	}
 	return dto.ListProblemsResponse{
 		Items: items,
 		Total: total,

@@ -1,5 +1,6 @@
 'use client';
 
+import { isCompany } from '@/lib/interview-tags';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { AdminPageHeader, AdminApiError, AdminDialog, AdminLoadingState, adminCard, adminField } from '@/components/admin/AdminStates';
 import { AdminTableShell, BooleanPill, DateText, adminTd, adminTh } from '@/components/admin/AdminData';
@@ -46,6 +47,8 @@ export default function AdminTagsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [createForm, setCreateForm] = useState<TagForm>(emptyTagForm);
+  const [company, setCompany] = useState(false);
+  const companySlug = 'company-' + slugPreview(createForm.name);
   const [editTarget, setEditTarget] = useState<AdminTag | null>(null);
   const [editForm, setEditForm] = useState<TagForm>(emptyTagForm);
   const [deleteTarget, setDeleteTarget] = useState<AdminTag | null>(null);
@@ -84,7 +87,8 @@ export default function AdminTagsPage() {
     busyRef.current = true;
     setBusyId('create');
     try {
-      await adminTagApi.create(toBody(createForm));
+      await adminTagApi.create(toBody(company ? { ...createForm, slug: companySlug } : createForm));
+      setCompany(false);
       showToast('Tag created', 'success');
       setCreateForm(emptyTagForm);
       load();
@@ -165,6 +169,7 @@ export default function AdminTagsPage() {
         <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 650 }}>
           Name
           <input
+            maxLength={64}
             value={createForm.name}
             onChange={(event) => setCreateForm((current) => ({ ...current, name: event.target.value }))}
             className="ac-input"
@@ -173,9 +178,15 @@ export default function AdminTagsPage() {
           />
         </label>
         <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 650 }}>
+          <input type="checkbox" checked={company} onChange={(event) => setCompany(event.target.checked)} />
+          Interview company
+        </label>
+        <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 650 }}>
           Slug
           <input
-            value={createForm.slug}
+            maxLength={64}
+            readOnly={company}
+            value={company ? companySlug : createForm.slug}
             onChange={(event) => setCreateForm((current) => ({ ...current, slug: event.target.value }))}
             placeholder={slugPreview(createForm.name) || 'auto-generated'}
             className="ac-input"
@@ -183,8 +194,10 @@ export default function AdminTagsPage() {
           />
         </label>
         <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 650 }}>
-          Description
+          {company ? 'Public attribution' : 'Description'}
           <input
+            required={company}
+            maxLength={255}
             value={createForm.description}
             onChange={(event) => setCreateForm((current) => ({ ...current, description: event.target.value }))}
             className="ac-input"
@@ -199,7 +212,7 @@ export default function AdminTagsPage() {
           />
           Active
         </label>
-        <button type="submit" disabled={busyId === 'create'} className="ac-hover-accent" style={buttonStyles.primary(38)}>
+        <button type="submit" disabled={busyId === 'create' || (company && (!slugPreview(createForm.name) || companySlug.length > 64 || !createForm.description.trim()))} className="ac-hover-accent" style={buttonStyles.primary(38)}>
           {busyId === 'create' ? 'Creating...' : 'Create tag'}
         </button>
       </form>
@@ -267,7 +280,7 @@ export default function AdminTagsPage() {
       {editTarget && (
         <AdminDialog title={`Edit tag #${editTarget.id}`} onClose={() => setEditTarget(null)}>
           <form onSubmit={updateTag} style={{ display: 'grid', gap: 10 }}>
-            <TagFields form={editForm} setForm={setEditForm} />
+            <TagFields company={isCompany(editTarget.slug)} form={editForm} setForm={setEditForm} />
             <DialogActions
               cancel={() => setEditTarget(null)}
               busy={busyId === editTarget.id}
@@ -302,20 +315,22 @@ export default function AdminTagsPage() {
   );
 }
 
-function TagFields({ form, setForm }: { form: TagForm; setForm: (form: TagForm) => void }) {
+function TagFields({ company, form, setForm }: { company: boolean; form: TagForm; setForm: (form: TagForm) => void }) {
   return (
     <>
       <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 650 }}>
         Name
-        <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="ac-input" style={adminField} required />
+        <input readOnly={company} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="ac-input" style={adminField} required />
       </label>
       <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 650 }}>
         Slug
-        <input value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} className="ac-input" style={adminField} />
+        <input readOnly={company} value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} className="ac-input" style={adminField} />
       </label>
       <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 650 }}>
-        Description
+        {company ? 'Public attribution' : 'Description'}
         <textarea
+          required={company}
+          maxLength={255}
           value={form.description}
           onChange={(event) => setForm({ ...form, description: event.target.value })}
           className="ac-input"

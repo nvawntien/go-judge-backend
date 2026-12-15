@@ -7,3 +7,7 @@
 - [x] 2.1 Verify pinned source metadata, attribution, format compatibility and testcase digests for DSA and systems content.
 - [ ] 2.2 Exercise references through Judge, check replay and separate production packages from synthetic fixtures.
 - [ ] 2.3 Verify local browser and authorized managed journeys, review and CI before archive.
+
+## 3. Interview taxonomy
+- [x] 3.1 Verify staff creation, stable company identity, public attribution and slug filtering without changing track or publication authority.
+- [x] 3.2 NON-BREAKING authenticated catalog and gateway for entitled tag filtering. Preserve anonymous teasers, enforce current TrackAccess, and keep statements out of paid list results.

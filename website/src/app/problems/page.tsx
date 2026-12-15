@@ -1,5 +1,7 @@
 'use client';
 
+import { findTag, tagLabel } from '@/lib/interview-tags';
+
 import Link from 'next/link';
 import { TrackFilter } from '@/components/TrackFilter';
 import type { ContentTrack } from '@/lib/types';
@@ -84,14 +86,14 @@ function ProblemTags({ tags = [], limit }: { tags?: Tag[]; limit: number }) {
   if (shownTags.length === 0) return <span className="ac-problem-tags-empty">—</span>;
 
   return (
-    <span className="ac-problem-tags" aria-label={`Tags: ${tags.map((tag) => tag.name).join(', ')}`}>
+    <span className="ac-problem-tags" aria-label={`Tags: ${tags.map(tagLabel).join(', ')}`}>
       {shownTags.map((tag) => (
-        <span key={tag.id} className="ac-problem-tag" title={tag.name}>
-          {tag.name}
+        <span key={tag.id} className="ac-problem-tag" title={tag.description || tagLabel(tag)}>
+          {tagLabel(tag)}
         </span>
       ))}
       {hiddenTags.length > 0 && (
-        <span className="ac-problem-tag-more" title={hiddenTags.map((tag) => tag.name).join(', ')}>
+        <span className="ac-problem-tag-more" title={hiddenTags.map(tagLabel).join(', ')}>
           +{hiddenTags.length}
         </span>
       )}
@@ -129,8 +131,10 @@ function ProblemsScreen() {
   const [sort, setSort] = useState<SortOption>('default');
   const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
 
-  const [problems, setProblems] = useState<Problem[]>([]);
-  const [total, setTotal] = useState(0);
+  const viewer = track === 'beyond-leetcode' ? user?.id : undefined;
+  const [catalog, setCatalog] = useState<{ viewer?: string; items: Problem[]; total: number }>();
+  const problems = useMemo(() => catalog && viewer === catalog.viewer ? catalog.items : [], [catalog, viewer]);
+  const total = catalog && viewer === catalog.viewer ? catalog.total : 0;
   const [tags, setTags] = useState<Tag[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -185,7 +189,7 @@ function ProblemsScreen() {
   useEffect(() => {
     if (!tagSlug || tags.length === 0) return;
     const selected = tags.find((tag) => tag.slug === tagSlug);
-    if (selected) setTagQuery(selected.name);
+    if (selected) setTagQuery(tagLabel(selected));
   }, [tagSlug, tags]);
 
   useEffect(() => {
@@ -197,10 +201,10 @@ function ProblemsScreen() {
       .list(
         { page, limit: PAGE_SIZE, difficulty, track: track || undefined, search: debouncedSearch, tag_slug: tagSlug },
         controller.signal,
+        Boolean(viewer),
       )
       .then((res) => {
-        setProblems(res.items ?? []);
-        setTotal(res.total ?? 0);
+        if (!controller.signal.aborted) setCatalog({ viewer, items: res.items ?? [], total: res.total ?? 0 });
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
@@ -211,15 +215,14 @@ function ProblemsScreen() {
         } else {
           setError('Could not load the problem catalog.');
         }
-        setProblems([]);
-        setTotal(0);
+        setCatalog(undefined);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
 
     return () => controller.abort();
-  }, [page, difficulty, track, debouncedSearch, tagSlug, nonce]);
+  }, [page, difficulty, track, debouncedSearch, tagSlug, nonce, viewer]);
 
   const statusOf = useCallback(
     (problem: Problem): StatusFilter => {
@@ -412,25 +415,22 @@ function ProblemsScreen() {
                 value={tagQuery}
                 onChange={(event) => {
                   const value = event.target.value;
-                  const normalized = value.trim().toLocaleLowerCase();
-                  const selected = tags.find((tag) =>
-                    tag.name.toLocaleLowerCase() === normalized || tag.slug.toLocaleLowerCase() === normalized,
-                  );
+                  const selected = findTag(tags, value);
                   setTagQuery(value);
                   setTagSlug(selected?.slug ?? '');
                   setPage(1);
                 }}
                 onBlur={() => {
                   const selected = tags.find((tag) => tag.slug === tagSlug);
-                  if (selected) setTagQuery(selected.name);
+                  if (selected) setTagQuery(tagLabel(selected));
                   else if (tagQuery.trim()) setTagQuery('');
                 }}
-                placeholder="Tag: All"
+                placeholder="Topic or company"
                 aria-label="Search and filter by tag"
                 className="ac-input"
               />
               <datalist id="ac-problem-tag-options">
-                {tags.map((tag) => <option key={tag.id} value={tag.name}>{tag.slug}</option>)}
+                {tags.map((tag) => <option key={tag.id} value={tagLabel(tag)}>{tag.slug}</option>)}
               </datalist>
             </div>
 

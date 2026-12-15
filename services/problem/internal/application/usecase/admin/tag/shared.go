@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 
+	"go-judge-system/pkg/response"
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/domain"
 	"go-judge-system/services/problem/internal/domain/entity"
@@ -43,5 +44,17 @@ func ensureTagCanBeDeactivated(ctx context.Context, tagRepo outbound.TagReposito
 		return domain.ErrTagUsedByPublishedProblem
 	}
 
+	return nil
+}
+
+func validateCompanyTag(previous, next *entity.Tag) error {
+	company := strings.HasPrefix(next.Slug, "company-")
+	if previous != nil && (company || strings.HasPrefix(previous.Slug, "company-")) &&
+		(next.Slug != previous.Slug || next.Name != previous.Name) {
+		return response.NewAppError(response.CodeBadRequest, "create a separate tag for a different company", nil)
+	}
+	if company && strings.TrimSpace(next.Description) == "" {
+		return response.NewAppError(response.CodeBadRequest, "company tags require public attribution", nil)
+	}
 	return nil
 }
