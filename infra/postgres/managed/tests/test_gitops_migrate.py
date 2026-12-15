@@ -455,6 +455,10 @@ class ScopedCoordinator(unittest.TestCase):
         if activity:
             self.operation["contract_version"] = 7
             inventory.update(problem=13, submission=4, learning=3)
+        self.package_fixture(inventory)
+        self.versions["submission"] = version
+
+    def package_fixture(self, inventory):
         for owner, target in inventory.items():
             self.targets[owner] = self.versions[owner] = target
             (self.package / owner).mkdir(exist_ok=True)
@@ -465,7 +469,27 @@ class ScopedCoordinator(unittest.TestCase):
                     path = self.package / owner / f"{v:05d}_fixture.sql"
                     path.write_text("-- fixture\n")
                     self.files[str(path.relative_to(self.package))] = hashlib.sha256(path.read_bytes()).hexdigest()
-        self.versions["submission"] = version
+
+    def social_fixture(self):
+        self.learning_fixture(4, "ready", "ready", "ready", activity=True)
+        self.operation["contract_version"] = 8
+        self.package_fixture(dict(auth=5, notification=7, contest=3))
+
+    def test_social_scoped_upgrade_and_retry(self):
+        self.social_fixture()
+        for owner in ("auth", "notification", "contest"):
+            self.versions[owner] -= 1
+            self.invoke((owner,))
+            self.assertIn(("goose", (owner,)), self.events)
+            self.events.clear()
+            self.invoke((owner,))
+            self.assertNotIn(("goose", (owner,)), self.events)
+
+    def test_social_rejects_pre_activity_prefix(self):
+        self.social_fixture()
+        self.versions["problem"] = 12
+        with self.assertRaisesRegex(GateError, "v7 activity"):
+            self.invoke(("problem", "submission", "learning"))
 
     def test_activity_scoped_upgrade(self):
         self.learning_fixture(4, "ready", "ready", "ready", activity=True)

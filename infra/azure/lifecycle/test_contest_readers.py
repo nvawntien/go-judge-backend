@@ -160,6 +160,12 @@ class ContestReaders(unittest.TestCase):
                 reader_install.install(activity, package.sha(activity), SOURCE, role,
                                        root=root, observe=lambda _: None)
                 reader_capabilities.require_v7(root=root, role=role)
+                with self.assertRaises(RecoveryRequired):
+                    reader_capabilities.require_v8(root=root, role=role)
+                social = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=7)
+                reader_install.install(social, package.sha(social), SOURCE, role,
+                                       root=root, observe=lambda _: None)
+                reader_capabilities.require_v8(root=root, role=role)
                 reader_capabilities.require_v6(root=root, role=role)
 
     def test_activity_requires_new_reader(self):
@@ -168,6 +174,13 @@ class ContestReaders(unittest.TestCase):
             return data.replace(b'def require_v7(', b'def unsupported(')
         with self.assertRaisesRegex(ValueError, 'v7 readers missing'):
             package.encode(SOURCE, old_reader, format=6)
+
+    def test_social_requires_new_reader(self):
+        def old_reader(path):
+            data = (ROOT / path).read_bytes()
+            return data.replace(b'def require_v8(', b'def unsupported(')
+        with self.assertRaisesRegex(ValueError, 'v8 readers missing'):
+            package.encode(SOURCE, old_reader, format=7)
 
     def test_premium_requires_new_capabilities_without_more_files(self):
         raw = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=5)

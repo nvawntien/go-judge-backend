@@ -5,13 +5,13 @@ BASE_OWNERS=('auth','problem','submission')
 BASE_CHECKS=frozenset({'go','postgres-integration','frontend','edge','compose','deployment-scripts','judge-benchmark','images','openspec'})
 MONITORING=frozenset({'alloy','victorialogs','prometheus','grafana'})
 NOTIFICATION='notification-service'
-FORMATS=tuple('application/vnd.astracode.release.v'+str(n)+'+json' for n in (1,2,3,4,5,6,7))
+FORMATS=tuple('application/vnd.astracode.release.v'+str(n)+'+json' for n in (1,2,3,4,5,6,7,8))
 def version(value):
     if isinstance(value,dict) and 'release_format' in value:
         try:return FORMATS.index(value['release_format'])+1
         except ValueError:raise ValueError('unsupported release media type') from None
     number=value.get('contract_version',1) if isinstance(value,dict) else value
-    if type(number) is not int or number not in (1,2,3,4,5,6,7):raise ValueError('unsupported release contract version')
+    if type(number) is not int or number not in (1,2,3,4,5,6,7,8):raise ValueError('unsupported release contract version')
     return number
 def owners(value):return BASE_OWNERS+(('notification',) if version(value)>=3 else ())+(('contest',) if version(value)>=4 else ())+(('learning',) if version(value)>=5 else ())
 def applications(value):return BASE_APPS|({'learning-service'} if version(value)>=5 else set())|({'contest-service'} if version(value)>=4 else set())|({NOTIFICATION} if version(value)>=3 else set())
