@@ -1,0 +1,34 @@
+## Purpose
+Provide practical systems interview learning through the existing Premium track.
+
+## ADDED Requirements
+
+### Requirement: Systems learning paths
+The website SHALL offer Operating Systems, Networking, Computer Architecture and Low-Level Design through published Beyond LeetCode roadmaps. Each topic SHALL include a reading, a quiz and a coding exercise with verified owner references.
+
+#### Scenario: Finish a topic
+- **WHEN** an entitled learner completes the reading, answers correctly and earns an accepted verdict on the linked exercise
+- **THEN** Learning records completion once and restores it on the next login
+
+#### Scenario: Protected material
+- **WHEN** an unauthenticated or free learner opens a topic or requests its private content directly
+- **THEN** only approved teasers are available and protected exercises cannot be run or submitted
+
+### Requirement: Reviewed interview material
+The system SHALL preserve company tags for interview exercises and require eligible-user submissions to complete the established moderation lifecycle before publication.
+
+#### Scenario: Pending interview submission
+- **WHEN** a qualified contributor submits a tagged exercise
+- **THEN** it remains unavailable to learners until staff approval and its original track remains immutable
+
+### Requirement: Reproducible content imports
+The importer SHALL bind external content to a pinned revision, attribution and verified files. It SHALL exclude interactive, special-checker and ambiguous-output tasks from standard judging.
+
+#### Scenario: Reject incompatible data
+- **WHEN** a source lacks complete input and output pairs, fails digest verification or requires an unsupported checker
+- **THEN** the affected material cannot be published
+
+#### Scenario: Verify practice before release
+- **WHEN** staff selects a validated pilot for acceptance
+- **THEN** each reference solution must earn a real accepted Judge verdict before acceptance
+- **AND** production packages remain separate from synthetic data

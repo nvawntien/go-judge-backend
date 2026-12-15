@@ -77,7 +77,21 @@ func TestPremiumQuizPostgres(t *testing.T) {
 
 // Only admission evidence is synthetic. Draft, precheck, moderation and publication
 // use the owning store. The local fixture never writes learner outcomes.
+type pilotQuestion struct {
+	Question      string
+	Options       []string
+	CorrectOption int
+	Explanation   string
+}
+
 func publishPremiumQuiz(t *testing.T, db *sql.DB) *publicationSQLCase {
+	return publishPilotQuestion(t, db, pilotQuestion{
+		Question: "Which zero-based page contains address 4096 with 4096-byte pages?",
+		Options:  []string{"1", "0", "4096", "2"}, CorrectOption: 1, Explanation: "Page zero ends at address 4095.",
+	})
+}
+
+func publishPilotQuestion(t *testing.T, db *sql.DB, q pilotQuestion) *publicationSQLCase {
 	t.Helper()
 	ctx := t.Context()
 	check := func(err error) {
@@ -91,7 +105,7 @@ func publishPremiumQuiz(t *testing.T, db *sql.DB) *publicationSQLCase {
 	check(err)
 	track := contenttrack.BeyondLeetcode
 	actor := community.Actor{ID: f.author, Role: rbac.RoleUser}
-	input := community.QuizDraftInput{Track: &track, QuizID: f.quiz, ContentID: f.content, RevisionID: f.revision, RevisionNumber: 1, Question: "Which zero-based page contains address 4096 with 4096-byte pages?", Options: []string{"1", "0", "4096", "2"}, CorrectOption: 1, Explanation: "Page zero ends at address 4095."}
+	input := community.QuizDraftInput{Track: &track, QuizID: f.quiz, ContentID: f.content, RevisionID: f.revision, RevisionNumber: 1, Question: q.Question, Options: q.Options, CorrectOption: q.CorrectOption, Explanation: q.Explanation}
 	authoring := community.NewQuizAuthoring(draft, nil, nil, nil)
 	if _, err = authoring.SaveDraft(ctx, actor, input); !errors.Is(err, domain.ErrPermissionDenied) {
 		t.Fatal("free draft", err)
