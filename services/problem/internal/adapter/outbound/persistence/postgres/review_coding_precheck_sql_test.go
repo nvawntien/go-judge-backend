@@ -5,14 +5,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"fmt"
+	"go-judge-system/pkg/rbac"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
-	producer "go-judge-system/services/problem/internal/adapter/outbound/outbox"
-	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/application/usecase/community"
 	d "go-judge-system/services/problem/internal/domain/reviewlifecycle"
 )
@@ -40,20 +38,34 @@ func TestCodingPrecheckPostgres(t *testing.T) {
 			source := sha256.Sum256([]byte("Synthetic private source"))
 			a := d.ReferenceAttempt{Binding: b, AttemptID: attemptID, SourceSHA256: hex.EncodeToString(source[:]), DatasetSHA256: strings.Repeat("a", 64), TestCount: 1, DatasetVersion: 1}
 			in := community.CodingCheck{Attempt: a, CommandID: uuid.NewString(), PrecheckID: uuid.NewString(), AuthorID: f.author}
-			cmd := d.Command{ID: uuid.NewString(), ActorID: f.author, AuthorID: f.author, ContentID: f.content, RevisionID: f.revision, Purpose: "submit", PayloadSHA256: strings.Repeat("a", 64)}
-			_, err := store.unit.Execute(ctx, cmd, func(ctx context.Context, _ outbound.ReviewTransaction) (d.Outcome, error) {
-				var at time.Time
-				tx, err := owningReviewSQLTx(ctx)
-				if err != nil {
-					return d.Outcome{}, err
-				}
-				if err = tx.QueryRowContext(ctx, "SELECT submitted_at FROM content_reviews WHERE id=$1", f.review).Scan(&at); err != nil {
-					return d.Outcome{}, err
-				}
-				return d.Outcome{ID: f.review}, store.writer.Publish(ctx, []outbound.ReviewPublication{{OccurrenceID: cmd.ID, ReviewID: f.review, ContentID: f.content, Kind: "problem", Subject: fmt.Sprint(f.problem), UserID: f.author, Type: producer.Submitted, OccurredAt: at, Origin: "unknown"}})
-			})
+			admissions, err := NewCodingAdmissions(db)
 			if err != nil {
+				t.Fatal(err)
+			}
+			var now time.Time
+			if err = db.QueryRow("SELECT clock_timestamp()").Scan(&now); err != nil {
+				t.Fatal(err)
+			}
+			obs := quizObservationFixture{at: now.Add(-time.Second)}
+			actor := community.Actor{ID: f.author, Role: rbac.RoleUser}
+			cmd := community.CodingSubmissionInput{CommandID: uuid.NewString(), RequestID: uuid.NewString(), AdmissionID: uuid.NewString(), ReviewID: f.review, ContentID: f.content, RevisionID: f.revision}
+			submit := community.NewCodingSubmission(admissions, obs, obs, quizAdmissionPolicy, 5*time.Second, func() time.Time { return now })
+			other := actor
+			other.ID = uuid.NewString()
+			if _, err := submit.Submit(ctx, other, cmd); err == nil {
+				t.Fatal("foreign draft")
+			}
+			if out, err := submit.Submit(ctx, actor, cmd); err != nil || out.ID != f.review {
 				t.Fatal("submit", err)
+			}
+			retry := community.NewCodingSubmission(admissions, nil, nil, quizAdmissionPolicy, 5*time.Second, nil)
+			if out, err := retry.Submit(ctx, actor, cmd); err != nil || out.ID != f.review {
+				t.Fatal("retry without new observations", err)
+			}
+			different := cmd
+			different.RequestID = uuid.NewString()
+			if _, err := retry.Submit(ctx, actor, different); err == nil {
+				t.Fatal("conflicting replay")
 			}
 			if _, err = store.CommitCodingCompletion(ctx, in, community.CodingPrecheckEvidence{}); !errors.Is(err, d.ErrInvalid) {
 				t.Fatal("untrusted evidence", err)
@@ -112,5 +124,48 @@ func TestCodingPrecheckPostgres(t *testing.T) {
 				t.Fatal(err, state, held, checks, facts)
 			}
 		})
+	}
+}
+
+func TestCodingAdmissionRejectsStalePostgres(t *testing.T) {
+	db := reviewPublicationSQLDatabase(t)
+	ctx := context.Background()
+	s, err := NewCodingAdmissions(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, attempt := range []string{uuid.Nil.String(), uuid.NewString()} {
+		f := seedLookupWithAttempt(t, db, "problem", attempt)
+		actor := community.Actor{ID: f.author, Role: rbac.RoleUser}
+		cmd := community.CodingSubmissionInput{CommandID: uuid.NewString(), RequestID: uuid.NewString(), AdmissionID: uuid.NewString(), ReviewID: f.review, ContentID: f.content, RevisionID: f.revision}
+		var now time.Time
+		if err = db.QueryRow("SELECT clock_timestamp()").Scan(&now); err != nil {
+			t.Fatal(err)
+		}
+		obs := quizObservationFixture{at: now.Add(-time.Second)}
+		authorities := community.NewEligibilityAuthorities(s.DraftLookup(actor.ID, cmd), obs, obs, 5*time.Second, func() time.Time { return now })
+		e, err := authorities.ObserveAdmission(ctx, actor, cmd.RequestID, cmd.ReviewID, quizAdmissionPolicy)
+		if attempt == uuid.Nil.String() {
+			if !errors.Is(err, d.ErrConflict) {
+				t.Fatal("nil attempt", err)
+			}
+		} else {
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err = db.Exec("UPDATE review_contents SET draft_revision_id=NULL WHERE id=$1", f.content); err != nil {
+				t.Fatal(err)
+			}
+			if _, err = s.Admit(ctx, actor, cmd, e); !errors.Is(err, d.ErrConflict) {
+				t.Fatal("stale admission", err)
+			}
+		}
+		var clean bool
+		if err = db.QueryRow(`SELECT NOT EXISTS (SELECT FROM content_reviews WHERE id=$1)
+    AND NOT EXISTS (SELECT FROM review_reservations WHERE review_id=$1)
+    AND NOT EXISTS (SELECT FROM review_commands WHERE command_id=$2)
+    AND NOT EXISTS (SELECT FROM review_publication_facts WHERE review_id=$1)`, f.review, cmd.CommandID).Scan(&clean); err != nil || !clean {
+			t.Fatal("invalid draft left a write", err)
+		}
 	}
 }

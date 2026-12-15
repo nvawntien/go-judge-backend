@@ -124,7 +124,9 @@ func seedLookupWithAttempt(t *testing.T, db *sql.DB, kind, attempt string) commu
 		}
 	}
 	exec(`UPDATE public.review_contents SET draft_revision_id=$2 WHERE id=$1`, f.content, f.revision)
-	seedCommunityLookupReview(t, ctx, tx, f, kind)
+	if attempt == "" {
+		seedCommunityLookupReview(t, ctx, tx, f, kind)
+	}
 	if err := tx.Commit(); err != nil {
 		t.Fatal("synthetic lookup commit rejected:", err)
 	}

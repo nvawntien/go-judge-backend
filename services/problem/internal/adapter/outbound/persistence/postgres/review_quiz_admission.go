@@ -42,12 +42,15 @@ func (u *ReviewUnitOfWork) quizAdmissionCommand(ctx context.Context, author stri
 	if err != nil {
 		return reviewlifecycle.Command{}, reviewUnitError(ctx, err)
 	}
-	raw, err := json.Marshal(in)
+	return admissionCommand(author, content, in.CommandID, in.RevisionID, in)
+}
+func admissionCommand(author, content, command, revision string, payload any) (reviewlifecycle.Command, error) {
+	raw, err := json.Marshal(payload)
 	if err != nil {
 		return reviewlifecycle.Command{}, reviewlifecycle.ErrInvalid
 	}
 	sum := sha256.Sum256(raw)
-	c := reviewlifecycle.Command{ID: in.CommandID, AuthorID: author, ActorID: author, ContentID: content, RevisionID: in.RevisionID, Purpose: "submit", PayloadSHA256: hex.EncodeToString(sum[:])}
+	c := reviewlifecycle.Command{ID: command, AuthorID: author, ActorID: author, ContentID: content, RevisionID: revision, Purpose: "submit", PayloadSHA256: hex.EncodeToString(sum[:])}
 	return c, c.Validate()
 }
 
@@ -84,9 +87,7 @@ const admissionDraftSQL = `SELECT q.id::text,c.author_id::text,c.track,c.id::tex
  AND q.id=$2 AND r.id=$3 AND q.deleted_at IS NULL AND NOT q.is_hidden
  AND NOT EXISTS(SELECT 1 FROM public.content_reviews live WHERE live.content_id=c.id AND live.state IN ('precheck','pending','claimed'))`
 
-func (in QuizAdmissionInput) draft(ctx context.Context, db interface {
-	QueryRowContext(context.Context, string, ...any) *sql.Row
-}, author string, locked bool) (community.Review, error) {
+func (in QuizAdmissionInput) draft(ctx context.Context, db admissionReader, author string, locked bool) (community.Review, error) {
 	query := admissionDraftSQL
 	if locked {
 		query += " FOR SHARE OF q NOWAIT"
@@ -113,6 +114,9 @@ func (u *ReviewUnitOfWork) FindQuizAdmission(ctx context.Context, verifiedAuthor
 	if err != nil {
 		return reviewlifecycle.Outcome{}, false, err
 	}
+	return u.findAdmission(ctx, c, in.ReviewID)
+}
+func (u *ReviewUnitOfWork) findAdmission(ctx context.Context, c reviewlifecycle.Command, review string) (reviewlifecycle.Outcome, bool, error) {
 	result, err := readReviewCommand(ctx, u.primary, c)
 	if errors.Is(err, sql.ErrNoRows) {
 		return reviewlifecycle.Outcome{}, false, ctx.Err()
@@ -120,7 +124,7 @@ func (u *ReviewUnitOfWork) FindQuizAdmission(ctx context.Context, verifiedAuthor
 	if err != nil {
 		return reviewlifecycle.Outcome{}, false, reviewUnitError(ctx, err)
 	}
-	if result.ID != in.ReviewID {
+	if result.ID != review {
 		return reviewlifecycle.Outcome{}, false, reviewlifecycle.ErrConflict
 	}
 	if ctx.Err() != nil {
@@ -131,7 +135,7 @@ func (u *ReviewUnitOfWork) FindQuizAdmission(ctx context.Context, verifiedAuthor
 
 // The common author lock serializes both Quiz and coding reservations. Never
 // filter by kind, or silently omit a damaged reservation from the limit.
-func quizAdmissionReservations(ctx context.Context, tx *sql.Tx, author string) ([]reviewlifecycle.Reservation, error) {
+func admissionReservations(ctx context.Context, tx *sql.Tx, author string) ([]reviewlifecycle.Reservation, error) {
 	rows, err := tx.QueryContext(ctx, `SELECT h.author_id::text,r.id::text,r.content_id::text,r.revision_id::text,r.kind,
  COALESCE(r.dataset_id::text,''),COALESCE(r.reference_solution_revision_id::text,''),COALESCE(r.validator_revision,''),r.state
  FROM public.review_reservations h LEFT JOIN public.content_reviews r ON r.id=h.review_id AND r.author_id=h.author_id
@@ -172,20 +176,30 @@ func (u *ReviewUnitOfWork) AdmitQuiz(ctx context.Context, w *ReviewPublicationWr
 	if err != nil {
 		return reviewlifecycle.Outcome{}, err
 	}
+	return u.admit(ctx, w, actor, c, admissionIDs{in.CommandID, in.RequestID, in.AdmissionID, in.ReviewID, in.RevisionID}, e, in.draft)
+}
+
+type admissionIDs struct{ CommandID, RequestID, AdmissionID, ReviewID, RevisionID string }
+type admissionReader interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+type loadDraft func(context.Context, admissionReader, string, bool) (community.Review, error)
+
+func (u *ReviewUnitOfWork) admit(ctx context.Context, w *ReviewPublicationWriter, actor community.Actor, c reviewlifecycle.Command, in admissionIDs, e community.AdmissionEvidence, draft loadDraft) (reviewlifecycle.Outcome, error) {
 	var denied bool
 	result, err := u.Execute(ctx, c, func(ctx context.Context, unit outbound.ReviewTransaction) (reviewlifecycle.Outcome, error) {
 		tx, err := owningReviewSQLTx(ctx)
 		if err != nil {
 			return reviewlifecycle.Outcome{}, err
 		}
-		current, err := in.draft(ctx, tx, actor.ID, true)
+		current, err := draft(ctx, tx, actor.ID, true)
 		if err != nil {
 			return reviewlifecycle.Outcome{}, err
 		}
 		if current.Binding.ContentID != c.ContentID {
 			return reviewlifecycle.Outcome{}, reviewlifecycle.ErrConflict
 		}
-		held, err := quizAdmissionReservations(ctx, tx, actor.ID)
+		held, err := admissionReservations(ctx, tx, actor.ID)
 		if err != nil {
 			return reviewlifecycle.Outcome{}, err
 		}
@@ -209,7 +223,7 @@ func (u *ReviewUnitOfWork) AdmitQuiz(ctx context.Context, w *ReviewPublicationWr
 	return result, err
 }
 
-func (in QuizAdmissionInput) persist(ctx context.Context, tx *sql.Tx, unit outbound.ReviewTransaction, w *ReviewPublicationWriter, current community.Review, e community.AdmissionEvidence) error {
+func (in admissionIDs) persist(ctx context.Context, tx *sql.Tx, unit outbound.ReviewTransaction, w *ReviewPublicationWriter, current community.Review, e community.AdmissionEvidence) error {
 	account, err := json.Marshal(e.Account)
 	if err != nil {
 		return reviewlifecycle.ErrInvalid
@@ -227,9 +241,9 @@ func (in QuizAdmissionInput) persist(ctx context.Context, tx *sql.Tx, unit outbo
 		return reviewlifecycle.ErrInvalid
 	}
 	var submitted time.Time
-	err = tx.QueryRowContext(ctx, `INSERT INTO public.content_reviews(id,content_id,revision_id,author_id,kind,validator_revision,admission_id,state,submitted_at)
- VALUES($1,$2,$3,$4,'quiz',$5,$6,'precheck',clock_timestamp()) ON CONFLICT DO NOTHING RETURNING submitted_at`,
-		in.ReviewID, current.Binding.ContentID, in.RevisionID, current.AuthorID, current.Binding.ValidatorRevision, in.AdmissionID).Scan(&submitted)
+	err = tx.QueryRowContext(ctx, `INSERT INTO public.content_reviews(id,content_id,revision_id,author_id,kind,validator_revision,admission_id,state,submitted_at,dataset_id,reference_solution_revision_id)
+ VALUES($1,$2,$3,$4,$7,NULLIF($5,''),$6,'precheck',clock_timestamp(),NULLIF($8,'')::uuid,NULLIF($9,'')::uuid) ON CONFLICT DO NOTHING RETURNING submitted_at`,
+		in.ReviewID, current.Binding.ContentID, in.RevisionID, current.AuthorID, current.Binding.ValidatorRevision, in.AdmissionID, current.Binding.Kind, current.Binding.DatasetID, current.Binding.ReferenceSolutionRevisionID).Scan(&submitted)
 	if errors.Is(err, sql.ErrNoRows) {
 		return reviewlifecycle.ErrConflict
 	}
@@ -259,5 +273,5 @@ func (in QuizAdmissionInput) persist(ctx context.Context, tx *sql.Tx, unit outbo
 	if err = unit.Reserve(ctx, current.Binding); err != nil {
 		return err
 	}
-	return w.Publish(ctx, []outbound.ReviewPublication{{Type: producer.Submitted, OccurrenceID: in.CommandID, ReviewID: in.ReviewID, ContentID: current.Binding.ContentID, Subject: current.Subject, Kind: "quiz", UserID: current.AuthorID, OccurredAt: submitted, Origin: "request", OriginatingRequestID: in.RequestID}})
+	return w.Publish(ctx, []outbound.ReviewPublication{{Type: producer.Submitted, OccurrenceID: in.CommandID, ReviewID: in.ReviewID, ContentID: current.Binding.ContentID, Subject: current.Subject, Kind: string(current.Binding.Kind), UserID: current.AuthorID, OccurredAt: submitted, Origin: "request", OriginatingRequestID: in.RequestID}})
 }
