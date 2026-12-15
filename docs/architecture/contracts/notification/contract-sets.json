@@ -15,13 +15,13 @@
       "artifacts": [
         "@notification-rest"
       ],
-      "review": "REST r2, Inbox Follow DTO only. Other operations unchanged. Historical Foundation remains pinned to r1.",
+      "review": "REST r3, Inbox Discussion DTO only. Other operations unchanged. Historical Foundation remains pinned to r1.",
       "scope": "self-owned Actor/REST/DTO/testkit; no external native client import",
       "state": "approved",
-      "review_evidence": "follow-native-review",
+      "review_evidence": "discussion-native-review",
       "generation_evidence": null,
       "approved_hashes": {
-        "@notification-rest": "87aae5d84856a9ec43476b0b4af4205b7373014c62fb8bbb59499fb90d2caf5a"
+        "@notification-rest": "06e49b5dc1fbf6ae1101dacc4bf6d9924940ff125eeed5443b1e0eb1844073e9"
       }
     },
     {

@@ -635,3 +635,21 @@ it('allows an identity-free follower notice and rejects unexpected reference dat
     ),
   ).toThrow();
 });
+
+it.each([
+  'discussion_approved',
+  'discussion_changes_requested',
+  'discussion_rejected',
+  'discussion_published',
+  'discussion_liked',
+  'discussion_commented',
+  'discussion_replied',
+] as const)('accepts only empty references for %s', (kind) => {
+  const item = notification(kind, ids[0]);
+  expect(validateInboxPage(page([item])).items[0]).toEqual(item);
+  for (const extra of [{ reference: { post_id: ids[1] } }, { reason_category: 'quality' }]) {
+    expect(() =>
+      validateInboxPage(page([{ ...item, ...extra } as unknown as Notification])),
+    ).toThrow();
+  }
+});

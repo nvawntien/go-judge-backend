@@ -5,7 +5,7 @@
 export type NotificationVersion = string;
 
 /**
- * Supported notification kinds in `notification-rest-r2`.
+ * Supported notification kinds in `notification-rest-r3`.
  */
 export type NotificationKind =
   | 'discussion_approved'
