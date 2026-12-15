@@ -265,6 +265,27 @@ func TestReferenceSealPostgres(t *testing.T) {
 	}
 	svc := community.NewReferenceModeration(NewCommunityReviewLookup(db), store.unit, store.writer, time.Now, store)
 	staff := community.Actor{ID: uuid.NewString(), Role: rbac.RoleModerator}
+	if _, _, err := community.Interviews(ctx, s, actor, ""); err == nil {
+		t.Fatal("learner could read queue")
+	}
+	self := actor
+	self.Role = rbac.RoleModerator
+	if _, err := svc.Claim(ctx, self, uuid.NewString(), f.review); err == nil {
+		t.Fatal("author claimed own review")
+	}
+	queue, _, err := community.Interviews(ctx, s, staff, "")
+	if err != nil {
+		t.Fatal("queue", err)
+	}
+	found := false
+	for _, row := range queue {
+		if row.ReviewID == f.review && row.CanClaim && !row.CanDecide && row.Statement == "Private statement" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("missing interview")
+	}
 	if _, err = svc.Claim(ctx, staff, uuid.NewString(), f.review); err != nil {
 		t.Fatal("claim review", err)
 	}

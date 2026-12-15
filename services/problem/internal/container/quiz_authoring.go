@@ -46,5 +46,5 @@ func ProvideCodingHandler(db *gorm.DB, storage outbound.TestCaseStorage, account
 	if err != nil {
 		return nil, err
 	}
-	return &review.CodingHandler{Service: community.CodingAuthoring{Drafts: store, Packages: hasher, Accounts: accounts, Solves: solves, Now: time.Now}}, nil
+	return &review.CodingHandler{Reader: store, Service: community.CodingAuthoring{Drafts: store, Packages: hasher, Accounts: accounts, Solves: solves, Now: time.Now}}, nil
 }

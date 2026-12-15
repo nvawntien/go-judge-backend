@@ -3,7 +3,9 @@ package postgres
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"go-judge-system/services/problem/internal/application/usecase/community"
 	d "go-judge-system/services/problem/internal/domain/reviewlifecycle"
 )
 
@@ -66,4 +68,47 @@ func (t *reviewTransaction) checkCodingApproval(ctx context.Context, b d.FrozenB
 		return 0, d.ErrConflict
 	}
 	return problem, nil
+}
+
+func (s *CodingAdmissions) ReadInterviews(ctx context.Context, actor, after string, limit int) ([]community.Interview, error) {
+	ctx, cancel := context.WithTimeout(ctx, reviewUnitBudget)
+	defer cancel()
+	rows, err := s.primary.QueryContext(ctx, `SELECT r.id::text,r.revision_id::text,pr.metadata->'publication'->>'title',pr.statement,
+ pr.metadata->'publication'->>'input',pr.metadata->'publication'->>'output',pr.metadata->'publication'->>'difficulty',c.track,
+ pr.metadata->'publication'->>'time',pr.metadata->'publication'->>'memory',r.state='pending',coalesce(r.claimed_by=$1,false),
+ (SELECT jsonb_agg(t.name ORDER BY t.id) FROM public.tags t WHERE t.slug LIKE 'company-%' AND t.is_active AND t.deleted_at IS NULL AND t.id IN
+ (SELECT jsonb_array_elements_text(pr.metadata->'publication'->'tags')::bigint))
+ FROM public.content_reviews r
+ JOIN public.review_contents c ON c.current_review_id=r.id AND c.id=r.content_id AND c.draft_revision_id=r.revision_id AND c.author_id=r.author_id
+ JOIN public.problems p ON p.id=c.problem_id AND p.is_hidden AND p.deleted_at IS NULL AND p.track=c.track
+ JOIN public.problem_review_revisions pr ON pr.revision_id=r.revision_id AND pr.problem_id=p.id AND pr.content_id=c.id AND pr.dataset_id=r.dataset_id AND pr.reference_solution_revision_id=r.reference_solution_revision_id
+ JOIN public.review_prechecks pc ON pc.id=r.successful_precheck_id AND pc.review_id=r.id AND pc.outcome='passed'
+ JOIN public.review_reference_dispatches j ON j.review_id=r.id AND j.attempt_id=pc.attempt_id
+ JOIN public.review_reference_claims k ON k.attempt_id=j.attempt_id
+ WHERE r.kind='problem' AND r.state IN ('pending','claimed') AND r.author_id<>$1
+ AND (NULLIF($2,'') IS NULL OR r.id>NULLIF($2,'')::uuid)
+ ORDER BY r.id LIMIT $3`, actor, after, limit)
+	if err != nil {
+		return nil, reviewUnitError(ctx, err)
+	}
+	defer rows.Close()
+	var items []community.Interview
+	for rows.Next() {
+		var item community.Interview
+		var tags []byte
+		if err := rows.Scan(&item.ReviewID, &item.RevisionID, &item.Title, &item.Statement, &item.Input, &item.Output, &item.Difficulty, &item.Track, &item.TimeLimit, &item.MemoryLimit, &item.CanClaim, &item.CanDecide, &tags); err != nil {
+			return nil, reviewUnitError(ctx, err)
+		}
+		if len(tags) > 0 && json.Unmarshal(tags, &item.Companies) != nil {
+			return nil, d.ErrUnavailable
+		}
+		if item.Companies == nil {
+			item.Companies = []string{}
+		}
+		items = append(items, item)
+	}
+	if err = rows.Err(); err != nil {
+		return nil, reviewUnitError(ctx, err)
+	}
+	return items, nil
 }

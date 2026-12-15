@@ -140,3 +140,55 @@ export const quizModerationReads = {
     return decodeReviewDetail(await apiRequest<unknown>(path, scope), review, credential);
   },
 };
+
+export function decodeInterviewPage(raw: unknown, credential: object) {
+  const data = record(raw);
+  if (!Array.isArray(data.items) || data.items.length > 10) throw new Error('Invalid review page');
+  const seen = new Set<string>();
+  const items = data.items.map((item) => {
+    const row = record(item);
+    const reviewId = id(row.review_id);
+    if (
+      seen.has(reviewId) ||
+      typeof row.title !== 'string' ||
+      !row.title ||
+      typeof row.statement !== 'string' ||
+      !row.statement ||
+      typeof row.input_format !== 'string' ||
+      typeof row.output_format !== 'string' ||
+      typeof row.track !== 'string' ||
+      typeof row.difficulty !== 'string' ||
+      !Array.isArray(row.companies) ||
+      !row.companies.every((v) => typeof v === 'string') ||
+      typeof row.time_limit !== 'number' ||
+      row.time_limit <= 0 ||
+      typeof row.memory_limit !== 'number' ||
+      row.memory_limit <= 0 ||
+      typeof row.can_claim !== 'boolean' ||
+      typeof row.can_decide !== 'boolean' ||
+      (row.can_claim && row.can_decide)
+    )
+      throw new Error('Invalid interview revision');
+    seen.add(reviewId);
+    return {
+      reviewId,
+      revisionId: id(row.revision_id),
+      credential,
+      title: row.title,
+      statement: row.statement,
+      input_format: row.input_format,
+      output_format: row.output_format,
+      track: row.track,
+      difficulty: row.difficulty,
+      companies: row.companies as string[],
+      time_limit: row.time_limit,
+      memory_limit: row.memory_limit,
+      canClaim: row.can_claim,
+      canDecide: row.can_decide,
+    };
+  });
+  const next = data.next === '' ? '' : id(data.next);
+  if (next && (items.length !== 10 || next !== items.at(-1)?.reviewId))
+    throw new Error('Invalid interview cursor');
+  return { items, next };
+}

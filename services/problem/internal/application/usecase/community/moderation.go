@@ -107,6 +107,9 @@ func (u *Moderation) load(ctx context.Context, actor Actor, reviewID string) (Re
 		return Review{}, reviewlifecycle.ErrUnavailable
 	}
 	if r.Binding.Kind == reviewlifecycle.Problem {
+		if r.AuthorID == actor.ID {
+			return Review{}, domain.ErrPermissionDenied
+		}
 		id, err := strconv.ParseInt(r.Subject, 10, 64)
 		if err != nil || id <= 0 || strconv.FormatInt(id, 10) != r.Subject {
 			return Review{}, reviewlifecycle.ErrUnavailable

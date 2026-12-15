@@ -935,6 +935,107 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+  /api/v1/moderation/interview-reviews:
+    get:
+      operationId: listInterviewReviews
+      description: Staff only. Verified submissions excluding the current actor's own exercises.
+      security: *id007
+      parameters:
+      - name: after
+        in: query
+        schema:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+      responses:
+        '200':
+          description: Review queue
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status, code, msg, data]
+                properties:
+                  status: {const: success}
+                  code: {const: 20003}
+                  msg: {type: string}
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [items, next]
+                    properties:
+                      next:
+                        oneOf:
+                        - const: ''
+                        - $ref: '#/components/schemas/CommunityQuizUUID'
+                      items:
+                        type: array
+                        maxItems: 10
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [review_id, revision_id, title, statement, input_format, output_format, difficulty, track, companies, time_limit, memory_limit, can_claim, can_decide]
+                          properties:
+                            review_id: {$ref: '#/components/schemas/CommunityQuizUUID'}
+                            revision_id: {$ref: '#/components/schemas/CommunityQuizUUID'}
+                            title: {type: string}
+                            statement: {type: string}
+                            input_format: {type: string}
+                            output_format: {type: string}
+                            difficulty: {type: string}
+                            track: {type: string}
+                            companies: {type: array, items: {type: string}}
+                            time_limit: {type: number}
+                            memory_limit: {type: integer}
+                            can_claim: {type: boolean}
+                            can_decide: {type: boolean}
+        '400':
+          description: Invalid input
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Authentication required
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Ineligible contributor
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '409':
+          description: Review conflict
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '503':
+          description: Queue unavailable
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /api/v1/admin/problems/{problem_id}/reviews:
     post:
       operationId: submitInterviewExercise

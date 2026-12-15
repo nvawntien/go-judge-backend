@@ -24,6 +24,7 @@ func (r *Router) RegisterCodingRoutes(h *review.CodingHandler) error {
 	if r == nil || r.engine == nil || r.authMiddleware == nil || h == nil || h.Service == nil {
 		return errors.New("coding review dependencies unavailable")
 	}
+	r.engine.GET("/api/v1/moderation/interview-reviews", func(c *gin.Context) { c.Header("Cache-Control", "no-store"); c.Next() }, r.authMiddleware, h.List)
 	r.engine.POST("/api/v1/admin/problems/:problem_id/reviews", func(c *gin.Context) { c.Header("Cache-Control", "no-store"); c.Next() }, r.authMiddleware, h.Submit)
 	return nil
 }

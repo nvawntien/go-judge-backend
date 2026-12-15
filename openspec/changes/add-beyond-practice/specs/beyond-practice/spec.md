@@ -75,3 +75,8 @@ Problem SHALL publish an admitted coding draft only through the assigned staff r
 - **THEN** the owner records one frozen review with its own attempt and returns only its identifier
 - **AND** retries with the same command and payload recover the review without another execution
 - **AND** another author, a reused command with changed source or a stale snapshot cannot create a review
+
+#### Scenario: Staff interview queue
+- **WHEN** a moderator lists coding reviews
+- **THEN** only other authors' current, passed, pending or claimed reviews are returned
+- **AND** the staff view excludes reference source, object keys, private account details and official testcases
