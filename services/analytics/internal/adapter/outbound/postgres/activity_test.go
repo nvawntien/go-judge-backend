@@ -84,4 +84,41 @@ func TestActivityPostgres(t *testing.T) {
 	if err != nil || empty.Monthly != 0 || len(empty.Days) != 0 || empty.Weeks == nil {
 		t.Fatal("exclusive upper boundary")
 	}
+	// Two closed signup cohorts at a month boundary. Day seven is a UTC
+	// calendar day. The first Learning week starts at the actual signup instant.
+	joined := time.Date(2023, 1, 31, 18, 0, 0, 0, time.UTC)
+	window := domain.Interval{Start: joined.Add(-18 * time.Hour), End: joined.Add(6 * time.Hour)}
+	add := func(account, kind string, delta time.Duration) {
+		id := uuid.NewString()
+		key := id
+		if kind == "signup" {
+			key = account
+		}
+		write(domain.Activity{Source: "fixture", EventID: id, Kind: kind, Key: key, Account: account, At: joined.Add(delta)})
+	}
+	u, v, z := uuid.NewString(), uuid.NewString(), uuid.NewString()
+	for _, id := range []string{u, v} {
+		add(id, "signup", 0)
+		add(id, "registration", time.Minute)
+		add(id, "grant", time.Hour)
+		add(id, "grant", 2*time.Hour)
+	}
+	add(z, "grant", time.Hour)
+	add(v, "grant", -24*time.Hour)
+	add(u, "node", 167*time.Hour)
+	add(u, "node", 150*time.Hour)
+	add(v, "node", 174*time.Hour)
+	add(v, "node", -time.Second)
+	got, e := r.Read(ctx, window)
+	if e != nil || got.Monthly != 2 || got.Cohorts.Converted != 1 || got.Cohorts.Returned != 1 || got.Cohorts.D7Eligible != 2 || got.Cohorts.Progressed != 1 || got.Cohorts.WeekEligible != 2 {
+		t.Fatalf("unexpected observed cohort %+v %v", got, e)
+	}
+	// Maturation is independent of when the page is read within a UTC day.
+	now := time.Now().UTC()
+	joined = now.Add(-time.Minute)
+	add(uuid.NewString(), "signup", 0)
+	recent, e := r.Read(ctx, domain.Interval{Start: joined.Add(-time.Second), End: now})
+	if e != nil || recent.Cohorts.D7Eligible != 0 || recent.Cohorts.WeekEligible != 0 {
+		t.Fatal("counted immature signup")
+	}
 }

@@ -37,7 +37,16 @@ type Period struct {
 	Beyond      int64  `json:"beyond"`
 	Registrants int64  `json:"registrants"`
 }
+type Cohorts struct {
+	AsOf         time.Time `json:"as_of"`
+	Converted    int64     `json:"converted"`
+	D7Eligible   int64     `json:"d7_eligible"`
+	Returned     int64     `json:"returned"`
+	WeekEligible int64     `json:"week_eligible"`
+	Progressed   int64     `json:"progressed"`
+}
 type Report struct {
+	Cohorts  Cohorts  `json:"cohorts"`
 	Interval Interval `json:"interval"`
 	Coverage string   `json:"coverage"`
 	Monthly  int64    `json:"monthly_active"`

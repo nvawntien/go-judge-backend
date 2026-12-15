@@ -21,3 +21,11 @@ Use the existing astracode.auth.user-verified.v1 account lifecycle event only on
 ## NON-BREAKING activity projection
 
 Analytics consumes the existing Submission, Problem, Contest, Learning and Auth topics from the earliest retained positions. Only approved event types contribute activity. Deduplicate source and event ID, then count each submission or quiz attempt once, each contest registration and learning node once per account. Rejudging preserves the original submission day. UTC calendar day, Monday week and month are clipped to the requested period. Return aggregate observations, never member or submission identities. Missing producer coverage does not establish an empty cohort. Preserve the owner receipt denominator for acceptance including pending submissions.
+
+## NON-BREAKING observed cohorts
+
+Consume the existing Auth entitlement-changed contract. Persist only the grant identity, user and time needed for the aggregate. Extend the administrator activity response with aggregate counts for conversion and mature signup cohorts. The selected month bounds signups and active users. Later activity may finish a signup window across a month boundary. Display unavailable rates for zero denominators and label the first retained grant rather than claiming lifetime history.
+
+## NON-BREAKING signup source
+
+Auth 8 adds the catalogued user-registered.v1 mapping on the existing account lane after draining earlier mappings. Enable only with Follow and Premium notices. Save the hashed verification token before committing an inactive public registration. Mail is sent only after the account and registration fact commit. An unsuccessful write discards the undistributed token with the existing TTL as fallback. This avoids publishing a registration before a cache failure that would compensate account creation. Benchmark and staff creation stay outside this producer.

@@ -12,6 +12,14 @@ export type ActivityReport = {
   coverage: string;
   interval: { start: string; end_exclusive: string };
   monthly_active: number;
+  cohorts: {
+    as_of: string;
+    converted: number;
+    d7_eligible: number;
+    returned: number;
+    week_eligible: number;
+    progressed: number;
+  };
   days: Period[];
   weeks: Period[];
 };
@@ -22,7 +30,11 @@ export function validateActivity(report: ActivityReport, month: string) {
   const valid = (p: Period) => /^\d{4}-\d{2}-\d{2}$/.test(p.from) &&
     [p.active, p.dsa, p.beyond, p.registrants].every(count) &&
     p.active > 0 && p.active <= report.monthly_active && p.registrants <= p.active;
-  if (report?.coverage !== 'retained_events' || report.interval?.start !== month + '-01T00:00:00Z' ||
+  const c = report?.cohorts;
+  if (!c || !Number.isFinite(Date.parse(c.as_of)) ||
+      ![c.converted, c.d7_eligible, c.returned, c.week_eligible, c.progressed].every(count) ||
+      c.converted > report.monthly_active || c.returned > c.d7_eligible || c.progressed > c.week_eligible ||
+      report?.coverage !== 'retained_events' || report.interval?.start !== month + '-01T00:00:00Z' ||
       !Number.isFinite(Date.parse(report.interval.end_exclusive)) || !count(report.monthly_active) ||
       !Array.isArray(report.days) || report.days.length > 31 || !report.days.every(valid) ||
       !Array.isArray(report.weeks) || report.weeks.length > 6 || !report.weeks.every(valid) ||
@@ -32,9 +44,32 @@ export function validateActivity(report: ActivityReport, month: string) {
   }
 }
 
+function rate(n: number, total: number) {
+  return total ? n + ' / ' + total + ' · ' + (100 * n / total).toFixed(1) + '%' : 'Unavailable · no eligible accounts observed';
+}
+
+function Cohorts({ report }: { report: ActivityReport }) {
+  const c = report.cohorts;
+  return <>
+    <h3>Observed conversion and signup cohorts</h3>
+    <dl>
+      <dt>First retained Premium grant among monthly active users</dt>
+      <dd>{rate(c.converted, report.monthly_active)}</dd>
+      <dt>Signups active on UTC day seven</dt>
+      <dd>{rate(c.returned, c.d7_eligible)}</dd>
+      <dt>Signups completing a Learning node in the first 168 hours</dt>
+      <dd>{rate(c.progressed, c.week_eligible)}</dd>
+    </dl>
+    <p>Includes simulated purchases and admin grants. Renewals are excluded.
+      Only completed observation windows for this month’s signups count.
+      Retained events may omit earlier history. Observed through {c.as_of}.</p>
+  </>;
+}
+
 export function ActivityCard({ data }: { data?: ActivityReport | null }) {
   return <section style={{ ...adminCard, padding: 16 }}>
     <h2>Observed activity</h2>
+    {data && <Cohorts report={data} />}
     {data === undefined ? <p>Loading activity…</p> : !data ? <p>Activity unavailable.</p> :
       !data.monthly_active ? <p>No retained activity for this interval.</p> : <>
         <p>Monthly active users · {data.monthly_active}</p>

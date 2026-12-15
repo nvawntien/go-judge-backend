@@ -6,7 +6,7 @@ CREATE TABLE analytics_receipts (
     PRIMARY KEY (source,event_id)
 );
 CREATE TABLE analytics_activity (
-    kind text NOT NULL CHECK(kind IN ('practice','competition','quiz','registration','node','signup','verified')),
+    kind text NOT NULL CHECK(kind IN ('practice','competition','quiz','registration','node','signup','verified','grant')),
     identity_key text NOT NULL,
     account_id uuid NOT NULL,
     at_utc timestamptz NOT NULL CHECK(isfinite(at_utc)),

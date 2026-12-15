@@ -82,9 +82,14 @@ func (r repository) Apply(ctx context.Context, a domain.Activity) error {
 
 // All three resolutions share one PostgreSQL snapshot. No sum of DAU is used for MAU.
 func (r repository) Read(ctx context.Context, w domain.Interval) (domain.Report, error) {
-	rows, err := r.db.QueryContext(ctx, `WITH activity AS (
+	tx, err := r.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true, Isolation: sql.LevelRepeatableRead})
+	if err != nil {
+		return domain.Report{}, err
+	}
+	defer tx.Rollback()
+	rows, err := tx.QueryContext(ctx, `WITH activity AS (
  SELECT account_id,kind,track,at_utc AT TIME ZONE 'UTC' AS at
- FROM analytics_activity WHERE at_utc >= $1 AND at_utc < $2 AND kind NOT IN ('signup','verified')
+ FROM analytics_activity WHERE at_utc >= $1 AND at_utc < $2 AND kind IN ('practice','competition','quiz','node','registration')
  ), buckets AS (
  SELECT *,at::date AS day,date_trunc('week',at)::date AS week FROM activity
  )
@@ -118,5 +123,33 @@ func (r repository) Read(ctx context.Context, w domain.Interval) (domain.Report,
 	if err = rows.Err(); err != nil {
 		return domain.Report{}, err
 	}
-	return result, nil
+	c := &result.Cohorts
+	err = tx.QueryRowContext(ctx, `WITH cohort AS (
+ SELECT account_id,at_utc AS joined,
+ (date_trunc('day', at_utc AT TIME ZONE 'UTC') + interval '7 days') AT TIME ZONE 'UTC' AS d7
+ FROM analytics_activity WHERE kind='signup' AND at_utc>=$1 AND at_utc<$2
+ ), outcomes AS (
+ SELECT joined + interval '168 hours' <= now() AS mature_week,
+ d7 + interval '24 hours' <= now() AS mature_day,
+ EXISTS(SELECT FROM analytics_activity a WHERE a.account_id=c.account_id
+   AND kind='node' AND at_utc>=joined AND at_utc<joined+interval '168 hours') AS progressed,
+ EXISTS(SELECT FROM analytics_activity a WHERE a.account_id=c.account_id
+   AND kind IN ('practice','competition','quiz','node','registration')
+   AND at_utc>=d7 AND at_utc<d7+interval '24 hours') AS returned
+ FROM cohort c
+ ), first_grant AS (
+ SELECT account_id FROM analytics_activity WHERE kind='grant' AND at_utc<$2
+ GROUP BY account_id HAVING min(at_utc)>=$1
+ )
+ SELECT now(), (SELECT count(*) FROM first_grant g WHERE EXISTS (
+ SELECT FROM analytics_activity a WHERE a.account_id=g.account_id
+ AND at_utc>=$1 AND at_utc<$2 AND kind IN ('practice','competition','quiz','node','registration'))),
+ count(*) FILTER(WHERE mature_day),count(*) FILTER(WHERE mature_day AND returned),
+ count(*) FILTER(WHERE mature_week),count(*) FILTER(WHERE mature_week AND progressed)
+ FROM outcomes`, w.Start, w.End).Scan(&c.AsOf, &c.Converted, &c.D7Eligible, &c.Returned, &c.WeekEligible, &c.Progressed)
+	if err != nil {
+		return domain.Report{}, err
+	}
+	c.AsOf = c.AsOf.UTC()
+	return result, tx.Commit()
 }

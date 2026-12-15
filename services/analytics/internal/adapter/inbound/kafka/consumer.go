@@ -72,6 +72,12 @@ func (c *Consumer) apply(ctx context.Context, m *sarama.ConsumerMessage) error {
 	case wire.CompletedNode:
 		a.Kind = "node"
 		a.Key += "/" + f.UserID
+	case wire.Entitlement:
+		if f.EntitlementChange != "granted" {
+			return nil
+		}
+		a.Kind = "grant"
+		a.Key = f.EventID
 	case wire.CreatedAccount:
 		a.Kind = "signup"
 	case wire.VerifiedAccount:

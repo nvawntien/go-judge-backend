@@ -31,6 +31,7 @@ type Item struct{ Kind, ID string }
 // practice eligibility. Callers must separately establish trusted delivery and
 // owner eligibility/correction semantics before any durable effect.
 type Fact struct {
+	EntitlementChange                           string
 	Source, EventID, EventType, Subject, UserID string
 	Item                                        Item
 	Success                                     bool
@@ -122,7 +123,7 @@ func decode(topic string, key, value []byte, activity bool) (Fact, error) {
 			return zero, ErrInvalid
 		}
 		err = answered(env["data"], &f)
-	case RegisteredContest, CompletedNode, CreatedAccount, VerifiedAccount:
+	case RegisteredContest, CompletedNode, CreatedAccount, VerifiedAccount, Entitlement:
 		if !activity {
 			return zero, ErrUnsupported
 		}
@@ -364,6 +365,7 @@ func canonicalUUID(id string) bool { return validUUID(id) && strings.ToLower(id)
 const (
 	RegisteredContest = "astracode.contest.registered.v1"
 	CompletedNode     = "astracode.learning.node-completed.v1"
+	Entitlement       = "astracode.auth.entitlement-changed.v1"
 	CreatedAccount    = "astracode.auth.user-registered.v1"
 	VerifiedAccount   = "astracode.auth.user-verified.v1"
 )
@@ -379,7 +381,7 @@ func activityOwner(topic string, raw []byte, f *Fact) error {
 	if topic != "astracode."+owner+".events" || f.Source != "astracode/"+owner+"-service" {
 		return ErrInvalid
 	}
-	d, err := object(raw, "user_id", field)
+	d, err := object(raw, "user_id", field, "change", "premium_until")
 	if err != nil {
 		return err
 	}
@@ -390,6 +392,26 @@ func activityOwner(topic string, raw []byte, f *Fact) error {
 	subject, err := text(d, field)
 	if err != nil || !canonicalUUID(subject) || subject != f.Subject {
 		return ErrInvalid
+	}
+	if f.EventType == Entitlement {
+		f.EntitlementChange, err = text(d, "change")
+		if err != nil {
+			return ErrInvalid
+		}
+		switch f.EntitlementChange {
+		case "revoked":
+			if _, ok := d["premium_until"]; ok {
+				return ErrInvalid
+			}
+		case "granted", "extended":
+			rawEnd, e := text(d, "premium_until")
+			end, parseErr := time.Parse(time.RFC3339Nano, rawEnd)
+			if e != nil || parseErr != nil || !end.After(f.Time) || !strings.HasSuffix(rawEnd, "Z") {
+				return ErrInvalid
+			}
+		default:
+			return ErrInvalid
+		}
 	}
 	f.UserID = user
 	return nil
@@ -430,7 +452,7 @@ func Unselected(topic string, key, value []byte) bool {
 		return false
 	}
 	switch typ {
-	case "astracode.auth.entitlement-changed.v1", "astracode.auth.premium-notice.v1", "astracode.auth.user-followed.v1":
+	case "astracode.auth.premium-notice.v1", "astracode.auth.user-followed.v1":
 		return source == "astracode/auth-service" && topic == "astracode.auth.events"
 	case "astracode.contest.finished.v1", "astracode.contest.standings-finalized.v1", "astracode.contest.starting-soon.v1":
 		return source == "astracode/contest-service" && topic == "astracode.contest.events"

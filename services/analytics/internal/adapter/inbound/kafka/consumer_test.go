@@ -68,7 +68,7 @@ func TestOwnerEventBindings(t *testing.T) {
 			t.Fatal("wrong key")
 		}
 	}
-	for _, kind := range []string{activityevent.JudgedType, activityevent.AnsweredType, activityevent.CompletedNode, activityevent.RegisteredContest, activityevent.CreatedAccount, activityevent.VerifiedAccount} {
+	for _, kind := range []string{activityevent.JudgedType, activityevent.AnsweredType, activityevent.CompletedNode, activityevent.RegisteredContest, activityevent.CreatedAccount, activityevent.VerifiedAccount, activityevent.Entitlement} {
 		if !seen[kind] {
 			t.Fatal("missing activity", kind)
 		}

@@ -24,7 +24,7 @@ paths:
                 properties:
                   data:
                     type: object
-                    required: [coverage, interval, monthly_active, days, weeks]
+                    required: [coverage, interval, monthly_active, cohorts, days, weeks]
                     properties:
                       coverage: {type: string, enum: [retained_events]}
                       interval:
@@ -33,6 +33,16 @@ paths:
                         properties:
                           start: {type: string, format: date-time}
                           end_exclusive: {type: string, format: date-time}
+                      cohorts:
+                        type: object
+                        required: [as_of, converted, d7_eligible, returned, week_eligible, progressed]
+                        properties:
+                          as_of: {type: string, format: date-time}
+                          converted: {type: integer, minimum: 0}
+                          d7_eligible: {type: integer, minimum: 0}
+                          returned: {type: integer, minimum: 0}
+                          week_eligible: {type: integer, minimum: 0}
+                          progressed: {type: integer, minimum: 0}
                       monthly_active: {type: integer, minimum: 0}
                       days:
                         type: array
