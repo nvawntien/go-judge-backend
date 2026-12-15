@@ -445,13 +445,16 @@ class ScopedCoordinator(unittest.TestCase):
             lambda: datetime.now(timezone.utc) + timedelta(seconds=20),
             session=self.session, owners=owners, before_migrate=self.before, **kwargs)
 
-    def learning_fixture(self, version, *statuses, premium=False):
+    def learning_fixture(self, version, *statuses, premium=False, activity=False):
         self.operation["contract_version"] = 5
         self.practice_states = iter(statuses)
         inventory = {"contest": 2, "learning": 2, "submission": 3}
         if premium:
             self.operation["contract_version"] = 6
             inventory.update(problem=12, submission=4)
+        if activity:
+            self.operation["contract_version"] = 7
+            inventory.update(problem=13, submission=4, learning=3)
         for owner, target in inventory.items():
             self.targets[owner] = self.versions[owner] = target
             (self.package / owner).mkdir(exist_ok=True)
@@ -463,6 +466,23 @@ class ScopedCoordinator(unittest.TestCase):
                     path.write_text("-- fixture\n")
                     self.files[str(path.relative_to(self.package))] = hashlib.sha256(path.read_bytes()).hexdigest()
         self.versions["submission"] = version
+
+    def test_activity_scoped_upgrade(self):
+        self.learning_fixture(4, "ready", "ready", "ready", activity=True)
+        self.versions.update(problem=12, learning=2)
+        self.invoke(("problem", "submission", "learning"))
+        self.assertIn(("goose", ("problem", "learning")), self.events)
+
+    def test_activity_requires_premium_storage(self):
+        self.learning_fixture(3, "ready", activity=True)
+        with self.assertRaisesRegex(GateError, "v6 Premium"):
+            self.invoke(("problem", "submission", "learning"))
+
+    def test_activity_requires_drain(self):
+        self.learning_fixture(4, "ready", "busy", activity=True)
+        self.versions.update(problem=12, learning=2)
+        with self.assertRaisesRegex(GateError, "drain"):
+            self.invoke(("problem", "submission", "learning"))
 
     def test_premium_upgrade_from_adopted_registry(self):
         self.learning_fixture(3, "ready", "ready", "ready", premium=True)

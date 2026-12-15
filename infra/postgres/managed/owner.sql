@@ -284,6 +284,11 @@ BEGIN
             public.learning_solved_items,public.learning_node_identities,public.learning_node_completions,
             public.learning_practice_event_receipts,public.outbox_registry_versions,public.outbox_streams,
             public.outbox_facts,public.outbox_publications,public.outbox_recovery_actions TO learning_runtime;
+        IF to_regclass('public.learning_activity_receipts') IS NOT NULL THEN
+            GRANT SELECT,INSERT ON public.learning_activity_receipts,public.learning_active_days,
+                public.learning_first_awards TO learning_runtime;
+            GRANT UPDATE(owner,event_id) ON public.learning_first_awards TO learning_runtime;
+        END IF;
         GRANT INSERT,UPDATE ON public.learning_roadmaps,public.learning_progress TO learning_runtime;
         GRANT INSERT ON public.learning_solved_items TO learning_runtime;
         GRANT INSERT ON public.learning_node_completions,public.learning_practice_event_receipts,

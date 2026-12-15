@@ -19,9 +19,11 @@ ARTIFACT_V3 = "application/vnd.astracode.release.v3+json"
 ARTIFACT_V4 = "application/vnd.astracode.release.v4+json"
 ARTIFACT_V5 = profiles.artifact(5)
 ARTIFACT_V6 = profiles.artifact(6)
+ARTIFACT_V7 = profiles.artifact(7)
 V4_VERSIONS = {"auth": 4, "problem": 9, "submission": 2, "notification": 6, "contest": 2}
 V5_VERSIONS = dict(V4_VERSIONS,problem=10,submission=3,learning=2)
 V6_VERSIONS = dict(V5_VERSIONS, problem=12, submission=4)
+V7_VERSIONS = dict(V6_VERSIONS, problem=13, learning=3)
 OBSERVABILITY = {"alloy", "victorialogs", "prometheus", "grafana"}
 OBSERVABILITY_FILES = {
     "alloy": {"config.alloy"},
@@ -74,6 +76,8 @@ def release_sets(media_type):
         return WORKLOADS | OBSERVABILITY, APPLICATIONS | {"envoy", "migrate"} | OBSERVABILITY
     if media_type == ARTIFACT_V3:
         return WORKLOADS | OBSERVABILITY | {"notification-service"}, APPLICATIONS | {"envoy", "migrate"} | OBSERVABILITY | {"notification-service"}
+    if media_type == ARTIFACT_V7:
+        return profiles.images(7), profiles.workloads(7, "s2")
     if media_type == ARTIFACT_V6:
         return profiles.images(6), profiles.workloads(6, "s2")
     if media_type == ARTIFACT_V5:
@@ -135,7 +139,7 @@ def evidence(value, sha, run, attempt):
         value.get("source") != sha
         or value.get("run") != str(run)
         or value.get("attempt") != str(attempt)
-        or set(value.get("checks", {})) != (CHECKS | {"notification-contracts"} if type(value.get("contract_version")) is int and value["contract_version"] in (3, 4, 5, 6) else CHECKS)
+        or set(value.get("checks", {})) != (CHECKS | {"notification-contracts"} if type(value.get("contract_version")) is int and value["contract_version"] in (3, 4, 5, 6, 7) else CHECKS)
         or set(value["checks"].values()) != {"success"}
     ):
         raise Refused("missing or failed exact-revision checks")
@@ -185,13 +189,13 @@ def rehearsal_preload(payload):
 def validate_payload(payload, media_type=ARTIFACT):
     image_names, workload_names = release_sets(media_type)
     v3 = media_type == ARTIFACT_V3
-    v4 = media_type in (ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6)
-    inventory = {ARTIFACT_V6: V6_VERSIONS, ARTIFACT_V5: V5_VERSIONS}.get(media_type, V4_VERSIONS)
+    v4 = media_type in (ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6, ARTIFACT_V7)
+    inventory = {ARTIFACT_V7: V7_VERSIONS, ARTIFACT_V6: V6_VERSIONS, ARTIFACT_V5: V5_VERSIONS}.get(media_type, V4_VERSIONS)
     versions = [v.get("contract_version") for v in (payload, payload.get("ci", {}))]
     if v3 or v4:
         if any(type(n) is not int or n != profiles.version({"release_format":media_type}) for n in versions):
             raise Refused("payload and CI must match the exact release version")
-    elif any(n in (3, 4, 5, 6) for n in versions):
+    elif any(n in (3, 4, 5, 6, 7) for n in versions):
         raise Refused("new receipt cannot use a legacy descriptor")
     if v4 and (payload.get("kind") != "canonical" or payload.get("versions") != inventory):
         raise Refused("release requires the canonical migration inventory")
@@ -208,7 +212,7 @@ def validate_payload(payload, media_type=ARTIFACT):
         for p in payload["images"].values()
     ):
         raise Refused("incomplete image digest set")
-    if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6}:
+    if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6, ARTIFACT_V7}:
         observability_binding(payload)
     elif "observability" in payload:
         raise Refused("monitoring binding is outside historical v1")
@@ -239,7 +243,7 @@ def validate_payload(payload, media_type=ARTIFACT):
         "judge-worker",
         "envoy",
     }
-    if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6}:
+    if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6, ARTIFACT_V7}:
         configured |= OBSERVABILITY
     for slot, config in payload["environments"].items():
         selected_workloads = workload_names
@@ -252,9 +256,9 @@ def validate_payload(payload, media_type=ARTIFACT):
             or set(config["configmaps"]) != configured
         ):
             raise Refused("incomplete environment configuration")
-        if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6} and not DIGEST.fullmatch(config.get("render", "")):
+        if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6, ARTIFACT_V7} and not DIGEST.fullmatch(config.get("render", "")):
             raise Refused("exact v2 platform render digest required")
-        if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6} and any(
+        if media_type in {ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6, ARTIFACT_V7} and any(
             set(config["files"][name]) != names
             or any(not isinstance(value, str) or len(value.encode()) > 1024 * 1024
                    for value in config["files"][name].values())

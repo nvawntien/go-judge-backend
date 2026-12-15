@@ -6,3 +6,7 @@
 ## 2. Profile and release
 - [x] 2.1 Serve authorized aggregates and integrate the profile UI.
 - [ ] 2.2 Verify browser behavior, event compatibility, CI, managed migration and acceptance.
+
+## 3. Managed activity
+- [ ] 3.1 Package v7 and verify exact historical compatibility, effective grants, protected selection hold and failure recovery.
+- [ ] 3.2 Reconcile published classifications, roll out via controlled GitOps and verify retained activity.
