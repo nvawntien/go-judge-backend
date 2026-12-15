@@ -56,7 +56,7 @@ func (h *GetProblemHandler) Handle(
 	}
 
 	return &problemv1.GetProblemResponse{
-		Track:                string(result.Track),
+		JudgeMode: result.JudgeMode, ForbidIncludes: result.ForbidIncludes, Track: string(result.Track),
 		PremiumAccessChecked: req.ActorPremiumUntil != nil && result.Track == contenttrack.BeyondLeetcode,
 		ProblemId:            result.ID,
 		Title:                result.Title,

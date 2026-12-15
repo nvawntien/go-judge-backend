@@ -72,6 +72,9 @@ type GetTestCaseResponse struct {
 	Version        int32                  `protobuf:"varint,3,opt,name=version,proto3" json:"version,omitempty"`
 	TimeLimitMs    int64                  `protobuf:"varint,4,opt,name=time_limit_ms,json=timeLimitMs,proto3" json:"time_limit_ms,omitempty"`
 	MemoryLimitKb  int64                  `protobuf:"varint,5,opt,name=memory_limit_kb,json=memoryLimitKb,proto3" json:"memory_limit_kb,omitempty"`
+	// Empty for historical standard programs. Only Problem selects the mode.
+	JudgeMode      string `protobuf:"bytes,6,opt,name=judge_mode,json=judgeMode,proto3" json:"judge_mode,omitempty"`
+	ForbidIncludes bool   `protobuf:"varint,7,opt,name=forbid_includes,json=forbidIncludes,proto3" json:"forbid_includes,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -139,6 +142,20 @@ func (x *GetTestCaseResponse) GetMemoryLimitKb() int64 {
 		return x.MemoryLimitKb
 	}
 	return 0
+}
+
+func (x *GetTestCaseResponse) GetJudgeMode() string {
+	if x != nil {
+		return x.JudgeMode
+	}
+	return ""
+}
+
+func (x *GetTestCaseResponse) GetForbidIncludes() bool {
+	if x != nil {
+		return x.ForbidIncludes
+	}
+	return false
 }
 
 type GetProblemRequest struct {
@@ -222,8 +239,11 @@ type GetProblemResponse struct {
 	Slug                 string  `protobuf:"bytes,3,opt,name=slug,proto3" json:"slug,omitempty"`
 	TimeLimit            float64 `protobuf:"fixed64,4,opt,name=time_limit,json=timeLimit,proto3" json:"time_limit,omitempty"`
 	MemoryLimit          int32   `protobuf:"varint,5,opt,name=memory_limit,json=memoryLimit,proto3" json:"memory_limit,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Empty for historical standard programs. Only Problem selects the mode.
+	JudgeMode      string `protobuf:"bytes,8,opt,name=judge_mode,json=judgeMode,proto3" json:"judge_mode,omitempty"`
+	ForbidIncludes bool   `protobuf:"varint,9,opt,name=forbid_includes,json=forbidIncludes,proto3" json:"forbid_includes,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetProblemResponse) Reset() {
@@ -305,6 +325,20 @@ func (x *GetProblemResponse) GetMemoryLimit() int32 {
 	return 0
 }
 
+func (x *GetProblemResponse) GetJudgeMode() string {
+	if x != nil {
+		return x.JudgeMode
+	}
+	return ""
+}
+
+func (x *GetProblemResponse) GetForbidIncludes() bool {
+	if x != nil {
+		return x.ForbidIncludes
+	}
+	return false
+}
+
 var File_proto_problem_v1_problem_proto protoreflect.FileDescriptor
 
 const file_proto_problem_v1_problem_proto_rawDesc = "" +
@@ -313,14 +347,17 @@ const file_proto_problem_v1_problem_proto_rawDesc = "" +
 	"problem.v1\"3\n" +
 	"\x12GetTestCaseRequest\x12\x1d\n" +
 	"\n" +
-	"problem_id\x18\x01 \x01(\x03R\tproblemId\"\xc4\x01\n" +
+	"problem_id\x18\x01 \x01(\x03R\tproblemId\"\x8c\x02\n" +
 	"\x13GetTestCaseResponse\x12(\n" +
 	"\x10zip_download_url\x18\x01 \x01(\tR\x0ezipDownloadUrl\x12\x1d\n" +
 	"\n" +
 	"test_count\x18\x02 \x01(\x05R\ttestCount\x12\x18\n" +
 	"\aversion\x18\x03 \x01(\x05R\aversion\x12\"\n" +
 	"\rtime_limit_ms\x18\x04 \x01(\x03R\vtimeLimitMs\x12&\n" +
-	"\x0fmemory_limit_kb\x18\x05 \x01(\x03R\rmemoryLimitKb\"\xc2\x01\n" +
+	"\x0fmemory_limit_kb\x18\x05 \x01(\x03R\rmemoryLimitKb\x12\x1d\n" +
+	"\n" +
+	"judge_mode\x18\x06 \x01(\tR\tjudgeMode\x12'\n" +
+	"\x0fforbid_includes\x18\a \x01(\bR\x0eforbidIncludes\"\xc2\x01\n" +
 	"\x11GetProblemRequest\x12\x1d\n" +
 	"\n" +
 	"problem_id\x18\x01 \x01(\x03R\tproblemId\x12\"\n" +
@@ -328,7 +365,7 @@ const file_proto_problem_v1_problem_proto_rawDesc = "" +
 	"\n" +
 	"actor_role\x18\x03 \x01(\tR\tactorRole\x123\n" +
 	"\x13actor_premium_until\x18\x04 \x01(\x03H\x00R\x11actorPremiumUntil\x88\x01\x01B\x16\n" +
-	"\x14_actor_premium_until\"\xeb\x01\n" +
+	"\x14_actor_premium_until\"\xb3\x02\n" +
 	"\x12GetProblemResponse\x12\x14\n" +
 	"\x05track\x18\x06 \x01(\tR\x05track\x124\n" +
 	"\x16premium_access_checked\x18\a \x01(\bR\x14premiumAccessChecked\x12\x1d\n" +
@@ -338,7 +375,10 @@ const file_proto_problem_v1_problem_proto_rawDesc = "" +
 	"\x04slug\x18\x03 \x01(\tR\x04slug\x12\x1d\n" +
 	"\n" +
 	"time_limit\x18\x04 \x01(\x01R\ttimeLimit\x12!\n" +
-	"\fmemory_limit\x18\x05 \x01(\x05R\vmemoryLimit2\xad\x01\n" +
+	"\fmemory_limit\x18\x05 \x01(\x05R\vmemoryLimit\x12\x1d\n" +
+	"\n" +
+	"judge_mode\x18\b \x01(\tR\tjudgeMode\x12'\n" +
+	"\x0fforbid_includes\x18\t \x01(\bR\x0eforbidIncludes2\xad\x01\n" +
 	"\x0eProblemService\x12N\n" +
 	"\vGetTestCase\x12\x1e.problem.v1.GetTestCaseRequest\x1a\x1f.problem.v1.GetTestCaseResponse\x12K\n" +
 	"\n" +

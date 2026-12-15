@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/domain"
 	"go-judge-system/services/problem/internal/domain/entity"
@@ -91,9 +92,11 @@ func (r *testCaseRepository) GetByProblemID(ctx context.Context, problemID int64
 func (r *testCaseRepository) GetOfficialTestCaseMetadata(ctx context.Context, problemID int64) (outbound.OfficialTestCaseMetadata, error) {
 	var metadata outbound.OfficialTestCaseMetadata
 	// Read dataset metadata and limits from the same statement snapshot.
-	err := r.db.WithContext(ctx).
-		Table("test_cases AS tc").
-		Select("tc.zip_object_key, tc.test_count, tc.version, p.time_limit, p.memory_limit").
+	columns := "tc.zip_object_key, tc.test_count, tc.version, p.time_limit, p.memory_limit"
+	if schema.ProblemRuntimeVersion() == 15 {
+		columns += ", p.judge_mode, p.forbid_includes"
+	}
+	err := r.db.WithContext(ctx).Table("test_cases AS tc").Select(columns).
 		Joins("JOIN problems AS p ON p.id = tc.problem_id").
 		Where("tc.problem_id = ?", problemID).
 		Take(&metadata).Error

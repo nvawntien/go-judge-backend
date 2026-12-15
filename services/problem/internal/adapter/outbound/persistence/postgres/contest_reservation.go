@@ -8,6 +8,7 @@ import (
 	"slices"
 	"time"
 
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/domain"
 	reservation "go-judge-system/services/problem/internal/domain/contestreservation"
@@ -93,7 +94,11 @@ func (r *ContestReservationRepository) apply(ctx context.Context, c reservation.
 	}
 	ids := slices.Clone(c.ProblemIDs)
 	slices.Sort(ids)
-	rows, err := tx.QueryContext(ctx, reservationLockProblems, ids[0], ids[1], ids[2], ids[3])
+	query := reservationLockProblems
+	if schema.ProblemRuntimeVersion() >= 15 {
+		query = `SELECT id, track, deleted_at FROM problems WHERE id IN ($1,$2,$3,$4) AND judge_mode = '' ORDER BY id FOR UPDATE`
+	}
+	rows, err := tx.QueryContext(ctx, query, ids[0], ids[1], ids[2], ids[3])
 	if err != nil {
 		return reservation.Evidence{}, err
 	}

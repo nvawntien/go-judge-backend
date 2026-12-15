@@ -5,6 +5,7 @@ import type { LanguageCode } from '@/lib/types';
 import { iconButton, settingsLabel } from './workspaceStyles';
 
 interface EditorToolbarProps {
+  component?: boolean;
   language: LanguageCode;
   draftSavedAt: number | null;
   fontSize: number;
@@ -30,6 +31,7 @@ export function EditorToolbar({
   settingsRef,
   stacked,
   fullscreen,
+  component,
   onLanguageChange,
   onFontSizeChange,
   onTabSizeChange,
@@ -53,6 +55,7 @@ export function EditorToolbar({
     >
       <select
         value={language}
+        disabled={component}
         onChange={(event) => onLanguageChange(event.target.value as LanguageCode)}
         aria-label="Programming language"
         style={{

@@ -296,19 +296,22 @@ def reconcile(
             before[owner] = conn.inspect(prefixes[owner])
             conn.verify_files(by_owner[owner], before[owner])
         profile = profiles.version(operation)
-        practice = profile in (5, 6, 7, 8, 9, 10) and "submission" in sessions
+        practice = profile in (5, 6, 7, 8, 9, 10, 11) and "submission" in sessions
         def practice_status():
             status = sessions["submission"].query("SELECT astra_control.practice_status()")
             if status not in ("ready", "legacy", "busy"):
                 raise GateError("incompatible or undrained retained verdict registry")
             return status
 
-        if profile in (9, 10):
+        if profile in (9, 10, 11):
             baseline = {"auth": 5, "contest": 3, "notification": 7, "learning": 3, "problem": 13, "submission": 4, "discussion": 0}
             expected = dict(baseline, notification=8, discussion=1)
-            if profile == 10:
+            if profile in (10, 11):
                 baseline = expected
                 expected = dict(baseline, problem=14)
+            if profile == 11:
+                baseline = expected
+                expected = dict(baseline, problem=15)
             if (not scoped or set(sessions) not in ({"auth"}, {"notification"}, {"contest"}, {"discussion"}, {"problem", "submission", "learning"})
                     or targets != {k: expected[k] for k in sessions}
                     or any(before[k] not in (baseline[k], expected[k]) for k in sessions)
@@ -377,7 +380,7 @@ def reconcile(
             assert_lease()
             before_migrate(changed, dict(before), dict(targets))
             assert_lease()
-        if practice and practice_status() not in (("ready",) if profile in (6, 7, 8, 9, 10) else ("ready", "legacy")):
+        if practice and practice_status() not in (("ready",) if profile in (6, 7, 8, 9, 10, 11) else ("ready", "legacy")):
             raise GateError("drain attempts, jobs and verdicts before migration")
         passwords = {}
         prepared = []

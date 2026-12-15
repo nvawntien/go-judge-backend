@@ -14,6 +14,7 @@ import type { LanguageCode } from '../../../lib/types';
 import { resolveDraftCode } from '../editorStorage';
 
 interface EditorDraftOptions {
+  starter?: string;
   accountId: string | null;
   authLoading: boolean;
   problemId: number | string | undefined;
@@ -29,6 +30,7 @@ interface DraftSnapshot {
 }
 
 export function useEditorDraft({
+  starter,
   accountId,
   authLoading,
   problemId,
@@ -63,7 +65,7 @@ export function useEditorDraft({
       }
       const loaded = {
         key: scope.key,
-        code: resolveDraftCode(language, savedCode),
+        code: savedCode === null && starter ? starter : resolveDraftCode(language, savedCode),
         savedAt: null,
         dirty: false,
       };
@@ -74,7 +76,7 @@ export function useEditorDraft({
     return () => {
       activeScope.current = null;
     };
-  }, [scope, language]);
+  }, [scope, language, starter]);
 
   const isCurrentDraft = useCallback(
     () => ready && scope !== null && activeScope.current === scope,
@@ -128,10 +130,10 @@ export function useEditorDraft({
   );
 
   return {
-    code: draft?.code ?? CODE_TEMPLATES[language],
+    code: draft?.code ?? starter ?? CODE_TEMPLATES[language],
     setCode,
     draftSavedAt: draft?.savedAt ?? null,
-    resetCode: () => setCode(CODE_TEMPLATES[language]),
+    resetCode: () => setCode(starter ?? CODE_TEMPLATES[language]),
     restoreDraft,
     editorKey: scope?.key,
     ready,

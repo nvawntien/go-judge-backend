@@ -48,7 +48,7 @@ def manifests(record, source, *, contest=False):
     if contest:
         if payload["contract_version"] >= 5:
             image_names["learning-service"] = "offline.invalid/astracode/learning-service"
-        if payload["contract_version"] in (9, 10):
+        if payload["contract_version"] in (9, 10, 11):
             image_names["discussion-service"] = "offline.invalid/astracode/discussion-service"
         image_names["contest-service"] = "offline.invalid/astracode/contest-service"
     images = []
@@ -238,7 +238,7 @@ def select(root, record, source):
     payload = verify_record(record, source)
     # The protected update workflow issues a write token only for selected=true.
     # V4 publication is independent of the separately authorized S2 campaign.
-    if payload.get("contract_version") in (4, 5, 6, 7, 8, 9, 10):
+    if payload.get("contract_version") in (4, 5, 6, 7, 8, 9, 10, 11):
         print("Hold Contest publication for separate staging authorization.")
         return False
     if (root / "services/contest/go.mod").is_file():

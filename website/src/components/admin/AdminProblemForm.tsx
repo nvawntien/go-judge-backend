@@ -218,6 +218,9 @@ export function AdminProblemForm({
   cancelHref?: string;
 }) {
   const { showToast } = useToast();
+  const [component, setComponent] = useState(false);
+  const [restricted, setRestricted] = useState(true);
+  const [starter, setStarter] = useState('void queue_push(int value) {\n}\n\nint queue_pop() {\n  return 0;\n}\n');
   const [values, setValues] = useState<ProblemFormValues>(() => fromProblem(problem));
   const [tags, setTags] = useState<Tag[]>([]);
   const [tagsLoading, setTagsLoading] = useState(true);
@@ -269,7 +272,10 @@ export function AdminProblemForm({
     savingRef.current = true;
     setSaving(true);
     try {
-      await onSubmit(mode === 'create' ? buildCreate(values) : buildUpdate(values));
+      await onSubmit(mode === 'create' ? {
+        ...buildCreate(values),
+        ...(component ? { judge_mode: 'cpp-queue-v1' as const, starter_code: starter, forbid_includes: restricted } : {}),
+      } : buildUpdate(values));
     } catch (err) {
       showToast(errorMessage(err), 'error');
     } finally {
@@ -282,6 +288,21 @@ export function AdminProblemForm({
 
   return (
     <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
+      {allowPremium && mode === 'create' && process.env.NEXT_PUBLIC_CPP_TEMPLATE === 'true' && (
+        <>
+          <label>Judge mode
+            <select className="ac-input" value={component ? 'queue' : 'standard'} onChange={e => setComponent(e.target.value === 'queue')}>
+              <option value="standard">Standard program</option>
+              <option value="queue">C++17 queue component</option>
+            </select>
+          </label>
+          {component && <>
+            <label>Starter code<textarea className="ac-input" rows={9} required maxLength={16384} value={starter} onChange={e => setStarter(e.target.value)} /></label>
+            <label><input type="checkbox" checked={restricted} onChange={e => setRestricted(e.target.checked)} /> Forbid all preprocessor markers, including library includes</label>
+            <p>Use up to 100,000 operations. Start with the count, then use 1 x to push an integer or 2 to pop a nonempty queue. Expect each popped integer on its own line. Mode and starter are fixed after creation.</p>
+          </>}
+        </>
+      )}
       {allowPremium && mode === 'create' ? (
         <label>
           Track

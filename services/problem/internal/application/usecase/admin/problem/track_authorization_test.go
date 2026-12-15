@@ -114,3 +114,27 @@ func TestDSAPublicationRetainsPrerequisitesAndIdempotence(t *testing.T) {
 		}
 	}
 }
+
+func TestQueueTemplateRequiresStaffAndSchema(t *testing.T) {
+	t.Setenv("LEARNING_PRACTICE_TLS_DIR", "fixture")
+	for _, flag := range []string{"PREMIUM_PRACTICE_ENABLED", "QUIZ_DIFFICULTY_ENABLED", "CODING_REFERENCE_ENABLED", "CPP_TEMPLATE_ENABLED"} {
+		t.Setenv(flag, "true")
+	}
+	req := dto.CreateProblemRequest{Title: "Queue", Description: "FIFO", InputFormat: "Operation", OutputFormat: "Value", Difficulty: "easy", JudgeMode: "cpp-queue-v1", StarterCode: "void queue_push(int); int queue_pop();", ForbidIncludes: true}
+	for _, role := range []rbac.Role{rbac.RoleUser, rbac.RoleModerator, rbac.RoleAdmin} {
+		repo := &accessMatrixProblemRepository{}
+		out, err := NewCreateProblemUseCase(repo, nil).Execute(t.Context(), matrixClaims(role, "owner"), req)
+		if role == rbac.RoleUser {
+			if appCode(err) != 40300 || repo.created != nil {
+				t.Fatal("learner authoring allowed")
+			}
+		} else if err != nil || repo.created == nil || out.StarterCode != req.StarterCode || !out.ForbidIncludes || out.JudgeMode != req.JudgeMode {
+			t.Fatal("staff creation", err)
+		}
+	}
+	t.Setenv("CPP_TEMPLATE_ENABLED", "false")
+	repo := &accessMatrixProblemRepository{}
+	if _, err := NewCreateProblemUseCase(repo, nil).Execute(t.Context(), matrixClaims(rbac.RoleAdmin, "owner"), req); err == nil || repo.created != nil {
+		t.Fatal("unsupported schema accepted template")
+	}
+}

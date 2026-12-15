@@ -46,10 +46,10 @@ func (h *GetTestCaseHandler) Handle(
 	}
 
 	return &problemv1.GetTestCaseResponse{
-		ZipDownloadUrl: result.ZipDownloadURL,
-		TestCount:      int32(result.TestCount),
-		Version:        int32(result.Version),
-		TimeLimitMs:    result.TimeLimitMS,
-		MemoryLimitKb:  result.MemoryLimitKB,
+		JudgeMode: result.JudgeMode, ForbidIncludes: result.ForbidIncludes, ZipDownloadUrl: result.ZipDownloadURL,
+		TestCount:     int32(result.TestCount),
+		Version:       int32(result.Version),
+		TimeLimitMs:   result.TimeLimitMS,
+		MemoryLimitKb: result.MemoryLimitKB,
 	}, nil
 }

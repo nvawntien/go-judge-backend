@@ -293,3 +293,17 @@ func TestContestReservationResolveUnknownReplayAndConflict(t *testing.T) {
 		})
 	}
 }
+
+func TestContestReservationExcludesComponentBeforeClaim(t *testing.T) {
+	for _, name := range []string{"LEARNING_PRACTICE_TLS_DIR", "PREMIUM_PRACTICE_ENABLED", "QUIZ_DIFFICULTY_ENABLED", "CODING_REFERENCE_ENABLED", "CPP_TEMPLATE_ENABLED"} {
+		t.Setenv(name, "true")
+	}
+	repo, m := reservationMock(t)
+	c := reservationCommand()
+	expectNewOperation(m, c, nil)
+	m.ExpectQuery("FROM problems WHERE id IN .* AND judge_mode = '' ORDER BY id FOR UPDATE").WithArgs(1, 2, 3, 4).WillReturnRows(problemRows(3, "dsa", nil))
+	m.ExpectRollback()
+	if _, err := repo.Apply(context.Background(), c); !errors.Is(err, domain.ErrProblemNotFound) {
+		t.Fatalf("component reservation: %v", err)
+	}
+}

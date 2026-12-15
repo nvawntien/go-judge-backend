@@ -15,6 +15,9 @@ type GetProblemRequest struct {
 }
 
 type ProblemMetadata struct {
+	JudgeMode      string
+	ForbidIncludes bool
+
 	Track       contenttrack.Track
 	ID          int64
 	Title       string

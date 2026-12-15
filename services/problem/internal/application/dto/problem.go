@@ -41,18 +41,21 @@ func (d *ProblemExampleDTO) UnmarshalJSON(data []byte) error {
 }
 
 type CreateProblemRequest struct {
-	Track        *contenttrack.Track `json:"track,omitempty"`
-	Title        string              `json:"title" binding:"required,min=3"`
-	Description  string              `json:"description" binding:"required,min=3"`
-	InputFormat  string              `json:"input_format" binding:"required,min=1"`
-	OutputFormat string              `json:"output_format" binding:"required,min=1"`
-	Difficulty   string              `json:"difficulty" binding:"required"`
-	TagIDs       []uint              `json:"tag_ids" binding:"omitempty,max=20,dive,min=1"`
-	Examples     []ProblemExampleDTO `json:"examples" binding:"required,min=1,dive"`
-	Constraints  []string            `json:"constraints"`
-	Hints        []string            `json:"hints"`
-	TimeLimit    float64             `json:"time_limit"`
-	MemoryLimit  int                 `json:"memory_limit"`
+	JudgeMode      string              `json:"judge_mode,omitempty"`
+	StarterCode    string              `json:"starter_code,omitempty"`
+	ForbidIncludes bool                `json:"forbid_includes,omitempty"`
+	Track          *contenttrack.Track `json:"track,omitempty"`
+	Title          string              `json:"title" binding:"required,min=3"`
+	Description    string              `json:"description" binding:"required,min=3"`
+	InputFormat    string              `json:"input_format" binding:"required,min=1"`
+	OutputFormat   string              `json:"output_format" binding:"required,min=1"`
+	Difficulty     string              `json:"difficulty" binding:"required"`
+	TagIDs         []uint              `json:"tag_ids" binding:"omitempty,max=20,dive,min=1"`
+	Examples       []ProblemExampleDTO `json:"examples" binding:"required,min=1,dive"`
+	Constraints    []string            `json:"constraints"`
+	Hints          []string            `json:"hints"`
+	TimeLimit      float64             `json:"time_limit"`
+	MemoryLimit    int                 `json:"memory_limit"`
 }
 
 type CreateProblemResponse struct {
@@ -76,23 +79,26 @@ type UpdateProblemRequest struct {
 }
 
 type ProblemResponse struct {
-	Track        contenttrack.Track  `json:"track"`
-	ID           int64               `json:"id"`
-	Slug         string              `json:"slug"`
-	Title        string              `json:"title"`
-	Description  string              `json:"description"`
-	InputFormat  string              `json:"input_format"`
-	OutputFormat string              `json:"output_format"`
-	Difficulty   string              `json:"difficulty"`
-	Tags         []TagResponse       `json:"tags,omitempty"`
-	Examples     []ProblemExampleDTO `json:"examples,omitempty"`
-	Constraints  []string            `json:"constraints,omitempty"`
-	Hints        []string            `json:"hints,omitempty"`
-	TimeLimit    float64             `json:"time_limit"`
-	MemoryLimit  int                 `json:"memory_limit"`
-	AuthorID     string              `json:"author_id,omitempty"`
-	IsHidden     bool                `json:"is_hidden,omitempty"`
-	CreatedAt    string              `json:"created_at"`
+	JudgeMode      string              `json:"judge_mode,omitempty"`
+	StarterCode    string              `json:"starter_code,omitempty"`
+	ForbidIncludes bool                `json:"forbid_includes,omitempty"`
+	Track          contenttrack.Track  `json:"track"`
+	ID             int64               `json:"id"`
+	Slug           string              `json:"slug"`
+	Title          string              `json:"title"`
+	Description    string              `json:"description"`
+	InputFormat    string              `json:"input_format"`
+	OutputFormat   string              `json:"output_format"`
+	Difficulty     string              `json:"difficulty"`
+	Tags           []TagResponse       `json:"tags,omitempty"`
+	Examples       []ProblemExampleDTO `json:"examples,omitempty"`
+	Constraints    []string            `json:"constraints,omitempty"`
+	Hints          []string            `json:"hints,omitempty"`
+	TimeLimit      float64             `json:"time_limit"`
+	MemoryLimit    int                 `json:"memory_limit"`
+	AuthorID       string              `json:"author_id,omitempty"`
+	IsHidden       bool                `json:"is_hidden,omitempty"`
+	CreatedAt      string              `json:"created_at"`
 }
 
 type ProblemDetailResponse struct {
@@ -100,18 +106,21 @@ type ProblemDetailResponse struct {
 }
 
 type AdminProblemDetailResponse struct {
-	Track        contenttrack.Track  `json:"track"`
-	ID           int64               `json:"id"`
-	Slug         string              `json:"slug"`
-	Title        string              `json:"title"`
-	Description  string              `json:"description"`
-	InputFormat  string              `json:"input_format"`
-	OutputFormat string              `json:"output_format"`
-	Difficulty   string              `json:"difficulty"`
-	Tags         []TagResponse       `json:"tags"`
-	Examples     []ProblemExampleDTO `json:"examples"`
-	Constraints  []string            `json:"constraints"`
-	Hints        []string            `json:"hints"`
+	JudgeMode      string              `json:"judge_mode,omitempty"`
+	StarterCode    string              `json:"starter_code,omitempty"`
+	ForbidIncludes bool                `json:"forbid_includes,omitempty"`
+	Track          contenttrack.Track  `json:"track"`
+	ID             int64               `json:"id"`
+	Slug           string              `json:"slug"`
+	Title          string              `json:"title"`
+	Description    string              `json:"description"`
+	InputFormat    string              `json:"input_format"`
+	OutputFormat   string              `json:"output_format"`
+	Difficulty     string              `json:"difficulty"`
+	Tags           []TagResponse       `json:"tags"`
+	Examples       []ProblemExampleDTO `json:"examples"`
+	Constraints    []string            `json:"constraints"`
+	Hints          []string            `json:"hints"`
 
 	TimeLimit   float64 `json:"time_limit"`
 	MemoryLimit int     `json:"memory_limit"`

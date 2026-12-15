@@ -82,13 +82,13 @@ func (r *grpcProblemReader) GetProblem(
 	}
 
 	return dto.ProblemMetadata{
-		Track:                track,
-		PremiumAccessChecked: response.GetPremiumAccessChecked(),
-		ID:                   response.GetProblemId(),
-		Title:                response.GetTitle(),
-		Slug:                 response.GetSlug(),
-		TimeLimit:            response.GetTimeLimit(),
-		MemoryLimit:          int(response.GetMemoryLimit()),
+		Track:     track,
+		JudgeMode: response.GetJudgeMode(), ForbidIncludes: response.GetForbidIncludes(), PremiumAccessChecked: response.GetPremiumAccessChecked(),
+		ID:          response.GetProblemId(),
+		Title:       response.GetTitle(),
+		Slug:        response.GetSlug(),
+		TimeLimit:   response.GetTimeLimit(),
+		MemoryLimit: int(response.GetMemoryLimit()),
 	}, nil
 }
 
