@@ -1,6 +1,9 @@
 package runtime
 
 import (
+	"go-judge-system/pkg/rankings"
+	"go-judge-system/pkg/rankings/directory"
+
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -182,12 +185,14 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		defer conn.Close()
 		deps.Submissions = submission.Client{RPC: pb.NewSubmissionAuthorityClient(conn)}
 	}
+	var handles rankings.Directory
 	if addr := os.Getenv("CONTEST_RATING_AUTH_ADDRESS"); addr != "" {
 		conn, err := shared.DialWorkload(addr, os.Getenv("CONTEST_PROBLEM_TLS_DIR"))
 		if err != nil {
 			return err
 		}
 		defer conn.Close()
+		handles = directory.Lookup(authpb.NewRankingDirectoryClient(conn).ContestHandles)
 		reader := accounts.Accounts{Client: authpb.NewRatingAccountsClient(conn)}
 		deps.RatingVisibility = reader
 		if enabled {
@@ -202,6 +207,12 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		ratings = application.NewRatings(store, newID, deps.RatingEligibility)
 	}
 	services := initializeServices(store, newID, deps)
+	if os.Getenv("CONTEST_GLOBAL_RANKING") == "true" {
+		if handles == nil {
+			return errors.New("global ranking requires rating Auth")
+		}
+		services.Board = rankings.Board{Source: store, Directory: handles}
+	}
 	services.Management.WithRelease(release)
 	services.Focus = focus
 	results := services.Results

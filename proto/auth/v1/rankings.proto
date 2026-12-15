@@ -1,0 +1,12 @@
+syntax = "proto3";
+package auth.v1;
+option go_package = "go-judge-system/pkg/pb/auth/v1;authv1";
+import "auth/v1/user_internal.proto";
+
+// Private mTLS only. Each score owner has a distinct method allowlist.
+service RankingDirectory {
+  rpc ContestHandles(RankingCandidates) returns (RankingHandles);
+  rpc LearningHandles(RankingCandidates) returns (RankingHandles);
+}
+message RankingCandidates { repeated string user_ids = 1; }
+message RankingHandles { repeated VisibleIdentity visible = 1; }

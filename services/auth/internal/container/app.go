@@ -8,6 +8,7 @@ import (
 	"go-judge-system/pkg/outbox/kafkasender"
 	"go-judge-system/pkg/schema"
 	"go-judge-system/services/auth/internal/adapter/outbound/persistence/postgres"
+	"go-judge-system/services/auth/internal/application/usecase/user"
 	"gorm.io/gorm"
 	nethttp "net/http"
 	"os"
@@ -25,6 +26,7 @@ import (
 )
 
 type App struct {
+	RankingDirectory   *authgrpc.RankingDirectory
 	followPublications outbox.Store
 	Metrics            *metrics.Server
 	Registry           *metrics.Registry
@@ -49,6 +51,7 @@ func NewApp(cfg *config.Config, router *http.Router, grpcServer *authgrpc.Server
 
 func NewAppWithFollow(cfg *config.Config, router *http.Router, grpcServer *authgrpc.Server, logger *zap.Logger, metricsServer *metrics.Server, registry *metrics.Registry, db *gorm.DB) (*App, error) {
 	app := NewApp(cfg, router, grpcServer, logger, metricsServer, registry)
+	app.RankingDirectory = &authgrpc.RankingDirectory{Reader: user.RankingDirectory{Accounts: postgres.PublicDirectory{DB: db}}}
 	if schema.AuthRuntimeVersion() == 5 {
 		store, err := postgres.FollowPublications(db)
 		if err != nil {

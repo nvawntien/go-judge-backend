@@ -2,6 +2,11 @@
 package container
 
 import (
+	"go-judge-system/pkg/rankings"
+	"go-judge-system/pkg/rankings/transport"
+	"go-judge-system/services/learning/internal/adapter/inbound/http/handler/common"
+	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
+
 	"context"
 	"crypto/tls"
 	"database/sql"
@@ -27,7 +32,8 @@ import (
 // ExpectedSchemaVersion is supplied only after Codex1 allocates the owning
 // migration. No Learning version, listener, certificate or deployment is selected here.
 type Config struct {
-	Catalog outbound.PracticeCatalog
+	Directory rankings.Directory
+	Catalog   outbound.PracticeCatalog
 	// Logger is process-configured. Nil uses shared release logging for embedded callers.
 	Logger                *zap.Logger
 	Metrics               *metrics.Registry
@@ -99,6 +105,13 @@ func NewServer(ctx context.Context, cfg Config, db *sql.DB, revocations auth.Log
 		}
 	default:
 		return nil, errors.New("unsupported Learning schema")
+	}
+	if cfg.Directory != nil {
+		if cfg.ExpectedSchemaVersion != 3 {
+			return nil, errors.New("activity required")
+		}
+		board := rankings.Board{Source: postgres.Scores{DB: db}, Directory: cfg.Directory}
+		transport.Register(handler.Group("/api/v1"), handler.Group("/api/v1/me", private, common.RequireClaims(false)), board, rankings.XP, rankings.Solved)
 	}
 	return &http.Server{Addr: cfg.Addr, Handler: handler, TLSConfig: tlsConfig, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}, nil
 }

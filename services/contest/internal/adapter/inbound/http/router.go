@@ -1,6 +1,9 @@
 package http
 
 import (
+	"go-judge-system/pkg/rankings"
+	"go-judge-system/pkg/rankings/transport"
+
 	"context"
 
 	"github.com/gin-gonic/gin"
@@ -15,6 +18,7 @@ import (
 )
 
 type Services struct {
+	Board          transport.Reader
 	Focus          *application.Focus
 	RatingQueries  *application.RatingQueries
 	Queries        *application.Queries
@@ -52,6 +56,9 @@ func NewRouterWithMetrics(s Services, authenticate gin.HandlerFunc, ready func(c
 	v1.GET("/contest-ratings/users/:user_id/history", ratings.History)
 
 	protected := v1.Group("", requireProtectedAccess(s.ProtectedReady, authenticate), requireCanonicalClaims)
+	if s.Board != nil {
+		transport.Register(v1, protected.Group("/me"), s.Board, rankings.ELO)
+	}
 	protected.GET("/contests/:contest_id/registration", users.GetRegistration)
 	protected.POST("/contests/:contest_id/registrations", users.Register)
 
