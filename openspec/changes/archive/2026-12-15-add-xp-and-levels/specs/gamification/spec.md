@@ -1,3 +1,7 @@
+## Purpose
+
+Show learners how verified practice and Contest participation contribute to XP, levels and consecutive active UTC days while keeping competitive rating separate.
+
 ## ADDED Requirements
 
 ### Requirement: First success awards
