@@ -38,5 +38,5 @@ type CreditTx interface {
 
 // PracticeCatalog verifies publishable material without exposing the content.
 type PracticeCatalog interface {
-	Available(context.Context, domain.Item) (bool, error)
+	Available(context.Context, domain.Item, contenttrack.Track) (bool, error)
 }

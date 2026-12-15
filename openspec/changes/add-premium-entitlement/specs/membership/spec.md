@@ -105,3 +105,23 @@ Problem and Submission SHALL independently require full track access for Run and
 #### Scenario: A legacy caller has no entitlement field
 - **WHEN** an old caller requests a premium exercise
 - **THEN** Problem denies the request even for a staff role and preserves the existing DSA behavior
+
+### Requirement: Matching practice references
+Learning SHALL require each practice reference to belong to the same track as the roadmap and be published. It SHALL accept authenticated evidence of successful ordinary practice on either supported track without awarding duplicate credit.
+
+#### Scenario: A staff member tries to attach a Premium exercise to DSA
+- **WHEN** the staff member submits a roadmap with a cross-track reference
+- **THEN** the owner refuses the reference and Learning saves no updated roadmap
+
+#### Scenario: Accepted Premium practice
+- **WHEN** an approved exercise is solved in ordinary Premium practice and its authoritative fact is delivered twice
+- **THEN** Learning credits the activity once and Contest standings remain unchanged
+
+#### Scenario: A Premium learner loses access to practice submissions
+- **WHEN** the verified Premium term expires
+- **THEN** the learner cannot retrieve restricted submission details, list those submissions or obtain a new stream ticket, and an open paid stream stops sending updates
+
+#### Scenario: Explicit public premium catalog
+- **WHEN** a guest selects the Beyond LeetCode problem track
+- **THEN** only visible published problem identifiers, titles, slugs, track and difficulty are disclosed
+- **AND** a tag predicate cannot reveal private tags through result counts or page contents

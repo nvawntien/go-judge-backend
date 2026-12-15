@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"go-judge-system/pkg/contenttrack"
 	"io"
 	"strconv"
 	"strings"
@@ -78,7 +79,7 @@ func validateJudgedData(raw json.RawMessage) error {
 	}
 	revision, err := strconv.ParseInt(data.AttemptRevision, 10, 64)
 	status := entity.Status(strings.ToUpper(data.Verdict))
-	if !op.CanonicalUUID(data.UserID) || !op.CanonicalUUID(data.AttemptID) || data.SubmissionID <= 0 || data.ProblemID <= 0 || err != nil || revision <= 0 || strconv.FormatInt(revision, 10) != data.AttemptRevision || !entity.IsTerminalStatus(status) || strings.ToLower(string(status)) != data.Verdict || data.Track != "dsa" || !judgedTime(data.SubmittedAt) || !judgedTime(data.CompletedAt) {
+	if !op.CanonicalUUID(data.UserID) || !op.CanonicalUUID(data.AttemptID) || data.SubmissionID <= 0 || data.ProblemID <= 0 || err != nil || revision <= 0 || strconv.FormatInt(revision, 10) != data.AttemptRevision || !entity.IsTerminalStatus(status) || strings.ToLower(string(status)) != data.Verdict || !contenttrack.Track(data.Track).Valid() || !judgedTime(data.SubmittedAt) || !judgedTime(data.CompletedAt) {
 		return outbox.ErrInvalid
 	}
 	if data.ContestID == "" && data.AdmittedAt == "" {
@@ -92,7 +93,7 @@ func validateJudgedData(raw json.RawMessage) error {
 				return outbox.ErrInvalid
 			}
 		}
-	} else if !op.CanonicalUUID(data.ContestID) || !judgedTime(data.AdmittedAt) {
+	} else if data.Track != "dsa" || !op.CanonicalUUID(data.ContestID) || !judgedTime(data.AdmittedAt) {
 		return outbox.ErrInvalid
 	}
 	return nil
@@ -141,7 +142,7 @@ func (r contestJudgedRow) data(submissionID int64, attemptID string) (contestJud
 		Verdict:     strings.ToLower(r.Status),
 	}
 	if r.PracticeTrack != "" {
-		if r.PracticeTrack != "dsa" || r.Status != string(entity.StatusAccepted) || r.OperationID != "" || r.ContestID != "" || r.State != "" || len(r.Admission) != 0 || r.OriginalAttemptID != "" || r.OriginalAttemptRevision != 0 {
+		if !contenttrack.Track(r.PracticeTrack).Valid() || r.Status != string(entity.StatusAccepted) || r.OperationID != "" || r.ContestID != "" || r.State != "" || len(r.Admission) != 0 || r.OriginalAttemptID != "" || r.OriginalAttemptRevision != 0 {
 			return contestJudgedData{}, outbox.ErrInvalid
 		}
 		data.Track = r.PracticeTrack
@@ -224,7 +225,7 @@ func (p *contestJudgedPublisher) PublishJudged(ctx context.Context, submissionID
  s.created_at AS submitted_at,a.updated_at AS completed_at
  FROM submissions s
  LEFT JOIN submission_attempts a ON a.submission_id=s.id AND a.attempt_id=s.current_attempt_id
- WHERE s.id=? AND s.practice_track='dsa' AND s.status=?`, submissionID, entity.StatusAccepted).Scan(&row)
+ WHERE s.id=? AND s.practice_track IN ('dsa','beyond-leetcode') AND s.status=?`, submissionID, entity.StatusAccepted).Scan(&row)
 	}
 	if query.Error != nil {
 		if ctx.Err() != nil {

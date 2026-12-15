@@ -12,6 +12,7 @@ import (
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/submission/internal/application/dto"
 	"go-judge-system/services/submission/internal/domain"
+	"go-judge-system/services/submission/internal/domain/entity"
 )
 
 func TestPremiumAdmissionHasNoExecutionOrDurableEffects(t *testing.T) {
@@ -78,5 +79,26 @@ func TestPremiumPracticeRequiresCurrentSessionAndOwnerCheck(t *testing.T) {
 		if !reader.actor.PremiumUntil.Equal(tc.expiry) {
 			t.Fatal("lost signed expiry")
 		}
+	}
+}
+
+func TestExpiredPracticeHistoryAndTicket(t *testing.T) {
+	track := contenttrack.BeyondLeetcode
+	actor := auth.Claims{UserID: "learner", Role: rbac.RoleUser, PremiumUntil: time.Now().Add(-time.Second)}
+	detail := NewGetSubmissionUseCase(newFakeGetSubmissionRepository(&entity.Submission{ID: 42, UserID: actor.UserID, PracticeTrack: &track, SourceCode: "private"}))
+	_, err := detail.Execute(context.Background(), actor, dto.GetSubmissionRequest{SubmissionID: 42})
+	if !errors.Is(err, domain.ErrSubmissionNotFound) {
+		t.Fatal("expired source returned")
+	}
+	issuer := &fakeIssueTicketService{}
+	tickets := NewIssueSubmissionStreamTicketUseCase(&fakeIssueTicketSnapshotRepository{snapshot: &entity.SubmissionStreamSnapshot{SubmissionID: 42, UserID: actor.UserID, PracticeTrack: &track}}, issuer)
+	_, err = tickets.Execute(context.Background(), actor, dto.IssueSubmissionStreamTicketRequest{SubmissionID: 42})
+	if !errors.Is(err, domain.ErrSubmissionNotFound) || issuer.issueCalls != 0 {
+		t.Fatal("expired ticket issued")
+	}
+	actor.PremiumUntil = time.Now().Add(time.Minute)
+	_, err = tickets.Execute(context.Background(), actor, dto.IssueSubmissionStreamTicketRequest{SubmissionID: 42})
+	if err != nil || issuer.issueCalls != 1 || issuer.deadline != actor.PremiumUntil.Unix() {
+		t.Fatal("missing entitlement deadline")
 	}
 }

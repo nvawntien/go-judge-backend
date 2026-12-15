@@ -38,7 +38,7 @@ func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	if err != nil {
 		return nil, err
 	}
-	submissionRepository := postgres.NewSubmissionRepository(db)
+	submissionRepository := container.ProvideSubmissionRepository(db)
 	transactionManager := postgres.NewTransactionManager(db)
 	outboxRepository := postgres.NewOutboxRepository(db)
 	kafkaConfig := cfg.Kafka

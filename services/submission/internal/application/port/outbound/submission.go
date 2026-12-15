@@ -78,12 +78,13 @@ type SubmissionStreamSnapshotRepository interface {
 }
 
 type ListSubmissionsFilter struct {
-	UserID    *string
-	Status    *string
-	Language  *string
-	ProblemID *int64
-	Limit     int
-	Offset    int
+	IncludePremium bool
+	UserID         *string
+	Status         *string
+	Language       *string
+	ProblemID      *int64
+	Limit          int
+	Offset         int
 }
 
 type ListSubmissionsResult struct {
@@ -135,7 +136,7 @@ type SubmissionCooldownResult struct {
 }
 
 type SubmissionStreamTicketService interface {
-	Issue(userID string, submissionID int64) (ticket string, expiresAt time.Time, err error)
+	Issue(userID string, submissionID int64, accessUntil int64) (ticket string, expiresAt time.Time, err error)
 	Verify(ticket string) (entity.SubmissionStreamTicketClaims, error)
 }
 

@@ -6,6 +6,7 @@ import type { ContentTrack } from '@/lib/types';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AppShell, PageHeading } from '@/components/AppShell';
+import { membershipApi } from '@/features/membership/api';
 import { useAuth } from '@/components/AuthProvider';
 import { EmptyState, ErrorState, Icon } from '@/components/ui';
 import { ApiError, NetworkError, problemApi } from '@/lib/api';
@@ -136,6 +137,28 @@ function ProblemsScreen() {
   const [nonce, setNonce] = useState(0);
 
   const debouncedSearch = useDebounced(search, 350);
+  const [paidActor, setPaidActor] = useState<string | null>(null);
+  useEffect(() => {
+    if (track !== 'beyond-leetcode' || user?.role !== 'user') return;
+    const controller = new AbortController();
+    void membershipApi.me(controller.signal, user.id).then(
+      (term) => {
+        if (!controller.signal.aborted) setPaidActor(term.active ? term.user_id : null);
+      },
+      () => {
+        if (!controller.signal.aborted) setPaidActor(null);
+      },
+    );
+    return () => controller.abort();
+  }, [track, user?.id, user?.role]);
+
+  const fullAccess = user?.role === 'moderator' || user?.role === 'admin' ||
+    (user?.role === 'user' && paidActor === user.id);
+  const destination = (problem: Problem) =>
+    problem.track === 'beyond-leetcode' && !fullAccess
+      ? '/membership'
+      : `/problems/${problem.slug}`;
+
   const { progress } = useProgress(user?.id ?? null);
 
   // Keep the URL shareable without re-triggering the fetch effect.
@@ -558,7 +581,7 @@ function ProblemsScreen() {
                 return (
                   <Link
                     key={problem.id}
-                    href={`/problems/${problem.slug}`}
+                    href={destination(problem)}
                     data-prow="1"
                     data-interactive="true"
                     className="ac-table-row"
@@ -596,7 +619,7 @@ function ProblemsScreen() {
                         transition: 'color .12s',
                       }}
                     >
-                      {problem.title}
+                      {problem.track === 'beyond-leetcode' && !fullAccess ? 'Premium · ' : ''}{problem.title}
                     </span>
                     <ProblemTags tags={problem.tags} limit={DESKTOP_TAG_LIMIT} />
                     <span
@@ -620,7 +643,7 @@ function ProblemsScreen() {
                         justifySelf: 'center',
                       }}
                     >
-                      <LimitValue value={formatTimeLimit(problem.time_limit)} />
+                      <LimitValue value={problem.track === 'beyond-leetcode' ? '—' : formatTimeLimit(problem.time_limit)} />
                     </span>
                     <span
                       style={{
@@ -628,7 +651,7 @@ function ProblemsScreen() {
                         justifySelf: 'center',
                       }}
                     >
-                      <LimitValue value={formatMemoryLimit(problem.memory_limit)} />
+                      <LimitValue value={problem.track === 'beyond-leetcode' ? '—' : formatMemoryLimit(problem.memory_limit)} />
                     </span>
                   </Link>
                 );
@@ -644,7 +667,7 @@ function ProblemsScreen() {
               return (
                 <Link
                   key={problem.id}
-                  href={`/problems/${problem.slug}`}
+                  href={destination(problem)}
                   data-prow="1"
                   data-interactive="true"
                   className="ac-table-row"
@@ -667,7 +690,7 @@ function ProblemsScreen() {
                       title={problem.title}
                       style={{ display: 'block', fontSize: 13.5, fontWeight: 550, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                     >
-                      {problem.title}
+                      {problem.track === 'beyond-leetcode' && !fullAccess ? 'Premium · ' : ''}{problem.title}
                     </span>
                     <span
                       style={{
@@ -692,7 +715,7 @@ function ProblemsScreen() {
                       <span
                         style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--text3)' }}
                       >
-                        #{problem.id} · <LimitValue value={formatTimeLimit(problem.time_limit)} /> · <LimitValue value={formatMemoryLimit(problem.memory_limit)} />
+                        #{problem.id} · <LimitValue value={problem.track === 'beyond-leetcode' ? '—' : formatTimeLimit(problem.time_limit)} /> · <LimitValue value={problem.track === 'beyond-leetcode' ? '—' : formatMemoryLimit(problem.memory_limit)} />
                       </span>
                     </span>
                     <span style={{ display: 'block', marginTop: 5 }}>

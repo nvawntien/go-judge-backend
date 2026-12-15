@@ -188,6 +188,7 @@ beforeEach(() => {
   requests = [];
   commits = [];
 
+  vi.spyOn(problemApi, 'personalBySlug').mockRejectedValue(new ApiError('hidden', 404, 40400));
   vi.spyOn(problemApi, 'bySlug').mockImplementation((slug, signal) => {
     const request = { ...deferred<Problem>(), slug, signal: signal! };
     requests.push(request);
@@ -417,6 +418,31 @@ describe('problem loading across Workspace route changes', () => {
     expect(firstB?.text).not.toContain(message);
     await resolve(requests[1], b);
     expectB();
+  });
+
+  it('removes private statements and editor immediately on logout', async () => {
+    vi.mocked(problemApi.personalBySlug).mockResolvedValueOnce({ ...a, track: 'beyond-leetcode' });
+    await mount();
+    await act(async () => requests[0].reject(new ApiError('private', 404, 40400)));
+    expect(surface().textContent).toContain(a.title);
+    observed.user = null;
+    await view!.rerender(element());
+    expect(surface().textContent).not.toContain(a.title);
+    expect(editor()).toBeNull();
+    expect(problemApi.personalBySlug).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a private response arriving after an account switch', async () => {
+    const late = deferred<Problem>();
+    vi.mocked(problemApi.personalBySlug).mockReturnValueOnce(late.promise);
+    await mount();
+    await act(async () => requests[0].reject(new ApiError('private', 404, 40400)));
+    observed.user = { ...user, id: 'second-learner' };
+    await view!.rerender(element());
+    await act(async () => late.resolve({ ...a, track: 'beyond-leetcode' }));
+    expect(surface().textContent).not.toContain(a.title);
+    expect(surface().textContent).toContain('Problem not found');
+    expect(editor()).toBeNull();
   });
 
   it('keeps the same-slug request, edits and textarea on rerenders and same-ID auth refresh', async () => {

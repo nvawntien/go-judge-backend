@@ -3,7 +3,9 @@ package user
 import (
 	"context"
 	"errors"
+	"go-judge-system/pkg/contenttrack"
 	"strings"
+	"time"
 
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/rbac"
@@ -58,11 +60,15 @@ func (uc *issueSubmissionStreamTicketUseCase) Execute(
 	if snapshot == nil {
 		return dto.IssueSubmissionStreamTicketResponse{}, domain.ErrInternalServer
 	}
-	if snapshot.UserID != claims.UserID {
+	if snapshot.UserID != claims.UserID || !canReadSubmission(snapshot.PracticeTrack, claims, time.Now()) {
 		return dto.IssueSubmissionStreamTicketResponse{}, domain.ErrSubmissionNotFound
 	}
 
-	ticket, expiresAt, err := uc.ticketService.Issue(claims.UserID, snapshot.SubmissionID)
+	var deadline int64
+	if snapshot.PracticeTrack != nil && *snapshot.PracticeTrack == contenttrack.BeyondLeetcode && claims.Role == rbac.RoleUser {
+		deadline = claims.PremiumUntil.Unix()
+	}
+	ticket, expiresAt, err := uc.ticketService.Issue(claims.UserID, snapshot.SubmissionID, deadline)
 	if err != nil {
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			return dto.IssueSubmissionStreamTicketResponse{}, err

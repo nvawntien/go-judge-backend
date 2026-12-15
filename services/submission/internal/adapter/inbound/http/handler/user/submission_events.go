@@ -90,7 +90,7 @@ func (h *SubmissionEventsHandler) Handle(c *gin.Context) {
 		response.HandleError(c, domain.ErrInternalServer)
 		return
 	}
-	if snapshot.UserID != claims.UserID {
+	if snapshot.UserID != claims.UserID || claims.AccessExpired(time.Now()) {
 		response.HandleError(c, domain.ErrSubmissionNotFound)
 		return
 	}
@@ -119,6 +119,15 @@ func (h *SubmissionEventsHandler) Handle(c *gin.Context) {
 		pkglogger.FromContext(c.Request.Context(), h.logger).Info("Stream connection opened", zap.String("event", "sse.connection.opened"))
 	}
 
+	var deadline <-chan time.Time
+	if claims.AccessUntil != 0 {
+		if claims.AccessExpired(time.Now()) {
+			return
+		}
+		timer := time.NewTimer(time.Until(time.Unix(claims.AccessUntil, 0)))
+		defer timer.Stop()
+		deadline = timer.C
+	}
 	currentAttemptID := snapshot.AttemptID
 	snapshotEvent := snapshot.Event()
 	snapshotName := "submission.snapshot"
@@ -142,12 +151,19 @@ func (h *SubmissionEventsHandler) Handle(c *gin.Context) {
 		case <-c.Request.Context().Done():
 			metadata.StreamOutcome = "cancelled"
 			return
+		case <-deadline:
+			metadata.StreamOutcome = "cancelled"
+			return
 		case <-heartbeat.C:
 			if err := writeRawSSE(c.Writer, ": heartbeat\n\n"); err != nil {
 				return
 			}
 			flusher.Flush()
 		case event, ok := <-events:
+			if claims.AccessExpired(time.Now()) {
+				metadata.StreamOutcome = "cancelled"
+				return
+			}
 			if !ok {
 				metadata.StreamOutcome = "shutdown"
 				return

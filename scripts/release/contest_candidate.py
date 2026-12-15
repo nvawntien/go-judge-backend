@@ -11,7 +11,7 @@ import yaml
 
 from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS
 
-LEARNING_GATEWAY_SHA256 = "7d08b8c1bd94020eb2e2e3f6d6d8dbd8d51cb38b4d665aeac4cdb1628c164936"
+LEARNING_GATEWAY_SHA256 = "29d33ac48eb6db21427d221c092d51624bea154d645ea17bad652ad9b585d137"
 
 ROOT = Path(__file__).resolve().parents[2]
 # Generated with Contest, notifications, membership and Quiz moderation.

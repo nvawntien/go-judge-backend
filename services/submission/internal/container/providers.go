@@ -285,7 +285,7 @@ var MiddlewareProviderSet = wire.NewSet(
 )
 
 var OutboundProviderSet = wire.NewSet(
-	postgres.NewSubmissionRepository,
+	ProvideSubmissionRepository,
 	postgres.NewCurrentSubmissionDetailRepository,
 	postgres.NewProfileStatsRepository,
 	postgres.NewSubmissionStreamSnapshotRepository,
@@ -364,4 +364,11 @@ func ProvideMetricsServer(cfg *config.Config, registry *metrics.Registry, observ
 		return kafka.ReadOwnLag(ctx, cfg.Kafka, "judge.submission.results")
 	}})
 	return server
+}
+
+func ProvideSubmissionRepository(db *gorm.DB) outbound.SubmissionRepository {
+	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
+		return postgres.NewSubmissionRepositoryWithPracticeTrack(db)
+	}
+	return postgres.NewSubmissionRepository(db)
 }

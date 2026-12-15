@@ -39,7 +39,7 @@ function PracticeSession({ quizId, client, signedIn }: Required<Props> & { signe
 
   useLayoutEffect(() => {
     const controller = new AbortController();
-    client.read(quizId, controller.signal).then(
+    client.read(quizId, controller.signal, signedIn).then(
       (value) => {
         if (!controller.signal.aborted) {
           setDetail(value);
@@ -61,7 +61,7 @@ function PracticeSession({ quizId, client, signedIn }: Required<Props> & { signe
       controller.abort();
       submission.current?.abort();
     };
-  }, [client, quizId]);
+  }, [client, quizId, signedIn]);
 
   async function submit() {
     if (!signedIn || !detail || selection === null || flight.current || result) return;

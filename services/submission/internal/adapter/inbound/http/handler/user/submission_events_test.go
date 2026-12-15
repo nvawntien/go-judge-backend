@@ -50,7 +50,7 @@ type fakeEventsTicketService struct {
 	calls  int
 }
 
-func (*fakeEventsTicketService) Issue(string, int64) (string, time.Time, error) {
+func (*fakeEventsTicketService) Issue(string, int64, int64) (string, time.Time, error) {
 	return "", time.Time{}, nil
 }
 
@@ -354,4 +354,24 @@ func TestSubmissionEventsHandlerMapsSnapshotRepositoryErrors(t *testing.T) {
 
 func jsonUnmarshal(data []byte, v any) error {
 	return json.Unmarshal(data, v)
+}
+
+func TestPaidStreamClosesAtEntitlementExpiry(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	repo := &fakeEventsSnapshotRepository{snapshot: &entity.SubmissionStreamSnapshot{
+		SubmissionID: 77, UserID: "owner", AttemptID: "attempt-1", Status: entity.StatusJudging,
+	}}
+	ticket := &fakeEventsTicketService{claims: entity.SubmissionStreamTicketClaims{
+		Purpose: entity.SubmissionStreamTicketPurpose, UserID: "owner", SubmissionID: 77, AccessUntil: time.Now().Unix() + 2,
+	}}
+	hub := newFakeEventsHub()
+	recorder := performSubmissionEventsRequest(t, "/events/submissions/77?ticket=opaque", ctx, repo, ticket, hub, config.SSEConfig{AllowedOrigin: "http://localhost:3000", HeartbeatInterval: time.Minute})
+	if ctx.Err() != nil || !ticket.claims.AccessExpired(time.Now()) || hub.unsubscribeCalls.Load() != 1 || !strings.Contains(recorder.Body.String(), "event: submission.snapshot") {
+		t.Fatal("paid stream must close at expiry without waiting for another event or a heartbeat")
+	}
+	replay := performSubmissionEventsRequest(t, "/events/submissions/77?ticket=opaque", ctx, repo, ticket, hub, config.SSEConfig{AllowedOrigin: "http://localhost:3000"})
+	if replay.Code != http.StatusNotFound || strings.Contains(replay.Body.String(), "submission.snapshot") {
+		t.Fatal("expired access disclosed snapshot")
+	}
 }

@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/IBM/sarama"
-	"go-judge-system/pkg/contenttrack"
+
 	"go-judge-system/services/learning/internal/application/port/inbound"
 )
 
@@ -69,7 +69,7 @@ func (v Verified) ConsumeClaim(s sarama.ConsumerGroupSession, c sarama.ConsumerG
 			if err != nil {
 				return err
 			}
-			if f.Success && f.Contest == nil && f.Track == contenttrack.DSA {
+			if f.Success && f.Contest == nil && f.Track.Valid() {
 				after, err = h.scan(s.Context(), topic, read, after)
 				if err != nil {
 					return err

@@ -3,7 +3,9 @@ package user
 import (
 	"context"
 	"errors"
+	"go-judge-system/pkg/contenttrack"
 	"strings"
+	"time"
 
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/rbac"
@@ -53,6 +55,9 @@ func (uc *getSubmissionUseCase) Execute(ctx context.Context, claims auth.Claims,
 		return dto.GetSubmissionResponse{}, domain.ErrInternalServer
 	}
 
+	if !canReadSubmission(submission.PracticeTrack, claims, time.Now()) {
+		return dto.GetSubmissionResponse{}, domain.ErrSubmissionNotFound
+	}
 	var attemptID *string
 	if strings.TrimSpace(submission.CurrentAttemptID) != "" {
 		attemptID = &submission.CurrentAttemptID
@@ -78,4 +83,8 @@ func (uc *getSubmissionUseCase) Execute(ctx context.Context, claims auth.Claims,
 		CreatedAt:       submission.CreatedAt,
 		UpdatedAt:       submission.UpdatedAt,
 	}, nil
+}
+
+func canReadSubmission(track *contenttrack.Track, actor auth.Claims, now time.Time) bool {
+	return track == nil || contenttrack.TrackAccess(*track, actor.Role, actor.PremiumUntil, now) == contenttrack.Full
 }

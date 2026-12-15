@@ -28,7 +28,7 @@ func captureQualifiedQuiz(ctx context.Context, tx *sql.Tx, attempt string) error
  ) INSERT INTO public.quiz_practice_facts(position,attempt_id,event_id,publication_id,digest)
  SELECT next.last_position,a.attempt_id,a.event_id,a.publication_id,sha256(a.payload)
  FROM next CROSS JOIN public.quiz_evaluation_attempts a
- WHERE a.attempt_id=$1 AND a.correct AND a.track='dsa'`, attempt)
+ WHERE a.attempt_id=$1 AND a.correct AND a.track IN ('dsa','beyond-leetcode')`, attempt)
 	if err != nil {
 		return quiz.ErrUnavailable
 	}

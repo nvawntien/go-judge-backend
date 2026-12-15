@@ -27,5 +27,9 @@ service PracticeCatalog {
 message Reference {
   string kind = 1;
   string id = 2;
+  string track = 3; // Empty means legacy DSA.
 }
-message Availability { bool available = 1; }
+message Availability {
+  bool available = 1;
+  string track = 2; // Echo only on a verified match.
+}

@@ -74,7 +74,7 @@ func (uc *listAdminSubmissionsUseCase) Execute(
 		return dto.ListAdminSubmissionsResponse{}, err
 	}
 
-	result, err := uc.submissionRepo.List(ctx, outbound.ListSubmissionsFilter{
+	result, err := uc.submissionRepo.List(ctx, outbound.ListSubmissionsFilter{IncludePremium: true,
 		UserID:    userID,
 		Status:    status,
 		Language:  language,

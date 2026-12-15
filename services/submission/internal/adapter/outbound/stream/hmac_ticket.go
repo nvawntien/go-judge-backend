@@ -39,7 +39,7 @@ func newHMACSubmissionStreamTicketService(
 
 func (s *hmacSubmissionStreamTicketService) Issue(
 	userID string,
-	submissionID int64,
+	submissionID int64, accessUntil int64,
 ) (string, time.Time, error) {
 	userID = strings.TrimSpace(userID)
 	if len(s.secret) == 0 || s.ttl <= 0 || userID == "" || submissionID <= 0 {
@@ -48,8 +48,16 @@ func (s *hmacSubmissionStreamTicketService) Issue(
 
 	issuedAt := s.now().UTC()
 	expiresAt := issuedAt.Add(s.ttl)
+	if accessUntil != 0 {
+		if accessUntil <= issuedAt.Unix() {
+			return "", time.Time{}, domain.ErrExpiredStreamTicket
+		}
+		if end := time.Unix(accessUntil, 0).UTC(); end.Before(expiresAt) {
+			expiresAt = end
+		}
+	}
 	claims := entity.SubmissionStreamTicketClaims{
-		Purpose:      entity.SubmissionStreamTicketPurpose,
+		Purpose: entity.SubmissionStreamTicketPurpose, AccessUntil: accessUntil,
 		UserID:       userID,
 		SubmissionID: submissionID,
 		IssuedAt:     issuedAt,
@@ -101,7 +109,8 @@ func (s *hmacSubmissionStreamTicketService) Verify(
 		!claims.IssuedAt.Before(claims.ExpiresAt) {
 		return entity.SubmissionStreamTicketClaims{}, domain.ErrInvalidStreamTicket
 	}
-	if !s.now().UTC().Before(claims.ExpiresAt) {
+	now := s.now().UTC()
+	if !now.Before(claims.ExpiresAt) || claims.AccessExpired(now) {
 		return entity.SubmissionStreamTicketClaims{}, domain.ErrExpiredStreamTicket
 	}
 

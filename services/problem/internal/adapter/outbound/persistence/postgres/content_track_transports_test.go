@@ -26,6 +26,7 @@ import (
 	userhandler "go-judge-system/services/problem/internal/adapter/inbound/http/handler/user/problem"
 	cacheadapter "go-judge-system/services/problem/internal/adapter/outbound/cache"
 	"go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres"
+	"go-judge-system/services/problem/internal/application/dto"
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	admin "go-judge-system/services/problem/internal/application/usecase/admin/problem"
 	testcase "go-judge-system/services/problem/internal/application/usecase/admin/testcase"
@@ -101,7 +102,27 @@ func testContentTrackTransports(t *testing.T, db *gorm.DB, repo outbound.Problem
 		return string(data)
 	}
 	t.Run("HTTP maps visibility syntax and conflict", func(t *testing.T) {
-		request(t, "GET", "/api/v1/problems?track=beyond-leetcode", "", "", "", 200)
+		requireMutation(t, db.Exec("UPDATE problems SET is_hidden=false WHERE id=26").Error)
+		body := request(t, "GET", "/api/v1/problems?track=beyond-leetcode", "", "", "", 200)
+		var result struct {
+			Data dto.ListProblemsResponse `json:"data"`
+		}
+		requireMutation(t, json.Unmarshal([]byte(body), &result))
+		if result.Data.Total != 1 || len(result.Data.Items) != 1 {
+			t.Fatal("public teaser count")
+		}
+		item := result.Data.Items[0]
+		if item.ID != 26 || item.Title == "" || item.Slug != "fixture-26" || item.Description != "" || item.InputFormat != "" || item.OutputFormat != "" || item.TimeLimit != 0 || item.MemoryLimit != 0 || item.AuthorID != "" || len(item.Tags)+len(item.Examples)+len(item.Hints)+len(item.Constraints) != 0 {
+			t.Fatal("invalid premium teaser projection")
+		}
+		for _, tag := range []string{"graph", "unknown"} {
+			filtered := request(t, "GET", "/api/v1/problems?track=beyond-leetcode&tag_slug="+tag, "", "", "", 200)
+			requireMutation(t, json.Unmarshal([]byte(filtered), &result))
+			if result.Data.Total != 0 || len(result.Data.Items) != 0 {
+				t.Fatal("private tag predicate exposed membership")
+			}
+		}
+		request(t, "GET", "/api/v1/problems/fixture-26", "", "", "", 404)
 		for _, query := range []string{"track=", "track=system-design", "track=dsa&track=dsa", "page=0", "limit=101", "difficulty=Easy"} {
 			request(t, "GET", "/api/v1/problems?"+query, "", "", "", 400)
 		}

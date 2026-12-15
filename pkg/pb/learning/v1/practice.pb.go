@@ -205,6 +205,7 @@ type Reference struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
 	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	Track         string                 `protobuf:"bytes,3,opt,name=track,proto3" json:"track,omitempty"` // Empty means legacy DSA.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -253,9 +254,17 @@ func (x *Reference) GetId() string {
 	return ""
 }
 
+func (x *Reference) GetTrack() string {
+	if x != nil {
+		return x.Track
+	}
+	return ""
+}
+
 type Availability struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Available     bool                   `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`
+	Track         string                 `protobuf:"bytes,2,opt,name=track,proto3" json:"track,omitempty"` // Echo only on a verified match.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -297,6 +306,13 @@ func (x *Availability) GetAvailable() bool {
 	return false
 }
 
+func (x *Availability) GetTrack() string {
+	if x != nil {
+		return x.Track
+	}
+	return ""
+}
+
 var File_learning_v1_practice_proto protoreflect.FileDescriptor
 
 const file_learning_v1_practice_proto_rawDesc = "" +
@@ -314,12 +330,14 @@ const file_learning_v1_practice_proto_rawDesc = "" +
 	"\n" +
 	"attempt_id\x18\x04 \x01(\tR\tattemptId\x12\x14\n" +
 	"\x05value\x18\x05 \x01(\fR\x05value\x12\x16\n" +
-	"\x06digest\x18\x06 \x01(\fR\x06digest\"/\n" +
+	"\x06digest\x18\x06 \x01(\fR\x06digest\"E\n" +
 	"\tReference\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
-	"\x02id\x18\x02 \x01(\tR\x02id\",\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\x12\x14\n" +
+	"\x05track\x18\x03 \x01(\tR\x05track\"B\n" +
 	"\fAvailability\x12\x1c\n" +
-	"\tavailable\x18\x01 \x01(\bR\tavailable2F\n" +
+	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x14\n" +
+	"\x05track\x18\x02 \x01(\tR\x05track2F\n" +
 	"\x0fPracticeHistory\x123\n" +
 	"\x04Read\x12\x18.learning.v1.ReadRequest\x1a\x11.learning.v1.Page2M\n" +
 	"\x0fPracticeCatalog\x12:\n" +

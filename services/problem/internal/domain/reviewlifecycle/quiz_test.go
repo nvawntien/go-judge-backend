@@ -46,7 +46,7 @@ func TestQuizRevisionValidation(t *testing.T) {
 		"malformed content":        func(v *input) { v.content = "1" },
 		"zero revision":            func(v *input) { v.number = 0 },
 		"negative revision":        func(v *input) { v.number = -1 },
-		"premium containment":      func(v *input) { v.track = "beyond-leetcode" },
+		"unknown track":            func(v *input) { v.track = "beyond-leetcode-extra" },
 		"reserved track":           func(v *input) { v.track = "system-design" },
 		"blank question":           func(v *input) { v.question = " \t\n" },
 		"invalid utf8":             func(v *input) { v.question = string([]byte{0xff}) },
