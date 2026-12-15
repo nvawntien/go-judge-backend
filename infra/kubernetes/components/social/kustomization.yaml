@@ -2,6 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 resources:
 - kafka.yaml
+- rankings.yaml
 patches:
 - target:
     kind: Deployment
@@ -177,3 +178,63 @@ patches:
     - op: replace
       path: /template/spec/containers/0/env/16/value
       value: contest-tab-switch-v1
+- target:
+    kind: Deployment
+    name: auth-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: AUTH_RANKING_LEARNING_URI
+        value: 'spiffe://astracode/s2/learning'
+- target:
+    kind: PodTemplate
+    name: approved-auth-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: AUTH_RANKING_LEARNING_URI
+        value: 'spiffe://astracode/s2/learning'
+- target:
+    kind: Deployment
+    name: contest-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: CONTEST_GLOBAL_RANKING
+        value: 'true'
+- target:
+    kind: PodTemplate
+    name: approved-contest-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: CONTEST_GLOBAL_RANKING
+        value: 'true'
+- target:
+    kind: Deployment
+    name: learning-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: LEARNING_RANKING_AUTH_ADDRESS
+        value: 'auth-service.astracode-app.svc:9098'
+- target:
+    kind: PodTemplate
+    name: approved-learning-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: LEARNING_RANKING_AUTH_ADDRESS
+        value: 'auth-service.astracode-app.svc:9098'

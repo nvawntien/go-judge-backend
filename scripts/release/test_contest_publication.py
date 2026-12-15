@@ -147,6 +147,10 @@ class ContestPublication(unittest.TestCase):
                 self.assertFalse(gitops.select(Path(tmp), record, self.sha))
 
             self.assertEqual("NEXT_PUBLIC_FOLLOW_ENABLED=true" in plan["website"]["extra_args"], profile == 8)
+            gateway = payload["environments"]["s2"]["files"]["envoy"]["envoy.yaml"]
+            for audience in ("", "me/"):
+                for metric in ("elo", "xp", "solved"):
+                    self.assertEqual(f"/api/v1/{audience}leaderboards/{metric}" in gateway, profile == 8)
             if profile == 8:
                 self.assertEqual(versions, dict(policy.V7_VERSIONS, auth=5, notification=7, contest=3))
                 with self.assertRaises(policy.Refused):
