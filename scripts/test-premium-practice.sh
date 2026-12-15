@@ -40,7 +40,7 @@ migrate problem review_lifecycle_test
 docker --context default cp "$work/review.test" "$fixture:/tmp/review.test"
 docker --context default exec -u postgres -e ASTRACODE_PREMIUM_QUIZ_SQL=1 \
   -e ASTRACODE_REVIEW_LIFECYCLE_SQL=1 -e ASTRACODE_REVIEW_LIFECYCLE_TEST_PGPORT=5432 \
-  "$fixture" /tmp/review.test -test.run '^(TestPremiumQuizPostgres|TestQuizAdmissionPostgres|TestCodingPrecheckPostgres|TestCodingAdmissionRejectsStalePostgres|TestReferenceSealPostgres)$' -test.v
+  "$fixture" /tmp/review.test -test.run '^(TestPremiumQuizPostgres|TestQuizAdmissionPostgres|TestCodingPrecheckPostgres|TestCodingAdmissionRejectsStalePostgres|TestReferenceSealPostgres|TestInterviewAdmissionPostgres)$' -test.v
 sql review_lifecycle_test <<'SQL'
 SET ROLE problem_fixture;
 INSERT INTO problems(title_slug,title,description,difficulty,time_limit,memory_limit,author_id,track)

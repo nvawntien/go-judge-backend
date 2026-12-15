@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeading } from '@/components/AppShell';
 import { AdminProblemForm } from '@/components/admin/AdminProblemForm';
 import { AdminDialog, adminCard } from '@/components/admin/AdminStates';
+import { InterviewReview } from '@/components/contributions/InterviewReview';
 import { TestcaseManager } from '@/components/admin/TestcaseManager';
 import { useToast } from '@/components/ToastProvider';
 import { ErrorState, SkeletonBar, buttonStyles } from '@/components/ui';
@@ -142,6 +143,11 @@ export default function ContributionDetailPage() {
           setProblem(await contributionProblemApi.getOwn(problemId));
         }}
       />
+      {process.env.NEXT_PUBLIC_CODING_REFERENCE === 'true' &&
+        problem.testcase.has_testcase &&
+        problem.tags.some((tag) => tag.slug.startsWith('company-')) && (
+          <InterviewReview key={problemId} problemId={problemId} />
+        )}
       {confirmDelete && (
         <AdminDialog title="Delete this draft?" onClose={() => !deleting && setConfirmDelete(false)}>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>

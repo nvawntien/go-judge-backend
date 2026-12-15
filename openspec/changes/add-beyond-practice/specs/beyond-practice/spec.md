@@ -69,3 +69,9 @@ Problem SHALL publish an admitted coding draft only through the assigned staff r
 - **WHEN** a moderator approves a Beyond exercise with a valid reference receipt
 - **THEN** only the approved revision becomes visible through the existing track access checks
 - **AND** the reference solution and hidden testcase material remain private
+
+#### Scenario: Submit an interview exercise
+- **WHEN** an eligible authenticated author submits a hidden company-tagged exercise and reference program
+- **THEN** the owner records one frozen review with its own attempt and returns only its identifier
+- **AND** retries with the same command and payload recover the review without another execution
+- **AND** another author, a reused command with changed source or a stale snapshot cannot create a review

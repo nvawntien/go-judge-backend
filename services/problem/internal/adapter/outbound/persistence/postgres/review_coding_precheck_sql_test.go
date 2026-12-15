@@ -296,3 +296,77 @@ FROM problems p JOIN review_contents c ON c.problem_id=p.id WHERE p.id=$1`, f.pr
 		t.Fatal("missing public approval", err)
 	}
 }
+
+type packageFixture struct{ calls int }
+
+func (f *packageFixture) PackageSHA256(_ context.Context, key string) (string, error) {
+	f.calls++
+	if !strings.HasPrefix(key, "problems/") {
+		return "", errors.New("unexpected object")
+	}
+	return strings.Repeat("c", 64), nil
+}
+
+func TestInterviewAdmissionPostgres(t *testing.T) {
+	db := reviewPublicationSQLDatabase(t)
+	ctx := context.Background()
+	actor := community.Actor{ID: uuid.NewString(), Role: rbac.RoleUser}
+	content := uuid.NewString()
+	var id, tag int64
+	var now time.Time
+	if err := db.QueryRow(`INSERT INTO problems(title_slug,title,description,difficulty,time_limit,memory_limit,author_id,is_hidden)
+ VALUES($1,'Interview','Private statement','easy',1,128,$2,true) RETURNING id,clock_timestamp()`, "candidate-"+content, actor.ID).Scan(&id, &now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO review_contents(id,kind,problem_id,author_id,track) VALUES($1,'problem',$2,$3,'dsa')`, content, id, actor.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO test_cases(problem_id,zip_object_key,test_count,version) VALUES($1,$2,1,1)`, id, "problems/"+content); err != nil {
+		t.Fatal(err)
+	}
+	store, err := NewCodingAdmissions(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	obs := quizObservationFixture{at: now.Add(-time.Second)}
+	hashes := &packageFixture{}
+	use := community.CodingAuthoring{Drafts: store, Packages: hashes, Accounts: obs, Solves: obs, Now: func() time.Time { return now }}
+	request := community.CodingRequest{ProblemID: id, CommandID: uuid.NewString(), Language: "GO", Source: "package main"}
+	if _, err := use.Submit(ctx, actor, request); !errors.Is(err, d.ErrConflict) {
+		t.Fatal("untagged", err)
+	}
+	if err = db.QueryRow(`INSERT INTO tags(name,slug,description) VALUES($1,$2,'Synthetic attribution') RETURNING id`, content, "company-"+content).Scan(&tag); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec("INSERT INTO problem_tags(problem_id,tag_id) VALUES($1,$2)", id, tag); err != nil {
+		t.Fatal(err)
+	}
+	other := actor
+	other.ID = uuid.NewString()
+	if _, err := use.Submit(ctx, other, request); err == nil || hashes.calls != 0 {
+		t.Fatal("foreign package access", err)
+	}
+	out, err := use.Submit(ctx, actor, request)
+	if err != nil {
+		t.Fatal("admit", err)
+	}
+	use.Accounts = nil
+	if again, err := use.Submit(ctx, actor, request); err != nil || again != out || hashes.calls != 1 {
+		t.Fatal("replay", err)
+	}
+	request.Source += " "
+	if _, err := use.Submit(ctx, actor, request); !errors.Is(err, d.ErrConflict) {
+		t.Fatal("changed payload", err)
+	}
+	if hashes.calls != 1 {
+		t.Fatal("re-read after conflict")
+	}
+	checks, err := NewCodingCompletions(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	work, err := checks.ClaimReference(ctx)
+	if err != nil || work == nil || work.Binding.ReviewID != out.ID || work.Source != "package main" {
+		t.Fatal("dispatch", err)
+	}
+}

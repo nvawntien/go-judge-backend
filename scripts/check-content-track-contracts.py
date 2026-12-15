@@ -41,7 +41,7 @@ for path in paths:
         assert Draft202012Validator(schemas[name]).is_valid(value) == expected, (path, name)
         assertions += 1
     operations = [operation for methods in document['paths'].values() for operation in methods.values()]
-    expected_operations = 25 if path == paths[0] else 15
+    expected_operations = 26 if path == paths[0] else 15
     assert len(operations) == len({operation['operationId'] for operation in operations}) == expected_operations
     for operation in operations:
         assert not operation['security'] or operation['security'] == [

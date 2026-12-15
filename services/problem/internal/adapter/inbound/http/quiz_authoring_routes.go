@@ -19,3 +19,11 @@ func (r *Router) RegisterQuizAuthoringRoutes(h *review.QuizAuthoringHandler) err
 	group.POST("/:quiz_id/reviews", h.SubmitReview)
 	return nil
 }
+
+func (r *Router) RegisterCodingRoutes(h *review.CodingHandler) error {
+	if r == nil || r.engine == nil || r.authMiddleware == nil || h == nil || h.Service == nil {
+		return errors.New("coding review dependencies unavailable")
+	}
+	r.engine.POST("/api/v1/admin/problems/:problem_id/reviews", func(c *gin.Context) { c.Header("Cache-Control", "no-store"); c.Next() }, r.authMiddleware, h.Submit)
+	return nil
+}

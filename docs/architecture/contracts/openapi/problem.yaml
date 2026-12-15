@@ -935,6 +935,91 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+  /api/v1/admin/problems/{problem_id}/reviews:
+    post:
+      operationId: submitInterviewExercise
+      description: >-
+        Eligible current author of a hidden exercise with an active company tag and package.
+        Paid package management requires staff. Retry an uncertain response only with the exact
+        same command and payload. Returns an admission reference only. The reference program
+        is private and never included in a response. Maximum 262144 UTF-8 source bytes and
+        524288 request bytes. The private Judge determines review readiness asynchronously.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema: {type: integer, minimum: 1, format: int64}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [command_id, language, source]
+              properties:
+                command_id:
+                  $ref: '#/components/schemas/CommunityQuizUUID'
+                language:
+                  type: string
+                  enum: [GO, CPP, JAVA, PYTHON]
+                source: {type: string, minLength: 1, maxLength: 262144}
+      responses:
+        '200':
+          description: Review admitted
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityQuizReviewSubmitted'
+        '400':
+          description: Invalid input
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Authentication required
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Ineligible contributor
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '409':
+          description: Unavailable draft or conflicting command
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '503':
+          description: Unconfirmed admission
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /api/v1/admin/problems/{problem_id}/testcases:
     get:
       operationId: getTestcaseMetadata
