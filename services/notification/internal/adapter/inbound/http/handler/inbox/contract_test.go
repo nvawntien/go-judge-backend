@@ -151,6 +151,7 @@ func TestInboxFrozenRESTConformance(t *testing.T) {
 					kind entity.Kind
 					ref  entity.Reference
 				}{
+					{entity.UserFollowed, entity.Reference{}},
 					{entity.PrecheckFailed, entity.Reference{ContentKind: "problem", Subject: "7", ReviewID: uuid.New()}},
 					{entity.ModerationApproved, entity.Reference{ContentKind: "quiz", Subject: uuid.NewString(), ReviewID: uuid.New(), DecisionID: uuid.New()}},
 					{entity.ModerationChangesRequested, entity.Reference{ContentKind: "problem", Subject: "42", ReviewID: uuid.New(), DecisionID: uuid.New()}},
@@ -204,5 +205,30 @@ func TestInboxFrozenRESTConformance(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestFollowRESTReferenceIsolation(t *testing.T) {
+	f := loadFrozenREST(t, "notification-rest")
+	schema := f.schema(t, map[string]any{"schema": map[string]any{"$ref": "#/components/schemas/Notification"}})
+	item := map[string]any{"id": uuid.NewString(), "kind": "user_followed", "reference": map[string]any{}, "occurred_at": "2026-12-06T02:00:00Z", "created_at": "2026-12-06T02:00:01Z", "read_at": nil}
+	if err := schema.Validate(item); err != nil {
+		t.Fatal(err)
+	}
+	for _, ref := range []map[string]any{{"follower_id": uuid.NewString()}, {"local_date": "2026-12-06", "problem_count": 1, "quiz_count": 1}} {
+		item["reference"] = ref
+		if schema.Validate(item) == nil {
+			t.Fatal("follow accepted nonempty reference")
+		}
+	}
+	item["reference"] = map[string]any{}
+	item["reason_category"] = "quality"
+	if schema.Validate(item) == nil {
+		t.Fatal("follow accepted moderation reason")
+	}
+	delete(item, "reason_category")
+	item["kind"] = "moderator_digest"
+	if schema.Validate(item) == nil {
+		t.Fatal("digest accepted empty reference")
 	}
 }

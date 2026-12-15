@@ -5,7 +5,7 @@
 export type NotificationVersion = string;
 
 /**
- * Approved notification kinds in `notification-rest-r1`.
+ * Supported notification kinds in `notification-rest-r2`.
  */
 export type NotificationKind =
   | 'user_followed'

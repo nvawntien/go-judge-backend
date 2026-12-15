@@ -23,7 +23,7 @@ type InboxPageDTO struct {
 	UnreadCount int64             `json:"unread_count"`
 }
 
-// NotificationDTO matches the OpenAPI r1 Notification schema.
+// NotificationDTO matches the OpenAPI r2 Notification schema.
 type NotificationDTO struct {
 	ID             string  `json:"id"`
 	Kind           string  `json:"kind"`

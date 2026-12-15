@@ -12,4 +12,4 @@ Add follow and unfollow, accessible paged public lists, signed-in viewer state a
 None. Public identity and Inbox privacy remain in effect.
 
 ## Impact
-Auth database, handler and website. Additive Envoy and Auth event contract. Authentication, outbox and Notification intake remain mandatory. Managed activation needs scoped grants.
+Auth database, handler and website. Additive Envoy and Auth event contract. **BREAKING** Inbox response enum extension for closed readers. Authentication, outbox and Notification intake remain mandatory. Managed activation needs scoped grants.
