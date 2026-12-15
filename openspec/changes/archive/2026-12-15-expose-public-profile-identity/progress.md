@@ -16,3 +16,5 @@
 
 ## Next action
 - Publish small develop PR with focused exact-head review and handoff data.id to Codex1/Codex3 through129. No new backend endpoint or rating-visibility relaxation.
+
+Merged in #185 at 35438f7c. The public rating client now consumes profile.id. S2 verified the public rating and statistics after reload on release 431a67e9.
