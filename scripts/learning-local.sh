@@ -4,14 +4,25 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 d=environment/.learning
 project=learning
+schema=2
 web_port=3100
 if [[ ${1:-} == prepare-premium || -e $d/migrations/submission/00004_practice_tracks.sql ]]; then
   project=learning-premium
   web_port=3200
 fi
+if [[ ${1:-} == prepare-activity || -e $d/migrations/learning/00003_activity.sql ]]; then
+  project=learning-activity
+  web_port=3300
+  schema=3
+  if [[ ${1:-} == prepare-activity && -e $d/owner.env && ! -e $d/migrations/learning/00003_activity.sql ]] ||
+     [[ ${1:-} == prepare-premium || ${1:-} == prepare ]]; then
+    echo "Use a fresh worktree for the activity fixture." >&2
+    exit 1
+  fi
+fi
 mkdir -p "$d"
 chmod 700 "$d"
-if [[ ${1:-} == prepare || ${1:-} == prepare-premium ]]; then
+if [[ ${1:-} == prepare || ${1:-} == prepare-premium || ${1:-} == prepare-activity ]]; then
   if [[ $1 == prepare-premium && -e $d/owner.env && ! -e $d/migrations/submission/00004_practice_tracks.sql ]]; then
     echo "Use a fresh worktree for the Premium fixture." >&2
     exit 1
@@ -50,7 +61,7 @@ LEARNING_GATEWAY_URI=spiffe://astracode.local/gateway
 LEARNING_TLS_CERT_FILE=/run/practice/cert.pem
 LEARNING_TLS_KEY_FILE=/run/practice/key.pem
 LEARNING_CLIENT_CA_FILE=/run/practice/ca.pem
-LEARNING_SCHEMA_VERSION=2
+LEARNING_SCHEMA_VERSION=$schema
 LEARNING_PRACTICE_TLS_DIR=/run/practice
 LEARNING_SUBMISSION_HISTORY=submission-service:9100
 LEARNING_QUIZ_HISTORY=problem-service:9100
@@ -97,7 +108,12 @@ SQL
       cp services/"$service"/migrations-learning/*.sql "$d/migrations/$service/"
     fi
   done
-  if [[ $1 == prepare-premium ]]; then
+  if [[ $1 == prepare-activity ]]; then
+    for service in problem learning; do
+      cp services/"$service"/migrations-gamification/*.sql "$d/migrations/$service/"
+    done
+  fi
+  if [[ $1 == prepare-premium || $1 == prepare-activity ]]; then
     for service in problem submission; do
       cp services/"$service"/migrations-premium/*.sql "$d/migrations/$service/"
     done
@@ -119,11 +135,15 @@ services=base['services']
 for service in services.values():
     service.pop('container_name',None)
     service.pop('ports',None)
-if sys.argv[2] == 'prepare-premium':
+if sys.argv[2] in ('prepare-premium','prepare-activity'):
     for name in ('problem-service', 'submission-service'):
         services[name].setdefault('environment', {})['PREMIUM_PRACTICE_ENABLED'] = 'true'
-services['envoy']['ports']=['127.0.0.1:8280:8080' if sys.argv[2] == 'prepare-premium' else '127.0.0.1:8180:8080']
-services['mailhog']['ports']=['127.0.0.1:8225:8025' if sys.argv[2] == 'prepare-premium' else '127.0.0.1:8125:8025']
+if sys.argv[2] == 'prepare-activity':
+    services['problem-service']['environment']['QUIZ_DIFFICULTY_ENABLED'] = 'true'
+    services['submission-service']['environment']['LEARNING_CONTEST_ACTIVITY_ENABLED'] = 'true'
+offset = {'prepare': 0, 'prepare-premium': 100, 'prepare-activity': 200}[sys.argv[2]]
+services['envoy']['ports']=[f'127.0.0.1:{8180+offset}:8080']
+services['mailhog']['ports']=[f'127.0.0.1:{8125+offset}:8025']
 with open(sys.argv[1]+'/base.yml','w') as out:
     yaml.safe_dump(base,out)
 PY
@@ -142,6 +162,12 @@ GRANT INSERT ON learning_practice_event_receipts,learning_node_completions TO le
 GRANT INSERT(roadmap_id,node_id),UPDATE(retired) ON learning_node_identities TO learning_runtime;
 GRANT INSERT,UPDATE ON outbox_registry_versions,outbox_streams,outbox_facts,outbox_publications,outbox_recovery_actions TO learning_runtime;
 SQL
+  if [[ $schema == 3 ]]; then
+    "${compose[@]}" exec -T postgres sh -ec 'exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d learning_db' <<'SQL'
+GRANT INSERT ON learning_activity_receipts,learning_active_days,learning_first_awards TO learning_runtime;
+GRANT UPDATE(owner,event_id) ON learning_first_awards TO learning_runtime;
+SQL
+  fi
   exec "${compose[@]}" up -d --wait envoy judge-worker
 fi
 exec "${compose[@]}" "$@"

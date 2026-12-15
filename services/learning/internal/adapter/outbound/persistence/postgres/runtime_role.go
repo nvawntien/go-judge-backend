@@ -36,3 +36,22 @@ func VerifyRuntimeRole(ctx context.Context, db *sql.DB) error {
 	}
 	return nil
 }
+
+// VerifyActivityRole admits append-only evidence. Late events may change
+// only the owner receipt referenced by a first award.
+func VerifyActivityRole(ctx context.Context, db *sql.DB) error {
+	var safe bool
+	err := db.QueryRowContext(ctx, `WITH required(rel) AS (VALUES
+ ('public.learning_activity_receipts'::regclass),('public.learning_first_awards'::regclass),('public.learning_active_days'::regclass))
+ SELECT bool_and(has_table_privilege(current_user,rel,'SELECT') AND has_table_privilege(current_user,rel,'INSERT')
+ AND NOT has_table_privilege(current_user,rel,'DELETE,UPDATE,REFERENCES,TRIGGER,TRUNCATE')
+ AND NOT has_any_column_privilege(current_user,rel,'REFERENCES')
+ AND NOT EXISTS (SELECT FROM pg_attribute a WHERE a.attrelid=rel AND a.attnum>0 AND NOT a.attisdropped
+ AND has_column_privilege(current_user,rel,a.attnum,'UPDATE') IS DISTINCT FROM
+ (rel='public.learning_first_awards'::regclass AND a.attname IN ('owner','event_id'))))
+ FROM required`).Scan(&safe)
+	if err != nil || !safe {
+		return errors.New("Learning activity grants unavailable or excessive")
+	}
+	return nil
+}

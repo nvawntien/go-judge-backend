@@ -147,7 +147,23 @@ const path = (personal: boolean, id: string, node?: string) => {
 };
 
 /** NON-BREAKING learner operations, Codex4 PR15145873510 formal OpenAPI. */
+export interface Achievements {
+  xp: number;
+  level: number;
+  current_streak: number;
+  longest_streak: number;
+}
+
 export const learningApi = {
+  async achievements(options: LearningRequest): Promise<Achievements> {
+    const data = object(await apiRequest<unknown>('/api/v1/me/learning/achievements', options));
+    const xp = count(data.xp);
+    const level = count(data.level);
+    const current = count(data.current_streak);
+    const longest = count(data.longest_streak);
+    if (level < 1 || longest < current) return invalid();
+    return { xp, level, current_streak: current, longest_streak: longest };
+  },
   async catalog(
     personal: boolean,
     track: string,

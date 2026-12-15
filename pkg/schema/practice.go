@@ -21,7 +21,16 @@ func practiceVersion(base, learning, premium int) int {
 }
 
 func ProblemRuntimeVersion() int {
-	return practiceVersion(ProblemVersion, 10, 12)
+	version := practiceVersion(ProblemVersion, 10, 12)
+	switch os.Getenv("QUIZ_DIFFICULTY_ENABLED") {
+	case "", "false":
+		return version
+	case "true":
+		if version == 12 {
+			return 13
+		}
+	}
+	return -1
 }
 
 func SubmissionRuntimeVersion() int {

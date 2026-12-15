@@ -287,3 +287,20 @@ func TestQuizEvaluationEventPrivacyCorrelationAndRegistryIsolation(t *testing.T)
 		t.Fatal("moderation registry changed")
 	}
 }
+
+func TestQuizCatalogOwnerClassification(t *testing.T) {
+	f := newQuizEvaluationMock(t)
+	reader := NewGradedQuizReader(f.store)
+	for _, want := range []string{"", "medium"} {
+		f.expectCurrent()
+		rows := sqlmock.NewRows([]string{"difficulty"})
+		if want != "" {
+			rows.AddRow(want)
+		}
+		f.mock.ExpectQuery(regexp.QuoteMeta(quizGradeSQL)).WithArgs(f.quizID).WillReturnRows(rows)
+		s, err := reader.Current(context.Background(), f.quizID)
+		if err != nil || s.Difficulty != want || !s.Published {
+			t.Fatal("incorrect grade", err)
+		}
+	}
+}

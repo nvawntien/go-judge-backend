@@ -9,8 +9,9 @@ import requests
 root = Path("environment/.learning")
 accounts = root / "accounts.json"
 premium = (root / "migrations/submission/00004_practice_tracks.sql").is_file()
-api = "http://127.0.0.1:%d/api/v1" % (8280 if premium else 8180)
-mail_url = "http://127.0.0.1:%d/api/v2/messages" % (8225 if premium else 8125)
+activity = (root / "migrations/learning/00003_activity.sql").is_file()
+api = "http://127.0.0.1:%d/api/v1" % (8380 if activity else 8280 if premium else 8180)
+mail_url = "http://127.0.0.1:%d/api/v2/messages" % (8325 if activity else 8225 if premium else 8125)
 session = requests.Session()
 session.trust_env = False
 

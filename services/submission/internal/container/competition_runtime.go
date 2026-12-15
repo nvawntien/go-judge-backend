@@ -10,6 +10,7 @@ import (
 	"go-judge-system/pkg/practicehistory"
 	in "go-judge-system/services/submission/internal/adapter/inbound/grpc"
 	"go-judge-system/services/submission/internal/adapter/outbound/competition"
+	"go-judge-system/services/submission/internal/adapter/outbound/persistence/postgres"
 	"go-judge-system/services/submission/internal/application/port/inbound/user"
 	"go-judge-system/services/submission/internal/application/port/outbound"
 	"google.golang.org/grpc"
@@ -36,7 +37,7 @@ func (r *Runtime) Run() error {
 		if err != nil {
 			return err
 		}
-		stop, err := practicehistory.Serve(os.Getenv("LEARNING_HISTORY_LISTEN"), tlsDir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), graph.History.ReadQualifiedPracticeFacts)
+		stop, err := serveHistory(tlsDir, graph.History)
 		if err != nil {
 			return err
 		}
@@ -82,7 +83,7 @@ func (r *Runtime) Run() error {
 		if graph.History == nil {
 			return errors.New("practice history unavailable")
 		}
-		stopHistory, err := practicehistory.Serve(os.Getenv("LEARNING_HISTORY_LISTEN"), tlsDir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), graph.History.ReadQualifiedPracticeFacts)
+		stopHistory, err := serveHistory(tlsDir, graph.History)
 		if err != nil {
 			return err
 		}
@@ -97,3 +98,18 @@ func (r *Runtime) Run() error {
 	return r.App.Run()
 }
 func ServeJudgedSender() error { return kafkasender.Serve() }
+
+func serveHistory(dir string, h *postgres.PracticeHistory) (func(), error) {
+	if h == nil {
+		return nil, errors.New("practice history unavailable")
+	}
+	addr, caller := os.Getenv("LEARNING_HISTORY_LISTEN"), os.Getenv("LEARNING_HISTORY_CALLER_URI")
+	switch os.Getenv("LEARNING_CONTEST_ACTIVITY_ENABLED") {
+	case "", "false":
+		return practicehistory.Serve(addr, dir, caller, h.ReadQualifiedPracticeFacts)
+	case "true":
+		return practicehistory.ServeSubmission(addr, dir, caller, h.ReadQualifiedPracticeFacts, h.ReadContestActivity)
+	default:
+		return nil, errors.New("invalid Learning activity setting")
+	}
+}

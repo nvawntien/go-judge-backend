@@ -23,6 +23,7 @@ type ReadPage = practicehistory.ReadPage
 // Handler must only be bound to an authenticated group with exclusive owner
 // write ACLs. Topic/source matching does not authenticate a broker.
 type Handler struct {
+	Activity          inbound.PracticeActivity
 	Projection        inbound.PracticeUseCase
 	SubmissionHistory ReadPage
 }
@@ -116,7 +117,20 @@ func (h *Handler) apply(ctx context.Context, topic string, key, value []byte, ro
 	}
 	bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	return h.Projection.Consume(bounded, evidence(f, value))
+	ev := evidence(f, value)
+	if err := h.Projection.Consume(bounded, ev); err != nil {
+		return err
+	}
+	// Only verified owner history can award. The cursor advances after both
+	// idempotent writes, including when practice already has a receipt on retry.
+	if row != nil && h.Activity != nil {
+		at := f.Time
+		if topic == SubmissionTopic {
+			at = f.CompletedAt
+		}
+		return h.Activity.RecordSuccess(bounded, ev, f.Track, at)
+	}
+	return nil
 }
 func evidence(f Fact, value []byte) dto.Evidence {
 	return dto.Evidence{Source: f.Source, EventID: f.EventID, AttemptID: f.AttemptID, UserID: f.UserID, Item: f.Item, Digest: sha256.Sum256(value), Qualified: f.Success && f.Contest == nil && f.Track.Valid()}

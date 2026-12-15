@@ -53,11 +53,11 @@ func LoadProcessConfig(getenv func(string) string) (ProcessConfig, error) {
 	}
 	raw := getenv("LEARNING_SCHEMA_VERSION")
 	version, err := strconv.Atoi(raw)
-	if err != nil || (version != 1 && version != 2) || strconv.Itoa(version) != raw {
+	if err != nil || (version != 1 && version != 2 && version != 3) || strconv.Itoa(version) != raw {
 		return ProcessConfig{}, errors.New("allocated LEARNING_SCHEMA_VERSION is required")
 	}
 	c.Server.ExpectedSchemaVersion = version
-	if version == 2 {
+	if version >= 2 {
 		c.PracticeTLS = getenv("LEARNING_PRACTICE_TLS_DIR")
 		c.Submission = getenv("LEARNING_SUBMISSION_HISTORY")
 		c.Quiz = getenv("LEARNING_QUIZ_HISTORY")
@@ -192,7 +192,7 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	if c.Server.Metrics == nil {
 		c.Server.Metrics = metrics.New("learning-service")
 	}
-	if c.Server.ExpectedSchemaVersion == 2 {
+	if c.Server.ExpectedSchemaVersion >= 2 {
 		owner, err := rpc.DialWorkload(c.Quiz, c.PracticeTLS)
 		if err != nil {
 			return err
@@ -204,12 +204,21 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	if err != nil {
 		return err
 	}
-	if err = postgres.VerifyRuntimeRole(startup, db); err != nil {
+	verifyRole := func(ctx context.Context) error {
+		if err := postgres.VerifyRuntimeRole(ctx, db); err != nil {
+			return err
+		}
+		if c.Server.ExpectedSchemaVersion == 3 {
+			return postgres.VerifyActivityRole(ctx, db)
+		}
+		return nil
+	}
+	if err = verifyRole(startup); err != nil {
 		return err
 	}
 	warm := make(chan struct{})
 	ready := func(check context.Context) error {
-		if c.Server.ExpectedSchemaVersion == 2 {
+		if c.Server.ExpectedSchemaVersion >= 2 {
 			select {
 			case <-warm:
 			default:
@@ -219,7 +228,7 @@ func Run(ctx context.Context, c ProcessConfig) error {
 		if err := schema.VerifyVersion(check, db, "learning_db", c.Server.ExpectedSchemaVersion); err != nil {
 			return err
 		}
-		if err := postgres.VerifyRuntimeRole(check, db); err != nil {
+		if err := verifyRole(check); err != nil {
 			return err
 		}
 		return cache.Ping(check).Err()
@@ -244,7 +253,7 @@ func Run(ctx context.Context, c ProcessConfig) error {
 	count := 2
 	workers, shutdown := context.WithCancel(ctx)
 	defer shutdown()
-	if c.Server.ExpectedSchemaVersion == 2 {
+	if c.Server.ExpectedSchemaVersion >= 2 {
 		count++
 		go func() { done <- runPractice(workers, c, db, warm) }()
 	}

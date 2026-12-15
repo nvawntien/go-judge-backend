@@ -205,7 +205,8 @@ type Reference struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
 	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
-	Track         string                 `protobuf:"bytes,3,opt,name=track,proto3" json:"track,omitempty"` // Empty means legacy DSA.
+	Track         string                 `protobuf:"bytes,3,opt,name=track,proto3" json:"track,omitempty"`                          // Empty means legacy DSA.
+	ContestId     string                 `protobuf:"bytes,4,opt,name=contest_id,json=contestId,proto3" json:"contest_id,omitempty"` // Only for contest-problem difficulty, never practice availability.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -261,10 +262,18 @@ func (x *Reference) GetTrack() string {
 	return ""
 }
 
+func (x *Reference) GetContestId() string {
+	if x != nil {
+		return x.ContestId
+	}
+	return ""
+}
+
 type Availability struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Available     bool                   `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`
-	Track         string                 `protobuf:"bytes,2,opt,name=track,proto3" json:"track,omitempty"` // Echo only on a verified match.
+	Track         string                 `protobuf:"bytes,2,opt,name=track,proto3" json:"track,omitempty"`           // Echo only on a verified match.
+	Difficulty    string                 `protobuf:"bytes,3,opt,name=difficulty,proto3" json:"difficulty,omitempty"` // Empty means unclassified. Never infer points from an empty field.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -313,6 +322,13 @@ func (x *Availability) GetTrack() string {
 	return ""
 }
 
+func (x *Availability) GetDifficulty() string {
+	if x != nil {
+		return x.Difficulty
+	}
+	return ""
+}
+
 var File_learning_v1_practice_proto protoreflect.FileDescriptor
 
 const file_learning_v1_practice_proto_rawDesc = "" +
@@ -330,16 +346,22 @@ const file_learning_v1_practice_proto_rawDesc = "" +
 	"\n" +
 	"attempt_id\x18\x04 \x01(\tR\tattemptId\x12\x14\n" +
 	"\x05value\x18\x05 \x01(\fR\x05value\x12\x16\n" +
-	"\x06digest\x18\x06 \x01(\fR\x06digest\"E\n" +
+	"\x06digest\x18\x06 \x01(\fR\x06digest\"d\n" +
 	"\tReference\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x14\n" +
-	"\x05track\x18\x03 \x01(\tR\x05track\"B\n" +
+	"\x05track\x18\x03 \x01(\tR\x05track\x12\x1d\n" +
+	"\n" +
+	"contest_id\x18\x04 \x01(\tR\tcontestId\"b\n" +
 	"\fAvailability\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x14\n" +
-	"\x05track\x18\x02 \x01(\tR\x05track2F\n" +
+	"\x05track\x18\x02 \x01(\tR\x05track\x12\x1e\n" +
+	"\n" +
+	"difficulty\x18\x03 \x01(\tR\n" +
+	"difficulty2\x82\x01\n" +
 	"\x0fPracticeHistory\x123\n" +
-	"\x04Read\x12\x18.learning.v1.ReadRequest\x1a\x11.learning.v1.Page2M\n" +
+	"\x04Read\x12\x18.learning.v1.ReadRequest\x1a\x11.learning.v1.Page\x12:\n" +
+	"\vReadContest\x12\x18.learning.v1.ReadRequest\x1a\x11.learning.v1.Page2M\n" +
 	"\x0fPracticeCatalog\x12:\n" +
 	"\x05Check\x12\x16.learning.v1.Reference\x1a\x19.learning.v1.AvailabilityB/Z-go-judge-system/pkg/pb/learning/v1;learningv1b\x06proto3"
 
@@ -366,11 +388,13 @@ var file_learning_v1_practice_proto_goTypes = []any{
 var file_learning_v1_practice_proto_depIdxs = []int32{
 	2, // 0: learning.v1.Page.facts:type_name -> learning.v1.Fact
 	0, // 1: learning.v1.PracticeHistory.Read:input_type -> learning.v1.ReadRequest
-	3, // 2: learning.v1.PracticeCatalog.Check:input_type -> learning.v1.Reference
-	1, // 3: learning.v1.PracticeHistory.Read:output_type -> learning.v1.Page
-	4, // 4: learning.v1.PracticeCatalog.Check:output_type -> learning.v1.Availability
-	3, // [3:5] is the sub-list for method output_type
-	1, // [1:3] is the sub-list for method input_type
+	0, // 2: learning.v1.PracticeHistory.ReadContest:input_type -> learning.v1.ReadRequest
+	3, // 3: learning.v1.PracticeCatalog.Check:input_type -> learning.v1.Reference
+	1, // 4: learning.v1.PracticeHistory.Read:output_type -> learning.v1.Page
+	1, // 5: learning.v1.PracticeHistory.ReadContest:output_type -> learning.v1.Page
+	4, // 6: learning.v1.PracticeCatalog.Check:output_type -> learning.v1.Availability
+	4, // [4:7] is the sub-list for method output_type
+	1, // [1:4] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name
