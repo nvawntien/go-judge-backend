@@ -13,7 +13,7 @@ var errCommunityRuntimeSchema = errors.New("Problem community schema or runtime 
 // VerifyCommunityRuntimeSchema is called by the owning executable before it
 // registers contributor, moderation or relay paths.
 func VerifyCommunityRuntimeSchema(ctx context.Context, db *sql.DB) error {
-	if db == nil || schema.VerifyVersion(ctx, db, "problem_db", schema.ProblemVersion) != nil {
+	if db == nil || schema.VerifyVersion(ctx, db, "problem_db", schema.ProblemRuntimeVersion()) != nil {
 		return errCommunityRuntimeSchema
 	}
 	var valid bool

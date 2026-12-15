@@ -115,7 +115,7 @@ func (r *reviewSolveRuntime) close() error {
 }
 
 func verifyReviewSolveDatabase(ctx context.Context, db *sql.DB, publicRole string) error {
-	if schema.VerifyVersion(ctx, db, "submission_db", schema.SubmissionVersion) != nil {
+	if schema.VerifyVersion(ctx, db, "submission_db", schema.SubmissionRuntimeVersion()) != nil {
 		return errReviewSolveRuntime
 	}
 	var safe bool
