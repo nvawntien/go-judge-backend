@@ -5,7 +5,7 @@
   "rest_source": "git:4ed8cc81856984ed05feff60cbcd7a502eeb47f5:openspec/changes/integrate-notifications-core/contracts/notification.openapi.yaml",
   "interfaces": {
     "services/notification/internal/application/port/outbound/ports.go": "55fc3996169d5b2dfea24b337c8580ed0f50331c106f316e82fb57f93fa0cd64",
-    "services/notification/internal/domain/entity/types.go": "979cd1a54039b5d1ceda02ca1c5a5f8a2e07db17927e11ab6482a38f81226f43",
+    "services/notification/internal/domain/entity/types.go": "c0d74e60f4d96143531cb06bcef1afb234d648c72268df92c1c16491d716edfc",
     "services/notification/internal/domain/auth/actor.go": "62ef2f8c6d3efbe6d6f873432b30f5dd44405c9604e749310c038fe187f23460",
     "services/notification/internal/domain/auth/ticket.go": "a1b9a1c92d7a259059d5d766b911054c481a6255d2455f16c3acd860f674bab5",
     "services/notification/internal/adapter/inbound/http/trust/gateway.go": "8411564309210e77c70638838efb8418ca3b770e99d8368c12d869e814aa8d1a"
