@@ -43,7 +43,7 @@ const reviewLifecycleQueueSQL = `WITH observed AS MATERIALIZED (
  LEFT JOIN public.review_reservations held ON held.review_id=r.id
 ), violations AS MATERIALIZED (
  SELECT 1 FROM authority x CROSS JOIN observed o WHERE
- x.kind IS NULL OR x.author_id IS NULL OR x.kind NOT IN ('problem','quiz') OR x.track IS DISTINCT FROM 'dsa' OR
+ x.kind IS NULL OR x.author_id IS NULL OR x.kind NOT IN ('problem','quiz') OR x.track IS NULL OR x.track NOT IN ('dsa','beyond-leetcode') OR
  (x.kind='problem' AND (x.actual_problem IS NULL OR x.quiz_id IS NOT NULL OR x.problem_author IS DISTINCT FROM x.author_id::text OR x.problem_track IS DISTINCT FROM x.track)) OR
  (x.kind='quiz' AND (x.actual_quiz IS NULL OR x.problem_id IS NOT NULL OR x.quiz_author IS DISTINCT FROM x.author_id OR x.quiz_track IS DISTINCT FROM x.track)) OR
  (x.current_review_id IS NOT NULL AND (x.review_id IS NULL OR x.review_content IS DISTINCT FROM x.id OR

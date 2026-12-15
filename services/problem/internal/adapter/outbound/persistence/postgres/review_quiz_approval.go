@@ -10,7 +10,7 @@ import (
 
 // The UoW already holds the author and content locks. Answers lock Quiz first,
 // so never wait here behind an answer that may need our content lock.
-const reviewQuizApprovalSQL = `SELECT ` + quizRevisionColumns + `
+const reviewQuizApprovalSQL = `SELECT c.track,` + quizRevisionColumns + `
  FROM public.review_contents c
  JOIN public.quizzes q ON q.id=c.quiz_id AND q.author_id=c.author_id AND q.track=c.track
  JOIN public.content_reviews cr ON cr.id=c.current_review_id AND cr.content_id=c.id AND cr.author_id=c.author_id
@@ -18,7 +18,7 @@ const reviewQuizApprovalSQL = `SELECT ` + quizRevisionColumns + `
  JOIN public.quiz_revisions v ON v.revision_id=r.id AND v.validator_revision=cr.validator_revision
  JOIN public.review_prechecks pc ON pc.id=cr.successful_precheck_id AND pc.review_id=cr.id
    AND pc.content_id=c.id AND pc.revision_id=r.id AND pc.validator_revision=v.validator_revision
- WHERE c.id=$1 AND c.author_id=$2 AND c.kind='quiz' AND c.track='dsa'
+ WHERE c.id=$1 AND c.author_id=$2 AND c.kind='quiz' AND c.track IN ('dsa','beyond-leetcode')
    AND q.deleted_at IS NULL AND NOT q.is_hidden
    AND cr.id=$3 AND cr.kind='quiz' AND cr.state='claimed' AND cr.claimed_by=$4
    AND r.id=$5 AND c.draft_revision_id=r.id AND v.validator_revision=$6

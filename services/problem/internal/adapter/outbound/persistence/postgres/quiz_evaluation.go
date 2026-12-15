@@ -67,8 +67,8 @@ type quizRow interface{ Scan(...any) error }
 // Never normalize corrupt stored revisions into valid values. The constructor
 // validates limits/Unicode/duplicates; the equality checks enforce canonical bytes.
 func scanQuizRevision(row quizRow, prefix ...any) (reviewlifecycle.QuizRevision, error) {
-	track := contenttrack.DSA
-	return scanClassifiedRevision(row, &track, prefix...)
+	var track contenttrack.Track
+	return scanClassifiedRevision(row, &track, append(prefix, &track)...)
 }
 
 func scanClassifiedRevision(row quizRow, track *contenttrack.Track, prefix ...any) (reviewlifecycle.QuizRevision, error) {

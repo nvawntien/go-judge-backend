@@ -104,8 +104,7 @@ func (u *Moderation) load(ctx context.Context, actor Actor, reviewID string) (Re
 	if r.Deleted {
 		return Review{}, domain.ErrProblemNotFound
 	}
-	if contenttrack.TrackAccess(r.Track, actor.Role, actor.PremiumUntil, u.now()) != contenttrack.Full || r.Track != contenttrack.DSA {
-		// The shared entitlement policy does not remove current DSA containment.
+	if contenttrack.TrackAccess(r.Track, actor.Role, actor.PremiumUntil, u.now()) != contenttrack.Full || (r.Binding.Kind == reviewlifecycle.Problem && r.Track != contenttrack.DSA) {
 		return Review{}, domain.ErrPermissionDenied
 	}
 	return r, nil

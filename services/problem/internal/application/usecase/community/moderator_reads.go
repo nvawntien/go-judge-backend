@@ -116,7 +116,7 @@ func afterReview(a, b ReviewCursor) bool {
 }
 
 func moderatorSummary(r ModeratorRecord, actor Actor) (ModeratorReviewSummary, error) {
-	if !r.Consistent || !validID(r.ReviewID) || !validID(r.ContentID) || !validID(r.RevisionID) || !validID(r.QuizID) || r.Kind != reviewlifecycle.Quiz || r.Track != contenttrack.DSA || !validReviewTime(r.PendingAt) {
+	if !r.Consistent || !validID(r.ReviewID) || !validID(r.ContentID) || !validID(r.RevisionID) || !validID(r.QuizID) || r.Kind != reviewlifecycle.Quiz || !r.Track.Valid() || !validReviewTime(r.PendingAt) {
 		return ModeratorReviewSummary{}, reviewlifecycle.ErrUnavailable
 	}
 	s := ModeratorReviewSummary{ReviewID: r.ReviewID, ContentID: r.ContentID, RevisionID: r.RevisionID, QuizID: r.QuizID, Kind: r.Kind, State: r.State, PendingAt: r.PendingAt.UTC(), ClaimStatus: "unclaimed"}
@@ -208,7 +208,7 @@ func (u *ModeratorReads) Detail(ctx context.Context, actor Actor, reviewID strin
 		d.DecisionID = &id
 		return d, ctx.Err()
 	}
-	if r.Quiz == nil || r.Quiz.Validate() != nil || r.Quiz.ID() != r.RevisionID || r.Quiz.ContentID() != r.ContentID {
+	if r.Quiz == nil || r.Quiz.Validate() != nil || r.Quiz.Track() != r.Track || r.Quiz.ID() != r.RevisionID || r.Quiz.ContentID() != r.ContentID {
 		return ModeratorDetail{}, reviewlifecycle.ErrUnavailable
 	}
 	d.Quiz = &ModeratorQuiz{Question: r.Quiz.Question(), Options: r.Quiz.Options(), CorrectOption: r.Quiz.CorrectOption(), Explanation: r.Quiz.Explanation()}

@@ -80,7 +80,7 @@ const admissionDraftSQL = `SELECT q.id::text,c.author_id::text,c.track,c.id::tex
  JOIN public.quizzes q ON q.id=c.quiz_id AND q.author_id=c.author_id AND q.track=c.track
  JOIN public.content_revisions r ON r.content_id=c.id AND r.id=c.draft_revision_id AND r.kind='quiz'
  JOIN public.quiz_revisions v ON v.revision_id=r.id AND v.kind='quiz'
- WHERE c.author_id=$1 AND c.kind='quiz' AND c.track='dsa'
+ WHERE c.author_id=$1 AND c.kind='quiz' AND c.track IN ('dsa','beyond-leetcode')
  AND q.id=$2 AND r.id=$3 AND q.deleted_at IS NULL AND NOT q.is_hidden
  AND NOT EXISTS(SELECT 1 FROM public.content_reviews live WHERE live.content_id=c.id AND live.state IN ('precheck','pending','claimed'))`
 

@@ -379,7 +379,7 @@ func TestQuizApprovalRequiresExactStructuralWitness(t *testing.T) {
 					options = `["one","one","three","four"]`
 					want = reviewlifecycle.ErrUnavailable
 				}
-				q.WillReturnRows(sqlmock.NewRows([]string{"id", "content", "number", "validator", "question", "options", "correct", "explanation"}).AddRow(id, b.ContentID, 1, b.ValidatorRevision, "Question", []byte(options), 1, "Explanation"))
+				q.WillReturnRows(sqlmock.NewRows([]string{"track", "id", "content", "number", "validator", "question", "options", "correct", "explanation"}).AddRow("dsa", id, b.ContentID, 1, b.ValidatorRevision, "Question", []byte(options), 1, "Explanation"))
 			}
 			if mode == "failed-pointer-update" {
 				m.ExpectQuery(regexp.QuoteMeta(reviewDecisionInsertSQL)).WillReturnRows(sqlmock.NewRows([]string{"at"}).AddRow(time.Now()))

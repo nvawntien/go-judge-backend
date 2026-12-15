@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 	"go-judge-system/pkg/contenttrack"
+	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/domain"
 	"go-judge-system/services/problem/internal/domain/reviewlifecycle"
@@ -69,7 +70,7 @@ func TestAdmissionEvidenceRejectsAlteredBindingPolicyAndOwnerFacts(t *testing.T)
 		{"replaced frozen revision", func(_ *AdmissionEvidence, r *Review, _ *string) { r.Binding.RevisionID = uuid.NewString() }, reviewlifecycle.ErrConflict},
 		{"other owner", func(_ *AdmissionEvidence, r *Review, _ *string) { r.AuthorID = uuid.NewString() }, domain.ErrPermissionDenied},
 		{"deleted", func(_ *AdmissionEvidence, r *Review, _ *string) { r.Deleted = true }, domain.ErrProblemNotFound},
-		{"premium containment", func(_ *AdmissionEvidence, r *Review, _ *string) { r.Track = contenttrack.BeyondLeetcode }, domain.ErrPermissionDenied},
+		{"track changed under lock", func(_ *AdmissionEvidence, r *Review, _ *string) { r.Track = contenttrack.BeyondLeetcode }, reviewlifecycle.ErrConflict},
 		{"policy changed", func(e *AdmissionEvidence, _ *Review, _ *string) { e.PolicyRevision = "unaccepted" }, reviewlifecycle.ErrUnavailable},
 		{"lifetime changed", func(e *AdmissionEvidence, _ *Review, _ *string) { e.Lifetime = time.Hour }, reviewlifecycle.ErrUnavailable},
 		{"owner response swapped", func(e *AdmissionEvidence, _ *Review, _ *string) { e.Account.Request.AuthorID = uuid.NewString() }, reviewlifecycle.ErrUnavailable},
@@ -128,6 +129,20 @@ func TestAdmissionEvidenceRequiresExplicitPolicyBeforeAuthorityCalls(t *testing.
 		got, err := u.ObserveAdmission(context.Background(), actor, uuid.NewString(), lookup.review.Binding.ReviewID, policy)
 		if !errors.Is(err, reviewlifecycle.ErrUnavailable) || got != (AdmissionEvidence{}) || calls != 0 || lookup.calls != 0 {
 			t.Fatal(got, err, calls, lookup.calls)
+		}
+	}
+}
+
+func TestPremiumAdmissionRechecksExpiryUnderLock(t *testing.T) {
+	record, actor, current, now := admissionEvidenceFixture(t)
+	actor.Role = rbac.RoleUser
+	actor.PremiumUntil = now.Add(time.Second)
+	current.Track = contenttrack.BeyondLeetcode
+	record.Eligibility.Track = current.Track
+	for _, at := range []time.Time{now, actor.PremiumUntil, actor.PremiumUntil.Add(time.Nanosecond)} {
+		err := record.Recheck(actor, record.Request.RequestID, current, testAdmissionPolicy, 5*time.Second, nil, at)
+		if at.Before(actor.PremiumUntil) && err != nil || !at.Before(actor.PremiumUntil) && !errors.Is(err, domain.ErrPermissionDenied) {
+			t.Fatalf("expiry recheck: %v", err)
 		}
 	}
 }

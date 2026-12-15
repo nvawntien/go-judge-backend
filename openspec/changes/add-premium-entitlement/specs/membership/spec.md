@@ -130,3 +130,13 @@ Learning SHALL require each practice reference to belong to the same track as th
 - **WHEN** the author or authorized staff opens a decision concerning Beyond LeetCode
 - **THEN** Problem rechecks current visibility and TrackAccess after reading the decision
 - **AND** an expired author, a different learner or a caller requesting hidden content receives no reason or comment
+
+#### Scenario: Membership expires while an eligible author waits for the Quiz admission lock
+- **WHEN** the author has five distinct accepted problems and fresh authority evidence but Premium expires before the locked admission check
+- **THEN** no review, reservation or publication is committed
+- **AND** a changed track invalidates the original evidence even for staff
+
+#### Scenario: Staff moderates a Premium Quiz
+- **WHEN** staff reviews a submitted Premium quiz
+- **THEN** the review, owner and immutable quiz revision must agree on the track
+- **AND** existing visibility, claim, eligibility and publication rules still apply

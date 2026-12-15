@@ -70,7 +70,7 @@ func (e AdmissionEvidence) Recheck(actor Actor, requestID string, current Review
 	if current.AuthorID != actor.ID {
 		return domain.ErrPermissionDenied
 	}
-	if current.Binding != e.Eligibility.Binding {
+	if current.Track != e.Eligibility.Track || current.Binding != e.Eligibility.Binding {
 		return reviewlifecycle.ErrConflict
 	}
 	if !validPolicyRevision(policyRevision) || e.PolicyRevision != policyRevision || lifetime <= 0 || e.Lifetime != lifetime {
@@ -92,7 +92,7 @@ func (e AdmissionEvidence) Recheck(actor Actor, requestID string, current Review
 	if e.Solves.ObservedAt.After(observed) {
 		observed = e.Solves.ObservedAt
 	}
-	want := EligibilityEvidence{AuthorID: req.AuthorID, Binding: current.Binding, AccountEligible: e.Account.Eligible, DistinctAccepted: e.Solves.DistinctAccepted, ObservedAt: observed, ValidUntil: expiry}
+	want := EligibilityEvidence{Track: current.Track, AuthorID: req.AuthorID, Binding: current.Binding, AccountEligible: e.Account.Eligible, DistinctAccepted: e.Solves.DistinctAccepted, ObservedAt: observed, ValidUntil: expiry}
 	if e.Eligibility != want {
 		return reviewlifecycle.ErrUnavailable
 	}

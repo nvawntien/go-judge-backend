@@ -63,7 +63,7 @@ func (u *EligibilityAuthorities) observe(ctx context.Context, actor Actor, reque
 	if r.AuthorID != actor.ID {
 		return authorityObservations{}, domain.ErrPermissionDenied
 	}
-	if contenttrack.TrackAccess(r.Track, actor.Role, actor.PremiumUntil, u.now()) != contenttrack.Full || r.Track != contenttrack.DSA {
+	if contenttrack.TrackAccess(r.Track, actor.Role, actor.PremiumUntil, u.now()) != contenttrack.Full {
 		return authorityObservations{}, domain.ErrPermissionDenied
 	}
 	req := outbound.ReviewAuthorityRequest{RequestID: requestID, AuthorID: r.AuthorID, ReviewID: r.Binding.ReviewID, RevisionID: r.Binding.RevisionID, Purpose: outbound.ReviewAdmissionPurpose}
@@ -107,7 +107,7 @@ func (u *EligibilityAuthorities) observe(ctx context.Context, actor Actor, reque
 	if solves.ObservedAt.After(observed) {
 		observed = solves.ObservedAt
 	}
-	evidence := EligibilityEvidence{AuthorID: r.AuthorID, Binding: r.Binding, AccountEligible: account.Eligible, DistinctAccepted: solves.DistinctAccepted, ObservedAt: observed, ValidUntil: expiry}
+	evidence := EligibilityEvidence{Track: r.Track, AuthorID: r.AuthorID, Binding: r.Binding, AccountEligible: account.Eligible, DistinctAccepted: solves.DistinctAccepted, ObservedAt: observed, ValidUntil: expiry}
 	if err := CheckSubmissionEligibility(actor, r.Track, r.Binding, &evidence, nil, now); err != nil {
 		return fail(err)
 	}

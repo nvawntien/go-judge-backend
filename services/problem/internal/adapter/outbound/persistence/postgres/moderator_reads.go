@@ -7,7 +7,6 @@ import (
 	"errors"
 	"time"
 
-	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/services/problem/internal/application/usecase/community"
 	"go-judge-system/services/problem/internal/domain"
 	"go-judge-system/services/problem/internal/domain/reviewlifecycle"
@@ -39,7 +38,7 @@ const moderatorReadJoins = `
 
 const moderatorReadConsistency = `(c.id=r.content_id AND c.kind='quiz' AND c.problem_id IS NULL
  AND c.author_id=r.author_id AND c.quiz_id=q.id AND q.author_id=c.author_id
- AND c.track=q.track AND c.track='dsa' AND r.kind='quiz'
+ AND c.track=q.track AND c.track IN ('dsa','beyond-leetcode') AND r.kind='quiz'
  AND v.id=r.revision_id AND v.content_id=c.id AND v.kind='quiz' AND v.revision_number>0
  AND qr.revision_id=v.id AND qr.kind='quiz' AND qr.validator_revision=r.validator_revision
  AND r.validator_revision='quiz-v1' AND r.dataset_id IS NULL AND r.reference_solution_revision_id IS NULL
@@ -67,7 +66,7 @@ const moderatorReadColumns = `r.id::text,r.content_id::text,r.revision_id::text,
 // Publication absence is an ordinary submitted draft, not independent hiding.
 // Absent anchors/Quiz witnesses are retained to report corruption as unavailable.
 const moderatorReadVisible = ` AND (c.id IS NULL OR c.current_review_id=r.id)
- AND (q.id IS NULL OR (q.deleted_at IS NULL AND NOT q.is_hidden AND q.track='dsa'))`
+ AND (q.id IS NULL OR (q.deleted_at IS NULL AND NOT q.is_hidden AND q.track IN ('dsa','beyond-leetcode')))`
 
 const moderatorQueueSQL = `SELECT ` + moderatorReadColumns + moderatorReadJoins + `
  WHERE r.kind='quiz' AND r.state IN ('pending','claimed')` + moderatorReadVisible + `
@@ -107,7 +106,7 @@ func scanModeratorRecord(row quizRow, extra ...any) (community.ModeratorRecord, 
 	r.ClaimedBy, r.DecisionID = claimed.String, decision.String
 	if !consistent.Valid || !consistent.Bool || !communityLookupUUID(r.ReviewID) ||
 		!communityLookupUUID(r.ContentID) || !communityLookupUUID(r.RevisionID) || !communityLookupUUID(r.QuizID) ||
-		r.Kind != reviewlifecycle.Quiz || r.Track != contenttrack.DSA || !moderatorReadTime(r.PendingAt) {
+		r.Kind != reviewlifecycle.Quiz || !r.Track.Valid() || !moderatorReadTime(r.PendingAt) {
 		return community.ModeratorRecord{}, reviewlifecycle.ErrUnavailable
 	}
 	switch r.State {
