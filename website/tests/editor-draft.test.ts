@@ -8,6 +8,7 @@ import type { LanguageCode } from '../src/lib/types';
 import { renderReact } from './helpers/react-dom';
 
 interface Owner {
+  starter?: string;
   accountId?: string | null;
   authLoading?: boolean;
   problemId?: number | null;
@@ -20,9 +21,10 @@ let storage: Map<string, string>;
 const key = (language: LanguageCode, problemId = 17, accountId = 'a') =>
   draftKey(accountId, problemId, language);
 
-function Probe({ accountId = 'a', authLoading = false, problemId = 17 }: Owner) {
-  const [language, setLanguage] = useState<LanguageCode>('GO');
+function Probe({ starter, accountId = 'a', authLoading = false, problemId = 17 }: Owner) {
+  const [language, setLanguage] = useState<LanguageCode>(starter ? 'CPP' : 'GO');
   editor = useEditorDraft({
+    starter,
     accountId,
     authLoading,
     problemId: problemId ?? undefined,
@@ -151,6 +153,20 @@ describe('editor draft lifecycle under StrictMode', () => {
     expect(localStorage.setItem).not.toHaveBeenCalled();
     await mount();
     expect(editor.code).toBe('// persisted');
+  });
+
+  it('loads component drafts by account and resets to the provided starter', async () => {
+    const starter = 'void queue_push(int value) {}\nint queue_pop() { return 0; }';
+    storage.set(key('CPP'), 'saved component');
+    await mount({ starter });
+    expect(editor.code).toBe('saved component');
+    await view!.rerender(element({ accountId: 'b', starter }));
+    expect(editor.code).toBe(starter);
+    await act(async () => editor.setCode('edited'));
+    await act(async () => editor.resetCode());
+    await advance(600);
+    expect(storage.get(key('CPP', 17, 'b'))).toBe(starter);
+    expect(storage.get(key('CPP'))).toBe('saved component');
   });
 
   it('resets only the code to the selected template and keeps the save debounced', async () => {

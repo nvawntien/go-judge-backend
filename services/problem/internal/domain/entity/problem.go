@@ -21,6 +21,10 @@ type ProblemExample struct {
 }
 
 type Problem struct {
+	JudgeMode      string
+	ForbidIncludes bool
+	StarterCode    string
+
 	Track        contenttrack.Track
 	ID           int64
 	Title        string

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/domain"
 	"go-judge-system/services/problem/internal/domain/entity"
@@ -127,6 +128,10 @@ func (c *ConstraintsJSON) Scan(src interface{}) error {
 }
 
 type ProblemDAO struct {
+	JudgeMode      string
+	ForbidIncludes bool
+	StarterCode    string
+
 	Track        contenttrack.Track `gorm:"not null"`
 	ID           int64              `gorm:"primaryKey;autoIncrement"`
 	TitleSlug    string             `gorm:"column:title_slug;uniqueIndex;not null;size:500"`
@@ -212,20 +217,24 @@ func (r *submissionProblemRepository) GetSubmissionProblem(
 	id int64,
 ) (outbound.SubmissionProblemMetadata, error) {
 	var row struct {
-		Difficulty  string
-		Track       contenttrack.Track
-		ID          int64
-		Title       string
-		TitleSlug   string
-		TimeLimit   float64
-		MemoryLimit int
-		AuthorID    string
-		IsHidden    bool
+		JudgeMode      string
+		ForbidIncludes bool
+		Difficulty     string
+		Track          contenttrack.Track
+		ID             int64
+		Title          string
+		TitleSlug      string
+		TimeLimit      float64
+		MemoryLimit    int
+		AuthorID       string
+		IsHidden       bool
 	}
 
-	err := r.db.WithContext(ctx).
-		Model(&ProblemDAO{}).
-		Select("difficulty", "track", "id", "title", "title_slug", "time_limit", "memory_limit", "author_id", "is_hidden").
+	columns := []string{"difficulty", "track", "id", "title", "title_slug", "time_limit", "memory_limit", "author_id", "is_hidden"}
+	if schema.ProblemRuntimeVersion() == 15 {
+		columns = append(columns, "judge_mode", "forbid_includes")
+	}
+	err := r.db.WithContext(ctx).Model(&ProblemDAO{}).Select(columns).
 		Where("id = ?", id).
 		First(&row).Error
 	if err != nil {
@@ -236,7 +245,7 @@ func (r *submissionProblemRepository) GetSubmissionProblem(
 	}
 
 	return outbound.SubmissionProblemMetadata{
-		Track: row.Track, ID: row.ID, Difficulty: row.Difficulty,
+		JudgeMode: row.JudgeMode, ForbidIncludes: row.ForbidIncludes, Track: row.Track, ID: row.ID, Difficulty: row.Difficulty,
 		Title:       row.Title,
 		Slug:        row.TitleSlug,
 		TimeLimit:   row.TimeLimit,
@@ -253,7 +262,11 @@ func (r *problemRepository) Create(ctx context.Context, problem *entity.Problem)
 		return tx.Error
 	}
 
-	if err := tx.Create(dao).Error; err != nil {
+	create := tx
+	if schema.ProblemRuntimeVersion() != 15 {
+		create = tx.Omit("JudgeMode", "StarterCode", "ForbidIncludes")
+	}
+	if err := create.Create(dao).Error; err != nil {
 		tx.Rollback()
 		if isUniqueViolation(err) {
 			return domain.ErrProblemAlreadyExists
@@ -499,7 +512,7 @@ func filterProblemIDsByTagSlug(db *gorm.DB, tagSlug string, requireActiveTag boo
 
 func toProblemDAO(p *entity.Problem) *ProblemDAO {
 	return &ProblemDAO{
-		Track:        p.Track,
+		JudgeMode: p.JudgeMode, ForbidIncludes: p.ForbidIncludes, StarterCode: p.StarterCode, Track: p.Track,
 		ID:           p.ID,
 		TitleSlug:    p.TitleSlug,
 		Title:        p.Title,
@@ -521,7 +534,7 @@ func toProblemDAO(p *entity.Problem) *ProblemDAO {
 
 func toProblemEntity(dao *ProblemDAO, tags []entity.Tag) *entity.Problem {
 	p := &entity.Problem{
-		Track:        dao.Track,
+		JudgeMode: dao.JudgeMode, ForbidIncludes: dao.ForbidIncludes, StarterCode: dao.StarterCode, Track: dao.Track,
 		ID:           dao.ID,
 		TitleSlug:    dao.TitleSlug,
 		Title:        dao.Title,

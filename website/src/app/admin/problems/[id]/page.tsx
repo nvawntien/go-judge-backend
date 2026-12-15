@@ -121,6 +121,7 @@ export default function AdminProblemDetailPage() {
         problem.is_hidden &&
         user?.id &&
         user.id === problem.author_id &&
+        !problem.judge_mode &&
         problem.testcase.has_testcase &&
         problem.tags.some((tag) => tag.slug.startsWith('company-')) && (
           <InterviewReview key={problemId} problemId={problemId} />

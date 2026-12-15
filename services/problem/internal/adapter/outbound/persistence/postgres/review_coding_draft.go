@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/google/uuid"
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/problem/internal/application/usecase/community"
 	d "go-judge-system/services/problem/internal/domain/reviewlifecycle"
 )
@@ -42,6 +43,9 @@ func (s *CodingAdmissions) Preview(ctx context.Context, c community.Candidate) (
 }
 func readCandidate(ctx context.Context, q admissionReader, c community.Candidate, lock bool) (community.Candidate, error) {
 	query := previewSQL
+	if schema.ProblemRuntimeVersion() >= 15 {
+		query += " AND p.judge_mode = ''"
+	}
 	if lock {
 		query += " FOR UPDATE OF p NOWAIT FOR SHARE OF tc NOWAIT"
 	}

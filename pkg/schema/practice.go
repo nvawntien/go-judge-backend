@@ -38,6 +38,19 @@ func SubmissionRuntimeVersion() int {
 }
 
 func ProblemRuntimeVersion() int {
+	v := referenceProblemVersion()
+	switch os.Getenv("CPP_TEMPLATE_ENABLED") {
+	case "", "false":
+		return v
+	case "true":
+		if v == 14 {
+			return 15
+		}
+	}
+	return -1
+}
+
+func referenceProblemVersion() int {
 	version := gradedProblemVersion()
 	switch os.Getenv("CODING_REFERENCE_ENABLED") {
 	case "", "false":

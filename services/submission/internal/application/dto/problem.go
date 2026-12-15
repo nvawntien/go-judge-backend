@@ -13,6 +13,9 @@ type ProblemActor struct {
 }
 
 type ProblemMetadata struct {
+	JudgeMode      string
+	ForbidIncludes bool
+
 	PremiumAccessChecked bool
 	Track                contenttrack.Track
 	ID                   int64

@@ -21,7 +21,7 @@ func MapProblemToResponse(p *entity.Problem, includePrivate bool) dto.ProblemRes
 	}
 
 	resp := dto.ProblemResponse{
-		Track:        p.Track,
+		JudgeMode: p.JudgeMode, ForbidIncludes: p.ForbidIncludes, StarterCode: p.StarterCode, Track: p.Track,
 		ID:           p.ID,
 		Slug:         p.TitleSlug,
 		Title:        p.Title,
@@ -66,7 +66,7 @@ func MapProblemToAdminDetailResponse(p *entity.Problem, tc *entity.TestCase) dto
 	}
 
 	resp := dto.AdminProblemDetailResponse{
-		Track:        p.Track,
+		JudgeMode: p.JudgeMode, ForbidIncludes: p.ForbidIncludes, StarterCode: p.StarterCode, Track: p.Track,
 		ID:           p.ID,
 		Slug:         p.TitleSlug,
 		Title:        p.Title,

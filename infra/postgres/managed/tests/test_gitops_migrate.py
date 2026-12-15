@@ -485,6 +485,19 @@ class ScopedCoordinator(unittest.TestCase):
         self.operation["contract_version"] = 10
         self.package_fixture(dict(problem=14))
 
+    def test_template_scoped_upgrade_and_retry(self):
+        self.reference_fixture()
+        self.operation["contract_version"] = 11
+        self.package_fixture(dict(problem=15))
+        owners = ("problem", "submission", "learning")
+        self.versions["problem"] = 14
+        self.practice_states = iter(["ready"] * 6)
+        self.invoke(owners)
+        self.assertEqual([e for e in self.events if e[0] == "goose"], [("goose", ("problem",))])
+        self.events.clear()
+        self.invoke(owners)
+        self.assertFalse(any(e[0] == "goose" for e in self.events))
+
     def test_reference_scoped_upgrade_and_retry(self):
         self.reference_fixture()
         owners = ("problem", "submission", "learning")

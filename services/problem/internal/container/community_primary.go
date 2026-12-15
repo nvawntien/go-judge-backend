@@ -35,7 +35,7 @@ func ProvidePrimaryCommunityModerationHandler(db *gorm.DB) (*review.ModerationHa
 	if err != nil {
 		return nil, reviewlifecycle.ErrUnavailable
 	}
-	if schema.ProblemRuntimeVersion() == 14 {
+	if schema.ProblemRuntimeVersion() >= 14 {
 		refs, err := postgres.NewCodingCompletions(primary)
 		if err != nil {
 			return nil, err

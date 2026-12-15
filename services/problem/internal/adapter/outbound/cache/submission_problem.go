@@ -27,14 +27,16 @@ type submissionProblemCache struct {
 // submissionProblemCachePayload uses pointers so a syntactically valid but
 // incomplete cache entry is rejected instead of changing authorization state.
 type submissionProblemCachePayload struct {
-	Track       *contenttrack.Track `json:"track"`
-	ID          *int64              `json:"id"`
-	Title       *string             `json:"title"`
-	Slug        *string             `json:"slug"`
-	TimeLimit   *float64            `json:"time_limit"`
-	MemoryLimit *int                `json:"memory_limit"`
-	AuthorID    *string             `json:"author_id"`
-	IsHidden    *bool               `json:"is_hidden"`
+	JudgeMode      string              `json:"judge_mode,omitempty"`
+	ForbidIncludes bool                `json:"forbid_includes,omitempty"`
+	Track          *contenttrack.Track `json:"track"`
+	ID             *int64              `json:"id"`
+	Title          *string             `json:"title"`
+	Slug           *string             `json:"slug"`
+	TimeLimit      *float64            `json:"time_limit"`
+	MemoryLimit    *int                `json:"memory_limit"`
+	AuthorID       *string             `json:"author_id"`
+	IsHidden       *bool               `json:"is_hidden"`
 }
 
 func NewSubmissionProblemCache(client *redis.Client, logger *zap.Logger) outbound.SubmissionProblemCache {
@@ -75,7 +77,7 @@ func (c *submissionProblemCache) Set(
 		return errors.New("submission problem cache client is unavailable")
 	}
 	encoded, err := json.Marshal(submissionProblemCachePayload{
-		Track:       &metadata.Track,
+		JudgeMode: metadata.JudgeMode, ForbidIncludes: metadata.ForbidIncludes, Track: &metadata.Track,
 		ID:          &metadata.ID,
 		Title:       &metadata.Title,
 		Slug:        &metadata.Slug,
@@ -156,7 +158,7 @@ func decodeSubmissionProblemMetadata(problemID int64, encoded []byte) (outbound.
 	}
 
 	return outbound.SubmissionProblemMetadata{
-		Track: *payload.Track, ID: *payload.ID,
+		JudgeMode: payload.JudgeMode, ForbidIncludes: payload.ForbidIncludes, Track: *payload.Track, ID: *payload.ID,
 		Title:       *payload.Title,
 		Slug:        *payload.Slug,
 		TimeLimit:   *payload.TimeLimit,

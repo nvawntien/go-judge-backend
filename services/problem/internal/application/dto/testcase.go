@@ -16,6 +16,9 @@ type TestCaseMetadataResponse struct {
 }
 
 type InternalTestCaseResponse struct {
+	JudgeMode      string
+	ForbidIncludes bool
+
 	TestCount      int    `json:"test_count"`
 	Version        int    `json:"version"`
 	ZipDownloadURL string `json:"zip_download_url"`

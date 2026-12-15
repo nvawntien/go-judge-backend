@@ -561,3 +561,17 @@ func TestCreateSubmission_PublisherFailureRollsBack(t *testing.T) {
 		t.Fatal("outbox failure must roll back the submission and outbox")
 	}
 }
+
+func TestTemplateDenialPrecedesAdmission(t *testing.T) {
+	for _, language := range []string{"GO", "CPP"} {
+		reader := validProblemReader(42)
+		reader.problem.JudgeMode = "cpp-queue-v1"
+		reader.problem.ForbidIncludes = true
+		tx, repo, publisher, cooldown := &fakeTransactionManager{}, &fakeSubmissionRepository{}, &fakeJudgePublisher{}, &fakeSubmissionCooldown{}
+		uc := NewCreateSubmissionUseCase(repo, tx, publisher, fakeAttemptIDGenerator{}, reader, cooldown, zap.NewNop())
+		_, err := uc.Execute(t.Context(), auth.Claims{UserID: "user-1", Role: rbac.RoleUser}, dto.CreateSubmissionRequest{ProblemID: 42, Language: language, SourceCode: "#include <queue>"})
+		if !errors.Is(err, domain.ErrInvalidSourceCode) || len(cooldown.calls) != 0 || tx.called || repo.created != nil || publisher.called {
+			t.Fatal("unexpected admission", err)
+		}
+	}
+}

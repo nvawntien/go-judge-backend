@@ -128,6 +128,9 @@ export interface ProblemExample {
 export type ContentTrack = 'dsa' | 'beyond-leetcode';
 
 export interface Problem {
+  judge_mode?: 'cpp-queue-v1';
+  starter_code?: string;
+  forbid_includes?: boolean;
   track: ContentTrack;
   id: number;
   slug: string;
@@ -175,6 +178,9 @@ export interface ProblemWriteExample {
 }
 
 export interface CreateAdminProblemRequest {
+  judge_mode?: 'cpp-queue-v1';
+  starter_code?: string;
+  forbid_includes?: boolean;
   track?: ContentTrack;
   title: string;
   description: string;
@@ -215,13 +221,16 @@ export interface AdminTestCaseMetadata {
   updated_at?: string;
 }
 
-export interface AdminProblemDetail extends Required<Omit<Problem, 'tags' | 'examples' | 'constraints' | 'hints' | 'updated_at'>> {
+export interface AdminProblemDetail extends Required<Omit<Problem, 'judge_mode' | 'starter_code' | 'forbid_includes' | 'tags' | 'examples' | 'constraints' | 'hints' | 'updated_at'>> {
   tags: Tag[];
   examples: ProblemExample[];
   constraints: string[];
   hints: string[];
   updated_at: string;
   deleted_at?: string | null;
+  judge_mode?: 'cpp-queue-v1';
+  starter_code?: string;
+  forbid_includes?: boolean;
   testcase: AdminTestCaseMetadata;
 }
 
