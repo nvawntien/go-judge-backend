@@ -9,9 +9,9 @@
 ## 2. Bound Community admission observation
 
 - [x] 2.1 Implement existing ReviewAuthorityRequest/ReviewAccountObservation semantics using current owning eligibility and one authoritative database observation time. Verify exact binding,canonical identifiers,purpose,NULL-safe ineligibility,missing account,uncached reads,cancellation/deadlines and sanitized errors;no private fields.
-- [ ] 2.2 Publish actual constructor/contract to Codex1 for Problem-only private authorization;verify module/root/OpenSpec and focused review/CI. Do not claim native activation or promote schemas.
+- [x] 2.2 Publish actual constructor/contract to Codex1 for Problem-only private authorization;verify module/root/OpenSpec and focused review/CI. Do not claim native activation or promote schemas.
 
 ## 3. Architecture correction at private transport boundary
 
 - [x] 3.1 Resolve ARCH-04 by reusing shared gRPC request correlation/safe completion observability in Auth private server and Problem account client,inject configured logger/optional existing registry from composition,retain existing constructors and all security/lifecycle limits. Verify actual verified-mTLS correlation,invalid metadata regeneration,secret-safe logs/metrics,earlier deadlines and disabled credential isolation.
-- [ ] 3.2 Run focused/race/vet and full verification on the final integrated current-develop tree,record ARCH-01–08 scope evidence,obtain exact-head independent review and requiredCI through existing204. No native/staging activation inferred.
+- [x] 3.2 Run focused/race/vet and full verification on the final integrated current-develop tree,record ARCH-01–08 scope evidence,obtain exact-head independent review and requiredCI through existing204. No native/staging activation inferred.

@@ -28,3 +28,7 @@
 
 ## Next action
 - Record final correction/head and scoped ARCH01–08 evidence in existing204;request genuine exact-head independent architecture/native review before any authorized merge. Final code verification complete;review/hostedCI/runtime prerequisites remain separate. Adopt further concrete findings only;no architecture-document rewrite,newPR or speculative interfaces.
+
+## Acceptance on 2026-12-15
+
+[PR #204](https://github.com/nvawntien/astracode/pull/204#issuecomment-7656948625) recorded the exact-head verdict and architecture evidence at 4b079c4a. It merged at c722cb1d with 23 successful checks and three configured skips. The owning private reader is used by Problem admission. The #306 integrated tree passed the hosted repository checks. On Auth Goose 4 the disposable PostgreSQL observation test now checks the precise history-trigger rejection of either ambiguous field, unchanged state after rollback and the subsequent valid transition. The KPI fixture ran separately under its read-only role.
