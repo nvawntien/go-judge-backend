@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 SOURCE = Path("proto/contest/v1/reminder_authorization.proto")
 EXPECTED = "08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383"
 
@@ -28,7 +28,7 @@ def main():
         raise SystemExit("generation output must be a fresh directory")
     if hashlib.sha256((ROOT / SOURCE).read_bytes()).hexdigest() != EXPECTED:
         raise SystemExit("approved native source hash mismatch")
-    candidate = ROOT / "openspec/changes/add-contest-reminder-client/contracts/reminder-authorization-r2.candidate.proto"
+    candidate = Path(__file__).resolve().parent / "reminder-authorization-r2.candidate.proto"
     if candidate.read_bytes() != (ROOT / SOURCE).read_bytes():
         raise SystemExit("promoted source differs from the reviewed artifact")
     for command, expected in [

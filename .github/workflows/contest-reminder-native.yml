@@ -6,6 +6,7 @@ on:
       - proto/contest/v1/reminder_authorization.proto
       - pkg/pb/contest/v1/**
       - openspec/changes/add-contest-reminder-client/**
+      - openspec/changes/archive/2026-12-15-add-contest-reminder-client/**
       - .github/workflows/contest-reminder-native.yml
 
 permissions:
@@ -45,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD
-          python3 openspec/changes/add-contest-reminder-client/contracts/check-native-generation.py \
+          python3 openspec/changes/archive/2026-12-15-add-contest-reminder-client/contracts/check-native-generation.py \
             --protoc "$RUNNER_TEMP/reminder-protoc/bin/protoc" \
             --output "$RUNNER_TEMP/reminder-native-outputs"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

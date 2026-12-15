@@ -2,7 +2,7 @@
 
 Implement the reminder vertical slice against the reviewed Foundation and permanent contracts.
 
-Reviewed packet edc70e5 is the historical program proposal; this child is now concrete and exclusively owns NC-08. Read the permanent [supported architecture](../../../docs/architecture/notification/design.md), [shared actor policy](../../../docs/architecture/notification/authorization.md), [persistence/native contracts](../../../docs/architecture/notification/persistence.md) and [program ledger](../../../docs/architecture/notification/program.md).
+Reviewed packet edc70e5 is the historical program proposal; this child is now concrete and exclusively owns NC-08. Read the permanent [supported architecture](../../../../docs/architecture/notification/design.md), [shared actor policy](../../../../docs/architecture/notification/authorization.md), [persistence/native contracts](../../../../docs/architecture/notification/persistence.md) and [program ledger](../../../../docs/architecture/notification/program.md).
 
 ## Goals / Non-Goals
 
@@ -34,7 +34,7 @@ Future only: additive owning Goose versions centrally allocated, flags off and n
 
 ## Lifecycle and gates
 
-Own independent Gate 1 before Apply, independent cross-tool/human Gate 2 and exact-head checks before merge to develop. Merge alone is not completion. Normal approved staging validation, explicit official archive authorization and postmerge CI remain required; managed activation has separate owner gates. GOV-01 explicitly approves M1-10 joint staged-evidence/dependency timing; it waives no staging, review, CI, external evidence, archive or activation requirement. See [per-child lifecycle](../../../docs/architecture/notification/program.md#lifecycle-and-governance). No merge/staging/archive is authorized in this checkpoint.
+Own independent Gate 1 before Apply, independent cross-tool/human Gate 2 and exact-head checks before merge to develop. Merge alone is not completion. Normal approved staging validation, explicit official archive authorization and postmerge CI remain required; managed activation has separate owner gates. GOV-01 explicitly approves M1-10 joint staged-evidence/dependency timing; it waives no staging, review, CI, external evidence, archive or activation requirement. See [per-child lifecycle](../../../../docs/architecture/notification/program.md#lifecycle-and-governance). No merge/staging/archive is authorized in this checkpoint.
 
 
 ## Notification-owned client sequence and protocol obligations
