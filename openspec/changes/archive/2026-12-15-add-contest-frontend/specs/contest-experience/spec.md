@@ -1,3 +1,6 @@
+## Purpose
+Browse and join contests and follow authoritative standings through finalization.
+
 ## ADDED Requirements
 
 ### Requirement: Contest discovery and registration journey

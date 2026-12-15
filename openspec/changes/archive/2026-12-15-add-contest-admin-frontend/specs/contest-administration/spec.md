@@ -1,3 +1,6 @@
+## Purpose
+Allow authorized administrators to create, inspect and schedule Contest drafts.
+
 ## ADDED Requirements
 
 ### Requirement: Administrator draft creation and discovery

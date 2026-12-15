@@ -1,3 +1,6 @@
+## Purpose
+Show authoritative Contest rating status, current ratings and immutable history.
+
 ## ADDED Requirements
 ### Requirement: Authoritative Contest rating state
 The results page SHALL distinguish loading, pending, applied (including empty pools) and unavailable rating state independent of finalized standings. It SHALL preserve exact decimal revisions, join by canonical user ID, preserve public standings order and show server-provided old/new ratings with signed delta without calculating ratings.

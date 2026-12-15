@@ -1,3 +1,6 @@
+## Purpose
+Keep registered participants informed about statement availability, official submissions and recovery boundaries.
+
 ## ADDED Requirements
 ### Requirement: Authoritative Contest workspace
 The website SHALL expose selected Contest problems through the owning authenticated statement route only after current registration and authoritative start access, preserving exact identities and safe rendered content.
