@@ -6,6 +6,9 @@ project=learning
 if [[ -e $d/migrations/submission/00004_practice_tracks.sql ]]; then
   project=learning-premium
 fi
+if [[ -e $d/migrations/learning/00003_activity.sql ]]; then
+  project=learning-activity
+fi
 quiz=0
 args=()
 if [[ ${1:-} == premium ]]; then

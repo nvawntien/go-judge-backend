@@ -29,3 +29,13 @@ var InboundProviderSet = wire.NewSet(
 // ProvideClock returns the function, preserving authorization-time sampling
 // inside the locked application transaction instead of sampling at injection.
 func ProvideClock() func() time.Time { return time.Now }
+
+var ActivityProviderSet = wire.NewSet(
+	ProvideClock,
+	userhandler.NewHandler,
+	adminhandler.NewHandler,
+	postgres.NewActivityLedger,
+	learningusecase.NewAchievementReader,
+	userhandler.NewAchievements,
+	learninghttp.NewActivityRouter,
+)

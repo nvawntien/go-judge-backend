@@ -12,6 +12,7 @@ import (
 	"go-judge-system/pkg/practicehistory"
 	"go-judge-system/services/learning/internal/adapter/inbound/practice"
 	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
+	"go-judge-system/services/learning/internal/application/port/outbound"
 	"go-judge-system/services/learning/internal/application/usecase/learning"
 	"golang.org/x/sync/errgroup"
 )
@@ -31,6 +32,7 @@ func runPractice(ctx context.Context, c ProcessConfig, db *sql.DB, warm chan str
 		return err
 	}
 	defer stop()
+	var contest practice.ReadPage
 	owners := map[string]practice.ReadPage{}
 	for topic, addr := range map[string]string{practice.SubmissionTopic: c.Submission, practice.QuizTopic: c.Quiz} {
 		conn, err := rpc.DialWorkload(addr, c.PracticeTLS)
@@ -39,6 +41,9 @@ func runPractice(ctx context.Context, c ProcessConfig, db *sql.DB, warm chan str
 		}
 		defer conn.Close()
 		owners[topic] = practicehistory.Client(conn)
+		if topic == practice.SubmissionTopic && c.Server.ExpectedSchemaVersion == 3 {
+			contest = practicehistory.ContestClient(conn)
+		}
 	}
 	group, err := kafka.NewConsumerGroup(cfg, c.Server.Logger)
 	if err != nil {
@@ -46,7 +51,14 @@ func runPractice(ctx context.Context, c ProcessConfig, db *sql.DB, warm chan str
 	}
 	defer group.Close()
 	var once sync.Once
-	consumer := practice.Verified{Owners: owners, Projection: learning.NewPracticeProjection(repo), Ready: func() { once.Do(func() { close(warm) }) }}
+	consumer := practice.Verified{Contest: contest, Owners: owners, Projection: learning.NewPracticeProjection(repo), Ready: func() { once.Do(func() { close(warm) }) }}
+	if c.Server.ExpectedSchemaVersion == 3 {
+		catalog, ok := c.Server.Catalog.(outbound.ActivityCatalog)
+		if !ok {
+			return practice.ErrInvalid
+		}
+		consumer.Activity = learning.NewPracticeActivity(postgres.NewActivityLedger(db), catalog)
+	}
 	g, work := errgroup.WithContext(ctx)
 	g.Go(func() error { return relay.Run(work) })
 	g.Go(func() error {

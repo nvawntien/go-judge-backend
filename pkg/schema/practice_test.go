@@ -35,3 +35,20 @@ func TestPremiumPracticeRequiresAuthenticatedPractice(t *testing.T) {
 		}
 	}
 }
+
+func TestGradingRequiresPremiumPractice(t *testing.T) {
+	t.Setenv("PREMIUM_PRACTICE_ENABLED", "true")
+	t.Setenv("LEARNING_PRACTICE_TLS_DIR", "/run/practice")
+	t.Setenv("QUIZ_DIFFICULTY_ENABLED", "true")
+	if ProblemRuntimeVersion() != 13 || SubmissionRuntimeVersion() != 4 {
+		t.Fatal("grading version")
+	}
+	t.Setenv("PREMIUM_PRACTICE_ENABLED", "false")
+	if ProblemRuntimeVersion() != -1 {
+		t.Fatal("unclassified profile accepted")
+	}
+	t.Setenv("QUIZ_DIFFICULTY_ENABLED", "TRUE")
+	if ProblemRuntimeVersion() != -1 {
+		t.Fatal("unknown setting accepted")
+	}
+}

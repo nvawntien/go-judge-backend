@@ -17,6 +17,8 @@ const SubmissionTopic = submissionTopic
 // returned by the corresponding authenticated owner. A claim-local cursor is
 // disposable: replay after reassignment is safe through the receipt ledger.
 type Verified struct {
+	Contest    ReadPage
+	Activity   inbound.PracticeActivity
 	Projection inbound.PracticeUseCase
 	Owners     map[string]ReadPage
 	Ready      func()
@@ -30,8 +32,13 @@ func (v Verified) Setup(s sarama.ConsumerGroupSession) error {
 		if v.Owners[topic] == nil || v.Projection == nil {
 			return ErrInvalid
 		}
-		h := Handler{Projection: v.Projection}
+		h := Handler{Projection: v.Projection, Activity: v.Activity}
 		if _, err := h.scan(s.Context(), topic, v.Owners[topic], 0); err != nil {
+			return err
+		}
+	}
+	if v.Contest != nil && len(s.Claims()[SubmissionTopic]) > 0 {
+		if err := v.contestActivity(s.Context(), nil, nil); err != nil {
 			return err
 		}
 	}
@@ -48,7 +55,7 @@ func (v Verified) ConsumeClaim(s sarama.ConsumerGroupSession, c sarama.ConsumerG
 		return ErrInvalid
 	}
 	var after int64
-	h := Handler{Projection: v.Projection}
+	h := Handler{Projection: v.Projection, Activity: v.Activity}
 	for {
 		select {
 		case <-s.Context().Done():
@@ -68,6 +75,11 @@ func (v Verified) ConsumeClaim(s sarama.ConsumerGroupSession, c sarama.ConsumerG
 			}
 			if err != nil {
 				return err
+			}
+			if f.Contest != nil && v.Contest != nil {
+				if err := v.contestActivity(s.Context(), &f, msg.Value); err != nil {
+					return err
+				}
 			}
 			if f.Success && f.Contest == nil && f.Track.Valid() {
 				after, err = h.scan(s.Context(), topic, read, after)

@@ -5,6 +5,8 @@ option go_package = "go-judge-system/pkg/pb/learning/v1;learningv1";
 // Each owner serves its own committed, qualifying practice facts over mTLS.
 service PracticeHistory {
   rpc Read(ReadRequest) returns (Page);
+  // Submission only. Sparse attempt revisions after the supplied position.
+  rpc ReadContest(ReadRequest) returns (Page);
 }
 message ReadRequest {
   int64 after = 1;
@@ -32,4 +34,5 @@ message Reference {
 message Availability {
   bool available = 1;
   string track = 2; // Echo only on a verified match.
+  string difficulty = 3; // Empty means unclassified. Never infer points from an empty field.
 }

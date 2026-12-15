@@ -24,14 +24,24 @@ type ReadPage func(context.Context, int64, int) ([]Row, error)
 
 type server struct {
 	pb.UnimplementedPracticeHistoryServer
-	read ReadPage
+	read    ReadPage
+	contest ReadPage
 }
 
 func (s server) Read(ctx context.Context, r *pb.ReadRequest) (*pb.Page, error) {
+	return page(ctx, r, s.read)
+}
+func (s server) ReadContest(ctx context.Context, r *pb.ReadRequest) (*pb.Page, error) {
+	if s.contest == nil {
+		return nil, status.Error(codes.Unimplemented, "contest activity disabled")
+	}
+	return page(ctx, r, s.contest)
+}
+func page(ctx context.Context, r *pb.ReadRequest, read ReadPage) (*pb.Page, error) {
 	if r == nil || r.After < 0 || r.Limit < 1 || r.Limit > 100 {
 		return nil, status.Error(codes.InvalidArgument, "invalid recovery range")
 	}
-	rows, err := s.read(ctx, r.After, int(r.Limit))
+	rows, err := read(ctx, r.After, int(r.Limit))
 	if err != nil || len(rows) > int(r.Limit) {
 		return nil, status.Error(codes.Unavailable, "history unavailable")
 	}
@@ -42,10 +52,16 @@ func (s server) Read(ctx context.Context, r *pb.ReadRequest) (*pb.Page, error) {
 	return p, nil
 }
 func Serve(addr, dir, identity string, read ReadPage) (func(), error) {
-	return serve(addr, dir, identity, read, nil)
+	return serve(addr, dir, identity, read, nil, nil)
+}
+func ServeSubmission(addr, dir, identity string, read, contest ReadPage) (func(), error) {
+	if contest == nil {
+		return nil, errors.New("contest activity required")
+	}
+	return serve(addr, dir, identity, read, nil, contest)
 }
 
-type Check func(context.Context, string, string, contenttrack.Track) (bool, error)
+type Check func(context.Context, string, string, contenttrack.Track) (bool, string, error)
 type catalog struct {
 	pb.UnimplementedPracticeCatalogServer
 	check Check
@@ -62,44 +78,52 @@ func (c catalog) Check(ctx context.Context, r *pb.Reference) (*pb.Availability, 
 	if !track.Valid() {
 		return nil, status.Error(codes.InvalidArgument, "invalid track")
 	}
-	ok, err := c.check(ctx, r.Kind, r.Id, track)
+	ok, difficulty, err := c.check(ctx, r.Kind, r.Id, track)
 	if err != nil {
 		return nil, status.Error(codes.Unavailable, "practice catalog unavailable")
 	}
 	if !ok {
 		return &pb.Availability{}, nil
 	}
-	return &pb.Availability{Available: true, Track: string(track)}, nil
+	return &pb.Availability{Available: true, Track: string(track), Difficulty: difficulty}, nil
 }
 func ServeProblem(addr, dir, identity string, read ReadPage, check Check) (func(), error) {
 	if check == nil {
 		return nil, errors.New("practice catalog required")
 	}
-	return serve(addr, dir, identity, read, check)
+	return serve(addr, dir, identity, read, check, nil)
 }
-func serve(addr, dir, identity string, read ReadPage, check Check) (func(), error) {
+func serve(addr, dir, identity string, read ReadPage, check Check, contest ReadPage) (func(), error) {
 	u, e := url.Parse(identity)
 	if e != nil || u.Scheme != "spiffe" || u.Host == "" || u.User != nil || addr == "" || dir == "" || read == nil {
 		return nil, errors.New("invalid Learning history binding")
 	}
 	acl := map[string]string{pb.PracticeHistory_Read_FullMethodName: identity}
+	if contest != nil {
+		acl[pb.PracticeHistory_ReadContest_FullMethodName] = identity
+	}
 	if check != nil {
 		acl[pb.PracticeCatalog_Check_FullMethodName] = identity
 	}
 	return shared.ServeWorkload(addr, dir, acl, func(r grpc.ServiceRegistrar) {
-		pb.RegisterPracticeHistoryServer(r, server{read: read})
+		pb.RegisterPracticeHistoryServer(r, server{read: read, contest: contest})
 		if check != nil {
 			pb.RegisterPracticeCatalogServer(r, catalog{check: check})
 		}
 	})
 }
 func Client(c grpc.ClientConnInterface) ReadPage {
-	client := pb.NewPracticeHistoryClient(c)
+	return clientPage(pb.NewPracticeHistoryClient(c).Read)
+}
+func ContestClient(c grpc.ClientConnInterface) ReadPage {
+	return clientPage(pb.NewPracticeHistoryClient(c).ReadContest)
+}
+func clientPage(read func(context.Context, *pb.ReadRequest, ...grpc.CallOption) (*pb.Page, error)) ReadPage {
 	return func(ctx context.Context, after int64, limit int) ([]Row, error) {
 		if after < 0 || limit < 1 || limit > 100 {
 			return nil, errors.New("invalid recovery page")
 		}
-		p, e := client.Read(ctx, &pb.ReadRequest{After: after, Limit: int32(limit)})
+		p, e := read(ctx, &pb.ReadRequest{After: after, Limit: int32(limit)})
 		if e != nil {
 			return nil, e
 		}

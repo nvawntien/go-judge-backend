@@ -7,7 +7,7 @@ import secrets
 import subprocess
 import zipfile
 
-from learning_fixture import accounts, api, post, register, root, session
+from learning_fixture import accounts, activity, api, post, register, root, session
 
 os.umask(0o077)
 if not accounts.exists():
@@ -51,6 +51,18 @@ if "published" not in saved:
 if "quiz" not in saved:
     output = subprocess.check_output(["scripts/learning-quiz.sh"], text=True)
     save("quiz", re.search(r"QUIZ ([a-f0-9-]+)", output)[1])
+if activity:
+    # Classify only the exact local addition quiz under the owning role.
+    psql = ["scripts/learning-local.sh", "exec", "-T", "postgres", "sh", "-ec",
+            'exec psql -XqAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d problem_db "$@"', "psql",
+            "-v", "quiz_id=" + saved["quiz"]]
+    revision = subprocess.check_output(psql, text=True, input=
+        "SELECT public_revision_id FROM review_contents WHERE quiz_id=:'quiz_id'::uuid;").strip()
+    if not re.fullmatch("[0-9a-f-]{36}", revision):
+        raise RuntimeError("missing local quiz revision")
+    with open("services/problem/scripts/classify-quiz.sql") as sql:
+        subprocess.run(psql + ["-v", "revision_id=" + revision, "-v", "difficulty=easy"],
+                       stdin=sql, check=True)
 if "roadmap" not in saved:
     post("/admin/learning/roadmaps", json=dict(id="first-steps", title="First Steps in Algorithms", track="dsa",
          published=True, nodes=[

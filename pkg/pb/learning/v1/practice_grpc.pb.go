@@ -19,7 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PracticeHistory_Read_FullMethodName = "/learning.v1.PracticeHistory/Read"
+	PracticeHistory_Read_FullMethodName        = "/learning.v1.PracticeHistory/Read"
+	PracticeHistory_ReadContest_FullMethodName = "/learning.v1.PracticeHistory/ReadContest"
 )
 
 // PracticeHistoryClient is the client API for PracticeHistory service.
@@ -29,6 +30,8 @@ const (
 // Each owner serves its own committed, qualifying practice facts over mTLS.
 type PracticeHistoryClient interface {
 	Read(ctx context.Context, in *ReadRequest, opts ...grpc.CallOption) (*Page, error)
+	// Submission only. Sparse attempt revisions after the supplied position.
+	ReadContest(ctx context.Context, in *ReadRequest, opts ...grpc.CallOption) (*Page, error)
 }
 
 type practiceHistoryClient struct {
@@ -49,6 +52,16 @@ func (c *practiceHistoryClient) Read(ctx context.Context, in *ReadRequest, opts 
 	return out, nil
 }
 
+func (c *practiceHistoryClient) ReadContest(ctx context.Context, in *ReadRequest, opts ...grpc.CallOption) (*Page, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Page)
+	err := c.cc.Invoke(ctx, PracticeHistory_ReadContest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PracticeHistoryServer is the server API for PracticeHistory service.
 // All implementations must embed UnimplementedPracticeHistoryServer
 // for forward compatibility.
@@ -56,6 +69,8 @@ func (c *practiceHistoryClient) Read(ctx context.Context, in *ReadRequest, opts 
 // Each owner serves its own committed, qualifying practice facts over mTLS.
 type PracticeHistoryServer interface {
 	Read(context.Context, *ReadRequest) (*Page, error)
+	// Submission only. Sparse attempt revisions after the supplied position.
+	ReadContest(context.Context, *ReadRequest) (*Page, error)
 	mustEmbedUnimplementedPracticeHistoryServer()
 }
 
@@ -68,6 +83,9 @@ type UnimplementedPracticeHistoryServer struct{}
 
 func (UnimplementedPracticeHistoryServer) Read(context.Context, *ReadRequest) (*Page, error) {
 	return nil, status.Error(codes.Unimplemented, "method Read not implemented")
+}
+func (UnimplementedPracticeHistoryServer) ReadContest(context.Context, *ReadRequest) (*Page, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadContest not implemented")
 }
 func (UnimplementedPracticeHistoryServer) mustEmbedUnimplementedPracticeHistoryServer() {}
 func (UnimplementedPracticeHistoryServer) testEmbeddedByValue()                         {}
@@ -108,6 +126,24 @@ func _PracticeHistory_Read_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PracticeHistory_ReadContest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PracticeHistoryServer).ReadContest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PracticeHistory_ReadContest_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PracticeHistoryServer).ReadContest(ctx, req.(*ReadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PracticeHistory_ServiceDesc is the grpc.ServiceDesc for PracticeHistory service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -118,6 +154,10 @@ var PracticeHistory_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Read",
 			Handler:    _PracticeHistory_Read_Handler,
+		},
+		{
+			MethodName: "ReadContest",
+			Handler:    _PracticeHistory_ReadContest_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

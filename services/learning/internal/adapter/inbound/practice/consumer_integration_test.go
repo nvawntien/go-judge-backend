@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/IBM/sarama"
+	"github.com/google/uuid"
 	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
@@ -47,6 +48,24 @@ type testClaim struct {
 func (c testClaim) Messages() <-chan *sarama.ConsumerMessage { return c.messages }
 func (c testClaim) Topic() string                            { return c.topic }
 func (c testClaim) Partition() int32                         { return 0 }
+
+type activityGrades struct{ unavailable bool }
+
+func (g *activityGrades) Difficulty(_ context.Context, item domain.Item, track contenttrack.Track) (string, error) {
+	if !g.unavailable && track == contenttrack.BeyondLeetcode && item.Kind == domain.Problem && item.ID == "25" {
+		return "easy", nil
+	}
+	if g.unavailable || track != contenttrack.DSA {
+		return "", domain.ErrNotFound
+	}
+	if item.Kind == domain.Quiz && item.ID == quizID {
+		return "medium", nil
+	}
+	if item.Kind == domain.Problem && item.ID == "23" {
+		return "hard", nil
+	}
+	return "", domain.ErrActivity
+}
 
 func TestCreditCutover(t *testing.T) {
 	port := os.Getenv("LEARNING_CREDIT_FIXTURE_PORT")
@@ -216,7 +235,26 @@ func TestCreditCutover(t *testing.T) {
 	correct := replace(t, quiz("true"), "beyond-leetcode", "dsa")
 	// Broker bytes have no authority without the matching private owner record.
 	owners := map[string]ReadPage{}
-	v := Verified{Projection: h.Projection, Owners: owners}
+	activityDB, err := sql.Open("pgx", fmt.Sprintf("host=127.0.0.1 port=%d dbname=learning_activity_test user=activity_fixture sslmode=disable", n))
+	must(err)
+	defer activityDB.Close()
+	must(activityDB.QueryRow(`SELECT current_database()='learning_activity_test' AND current_user='activity_fixture' AND NOT rolsuper AND shobj_description(d.oid,'pg_database')='disposable activity integration' FROM pg_roles r, pg_database d WHERE r.rolname=current_user AND d.datname=current_database()`).Scan(&safe))
+	if !safe {
+		t.Fatal("wrong activity fixture")
+	}
+	ledger := postgres.NewActivityLedger(activityDB)
+	grades := &activityGrades{unavailable: true}
+	checkXP := func(want int64) {
+		t.Helper()
+		at, err := time.Parse(time.RFC3339, occurred)
+		must(err)
+		summary, err := ledger.Achievements(ctx, uuid.MustParse(userID), at)
+		must(err)
+		if summary.XP != want || summary.Current != min(1, int(want)) {
+			t.Fatalf("unexpected achievement %+v", summary)
+		}
+	}
+	v := Verified{Projection: h.Projection, Owners: owners, Activity: learning.NewPracticeActivity(ledger, grades)}
 	deliver := func(r record) error {
 		ch := make(chan *sarama.ConsumerMessage, 1)
 		ch <- &sarama.ConsumerMessage{Topic: r.topic, Key: []byte(r.key), Value: []byte(r.value)}
@@ -241,7 +279,15 @@ func TestCreditCutover(t *testing.T) {
 			return []HistoryRow{{Position: 1, Key: r.key, EventID: f.EventID, AttemptID: f.AttemptID, Value: []byte(r.value), Digest: sum[:]}}, nil
 		}
 	}
+	// Practice commits first. Classification failure must retain the broker offset.
+	if !errors.Is(deliver(accepted), domain.ErrNotFound) || session.marked != marked {
+		t.Fatal("missing grade acknowledged")
+	}
+	check(1, 0)
+	checkXP(0)
+	grades.unavailable = false
 	must(deliver(accepted))
+	checkXP(40)
 	check(1, 0)
 	if !errors.Is(deliver(replace(t, accepted, `"problem_id":23`, `"problem_id":24`)), domain.ErrConflict) || session.marked != marked+1 {
 		t.Fatal("forged body acknowledged")
@@ -256,7 +302,10 @@ func TestCreditCutover(t *testing.T) {
 	check(1, 0)
 	_, err = owner.Exec("GRANT INSERT ON outbox_publications TO credit_fixture")
 	must(err)
+	checkXP(40)
 	must(deliver(correct))
+	checkXP(45)
+	grades.unavailable = true // replay must resolve through retained receipts
 	check(2, 1)
 	store, err = postgres.NewCreditStore(db)
 	must(err)
@@ -270,6 +319,7 @@ func TestCreditCutover(t *testing.T) {
 	must(deliver(correct))
 	must(deliver(accepted))
 	check(2, 1)
+	checkXP(45)
 	count("learning_practice_event_receipts", 5)
 	other, err := svc.Read(ctx, domain.Actor{UserID: "b2222222-2222-4222-8222-222222222223", Role: rbac.RoleUser}, "mixed", time.Now)
 	must(err)
@@ -277,6 +327,7 @@ func TestCreditCutover(t *testing.T) {
 		t.Fatal("practice credit leaked across learners")
 	}
 
+	grades.unavailable = false
 	paid := replace(t, submission("44", "25", "accepted"), "dsa", "beyond-leetcode")
 	paid = replace(t, paid, eventID, "a1111111-1111-4111-8111-111111111115")
 	paid = replace(t, paid, attemptID, "c3333333-3333-4333-8333-333333333336")
@@ -305,4 +356,35 @@ func TestCreditCutover(t *testing.T) {
 	}
 	count("learning_node_completions", 4)
 	count("learning_practice_event_receipts", 6)
+	checkXP(55)
+	// A sparse Contest history must never advance roadmap progress. A later
+	// practice success for the same problem already holds the first award.
+	cf, err := decode(contest)
+	must(err)
+	original := sha256.Sum256([]byte(contest.value))
+	v.Contest = func(_ context.Context, after int64, limit int) ([]HistoryRow, error) {
+		if after >= cf.AttemptRevision {
+			return nil, nil
+		}
+		if limit == 1 && after != cf.AttemptRevision-1 {
+			t.Fatal("live lookup used a shared cursor")
+		}
+		return []HistoryRow{{Position: cf.AttemptRevision, Key: contest.key, EventID: cf.EventID, AttemptID: cf.AttemptID, Value: []byte(contest.value), Digest: original[:]}}, nil
+	}
+	before = session.marked
+	if !errors.Is(deliver(replace(t, contest, "accepted", "wrong_answer")), ErrInvalid) || session.marked != before {
+		t.Fatal("forged contest verdict acknowledged")
+	}
+	must(deliver(contest))
+	grades.unavailable = true
+	must(v.Setup(assignedBoth{session}))
+	must(deliver(contest))
+	checkXP(55)
+	count("learning_node_completions", 4)
+	count("learning_practice_event_receipts", 6)
+	var participation int
+	must(activityDB.QueryRow("SELECT count(*) FROM learning_activity_receipts WHERE owner='contest' AND user_id=$1 AND event_id=$2 AND points=0", userID, cf.EventID).Scan(&participation))
+	if participation != 1 {
+		t.Fatal("expected one participation receipt")
+	}
 }

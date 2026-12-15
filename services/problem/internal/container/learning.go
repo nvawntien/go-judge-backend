@@ -7,6 +7,7 @@ import (
 
 	"go-judge-system/pkg/outbox/kafkasender"
 	"go-judge-system/pkg/practicehistory"
+	"go-judge-system/pkg/schema"
 	quizhttp "go-judge-system/services/problem/internal/adapter/inbound/http/handler/quiz"
 	"go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres"
 	"go-judge-system/services/problem/internal/application/usecase/quiz"
@@ -37,7 +38,11 @@ func (a *App) ConfigureLearning(primary *gorm.DB) (func(), error) {
 	if err != nil {
 		return nil, err
 	}
-	stop, err := practicehistory.ServeProblem(os.Getenv("LEARNING_HISTORY_LISTEN"), dir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), q.ReadQualifiedQuizFacts, quiz.PracticeCatalog(postgres.NewSubmissionProblemRepository(primary), q))
+	var catalog quiz.Reader = q
+	if schema.ProblemRuntimeVersion() == 13 {
+		catalog = postgres.NewGradedQuizReader(q)
+	}
+	stop, err := practicehistory.ServeProblem(os.Getenv("LEARNING_HISTORY_LISTEN"), dir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), q.ReadQualifiedQuizFacts, quiz.PracticeCatalog(postgres.NewSubmissionProblemRepository(primary), catalog))
 	if err != nil {
 		closeSender()
 		return nil, err

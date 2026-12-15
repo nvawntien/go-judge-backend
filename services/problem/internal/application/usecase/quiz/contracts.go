@@ -33,6 +33,7 @@ type Actor struct {
 // Published means undeleted and currently published under the owner's reviewed
 // policy. That policy and persistence mapping remain activation prerequisites.
 type Snapshot struct {
+	Difficulty string
 	// QuizID is the public quizzes.id; ContentID is the distinct internal
 	// review_contents.id anchor. Revision.ContentID must match ContentID.
 	QuizID    string

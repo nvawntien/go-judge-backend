@@ -5,7 +5,8 @@ fs.mkdirSync(dest, { recursive: true, mode: 0o700 });
 const paid = process.argv[2] === "premium";
 const profile = fs.existsSync("environment/.learning/migrations/submission/00004_practice_tracks.sql");
 if (paid && !profile) throw new Error("prepare-premium fixture required");
-const base = profile
+const activity = fs.existsSync("environment/.learning/migrations/learning/00003_activity.sql");
+const base = activity ? "http://127.0.0.1:3300" : profile
     ? "http://127.0.0.1:3200"
     : "http://127.0.0.1:3100",
   name = paid ? "lesson_guest" : "lesson_user";
@@ -128,6 +129,15 @@ const base = profile
     await goto("/library");
     await p.getByText(paid ? /1 \/ 1 nodes complete/ : /2 \/ 2 nodes complete/).first().waitFor();
     await snap("10-progress");
+    if (activity && !paid) {
+      await goto("/profile");
+      const section = p.getByRole("region", { name: "Learning activity" });
+      await section.getByText("Level 1 · 12 XP", { exact: true }).waitFor();
+      await section.getByText("Current streak 1 day · Longest streak 1 day").waitFor();
+      await p.reload();
+      await section.getByText("Level 1 · 12 XP", { exact: true }).waitFor();
+      await snap("11-profile");
+    }
     console.log("COMPLETE");
   } catch (e) {
     console.error(

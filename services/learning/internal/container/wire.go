@@ -24,3 +24,8 @@ func initializeCreditHTTP(db *sql.DB, catalog outbound.PracticeCatalog, private 
 	wire.Build(postgres.NewCreditStore, learning.NewInteractiveService, InboundProviderSet)
 	return nil, nil
 }
+
+func initializeActivityHTTP(db *sql.DB, catalog outbound.PracticeCatalog, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
+	wire.Build(postgres.NewCreditStore, learning.NewInteractiveService, ActivityProviderSet)
+	return nil, nil
+}

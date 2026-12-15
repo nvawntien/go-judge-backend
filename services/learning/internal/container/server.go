@@ -83,6 +83,11 @@ func NewServer(ctx context.Context, cfg Config, db *sql.DB, revocations auth.Log
 	switch cfg.ExpectedSchemaVersion {
 	case 1:
 		handler = initializeHTTP(db, private, log, registry)
+	case 3:
+		handler, err = initializeActivityHTTP(db, cfg.Catalog, private, log, registry)
+		if err != nil {
+			return nil, err
+		}
 	case 2:
 		handler, err = initializeCreditHTTP(db, cfg.Catalog, private, log, registry)
 		if err != nil {

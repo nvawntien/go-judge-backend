@@ -212,6 +212,7 @@ func (r *submissionProblemRepository) GetSubmissionProblem(
 	id int64,
 ) (outbound.SubmissionProblemMetadata, error) {
 	var row struct {
+		Difficulty  string
 		Track       contenttrack.Track
 		ID          int64
 		Title       string
@@ -224,7 +225,7 @@ func (r *submissionProblemRepository) GetSubmissionProblem(
 
 	err := r.db.WithContext(ctx).
 		Model(&ProblemDAO{}).
-		Select("track", "id", "title", "title_slug", "time_limit", "memory_limit", "author_id", "is_hidden").
+		Select("difficulty", "track", "id", "title", "title_slug", "time_limit", "memory_limit", "author_id", "is_hidden").
 		Where("id = ?", id).
 		First(&row).Error
 	if err != nil {
@@ -235,7 +236,7 @@ func (r *submissionProblemRepository) GetSubmissionProblem(
 	}
 
 	return outbound.SubmissionProblemMetadata{
-		Track: row.Track, ID: row.ID,
+		Track: row.Track, ID: row.ID, Difficulty: row.Difficulty,
 		Title:       row.Title,
 		Slug:        row.TitleSlug,
 		TimeLimit:   row.TimeLimit,
