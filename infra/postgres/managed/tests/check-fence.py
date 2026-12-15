@@ -118,6 +118,22 @@ def main(partial=False):
         run(*bootstrap, "-v", "expected_system_id=0", success=False)
         for _ in range(2):
             run(*bootstrap, "-v", "expected_system_id=" + instance)
+        if not partial:
+            analytics = bootstrap[:-1] + ["/managed/analytics-bootstrap.sql"]
+            run(*analytics, "-v", "expected_system_id=0", success=False)
+            for _ in range(2):
+                run(*analytics, "-v", "expected_system_id=" + instance)
+            login = (
+                "\\set owner analytics\n\\set expected_system_id " + instance
+                + "\n\\set verifier '" + password_verifier(secrets.token_hex(32))
+                + "'\n\\i /managed/runtime-login.sql\n"
+            )
+            sql("auth_db", login, success=False)
+            for _ in range(2):
+                sql("analytics_db", login)
+            assert sql("analytics_db", "SELECT current_user", who="analytics_service") == "analytics_service"
+            sql("auth_db", "SELECT 1", who="analytics_service", success=False)
+            sql("analytics_db", "CREATE TABLE public.denied(i int)", who="analytics_service", success=False)
         fence_password = secrets.token_hex(32)
         fence_script = (
             "\\set verifier '"

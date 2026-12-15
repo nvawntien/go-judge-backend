@@ -33,6 +33,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     minRole: 'moderator',
     readiness: 'partial',
   },
+  ...(process.env.NEXT_PUBLIC_ADMIN_DASHBOARD === 'true' ? [{ label: 'Business metrics', href: '/admin/dashboard', icon: <AdminIcon.Users />, minRole: 'admin', readiness: 'available' } satisfies AdminNavItem] : []),
   { label: 'Users', href: '/admin/users', icon: <AdminIcon.Users />, minRole: 'admin', readiness: 'available' },
   { label: 'Membership', href: '/admin/membership', icon: <AdminIcon.Users />, minRole: 'admin', readiness: 'available' },
 ];
@@ -67,6 +68,7 @@ export function adminPageTitle(pathname: string) {
   if (pathname.startsWith('/admin/submissions')) return 'Submissions';
   if (pathname.startsWith('/admin/users/')) return 'User detail';
   if (pathname.startsWith('/admin/users')) return 'Users';
+  if (pathname === '/admin/dashboard') return 'Business metrics';
   if (pathname.startsWith('/admin/membership')) return 'Membership';
   return 'Admin';
 }

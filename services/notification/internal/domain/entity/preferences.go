@@ -1,6 +1,7 @@
 package entity
 
 type CommunityPreferences struct {
+	Premium      *bool
 	Followers    bool
 	Discussions  bool
 	Publications bool
@@ -8,6 +9,8 @@ type CommunityPreferences struct {
 
 func (p CommunityPreferences) Allows(kind Kind) bool {
 	switch kind {
+	case PremiumGranted, PremiumExpiring, PremiumExpired:
+		return p.Premium != nil && *p.Premium
 	case UserFollowed:
 		return p.Followers
 	case DiscussionPublished:

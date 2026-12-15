@@ -82,7 +82,7 @@ func (uc *getProblemUseCase) Execute(
 	}
 
 	return inbound.ProblemMetadata{
-		Track: problem.Track, ID: problem.ID,
+		JudgeMode: problem.JudgeMode, ForbidIncludes: problem.ForbidIncludes, Track: problem.Track, ID: problem.ID,
 		Title:       problem.Title,
 		Slug:        problem.TitleSlug,
 		TimeLimit:   problem.TimeLimit,
@@ -107,7 +107,7 @@ func (uc *cachedGetProblemUseCase) Execute(
 	}
 
 	return inbound.ProblemMetadata{
-		Track: problem.Track, ID: problem.ID,
+		JudgeMode: problem.JudgeMode, ForbidIncludes: problem.ForbidIncludes, Track: problem.Track, ID: problem.ID,
 		Title:       problem.Title,
 		Slug:        problem.Slug,
 		TimeLimit:   problem.TimeLimit,

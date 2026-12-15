@@ -63,6 +63,7 @@ func (r *GRPCMetadataReader) GetTestCaseMetadata(ctx context.Context, problemID 
 		Version:        int(resp.GetVersion()),
 		TimeLimitMS:    resp.GetTimeLimitMs(),
 		MemoryLimitKB:  resp.GetMemoryLimitKb(),
+		JudgeMode:      resp.GetJudgeMode(), ForbidIncludes: resp.GetForbidIncludes(),
 	}
 	if metadata.ZipDownloadURL == "" {
 		return outbound.ProblemTestCaseMetadata{}, workerdomain.MarkNonRetryable(

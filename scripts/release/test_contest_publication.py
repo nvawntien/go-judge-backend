@@ -107,6 +107,15 @@ class ContestPublication(unittest.TestCase):
     def test_social_publication(self):
         self.check_practice_publication(8, policy.V8_VERSIONS)
 
+    def test_analytics_publication_and_hold(self):
+        self.check_practice_publication(13, policy.V13_VERSIONS)
+
+    def test_dashboard_publication_and_hold(self):
+        self.check_practice_publication(12, policy.V12_VERSIONS)
+
+    def test_template_publication_and_hold(self):
+        self.check_practice_publication(11, policy.V11_VERSIONS)
+
     def test_reference_publication_and_hold(self):
         self.check_practice_publication(10, policy.V10_VERSIONS)
 
@@ -127,13 +136,19 @@ class ContestPublication(unittest.TestCase):
                 directories = ["migrations", "migrations-learning"]
                 if profile >= 8 and owner in ("auth", "contest", "notification"):
                     directories.append("migrations-focus" if owner == "contest" else "migrations-social")
-                if profile in (7, 8, 9, 10) and owner in ("problem", "learning"):
+                if profile in (7, 8, 9, 10, 11, 12, 13) and owner in ("problem", "learning"):
                     directories.append("migrations-gamification")
-                if profile in (6, 7, 8, 9, 10) and owner in ("problem", "submission"):
+                if profile in (6, 7, 8, 9, 10, 11, 12, 13) and owner in ("problem", "submission"):
                     directories.append("migrations-premium")
-                if profile == 10 and owner == "problem":
+                if profile >= 12 and owner in ("auth", "notification"):
+                    directories.append("migrations-notices")
+                if profile == 13 and owner == "auth":
+                    directories.append("migrations-signup")
+                if profile >= 11 and owner == "problem":
+                    directories.append("migrations-template")
+                if profile >= 10 and owner == "problem":
                     directories.append("migrations-reference")
-                if profile in (9, 10) and owner == "notification":
+                if profile in (9, 10, 11, 12, 13) and owner == "notification":
                     directories.append("migrations-community")
                 for directory in directories:
                     for path in (source / directory).glob("*.sql"):
@@ -162,8 +177,29 @@ class ContestPublication(unittest.TestCase):
                 for metric in ("elo", "xp", "solved"):
                     self.assertEqual(f"/api/v1/{audience}leaderboards/{metric}" in gateway, profile >= 8)
             self.assertEqual("discussion-service" in gateway, profile >= 9)
-            self.assertEqual("/api/v1/moderation/interview-reviews" in gateway, profile == 10)
+            self.assertEqual("/api/v1/moderation/interview-reviews" in gateway, profile >= 10)
             self.assertNotIn("discussion-service", payload["environments"]["s3"]["workloads"])
+            self.assertEqual("NEXT_PUBLIC_CPP_TEMPLATE=true" in plan["website"]["extra_args"], profile >= 11)
+            self.assertEqual("NEXT_PUBLIC_ADMIN_DASHBOARD=true" in plan["website"]["extra_args"], profile >= 12)
+            self.assertEqual("/api/v1/admin/kpi/auth" in gateway, profile >= 12)
+            self.assertEqual("NEXT_PUBLIC_ACTIVITY_REPORT=true" in plan["website"]["extra_args"], profile == 13)
+            self.assertEqual("/api/v1/admin/kpi/activity" in gateway, profile == 13)
+            if profile == 13:
+                self.assertEqual(versions, dict(policy.V12_VERSIONS, auth=8, analytics=1))
+                with self.assertRaises(policy.Refused):
+                    policy.envelope(payload, policy.ARTIFACT_V12)
+                return
+            if profile == 12:
+                self.assertEqual(versions, dict(policy.V11_VERSIONS, auth=7, notification=9))
+                with self.assertRaises(policy.Refused):
+                    policy.envelope(payload, policy.ARTIFACT_V11)
+                return
+            if profile == 11:
+                self.assertEqual(versions, dict(policy.V10_VERSIONS, problem=15))
+                self.assertIn("NEXT_PUBLIC_CODING_REFERENCE=true", plan["website"]["extra_args"])
+                with self.assertRaises(policy.Refused):
+                    policy.envelope(payload, policy.ARTIFACT_V10)
+                return
             if profile == 10:
                 self.assertEqual(versions, dict(policy.V9_VERSIONS, problem=14))
                 self.assertIn("NEXT_PUBLIC_CODING_REFERENCE=true", plan["website"]["extra_args"])

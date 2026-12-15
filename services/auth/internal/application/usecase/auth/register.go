@@ -18,7 +18,7 @@ import (
 const verificationTokenTTL = 24 * 7 * time.Hour
 
 type register struct {
-	userRepo        outbound.UserRepository
+	userRepo        outbound.RegistrationRepository
 	mailProvider    outbound.MailProvider
 	tokenGenerator  outbound.TokenGenerator
 	tokenRepo       outbound.TokenRepository
@@ -26,12 +26,12 @@ type register struct {
 	abuse           authAbuse
 }
 
-func NewRegisterUseCaseWithAbuse(userRepo outbound.UserRepository, mailProvider outbound.MailProvider, tokenGenerator outbound.TokenGenerator, tokenRepo outbound.TokenRepository, passwordEncoder outbound.PasswordEncoder, admission outbound.AbuseAdmission, policy config.AuthAbuseConfig) inbound.RegisterUseCase {
+func NewRegisterUseCaseWithAbuse(userRepo outbound.RegistrationRepository, mailProvider outbound.MailProvider, tokenGenerator outbound.TokenGenerator, tokenRepo outbound.TokenRepository, passwordEncoder outbound.PasswordEncoder, admission outbound.AbuseAdmission, policy config.AuthAbuseConfig) inbound.RegisterUseCase {
 	return &register{userRepo: userRepo, mailProvider: mailProvider, tokenGenerator: tokenGenerator, tokenRepo: tokenRepo, passwordEncoder: passwordEncoder, abuse: authAbuse{admission: admission, policy: policy}}
 }
 
 func NewRegisterUseCase(
-	userRepo outbound.UserRepository,
+	userRepo outbound.RegistrationRepository,
 	mailProvider outbound.MailProvider,
 	tokenGenerator outbound.TokenGenerator,
 	tokenRepo outbound.TokenRepository,
@@ -98,21 +98,18 @@ func (r *register) Execute(ctx context.Context, req dto.RegisterRequest) error {
 
 	user := entity.NewUser(req.FullName, req.Username, emailVO, passwordVO)
 
-	if err := r.userRepo.CreateUser(ctx, user); err != nil {
-		if errors.Is(err, domain.ErrDuplicateEntry) {
-			return domain.ErrUserAlreadyActive
-		}
-		return domain.ErrInternalServer.Wrap(err)
-	}
-
 	rawToken := r.tokenGenerator.Generate(user.ID)
 	hashedToken := r.tokenGenerator.Hash(rawToken)
 
 	if err := r.tokenRepo.Save(ctx, outbound.TokenPurposeVerifyEmail, hashedToken, user.ID, verificationTokenTTL); err != nil {
-		// Rollback user creation
-		if rollbackErr := r.userRepo.DeleteUser(ctx, user.ID); rollbackErr != nil {
-			// rollback failure is logged via middleware when the outer error is returned
-			_ = rollbackErr
+		return domain.ErrInternalServer.Wrap(err)
+	}
+	if err := r.userRepo.CreateUser(ctx, user); err != nil {
+		// The raw token has never left this request. The cache TTL bounds
+		// cleanup even if the request is canceled during account creation.
+		_ = r.tokenRepo.Delete(ctx, outbound.TokenPurposeVerifyEmail, hashedToken)
+		if errors.Is(err, domain.ErrDuplicateEntry) {
+			return domain.ErrUserAlreadyActive
 		}
 		return domain.ErrInternalServer.Wrap(err)
 	}

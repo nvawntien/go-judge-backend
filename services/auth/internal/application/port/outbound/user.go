@@ -78,3 +78,9 @@ type BenchmarkPasswordUpdate struct {
 type BenchmarkPasswordRotator interface {
 	RotateBenchmarkPasswords(ctx context.Context, updates []BenchmarkPasswordUpdate) error
 }
+
+// VerificationRepository commits only the inactive-to-active transition.
+type VerificationRepository interface {
+	GetUserById(ctx context.Context, id string) (*entity.User, error)
+	ActivateVerified(ctx context.Context, id string) error
+}

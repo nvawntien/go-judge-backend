@@ -14,6 +14,7 @@ import (
 
 // ModerationConsumer handles one ordered stream of broker records per claim.
 type ModerationConsumer struct {
+	premium  outbound.PremiumAuthority
 	audience outbound.Audience
 	follow   bool
 	decoder  *base.Decoder
@@ -25,8 +26,9 @@ func NewModerationConsumer(decoder *base.Decoder, effects outbound.EffectUnitOfW
 	return &ModerationConsumer{decoder: decoder, effects: effects, clock: clock}
 }
 
-func (c *ModerationConsumer) IncludeFollow()                        { c.follow = true }
-func (c *ModerationConsumer) IncludeDiscussion(a outbound.Audience) { c.audience = a }
+func (c *ModerationConsumer) IncludePremium(a outbound.PremiumAuthority) { c.premium = a }
+func (c *ModerationConsumer) IncludeFollow()                             { c.follow = true }
+func (c *ModerationConsumer) IncludeDiscussion(a outbound.Audience)      { c.audience = a }
 
 // moderationSession is the part of a Sarama session used by the claim.
 type moderationSession interface {
@@ -102,6 +104,19 @@ func (c *ModerationConsumer) persist(ctx context.Context, record base.Record) er
 			plan, err := social.PlanDiscussion(ctx, c.audience, *decoded.Fact, decoded.Data)
 			if err != nil {
 				return err
+			}
+			disposition.Category = "completed"
+			_, err = c.effects.ApplyFactOnce(ctx, *decoded.Fact, plan, disposition)
+			return err
+		}
+		if c.premium != nil && record.Topic == FollowTopic && (decoded.Fact.Type == social.PremiumType || decoded.Fact.Type == social.EntitlementType) {
+			plan, valid, err := social.PlanPremium(ctx, c.premium, *decoded.Fact, decoded.Data)
+			if err != nil {
+				return err
+			}
+			if !valid {
+				disposition.Category = "routing_mismatch"
+				return c.effects.RecordDisposition(ctx, disposition)
 			}
 			disposition.Category = "completed"
 			_, err = c.effects.ApplyFactOnce(ctx, *decoded.Fact, plan, disposition)

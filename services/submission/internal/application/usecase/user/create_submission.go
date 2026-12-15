@@ -108,6 +108,9 @@ func (uc *createSubmissionUseCase) Execute(
 		return dto.CreateSubmissionResponse{}, domain.ErrProblemNotFound
 	}
 
+	if err := pkgjudge.ValidateComponent(problem.JudgeMode, problem.ForbidIncludes, string(language), req.SourceCode); err != nil {
+		return dto.CreateSubmissionResponse{}, domain.ErrInvalidSourceCode
+	}
 	if uc.cooldown == nil {
 		return dto.CreateSubmissionResponse{}, domain.ErrSubmissionCooldownUnavailable
 	}

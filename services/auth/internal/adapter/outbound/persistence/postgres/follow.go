@@ -9,6 +9,7 @@ import (
 	"go-judge-system/pkg/outbox"
 	shared "go-judge-system/pkg/outbox/postgres"
 	"go-judge-system/pkg/requestctx"
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/auth/internal/application/port/outbound"
 	"go-judge-system/services/auth/internal/domain"
 	"gorm.io/gorm"
@@ -54,7 +55,7 @@ func newFollowStore(primary *gorm.DB) (*followStore, error) {
 	if err != nil {
 		return nil, err
 	}
-	reg, err := outbox.NewRegistry("auth-follow-v1", []outbox.Mapping{{KeyFormat: outbox.UUIDKey, Producer: "auth", Kind: "user", Type: followType, Source: followSource, Destination: followTopic, Lane: followLane, Cohort: followLane, ValidateData: validateFollow}})
+	reg, err := accountRegistry(schema.AuthRuntimeVersion() >= 7)
 	if err != nil {
 		return nil, err
 	}

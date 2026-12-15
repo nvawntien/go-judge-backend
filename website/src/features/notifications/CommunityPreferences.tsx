@@ -4,11 +4,13 @@ import type { NotificationCredentialSource } from '@/components/AuthProvider';
 import { apiRequest, CredentialScopeInvalidation } from '@/lib/api';
 
 const labels = {
+  premium: 'Premium membership and expiration',
   followers: 'New followers',
   discussions: 'Likes, comments and replies',
   publications: 'Posts from authors I follow',
 };
-type Preferences = Record<keyof typeof labels, boolean>;
+type Preferences = Partial<Record<'premium', boolean>> &
+  Record<Exclude<keyof typeof labels, 'premium'>, boolean>;
 const keys = Object.keys(labels) as (keyof Preferences)[];
 const path = '/api/v1/notifications/community-preferences';
 
@@ -48,7 +50,12 @@ export function CommunityPreferences({
         credentialInvalidation: guard,
       });
       if (!current()) return;
-      if (!keys.every((k) => typeof result[k] === 'boolean')) throw Error();
+      if (
+        !keys.every(
+          (k) => typeof result[k] === 'boolean' || (k === 'premium' && result[k] === undefined),
+        )
+      )
+        throw Error();
       set(result);
       report(next ? 'Preferences saved.' : '');
     } catch {
@@ -69,19 +76,21 @@ export function CommunityPreferences({
       <p>Choose what appears in your Inbox. Review decisions remain enabled.</p>
       {prefs ? (
         <fieldset disabled={busy}>
-          {keys.map((k) => (
-            <label style={{ display: 'block' }} key={k}>
-              <input
-                type="checkbox"
-                checked={prefs[k]}
-                onChange={(e) => {
-                  report('');
-                  set({ ...prefs, [k]: e.target.checked });
-                }}
-              />{' '}
-              {labels[k]}
-            </label>
-          ))}
+          {keys
+            .filter((k) => prefs[k] !== undefined)
+            .map((k) => (
+              <label style={{ display: 'block' }} key={k}>
+                <input
+                  type="checkbox"
+                  checked={prefs[k]}
+                  onChange={(e) => {
+                    report('');
+                    set({ ...prefs, [k]: e.target.checked });
+                  }}
+                />{' '}
+                {labels[k]}
+              </label>
+            ))}
           <button className="ac-button" onClick={() => void load(prefs)}>
             Save preferences
           </button>

@@ -43,7 +43,7 @@ func (uc *getTestCaseUseCase) Execute(ctx context.Context, problemID int64) (*dt
 	}
 
 	return &dto.InternalTestCaseResponse{
-		TestCount:      testcase.TestCount,
+		JudgeMode: testcase.JudgeMode, ForbidIncludes: testcase.ForbidIncludes, TestCount: testcase.TestCount,
 		Version:        testcase.Version,
 		ZipDownloadURL: downloadURL,
 		TimeLimitMS:    timeLimitMS,

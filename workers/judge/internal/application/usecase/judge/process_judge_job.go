@@ -61,6 +61,10 @@ func (u *ProcessJudgeJobUseCase) Execute(ctx context.Context, jobMsg *judge.JobM
 		return u.handleProcessingError(ctx, jobMsg, "validate official execution limits", err)
 	}
 
+	source, err := workerdomain.ComposeOfficial(metadata.JudgeMode, metadata.ForbidIncludes, jobMsg.Language, jobMsg.SourceCode)
+	if err != nil {
+		return u.handleProcessingError(ctx, jobMsg, "validate component", err)
+	}
 	bundle, err := u.testCaseLoader.Load(ctx, metadata)
 	if err != nil {
 		return u.handleProcessingError(ctx, jobMsg, "load official testcases", err)
@@ -70,7 +74,7 @@ func (u *ProcessJudgeJobUseCase) Execute(ctx context.Context, jobMsg *judge.JobM
 	logctx.FromAttempt(ctx, u.logger, jobMsg.AttemptID).Info("Judge execution started", zap.String("event", "judge.execution.started"), zap.Int64("submission_id", jobMsg.SubmissionID), zap.String("attempt_id", jobMsg.AttemptID))
 	result, err := u.executor.Execute(ctx, outbound.ExecutionRequest{
 		Language:           jobMsg.Language,
-		SourceCode:         jobMsg.SourceCode,
+		SourceCode:         source,
 		TestCases:          bundle.TestCases,
 		StopOnFirstFailure: true,
 		Limits: outbound.ExecutionLimits{
@@ -91,6 +95,9 @@ func (u *ProcessJudgeJobUseCase) Execute(ctx context.Context, jobMsg *judge.JobM
 		level = zap.ErrorLevel
 	}
 	logctx.FromAttempt(ctx, u.logger, jobMsg.AttemptID).Log(level, "Judge execution completed", zap.String("event", "judge.execution.completed"), zap.Int64("submission_id", jobMsg.SubmissionID), zap.String("attempt_id", jobMsg.AttemptID), zap.String("verdict", result.Status), zap.Float64("execution_duration_ms", float64(time.Since(started))/float64(time.Millisecond)))
+	if metadata.JudgeMode != "" {
+		sanitizeComponentResult(result)
+	}
 	sanitizeOfficialResult(result)
 	result.TestcaseVersion = intPtr(bundle.Version)
 	result.TestCount = intPtr(bundle.TestCount)
@@ -179,5 +186,24 @@ func sanitizeOfficialResult(result *outbound.ExecutionResult) {
 	for index := range result.TestCases {
 		result.TestCases[index].Input = nil
 		result.TestCases[index].ExpectedOutput = nil
+	}
+}
+
+// Compiler and runtime text may echo private driver or official input bytes.
+func sanitizeComponentResult(result *outbound.ExecutionResult) {
+	result.CompileOutput = nil
+	result.Diagnostics = nil
+	result.ErrorMessage = nil
+	if result.Error != nil {
+		result.Error = nonEmptyStringPtr("component execution failed")
+	}
+	if result.Status == "COMPILATION_ERROR" {
+		result.CompileOutput = nonEmptyStringPtr("Component compilation failed. Check the required function signatures.")
+	}
+	for i := range result.TestCases {
+		tc := &result.TestCases[i]
+		tc.Diagnostics = nil
+		tc.ActualOutput = nil
+		tc.Stderr = nil
 	}
 }

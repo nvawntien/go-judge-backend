@@ -29,6 +29,7 @@ import (
 	"go-judge-system/services/auth/internal/adapter/outbound/security"
 	minio2 "go-judge-system/services/auth/internal/adapter/outbound/storage/minio"
 	"go-judge-system/services/auth/internal/application/usecase/admin"
+	"go-judge-system/services/auth/internal/application/usecase/analytics"
 	"go-judge-system/services/auth/internal/application/usecase/auth"
 	"go-judge-system/services/auth/internal/application/usecase/membership"
 	"go-judge-system/services/auth/internal/application/usecase/user"
@@ -43,7 +44,10 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	if err != nil {
 		return nil, err
 	}
-	userRepository := postgres.NewUserRepository(db)
+	registrationRepository, err := postgres.NewRegistrationRepository(db)
+	if err != nil {
+		return nil, err
+	}
 	smtpConfig := cfg.SMTP
 	appConfig := cfg.App
 	loggerConfig := cfg.Logger
@@ -61,11 +65,16 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	passwordEncoder := security.NewBcryptHasher()
 	abuseAdmission := redis.NewAbuseAdmission(client)
 	authAbuseConfig := cfg.AuthAbuse
-	registerUseCase := auth.NewRegisterUseCaseWithAbuse(userRepository, mailProvider, tokenGenerator, tokenRepository, passwordEncoder, abuseAdmission, authAbuseConfig)
+	registerUseCase := auth.NewRegisterUseCaseWithAbuse(registrationRepository, mailProvider, tokenGenerator, tokenRepository, passwordEncoder, abuseAdmission, authAbuseConfig)
 	registerHandler := auth2.NewRegisterHandler(registerUseCase)
+	verificationRepository, err := postgres.NewVerificationRepository(db)
+	if err != nil {
+		return nil, err
+	}
 	authAbuseLimiter := redis.NewAuthAbuseLimiter(client)
-	verifyEmailUseCase := auth.NewVerifyEmailUseCaseWithAbuse(tokenGenerator, tokenRepository, userRepository, authAbuseLimiter, authAbuseConfig)
+	verifyEmailUseCase := auth.NewVerifyEmailUseCaseWithAbuse(tokenGenerator, tokenRepository, verificationRepository, authAbuseLimiter, authAbuseConfig)
 	verifyEmailHandler := auth2.NewVerifyEmailHandler(verifyEmailUseCase)
+	userRepository := postgres.NewUserRepository(db)
 	resendVerificationUseCase := auth.NewResendVerificationUseCaseWithAbuse(userRepository, mailProvider, tokenGenerator, tokenRepository, abuseAdmission, authAbuseConfig)
 	resendVerificationHandler := auth2.NewResendVerificationHandler(resendVerificationUseCase)
 	jwtConfig := cfg.JWT
@@ -110,10 +119,20 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	assignRoleHandler := admin2.NewAssignRoleHandler(assignRoleUseCase)
 	adminUsersUseCase := admin.NewAdminUsersUseCase(userRepository, logoutAllIATStore)
 	adminUsersHandler := admin2.NewAdminUsersHandler(adminUsersUseCase)
-	adminHandler := handler.NewAdminHandler(assignRoleHandler, adminUsersHandler)
+	kpiSourceReader, err := postgres.NewKPISourceReader(db)
+	if err != nil {
+		return nil, err
+	}
+	sourceReport := container.ProvideSourceReport(kpiSourceReader)
+	dashboard := analytics.NewDashboard(sourceReport)
+	dashboardHandler := admin2.NewDashboardHandler(dashboard)
+	adminHandler := handler.NewAdminHandler(assignRoleHandler, adminUsersHandler, dashboardHandler)
 	handlerFunc := middleware.NewAuthMiddleware(logoutAllIATStore)
 	registry := metrics.Provide(loggerConfig)
-	membershipRepository := postgres.NewMembershipRepository(db)
+	membershipRepository, err := postgres.ProvideMembershipRepository(db)
+	if err != nil {
+		return nil, err
+	}
 	membershipUseCase := membership.NewService(membershipRepository, jwtProvider, logoutAllIATStore)
 	membershipHandler := membership2.NewHandler(membershipUseCase)
 	followStore, err := postgres.NewFollowStore(db)

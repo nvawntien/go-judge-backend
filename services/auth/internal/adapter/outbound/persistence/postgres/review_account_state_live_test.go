@@ -2,8 +2,10 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 	"go-judge-system/pkg/schema"
 	"go-judge-system/services/auth/internal/domain/accountstate"
 	pg "gorm.io/driver/postgres"
@@ -86,16 +88,28 @@ func TestReviewAccountObservationPostgres(t *testing.T) {
 		t.Fatal("enclosing transaction accepted as fresh primary observation")
 	}
 	for _, change := range []struct {
-		sql  string
-		want bool
+		sql     string
+		want    bool
+		invalid bool
 	}{
-		{"UPDATE users SET is_suspended=true WHERE id=?", false},
-		{"UPDATE users SET is_suspended=false,is_active=false WHERE id=?", false},
-		{"UPDATE users SET is_active=true,is_suspended=NULL WHERE id=?", false},
-		{"UPDATE users SET is_suspended=false,is_active=NULL WHERE id=?", false},
-		{"UPDATE users SET is_active=true WHERE id=?", true},
+		{"UPDATE users SET is_suspended=true WHERE id=?", false, false},
+		{"UPDATE users SET is_suspended=false,is_active=false WHERE id=?", false, false},
+		{"UPDATE users SET is_active=true,is_suspended=NULL WHERE id=?", false, true},
+		{"UPDATE users SET is_suspended=false,is_active=NULL WHERE id=?", false, true},
+		{"UPDATE users SET is_active=true WHERE id=?", true, false},
 	} {
-		if err := db.WithContext(ctx).Exec(change.sql, id).Error; err != nil {
+		err := db.WithContext(ctx).Exec(change.sql, id).Error
+		if change.invalid {
+			// Goose 4 rejects ambiguous states before the observation can see them.
+			var failure *pgconn.PgError
+			if !errors.As(err, &failure) || failure.Code != "P0001" || failure.Message != "account history requires explicit account state" {
+				t.Fatal("expected account history to reject unknown state")
+			}
+			var unchanged bool
+			if err := db.WithContext(ctx).Raw("SELECT is_active IS FALSE AND is_suspended IS FALSE FROM public.users WHERE id=?", id).Scan(&unchanged).Error; err != nil || !unchanged {
+				t.Fatal("invalid state did not roll back")
+			}
+		} else if err != nil {
 			t.Fatal("mutate isolated synthetic state")
 		}
 		check(change.want, id)

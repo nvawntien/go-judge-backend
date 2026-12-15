@@ -12,8 +12,8 @@ const judge = 'submission-judged';
 const denied = 'moderation-problem-rejected';
 const reminder = 'reminder-first';
 
-test('registry and examples cover the fifteen reviewed types', () => {
-  assert.equal(Object.keys(registry.events).length, 15);
+test('registry and examples cover the sixteen reviewed types', () => {
+  assert.equal(Object.keys(registry.events).length, 16);
   assert.deepEqual(new Set(examples.map(({ event }) => event.type)), new Set(Object.keys(registry.events)));
   assert.equal(new Set(examples.map(({ name }) => name)).size, examples.length);
   assert.equal(new Set(examples.map(({ event }) => event.id)).size, examples.length);
@@ -543,7 +543,7 @@ for (const rows of [
   assert.equal(project(rows).reconciled, true);
 });
 
-test('all fifteen event-side aggregate/cohort handoffs match the committed lane contract', () => {
+test('all sixteen event-side aggregate/cohort handoffs match the committed lane contract', () => {
   const expected = {
     'problem.content-submitted': ['content_kind', 'content-review'],
     'problem.pre-check-completed': ['content_kind', 'content-review'],
@@ -560,6 +560,7 @@ test('all fifteen event-side aggregate/cohort handoffs match the committed lane 
     'auth.user-verified': ['user', 'account-lifecycle'],
     'auth.user-followed': ['user', 'user-follow'],
     'auth.entitlement-changed': ['user', 'account-lifecycle'],
+    'auth.premium-notice': ['user', 'account-lifecycle'],
   };
   assert.equal(Object.keys(registry.events).length, Object.keys(expected).length);
   for (const [name, [kind, cohort]] of Object.entries(expected)) {
@@ -577,11 +578,11 @@ test('identity-shaped unknown optional field belongs only to its selected schema
   assert.equal(checkProducer(r), 'undeclared-payload-field');
 });
 
-test('primary design inventory contains exactly the fifteen registry types', () => {
+test('primary design inventory contains exactly the sixteen registry types', () => {
   const design = readFileSync(new URL('../catalog.md', import.meta.url), 'utf8');
   const inventory = design.split('## Event inventory\n')[1].split('\nSee the [registry]')[0];
   const types = [...inventory.matchAll(/`(astracode\.[a-z.-]+\.v1)`/g)].map(match => match[1]);
-  assert.equal(types.length, 15);
+  assert.equal(types.length, 16);
   assert.deepEqual(new Set(types), new Set(Object.keys(registry.events)));
 });
 

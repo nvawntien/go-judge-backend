@@ -9,6 +9,7 @@ use (
 	./services/notification
 	./services/learning
 	./services/discussion
+	./services/analytics
 	./tools/benchmark/judge
 	./workers/judge
 )

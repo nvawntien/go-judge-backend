@@ -21,7 +21,7 @@ func VerifyCommunityRuntimeSchema(ctx context.Context, db *sql.DB) error {
 	if err := db.QueryRowContext(ctx, communityRuntimeCatalogSQL).Scan(&valid); err != nil || !valid {
 		return errCommunityRuntimeSchema
 	}
-	if version == 14 {
+	if version >= 14 {
 		if err := db.QueryRowContext(ctx, referenceRuntimeCatalogSQL).Scan(&valid); err != nil || !valid {
 			return errCommunityRuntimeSchema
 		}

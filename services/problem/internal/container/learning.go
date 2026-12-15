@@ -48,7 +48,7 @@ func (a *App) ConfigureLearning(primary *gorm.DB, storage outbound.TestCaseStora
 		grades = postgres.NewReservationGrades(db)
 	}
 	serve := practicehistory.ServeProblem
-	if schema.ProblemRuntimeVersion() == 14 {
+	if schema.ProblemRuntimeVersion() >= 14 {
 		store, err := postgres.NewCodingCompletions(db)
 		if err != nil || storage == nil {
 			closeSender()

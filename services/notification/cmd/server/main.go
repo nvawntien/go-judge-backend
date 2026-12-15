@@ -14,7 +14,7 @@ import (
 )
 
 func main() {
-	if needsEmailSupervisor(os.Getpid(), os.Getenv("NOTIFICATION_ENABLE_EMAIL")) {
+	if needsEmailSupervisor(os.Getpid(), os.Getenv("NOTIFICATION_ENABLE_EMAIL")) || needsEmailSupervisor(os.Getpid(), os.Getenv("NOTIFICATION_SYNTHETIC_PREMIUM_MAIL")) {
 		os.Exit(superviseEmailServer())
 	}
 	version, err := postgres.ExpectedSchemaVersion(os.Getenv("NOTIFICATION_SCHEMA_VERSION"))
@@ -100,10 +100,25 @@ func main() {
 }
 
 func validFollowSelection(getenv func(string) string, version int) bool {
+	switch getenv("NOTIFICATION_SYNTHETIC_PREMIUM_MAIL") {
+	case "", "false":
+		if version == postgres.SyntheticMailVersion {
+			return false
+		}
+	case "true":
+		if version != postgres.SyntheticMailVersion || getenv("NOTIFICATION_ENABLE_EMAIL") == "true" {
+			return false
+		}
+	default:
+		return false
+	}
+	if postgres.SupportsPremium(version) && getenv("NOTIFICATION_ENABLE_DISCUSSION") != "true" {
+		return false
+	}
 	switch getenv("NOTIFICATION_ENABLE_DISCUSSION") {
 	case "", "false":
 	case "true":
-		if version != postgres.CommunitySchemaVersion || getenv("NOTIFICATION_AUDIENCE_ADDRESS") == "" || getenv("NOTIFICATION_AUDIENCE_TLS_DIR") == "" {
+		if !postgres.SupportsCommunity(version) || getenv("NOTIFICATION_AUDIENCE_ADDRESS") == "" || getenv("NOTIFICATION_AUDIENCE_TLS_DIR") == "" {
 			return false
 		}
 	default:
@@ -111,9 +126,9 @@ func validFollowSelection(getenv func(string) string, version int) bool {
 	}
 	switch getenv("NOTIFICATION_ENABLE_FOLLOW") {
 	case "", "false":
-		return version != postgres.SocialSchemaVersion && version != postgres.CommunitySchemaVersion
+		return version != postgres.SocialSchemaVersion && !postgres.SupportsCommunity(version)
 	case "true":
-		return (version == postgres.SocialSchemaVersion || version == postgres.CommunitySchemaVersion) && getenv("NOTIFICATION_ENABLE_MODERATION") == "true" && getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" && getenv("KAFKA_TLS_ENABLED") == "true"
+		return (version == postgres.SocialSchemaVersion || postgres.SupportsCommunity(version)) && getenv("NOTIFICATION_ENABLE_MODERATION") == "true" && getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" && getenv("KAFKA_TLS_ENABLED") == "true"
 	default:
 		return false
 	}

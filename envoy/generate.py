@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 JWT = "envoy.filters.http.jwt_authn"
 TYPE = "type.googleapis.com/envoy.extensions.filters.http."
 PORTS = {"auth-service": 8081, "problem-service": 8082, "submission-service": 8083,
-         "website": 3000, "minio": 9000, "notification-service": 8084, "contest-service": 8085, "learning-service": 8086, "discussion-service": 8087}
+         "website": 3000, "minio": 9000, "notification-service": 8084, "contest-service": 8085, "learning-service": 8086, "discussion-service": 8087, "analytics-service": 8088}
 
 
 def metadata_permission(namespace, path, value):
@@ -49,12 +49,12 @@ def cluster(name, production=False):
             "lb_policy": "ROUND_ROBIN", "load_assignment": {"cluster_name": name,
             "endpoints": [{"lb_endpoints": [{"endpoint": {"address": {"socket_address": {
                 "address": "contest-gateway-upstream" if name == "contest-service" and not production else name, "port_value": PORTS[name]}}}}]}]}}
-    if name in ("learning-service", "notification-service", "discussion-service"):
+    if name in ("learning-service", "notification-service", "discussion-service", "analytics-service"):
         cert = "/etc/learning/cert.pem" if name == "learning-service" else "/etc/envoy/secrets/notification-gateway/tls.crt"
         key = "/etc/learning/key.pem" if name == "learning-service" else "/etc/envoy/secrets/notification-gateway/tls.key"
         ca = "/etc/learning/ca.pem" if name == "learning-service" else "/etc/envoy/secrets/notification-upstream/ca.crt"
-        if name == "discussion-service":
-            cert, key, ca = ["/etc/discussion/" + path for path in ("cert.pem", "key.pem", "ca.pem")]
+        if name in ("discussion-service", "analytics-service"):
+            cert, key, ca = ["/etc/" + name.removesuffix("-service") + "/" + path for path in ("cert.pem", "key.pem", "ca.pem")]
         result["transport_socket"] = {"name": "envoy.transport_sockets.tls", "typed_config": {
             "@type": "type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext",
             "sni": name, "common_tls_context": {
@@ -63,7 +63,7 @@ def cluster(name, production=False):
                                       "private_key": {"filename": key}}],
                 "validation_context": {"trusted_ca": {"filename": ca},
                     "match_typed_subject_alt_names": [{"san_type": "DNS", "matcher": {"exact": name}}]}}}}
-        if name == "discussion-service":
+        if name in ("discussion-service", "analytics-service"):
             context = result["transport_socket"]["typed_config"]["common_tls_context"]
             context["tls_params"] = {"tls_minimum_protocol_version": "TLSv1_3",
                                      "tls_maximum_protocol_version": "TLSv1_3"}
@@ -94,8 +94,14 @@ def access_logs():
         for level, filter_ in branches]
 
 
-def build(production=False, notifications=False, *, contest=False, membership=False, quiz_moderation=False, learning=False, social=False, contest_focus=False, rankings=False, discussion=False, coding_reference=False):
+def build(production=False, notifications=False, *, contest=False, membership=False, quiz_moderation=False, learning=False, social=False, contest_focus=False, rankings=False, discussion=False, coding_reference=False, dashboard=False, analytics=False):
     features = {None}
+    if analytics:
+        if not dashboard:
+            raise ValueError("Analytics requires the admin dashboard")
+        features.add("analytics")
+    if dashboard:
+        features.add("dashboard")
     if contest:
         features.add("contest")
         if contest_focus:
@@ -138,7 +144,7 @@ def build(production=False, notifications=False, *, contest=False, membership=Fa
                  "metadata": {"filter_metadata": {"envoy.filters.http.lua": {"query": item["query"]}}}}
         if item["path"] == "/events/notifications":
             route["route"]["idle_timeout"] = "75s"
-        if item.get("feature") in ("quiz-moderation", "coding-reference"):
+        if item.get("feature") in ("quiz-moderation", "coding-reference", "dashboard", "analytics"):
             # Route headers cover upstream responses and local auth denials.
             route["response_headers_to_add"] = [{
                 "header": {"key": "cache-control", "value": "no-store"},
@@ -256,6 +262,8 @@ end
         names.append("learning-service")
     if discussion:
         names.append("discussion-service")
+    if analytics:
+        names.append("analytics-service")
     if contest:
         names.append("contest-service")
     if production:
@@ -281,6 +289,8 @@ def main():
     parser.add_argument("--social", action="store_true", help="Enable Auth follow routes")
     parser.add_argument("--learning", action="store_true", help="Enable Learning and Quiz practice")
     parser.add_argument("--membership", action="store_true", help="Render default-off Membership routes and verified premium expiry")
+    parser.add_argument("--analytics", action="store_true", help="Enable administrator activity reporting")
+    parser.add_argument("--dashboard", action="store_true", help="Render administrator KPI reads")
     parser.add_argument("--coding-reference", action="store_true", help="Enable contributor coding review with Quiz moderation")
     parser.add_argument("--quiz-moderation", action="store_true", help="Render default-off S2 Quiz authoring and moderation routes")
     parser.add_argument("--output-dir", type=Path, default=ROOT, help="Destination for rendered bootstraps/inventory")
@@ -288,7 +298,7 @@ def main():
     if args.coding_reference and not (args.quiz_moderation and args.learning and args.membership):
         parser.error("Coding reference requires Quiz moderation, Learning and Membership")
     output_dir = args.output_dir.resolve()
-    if (args.contest or args.notifications or args.membership or args.learning or args.quiz_moderation or args.discussion or args.rankings or args.social or args.contest_focus) and output_dir == ROOT:
+    if (args.contest or args.notifications or args.membership or args.learning or args.quiz_moderation or args.discussion or args.rankings or args.social or args.contest_focus or args.dashboard or args.analytics) and output_dir == ROOT:
         parser.error("Feature profiles require a separate --output-dir")
     if not args.check:
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -296,7 +306,7 @@ def main():
         path = output_dir / ("envoy.prod.yaml" if production else "envoy.yaml")
         output = "# Generated by envoy/generate.py; edit routes.json, edge.lua or generate.py.\n" + yaml.safe_dump(
             copy.deepcopy(build(production, args.notifications, contest=args.contest, membership=args.membership,
-                                quiz_moderation=args.quiz_moderation, learning=args.learning, social=args.social, contest_focus=args.contest_focus, rankings=args.rankings, discussion=args.discussion, coding_reference=args.coding_reference)), sort_keys=False, width=110)
+                                quiz_moderation=args.quiz_moderation, learning=args.learning, social=args.social, contest_focus=args.contest_focus, rankings=args.rankings, discussion=args.discussion, coding_reference=args.coding_reference, dashboard=args.dashboard, analytics=args.analytics)), sort_keys=False, width=110)
         if args.check:
             if not path.exists() or path.read_text() != output:
                 raise SystemExit(f"Stale generated configuration: {path}")

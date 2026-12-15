@@ -8,6 +8,8 @@ import (
 	"go-judge-system/pkg/outbox/kafkasender"
 	"go-judge-system/pkg/schema"
 	"go-judge-system/services/auth/internal/adapter/outbound/persistence/postgres"
+	"go-judge-system/services/auth/internal/application/port/outbound"
+	"go-judge-system/services/auth/internal/application/usecase/membership"
 	"go-judge-system/services/auth/internal/application/usecase/user"
 	"gorm.io/gorm"
 	nethttp "net/http"
@@ -26,6 +28,7 @@ import (
 )
 
 type App struct {
+	premium            outbound.PremiumSchedule
 	RankingDirectory   *authgrpc.RankingDirectory
 	followPublications outbox.Store
 	Metrics            *metrics.Server
@@ -53,12 +56,19 @@ func NewAppWithFollow(cfg *config.Config, router *http.Router, grpcServer *authg
 	app := NewApp(cfg, router, grpcServer, logger, metricsServer, registry)
 	app.RankingDirectory = &authgrpc.RankingDirectory{Reader: user.RankingDirectory{Accounts: postgres.PublicDirectory{DB: db}}}
 	app.RankingDirectory.Followers = &authgrpc.FollowerDirectory{Reader: user.Audience{Reader: postgres.PublicDirectory{DB: db}}}
-	if schema.AuthRuntimeVersion() == 5 {
+	if schema.AuthRuntimeVersion() >= 5 {
 		store, err := postgres.FollowPublications(db)
 		if err != nil {
 			return nil, err
 		}
 		app.followPublications = store
+		if schema.AuthRuntimeVersion() >= 7 {
+			app.RankingDirectory.Premium = &authgrpc.PremiumAuthority{Read: membership.Authority{Reader: postgres.TermReader{DB: db}}}
+			app.premium, err = postgres.NewPremiumSchedule(db)
+			if err != nil {
+				return nil, err
+			}
+		}
 	}
 	return app, nil
 }
@@ -67,6 +77,13 @@ func (a *App) Run() error {
 	startupCtx, startupCancel := context.WithCancel(context.Background())
 	defer startupCancel()
 	var followErr chan error
+	var premiumErr chan error
+	if a.premium != nil {
+		premiumErr = make(chan error, 1)
+		done := make(chan struct{})
+		go func() { defer close(done); premiumErr <- membership.RunSchedule(startupCtx, a.premium) }()
+		defer func() { startupCancel(); <-done }()
+	}
 	if a.followPublications != nil {
 		runner, stop, err := kafkasender.ProcessRunner(a.followPublications, a.Config.Kafka, "--follow-sender")
 		if err != nil {
@@ -116,6 +133,9 @@ func (a *App) Run() error {
 	defer signal.Stop(signalCh)
 
 	select {
+	case <-premiumErr:
+		a.GRPC.Stop()
+		return errors.Join(errors.New("premium schedule stopped"), a.shutdownHTTP(httpErrCh), a.waitForGRPC(grpcErrCh))
 	case <-followErr:
 		a.GRPC.Stop()
 		return errors.Join(errors.New("follow publication stopped"), a.shutdownHTTP(httpErrCh), a.waitForGRPC(grpcErrCh))

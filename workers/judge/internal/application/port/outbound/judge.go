@@ -5,6 +5,8 @@ import (
 )
 
 type ProblemTestCaseMetadata struct {
+	JudgeMode      string
+	ForbidIncludes bool
 	ProblemID      int64
 	ZipDownloadURL string
 	TestCount      int

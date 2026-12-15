@@ -99,6 +99,9 @@ func (r *Router) SetupRoutes() {
 	// Admin routes
 	admin := v1.Group("/admin")
 	admin.Use(r.authMiddleware)
+	if r.adminHandler.Dashboard != nil {
+		admin.GET("/kpi/problem", r.adminHandler.Dashboard.Get)
+	}
 	{
 		// Problem management
 		admin.GET("/problems", isModerator, r.adminHandler.ListProblems.Handle)

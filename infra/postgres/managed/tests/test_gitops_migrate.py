@@ -485,6 +485,48 @@ class ScopedCoordinator(unittest.TestCase):
         self.operation["contract_version"] = 10
         self.package_fixture(dict(problem=14))
 
+    def test_analytics_scope_and_retry(self):
+        self.reference_fixture()
+        self.operation["contract_version"] = 13
+        self.package_fixture(dict(problem=15, auth=8, notification=9, analytics=1))
+        for version in (5, 6, 7):
+            self.versions["auth"] = version
+            self.invoke(("auth",))
+            self.assertEqual(self.versions["auth"], 8)
+        self.events.clear()
+        self.versions["analytics"] = 0
+        self.invoke(("analytics",))
+        self.assertEqual([e for e in self.events if e[0] == "goose"], [("goose", ("analytics",))])
+        self.events.clear()
+        self.invoke(("analytics",))
+        self.assertFalse(any(e[0] == "goose" for e in self.events))
+
+    def test_notices_scoped_upgrade_and_retry(self):
+        self.reference_fixture()
+        self.operation["contract_version"] = 12
+        self.package_fixture(dict(problem=15, auth=7, notification=9))
+        for owner, version in (("notification", 8), ("auth", 5), ("auth", 6)):
+            self.versions[owner] = version
+            self.events.clear()
+            self.invoke((owner,))
+            self.assertEqual([e for e in self.events if e[0] == "goose"], [("goose", (owner,))])
+            self.events.clear()
+            self.invoke((owner,))
+            self.assertFalse(any(e[0] == "goose" for e in self.events))
+
+    def test_template_scoped_upgrade_and_retry(self):
+        self.reference_fixture()
+        self.operation["contract_version"] = 11
+        self.package_fixture(dict(problem=15))
+        owners = ("problem", "submission", "learning")
+        self.versions["problem"] = 14
+        self.practice_states = iter(["ready"] * 6)
+        self.invoke(owners)
+        self.assertEqual([e for e in self.events if e[0] == "goose"], [("goose", ("problem",))])
+        self.events.clear()
+        self.invoke(owners)
+        self.assertFalse(any(e[0] == "goose" for e in self.events))
+
     def test_reference_scoped_upgrade_and_retry(self):
         self.reference_fixture()
         owners = ("problem", "submission", "learning")

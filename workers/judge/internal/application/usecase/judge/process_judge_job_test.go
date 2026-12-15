@@ -297,3 +297,29 @@ func TestFailureResultRetainsHistoricalCorrelation(t *testing.T) {
 		t.Fatal("failure result lost durable diagnostics")
 	}
 }
+
+func TestQueueDriverStaysInsideExecutor(t *testing.T) {
+	secret := "private driver text"
+	for _, mode := range []string{pkgjudge.QueueCPP, "unknown"} {
+		publisher := &fakeResultPublisher{}
+		executor := &fakeExecutor{result: &outbound.ExecutionResult{Status: "COMPILATION_ERROR", CompileOutput: &secret, ErrorMessage: &secret, Diagnostics: []outbound.CodeDiagnostic{{Message: secret}}, TestCases: []outbound.TestCaseResult{{Stderr: &secret, ActualOutput: &secret}}}}
+		uc := NewProcessJudgeJobUseCase(executor, publisher, &fakeMetadataReader{metadata: outbound.ProblemTestCaseMetadata{JudgeMode: mode, ProblemID: 42, TestCount: 1, Version: 1, TimeLimitMS: 1000, MemoryLimitKB: 65536}}, &fakeOfficialLoader{testCases: []outbound.ExecutionTestCase{{Index: 1}}}, zap.NewNop())
+		msg := &pkgjudge.JobMessage{SubmissionID: 99, ProblemID: 42, AttemptID: "attempt", Language: "CPP", SourceCode: "void queue_push(int) {}"}
+		if err := uc.Execute(context.Background(), msg); err != nil {
+			t.Fatal(err)
+		}
+		if publisher.attemptID != msg.AttemptID || publisher.submissionID != 99 {
+			t.Fatal("lost correlation")
+		}
+		r := publisher.result
+		if mode == "unknown" {
+			if executor.req.SourceCode != "" || r.Status != "SYSTEM_ERROR" {
+				t.Fatal("unknown mode executed")
+			}
+			continue
+		}
+		if len(executor.req.SourceCode) <= len(msg.SourceCode) || executor.req.Limits.MemoryLimitKB != 65536 || r.CompileOutput == nil || *r.CompileOutput == secret || r.ErrorMessage != nil || len(r.Diagnostics) != 0 || r.TestCases[0].Stderr != nil || r.TestCases[0].ActualOutput != nil {
+			t.Fatal("driver or privacy mismatch")
+		}
+	}
+}

@@ -238,7 +238,7 @@ export default function WorkspacePage() {
   const settingsRef = useDismissable<HTMLDivElement>(settingsOpen, () => setSettingsOpen(false));
 
   const {
-    language,
+    language: preferredLanguage,
     setLanguage,
     changeLanguage: changeEditorLanguage,
     fontSize,
@@ -246,6 +246,8 @@ export default function WorkspacePage() {
     changeFontSize,
     changeTabSize,
   } = useEditorPreferences();
+  const component = problem?.judge_mode === 'cpp-queue-v1';
+  const language = component ? 'CPP' : preferredLanguage;
 
   // Diagnostics belong to execution; only draft/preferences state moves into hooks.
   useLayoutEffect(() => {
@@ -255,6 +257,7 @@ export default function WorkspacePage() {
 
   const { code, setCode, draftSavedAt, resetCode, restoreDraft, editorKey, ready, isCurrentDraft } =
     useEditorDraft({
+      starter: component ? problem?.starter_code : undefined,
       accountId,
       authLoading,
       problemId,
@@ -272,6 +275,7 @@ export default function WorkspacePage() {
     (detail: SubmissionDetail) => {
       if (!problem || detail.user_id !== accountId || detail.problem_id !== problem.id) return;
       const nextLanguage = detail.language.toUpperCase() as LanguageCode;
+      if (component && nextLanguage !== 'CPP') return;
       if (!LANGUAGES.some((item) => item.code === nextLanguage)) {
         showToast(`Cannot restore unsupported language: ${detail.language}`, 'error');
         return;
@@ -286,7 +290,7 @@ export default function WorkspacePage() {
       if (stacked) setMobileView('editor');
       showToast(`Submission #${detail.id} restored to the editor`, 'success');
     },
-    [accountId, problem, restoreDraft, showToast, stacked],
+    [accountId, component, problem, restoreDraft, showToast, stacked],
   );
 
   const requestRestoreSubmissionCode = useCallback(
@@ -431,7 +435,7 @@ export default function WorkspacePage() {
       if (!(event.ctrlKey || event.metaKey) || event.key !== 'Enter') return;
       event.preventDefault();
       if (event.shiftKey) void submit();
-      else void run();
+      else if (!component) void run();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -685,7 +689,9 @@ export default function WorkspacePage() {
                 </div>
               )}
 
+              {component && <p>Implement queue_push(int) and queue_pop() without main. Submit to test the component.{problem?.forbid_includes && ' Preprocessor markers, including # and %:, are forbidden even in comments.'}</p>}
               <EditorToolbar
+                component={component}
                 language={language}
                 draftSavedAt={draftSavedAt}
                 fontSize={fontSize}
@@ -807,7 +813,7 @@ export default function WorkspacePage() {
                         online={online}
                         running={running}
                         submitting={submitting}
-                        onRun={run}
+                        onRun={component ? undefined : run}
                         onSubmit={submit}
                       />
                       <button
@@ -950,7 +956,7 @@ export default function WorkspacePage() {
                     online={online}
                     running={running}
                     submitting={submitting}
-                    onRun={run}
+                    onRun={component ? undefined : run}
                     onSubmit={submit}
                   />
                 </div>

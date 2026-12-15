@@ -91,6 +91,9 @@ func (r *Router) SetupRoutes() {
 	v1.GET("/me/problem-leaderboard", r.authMiddleware, r.userHandler.Leaderboard.Handle)
 	v1.GET("/me/profile-stats", r.authMiddleware, r.userHandler.GetMyProfileStats.Handle)
 	v1.GET("/users/:username/profile-stats", r.userHandler.GetPublicProfileStats.Handle)
+	if r.adminHandler.Dashboard != nil {
+		v1.GET("/admin/kpi/submission", r.authMiddleware, r.adminHandler.Dashboard.Get)
+	}
 	v1.GET("/admin/submissions", r.authMiddleware, r.adminHandler.ListSubmissions.Handle)
 	v1.GET("/admin/submissions/:submission_id", r.authMiddleware, r.adminHandler.GetSubmissionDetail.Handle)
 	if r.adminHandler.RejudgeSubmission != nil {

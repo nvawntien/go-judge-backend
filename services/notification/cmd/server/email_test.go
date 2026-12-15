@@ -51,3 +51,35 @@ func TestSocialInboxSelection(t *testing.T) {
 		env[k] = saved
 	}
 }
+
+func TestPremiumRequiresAuthorityAndKeepsReportRecovery(t *testing.T) {
+	env := map[string]string{"NOTIFICATION_SCHEMA_VERSION": "9", "NOTIFICATION_ENABLE_FOLLOW": "true", "NOTIFICATION_ENABLE_MODERATION": "true", "NOTIFICATION_ENABLE_DISCUSSION": "true", "NOTIFICATION_ENABLE_FEATURES": "inbox,realtime", "NOTIFICATION_AUDIENCE_ADDRESS": "auth-service:9098", "NOTIFICATION_AUDIENCE_TLS_DIR": "/private", "KAFKA_TLS_ENABLED": "true"}
+	get := func(k string) string { return env[k] }
+	if !validFollowSelection(get, postgres.PremiumSchemaVersion) || !deliveryProfile(get, postgres.PremiumSchemaVersion) || deliveryProfile(get, postgres.CommunitySchemaVersion) {
+		t.Fatal("premium selection")
+	}
+	for _, k := range []string{"NOTIFICATION_ENABLE_FOLLOW", "NOTIFICATION_ENABLE_DISCUSSION", "NOTIFICATION_AUDIENCE_ADDRESS", "NOTIFICATION_AUDIENCE_TLS_DIR", "KAFKA_TLS_ENABLED"} {
+		prev := env[k]
+		delete(env, k)
+		if validFollowSelection(get, postgres.PremiumSchemaVersion) {
+			t.Fatal("accepted missing", k)
+		}
+		env[k] = prev
+	}
+}
+
+func TestSyntheticPremiumRequiresSeparateSelection(t *testing.T) {
+	env := map[string]string{"NOTIFICATION_SCHEMA_VERSION": "10", "NOTIFICATION_ENABLE_FOLLOW": "true", "NOTIFICATION_ENABLE_MODERATION": "true", "NOTIFICATION_ENABLE_DISCUSSION": "true", "NOTIFICATION_ENABLE_FEATURES": "inbox,realtime", "NOTIFICATION_AUDIENCE_ADDRESS": "auth-service:9098", "NOTIFICATION_AUDIENCE_TLS_DIR": "/private", "KAFKA_TLS_ENABLED": "true"}
+	get := func(k string) string { return env[k] }
+	if validFollowSelection(get, postgres.SyntheticMailVersion) {
+		t.Fatal("implicit mail activation")
+	}
+	env["NOTIFICATION_SYNTHETIC_PREMIUM_MAIL"] = "true"
+	if !validFollowSelection(get, postgres.SyntheticMailVersion) || validFollowSelection(get, postgres.PremiumSchemaVersion) {
+		t.Fatal("missing dedicated version binding")
+	}
+	env["NOTIFICATION_ENABLE_EMAIL"] = "true"
+	if validFollowSelection(get, postgres.SyntheticMailVersion) {
+		t.Fatal("combined physical mail profiles")
+	}
+}

@@ -15,6 +15,9 @@ export type NotificationKind =
   | 'discussion_liked'
   | 'discussion_commented'
   | 'discussion_replied'
+  | 'premium_granted'
+  | 'premium_expiring'
+  | 'premium_expired'
   | 'user_followed'
   | 'moderation_approved'
   | 'moderation_changes_requested'
@@ -108,6 +111,9 @@ export interface ContestStartingSoonNotification extends NotificationBase {
 export type Notification =
   | (NotificationBase & {
       kind:
+        | 'premium_granted'
+        | 'premium_expiring'
+        | 'premium_expired'
         | 'user_followed'
         | 'discussion_approved'
         | 'discussion_changes_requested'

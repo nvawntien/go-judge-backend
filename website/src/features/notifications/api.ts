@@ -281,6 +281,9 @@ function validateNotification(raw: unknown): Notification {
     case 'discussion_liked':
     case 'discussion_commented':
     case 'discussion_replied':
+    case 'premium_granted':
+    case 'premium_expiring':
+    case 'premium_expired':
     case 'user_followed':
       if (Object.keys(ref).length || reasonCategory !== undefined)
         throw contractError('Unexpected social details');

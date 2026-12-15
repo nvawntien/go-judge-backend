@@ -184,6 +184,28 @@ class ContestReaders(unittest.TestCase):
                 reader_capabilities.require_v10(root=root, role=role)
                 reader_capabilities.require_v9(root=root, role=role)
 
+                with self.assertRaises(RecoveryRequired):
+                    reader_capabilities.require_v11(root=root, role=role)
+                template = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=10)
+                reader_install.install(template, package.sha(template), SOURCE, role,
+                                       root=root, observe=lambda _: None)
+                reader_capabilities.require_v11(root=root, role=role)
+                reader_capabilities.require_v10(root=root, role=role)
+                with self.assertRaises(RecoveryRequired):
+                    reader_capabilities.require_v12(root=root, role=role)
+                notices = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=11)
+                reader_install.install(notices, package.sha(notices), SOURCE, role,
+                                       root=root, observe=lambda _: None)
+                reader_capabilities.require_v12(root=root, role=role)
+                reader_capabilities.require_v11(root=root, role=role)
+                with self.assertRaises(RecoveryRequired):
+                    reader_capabilities.require_v13(root=root, role=role)
+                analytics = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=12)
+                reader_install.install(analytics, package.sha(analytics), SOURCE, role,
+                                       root=root, observe=lambda _: None)
+                reader_capabilities.require_v13(root=root, role=role)
+                reader_capabilities.require_v12(root=root, role=role)
+
     def test_reference_requires_new_reader(self):
         def old_reader(path):
             data = (ROOT / path).read_bytes()

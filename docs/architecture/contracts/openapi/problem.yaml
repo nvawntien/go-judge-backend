@@ -2475,6 +2475,16 @@ components:
       description: Track must use the exact field name once; aliases and duplicate track members are invalid.
       type: object
       properties:
+        judge_mode:
+          type: string
+          enum: [cpp-queue-v1]
+          description: Staff-only creation. Omit for a standard complete program.
+        starter_code:
+          type: string
+          description: Required only for a component. At most 16384 UTF-8 bytes.
+        forbid_includes:
+          type: boolean
+          description: Forbid preprocessing markers throughout the component source.
         title: &id008
           type: string
           minLength: 3
@@ -2563,6 +2573,16 @@ components:
     PublicProblem:
       type: object
       properties:
+        judge_mode:
+          type: string
+          enum: [cpp-queue-v1]
+          description: Staff-only creation. Omit for a standard complete program.
+        starter_code:
+          type: string
+          description: Required only for a component. At most 16384 UTF-8 bytes.
+        forbid_includes:
+          type: boolean
+          description: Forbid preprocessing markers throughout the component source.
         title: &id021
           type: string
         description: &id022
@@ -2665,6 +2685,16 @@ components:
     OwnedProblem:
       type: object
       properties:
+        judge_mode:
+          type: string
+          enum: [cpp-queue-v1]
+          description: Staff-only creation. Omit for a standard complete program.
+        starter_code:
+          type: string
+          description: Required only for a component. At most 16384 UTF-8 bytes.
+        forbid_includes:
+          type: boolean
+          description: Forbid preprocessing markers throughout the component source.
         title: *id021
         description: *id022
         input_format: *id023
@@ -2701,6 +2731,16 @@ components:
     PrivilegedProblem:
       type: object
       properties:
+        judge_mode:
+          type: string
+          enum: [cpp-queue-v1]
+          description: Staff-only creation. Omit for a standard complete program.
+        starter_code:
+          type: string
+          description: Required only for a component. At most 16384 UTF-8 bytes.
+        forbid_includes:
+          type: boolean
+          description: Forbid preprocessing markers throughout the component source.
         title: *id021
         description: *id022
         input_format: *id023

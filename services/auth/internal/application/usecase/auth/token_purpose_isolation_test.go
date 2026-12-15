@@ -238,3 +238,39 @@ func (lifecycleIATStore) GetLogoutAllIAT(context.Context, string) (int64, error)
 
 var _ outbound.TokenRepository = (*lifecycleTokenRepository)(nil)
 var _ pkgauth.LogoutAllIATStore = lifecycleIATStore{}
+
+type unavailableSignupTokens struct{ outbound.TokenRepository }
+
+func (unavailableSignupTokens) Save(context.Context, outbound.TokenPurpose, string, string, time.Duration) error {
+	return errors.New("cache unavailable")
+}
+
+type failedSignup struct {
+	outbound.RegistrationRepository
+}
+
+func (failedSignup) CreateUser(context.Context, *entity.User) error {
+	return errors.New("transaction aborted")
+}
+
+func TestSignupReservationAndCommitFailure(t *testing.T) {
+	request := dto.RegisterRequest{FullName: "Token Test", Username: "token-user", Email: "token-user@example.invalid", Password: "StrongPass123!"}
+	users := newMailAdmissionUsers()
+	mail := new(synchronizedCountingMail)
+	generator := &lifecycleTokenGenerator{tokens: []string{"first", "second"}}
+	tokens := newLifecycleTokenRepository()
+	reserve := NewRegisterUseCase(users, mail, generator, unavailableSignupTokens{tokens}, lifecyclePasswordEncoder{})
+	if reserve.Execute(t.Context(), request) == nil || users.created.Load() != 0 || mail.total() != 0 {
+		t.Fatal("signup escaped failed reservation")
+	}
+	commit := NewRegisterUseCase(failedSignup{users}, mail, generator, tokens, lifecyclePasswordEncoder{})
+	if commit.Execute(t.Context(), request) == nil || mail.total() != 0 {
+		t.Fatal("mail escaped failed transaction")
+	}
+	if _, err := tokens.FindByToken(t.Context(), outbound.TokenPurposeVerifyEmail, "hashed:second"); !errors.Is(err, domain.ErrInvalidOrExpiredToken) {
+		t.Fatal("undistributed token retained")
+	}
+	if len(generator.tokens) != 0 {
+		t.Fatal("registration did not reach token reservation")
+	}
+}

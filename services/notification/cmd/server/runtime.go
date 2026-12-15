@@ -59,6 +59,7 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 	options.MaxRetries = -1
 	client := redis.NewClient(options)
 	cleanup := func() { _ = client.Close() }
+	var premium outbound.PremiumAuthority
 	var audience outbound.Audience
 	if os.Getenv("NOTIFICATION_ENABLE_DISCUSSION") == "true" {
 		conn, err := workload.DialWorkload(os.Getenv("NOTIFICATION_AUDIENCE_ADDRESS"), os.Getenv("NOTIFICATION_AUDIENCE_TLS_DIR"))
@@ -67,6 +68,9 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 			return nil, nil, fail
 		}
 		cleanup = func() { _ = client.Close(); _ = conn.Close() }
+		if postgres.SupportsPremium(version) {
+			premium = private.Premium{Client: pb.NewPremiumAuthorityClient(conn)}
+		}
 		audience = private.Audience{Client: pb.NewFollowerDirectoryClient(conn)}
 	}
 	startup, stop := context.WithTimeout(ctx, 5*time.Second)
@@ -84,6 +88,14 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 		cleanup()
 		return nil, nil, fail
 	}
+	if version == postgres.SyntheticMailVersion {
+		if enableSyntheticMail(ctx, app, pool, premium, os.Getenv) != nil {
+			if app.Close(context.Background()) == nil {
+				cleanup()
+			}
+			return nil, nil, fail
+		}
+	}
 	assets := os.Getenv("NOTIFICATION_EVENT_CONTRACTS_DIR")
 	if assets == "" {
 		assets = "/app/contracts/events"
@@ -100,7 +112,7 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 			cleanup()
 			return nil, nil, fail
 		}
-		if app.EnableCommunityEvents(ctx, brokerStartup, pool, os.DirFS(assets), group, (version == postgres.SocialSchemaVersion || version == postgres.CommunitySchemaVersion), version == postgres.CommunitySchemaVersion, audience) != nil {
+		if app.EnableCommunityEvents(ctx, brokerStartup, pool, os.DirFS(assets), group, (version == postgres.SocialSchemaVersion || postgres.SupportsCommunity(version)), postgres.SupportsCommunity(version), audience, premium) != nil {
 			if app.Close(context.Background()) != nil {
 				// Main must terminate; do not release shared dependencies under a live worker.
 				return nil, nil, fail

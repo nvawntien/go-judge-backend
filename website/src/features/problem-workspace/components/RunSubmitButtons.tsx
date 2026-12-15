@@ -6,7 +6,7 @@ interface RunSubmitButtonsProps {
   online: boolean;
   running: boolean;
   submitting: boolean;
-  onRun: () => void;
+  onRun?: () => void;
   onSubmit: () => void;
 }
 
@@ -26,7 +26,7 @@ export function RunSubmitButtons({
           type="button"
           onClick={onRun}
           title="Run selected test cases"
-          disabled={busy || !online}
+          disabled={!onRun || busy || !online}
           className="ac-hover-surface2"
           style={{
             flex: 1,
@@ -71,7 +71,7 @@ export function RunSubmitButtons({
       <button
         type="button"
         onClick={onRun}
-        disabled={busy || !online}
+        disabled={!onRun || busy || !online}
         title="Run selected test cases (Ctrl+Enter)"
         className="ac-hover-surface2"
         style={{

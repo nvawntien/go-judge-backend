@@ -17,6 +17,9 @@ type TestCaseObjectReferences interface {
 }
 
 type OfficialTestCaseMetadata struct {
+	JudgeMode      string
+	ForbidIncludes bool
+
 	ZipObjectKey string
 	TestCount    int
 	Version      int
