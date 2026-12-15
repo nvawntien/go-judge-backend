@@ -227,6 +227,7 @@ func TestPracticeJudgedPostgres(t *testing.T) {
 	check(err)
 	check(VerifyPracticeMappings(ctx, primary))
 	t.Run("retained_contest_upgrade", func(t *testing.T) { testRetainedPracticeUpgrade(t, ctx, primary) })
+	t.Run("measured_leaderboard", func(t *testing.T) { testBoard(t, ctx, db) })
 	store, err := shared.New(primary, registry)
 	check(err)
 

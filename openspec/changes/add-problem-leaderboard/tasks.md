@@ -1,5 +1,5 @@
 ## 1. Leaderboard
-- [ ] 1.1 Bind measured, current practice results to visible identities with one bounded Auth lookup.
-- [ ] 1.2 Implement authorized personal comparisons and problem leaderboard through Gin, Wire and Envoy.
-- [ ] 1.3 Integrate the workspace and verify privacy, languages, ties, rejudge, premium access and empty cohorts in SQL and Chromium.
+- [x] 1.1 Bind measured, current practice results to visible identities with one bounded Auth lookup.
+- [x] 1.2 Implement authorized personal comparisons and problem leaderboard through Gin, Wire and Envoy.
+- [x] 1.3 Integrate the workspace and verify privacy, languages, ties, rejudge, premium access and empty cohorts in SQL and Chromium.
 - [ ] 1.4 Complete CI, release and managed acceptance.
