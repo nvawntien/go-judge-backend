@@ -1,4 +1,9 @@
-## ADDED Requirements
+# learning-website Specification
+
+## Purpose
+Help learners discover roadmaps, complete readings and practice, and resume from their own verified progress.
+
+## Requirements
 
 ### Requirement: Discoverable roadmap reading
 The website SHALL provide a Library catalog with server cursor navigation and roadmap/node pages using existing layouts and safe Markdown rendering. Signed-out requests SHALL use Guest public paths; signed-in requests SHALL use personal paths. Locked content SHALL remain omitted and loading, empty and unavailable states SHALL offer honest navigation or recovery.
