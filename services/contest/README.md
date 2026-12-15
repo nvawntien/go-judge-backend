@@ -37,7 +37,7 @@ It starts no scheduler or delivery worker.
 Dockerfile builds the service; migrations.Dockerfile builds the pinned owning
 Goose image. Local registration uses an opt-in Compose overlay and generated Envoy configuration.
 
-Public wire contract is in openspec/changes/add-contests/contracts/contest-lifecycle.md.
+Public wire contract is in openspec/changes/archive/2026-12-15-add-contests/contracts/contest-lifecycle.md.
 Public reads contain no user-specific cache fields and hide problem IDs before
 start; actual statements/testcases remain Problem-owned. Trusted gateway session
 checks and Admin role protect mutations. Direct spoofed identity cannot enable

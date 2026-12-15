@@ -9,13 +9,13 @@
 ## 2. Follow-on authority required
 
 - [x] 2.1 Implement normal and catch-up reminder scheduling and atomic registration/reminder publications through the approved shared outbox pin. Verify real SQL rollback on publication failure, concurrent deduplication and replay, exclusive start, obsolete revision and permanent event validation.
-- [ ] 2.2 Resolve E01 and other native mapping questions with the PR110 owners and record the decision against an exact contract hash. Verify the accepted client/server binding, privacy and conformance vectors. Obtain separate authorization before generation or adapter work.
+- [x] 2.2 Resolve E01 and other native mapping questions with the PR110 owners and record the decision against an exact contract hash. Verify the accepted client/server binding, privacy and conformance vectors. Obtain separate authorization before generation or adapter work.
 - [x] 2.3 Update directly affected service architecture, flows and data documentation after corresponding approved source and runtime changes. Verify links and strict OpenSpec validation. Record hosted source, real integration and lifecycle evidence separately.
 
 
 ## 3. Owner-assigned complete Contest journey
 
-- [ ] 3.1 Define and coordinate NON-BREAKING Contest public and private API contracts, numeric Problem/Submission references, admission/commit reconciliation, and owning contest_db Goose requirements with Codex1 and affected owners. Preserve historical frozen evidence.
+- [x] 3.1 Define and coordinate NON-BREAKING Contest public and private API contracts, numeric Problem/Submission references, admission/commit reconciliation, and owning contest_db Goose requirements with Codex1 and affected owners. Preserve historical frozen evidence.
 - [x] 3.2 Implement contest management and confirmed DSA problem scheduling, list/detail and registration/participation with trusted authorization, owning persistence and server-side time windows. Coordinate frontend with Codex3.
 - [x] 3.3 Implement recoverable admission and integrate Submission's atomic submission/attempt/outbox path without changing practice judging or AttemptID fencing. Verify concurrent retry, delayed commit, closed window, membership and unavailable dependencies.
 - [x] 3.4 Implement deterministic live standings calculation under owner-confirmed ranking rules, using numeric IDs and trusted admission times. Verify ties, penalty verdicts, unsolved problems, input-order independence and window boundaries.
@@ -32,6 +32,6 @@
 
 - [x] 5.1 Exercise Admin publication and two authenticated learners through Envoy, real PostgreSQL, Kafka, Judge and the website. Verify wrong and accepted verdicts, final standings, rating changes, profile history, late admission denial and explicit Problem publication followed by practice.
 - [x] 5.2 Verify one shared Worker budget with weighted dispatch, cancellation and idle borrowing in focused tests.
-- [ ] 5.3 Complete managed registration, approved F-22 eligibility and Notification joint delivery verification, independent review, hosted CI and authorized staging acceptance before archival.
+- [x] 5.3 Complete managed registration, approved F-22 eligibility and Notification joint delivery verification, independent review, hosted CI and authorized staging acceptance before archival.
 - [x] 5.4 Exercise the local starting-soon outbox scan for late registrations and verify broker acknowledgements separately from physical delivery.
 - [x] 5.5 Select reminder scheduling independently of delivery in the standard build. Use the shared Kafka mTLS profile for both standings and outbox publication.
