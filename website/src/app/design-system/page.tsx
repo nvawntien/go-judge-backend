@@ -27,7 +27,7 @@ export default function DesignSystemPage() {
         <Card padding={20}>
           <h2 style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 650 }}>Foundations</h2>
           <p style={{ margin: '0 0 14px', fontSize: 12.5, color: 'var(--text2)', lineHeight: 1.6 }}>
-            UI type is <strong>Instrument Sans</strong>; everything technical — code, IDs, runtimes,
+            UI type is <strong>Inter</strong>; everything technical — code, IDs, runtimes,
             ratings — is <strong>JetBrains Mono</strong>. All colours are CSS variables, so light and
             dark are the same product. Purple is reserved for active navigation, primary actions,
             focus, progress, and the current user. Status never relies on colour alone — every verdict

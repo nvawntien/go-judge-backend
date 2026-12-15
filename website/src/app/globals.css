@@ -1,5 +1,6 @@
 /* AstraCode Frontend V2 foundations. Keep product primitives here and page
-   composition close to the feature that owns it. */
+   composition close to the feature that owns it.
+   Design contract: website/DESIGN.md (ASTRA — Refined Technical Elegance). */
 
 :root {
   --space-1: 4px;
@@ -10,11 +11,34 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --page-max: 1240px;
+  --radius-xl: 16px;
+  --page-max: 1280px;
   --header-height: 56px;
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 64px;
+  --focus-header-height: 48px;
+
+  /* Motion tokens. Entrances ease out, exits accelerate; transform/opacity only. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-press: 90ms;
+  --dur-hover: 120ms;
+  --dur-tab: 160ms;
+  --dur-pop: 180ms;
+  --dur-accordion: 200ms;
+  --dur-modal: 220ms;
+  --dur-drawer: 240ms;
+  --dur-progress: 300ms;
+  --dur-node: 420ms;
+  --dur-milestone: 650ms;
 }
 
 html,
@@ -27,142 +51,152 @@ body {
 body {
   /* Page layouts must never inherit width from an intentionally scrollable child
      (for example the profile heatmap). Those components manage their own axis. */
-  font-family: var(--font-sans);
+  font-family: var(--font-sans), system-ui, sans-serif;
   min-width: 320px;
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
   line-height: 1.5;
+  font-feature-settings: 'cv11', 'ss03';
+  -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s ease, color 0.25s ease;
 
-  --bg: #f7f7fa;
+  /* ---- Astra Porcelain (light) ---- */
+  --bg: #f7f5f8;
   --surface: #ffffff;
-  --surface2: #f2f2f7;
-  --surface3: #e9e9f1;
-  --text: #20202a;
-  --text2: #575766;
-  --text3: #6d6c7c;
-  --border: #e3e3ea;
-  --border2: #d2d1dc;
-  --accent: #6b4ee6;
-  --accent-strong: #5a3dd6;
+  --surface2: #f1edf4;
+  --surface3: #e9e4ee;
+  --text: #25212b;
+  --text2: #635b6c;
+  --text3: #70667b;
+  --border: #e4dee8;
+  --border2: #d3cbd9;
+  --border-strong: #887d91;
+  --accent: #69527e;
+  --accent-strong: #58436d;
+  --accent-active: #493659;
   --accent-ink: #ffffff;
-  --accent-fg: #6343db;
-  --accent-soft: #efebfc;
-  --accent-soft2: #e3dcfa;
-  --accent-mid: #a892ef;
-  --success: #177a53;
-  --success-bg: #e2f4eb;
-  --warn: #95610c;
-  --warn-bg: #faf0db;
-  --error: #c03d3d;
-  --error-bg: #fae9e9;
-  --easy: #177a53;
-  --med: #95610c;
-  --hard: #c03d3d;
-  --code-bg: #fcfbff;
-  --code-line: #f2effa;
-  --code-fg: #2a2740;
-  --gutter: #9a96b4;
+  --accent-fg: #69527e;
+  --accent-soft: #eee8f4;
+  --accent-soft2: #e3d9ec;
+  --accent-mid: #9783ae;
+  --success: #26704e;
+  --success-bg: #e3f1ea;
+  --warn: #8c580d;
+  --warn-bg: #f7eddc;
+  --error: #ae3948;
+  --error-bg: #f9e6e8;
+  --info: #365e91;
+  --info-bg: #e4ecf6;
+  --milestone: #7d5f25;
+  --milestone-bg: #f5eedf;
+  --easy: var(--success);
+  --med: var(--warn);
+  --hard: var(--error);
+  --code-bg: #fbfafc;
+  --code-line: #f3eff6;
+  --code-fg: #2a2530;
+  --gutter: #776d80;
   --editor-selection: color-mix(in srgb, var(--accent) 20%, transparent);
   --editor-active-line: color-mix(in srgb, var(--accent-soft) 58%, var(--code-bg));
   --editor-chrome: color-mix(in srgb, var(--code-bg) 86%, var(--surface));
-  --syn-kw: #6b4ee6;
-  --syn-str: #177a53;
-  --syn-num: #95610c;
-  --syn-com: #807c99;
-  --syn-fn: #2260c4;
-  --syn-type: #0e7f74;
-  --shadow: 0 1px 2px rgba(32, 25, 64, 0.05);
-  --shadow-lg: 0 10px 32px rgba(32, 25, 64, 0.16);
+  --syn-kw: #69527e;
+  --syn-str: #26704e;
+  --syn-num: #8c580d;
+  --syn-com: #756c7e;
+  --syn-fn: #365e91;
+  --syn-type: #2c6e6a;
+  --shadow: 0 1px 2px rgba(37, 33, 43, 0.06);
+  --shadow-lg: 0 12px 32px rgba(37, 33, 43, 0.14);
   --rowpad: 10px;
 }
 
+/* ---- Astra Noir (dark): warm near-black, amethyst only as an accent ---- */
 body[data-theme='dark'] {
-  --bg: #12121a;
-  --surface: #191922;
-  --surface2: #20202c;
-  --surface3: #292937;
-  --text: #ececf3;
-  --text2: #aaa9b8;
-  --text3: #878698;
-  --border: #2b2a38;
-  --border2: #3c3a4e;
-  --accent: #7c61ef;
-  --accent-strong: #8d75f4;
-  --accent-ink: #ffffff;
-  --accent-fg: #b0a1fb;
-  --accent-soft: #28223f;
-  --accent-soft2: #332b52;
-  --accent-mid: #9a83f2;
-  --success: #4cc38a;
-  --success-bg: #173327;
-  --warn: #e5a54e;
-  --warn-bg: #332a18;
-  --error: #ef7a7a;
-  --error-bg: #3a2022;
-  --easy: #4cc38a;
-  --med: #e5a54e;
-  --hard: #ef7a7a;
-  --code-bg: #181526;
-  --code-line: #221e36;
-    --code-fg: #ddd9ee;
-    --gutter: #6b6590;
-    --editor-selection: color-mix(in srgb, var(--accent) 22%, transparent);
-    --editor-active-line: color-mix(in srgb, var(--accent-soft) 54%, var(--code-bg));
-    --editor-chrome: color-mix(in srgb, var(--code-bg) 84%, var(--surface));
-  --syn-kw: #b4a2ff;
-  --syn-str: #7fd8a4;
-  --syn-num: #f2b155;
-  --syn-com: #7d77a2;
-  --syn-fn: #8ab8ff;
-  --syn-type: #6fd5d0;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
-  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.5);
+  --bg: #141218;
+  --surface: #1c1921;
+  --surface2: #24202b;
+  --surface3: #2c2733;
+  --text: #f3eff6;
+  --text2: #b9afbf;
+  --text3: #a49aac;
+  --border: #38313f;
+  --border2: #4a4252;
+  --border-strong: #746880;
+  --accent: #b9a2d1;
+  --accent-strong: #cbb7e0;
+  --accent-active: #a58cbf;
+  --accent-ink: #211a29;
+  --accent-fg: #b9a2d1;
+  --accent-soft: #30263d;
+  --accent-soft2: #3b2f4a;
+  --accent-mid: #9783ae;
+  --success: #7dc7a4;
+  --success-bg: #1c2b24;
+  --warn: #e5b66e;
+  --warn-bg: #2e2618;
+  --error: #f19ca5;
+  --error-bg: #321e24;
+  --info: #93b9e8;
+  --info-bg: #1d2533;
+  --milestone: #d4b483;
+  --milestone-bg: #2e2819;
+  --code-bg: #17151b;
+  --code-line: #211e26;
+  --code-fg: #e6e0ea;
+  --gutter: #8a8094;
+  --syn-kw: #c9b3e3;
+  --syn-str: #9ccfb0;
+  --syn-num: #e5b66e;
+  --syn-com: #8a8094;
+  --syn-fn: #93b9e8;
+  --syn-type: #86c5c0;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
   body:not([data-theme]) {
-    --bg: #12121a;
-    --surface: #191922;
-    --surface2: #20202c;
-    --surface3: #292937;
-    --text: #ececf3;
-    --text2: #aaa9b8;
-    --text3: #878698;
-    --border: #2b2a38;
-    --border2: #3c3a4e;
-    --accent: #7c61ef;
-    --accent-strong: #8d75f4;
-    --accent-ink: #ffffff;
-    --accent-fg: #b0a1fb;
-    --accent-soft: #28223f;
-    --accent-soft2: #332b52;
-    --accent-mid: #9a83f2;
-    --success: #4cc38a;
-    --success-bg: #173327;
-    --warn: #e5a54e;
-    --warn-bg: #332a18;
-    --error: #ef7a7a;
-    --error-bg: #3a2022;
-    --easy: #4cc38a;
-    --med: #e5a54e;
-    --hard: #ef7a7a;
-    --code-bg: #181526;
-    --code-line: #221e36;
-  --code-fg: #ddd9ee;
-  --gutter: #6b6590;
-  --editor-selection: color-mix(in srgb, var(--accent) 22%, transparent);
-  --editor-active-line: color-mix(in srgb, var(--accent-soft) 54%, var(--code-bg));
-  --editor-chrome: color-mix(in srgb, var(--code-bg) 84%, var(--surface));
-    --syn-kw: #b4a2ff;
-    --syn-str: #7fd8a4;
-    --syn-num: #f2b155;
-    --syn-com: #7d77a2;
-    --syn-fn: #8ab8ff;
-    --syn-type: #6fd5d0;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
-    --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.5);
+    --bg: #141218;
+    --surface: #1c1921;
+    --surface2: #24202b;
+    --surface3: #2c2733;
+    --text: #f3eff6;
+    --text2: #b9afbf;
+    --text3: #a49aac;
+    --border: #38313f;
+    --border2: #4a4252;
+    --border-strong: #746880;
+    --accent: #b9a2d1;
+    --accent-strong: #cbb7e0;
+    --accent-active: #a58cbf;
+    --accent-ink: #211a29;
+    --accent-fg: #b9a2d1;
+    --accent-soft: #30263d;
+    --accent-soft2: #3b2f4a;
+    --accent-mid: #9783ae;
+    --success: #7dc7a4;
+    --success-bg: #1c2b24;
+    --warn: #e5b66e;
+    --warn-bg: #2e2618;
+    --error: #f19ca5;
+    --error-bg: #321e24;
+    --info: #93b9e8;
+    --info-bg: #1d2533;
+    --milestone: #d4b483;
+    --milestone-bg: #2e2819;
+    --code-bg: #17151b;
+    --code-line: #211e26;
+    --code-fg: #e6e0ea;
+    --gutter: #8a8094;
+    --syn-kw: #c9b3e3;
+    --syn-str: #9ccfb0;
+    --syn-num: #e5b66e;
+    --syn-com: #8a8094;
+    --syn-fn: #93b9e8;
+    --syn-type: #86c5c0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -187,7 +221,7 @@ select {
 }
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
   border-radius: 4px;
 }
 .ac-visually-hidden {
@@ -271,28 +305,29 @@ p {
 
 .ac-page-title {
   margin: 0;
-  font-size: clamp(22px, 2.2vw, 26px);
-  font-weight: 680;
-  letter-spacing: -.025em;
-  line-height: 1.18;
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 620;
+  letter-spacing: -.02em;
+  line-height: 1.25;
 }
 
 .ac-page-subtitle {
   max-width: 720px;
-  margin: 5px 0 0;
+  margin: 6px 0 0;
   color: var(--text2);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 24px;
 }
 
 .ac-eyebrow {
   display: block;
   color: var(--accent-fg);
-  font-size: 10.5px;
-  font-weight: 680;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 18px;
 }
+
+.ac-tabular { font-variant-numeric: tabular-nums; }
 
 .ac-panel {
   min-width: 0;
@@ -322,9 +357,10 @@ p {
 .ac-section-heading h2,
 .ac-section-heading h3 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 660;
-  letter-spacing: -.012em;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -.01em;
 }
 
 .ac-section-heading p {
@@ -347,18 +383,18 @@ p {
 .ac-input,
 .ac-select {
   min-height: 36px;
-  border: 1px solid var(--border2);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--text);
-  font-size: 13px;
-  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+  font-size: 14px;
+  transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
 }
 
 .ac-field:hover,
 .ac-input:hover,
 .ac-select:hover {
-  border-color: var(--text3);
+  border-color: var(--text2);
 }
 
 .ac-field:focus,
@@ -383,19 +419,22 @@ p {
   padding: 0 14px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  font-size: 13px;
-  font-weight: 620;
-  line-height: 1;
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 20px;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  transition: background-color var(--dur-hover) ease, border-color var(--dur-hover) ease, color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
 }
 
 .ac-button:hover { text-decoration: none; }
+.ac-button:active:not(:disabled) { transform: translateY(1px); }
 .ac-button-primary { background: var(--accent); color: var(--accent-ink); }
 .ac-button-primary:hover { background: var(--accent-strong); color: var(--accent-ink); }
-.ac-button-secondary { border-color: var(--border2); background: var(--surface); color: var(--text); }
+.ac-button-primary:active:not(:disabled) { background: var(--accent-active); }
+.ac-button:disabled { cursor: not-allowed; opacity: .55; }
+.ac-button-secondary { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
 .ac-button-secondary:hover { background: var(--surface2); color: var(--text); }
 .ac-button-ghost { background: transparent; color: var(--accent-fg); }
 .ac-button-ghost:hover { background: var(--accent-soft); color: var(--accent-strong); }
@@ -426,11 +465,9 @@ p {
 }
 
 .ac-table-head {
-  color: var(--text3);
-  font-size: 10.5px;
-  font-weight: 680;
-  letter-spacing: .045em;
-  text-transform: uppercase;
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 560;
 }
 
 .ac-table-row {
@@ -603,9 +640,7 @@ p {
   min-height: 100vh;
   place-items: center;
   padding: 64px 24px;
-  background:
-    radial-gradient(circle at 50% 38%, var(--accent-soft) 0, transparent 34%),
-    var(--bg);
+  background: var(--bg);
   animation: acFadeUp .22s ease;
 }
 
@@ -934,6 +969,43 @@ p {
   100% {
     transform: scale(1);
     opacity: 1;
+  }
+}
+@keyframes acPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes acPathDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes acCheckIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* One-shot ring that marks a newly reachable node; ends fully transparent. */
+@keyframes acRingOnce {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px transparent;
   }
 }
 @keyframes acToast {
@@ -1285,6 +1357,17 @@ button:disabled {
   .ac-profile-identity { min-width: 0; }
   .ac-profile-language-row { grid-template-columns: minmax(78px, 1fr) auto; }
 }
+
+/* Reading typography: 16/28 for long-form lesson content. RichText sets some inline
+   sizes for dense problem statements, so the prose scope overrides them deliberately. */
+.ac-prose { max-width: 720px; color: var(--text); font-size: 16px; line-height: 28px; }
+.ac-prose p, .ac-prose .ac-statement-paragraph { margin: 0 0 20px; font-size: 16px; line-height: 28px; }
+.ac-prose ul { margin: 0 0 20px !important; padding-left: 22px !important; font-size: 16px !important; line-height: 28px !important; max-width: none !important; }
+.ac-prose li { margin-bottom: 6px !important; }
+.ac-prose h3, .ac-prose .ac-rich-text-heading { margin: 36px 0 12px; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
+.ac-prose code { font-family: var(--font-mono); font-size: 14px !important; line-height: 22px; padding: 2px 6px !important; border-radius: 6px !important; background: var(--code-bg) !important; border: 1px solid var(--border) !important; color: var(--code-fg); }
+.ac-prose pre { margin: 0 0 20px; padding: 16px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--code-bg); font-family: var(--font-mono); font-size: 14px; line-height: 22px; }
+.ac-prose pre code { padding: 0 !important; border: 0 !important; background: transparent !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
