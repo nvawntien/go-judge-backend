@@ -39,6 +39,9 @@ func (a *App) EnableCommunityEvents(ctx, startupContext context.Context, pool *p
 	store := postgres.NewModerationStore(pool)
 	if community {
 		store = postgres.NewCommunityStore(pool)
+		if a.syntheticMail {
+			store = postgres.NewPremiumMailCommunityStore(pool)
+		}
 	}
 	if audience != nil {
 		if !community || !follow {

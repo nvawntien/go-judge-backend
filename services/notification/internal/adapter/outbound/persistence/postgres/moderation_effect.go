@@ -15,8 +15,9 @@ import (
 
 // ModerationStore delegates to the Foundation transaction with a writer bound to each fact.
 type ModerationStore struct {
-	community bool
-	pool      *pgxpool.Pool
+	community   bool
+	premiumMail bool
+	pool        *pgxpool.Pool
 }
 
 func NewModerationStore(pool *pgxpool.Pool) *ModerationStore {
@@ -24,7 +25,7 @@ func NewModerationStore(pool *pgxpool.Pool) *ModerationStore {
 }
 
 func (s *ModerationStore) ApplyFactOnce(ctx context.Context, fact entity.Fact, effects []entity.Effect, disposition entity.Disposition) (entity.CommitResult, error) {
-	store := Store{Pool: s.pool, Writer: moderationEffectWriter{community: s.community, fact: fact, createdAt: disposition.SeenAt}}
+	store := Store{Pool: s.pool, Writer: moderationEffectWriter{premiumMail: s.premiumMail, community: s.community, fact: fact, createdAt: disposition.SeenAt}}
 	return store.ApplyFactOnce(ctx, fact, effects, disposition)
 }
 
@@ -36,9 +37,10 @@ func (s *ModerationStore) RecordDisposition(ctx context.Context, disposition ent
 var _ outbound.EffectUnitOfWork = (*ModerationStore)(nil)
 
 type moderationEffectWriter struct {
-	community bool
-	fact      entity.Fact
-	createdAt time.Time
+	community   bool
+	premiumMail bool
+	fact        entity.Fact
+	createdAt   time.Time
 }
 
 func (w moderationEffectWriter) WriteSQL(ctx context.Context, tx pgx.Tx, effect entity.Effect) error {
@@ -66,6 +68,15 @@ func (w moderationEffectWriter) WriteSQL(ctx context.Context, tx pgx.Tx, effect 
  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$2,'in_app')`, effect.TargetID, effect.RecipientID, effect.Kind, effect.LogicalKey, w.fact.OccurredAt, w.createdAt, w.fact.Source, w.fact.ID)
 		if err != nil {
 			return domain.ErrUnavailable
+		}
+		if w.premiumMail {
+			p := effect.PremiumMail
+			if p.InboxID != effect.TargetID || p.RecipientID != effect.RecipientID || p.Kind() != effect.Kind || !p.EligibleAt(w.fact.OccurredAt) {
+				return domain.ErrConflict
+			}
+			if _, err = tx.Exec(ctx, `INSERT INTO premium_mail(inbox_id,recipient_id,term_id,notice,expires_at) VALUES ($1,$2,$3,$4,$5)`, p.InboxID, p.RecipientID, p.TermID, p.Notice, p.ExpiresAt); err != nil {
+				return domain.ErrUnavailable
+			}
 		}
 		return incrementInbox(ctx, tx, effect.RecipientID.String())
 	}

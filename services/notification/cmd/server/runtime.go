@@ -68,7 +68,7 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 			return nil, nil, fail
 		}
 		cleanup = func() { _ = client.Close(); _ = conn.Close() }
-		if version == postgres.PremiumSchemaVersion {
+		if postgres.SupportsPremium(version) {
 			premium = private.Premium{Client: pb.NewPremiumAuthorityClient(conn)}
 		}
 		audience = private.Audience{Client: pb.NewFollowerDirectoryClient(conn)}
@@ -87,6 +87,14 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 	if err != nil {
 		cleanup()
 		return nil, nil, fail
+	}
+	if version == postgres.SyntheticMailVersion {
+		if enableSyntheticMail(ctx, app, pool, premium, os.Getenv) != nil {
+			if app.Close(context.Background()) == nil {
+				cleanup()
+			}
+			return nil, nil, fail
+		}
 	}
 	assets := os.Getenv("NOTIFICATION_EVENT_CONTRACTS_DIR")
 	if assets == "" {
