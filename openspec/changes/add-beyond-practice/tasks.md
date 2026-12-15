@@ -9,5 +9,5 @@
 - [ ] 2.3 Verify local browser and authorized managed journeys, review and CI before archive.
 
 ## 3. Interview taxonomy
-- [ ] 3.1 Verify staff creation, stable company identity, public attribution and slug filtering without changing track or publication authority.
-- [ ] 3.2 NON-BREAKING authenticated catalog and gateway for entitled tag filtering. Preserve anonymous teasers, enforce current TrackAccess, and keep statements out of paid list results.
+- [x] 3.1 Verify staff creation, stable company identity, public attribution and slug filtering without changing track or publication authority.
+- [x] 3.2 NON-BREAKING authenticated catalog and gateway for entitled tag filtering. Preserve anonymous teasers, enforce current TrackAccess, and keep statements out of paid list results.
