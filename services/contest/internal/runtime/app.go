@@ -140,8 +140,12 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 	db.SetConnMaxLifetime(30 * time.Minute)
 	startup, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	if err := postgres.VerifySchema(startup, db); err != nil {
-		return errors.New("contest_db requires Goose schema2 before startup")
+	verify := postgres.VerifySchema
+	if release.TabSwitches {
+		verify = postgres.VerifyFocusSchema
+	}
+	if err := verify(startup, db); err != nil {
+		return errors.New("contest_db requires the selected Goose schema before startup")
 	}
 	if c.reminder != nil {
 		if err := postgres.VerifyWritablePrimary(startup, db); err != nil {
@@ -154,6 +158,12 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		return errors.New("contest publication configuration invalid")
 	}
 	store := postgres.NewLifecycleStore(db, publisher)
+	var focus *application.Focus
+	var flags application.FlagEvidenceSource = application.UnsupportedFlags{Release: release}
+	if release.TabSwitches {
+		focus = application.NewFocus(store, release)
+		flags = focus
+	}
 	if addr := os.Getenv("CONTEST_STATEMENT_LISTEN"); addr != "" {
 		stop, err := shared.ServeWorkload(addr, os.Getenv("CONTEST_PROBLEM_TLS_DIR"), map[string]string{pb.AdmissionAuthority_Admit_FullMethodName: os.Getenv("CONTEST_SUBMISSION_URI"), pb.AdmissionAuthority_Verify_FullMethodName: os.Getenv("STATEMENT_PROBLEM_URI"), pb.StatementAuthority_Authorize_FullMethodName: os.Getenv("STATEMENT_PROBLEM_URI")}, func(reg grpc.ServiceRegistrar) {
 			pb.RegisterAdmissionAuthorityServer(reg, &privategrpc.Admissions{Authority: application.NewAdmissions(store)})
@@ -181,7 +191,7 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 		reader := accounts.Accounts{Client: authpb.NewRatingAccountsClient(conn)}
 		deps.RatingVisibility = reader
 		if enabled {
-			deps.RatingEligibility = application.NewEligibilityProvider(reader, application.NewDisqualifications(store, release), release, application.UnsupportedFlags{Release: release})
+			deps.RatingEligibility = application.NewEligibilityProvider(reader, application.NewDisqualifications(store, release), release, flags)
 		}
 	}
 	var ratings *application.Ratings
@@ -193,6 +203,7 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 	}
 	services := initializeServices(store, newID, deps)
 	services.Management.WithRelease(release)
+	services.Focus = focus
 	results := services.Results
 	services.Queries.WithSubmissionAvailability(deps.Submissions != nil && deps.Problem != nil &&
 		len(c.KafkaBrokers) > 0 && os.Getenv("CONTEST_STATEMENT_LISTEN") != "" && os.Getenv("CONTEST_SUBMISSION_URI") != "")
@@ -223,7 +234,7 @@ func Run(ctx context.Context, c Config, deps Dependencies) error {
 	httpLog := logger.NewLogger(config.LoggerConfig{Service: "contest-service", Level: "info"}, gin.Mode())
 	defer func() { _ = httpLog.Sync() }()
 	registry := metrics.New("contest-service")
-	router := inbound.NewRouterWithMetrics(services, authenticate, func(ctx context.Context) error { return postgres.VerifySchema(ctx, db) }, httpLog, registry)
+	router := inbound.NewRouterWithMetrics(services, authenticate, func(ctx context.Context) error { return verify(ctx, db) }, httpLog, registry)
 	server := &http.Server{Addr: c.HTTPAddr, Handler: router, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}
 	private, err := c.reminder.bind(store, newID)
 	if err != nil {

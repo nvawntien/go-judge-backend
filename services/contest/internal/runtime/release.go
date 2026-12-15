@@ -24,7 +24,7 @@ func ratingRelease(get func(string) string, demo bool) (application.UnsupportedR
 		if local != "true" || dq != "" || flags != "" {
 			return none, false, invalid
 		}
-	} else if local != "" || dq != domain.UnsupportedDisqualificationPolicy || flags != application.UnsupportedF22Policy {
+	} else if local != "" || dq != domain.UnsupportedDisqualificationPolicy || (flags != application.UnsupportedF22Policy && flags != application.TabSwitchPolicy) {
 		return none, false, invalid
 	}
 	start, err := time.Parse(time.RFC3339Nano, from)
@@ -32,5 +32,5 @@ func ratingRelease(get func(string) string, demo bool) (application.UnsupportedR
 	if err != nil || endErr != nil || start.IsZero() || !end.After(start) || from != start.UTC().Format(time.RFC3339Nano) || until != end.UTC().Format(time.RFC3339Nano) {
 		return none, false, invalid
 	}
-	return application.UnsupportedRelease{Start: start, End: end, Standard: !demo}, true, nil
+	return application.UnsupportedRelease{Start: start, End: end, Standard: !demo, TabSwitches: flags == application.TabSwitchPolicy}, true, nil
 }

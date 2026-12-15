@@ -103,6 +103,8 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | GET | `/api/v1/contests/{contest_id}/standings` | contest-service | Public | Public | None | 3s |  |
 | GET | `/api/v1/contests/{contest_id}/registration` | contest-service | Required | Authenticated owner | None | 3s |  |
 | POST | `/api/v1/contests/{contest_id}/registrations` | contest-service | Required | Authenticated owner | None | 3s |  |
+| GET | `/api/v1/moderation/contests/{contest_id}/tab-switches` | contest-service | Required | Moderator or administrator | None | 3s |  |
+| POST | `/api/v1/contests/{contest_id}/tab-switches` | contest-service | Required | Registered participant | None | 3s |  |
 | POST | `/api/v1/admin/contests` | contest-service | Required | Admin | None | 3s |  |
 | GET | `/api/v1/admin/contests/{contest_id}` | contest-service | Required | Admin | None | 3s |  |
 | PATCH | `/api/v1/admin/contests/{contest_id}` | contest-service | Required | Admin | None | 3s |  |

@@ -81,7 +81,10 @@ func (m *Management) Create(ctx context.Context, id, title string, draft domain.
 		if err = tx.SaveContest(domain.Contest{ID: id, SchedulerEvidenceComplete: true}); err != nil {
 			return err
 		}
-		result = domain.Metadata{RatingReleaseID: m.release.Binding(now), Title: title, CreatorID: actor.UserID, Draft: draft, CreatedAt: now.UTC(), DisqualificationPolicy: &domain.DisqualificationDeclaration{Policy: domain.UnsupportedDisqualificationPolicy, RecordedAt: now.UTC()}}
+		if m.release.TabSwitches && (m.release.Binding(now) == "" || !draft.EndsAt.Before(m.release.End)) {
+			return ErrUnavailable
+		}
+		result = domain.Metadata{TabSwitchRule: m.release.TabSwitches, RatingReleaseID: m.release.Binding(now), Title: title, CreatorID: actor.UserID, Draft: draft, CreatedAt: now.UTC(), DisqualificationPolicy: &domain.DisqualificationDeclaration{Policy: domain.UnsupportedDisqualificationPolicy, RecordedAt: now.UTC()}}
 		return tx.SaveMetadata(result)
 	})
 	if err != nil {
@@ -145,7 +148,7 @@ func (m *Management) Edit(ctx context.Context, id, title string, revision int64,
 			}
 			metadata.Draft.StartsAt = proposedStart.UTC()
 			metadata.Draft.EndsAt = proposedStart.Add(domain.ContestDuration).UTC()
-			if !validSchedule(metadata.Draft) {
+			if !validSchedule(metadata.Draft) || (metadata.TabSwitchRule && !metadata.Draft.EndsAt.Before(m.release.End)) {
 				return ErrInvalid
 			}
 		}

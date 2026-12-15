@@ -16,6 +16,7 @@ import { useEditorPreferences } from '@/features/problem-workspace/hooks/useEdit
 import { useEditorDraft } from '@/features/problem-workspace/hooks/useEditorDraft';
 import { EditorToolbar } from '@/features/problem-workspace/components/EditorToolbar';
 import { Countdown } from '../Countdown';
+import { SwitchWarnings, useSwitchQueue } from '../Focus';
 import { contestApi, isContestId, parseContestInteger } from '../api';
 import { contestError, contestStateLabel } from '../presentation';
 import type { Contest } from '../types';
@@ -97,6 +98,13 @@ function WorkspaceSession({
     statement?: Statement;
     error?: string;
   } | null>(null);
+  const switches = useSwitchQueue(
+    contestId,
+    actor,
+    Boolean(
+      context?.statement && context.contest?.tab_switch_rule && context.contest.state === 'running',
+    ),
+  );
   const [denied, setDenied] = useState<object | null>(null);
   const [operation, setOperation] = useState<{ intent: OfficialIntent; receipt?: Receipt } | null>(
     null,
@@ -375,6 +383,9 @@ function WorkspaceSession({
           <Link href={`/contests/${contestId}`}>{contest!.title}</Link>
           <h1>{statement.title}</h1>
           <Countdown contest={contest!} />
+          {contest!.tab_switch_rule && contest!.state === 'running' && (
+            <SwitchWarnings {...switches} />
+          )}
           <p>
             {contestStateLabel(contest!.state)} · Problem <code>{problemId}</code>
           </p>
