@@ -19,3 +19,9 @@
 
 ## Next action
 - Publish separate candidate PR and focused exact-head review;provide constructors/fixtures/schema requirements through129. Keep PR165 current visibility independently mergeable. Logs auth-history-integrated-real-postgres.log and tmp-email/astracode-postgres.GoxzaEXm;prior fixture proof retained separately.
+
+## Acceptance on 2026-12-15
+
+PR #179 delivered the candidate and recorded the handoff in [issue #129](https://github.com/nvawntien/astracode/issues/129#issuecomment-7647012313). PR #250 promoted Auth Goose 4 and the private historical account reader. S2 used the reader to rate the 45 submitters in the archived Contest round.
+
+On the #306 merge tree the disposable Auth history suite passed baseline preparation, owning migration, restricted grants, state observations and evidence recovery, repeat migration and guarded downgrade checks. The hosted Notification foundation job on #306 passed both repository verification modes. This supersedes the pending candidate notes above.

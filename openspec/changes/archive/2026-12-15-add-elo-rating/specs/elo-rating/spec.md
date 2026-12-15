@@ -1,3 +1,6 @@
+## Purpose
+Compute Contest ELO from frozen, authoritative eligibility and finalized standings, preserving immutable history and explicit corrections.
+
 ## ADDED Requirements
 
 ### Requirement: Frozen authoritative rating eligibility

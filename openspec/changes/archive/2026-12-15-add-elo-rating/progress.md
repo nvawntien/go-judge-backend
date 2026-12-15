@@ -24,3 +24,9 @@
 ## Next action
 - Publish combined candidate on PR180 preserving reviewed ancestry; request focused integrated compatibility review and hosted CI. Consume Codex1 common fix through normal develop integration when available.
 - After actual native/schema/historical/capability/Judge activation, run genuine90-minute4DSA staff+twofreshlearners journey, golden ratings/replay/restart, retained statement/new late-submission denial and rejudge correction; do not manipulate clocks/database timestamps.
+
+## Acceptance on 2026-12-15
+
+PR #250 supplied the standard composite provider and protected release. The archived add-contests acceptance recorded final revision 46, 45 rated submitters and browser rating history. The separate reminder round produced no rating entries. Public profile integration is recorded in integrate-public-profile-ratings.
+
+On the #306 merge tree 13 isolated PostgreSQL tests passed under the race detector, including explicit corrections, pending rejudge, frozen evidence, transaction rollback, retry, fair traversal and tab switches. Correction tests used disposable data. No managed contest was rerated. Both repository verification modes passed in the hosted Notification foundation job on #306. The original deferred flag declaration applies only to rounds bound to it. The prospective policy is tracked by add-contest-tab-switches.
