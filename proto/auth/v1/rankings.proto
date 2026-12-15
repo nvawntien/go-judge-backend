@@ -7,6 +7,7 @@ import "auth/v1/user_internal.proto";
 service RankingDirectory {
   rpc ContestHandles(RankingCandidates) returns (RankingHandles);
   rpc LearningHandles(RankingCandidates) returns (RankingHandles);
+  rpc DiscussionHandles(RankingCandidates) returns (RankingHandles);
 }
 message RankingCandidates { repeated string user_ids = 1; }
 message RankingHandles { repeated VisibleIdentity visible = 1; }

@@ -122,3 +122,34 @@ func TestRoutingAndRawBytes(t *testing.T) {
 		t.Fatal("correlation provenance lexical")
 	}
 }
+
+func TestCommunityInventory(t *testing.T) {
+	d, err := base.NewCommunityDecoder(os.DirFS(testkit.EventAssets()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := decoder(t)
+	const post = "bee5850c-84a8-4f9c-960b-7992d8344821"
+	for _, name := range []string{"approved", "changes-requested", "rejected", "published", "liked", "commented", "replied"} {
+		data := map[string]string{"post_id": post, "user_id": "604cd5a5-da82-44a4-a82e-017269d3777d"}
+		if name == "commented" || name == "replied" {
+			data["comment_id"] = "4a4c7697-b105-4e20-9d46-701f97e015df"
+		}
+		event := map[string]any{"specversion": "1.0", "source": "astracode/discussion-service", "subject": post, "id": "a2df4bd4-b84b-45bd-816d-0ac7e74e4dca", "time": "2026-12-15T03:00:00Z", "datacontenttype": "application/json", "type": "astracode.discussion." + name + ".v1", "data": data}
+		record := base.Record{Position: entity.Position{Topic: "astracode.discussion.events"}, Key: post}
+		record.Value, _ = json.Marshal(event)
+		if d.Decode(record).Fact == nil || old.Decode(record).Fact != nil {
+			t.Fatal(name)
+		}
+		wrong := record
+		wrong.Key = data["user_id"]
+		if d.Decode(wrong).Fact != nil {
+			t.Fatal("wrong subject")
+		}
+		data["body"] = "private"
+		record.Value, _ = json.Marshal(event)
+		if d.Decode(record).Fact != nil {
+			t.Fatal("private field")
+		}
+	}
+}

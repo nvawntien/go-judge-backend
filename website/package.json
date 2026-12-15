@@ -14,9 +14,11 @@
     "format:check:tooling": "prettier --check .prettierrc.json eslint.config.mjs vitest.config.mjs tests package.json"
   },
   "dependencies": {
+    "lowlight": "3.3.0",
     "next": "15.5.29",
     "react": "19.1.1",
-    "react-dom": "19.1.1"
+    "react-dom": "19.1.1",
+    "react-markdown": "10.1.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "3.3.7",

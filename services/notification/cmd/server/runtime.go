@@ -5,6 +5,10 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
+	workload "go-judge-system/pkg/grpc"
+	pb "go-judge-system/pkg/pb/auth/v1"
+	private "go-judge-system/services/notification/internal/adapter/outbound/grpc"
+	"go-judge-system/services/notification/internal/application/port/outbound"
 	"os"
 	"time"
 
@@ -55,6 +59,16 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 	options.MaxRetries = -1
 	client := redis.NewClient(options)
 	cleanup := func() { _ = client.Close() }
+	var audience outbound.Audience
+	if os.Getenv("NOTIFICATION_ENABLE_DISCUSSION") == "true" {
+		conn, err := workload.DialWorkload(os.Getenv("NOTIFICATION_AUDIENCE_ADDRESS"), os.Getenv("NOTIFICATION_AUDIENCE_TLS_DIR"))
+		if err != nil {
+			cleanup()
+			return nil, nil, fail
+		}
+		cleanup = func() { _ = client.Close(); _ = conn.Close() }
+		audience = private.Audience{Client: pb.NewFollowerDirectoryClient(conn)}
+	}
 	startup, stop := context.WithTimeout(ctx, 5*time.Second)
 	defer stop()
 	if client.Ping(startup).Err() != nil {
@@ -86,7 +100,7 @@ func minimumRuntime(ctx context.Context, pool *pgxpool.Pool, version int) (*cont
 			cleanup()
 			return nil, nil, fail
 		}
-		if app.EnableInboxEvents(ctx, brokerStartup, pool, os.DirFS(assets), group, version == postgres.SocialSchemaVersion) != nil {
+		if app.EnableCommunityEvents(ctx, brokerStartup, pool, os.DirFS(assets), group, (version == postgres.SocialSchemaVersion || version == postgres.CommunitySchemaVersion), version == postgres.CommunitySchemaVersion, audience) != nil {
 			if app.Close(context.Background()) != nil {
 				// Main must terminate; do not release shared dependencies under a live worker.
 				return nil, nil, fail

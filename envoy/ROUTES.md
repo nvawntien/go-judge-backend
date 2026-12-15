@@ -26,6 +26,23 @@ in routes.json. Query allowlists below retain repeated values and original encod
 
 | Method | External / upstream path | Backend | JWT | Backend authorization | Query keys | Timeout | Special |
 |---|---|---|---|---|---|---|---|
+| GET | `/api/v1/discussion/posts` | discussion-service | Public | Guest-safe approved content | q, tag, sort, page | 5s |  |
+| GET | `/api/v1/discussion/posts/{post_id}` | discussion-service | Public | Guest-safe approved content | page | 5s |  |
+| GET | `/api/v1/me/discussion/posts` | discussion-service | Required | Authenticated current entitlement | q, tag, sort, page | 5s |  |
+| GET | `/api/v1/me/discussion/posts/{post_id}` | discussion-service | Required | Authenticated current entitlement | page | 5s |  |
+| GET | `/api/v1/me/discussion/history` | discussion-service | Required | Authenticated current entitlement | page | 5s |  |
+| POST | `/api/v1/me/discussion/posts` | discussion-service | Required | Authenticated current entitlement | None | 5s |  |
+| POST | `/api/v1/me/discussion/posts/{post_id}/like` | discussion-service | Required | Authenticated current entitlement | None | 5s |  |
+| POST | `/api/v1/me/discussion/posts/{post_id}/unlike` | discussion-service | Required | Authenticated current entitlement | None | 5s |  |
+| POST | `/api/v1/me/discussion/posts/{post_id}/comments` | discussion-service | Required | Authenticated current entitlement | None | 5s |  |
+| POST | `/api/v1/me/discussion/posts/{post_id}/reports` | discussion-service | Required | Authenticated current entitlement | None | 5s |  |
+| GET | `/api/v1/moderation/discussion/queue` | discussion-service | Required | Moderator or admin | page | 5s |  |
+| GET | `/api/v1/moderation/discussion/published` | discussion-service | Required | Moderator or admin | page | 5s |  |
+| GET | `/api/v1/moderation/discussion/reports` | discussion-service | Required | Moderator or admin | page | 5s |  |
+| POST | `/api/v1/moderation/discussion/posts/{post_id}/claim` | discussion-service | Required | Moderator or admin | None | 5s |  |
+| POST | `/api/v1/moderation/discussion/posts/{post_id}/decisions` | discussion-service | Required | Moderator or admin | None | 5s |  |
+| POST | `/api/v1/moderation/discussion/posts/{post_id}/hide` | discussion-service | Required | Moderator or admin | None | 5s |  |
+| POST | `/api/v1/moderation/discussion/posts/{post_id}/remove` | discussion-service | Required | Moderator or admin | None | 5s |  |
 | POST | `/api/v1/auth/register` | auth-service | Public | Public | None | 3s |  |
 | POST | `/api/v1/auth/email/verify` | auth-service | Public | Public | None | 3s |  |
 | POST | `/api/v1/auth/email/resend-verification` | auth-service | Public | Public | None | 3s |  |
@@ -89,6 +106,8 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | GET | `/api/v1/users/{username}/profile-stats` | submission-service | Public | Public | None | 3s |  |
 | GET | `/api/v1/notifications` | notification-service | Required | Authenticated owner | * | 3s | Default off; explicit verified-mTLS Notification profile |
 | GET | `/api/v1/notifications/unread-count` | notification-service | Required | Authenticated owner | * | 3s | Default off; explicit verified-mTLS Notification profile |
+| GET | `/api/v1/notifications/community-preferences` | notification-service | Required | Authenticated owner | * | 3s | Default off; explicit verified-mTLS Notification profile |
+| PATCH | `/api/v1/notifications/community-preferences` | notification-service | Required | Authenticated owner | * | 3s | Default off; explicit verified-mTLS Notification profile |
 | PATCH | `/api/v1/notifications/{notification_id}/read` | notification-service | Required | Authenticated owner | * | 3s | Default off; explicit verified-mTLS Notification profile |
 | POST | `/api/v1/notifications/events/ticket` | notification-service | Required | Authenticated owner | * | 3s | Default off; explicit verified-mTLS Notification profile |
 | GET | `/events/notifications` | notification-service | Public | Signed stream ticket and exact Origin | * | 0s | Default off; explicit verified-mTLS Notification profile |

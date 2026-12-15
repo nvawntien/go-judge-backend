@@ -5,9 +5,16 @@
 export type NotificationVersion = string;
 
 /**
- * Supported notification kinds in `notification-rest-r2`.
+ * Supported notification kinds in `notification-rest-r3`.
  */
 export type NotificationKind =
+  | 'discussion_approved'
+  | 'discussion_changes_requested'
+  | 'discussion_rejected'
+  | 'discussion_published'
+  | 'discussion_liked'
+  | 'discussion_commented'
+  | 'discussion_replied'
   | 'user_followed'
   | 'moderation_approved'
   | 'moderation_changes_requested'
@@ -100,7 +107,15 @@ export interface ContestStartingSoonNotification extends NotificationBase {
 
 export type Notification =
   | (NotificationBase & {
-      kind: 'user_followed';
+      kind:
+        | 'user_followed'
+        | 'discussion_approved'
+        | 'discussion_changes_requested'
+        | 'discussion_rejected'
+        | 'discussion_published'
+        | 'discussion_liked'
+        | 'discussion_commented'
+        | 'discussion_replied';
       reference: Record<string, never>;
       reason_category?: never;
     })

@@ -90,6 +90,17 @@ func (s *Store) ApplyFactOnce(ctx context.Context, f entity.Fact, effects []enti
 			if err = tx.QueryRow(ctx, `SELECT version FROM recipient_state WHERE recipient_id=$1 FOR UPDATE`, effect.RecipientID.String()).Scan(&version); err != nil {
 				return result, domain.ErrUnavailable
 			}
+			if filter, ok := s.Writer.(interface {
+				allow(context.Context, pgx.Tx, entity.Effect) (bool, error)
+			}); ok {
+				allowed, e := filter.allow(ctx, tx, effect)
+				if e != nil {
+					return result, e
+				}
+				if !allowed {
+					continue
+				}
+			}
 			_, err = tx.Exec(ctx, `INSERT INTO effect_receipts(source,event_id,recipient_id,effect_kind,target_id) VALUES($1,$2,$3,$4,$5)`, f.Source, f.ID.String(), effect.RecipientID.String(), effect.Channel, effect.TargetID.String())
 			if err != nil {
 				return result, domain.ErrConflict

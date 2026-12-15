@@ -44,6 +44,13 @@ function notification(
     read_at: readAt,
   };
   switch (kind) {
+    case 'discussion_approved':
+    case 'discussion_changes_requested':
+    case 'discussion_rejected':
+    case 'discussion_published':
+    case 'discussion_liked':
+    case 'discussion_commented':
+    case 'discussion_replied':
     case 'user_followed':
       return { ...base, kind, reference: {} };
     case 'moderation_approved':
@@ -627,4 +634,22 @@ it('allows an identity-free follower notice and rejects unexpected reference dat
       page([{ ...item, reference: { follower_id: ids[1] } } as unknown as Notification]),
     ),
   ).toThrow();
+});
+
+it.each([
+  'discussion_approved',
+  'discussion_changes_requested',
+  'discussion_rejected',
+  'discussion_published',
+  'discussion_liked',
+  'discussion_commented',
+  'discussion_replied',
+] as const)('accepts only empty references for %s', (kind) => {
+  const item = notification(kind, ids[0]);
+  expect(validateInboxPage(page([item])).items[0]).toEqual(item);
+  for (const extra of [{ reference: { post_id: ids[1] } }, { reason_category: 'quality' }]) {
+    expect(() =>
+      validateInboxPage(page([{ ...item, ...extra } as unknown as Notification])),
+    ).toThrow();
+  }
 });

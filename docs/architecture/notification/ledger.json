@@ -2066,6 +2066,48 @@
       "artifact_hashes": {
         "@notification-rest": "87aae5d84856a9ec43476b0b4af4205b7373014c62fb8bbb59499fb90d2caf5a"
       }
+    },
+    "discussion-rest-review": {
+      "subject_sha": "4ed8cc81856984ed05feff60cbcd7a502eeb47f5",
+      "reference": "https://github.com/nvawntien/astracode/commit/4ed8cc81856984ed05feff60cbcd7a502eeb47f5",
+      "verified_by": "Codex recording independent reviewer verdict under owner-authorized campaign",
+      "verified_at": "2026-12-15T08:50:22Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "approved",
+      "author": "Codex campaign implementer",
+      "reviewer": "Codex review_inbox",
+      "scope": "Discussion closed Inbox reader transition. Independent review of all five operations and the core DTO. 495 schema comparisons passed. No activation.",
+      "synthetic": false,
+      "kind": "contract_review",
+      "artifact_sha256": "06e49b5dc1fbf6ae1101dacc4bf6d9924940ff125eeed5443b1e0eb1844073e9",
+      "operation_ids": [
+        "listMyNotifications",
+        "getMyNotificationUnreadCount",
+        "markMyNotificationRead",
+        "issueMyNotificationStreamTicket",
+        "streamMyNotificationChanges"
+      ],
+      "contributors": [
+        "A: Inbox/UI",
+        "C: Realtime",
+        "Central contract owner"
+      ]
+    },
+    "discussion-native-review": {
+      "subject_sha": "4ed8cc81856984ed05feff60cbcd7a502eeb47f5",
+      "reference": "https://github.com/nvawntien/astracode/commit/4ed8cc81856984ed05feff60cbcd7a502eeb47f5",
+      "verified_by": "Codex recording independent reviewer verdict under owner-authorized campaign",
+      "verified_at": "2026-12-15T08:50:22Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "approved",
+      "author": "Codex campaign implementer",
+      "reviewer": "Codex review_inbox",
+      "scope": "Discussion closed Inbox reader transition. Independent review of all five operations and the core DTO. 495 schema comparisons passed. No activation.",
+      "synthetic": false,
+      "kind": "native_review",
+      "artifact_hashes": {
+        "@notification-rest": "06e49b5dc1fbf6ae1101dacc4bf6d9924940ff125eeed5443b1e0eb1844073e9"
+      }
     }
   },
   "adrs": {
