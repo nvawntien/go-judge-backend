@@ -368,6 +368,53 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateProblem'
+  /api/v1/me/problems:
+    get:
+      operationId: personalProblemCatalog
+      description: |
+        NON-BREAKING authenticated catalog. Public DSA and teaser behavior
+        applies unless the requested track is beyond-leetcode and TrackAccess
+        grants full access. Only then include active tags and allow tag filters
+        on published premium exercises. Never include their statements or tests.
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters: [*id001, *id002, *id003, *id004, *id005, *id006]
+      responses:
+        '200':
+          description: Published catalog page for the authenticated actor
+          headers:
+            Cache-Control:
+              schema: {const: no-store}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, msg, data]
+                properties:
+                  status: {const: success}
+                  code: {const: 20000}
+                  msg: {type: string}
+                  data:
+                    type: object
+                    required: [items, total, page, limit]
+                    properties:
+                      total: {type: integer, minimum: 0}
+                      page: {type: integer, minimum: 1}
+                      limit: {type: integer, minimum: 1, maximum: 100}
+                      items:
+                        type: array
+                        items:
+                          oneOf:
+                          - allOf:
+                            - $ref: '#/components/schemas/PublicProblem'
+                            - properties:
+                                track: {const: dsa}
+                          - $ref: '#/components/schemas/PersonalPremiumSummary'
+        '400': {description: Invalid catalog query}
+        '401': {description: Authentication required}
+        '403': {description: Invalid role or expired during lookup}
+        '500': {description: Storage failure}
   /api/v1/me/problems/{slug}:
     get:
       operationId: getPersonalProblem
@@ -2398,6 +2445,23 @@ components:
         created_at: {const: ''}
         time_limit: {const: 0}
         memory_limit: {const: 0}
+    PersonalPremiumSummary:
+      type: object
+      additionalProperties: false
+      required: [id, slug, title, track, difficulty, description, input_format, output_format, time_limit, memory_limit, created_at]
+      properties:
+        id: *id025
+        slug: *id026
+        title: *id021
+        difficulty: *id017
+        track: {const: beyond-leetcode}
+        description: {const: ''}
+        input_format: {const: ''}
+        output_format: {const: ''}
+        created_at: {const: ''}
+        time_limit: {const: 0}
+        memory_limit: {const: 0}
+        tags: *id028
     PersonalQuiz:
       type: object
       additionalProperties: false
