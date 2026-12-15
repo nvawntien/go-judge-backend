@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '@/components/ThemeProvider';
 import { Icon, Logo, Wordmark } from '@/components/ui';
 import { contestApi } from '@/features/contests/api';
@@ -9,7 +9,7 @@ import { contestDate, contestStateLabel } from '@/features/contests/presentation
 import type { Contest } from '@/features/contests/types';
 import { learningApi, type Roadmap } from '@/features/learning/api';
 import { SkillTree } from '@/features/learning/SkillTree';
-import { tokenizeLine } from '@/lib/highlight';
+import { TypedHeadline, WorkspaceDemo, usePointerLight } from './HeroEffects';
 import { illustrativeRoadmap } from './landingPreviewFixture';
 import styles from './Landing.module.css';
 
@@ -20,14 +20,15 @@ import styles from './Landing.module.css';
  */
 export function Landing() {
   const { resolved } = useTheme();
+  const zone = resolved === 'dark' ? styles.night : styles.cream;
   return (
-    <div className={`${styles.page} ${resolved === 'dark' ? styles.night : styles.cream}`}>
+    <div className={`${styles.page} ${zone}`} data-tone={resolved === 'dark' ? 'night' : 'light'}>
       <a className={styles.skip} href="#landing-main">
         Skip to content
       </a>
-      <PublicNav />
+      <PublicNav zone={zone} />
       <main id="landing-main">
-        <Hero />
+        <Hero zone={zone} />
         <Pillars />
         <WorkspaceStory />
         <ArenaStory />
@@ -52,10 +53,10 @@ export function Landing() {
   );
 }
 
-function PublicNav() {
+function PublicNav({ zone }: { zone: string }) {
   const { resolved, toggle } = useTheme();
   return (
-    <header className={`${styles.nav} ${styles.night}`}>
+    <header className={`${styles.nav} ${zone}`}>
       <div className={styles.navInner}>
         <Link href="/" className={styles.brand} aria-label="AstraCode home">
           <Logo size={24} />
@@ -88,7 +89,9 @@ function PublicNav() {
   );
 }
 
-function Hero() {
+function Hero({ zone }: { zone: string }) {
+  const band = useRef<HTMLElement>(null);
+  usePointerLight(band);
   const [roadmap, setRoadmap] = useState<Roadmap | null | 'none'>(null);
   const [illustrative, setIllustrative] = useState(false);
   useEffect(() => {
@@ -119,7 +122,7 @@ function Hero() {
   }, []);
 
   return (
-    <section className={`${styles.heroBand} ${styles.night}`} aria-labelledby="hero-title">
+    <section ref={band} className={`${styles.heroBand} ${zone}`} aria-labelledby="hero-title">
       <div className={styles.atmosphere} aria-hidden="true">
         <span className={styles.glowCoral} />
         <span className={styles.glowCream} />
@@ -135,19 +138,17 @@ function Hero() {
           <span aria-hidden="true">·</span>
           <span>Compete</span>
         </p>
-        <h1 id="hero-title" className={styles.display}>
-          Build your next level<span className={styles.dot}>.</span>
-        </h1>
+        <TypedHeadline id="hero-title" className={styles.display} />
         <p className={styles.lede}>
-          Learn with clarity. Practice with purpose. Compete with confidence. AstraCode connects a
-          guided skill path, a focused coding workspace and live contests in one place.
+          Master data structures and algorithms. Sharpen your problem-solving skills. Prepare for
+          your next big opportunity.
         </p>
         <div className={styles.heroActions}>
           <Link href="/library" className={`ac-button ac-button-primary ${styles.cta}`}>
             Start your journey <Icon.ArrowRight size={16} />
           </Link>
           <Link href="/problems" className={`ac-button ac-button-secondary ${styles.cta} ${styles.ghostCta}`}>
-            Browse problems
+            Explore problems
           </Link>
         </div>
       </div>
@@ -241,16 +242,6 @@ function Pillars() {
   );
 }
 
-const SAMPLE = [
-  '// Prefix sums answer each range query in O(1).',
-  'vector<long long> pre(n + 1, 0);',
-  'for (int i = 0; i < n; ++i) pre[i + 1] = pre[i] + a[i];',
-  'while (q--) {',
-  '  int l, r; cin >> l >> r;',
-  '  cout << pre[r] - pre[l - 1] << "\\n";',
-  '}',
-];
-
 function WorkspaceStory() {
   return (
     <section className={styles.story} aria-labelledby="ws-title">
@@ -277,34 +268,7 @@ function WorkspaceStory() {
           Open a problem <Icon.ArrowRight size={14} />
         </Link>
       </div>
-      <figure className={styles.editor} aria-label="Example solution in the editor">
-        <div className={styles.editorBar}>
-          <span>main.cpp</span>
-          <span className={styles.editorLang}>C++</span>
-        </div>
-        <pre className={styles.code}>
-          {SAMPLE.map((line, n) => (
-            <span key={n} className={styles.codeLine}>
-              <span className={styles.gutter} aria-hidden="true">
-                {n + 1}
-              </span>
-              <code>
-                {tokenizeLine(line, 'CPP').map((t, i) => (
-                  <span key={i} style={{ color: t.color }}>
-                    {t.text}
-                  </span>
-                ))}
-              </code>
-            </span>
-          ))}
-        </pre>
-        <figcaption className={styles.verdictBar}>
-          <span className={styles.verdictOk}>
-            <Icon.Check size={14} /> Accepted
-          </span>
-          <span className={styles.verdictNote}>Example verdict layout · time and memory per submission</span>
-        </figcaption>
-      </figure>
+      <WorkspaceDemo />
     </section>
   );
 }

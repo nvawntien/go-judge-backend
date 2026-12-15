@@ -11,44 +11,38 @@ data-dense staff/contest screens and must not contradict this file.
 ## 1. Principles
 
 - Refined, calm, precise. Elegance comes from type, proportion, spacing and restraint.
-- Neutral surfaces first. Soft Lavender marks primary action, selection, focus, progress.
+- Neutral surfaces first. Coral marks primary action, selection, focus, progress.
 - Every value shown is read from an existing contract. Never fabricate progress, XP,
   statistics, testimonials, unlock rules or verdicts. Demo fixtures never ship.
 - Status is never color alone: always label + icon/shape.
 - One system, five layout modes (Public, Workspace, Focused coding, Learning, Management).
 
-## 2. Color — Deep Navy · Warm Cream · Soft Lavender (60 / 30 / 10)
+## 2. Color — Navy · Cream · Coral (owner reference, 2026-12-15)
 
-Owner direction (2026-12-15) supersedes Muted Amethyst. **60%** strong base (deep navy:
-the dark canvas, and `.ac-inverse` featured blocks in light), **30%** warm cream/porcelain
-neutral support, **10%** soft lavender signature (primary action, current node, selection,
-focus, progress). Purple is a signature, never a wallpaper.
+Supersedes Muted Amethyst and the lavender interim. Navy `#14213D` is the foundation,
+Cream `#F4EDE0` the supporting type/material, Coral `#FF6B5B` the accent (primary action,
+current Journey node, focus, progress). 60/30/10 is an art-direction heuristic, not a rule
+per screen. Coral is a signature, never a wallpaper.
 
-Core: Deep Navy `#16193D`, Cream `#F4EDED`, Soft Lavender `#A88BE8` (hover `#B59AF0`,
-surface `#F2ECFB`). Ink `#1F2238`, muted `#6C6F85`.
-
-| Token | Astra Night (dark, primary identity) | Astra Porcelain (light) |
+| Token | Astra Night (dark) | Astra Porcelain (light) |
 | --- | --- | --- |
-| `--bg` / `--surface` / `--surface2` / `--surface3` | `#101427` / `#171B31` / `#1E2440` / `#252C4C` | `#FBF8F4` / `#FFF` / `#F7F1EE` / `#EFE8E5` |
-| `--border` / `--border-strong` (controls, ≥3:1) | `#2C3458` / `#6B7299` | `#E8E1E7` / `#8A8598` |
-| `--text` / `--text2` / `--text3` | `#F8F5F2` / `#C8C4CE` / `#A3A0B4` | `#1F2238` / `#666A7E` / `#6C6F85` |
-| `--accent` (fills) / `--accent-strong` (hover) | `#A88BE8` / `#B59AF0` | `#9479D8` / `#A28BE2` |
-| `--accent-ink` (text on accent) | `#16193D` (6.1:1) | `#16193D` (4.8:1) |
-| `--accent-fg` (lavender text/links) | `#A88BE8` (6.1:1) | `#6B4FC0` (6.0:1) |
-| `--accent-soft` (lavender surface) | `#251F45` | `#F2ECFB` |
-| success / warn / error / info (text) | `#B7E43B` `#E9B44C` `#F08990` `#8EA8FF` | `#4B6B12` `#8A5A06` `#B83A47` `#3557C9` |
-| `--milestone` (champagne) | `#E9B44C` | `#8A5A06` |
+| `--bg` / `--surface` / `--surface2` / `--surface-soft` | `#14213D` / `#1A2A4A` / `#213358` / `#172644` | `#FBF7F2` / `#FFF` / `#F6EFE8` / `#F9F4EE` |
+| `--navy-tint` | `#1D2C4F` | `#EEF2FA` |
+| `--text` / `--text2` / `--text3` | `#F4EDE0` / `#CFC6B8` / `#ABA597` | `#14213D` / `#5F6780` / `#6A7086` |
+| `--border` / `--border-strong` | `#2B3C62` / `#7D869E` | `#E8DED5` / `#8C8275` |
+| `--accent` / hover | `#FF6B5B` / `#FF8475` | `#FF6B5B` / `#F85A49` |
+| `--accent-ink` (text on coral) | `#14213D` (5.7:1) | `#14213D` (5.7:1; 5.0 on hover) |
+| `--accent-fg` (coral text) | `#FF8A7D` | `#B8412F` (5.5:1) |
+| `--accent-display` (display-size coral) | `#FF6B5B` | `#E4513D` (3.6:1, large text) |
+| `--accent-soft` | `#33304C` | `#FFF0EC` |
+| success / warn / error / info | `#8FD3A0` `#F2C879` `#F47C8F` `#9DB8FF` | `#2E6B3F` `#8A5A06` `#B4234A` `#2F4FA8` |
 
-Light accent is `#9479D8` rather than `#8F73D4`: the latter gives navy text only 4.49:1.
-The suggested semantic hues (`#B7E43B`, `#E9B44C`, `#E86A73`, `#6B8DFF`) are 1.5–3.1:1 on
-white, so on light they are fills/icons (`--success-solid`, `*-bg`) and darker variants
-carry text. Each semantic color has a `*-bg` pair; `--error-ink` is the text on error fills.
+Cream text on coral is 2.4:1 and is never used. Error is crimson/pink, distinct from brand
+coral, and always paired with label + icon. `.ac-inverse` gives navy blocks inside light pages.
 
-`.ac-inverse` re-scopes tokens to Night values on a navy surface (`--inverse-bg`): used for the
-Journey unit banner, the Overview continue block and the landing closing call.
-
-Forbidden: neon/saturated violet, purple→blue gradients, glow, glassmorphism, mesh/orbs,
-purple-filled surfaces, rainbow dashboards, tinted heavy shadows.
+**Landing art direction only:** layered coral/cream radial light, a fluted-glass pane
+(backdrop blur + coral-catching flutes), fine grain, pointer-responsive light (rAF easing,
+fine pointers only, off for reduced motion). Never behind dense tables, editors or reading.
 
 ## 3. Typography
 
@@ -108,7 +102,7 @@ Every animation is disabled under `prefers-reduced-motion`.
   `levels()`; branches render side by side; skipped levels arc along the lane edge.
 - **Node states** come only from `complete`, `locked`, `eligible`, `reading_done`,
   `solved_practice`, `access` and `roadmap.next`: Completed (soft green, check), Current
-  (`next`, solid lavender + Start/Continue bubble), In progress (conic progress ring),
+  (`next`, solid coral + Start/Continue bubble), In progress (conic progress ring),
   Available (lavender outline on tinted surface), Locked (neutral, lock icon, reason).
 - **Node detail**: every node is a button. Desktop opens a non-modal popover; <640px a
   bottom sheet. It shows activity type, reading/practice checklist, prerequisites and the
