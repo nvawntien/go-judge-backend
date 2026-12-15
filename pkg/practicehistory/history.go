@@ -52,17 +52,23 @@ func page(ctx context.Context, r *pb.ReadRequest, read ReadPage) (*pb.Page, erro
 	return p, nil
 }
 func Serve(addr, dir, identity string, read ReadPage) (func(), error) {
-	return serve(addr, dir, identity, read, nil, nil)
+	return serve(addr, dir, identity, read, nil, nil, nil)
 }
 func ServeSubmission(addr, dir, identity string, read, contest ReadPage) (func(), error) {
 	if contest == nil {
 		return nil, errors.New("contest activity required")
 	}
-	return serve(addr, dir, identity, read, nil, contest)
+	return serve(addr, dir, identity, read, nil, contest, nil)
 }
 
 type Check func(context.Context, string, string, contenttrack.Track, string) (bool, string, error)
+type SolvedTag struct {
+	Slug, Name string
+	Solved     int64
+}
+type ReadTags func(context.Context, []int64, bool) ([]SolvedTag, error)
 type catalog struct {
+	tags ReadTags
 	pb.UnimplementedPracticeCatalogServer
 	check Check
 }
@@ -70,6 +76,30 @@ type catalog struct {
 func (c catalog) Check(ctx context.Context, r *pb.Reference) (*pb.Availability, error) {
 	if r == nil {
 		return nil, status.Error(codes.InvalidArgument, "missing reference")
+	}
+	if r.Kind == "solved-tags" {
+		if c.tags == nil || r.Id != "" || r.Track != "" || r.ContestId != "" || len(r.SolvedIds) == 0 || len(r.SolvedIds) > 10000 {
+			return nil, status.Error(codes.InvalidArgument, "invalid tag summary")
+		}
+		seen := make(map[int64]bool, len(r.SolvedIds))
+		for _, id := range r.SolvedIds {
+			if id < 1 || seen[id] {
+				return nil, status.Error(codes.InvalidArgument, "invalid solved id")
+			}
+			seen[id] = true
+		}
+		tags, err := c.tags(ctx, r.SolvedIds, r.IncludePremium)
+		if err != nil {
+			return nil, status.Error(codes.Unavailable, "tag summary unavailable")
+		}
+		out := &pb.Availability{TagsComplete: true}
+		for _, t := range tags {
+			out.Tags = append(out.Tags, &pb.SolvedTag{Slug: t.Slug, Name: t.Name, Solved: t.Solved})
+		}
+		return out, nil
+	}
+	if len(r.SolvedIds) > 0 || r.IncludePremium {
+		return nil, status.Error(codes.InvalidArgument, "mixed catalog modes")
 	}
 	track := contenttrack.Track(r.Track)
 	if track == "" {
@@ -90,13 +120,13 @@ func (c catalog) Check(ctx context.Context, r *pb.Reference) (*pb.Availability, 
 	}
 	return &pb.Availability{Available: true, Track: string(track), Difficulty: difficulty}, nil
 }
-func ServeProblem(addr, dir, identity string, read ReadPage, check Check) (func(), error) {
+func ServeProblem(addr, dir, identity string, read ReadPage, check Check, tags ReadTags) (func(), error) {
 	if check == nil {
 		return nil, errors.New("practice catalog required")
 	}
-	return serve(addr, dir, identity, read, check, nil)
+	return serve(addr, dir, identity, read, check, nil, tags)
 }
-func serve(addr, dir, identity string, read ReadPage, check Check, contest ReadPage) (func(), error) {
+func serve(addr, dir, identity string, read ReadPage, check Check, contest ReadPage, tags ReadTags) (func(), error) {
 	u, e := url.Parse(identity)
 	if e != nil || u.Scheme != "spiffe" || u.Host == "" || u.User != nil || addr == "" || dir == "" || read == nil {
 		return nil, errors.New("invalid Learning history binding")
@@ -111,7 +141,7 @@ func serve(addr, dir, identity string, read ReadPage, check Check, contest ReadP
 	return shared.ServeWorkload(addr, dir, acl, func(r grpc.ServiceRegistrar) {
 		pb.RegisterPracticeHistoryServer(r, server{read: read, contest: contest})
 		if check != nil {
-			pb.RegisterPracticeCatalogServer(r, catalog{check: check})
+			pb.RegisterPracticeCatalogServer(r, catalog{check: check, tags: tags})
 		}
 	})
 }

@@ -141,24 +141,39 @@ export function ProfileStatsLoading() {
 }
 
 export function ProfileActivity({
+  learning,
   stats,
   emptyCopy = 'No submissions yet. Solve your first problem to start building activity.',
 }: {
   stats: MyProfileStats;
+  learning?: import('@/features/learning/api').ProfileBreakdown;
   emptyCopy?: string;
 }) {
-  const calendar = buildCalendar(stats.activity);
+  const days = new Map(learning?.days.map((d) => [d.date, d]));
+  const counts = learning ? learning.days.map((d) => ({
+    date: d.date,
+    count: d.problems + d.quizzes + d.contests,
+  })) : stats.activity;
+  const label = (date: string, count: number) => {
+    if (!learning) return activityLabel(date, count);
+    const d = days.get(date);
+    return date + ' UTC · Problems ' + (d?.problems ?? 0) + ' · Quizzes ' +
+      (d?.quizzes ?? 0) + ' · Contests ' + (d?.contests ?? 0);
+  };
+  const calendar = buildCalendar(counts);
   const monthGroups = buildMonthGroups(calendar);
-  const hasActivity = stats.activity.some((item) => item.count > 0);
+  const hasActivity = counts.some((item) => item.count > 0);
   return (
-    <ProfilePanel title="Activity" description="Last 365 days, grouped by UTC day.">
+    <ProfilePanel title={learning ? 'Learning activity' : 'Activity'} description={learning
+      ? 'Distinct problems solved, quizzes answered correctly and contests judged per UTC day over the last 365 days.'
+      : 'Last 365 days, grouped by UTC day.'}>
       {hasActivity ? (
         <>
           <div
             className="ac-profile-heatmap-scroll"
             role="group"
             tabIndex={0}
-            aria-label="Submission activity calendar. Scroll horizontally to explore all 52 weeks."
+            aria-label={learning ? 'Learning activity calendar' : 'Submission activity calendar. Scroll horizontally to explore all 52 weeks.'}
             aria-describedby="profile-activity-legend"
           >
             <div className="ac-profile-timeline">
@@ -172,8 +187,8 @@ export function ProfileActivity({
                       <span
                         key={cell.key}
                         role="img"
-                        aria-label={activityLabel(cell.key, cell.count)}
-                        title={activityLabel(cell.key, cell.count)}
+                        aria-label={label(cell.key, cell.count)}
+                        title={label(cell.key, cell.count)}
                         style={{ background: LEVEL_COLORS[cell.level] }}
                       />
                     ) : (

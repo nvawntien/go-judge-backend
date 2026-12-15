@@ -87,6 +87,11 @@ func TestActivityLedger(t *testing.T) {
 	if got != (domain.Achievements{XP: 30, Level: 1, Current: 3, Longest: 3}) {
 		t.Fatalf("%+v", got)
 	}
+	profile, ids, err := NewProfileSnapshot(connect()).ReadSnapshot(ctx, event.UserID, now)
+	check(t, err)
+	if len(ids) != 1 || profile.Medium != 1 || len(profile.Days) != 3 || profile.Days[0].Contests != 1 || profile.Days[1].Problems != 1 || profile.Days[2].Quizzes != 1 || profile.Days[2].Problems != 1 {
+		t.Fatal(profile, ids)
+	}
 	none, err := restarted.Achievements(ctx, uuid.New(), now)
 	check(t, err)
 	if none != (domain.Achievements{Level: 1}) {

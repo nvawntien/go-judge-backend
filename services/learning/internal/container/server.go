@@ -84,7 +84,11 @@ func NewServer(ctx context.Context, cfg Config, db *sql.DB, revocations auth.Log
 	case 1:
 		handler = initializeHTTP(db, private, log, registry)
 	case 3:
-		handler, err = initializeActivityHTTP(db, cfg.Catalog, private, log, registry)
+		tags, ok := cfg.Catalog.(outbound.ProfileTags)
+		if !ok {
+			return nil, errors.New("activity requires profile catalog")
+		}
+		handler, err = initializeActivityHTTP(db, cfg.Catalog, tags, private, log, registry)
 		if err != nil {
 			return nil, err
 		}

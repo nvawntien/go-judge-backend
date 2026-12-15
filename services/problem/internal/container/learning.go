@@ -44,7 +44,7 @@ func (a *App) ConfigureLearning(primary *gorm.DB) (func(), error) {
 		catalog = postgres.NewGradedQuizReader(q)
 		grades = postgres.NewReservationGrades(db)
 	}
-	stop, err := practicehistory.ServeProblem(os.Getenv("LEARNING_HISTORY_LISTEN"), dir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), q.ReadQualifiedQuizFacts, quiz.PracticeCatalog(postgres.NewSubmissionProblemRepository(primary), catalog, grades))
+	stop, err := practicehistory.ServeProblem(os.Getenv("LEARNING_HISTORY_LISTEN"), dir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), q.ReadQualifiedQuizFacts, quiz.PracticeCatalog(postgres.NewSubmissionProblemRepository(primary), catalog, grades), quiz.SolvedTags(postgres.NewSolvedTags(primary)))
 	if err != nil {
 		closeSender()
 		return nil, err

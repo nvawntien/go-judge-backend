@@ -1,0 +1,72 @@
+openapi: 3.1.0
+info:
+  title: Learning profile activity
+  version: 1.0.0
+x-contract-change: NON-BREAKING
+paths:
+  /api/v1/me/learning/profile-activity:
+    get:
+      operationId: readMyProfileActivity
+      description: Read only the verified actor's aggregate. Learning requires trusted gateway transport and verified claims including revocation checks.
+      security:
+        - gatewayTLS: []
+          accessCookie: []
+        - gatewayTLS: []
+          bearer: []
+      responses:
+        '200':
+          description: First problem awards, distinct UTC activities and tags on currently visible solves
+          headers:
+            Cache-Control:
+              schema: {type: string, const: 'private, no-store'}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, data]
+                properties:
+                  status: {type: string}
+                  code: {type: integer}
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [easy, medium, hard, days, tags]
+                    properties:
+                      easy: {type: integer, minimum: 0}
+                      medium: {type: integer, minimum: 0}
+                      hard: {type: integer, minimum: 0}
+                      days:
+                        type: array
+                        maxItems: 365
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [date, problems, quizzes, contests]
+                          properties:
+                            date: {type: string, format: date}
+                            problems: {type: integer, minimum: 0}
+                            quizzes: {type: integer, minimum: 0}
+                            contests: {type: integer, minimum: 0}
+                      tags:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [slug, name, solved]
+                          properties:
+                            slug: {type: string}
+                            name: {type: string}
+                            solved: {type: integer, minimum: 1}
+        '500':
+          description: Incomplete profile or unavailable catalog
+        '401':
+          description: Authentication required
+        '403':
+          description: Access denied
+        '503':
+          description: Owner temporarily unavailable
+components:
+  securitySchemes:
+    gatewayTLS: {type: mutualTLS}
+    accessCookie: {type: apiKey, in: cookie, name: access_token}
+    bearer: {type: http, scheme: bearer}

@@ -122,6 +122,7 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | GET | `/api/v1/me/learning/roadmaps/{id}/nodes/{node}` | learning-service | Required | Authenticated; own learner projection | None | 5s |  |
 | GET | `/api/v1/me/learning/continue` | learning-service | Required | Authenticated; own Continue Learning | None | 5s |  |
 | GET | `/api/v1/me/learning/achievements` | learning-service | Required | Authenticated; own XP, level and streaks | None | 5s |  |
+| GET | `/api/v1/me/learning/profile-activity` | learning-service | Required | Authenticated; own learning days and solved topics | None | 5s |  |
 | PUT | `/api/v1/me/learning/roadmaps/{id}/follow` | learning-service | Required | Authenticated; own follow state | None | 5s |  |
 | POST | `/api/v1/me/learning/roadmaps/{id}/nodes/{node}/reading` | learning-service | Required | Authenticated; own reading progress and current eligibility | None | 5s |  |
 | GET | `/api/v1/admin/learning/templates` | learning-service | Required | Moderator/Admin | None | 5s |  |
