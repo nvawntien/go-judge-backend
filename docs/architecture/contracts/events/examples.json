@@ -691,7 +691,7 @@
     "key": "fa9b767f-be10-48e4-9640-000000000065",
     "event": {
       "specversion": "1.0",
-      "id": "9c2c7039-e105-45bc-83d7-9ad50667af00",
+      "id": "91f2ad34-46e5-5fbd-8684-d85107549393",
       "source": "astracode/auth-service",
       "type": "astracode.auth.premium-notice.v1",
       "subject": "fa9b767f-be10-48e4-9640-000000000065",
@@ -714,7 +714,7 @@
     "key": "fa9b767f-be10-48e4-9640-000000000065",
     "event": {
       "specversion": "1.0",
-      "id": "9c2c7039-e105-45bc-83d7-9ad50667af01",
+      "id": "53ec74cb-c209-5d3b-af80-6a0c6be396eb",
       "source": "astracode/auth-service",
       "type": "astracode.auth.premium-notice.v1",
       "subject": "fa9b767f-be10-48e4-9640-000000000065",

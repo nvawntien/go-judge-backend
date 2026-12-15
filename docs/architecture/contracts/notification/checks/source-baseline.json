@@ -1,6 +1,6 @@
 {
   "reviewed_develop": "0855e6bb8cf66af1484294952048c0170c427dc7",
-  "event_git_tree": "a70131cbf6a6cedb19016ee3c509a32aca74421c",
+  "event_git_tree": "991ba24ffe136e5b27e17ae07fc170f471c68a00",
   "event_files": {
     "docs/architecture/contracts/events/README.md": "c964181c56900bf47c2283b98a52b88eed5ea597a4c674c1bbd37e5d7c80fe4d",
     "docs/architecture/contracts/events/analytics.md": "41ab1cdd13d05e7a6302ca59c4b26e5be4ab4909e9ff68e2cc426cafe6c3dc79",
@@ -19,22 +19,23 @@
     "docs/architecture/contracts/events/astracode.problem.review-pending.v1.json": "0c5e979762fccc120eed407fb842ab41705aee86b0615d8df6f21334dd109d5b",
     "docs/architecture/contracts/events/astracode.quiz.answered.v1.json": "6ad817ff1b9515567cb7d94928642b0c12106bf2c7994f6ae907249e085c713d",
     "docs/architecture/contracts/events/astracode.submission.judged.v1.json": "c1468dd44420efe7f086f04876fe926eb3bb694f24a32a69ccf06faa6bc98642",
-    "docs/architecture/contracts/events/catalog.md": "e0dbe5175561a3ef8b7cd2e8668f7c1096747a02ec4bad4e64c6993c2291c659",
+    "docs/architecture/contracts/events/catalog.md": "ce79db751e770ad7c70bc15fbdf547620a010b21cfba15ef586696c39c205823",
     "docs/architecture/contracts/events/checks/.gitignore": "ca1838cde9e4cfb493f3ea87a08bf973a9d6102aac688fc8828107d5586042aa",
     "docs/architecture/contracts/events/checks/archive.test.mjs": "98853b5439782aad2e76144454f86d9b936a0f8b9accb5b6682f653dc43e0fb7",
     "docs/architecture/contracts/events/checks/contract.mjs": "80f1fecd95ef1b3bc9a97c31f304e79bf9363d2db59e29aef7cf1f6cc80d9a68",
-    "docs/architecture/contracts/events/checks/contract.test.mjs": "4988410d77a75d33a1fc22227d4d66ef9d208f338498cae6bde3674f1d2ab0e1",
+    "docs/architecture/contracts/events/checks/contract.test.mjs": "ed072d1f1191b5b2f8bbfe4204426af74adbf1ca4743a58610064d1af1f26457",
     "docs/architecture/contracts/events/checks/correlation-fixtures.json": "ec980be03b9ebee0a692fed7b0e69edb42d560019ec00770afa28af071471ddd",
     "docs/architecture/contracts/events/checks/identity-fixtures.json": "981fff914cacd6b468940f6cec3d6004b8e85dc7f0869c564920241c12a4b186",
     "docs/architecture/contracts/events/checks/package-lock.json": "72444d5c658b36aea8af2b99e04eae43525c26ebc1e69d36cbcac770395c43c5",
     "docs/architecture/contracts/events/checks/package.json": "b9273f10f801a2356717a217e237c09079d1e17064a7d22c1745b430a9e2fbc7",
-    "docs/architecture/contracts/events/checks/reminder-policy.test.mjs": "ce062649759b091305a5d66bee99429767e1ea5550e525e970a3924b998a8f43",
+    "docs/architecture/contracts/events/checks/reminder-policy.test.mjs": "4588bdfdb0612fb8d212b3093b9a15fecfd91f348e4453443a2a1beccd0933e8",
     "docs/architecture/contracts/events/envelope.schema.json": "0dc2ab52a2a18f8a4eba2e2df94b4f3968bee6caa2eb37927f7cb351d25f5c7f",
-    "docs/architecture/contracts/events/examples.json": "959ea49475c1d1e4e9b19e721b4b3e79dee2d6080dc48f8050ebea9206ee412b",
+    "docs/architecture/contracts/events/examples.json": "446c007280c94f5319dbc4ec714eb8a3546aae9b099a88f4c8bba53157ea9d9c",
     "docs/architecture/contracts/events/handoffs.md": "8f144b8854dea95c6c7d0a03ef99c524563d771010c80ea3e0ad115e3e93d4ff",
-    "docs/architecture/contracts/events/registry.json": "3c3dad4c2c66fb092d2c5e77674ecc1f44fa02578621fda1025ff6632edcc8ff",
-    "docs/architecture/contracts/events/semantics.md": "d3b45a1ac65193ee4aba8d6f03236e8fa85e9c6c534ae46a6ba31da7de0b51ad",
-    "docs/architecture/contracts/events/astracode.auth.user-followed.v1.json": "0880ed8e4b573019db9435f87c2325665bef1a29aa60cb84b41c5def12c2744d"
+    "docs/architecture/contracts/events/registry.json": "8690c003fffe6d6f47a1051df98d5611e3bce1941e340be4df283d08e126cbc4",
+    "docs/architecture/contracts/events/semantics.md": "89c6244d6cf41327412296f5d5da1ef3cb210a589595b37da3d5ba84735c2803",
+    "docs/architecture/contracts/events/astracode.auth.user-followed.v1.json": "0880ed8e4b573019db9435f87c2325665bef1a29aa60cb84b41c5def12c2744d",
+    "docs/architecture/contracts/events/astracode.auth.premium-notice.v1.json": "f1496ba1828fa1a119669f80f0469f03268937640b83da8c93f43e78a2d0a97c"
   },
   "accepted_adrs": {
     "docs/architecture/adr/0005-api-and-event-conventions.md": "c72829518152b3a9d51aad5c3540abaed86efbadd453d067835548af2369d88f",

@@ -206,3 +206,5 @@ Post-finalization standings/rating corrections remain outside D01–D06 and requ
 policy. D06 assigns KPI completeness choices to M3-04; approval of ownership does not invent those choices.
 
 Premium notice publication is NON-BREAKING. The term ID is the immutable entitlement change event ID, distinct from the client request ID. Renewals supersede the previous term. Scheduled events have no originating request. The reminder interval is [premium_until − 72 hours, premium_until). A revoked or replaced term is never current. Do not infer delivery authority from an event.
+
+For scheduled Premium notices the event ID is UUIDv5 in the OID namespace over the UTF-8 string `astracode.auth.premium-notice.v1/{term_id}/{notice}`. The term ID is canonical lowercase UUID text. Retries preserve this identity.
