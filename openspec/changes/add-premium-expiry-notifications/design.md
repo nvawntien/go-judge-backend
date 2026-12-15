@@ -12,3 +12,7 @@ Only the existing Notification mTLS principal may call auth.v1.PremiumAuthority.
 
 ## HTTP compatibility
 The community preferences response adds an optional premium boolean at schema 9. Older PATCH requests without this field retain the existing choice. The Inbox adds premium_granted, premium_expiring and premium_expired with an empty reference. Deploy compatible readers before enabling publication. The public representation excludes term identifiers.
+
+## Release v12
+
+Require the v12 reader before selection. Keep staging selection held. Use the existing migration fences. Drain Auth publications and stop Auth writers before switching the account mapping. Upgrade Notification from 8 to 9 before starting Auth 6 producers. Keep Inbox and Realtime enabled and physical email disabled. Verify the Notification consumer after the Auth authority is ready. Forward recovery must retain both upgraded schemas and the new mapping.
