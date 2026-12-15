@@ -11,33 +11,44 @@ data-dense staff/contest screens and must not contradict this file.
 ## 1. Principles
 
 - Refined, calm, precise. Elegance comes from type, proportion, spacing and restraint.
-- Neutral surfaces first. Muted Amethyst marks primary action, selection, focus, progress.
+- Neutral surfaces first. Soft Lavender marks primary action, selection, focus, progress.
 - Every value shown is read from an existing contract. Never fabricate progress, XP,
   statistics, testimonials, unlock rules or verdicts. Demo fixtures never ship.
 - Status is never color alone: always label + icon/shape.
 - One system, five layout modes (Public, Workspace, Focused coding, Learning, Management).
 
-## 2. Color
+## 2. Color — Deep Navy · Warm Cream · Soft Lavender (60 / 30 / 10)
 
-Brand: Deep Plum `#34283E`, Amethyst `#58436D`, Astra Purple `#69527E`, Dusty Violet
-`#9783AE`, Soft Lavender `#B9A2D1`, Lavender Mist `#EEE8F4`.
+Owner direction (2026-12-15) supersedes Muted Amethyst. **60%** strong base (deep navy:
+the dark canvas, and `.ac-inverse` featured blocks in light), **30%** warm cream/porcelain
+neutral support, **10%** soft lavender signature (primary action, current node, selection,
+focus, progress). Purple is a signature, never a wallpaper.
 
-| Token | Astra Noir (dark, primary identity) | Astra Porcelain (light) |
+Core: Deep Navy `#16193D`, Cream `#F4EDED`, Soft Lavender `#A88BE8` (hover `#B59AF0`,
+surface `#F2ECFB`). Ink `#1F2238`, muted `#6C6F85`.
+
+| Token | Astra Night (dark, primary identity) | Astra Porcelain (light) |
 | --- | --- | --- |
-| `--bg` / `--surface` / `--surface2` / `--surface3` | `#141218` / `#1C1921` / `#24202B` / `#2C2733` | `#F7F5F8` / `#FFF` / `#F1EDF4` / `#E9E4EE` |
-| `--border` (decorative) / `--border-strong` (controls) | `#38313F` / `#746880` | `#E4DEE8` / `#887D91` |
-| `--text` / `--text2` / `--text3` | `#F3EFF6` / `#B9AFBF` / `#A49AAC` | `#25212B` / `#635B6C` / `#70667B` |
-| `--accent` / `--accent-strong` / `--accent-active` | `#B9A2D1` / `#CBB7E0` / `#A58CBF` | `#69527E` / `#58436D` / `#493659` |
-| `--accent-ink` (text on accent) | `#211A29` | `#FFFFFF` |
-| `--accent-soft` (brand subtle surface) | `#30263D` | `#EEE8F4` |
-| success / warn / error / info | `#7DC7A4` `#E5B66E` `#F19CA5` `#93B9E8` | `#26704E` `#8C580D` `#AE3948` `#365E91` |
-| `--milestone` (champagne/bronze) | `#D4B483` | `#7D5F25` |
+| `--bg` / `--surface` / `--surface2` / `--surface3` | `#101427` / `#171B31` / `#1E2440` / `#252C4C` | `#FBF8F4` / `#FFF` / `#F7F1EE` / `#EFE8E5` |
+| `--border` / `--border-strong` (controls, ≥3:1) | `#2C3458` / `#6B7299` | `#E8E1E7` / `#8A8598` |
+| `--text` / `--text2` / `--text3` | `#F8F5F2` / `#C8C4CE` / `#A3A0B4` | `#1F2238` / `#666A7E` / `#6C6F85` |
+| `--accent` (fills) / `--accent-strong` (hover) | `#A88BE8` / `#B59AF0` | `#9479D8` / `#A28BE2` |
+| `--accent-ink` (text on accent) | `#16193D` (6.1:1) | `#16193D` (4.8:1) |
+| `--accent-fg` (lavender text/links) | `#A88BE8` (6.1:1) | `#6B4FC0` (6.0:1) |
+| `--accent-soft` (lavender surface) | `#251F45` | `#F2ECFB` |
+| success / warn / error / info (text) | `#B7E43B` `#E9B44C` `#F08990` `#8EA8FF` | `#4B6B12` `#8A5A06` `#B83A47` `#3557C9` |
+| `--milestone` (champagne) | `#E9B44C` | `#8A5A06` |
 
-Each semantic color has a `*-bg` pair. Theme switches by `body[data-theme]`, falling back to
-`prefers-color-scheme`; saved preference key `astra-theme`.
+Light accent is `#9479D8` rather than `#8F73D4`: the latter gives navy text only 4.49:1.
+The suggested semantic hues (`#B7E43B`, `#E9B44C`, `#E86A73`, `#6B8DFF`) are 1.5–3.1:1 on
+white, so on light they are fills/icons (`--success-solid`, `*-bg`) and darker variants
+carry text. Each semantic color has a `*-bg` pair; `--error-ink` is the text on error fills.
 
-Forbidden: saturated indigo/violet, purple→blue gradients, glows, glass panels, mesh/orb
-backgrounds, tinted heavy shadows, purple-filled panels, rainbow dashboards.
+`.ac-inverse` re-scopes tokens to Night values on a navy surface (`--inverse-bg`): used for the
+Journey unit banner, the Overview continue block and the landing closing call.
+
+Forbidden: neon/saturated violet, purple→blue gradients, glow, glassmorphism, mesh/orbs,
+purple-filled surfaces, rainbow dashboards, tinted heavy shadows.
 
 ## 3. Typography
 
@@ -96,8 +107,8 @@ Every animation is disabled under `prefers-reduced-motion`.
   nodes (64px; final sink 76px). Rows follow the longest-prerequisite depth from
   `levels()`; branches render side by side; skipped levels arc along the lane edge.
 - **Node states** come only from `complete`, `locked`, `eligible`, `reading_done`,
-  `solved_practice`, `access` and `roadmap.next`: Completed (sage, check), Current
-  (`next`, solid amethyst + Start/Continue bubble), In progress (conic progress ring),
+  `solved_practice`, `access` and `roadmap.next`: Completed (soft green, check), Current
+  (`next`, solid lavender + Start/Continue bubble), In progress (conic progress ring),
   Available (lavender outline on tinted surface), Locked (neutral, lock icon, reason).
 - **Node detail**: every node is a button. Desktop opens a non-modal popover; <640px a
   bottom sheet. It shows activity type, reading/practice checklist, prerequisites and the
@@ -115,7 +126,7 @@ Every animation is disabled under `prefers-reduced-motion`.
 Problem lists are dense tables, not cards. The coding workspace keeps Run/Submit always
 reachable, distinguishes run status from submission verdict, and colors verdicts
 semantically (Accepted success, Wrong Answer error, TLE warn) with label + icon. Editor
-syntax uses warm charcoal (`--code-bg`) with mixed hues; never all-purple. Contests
+syntax uses deep navy / warm paper (`--code-bg`) with mixed hues; never all-purple. Contests
 communicate urgency through clear time and state, tabular numerals, no flashing; standings
 preserve the server's order, penalties and freeze rules.
 

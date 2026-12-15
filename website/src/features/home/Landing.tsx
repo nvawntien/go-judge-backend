@@ -10,6 +10,7 @@ import type { Contest } from '@/features/contests/types';
 import { learningApi, type Roadmap } from '@/features/learning/api';
 import { SkillTree } from '@/features/learning/SkillTree';
 import { tokenizeLine } from '@/lib/highlight';
+import { illustrativeRoadmap } from './landingPreviewFixture';
 import styles from './Landing.module.css';
 
 /**
@@ -18,8 +19,9 @@ import styles from './Landing.module.css';
  * public contest schedule. No statistics, testimonials or capabilities are invented here.
  */
 export function Landing() {
+  const { resolved } = useTheme();
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${resolved === 'dark' ? styles.night : styles.cream}`}>
       <a className={styles.skip} href="#landing-main">
         Skip to content
       </a>
@@ -53,7 +55,7 @@ export function Landing() {
 function PublicNav() {
   const { resolved, toggle } = useTheme();
   return (
-    <header className={styles.nav}>
+    <header className={`${styles.nav} ${styles.night}`}>
       <div className={styles.navInner}>
         <Link href="/" className={styles.brand} aria-label="AstraCode home">
           <Logo size={24} />
@@ -88,24 +90,43 @@ function PublicNav() {
 
 function Hero() {
   const [roadmap, setRoadmap] = useState<Roadmap | null | 'none'>(null);
+  const [illustrative, setIllustrative] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
+    // Development builds may fall back to a labelled illustrative roadmap while the published
+    // curriculum is thin or unreachable. NODE_ENV is inlined, so production drops this path.
+    const fallback = (published: Roadmap | null) => {
+      if (controller.signal.aborted) return;
+      if (process.env.NODE_ENV !== 'production' && (!published || published.nodes.length < 6)) {
+        setIllustrative(true);
+        setRoadmap(illustrativeRoadmap());
+        return;
+      }
+      setRoadmap(published ?? 'none');
+    };
     learningApi
       .catalog(false, '', '', { signal: controller.signal })
       .then((page) => {
         const open = page.items.filter((r) => r.access === 'full');
         const pick = open.sort((a, b) => b.nodes.length - a.nodes.length)[0];
-        if (!pick) return setRoadmap('none');
+        if (!pick) return fallback(null);
         return learningApi
           .roadmap(false, pick.id, { signal: controller.signal })
-          .then((full) => !controller.signal.aborted && setRoadmap(full));
+          .then((full) => fallback(full));
       })
-      .catch(() => !controller.signal.aborted && setRoadmap('none'));
+      .catch(() => fallback(null));
     return () => controller.abort();
   }, []);
 
   return (
-    <section className={styles.hero} aria-labelledby="hero-title">
+    <section className={`${styles.heroBand} ${styles.night}`} aria-labelledby="hero-title">
+      <div className={styles.atmosphere} aria-hidden="true">
+        <span className={styles.glowCoral} />
+        <span className={styles.glowCream} />
+        <span className={styles.pane} />
+        <span className={styles.grain} />
+      </div>
+      <div className={styles.hero}>
       <div className={styles.heroCopy}>
         <p className={styles.kicker}>
           <span>Learn</span>
@@ -115,7 +136,7 @@ function Hero() {
           <span>Compete</span>
         </p>
         <h1 id="hero-title" className={styles.display}>
-          Build your next level.
+          Build your next level<span className={styles.dot}>.</span>
         </h1>
         <p className={styles.lede}>
           Learn with clarity. Practice with purpose. Compete with confidence. AstraCode connects a
@@ -125,13 +146,13 @@ function Hero() {
           <Link href="/library" className={`ac-button ac-button-primary ${styles.cta}`}>
             Start your journey <Icon.ArrowRight size={16} />
           </Link>
-          <Link href="/problems" className={`ac-button ac-button-secondary ${styles.cta}`}>
+          <Link href="/problems" className={`ac-button ac-button-secondary ${styles.cta} ${styles.ghostCta}`}>
             Browse problems
           </Link>
         </div>
       </div>
 
-      <figure className={styles.preview} aria-label="Astra Journey preview">
+      <figure className={`${styles.preview} ${styles.cream}`} aria-label="Astra Journey preview">
         <figcaption className={styles.previewBar}>
           <span className={styles.previewTitle}>
             <Icon.Route size={14} /> Astra Journey
@@ -142,7 +163,12 @@ function Hero() {
             </span>
           )}
         </figcaption>
-        <div className={styles.previewBody}>
+        {illustrative && (
+          <p className={styles.illustrative}>
+            Illustrative roadmap · development preview only, not published curriculum
+          </p>
+        )}
+        <div className={styles.previewBody} inert={illustrative || undefined}>
           {roadmap === null ? (
             <div className={styles.previewLoading} aria-busy="true">
               <span className="ac-skeleton" />
@@ -160,6 +186,7 @@ function Hero() {
           )}
         </div>
       </figure>
+      </div>
     </section>
   );
 }
@@ -344,6 +371,12 @@ function ArenaStory() {
 function FinalCall() {
   return (
     <section className={styles.final} aria-labelledby="final-title">
+      <div className={`${styles.finalPanel} ${styles.night}`}>
+        <div className={styles.atmosphere} aria-hidden="true">
+          <span className={styles.glowCoral} data-variant="final" />
+          <span className={styles.pane} data-variant="final" />
+          <span className={styles.grain} />
+        </div>
       <h2 id="final-title" className={styles.finalTitle}>
         Build your next level.
       </h2>
@@ -352,9 +385,10 @@ function FinalCall() {
         <Link href="/login?mode=register" className={`ac-button ac-button-primary ${styles.cta}`}>
           Create account
         </Link>
-        <Link href="/library" className={`ac-button ac-button-secondary ${styles.cta}`}>
+        <Link href="/library" className={`ac-button ac-button-secondary ${styles.cta} ${styles.ghostCta}`}>
           Explore first
         </Link>
+      </div>
       </div>
     </section>
   );

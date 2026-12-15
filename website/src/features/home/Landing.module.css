@@ -1,4 +1,91 @@
-/* Public Layout family: editorial, restrained, product-led. */
+/* Public Layout family — landing art direction (owner reference, 2026-12-15).
+   Palette: Navy #14213D (foundation) · Cream #F4EDE0 (support/material) · Coral #FF6B5B (accent).
+   Scoped to the landing only until the owner approves product-wide adoption. Tokens are
+   re-scoped per zone so shared components (buttons, SkillTree) render in the brand palette. */
+
+.night {
+  --bg: #14213d;
+  --surface: #1b2b4d;
+  --surface2: #22355c;
+  --surface3: #2a3f6a;
+  --text: #f4ede0;
+  --text2: #cfc6b8;
+  --text3: #aba597;
+  --border: #2e4068;
+  --border2: #3a4d78;
+  --border-strong: #7d869e;
+  --accent: #ff6b5b;
+  --accent-strong: #ff8475;
+  --accent-active: #f2574a;
+  --accent-ink: #14213d;
+  --accent-fg: #ff8a7d;
+  --accent-soft: #3a3350;
+  --accent-soft2: #4a3a55;
+  --accent-mid: #f4a093;
+  --success: #8fd3a0;
+  --success-bg: #1e3a3a;
+  --warn: #f2c879;
+  --warn-bg: #3a3424;
+  --error: #ff8a7d;
+  --error-bg: #3e2a35;
+  --info: #9db8ff;
+  --info-bg: #22355c;
+  --milestone: #f2c879;
+  --milestone-bg: #3a3424;
+  --code-bg: #101b33;
+  --code-line: #172443;
+  --code-fg: #f4ede0;
+  --gutter: #7d869e;
+  --editor-chrome: #15223f;
+  --shadow: 0 1px 2px rgba(5, 10, 25, 0.4);
+  --shadow-lg: 0 24px 60px rgba(5, 10, 25, 0.55);
+  color: var(--text);
+}
+
+.cream {
+  --bg: #f4ede0;
+  --surface: #fbf7ef;
+  --surface2: #efe6d6;
+  --surface3: #e7dcc8;
+  --text: #14213d;
+  --text2: #4a5268;
+  --text3: #5c6274;
+  --border: #e2d7c4;
+  --border2: #d6c9b2;
+  --border-strong: #857d6e;
+  --accent: #ff6b5b;
+  --accent-strong: #ff8475;
+  --accent-active: #f2574a;
+  --accent-ink: #14213d;
+  --accent-fg: #b03a2a;
+  --accent-soft: #fbdcd3;
+  --accent-soft2: #f8cabe;
+  --accent-mid: #f4a093;
+  --success: #2e6b3f;
+  --success-bg: #e3eddf;
+  --warn: #8a5a06;
+  --warn-bg: #f7e8cc;
+  --error: #b03a2a;
+  --error-bg: #fbdcd3;
+  --info: #2f4fa8;
+  --info-bg: #e2e8f5;
+  --milestone: #8a5a06;
+  --milestone-bg: #f3e6c9;
+  --code-bg: #fbf7ef;
+  --code-line: #f1e9da;
+  --code-fg: #14213d;
+  --gutter: #857d6e;
+  --editor-chrome: #f1e9da;
+  --syn-kw: #2f4fa8;
+  --syn-str: #2e6b3f;
+  --syn-num: #8a5a06;
+  --syn-com: #7a7466;
+  --syn-fn: #b03a2a;
+  --syn-type: #2f6f73;
+  --shadow: 0 1px 2px rgba(20, 33, 61, 0.08);
+  --shadow-lg: 0 24px 60px rgba(20, 33, 61, 0.18);
+  color: var(--text);
+}
 
 .page {
   min-height: 100vh;
@@ -21,15 +108,15 @@
   top: 8px;
 }
 
-/* ---- navigation ---- */
+/* ---- navigation: glass bar over the hero ---- */
 
 .nav {
   position: sticky;
   top: 0;
   z-index: 40;
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(20, 33, 61, 0.72);
+  backdrop-filter: saturate(140%) blur(14px);
 }
 
 .navInner {
@@ -68,7 +155,7 @@
 }
 
 .navLinks a:hover {
-  background: var(--surface2);
+  background: rgba(244, 237, 224, 0.06);
   color: var(--text);
   text-decoration: none;
 }
@@ -80,20 +167,138 @@
   margin-left: auto;
 }
 
+.navActions :global(.ac-icon-button) {
+  border-color: rgba(244, 237, 224, 0.14);
+  background: transparent;
+}
+
 .signIn {
   color: var(--text);
 }
 
-/* ---- hero ---- */
+.signIn:hover {
+  background: rgba(244, 237, 224, 0.06);
+  color: var(--text);
+}
+
+/* ---- hero band: navy foundation, coral and cream light through fluted glass ---- */
+
+.heroBand {
+  position: relative;
+  isolation: isolate;
+  margin-top: -61px;
+  padding-top: 61px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 10% 115%, #0b1530 0%, rgba(11, 21, 48, 0) 60%),
+    radial-gradient(90% 70% at 100% 0%, #1a2b52 0%, rgba(26, 43, 82, 0) 70%),
+    #14213d;
+}
+
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glowCoral {
+  position: absolute;
+  top: -8%;
+  right: -10%;
+  width: min(1100px, 90vw);
+  height: 130%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 58% 48%, rgba(255, 128, 104, 0.78) 0%, rgba(255, 107, 91, 0.42) 34%, rgba(255, 107, 91, 0.14) 60%, rgba(255, 107, 91, 0) 80%);
+  filter: blur(30px);
+}
+
+/* A second, lower warm pool so light visibly spills around the preview card. */
+.glowCoral::after {
+  position: absolute;
+  bottom: 4%;
+  left: 6%;
+  width: 46%;
+  height: 40%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 150, 120, 0.55), rgba(255, 107, 91, 0) 75%);
+  content: '';
+}
+
+.glowCream {
+  position: absolute;
+  top: -34%;
+  left: -14%;
+  width: 820px;
+  height: 680px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(244, 237, 224, 0.2), rgba(244, 237, 224, 0) 72%);
+}
+
+/* Ribbed glass: soft 14px flutes (bright edge, clear body, gentle shaded fold).
+   backdrop-filter diffuses the light behind the pane, as fluted glass does; a second,
+   radially masked layer makes the flutes catch the coral light where it is strongest. */
+.pane {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 47%;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(244, 237, 224, 0.09) 0px,
+    rgba(244, 237, 224, 0.035) 3px,
+    rgba(244, 237, 224, 0) 7px,
+    rgba(10, 16, 38, 0.08) 11px,
+    rgba(10, 16, 38, 0.16) 13px,
+    rgba(244, 237, 224, 0.09) 14px
+  );
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0, #000 72px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.6), #000 20%, #000 80%, rgba(0, 0, 0, 0.5));
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0, #000 72px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.6), #000 20%, #000 80%, rgba(0, 0, 0, 0.5));
+  mask-composite: intersect;
+}
+
+.pane::after {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 196, 176, 0.3) 0px,
+    rgba(255, 170, 150, 0.06) 4px,
+    rgba(255, 170, 150, 0) 9px,
+    rgba(255, 196, 176, 0.3) 14px
+  );
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(52% 58% at 62% 50%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
+  mask-image: radial-gradient(52% 58% at 62% 50%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
+  content: '';
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.96 0 0 0 0 0.9 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
 
 .hero {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   align-items: center;
-  gap: 56px;
+  gap: 64px;
   width: min(100%, 1200px);
   margin-inline: auto;
-  padding: 72px 24px 88px;
+  padding: 88px 24px 112px;
 }
 
 .heroCopy {
@@ -110,6 +315,7 @@
   color: var(--accent-fg);
   font-size: 13px;
   font-weight: 560;
+  letter-spacing: 0.01em;
   line-height: 20px;
 }
 
@@ -119,15 +325,20 @@
 
 .display {
   margin: 0;
-  font-size: clamp(44px, 5.6vw, 72px);
-  font-weight: 620;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  color: var(--text);
+  font-size: clamp(46px, 6vw, 80px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
+.dot {
+  color: var(--accent);
+}
+
 .lede {
-  max-width: 34em;
+  max-width: 32em;
   margin: 0;
   color: var(--text2);
   font-size: 18px;
@@ -141,21 +352,53 @@
 }
 
 .cta {
-  min-height: 44px;
+  min-height: 46px;
   gap: 8px;
-  padding-inline: 18px;
+  padding-inline: 20px;
   font-size: 15px;
 }
 
+.heroBand .cta:global(.ac-button-primary),
+.finalPanel .cta:global(.ac-button-primary) {
+  box-shadow: 0 10px 30px -10px rgba(255, 107, 91, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.ghostCta {
+  border-color: rgba(244, 237, 224, 0.28);
+  background: rgba(244, 237, 224, 0.04);
+  color: var(--text);
+}
+
+.ghostCta:hover {
+  border-color: rgba(244, 237, 224, 0.5);
+  background: rgba(244, 237, 224, 0.08);
+  color: var(--text);
+}
+
+/* Cream material card: the product preview, lit by the coral glow behind it. */
 .preview {
+  position: relative;
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
+  background: var(--bg);
+  box-shadow:
+    0 0 0 1px rgba(255, 246, 232, 0.55),
+    0 40px 90px -30px rgba(5, 10, 25, 0.8),
+    0 0 120px -10px rgba(255, 107, 91, 0.45);
   animation: acFadeUp 520ms var(--ease-out) 120ms both;
+}
+
+.illustrative {
+  margin: 0;
+  padding: 6px 16px;
+  border-bottom: 1px dashed var(--border2);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 18px;
 }
 
 .previewBar {
@@ -535,14 +778,36 @@
 /* ---- final call + footer ---- */
 
 .final {
+  width: min(100%, 1200px);
+  margin: 112px auto 0;
+  padding: 0 24px 72px;
+}
+
+.finalPanel {
+  position: relative;
+  isolation: isolate;
   display: grid;
   justify-items: center;
   gap: 16px;
-  width: min(100%, 1200px);
-  margin: 128px auto 0;
-  padding: 72px 24px;
-  border-top: 1px solid var(--border);
+  overflow: hidden;
+  padding: 88px 24px;
+  border-radius: var(--radius-xl);
+  background: #14213d;
   text-align: center;
+}
+
+.glowCoral[data-variant='final'] {
+  top: 30%;
+  right: auto;
+  left: 50%;
+  width: 900px;
+  height: 160%;
+  transform: translateX(-50%);
+  opacity: 0.75;
+}
+
+.pane[data-variant='final'] {
+  left: 0;
 }
 
 .finalTitle {
@@ -673,5 +938,35 @@
   .heroCopy,
   .preview {
     animation: none;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .pane {
+    left: 0;
+    opacity: 0.55;
+  }
+
+  .glowCoral {
+    top: 40%;
+    right: -35%;
+    width: 120vw;
+    height: 80%;
+  }
+
+  .hero {
+    padding: 56px 24px 72px;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .hero {
+    padding-inline: 16px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .pane {
+    backdrop-filter: none;
   }
 }

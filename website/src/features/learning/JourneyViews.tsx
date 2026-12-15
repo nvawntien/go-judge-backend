@@ -325,7 +325,7 @@ export function RoadmapView({
     <div className={styles.roadmap}>
       <div className={styles.cols}>
         <div className={styles.path}>
-      <header className={styles.unit}>
+      <header className={`${styles.unit} ac-inverse`}>
         <div className={styles.unitCopy}>
           <span className={styles.unitEyebrow}>{trackLabel(roadmap.track)}</span>
           <h2 className={styles.unitTitle}>{roadmap.title}</h2>
@@ -826,7 +826,7 @@ export function NextStep({ items }: { items: Roadmap[] }) {
   const finished = primary.total > 0 && primary.completed === primary.total;
   return (
     <div className={styles.nextStep}>
-      <article className={styles.hero}>
+      <article className={`${styles.hero} ac-inverse`}>
         <div className={styles.heroCopy}>
           <span className="ac-eyebrow">Continue your journey · {primary.title}</span>
           {primary.next ? (
