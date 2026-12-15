@@ -38,6 +38,11 @@ function QuizForm({
     if (active.current || reviewId || !token || !credentials.isCurrent(token)) return;
     if (!draft.current) {
       const fields = new FormData(e.currentTarget);
+      const track = fields.get('track');
+      if (track !== 'dsa' && track !== 'beyond-leetcode') {
+        setError('Choose a supported track.');
+        return;
+      }
       const question = String(fields.get('question') ?? '').trim();
       const explanation = String(fields.get('explanation') ?? '').trim();
       const options = fields.getAll('option').map((value) => String(value).trim());
@@ -51,7 +56,7 @@ function QuizForm({
         return;
       }
       draft.current = firstQuizDraft({
-        track: fields.get('track') === 'beyond-leetcode' ? 'beyond-leetcode' : 'dsa',
+        track,
         question,
         explanation,
         options,

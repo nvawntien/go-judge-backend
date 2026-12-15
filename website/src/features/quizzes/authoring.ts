@@ -12,6 +12,9 @@ export function firstQuizDraft(input: {
   correct_option: number;
   explanation: string;
 }) {
+  if (input.track !== undefined && input.track !== 'dsa' && input.track !== 'beyond-leetcode') {
+    throw new Error('Unsupported quiz track');
+  }
   return {
     quizId: crypto.randomUUID(),
     body: {
