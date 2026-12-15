@@ -66,6 +66,7 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | GET | `/api/v1/admin/kpi/problem` | problem-service | Required | Admin | month | 3s |  |
 | GET | `/api/v1/admin/kpi/submission` | submission-service | Required | Admin | month | 3s |  |
 | GET | `/api/v1/admin/kpi/auth` | auth-service | Required | Admin | month | 3s |  |
+| GET | `/api/v1/admin/kpi/activity` | analytics-service | Required | Admin | month | 3s |  |
 | GET | `/api/v1/admin/users` | auth-service | Required | Admin | None | 3s |  |
 | GET | `/api/v1/admin/users/{user_id}` | auth-service | Required | Admin | None | 3s |  |
 | PATCH | `/api/v1/admin/users/{user_id}/suspension` | auth-service | Required | Admin | None | 3s |  |

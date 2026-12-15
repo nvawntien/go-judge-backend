@@ -345,7 +345,7 @@ def reconcile(
                 raise GateError("Activity requires the scoped v6 Premium baseline")
         if profile == 6 and practice:
             if (not scoped or set(sessions) != {"problem", "submission", "learning"}
-                    or before["problem"] not in (10, 11, 12, 13) or before["submission"] not in (3, 4)
+                    or before["problem"] not in (10, 11, 12) or before["submission"] not in (3, 4)
                     or before["learning"] != 2
                     or targets != {"problem": 12, "submission": 4, "learning": 2}
                     or practice_status() == "legacy"):
