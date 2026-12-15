@@ -203,8 +203,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -290,8 +289,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -304,15 +302,13 @@ paths:
                 $ref: '#/components/schemas/Error500'
     post:
       operationId: createProblem
-      description: Omitted track→Hidden owned DSA; explicit premium→403 for every
-        role, no writes. Null/nonstring/unknown track→40000; all existing creation
+      description: Omitted track→Hidden owned DSA; explicit Premium requires staff. Null/nonstring/unknown track→40000; all existing creation
         validation remains.
       security: *id007
       parameters: []
       responses:
         '201':
-          description: 201/20100; Omitted track→Hidden owned DSA; explicit premium→403
-            for every role, no writes. Null/nonstring/unknown track→40000; all existing
+          description: 201/20100; Omitted track→Hidden owned DSA; explicit Premium requires staff. Null/nonstring/unknown track→40000; all existing
             creation validation remains.
           content:
             application/json:
@@ -349,8 +345,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -590,8 +585,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -611,7 +605,7 @@ paths:
                 $ref: '#/components/schemas/Error500'
     put:
       operationId: updateProblem
-      description: "Authenticate and validate supplied syntax independently of stored state (invalid/null/malformed/unsupported track: 40000). Load under the existing row lock, validate stored classification and enforce existing authorization/ownership/visibility, then apply premium mutation denial. Only otherwise authorized DSA updates compare track: omitted/same preserves, conflicting supported input returns atomic 40900. Unauthorized DSA updates keep existing 40300 for every valid supplied track. Premium updates by owner/non-owner/staff are uniformly 40300 for omitted/same/conflicting valid track; never expose stored equality through 40900."
+      description: "Malformed track returns 40000. Under lock, authorize the current actor before comparing the immutable track. Premium requires staff. Authorized conflicts return 40900. Unauthorized mutations return 40300 regardless of supplied track."
       security: *id007
       parameters:
       - name: problem_id
@@ -623,7 +617,7 @@ paths:
           format: int64
       responses:
         '200':
-          description: 200/20000; otherwise authorized DSA update only, after syntax, locked target authorization/visibility and premium denial.
+          description: 200/20000; authorized update after locked track and visibility checks.
           content:
             application/json:
               schema:
@@ -659,8 +653,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -692,8 +685,7 @@ paths:
               $ref: '#/components/schemas/UpdateProblem'
     delete:
       operationId: deleteProblem
-      description: Existing DSA hidden-owner or staff delete. Premium target→403 all
-        roles; no metadata/object/state mutation.
+      description: Existing DSA hidden-owner or staff delete. Unauthorized Premium deletion leaves all state unchanged.
       security: *id007
       parameters:
       - name: problem_id
@@ -705,8 +697,7 @@ paths:
           format: int64
       responses:
         '200':
-          description: 200/20000; Existing DSA hidden-owner or staff delete. Premium
-            target→403 all roles; no metadata/object/state mutation.
+          description: 200/20000; Existing DSA hidden-owner or staff delete. Unauthorized Premium deletion leaves all state unchanged.
           content:
             application/json:
               schema:
@@ -739,8 +730,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -762,7 +752,7 @@ paths:
     patch:
       operationId: publishProblem
       description: Staff only; DSA nondeleted with active attached tags; inactive-tag
-        rejection 40000. Premium→403 all roles.
+        rejection 40000. Premium requires staff.
       security: *id007
       parameters:
       - name: problem_id
@@ -775,7 +765,7 @@ paths:
       responses:
         '200':
           description: 200/20000; Staff only; DSA nondeleted with active attached
-            tags; inactive-tag rejection 40000. Premium→403 all roles.
+            tags; inactive-tag rejection 40000. Premium requires staff.
           content:
             application/json:
               schema:
@@ -811,8 +801,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -833,7 +822,7 @@ paths:
   /api/v1/admin/problems/{problem_id}/hidden:
     patch:
       operationId: hideProblem
-      description: Staff only; existing DSA hide/idempotence; premium→403 all roles.
+      description: Staff only; existing DSA hide/idempotence; Premium requires staff.
       security: *id007
       parameters:
       - name: problem_id
@@ -845,8 +834,7 @@ paths:
           format: int64
       responses:
         '200':
-          description: 200/20000; Staff only; existing DSA hide/idempotence; premium→403
-            all roles.
+          description: 200/20000; Staff only; existing DSA hide/idempotence; Premium requires staff.
           content:
             application/json:
               schema:
@@ -882,8 +870,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -956,8 +943,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -977,7 +963,7 @@ paths:
                 $ref: '#/components/schemas/Error500'
     post:
       operationId: uploadTestcase
-      description: DSA owner Hidden or staff; all premium uploads/replacements→403
+      description: DSA owner Hidden or staff; Premium uploads require staff
         before MinIO staging and under lock. Missing/null file, bad ZIP/limits→40000.
       security: *id007
       parameters:
@@ -990,7 +976,7 @@ paths:
           format: int64
       responses:
         '201':
-          description: 201/20100; DSA owner Hidden or staff; all premium uploads/replacements→403
+          description: 201/20100; DSA owner Hidden or staff; Premium uploads require staff
             before MinIO staging and under lock. Missing/null file, bad ZIP/limits→40000.
           content:
             application/json:
@@ -1027,8 +1013,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -1063,7 +1048,7 @@ paths:
               additionalProperties: true
     delete:
       operationId: deleteTestcase
-      description: DSA owner Hidden or staff; premium→403 all roles; missing package→40400;
+      description: DSA owner Hidden or staff; Premium requires staff; missing package→40400;
         preserve metadata-first deletion and physical object lifecycle.
       security: *id007
       parameters:
@@ -1076,7 +1061,7 @@ paths:
           format: int64
       responses:
         '200':
-          description: 200/20000; DSA owner Hidden or staff; premium→403 all roles;
+          description: 200/20000; DSA owner Hidden or staff; Premium requires staff;
             missing package→40400; preserve metadata-first deletion and physical object
             lifecycle.
           content:
@@ -1111,8 +1096,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -1199,8 +1183,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:
@@ -1304,8 +1287,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden role, DSA ownership/mutation rule, or any premium
-            mutation before M1-04.
+          description: Forbidden role or ownership. Premium mutations require staff.
           content:
             application/json:
               schema:

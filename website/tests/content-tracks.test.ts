@@ -49,23 +49,23 @@ function fixture(hidden: boolean, track: ContentTrack = 'beyond-leetcode'): Deta
   };
 }
 for (const hidden of [true, false]) {
-  it(`premium ${hidden ? 'Hidden' : 'Published'} row offers inspection without mutations`, async () => {
+  it(`premium ${hidden ? 'Hidden' : 'Published'} row offers staff visibility and delete actions`, async () => {
     mocks.list.mockResolvedValue({ items: [fixture(hidden)], total: 1, page: 1, limit: 12 });
     mounted = await renderReact(createElement(AdminProblems));
     const row = mounted.container.querySelector('tbody tr');
     expect(row).not.toBeNull();
     expect(row?.querySelector('a')?.getAttribute('href')).toBe('/admin/problems/42');
-    expect(row?.querySelectorAll('button').length).toBe(0);
+    expect(row?.textContent).toContain(hidden ? 'Publish' : 'Hide');
+    expect(row?.textContent).toContain('Delete');
     expect(row?.querySelector('a[href^="/problems/"]')).toBeNull();
   });
-  it(`premium ${hidden ? 'Hidden' : 'Published'} detail has no edit/package/judging actions`, async () => {
+  it(`premium ${hidden ? 'Hidden' : 'Published'} staff can edit and manage packages with a fixed track`, async () => {
     mocks.get.mockResolvedValue(fixture(hidden));
     mounted = await renderReact(createElement(AdminProblemDetail));
-    expect(mounted.container.textContent).toContain('Authorized inspection');
-    expect(mounted.container.textContent).toContain('Inspection only');
-    expect(mounted.container.querySelector('form')).toBeNull();
-    expect(mounted.container.querySelector('button')).toBeNull();
-    expect(mounted.container.querySelector('input[type="file"]')).toBeNull();
+    expect(mounted.container.textContent).toContain('Beyond LeetCode (fixed)');
+    expect(mounted.container.querySelector('form')).not.toBeNull();
+    expect(mounted.container.querySelector('input[type="file"]')).not.toBeNull();
+    expect(mounted.container.querySelector('a[download]')).toBeNull();
     expect(mounted.container.querySelector('a[href^="/problems/"]')).toBeNull();
   });
 }

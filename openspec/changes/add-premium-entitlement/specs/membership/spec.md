@@ -145,3 +145,8 @@ Learning SHALL require each practice reference to belong to the same track as th
 - **WHEN** the contributor saves a draft with an optional track
 - **THEN** omission selects DSA and an explicit track must be supported, authorized at the owning lock and identical on every revision and retry
 - **AND** the submit command cannot override the persisted track or bypass eligibility
+
+#### Scenario: Publishing a Premium Problem
+- **WHEN** a Moderator or Admin creates a Beyond LeetCode Problem or attaches its package
+- **THEN** the same hidden-first, immutable classification, publication prerequisites, locking and package validation rules apply as for a DSA Problem
+- **AND** a learner membership never grants privileged Premium authoring, package mutation or access to official files

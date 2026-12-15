@@ -131,7 +131,14 @@ func testContentTrackTransports(t *testing.T, db *gorm.DB, repo outbound.Problem
 		for _, role := range []string{"user", "moderator", "admin"} {
 			for _, actor := range []string{trackOwner, trackOther} {
 				for _, value := range []string{`{}`, `{"track":"dsa","title":"Changed"}`, `{"track":"beyond-leetcode","title":"Changed"}`} {
-					request(t, "PUT", "/api/v1/admin/problems/26", value, actor, role, 403)
+					want := 403
+					if role != "user" {
+						want = 200
+						if strings.Contains(value, `"track":"dsa"`) {
+							want = 409
+						}
+					}
+					request(t, "PUT", "/api/v1/admin/problems/26", value, actor, role, want)
 				}
 				request(t, "PUT", "/api/v1/admin/problems/26", `{"track":null}`, actor, role, 400)
 				if role == "user" {
@@ -139,7 +146,9 @@ func testContentTrackTransports(t *testing.T, db *gorm.DB, repo outbound.Problem
 				} else {
 					request(t, "GET", "/api/v1/admin/problems/26", "", actor, role, 200)
 				}
-				request(t, "DELETE", "/api/v1/admin/problems/26", "", actor, role, 403)
+				if role == "user" {
+					request(t, "DELETE", "/api/v1/admin/problems/26", "", actor, role, 403)
+				}
 			}
 		}
 		request(t, "PUT", "/api/v1/admin/problems/56", `{"track":"beyond-leetcode","title":"Changed"}`, trackOwner, "user", 409)
@@ -147,9 +156,11 @@ func testContentTrackTransports(t *testing.T, db *gorm.DB, repo outbound.Problem
 		request(t, "PUT", "/api/v1/admin/problems/57", `{}`, trackOwner, "admin", 400)
 		create := `{"title":"Fixture","description":"Synthetic fixture","input_format":"Input","output_format":"Output","difficulty":"easy","examples":[{"input":"1","expected_output":"1"}]}`
 		request(t, "POST", "/api/v1/admin/problems", create, trackOwner, "user", 201)
-		request(t, "POST", "/api/v1/admin/problems", strings.Replace(create, `"title":`, `"track":"beyond-leetcode","title":`, 1), trackOwner, "admin", 403)
+		request(t, "POST", "/api/v1/admin/problems", strings.Replace(create, `"title":`, `"track":"beyond-leetcode","title":`, 1), trackOwner, "user", 403)
+		request(t, "PATCH", "/api/v1/admin/problems/26/publish", "", trackOwner, "admin", 400) // inactive tag
+		request(t, "PUT", "/api/v1/admin/problems/26", `{"tag_ids":[1]}`, trackOwner, "admin", 200)
 		for _, action := range []string{"publish", "hidden"} {
-			request(t, "PATCH", "/api/v1/admin/problems/26/"+action, "", trackOwner, "admin", 403)
+			request(t, "PATCH", "/api/v1/admin/problems/26/"+action, "", trackOwner, "admin", 200)
 		}
 		request(t, "GET", "/api/v1/admin/problems/26/testcases", "", trackOwner, "user", 404)
 		packageBody := request(t, "GET", "/api/v1/admin/problems/26/testcases", "", trackOwner, "admin", 200)

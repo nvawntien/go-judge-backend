@@ -189,8 +189,8 @@ func TestContentTrackPostgresAccessMatrix(t *testing.T) {
 				for _, value := range []contenttrack.Track{contenttrack.DSA, contenttrack.BeyondLeetcode} {
 					_, err := admin.NewUpdateProblemUseCase(repo, tags).Execute(ctx, claims, dto.ProblemIDRequest{ID: id}, dto.UpdateProblemRequest{Track: &value, Title: &title})
 					want := 40300
-					if id != 26 && (claims.Role != rbac.RoleUser || claims.UserID == trackOwner && id == 56) {
-						if value == contenttrack.BeyondLeetcode {
+					if claims.Role != rbac.RoleUser || claims.UserID == trackOwner && id == 56 {
+						if (value == contenttrack.BeyondLeetcode) != (id == 26) {
 							want = 40900
 						} else {
 							want = 0

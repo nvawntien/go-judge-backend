@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"go-judge-system/pkg/contenttrack"
+
 	"regexp"
 	"strings"
 
@@ -47,7 +47,7 @@ func (uc *createProblemUseCase) Execute(ctx context.Context, claims auth.Claims,
 		if !req.Track.Valid() {
 			return dto.ProblemDetailResponse{}, domain.ErrInvalidInput
 		}
-		if *req.Track != contenttrack.DSA {
+		if usecase.AuthorizeProblemMutation(*req.Track, claims.Role) != nil {
 			return dto.ProblemDetailResponse{}, domain.ErrForbidden
 		}
 	}
@@ -110,6 +110,9 @@ func (uc *createProblemUseCase) Execute(ctx context.Context, claims auth.Claims,
 		claims.UserID,
 	)
 
+	if req.Track != nil {
+		problem.Track = *req.Track
+	}
 	problem.IsHidden = true
 
 	if err := uc.problemRepo.Create(ctx, problem); err != nil {

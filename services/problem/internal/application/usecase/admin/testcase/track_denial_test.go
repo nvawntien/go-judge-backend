@@ -12,13 +12,23 @@ import (
 	"go-judge-system/services/problem/internal/domain"
 )
 
-func TestPremiumPackageMutationsNeverStageOrDelete(t *testing.T) {
+func TestPremiumPackageMutationsRequireStaff(t *testing.T) {
 	for _, role := range []rbac.Role{rbac.RoleUser, rbac.RoleModerator, rbac.RoleAdmin} {
 		for _, hidden := range []bool{false, true} {
 			p := testcaseProblem(hidden)
 			p.Track = contenttrack.BeyondLeetcode
 			repo := &accessMatrixProblemRepository{problem: p}
 			packages := &accessMatrixTestCaseRepository{}
+			if role != rbac.RoleUser {
+				if !canMutateTestcase(testcaseClaims(role, "staff"), p) {
+					t.Fatal("staff package denied")
+				}
+				err := NewDeleteTestCaseUseCase(repo, packages).Execute(t.Context(), testcaseClaims(role, "staff"), dto.ProblemIDRequest{ID: 42})
+				if err != nil || !packages.deleted {
+					t.Fatal("staff delete", err)
+				}
+				continue
+			}
 			// Nil storage would panic if upload attempts staging before denial.
 			_, err := NewUploadTestCaseUseCase(repo, packages, nil).Execute(context.Background(), testcaseClaims(role, "owner"), dto.ProblemIDRequest{ID: 42}, dto.UploadTestCaseRequest{File: &multipart.FileHeader{Filename: "fixture.zip", Size: 1}})
 			if !errors.Is(err, domain.ErrForbidden) {

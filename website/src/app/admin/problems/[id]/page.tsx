@@ -4,7 +4,6 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminPageHeader, AdminApiError, AdminLoadingState, adminCard } from '@/components/admin/AdminStates';
 import { DateText, BooleanPill } from '@/components/admin/AdminData';
-import { ProblemInspection } from '@/components/admin/ProblemInspection';
 import { AdminProblemForm } from '@/components/admin/AdminProblemForm';
 import { TestcaseManager } from '@/components/admin/TestcaseManager';
 import { useToast } from '@/components/ToastProvider';
@@ -59,8 +58,7 @@ export default function AdminProblemDetailPage() {
   if (error) return <AdminApiError title="Could not load problem" error={error} onRetry={() => load()} />;
   if (!problem) return <AdminApiError title="Problem not found" error="The admin detail API did not return a problem." onRetry={() => load()} />;
 
-  if (problem.track === 'beyond-leetcode') return <><AdminPageHeader title={`Problem #${problem.id}`} description={problem.is_hidden ? 'Hidden' : 'Published'} /><ProblemInspection problem={problem} /></>;
-  if (problem.track !== 'dsa') return <AdminApiError title="Problem unavailable" error="Unsupported problem classification." onRetry={() => load()} />;
+  if (problem.track !== 'dsa' && problem.track !== 'beyond-leetcode') return <AdminApiError title="Problem unavailable" error="Unsupported problem classification." onRetry={() => load()} />;
 
   return (
     <>
@@ -90,7 +88,7 @@ export default function AdminProblemDetailPage() {
           setProblem(await adminProblemApi.get(problemId));
         }}
       />
-      <AdminProblemForm mode="edit" problem={problem} onSubmit={updateProblem} />
+      <AdminProblemForm allowPremium mode="edit" problem={problem} onSubmit={updateProblem} />
     </>
   );
 }

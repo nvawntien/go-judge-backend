@@ -9,6 +9,7 @@ import { ApiError, NetworkError, problemApi } from '@/lib/api';
 import type {
   AdminProblemDetail,
   CreateAdminProblemRequest,
+  ContentTrack,
   Difficulty,
   ProblemWriteExample,
   Tag,
@@ -17,6 +18,7 @@ import type {
 import { AdminApiError, AdminLoadingState, adminCard, adminField } from './AdminStates';
 
 type ProblemFormValues = {
+  track: ContentTrack;
   title: string;
   slug: string;
   description: string;
@@ -43,6 +45,7 @@ function emptyExample(): ProblemWriteExample {
 
 function fromProblem(problem?: AdminProblemDetail): ProblemFormValues {
   return {
+    track: problem?.track ?? 'dsa',
     title: problem?.title ?? '',
     slug: problem?.slug ?? '',
     description: problem?.description ?? '',
@@ -70,7 +73,7 @@ function normalizeItems(items: string[]) {
 
 function buildCreate(values: ProblemFormValues): CreateAdminProblemRequest {
   return {
-    track: 'dsa',
+    track: values.track,
     title: values.title.trim(),
     description: values.description.trim(),
     input_format: values.inputFormat.trim(),
@@ -203,11 +206,13 @@ export function AdminProblemForm({
   mode,
   problem,
   onSubmit,
+  allowPremium = false,
   cancelHref = '/admin/problems',
 }: {
   mode: 'create' | 'edit';
   problem?: AdminProblemDetail;
   onSubmit: (body: CreateAdminProblemRequest | UpdateAdminProblemRequest) => Promise<void>;
+  allowPremium?: boolean;
   cancelHref?: string;
 }) {
   const { showToast } = useToast();
@@ -271,11 +276,22 @@ export function AdminProblemForm({
     }
   };
 
-  if (mode === 'edit' && problem?.track !== 'dsa') return <p>Inspection only.</p>;
+  if (mode === 'edit' && problem?.track !== 'dsa' && !(allowPremium && problem?.track === 'beyond-leetcode')) return <p>Inspection only.</p>;
 
   return (
     <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
-      <p>Track: DSA (fixed)</p>
+      {allowPremium && mode === 'create' ? (
+        <label>
+          Track
+          <select className="ac-input" value={values.track}
+            onChange={(event) => setValue('track', event.target.value as ContentTrack)}>
+            <option value="dsa">DSA</option>
+            <option value="beyond-leetcode">Beyond LeetCode (Premium)</option>
+          </select>
+        </label>
+      ) : (
+        <p>Track: {values.track === 'dsa' ? 'DSA' : 'Beyond LeetCode'} (fixed)</p>
+      )}
       <section style={{ ...adminCard, padding: 16 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
           <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 650 }}>
