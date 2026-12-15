@@ -34,15 +34,28 @@ import (
 func TestRunCodeSynchronousCorrelation(t *testing.T) {
 	const id = "15280576-2b3c-4d5e-8f90-123456789abc"
 	dir := t.TempDir()
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-	t.Cleanup(cancel)
 	root, err := filepath.Abs("../../../..")
 	if err != nil {
 		t.Fatal(err)
 	}
 	// Go's internal visibility requires an owning-module peer process.
-	cmd := exec.CommandContext(ctx, "go", "test", "-race", "-count=1", "-run", "^TestRunCodeCorrelationPeer$", "./internal/adapter/inbound/grpc")
-	cmd.Dir = filepath.Join(root, "workers/judge")
+	// A cold race build can take longer than the peer readiness budget.
+	// Build separately so only the running peer consumes that budget.
+	worker := filepath.Join(root, "workers/judge")
+	peer := filepath.Join(dir, "correlation.test")
+	buildCtx, stopBuild := context.WithTimeout(context.Background(), 2*time.Minute)
+	build := exec.CommandContext(buildCtx, "go", "test", "-race", "-c", "-o", peer, "./internal/adapter/inbound/grpc")
+	build.Dir = worker
+	diagnostics, err := build.CombinedOutput()
+	stopBuild()
+	if err != nil {
+		t.Fatalf("compile Worker peer: %v\n%s", err, diagnostics)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	t.Cleanup(cancel)
+	cmd := exec.CommandContext(ctx, peer, "-test.count=1", "-test.run=^TestRunCodeCorrelationPeer$")
+	cmd.Dir = filepath.Join(worker, "internal/adapter/inbound/grpc")
 	cmd.Env = append(os.Environ(), "M014_CORRELATION_PEER_DIR="+dir)
 	var output bytes.Buffer
 	cmd.Stdout = &output
