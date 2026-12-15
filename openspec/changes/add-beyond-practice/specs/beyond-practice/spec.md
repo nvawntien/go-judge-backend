@@ -41,3 +41,14 @@ The importer SHALL bind external content to a pinned revision, attribution and v
 - **WHEN** staff selects a validated pilot for acceptance
 - **THEN** each reference solution must earn a real accepted Judge verdict before acceptance
 - **AND** production packages remain separate from synthetic data
+
+### Requirement: Frozen reference execution
+Problem SHALL require trusted, complete Judge evidence for the admitted reference solution and testcase dataset before a coding submission enters Pending.
+
+#### Scenario: Partial or stale acceptance
+- **WHEN** a reference result is missing a case or belongs to an old attempt, revision or dataset
+- **THEN** the review stays outside Pending and no failure is attributed to the contributor
+
+#### Scenario: Verified reference
+- **WHEN** every testcase is accepted in the bound reference execution
+- **THEN** that result qualifies for the owning precheck transaction without exposing source, input or output
