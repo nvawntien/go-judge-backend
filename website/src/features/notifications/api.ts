@@ -274,10 +274,17 @@ function validateNotification(raw: unknown): Notification {
   const ref = raw.reference;
 
   switch (raw.kind) {
+    case 'discussion_approved':
+    case 'discussion_changes_requested':
+    case 'discussion_rejected':
+    case 'discussion_published':
+    case 'discussion_liked':
+    case 'discussion_commented':
+    case 'discussion_replied':
     case 'user_followed':
       if (Object.keys(ref).length || reasonCategory !== undefined)
-        throw contractError('Unexpected follow details');
-      return { ...base, kind: 'user_followed', reference: {} };
+        throw contractError('Unexpected social details');
+      return { ...base, kind: raw.kind, reference: {} };
     case 'moderation_approved':
     case 'moderation_changes_requested':
     case 'moderation_rejected': {

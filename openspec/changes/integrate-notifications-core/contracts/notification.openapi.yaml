@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: M1-10 Notification API draft
-  version: 0.2.0
-  description: BREAKING for closed Inbox readers. Deploy readers supporting user_followed
-    before enabling Follow intake. Existing response envelope and gateway trust boundary.
+  version: 0.3.0
+  description: BREAKING for closed Inbox readers. Deploy readers supporting user_followed and discussion kinds
+    before enabling respective event intake. Existing response envelope and gateway trust boundary.
 x-planning-only: true
 servers:
 - url: https://astracode.example.invalid
@@ -625,6 +625,13 @@ components:
           - moderator_digest
           - contest_starting_soon
           - user_followed
+          - discussion_approved
+          - discussion_changes_requested
+          - discussion_rejected
+          - discussion_published
+          - discussion_liked
+          - discussion_commented
+          - discussion_replied
         reference:
           oneOf:
           - type: object
@@ -721,7 +728,7 @@ components:
       - if:
           properties:
             kind:
-              const: user_followed
+              enum: [user_followed, discussion_approved, discussion_changes_requested, discussion_rejected, discussion_published, discussion_liked, discussion_commented, discussion_replied]
         then:
           properties:
             reference:

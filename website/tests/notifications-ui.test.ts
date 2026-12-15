@@ -44,6 +44,13 @@ function notification(
     read_at: readAt,
   };
   switch (kind) {
+    case 'discussion_approved':
+    case 'discussion_changes_requested':
+    case 'discussion_rejected':
+    case 'discussion_published':
+    case 'discussion_liked':
+    case 'discussion_commented':
+    case 'discussion_replied':
     case 'user_followed':
       return { ...base, kind, reference: {} };
     case 'moderation_approved':

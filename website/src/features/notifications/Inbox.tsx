@@ -177,6 +177,13 @@ export function InboxView({
 
 const categoryIcons = {
   user_followed: Icon.Bell,
+  discussion_approved: Icon.Bell,
+  discussion_changes_requested: Icon.Bell,
+  discussion_rejected: Icon.Bell,
+  discussion_published: Icon.Bell,
+  discussion_liked: Icon.Bell,
+  discussion_commented: Icon.Bell,
+  discussion_replied: Icon.Bell,
   moderation_approved: CheckIcon,
   moderation_changes_requested: AdminIcon.Problems,
   moderation_rejected: AdminIcon.X,
