@@ -10244,9 +10244,9 @@ spec:
   - expression: (object.metadata.namespace == "astracode-app" && variables.label in
       ["auth-service", "envoy", "kafka", "minio", "kafka-init", "migrate", "migrate-notification","migrate-contest","migrate-learning",
       "postgres", "problem-service", "redis", "submission-service", "website", "notification-service",
-      "contest-service", "learning-service", "alloy", "victorialogs", "prometheus",
-      "grafana"] || object.metadata.namespace == "astracode-judge" && variables.label
-      in ["judge-worker"])
+      "contest-service", "learning-service", "discussion-service", "alloy", "victorialogs",
+      "prometheus", "grafana"] || object.metadata.namespace == "astracode-judge" &&
+      variables.label in ["judge-worker"])
   - expression: object.kind == "Pod" || object.spec.template.metadata.labels["astracode.io/template"]
       == variables.label
   - expression: object.kind != "Deployment" || object.metadata.name == variables.label
@@ -16998,3 +16998,308 @@ spec:
       app.kubernetes.io/name: postgres
   policyTypes:
   - Ingress
+---
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: discussion-service
+  namespace: astracode-app
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-discussion-service
+  namespace: astracode-app
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+    astracode.io/activation: closed
+template:
+  metadata:
+    labels:
+      app.kubernetes.io/name: discussion-service
+      astracode.io/template: discussion-service
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: astracode.io/node-role
+              operator: In
+              values:
+              - app
+    automountServiceAccountToken: false
+    containers:
+    - env:
+      - name: DISCUSSION_GATEWAY_URI
+        value: spiffe://astracode/s2/discussion-gateway
+      - name: DISCUSSION_SERVER_TLS_DIR
+        value: /run/astra/competition
+      - name: DISCUSSION_CLIENT_TLS_DIR
+        value: /run/astra/competition
+      - name: DISCUSSION_AUTH_ADDRESS
+        value: auth-service.astracode-app.svc:9098
+      - name: KAFKA_BROKERS
+        value: kafka.astracode-app.svc:9092
+      - name: KAFKA_TLS_ENABLED
+        value: 'true'
+      - name: KAFKA_TLS_CA_FILE
+        value: /run/astra/kafka/ca.crt
+      - name: KAFKA_TLS_CERT_FILE
+        value: /run/astra/kafka/tls.crt
+      - name: KAFKA_TLS_KEY_FILE
+        value: /run/astra/kafka/tls.key
+      - name: KAFKA_TLS_SERVER_NAME
+        value: kafka.astracode-app.svc
+      envFrom:
+      - secretRef:
+          name: discussion-service-runtime
+      image: ghcr.io/nvawntien/astracode/discussion-service@sha256:dcecf2e85f2898219a78062d97910ef96d5a27eafd2abd1edb19765bf6801ba3
+      livenessProbe:
+        exec:
+          command:
+          - /app/healthcheck
+          - live
+        failureThreshold: 3
+        periodSeconds: 20
+        timeoutSeconds: 3
+      name: discussion-service
+      readinessProbe:
+        exec:
+          command:
+          - /app/healthcheck
+        periodSeconds: 5
+        timeoutSeconds: 3
+      resources:
+        limits:
+          cpu: '1'
+          memory: 512Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      startupProbe:
+        exec:
+          command:
+          - /app/healthcheck
+        failureThreshold: 120
+        periodSeconds: 5
+        timeoutSeconds: 3
+      volumeMounts:
+      - mountPath: /run/astra/competition
+        name: competition
+        readOnly: true
+      - mountPath: /run/astra/pg-ca
+        name: pg-ca
+        readOnly: true
+      - mountPath: /run/astra/kafka
+        name: kafka-tls
+        readOnly: true
+    enableServiceLinks: false
+    imagePullSecrets:
+    - name: release-pull
+    securityContext:
+      fsGroup: 2000
+    serviceAccountName: discussion-service
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: competition
+      secret:
+        defaultMode: 288
+        secretName: competition-discussion-tls
+    - name: pg-ca
+      secret:
+        defaultMode: 288
+        secretName: postgres-public-ca
+    - name: kafka-tls
+      secret:
+        defaultMode: 288
+        items:
+        - key: ca.crt
+          path: ca.crt
+        - key: tls.crt
+          path: tls.crt
+        - key: tls.key
+          path: tls.key
+        secretName: kafka-discussion-tls
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: astracode-workloads-discussion-service
+spec:
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: astracode-app
+    objectSelector:
+      matchLabels:
+        astracode.io/template: discussion-service
+  paramRef:
+    name: approved-discussion-service
+    namespace: astracode-app
+    parameterNotFoundAction: Deny
+  policyName: astracode-workloads
+  validationActions:
+  - Deny
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    astracode.io/template: discussion-service
+  name: discussion-service
+  namespace: astracode-app
+  annotations:
+    argocd.argoproj.io/sync-wave: '0'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: discussion-service
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: discussion-service
+        astracode.io/template: discussion-service
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: astracode.io/node-role
+                operator: In
+                values:
+                - app
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: DISCUSSION_GATEWAY_URI
+          value: spiffe://astracode/s2/discussion-gateway
+        - name: DISCUSSION_SERVER_TLS_DIR
+          value: /run/astra/competition
+        - name: DISCUSSION_CLIENT_TLS_DIR
+          value: /run/astra/competition
+        - name: DISCUSSION_AUTH_ADDRESS
+          value: auth-service.astracode-app.svc:9098
+        - name: KAFKA_BROKERS
+          value: kafka.astracode-app.svc:9092
+        - name: KAFKA_TLS_ENABLED
+          value: 'true'
+        - name: KAFKA_TLS_CA_FILE
+          value: /run/astra/kafka/ca.crt
+        - name: KAFKA_TLS_CERT_FILE
+          value: /run/astra/kafka/tls.crt
+        - name: KAFKA_TLS_KEY_FILE
+          value: /run/astra/kafka/tls.key
+        - name: KAFKA_TLS_SERVER_NAME
+          value: kafka.astracode-app.svc
+        envFrom:
+        - secretRef:
+            name: discussion-service-runtime
+        image: ghcr.io/nvawntien/astracode/discussion-service@sha256:dcecf2e85f2898219a78062d97910ef96d5a27eafd2abd1edb19765bf6801ba3
+        livenessProbe:
+          exec:
+            command:
+            - /app/healthcheck
+            - live
+          failureThreshold: 3
+          periodSeconds: 20
+          timeoutSeconds: 3
+        name: discussion-service
+        readinessProbe:
+          exec:
+            command:
+            - /app/healthcheck
+          periodSeconds: 5
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 65532
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          exec:
+            command:
+            - /app/healthcheck
+          failureThreshold: 120
+          periodSeconds: 5
+          timeoutSeconds: 3
+        volumeMounts:
+        - mountPath: /run/astra/competition
+          name: competition
+          readOnly: true
+        - mountPath: /run/astra/pg-ca
+          name: pg-ca
+          readOnly: true
+        - mountPath: /run/astra/kafka
+          name: kafka-tls
+          readOnly: true
+      enableServiceLinks: false
+      imagePullSecrets:
+      - name: release-pull
+      securityContext:
+        fsGroup: 2000
+      serviceAccountName: discussion-service
+      tolerations:
+      - effect: NoExecute
+        key: node.kubernetes.io/not-ready
+        operator: Exists
+        tolerationSeconds: 300
+      - effect: NoExecute
+        key: node.kubernetes.io/unreachable
+        operator: Exists
+        tolerationSeconds: 300
+      volumes:
+      - name: competition
+        secret:
+          defaultMode: 288
+          secretName: competition-discussion-tls
+      - name: pg-ca
+        secret:
+          defaultMode: 288
+          secretName: postgres-public-ca
+      - name: kafka-tls
+        secret:
+          defaultMode: 288
+          items:
+          - key: ca.crt
+            path: ca.crt
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          secretName: kafka-discussion-tls
