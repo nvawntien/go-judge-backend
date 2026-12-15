@@ -29,3 +29,7 @@
 
 ## Notes for reviewer
 - Logs: /tmp/m103-g2-baseline.log, /tmp/m103-g2-query.log, /tmp/m103-g2-query-race.log, /tmp/m103-g2-db-final.log, /tmp/m103-g2-full-final.log, /tmp/m103-g2-openspec-final.log, /tmp/m103-g2-contracts-final.log. Required DB suites have zero skips.
+
+## Integrated acceptance
+
+Problem and Submission track classification reached S2 through #274 and #277. The approved Premium storage profile supersedes transitional DSA-only authoring restrictions. Four paid topics passed publication, reading, Quiz, Go judging and retained credit. The same synthetic actor received teasers after revocation and refresh. See the paired Membership change for the release and negative API checks.

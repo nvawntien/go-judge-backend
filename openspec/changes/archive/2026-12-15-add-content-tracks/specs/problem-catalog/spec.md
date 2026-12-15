@@ -20,7 +20,7 @@ Every coding problem SHALL have exactly one track, either `dsa` or `beyond-leetc
 
 ### Requirement: Track-aware authoring and selection
 
-Omitted creation track SHALL default to DSA. Track SHALL remain immutable. Supplied input syntax SHALL be validated independently of stored state. Before accepting an update, stored classification and existing authorization, ownership and visibility requirements SHALL be checked, then transitional premium mutation denial SHALL apply before comparing supplied and stored tracks. Only an otherwise authorized DSA mutation SHALL accept omitted or identical track and reject a conflicting supported value atomically. Valid premium mutation requests SHALL be denied without revealing track equality or conflict; unauthorized DSA requests SHALL retain their existing denial regardless of valid supplied track. Invalid supplied track SHALL be rejected as invalid input. Before separately approved entitlement support, runtime Beyond LeetCode creation and all authoring, publication, hiding and package mutations SHALL be denied for every role. Runtime storage SHALL remain DSA-only; Beyond LeetCode denial and independently authorized staff inspection SHALL be verified using isolated synthetic fixtures. Run and Submit SHALL deny Beyond LeetCode for every role before execution or durable effects. A User SHALL not read or mutate Beyond LeetCode content or its Testcase package, including as a former staff author. Existing DSA ownership and publication rules SHALL remain in force. Catalogs SHALL accept one optional exact track restriction; omission means all tracks eligible for the caller. Repeated or multi-valued restrictions SHALL be invalid.
+Creation SHALL default to DSA when track is omitted. The stored track SHALL be immutable. The service SHALL validate supplied track syntax independently of target state, authorize the stored classification, ownership and visibility before comparing tracks, preserve omitted or repeated classifications and reject conflicting values atomically. Only staff SHALL manage Beyond LeetCode problems and packages. Premium membership grants practice access only. Catalogs SHALL accept one exact optional track restriction, reject repeated or multi-valued restrictions and retain the catalog’s default visibility when omitted.
 
 #### Scenario: Legacy authoring remains DSA
 - **WHEN** an authenticated User creates an otherwise valid problem without a track
@@ -28,18 +28,18 @@ Omitted creation track SHALL default to DSA. Track SHALL remain immutable. Suppl
 
 #### Scenario: Staff prepares a premium draft
 - **WHEN** a Moderator or Admin attempts to create a Beyond LeetCode draft or publish a synthetic one
-- **THEN** creation and publication are forbidden with no content or visibility writes
+- **THEN** valid creation produces a Hidden draft and authorized publication checks the attached tags
 
 #### Scenario: User cannot manage premium drafts
-- **WHEN** a User creates Beyond LeetCode content or reads or mutates a Beyond LeetCode problem or Testcase package, including one they authored as staff
+- **WHEN** a User tries to manage a Beyond LeetCode problem or Testcase package, including one they authored as staff
 - **THEN** the operation is denied without disclosing content or modifying state
 
 #### Scenario: Track update preserves classification
 - **WHEN** an otherwise authorized DSA editor omits track, repeats its value, or supplies a different supported track during an update
 - **THEN** only after existing authorization, ownership and visibility checks, omission or repetition preserves track and permits other valid edits, while a different supported value reports conflict and rejects the complete update
 
-#### Scenario: Premium updates never disclose track equality
-- **WHEN** a User owner, User non-owner, Moderator or Admin updates a Hidden or mistakenly Published Beyond LeetCode fixture with omitted track, the same supported track, or the other supported track
+#### Scenario: Unauthorized updates never disclose track equality
+- **WHEN** a User updates a Beyond LeetCode problem with omitted track, the same supported track or a different supported track
 - **THEN** every valid request is forbidden without a track-conflict outcome or any mutation
 
 #### Scenario: DSA ownership denial precedes track conflict
@@ -55,8 +55,8 @@ Omitted creation track SHALL default to DSA. Track SHALL remain immutable. Suppl
 - **THEN** results and totals include only that catalog's eligible tracks and visibility states
 
 #### Scenario: Supported premium filter is not authorization
-- **WHEN** a Guest or User filters an otherwise authorized catalog by `beyond-leetcode`
-- **THEN** no premium items are returned and the matching total is zero
+- **WHEN** a Guest or free User filters the public catalog by `beyond-leetcode`
+- **THEN** only published teaser rows count towards the total and tag predicates reveal no matches
 
 #### Scenario: Repeated track restrictions are rejected
 - **WHEN** a caller supplies multiple track restrictions, even identical ones, or a comma-separated list
@@ -66,7 +66,7 @@ Omitted creation track SHALL default to DSA. Track SHALL remain immutable. Suppl
 
 ### Requirement: Public problem visibility
 
-The catalog SHALL allow Guests and signed-in users to list and read Published DSA coding problems without an entitlement check. Before separately approved entitlement support, Beyond LeetCode problems SHALL be excluded from public reads even if mistakenly Published. Hidden and deleted problems SHALL be excluded from public reads, including public reads made by their author or staff.
+Public discovery SHALL return Published DSA problems by default. An explicit Beyond LeetCode filter SHALL allow only published teaser identity, title, slug, track and difficulty. Public detail SHALL exclude Beyond LeetCode. Hidden and deleted problems SHALL remain excluded even for staff and authors.
 
 #### Scenario: Guest reads a Published problem
 - **WHEN** a Guest requests the public catalog or the statement of an existing Published DSA problem
@@ -77,8 +77,8 @@ The catalog SHALL allow Guests and signed-in users to list and read Published DS
 - **THEN** it is absent from listing results and an individual read reports problem not found
 
 #### Scenario: Beyond LeetCode cannot escape through public discovery
-- **WHEN** any caller lists or reads a Beyond LeetCode problem publicly, including a mistakenly Published problem
-- **THEN** it is absent from results and totals, and individual reads report problem not found without content or teasers
+- **WHEN** a caller lists or reads a published Beyond LeetCode problem publicly
+- **THEN** discovery requires the explicit track filter and individual reads report problem not found
 
 ### Requirement: Combined catalog filters
 
@@ -94,7 +94,7 @@ The catalog SHALL apply all supplied track, difficulty, search, and tag restrict
 
 ### Requirement: Public problem identity and metadata
 
-Each public catalog item and individual public problem read SHALL provide the problem's numeric identity, slug, title, track, difficulty, and creation time. Listing SHALL return the same problem content representation as an individual public read.
+Each public DSA item and detail SHALL include numeric identity, slug, title, track, difficulty, creation time and the public statement. Premium summaries SHALL omit statement content, author data and testcase material.
 
 #### Scenario: Listing includes problem content
 - **WHEN** an existing Published problem appears in a catalog page and is then read individually
@@ -102,7 +102,7 @@ Each public catalog item and individual public problem read SHALL provide the pr
 
 ### Requirement: Own-catalog visibility
 
-Own-catalog reads SHALL require an authenticated User, Moderator, or Admin and restrict results to that caller's authored, nondeleted problems, including Published and Hidden DSA problems. Before entitlement support, Beyond LeetCode problems SHALL be eligible only for Moderator or Admin callers even if a User authored one while previously staff. Returned items SHALL include author identity and indicate Hidden state when true. Own-catalog tag filtering SHALL also accept inactive nondeleted tags.
+Own-catalog reads SHALL require an authenticated User, Moderator, or Admin and restrict results to that caller's authored, nondeleted problems, including Published and Hidden DSA problems. Beyond LeetCode problems SHALL be eligible only for Moderator or Admin callers even if a User authored one while previously staff. Returned items SHALL include author identity and indicate Hidden state when true. Own-catalog tag filtering SHALL also accept inactive nondeleted tags.
 
 #### Scenario: Contributor reads their own catalog
 - **WHEN** a User, Moderator, or Admin requests their own catalog
@@ -138,7 +138,7 @@ The staff catalog SHALL require an authenticated Moderator or Admin and include 
 
 ### Requirement: Privileged individual problem visibility
 
-Privileged individual reads SHALL require an authenticated User, Moderator, or Admin. Users SHALL be restricted to their own problems; Moderator and Admin SHALL be allowed to read across authors. Both Published and Hidden nondeleted DSA problems SHALL be eligible. Before entitlement support, Beyond LeetCode problems SHALL require Moderator or Admin role even for an author; a User SHALL receive problem not found. Unsupported stored tracks SHALL report problem not found. Allowed reads SHALL return track, author, visibility, creation, and update information.
+Privileged individual reads SHALL require an authenticated User, Moderator, or Admin. Users SHALL be restricted to their own problems; Moderator and Admin SHALL be allowed to read across authors. Both Published and Hidden nondeleted DSA problems SHALL be eligible. Beyond LeetCode problems SHALL require Moderator or Admin role even for an author; a User SHALL receive problem not found. Unsupported stored tracks SHALL report problem not found. Allowed reads SHALL return track, author, visibility, creation, and update information.
 
 #### Scenario: Owner or staff reads a Hidden problem
 - **WHEN** a User reads their own Hidden DSA problem, or a Moderator or Admin reads any author's Hidden problem
@@ -167,7 +167,7 @@ Privileged individual reads SHALL require an authenticated User, Moderator, or A
 
 ### Requirement: Internal problem metadata visibility
 
-Internal problem metadata reads SHALL require a positive problem identity and a nonblank actor identity with the User, Moderator, or Admin role. Unsupported roles SHALL be forbidden. A caller with a supported role SHALL be able to resolve Published DSA problems. Before entitlement support, Beyond LeetCode admission metadata SHALL be denied for every role, independently of staff inspection permissions; unsupported stored tracks SHALL be unavailable. Authorization SHALL apply on every read regardless of prior readers. Allowed metadata SHALL include track. Hidden DSA problems SHALL be accessible only to their User author, Moderator, or Admin; the all-role Beyond LeetCode admission denial SHALL still apply. Unavailable or disallowed problems SHALL be reported as not found.
+Internal metadata SHALL require positive problem identity and authenticated actor identity with a supported User, Moderator or Admin role. Published DSA access SHALL retain its existing behavior. Hidden access SHALL additionally require the author or staff. Beyond LeetCode SHALL require a valid explicit entitlement field and full TrackAccess on every lookup including cache hits. Unsupported tracks SHALL never grant admission. Allowed metadata SHALL identify track. Disallowed problems SHALL be reported as not found.
 
 #### Scenario: Hidden metadata respects actor visibility
 - **WHEN** a Hidden DSA problem's metadata is requested by its User author, a Moderator, or an Admin
@@ -186,21 +186,21 @@ Internal problem metadata reads SHALL require a positive problem identity and a 
 - **THEN** access is forbidden
 
 #### Scenario: Warm metadata never grants premium access to another role
-- **WHEN** staff inspects a synthetic Beyond LeetCode problem through an authorized staff read and any role subsequently requests its admission metadata, including on a warm read
-- **THEN** every role receives problem not found and no cached or inspected metadata authorizes a submission
+- **WHEN** a free User requests admission metadata after authorized staff or a Premium learner has read the exercise
+- **THEN** the User receives problem not found and no cached data grants access
 
 
-#### Scenario: Premium Run has no execution
-- **WHEN** a User, Moderator or Admin requests Run for a Hidden or mistakenly Published Beyond LeetCode fixture
+#### Scenario: Denied Premium Run
+- **WHEN** a caller lacking visibility or entitlement requests Run for a Beyond LeetCode exercise
 - **THEN** the request is denied as problem not found and no Judge execution is invoked
 
-#### Scenario: Premium Submit has no durable effect
-- **WHEN** a User, Moderator or Admin submits to a Hidden or mistakenly Published Beyond LeetCode fixture
+#### Scenario: Denied Premium Submit
+- **WHEN** a caller lacking visibility or entitlement submits to a Beyond LeetCode exercise
 - **THEN** the request is denied as problem not found and no Submission, Attempt, Outbox entry or stream event is created
 
 #### Scenario: Verified role claims and invalidated credentials
 - **WHEN** former staff presents valid User credentials, eligible old staff credentials, or credentials invalidated by an existing session mechanism
-- **THEN** User credentials receive User inspection permissions, eligible old staff credentials retain existing staff inspection permissions, invalidated credentials are rejected, and no credentials admit premium Run or Submit
+- **THEN** the verified role governs inspection, invalidated credentials are rejected and practice still requires visibility and current TrackAccess
 
 ### Requirement: Catalog ordering and totals
 

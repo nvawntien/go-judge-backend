@@ -49,3 +49,9 @@ events. Chromium verified both credits and persisted progress. API checks cover
 spoofed headers, duplicate answers and post-refresh revocation. The explicit
 `PREMIUM_PRACTICE_ENABLED=true` profile selects versions 12 and 4 only with
 Practice History TLS. Managed v5 retains versions 10 and 3.
+
+### S2 Premium practice integration
+
+Protected v6 publication 49460472376 from #274 at 3d98e79e was selected by #277 at 70f9cbec. Both Argo applications were held after checking all six primaries, clear fences, ready Practice History mappings, and empty practice and report queues. The migration hook quiesced Problem and Submission, upgraded Problem 10 → 12 and Submission 3 → 4, and verified the target with Learning unchanged at 2.
+
+Both applications returned to Healthy and Synced with automatic self-healing restored and pruning disabled. Nine application images matched the receipt, all six primary identities matched and migration fences were clear. Practice and pending delivery report counts were zero. Four synthetic S2 roadmaps each retained a correct Quiz answer and an accepted Go submission. Revocation followed by refresh blocked protected read, answer, ticket, run and submit access even with spoofed headers. Mobile Chromium verified four teasers without practice links. Two simulated admin terms restored the synthetic account to 60 days from the check, preserving all three receipts. Desktop Chromium verified all four completed roadmaps and their practice links. This acceptance covers v6. Company filtering in #275 is a separate Beyond change.

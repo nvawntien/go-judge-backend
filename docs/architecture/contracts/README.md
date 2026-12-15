@@ -125,7 +125,7 @@ Validate both draft and implemented OpenAPI plus synthetic schema fixtures with
 `python scripts/check-content-track-contracts.py` in an environment containing
 `openapi-spec-validator==0.7.2` (and its dependencies). These are document checks;
 `make test-db`/`make test` verify runtime paths. No entitlement or teaser projection
-is defined by this contract. See the [M1-04 handoff](../../../openspec/changes/add-content-tracks/design.md#handoff-to-m1-04).
+is defined by this contract. See the [M1-04 handoff](../../../openspec/changes/archive/2026-12-15-add-content-tracks/design.md#handoff-to-m1-04).
 ## Notification implementation drafts
 
 M1-10's [permanent contract packet](notification/README.md) contains proposed REST/private-native contracts,

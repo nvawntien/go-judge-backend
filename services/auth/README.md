@@ -97,9 +97,9 @@ sets the existing HttpOnly cookies. Login/refresh credentials contain the curren
 account expiry, while refresh role semantics and logout-all/suspension checks stay
 unchanged. Replaying an old checkout after revoke does not restore its old expiry.
 
-See the [API and retry contract](../../openspec/changes/add-premium-entitlement/contracts/membership.md)
-and [OpenAPI draft](../../openspec/changes/add-premium-entitlement/contracts/membership.openapi.yaml).
-The [gateway patch](../../openspec/changes/add-premium-entitlement/contracts/gateway-membership.patch)
+See the [API and retry contract](../../openspec/changes/archive/2026-12-15-add-premium-entitlement/contracts/membership.md)
+and [OpenAPI draft](../../openspec/changes/archive/2026-12-15-add-premium-entitlement/contracts/membership.openapi.yaml).
+The [gateway patch](../../openspec/changes/archive/2026-12-15-add-premium-entitlement/contracts/gateway-membership.patch)
 is a separately owned Codex2 integration requirement before gateway/UI rollout;
 it is prepared and generation-checked but is not applied by this branch.
 Current Problem premium guards remain active: Membership implementation alone
