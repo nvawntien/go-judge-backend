@@ -57,6 +57,10 @@ func NewProfileStatsRepository(db *gorm.DB) outbound.ProfileStatsRepository {
 	return &submissionRepository{db: db}
 }
 
+func NewPracticeStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStreamSnapshotRepository {
+	return &submissionRepository{db: db, capturePracticeTrack: true}
+}
+
 func NewSubmissionStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStreamSnapshotRepository {
 	return &submissionRepository{db: db}
 }

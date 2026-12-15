@@ -288,7 +288,7 @@ var OutboundProviderSet = wire.NewSet(
 	ProvideSubmissionRepository,
 	postgres.NewCurrentSubmissionDetailRepository,
 	postgres.NewProfileStatsRepository,
-	postgres.NewSubmissionStreamSnapshotRepository,
+	ProvideSubmissionStreamSnapshotRepository,
 	postgres.NewSubmissionResultRepository,
 	postgres.NewSubmissionAttemptRepository,
 	postgres.NewTransactionManager,
@@ -371,4 +371,12 @@ func ProvideSubmissionRepository(db *gorm.DB) outbound.SubmissionRepository {
 		return postgres.NewSubmissionRepositoryWithPracticeTrack(db)
 	}
 	return postgres.NewSubmissionRepository(db)
+}
+
+// Both admission and SSE observe the same schema boundary as the submission writer.
+func ProvideSubmissionStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStreamSnapshotRepository {
+	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
+		return postgres.NewPracticeStreamSnapshotRepository(db)
+	}
+	return postgres.NewSubmissionStreamSnapshotRepository(db)
 }

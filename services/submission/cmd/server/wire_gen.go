@@ -105,7 +105,7 @@ func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	publicUserResolver := container.ProvideGRPCPublicUserResolver(publicUserServiceClient, authGRPCConfig)
 	getPublicProfileStatsUseCase := user2.NewGetPublicProfileStatsUseCase(publicUserResolver, profileStatsRepository)
 	getPublicProfileStatsHandler := user.NewGetPublicProfileStatsHandler(getPublicProfileStatsUseCase)
-	submissionStreamSnapshotRepository := postgres.NewSubmissionStreamSnapshotRepository(db)
+	submissionStreamSnapshotRepository := container.ProvideSubmissionStreamSnapshotRepository(db)
 	sseConfig, err := container.ProvideSSEConfig(cfg)
 	if err != nil {
 		return nil, err
