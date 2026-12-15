@@ -166,7 +166,7 @@ def quiesce(request=api, *, timeout=120, pause=time.sleep, notification=False,
 SCOPED_GOOSE = r"""
 export PGHOST=postgres.astracode-app.svc PGPORT=5432 PGCONNECT_TIMEOUT=5
 export PGSSLMODE=verify-full PGSSLROOTCERT=/run/astra/pg-ca/ca.crt
-case "$(cat /migrations/release.version)" in 3|4|5) ;; *) exit 1 ;; esac
+case "$(cat /migrations/release.version)" in 3|4|5|6) ;; *) exit 1 ;; esac
 [ -r "$PGSSLROOTCERT" ]
 cd /migrations
 sha256sum -c sha256sums

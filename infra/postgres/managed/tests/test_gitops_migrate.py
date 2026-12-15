@@ -445,10 +445,14 @@ class ScopedCoordinator(unittest.TestCase):
             lambda: datetime.now(timezone.utc) + timedelta(seconds=20),
             session=self.session, owners=owners, before_migrate=self.before, **kwargs)
 
-    def learning_fixture(self, version, *statuses):
+    def learning_fixture(self, version, *statuses, premium=False):
         self.operation["contract_version"] = 5
         self.practice_states = iter(statuses)
-        for owner, target in (("contest", 2), ("learning", 2), ("submission", 3)):
+        inventory = {"contest": 2, "learning": 2, "submission": 3}
+        if premium:
+            self.operation["contract_version"] = 6
+            inventory.update(problem=12, submission=4)
+        for owner, target in inventory.items():
             self.targets[owner] = self.versions[owner] = target
             (self.package / owner).mkdir(exist_ok=True)
             (self.package / (owner + ".version")).write_text(str(target))
@@ -459,6 +463,31 @@ class ScopedCoordinator(unittest.TestCase):
                     path.write_text("-- fixture\n")
                     self.files[str(path.relative_to(self.package))] = hashlib.sha256(path.read_bytes()).hexdigest()
         self.versions["submission"] = version
+
+    def test_premium_upgrade_from_adopted_registry(self):
+        self.learning_fixture(3, "ready", "ready", "ready", premium=True)
+        self.versions["problem"] = 10
+        self.invoke(("problem", "submission", "learning"))
+        self.assertIn(("goose", ("problem", "submission")), self.events)
+
+    def test_premium_legacy_before_quiescence_rejected(self):
+        self.learning_fixture(3, "legacy", premium=True)
+        with self.assertRaisesRegex(GateError, "v5 Practice"):
+            self.invoke(("problem", "submission", "learning"))
+        self.assertFalse(any(e[0] in ("quiesce", "goose") for e in self.events))
+
+    def test_premium_rechecks_after_quiescence(self):
+        for status in ("legacy", "busy"):
+            with self.subTest(status=status):
+                self.learning_fixture(3, "ready", status, premium=True)
+                with self.assertRaisesRegex(GateError, "drain"):
+                    self.invoke(("problem", "submission", "learning"))
+                self.assertFalse(any(e[0] == "goose" or "prepare(" in str(e) for e in self.events))
+
+    def test_premium_restart_without_schema_change(self):
+        self.learning_fixture(4, "busy", premium=True)
+        self.invoke(("problem", "submission", "learning"))
+        self.assertFalse(any(e[0] in ("quiesce", "goose") for e in self.events))
 
     def test_learning_restart_after_goose_before_registry(self):
         self.learning_fixture(3, "legacy", "legacy", "ready")

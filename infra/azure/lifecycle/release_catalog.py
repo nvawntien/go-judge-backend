@@ -20,6 +20,7 @@ WORKLOADS = (
 ARTIFACT = "application/vnd.astracode.release.v1+json"
 ARTIFACT_V2 = "application/vnd.astracode.release.v2+json"
 ARTIFACT_V3 = "application/vnd.astracode.release.v3+json"
+ARTIFACT_V6 = "application/vnd.astracode.release.v6+json"
 ARTIFACT_V5 = "application/vnd.astracode.release.v5+json"
 ARTIFACT_V4 = "application/vnd.astracode.release.v4+json"
 MONITORING = {"alloy", "victorialogs", "prometheus", "grafana"}
@@ -30,6 +31,9 @@ def digest(data):
 
 
 def require_reader(media_type):
+    if media_type == ARTIFACT_V6:
+        from reader_capabilities import require_v6
+        return require_v6()
     if media_type == ARTIFACT_V5:
         from reader_capabilities import require_v5
         return require_v5()
@@ -72,7 +76,7 @@ class Catalog:
             raise RecoveryRequired("release manifest digest differs")
         oci = json.loads(manifest)
         media_type = oci.get("artifactType")
-        if not isinstance(media_type, str) or media_type not in {ARTIFACT, ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5}:
+        if not isinstance(media_type, str) or media_type not in {ARTIFACT, ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6}:
             raise RecoveryRequired("unsupported release descriptor")
         if (
             oci["schemaVersion"] != 2

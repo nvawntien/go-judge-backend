@@ -28,3 +28,8 @@
 - [ ] 6.3 Verify secondary access, immutable practice classification and credit before removing the owning DSA-only storage restrictions.
 - [x] 6.4 NON-BREAKING Quiz draft track selection. Verify DSA compatibility, explicit Premium access at write time, immutable revision binding, claim and decision integrity, and authorized delivery of practice credit.
 - [x] 6.5 NON-BREAKING staff authoring of Premium Problems. Validate locked mutation and package access, protect privileged fields and preserve prior DSA workflows.
+
+## 7. Managed practice storage
+- [x] 7.1 Package the NON-BREAKING v6 release with exact Problem 12 and Submission 4 inventories. Preserve historical v5 receipts, owners and reader checks.
+- [ ] 7.2 Exercise the fenced upgrade from drained v5 with current Practice History mappings. Refuse unknown histories, incompatible profiles and legacy mappings.
+- [ ] 7.3 Verify compatible published images, activation, authenticated practice and post-refresh denial on S2 before archival.

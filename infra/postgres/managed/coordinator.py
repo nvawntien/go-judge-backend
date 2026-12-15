@@ -295,16 +295,25 @@ def reconcile(
             sessions[owner] = conn
             before[owner] = conn.inspect(prefixes[owner])
             conn.verify_files(by_owner[owner], before[owner])
-        practice = profiles.version(operation) == 5 and "submission" in sessions
+        profile = profiles.version(operation)
+        practice = profile in (5, 6) and "submission" in sessions
         def practice_status():
             status = sessions["submission"].query("SELECT astra_control.practice_status()")
             if status not in ("ready", "legacy", "busy"):
                 raise GateError("incompatible or undrained retained verdict registry")
             return status
 
+        if profile == 6 and practice:
+            if (not scoped or set(sessions) != {"problem", "submission", "learning"}
+                    or before["problem"] not in (10, 11, 12) or before["submission"] not in (3, 4)
+                    or before["learning"] != 2
+                    or targets != {"problem": 12, "submission": 4, "learning": 2}
+                    or practice_status() == "legacy"):
+                raise GateError("Premium requires the scoped v5 Practice History baseline")
+
         # A process can die between the two durable owner transactions.
         # The ledger alone cannot prove registry adoption.
-        transition = practice and before["submission"] == 3 and practice_status() == "legacy"
+        transition = profile == 5 and practice and before["submission"] == 3 and practice_status() == "legacy"
         if recovery:
             # A protected recovery names the interrupted operation and the
             # expected live prefixes. Check all owners before clearing any.
@@ -342,7 +351,7 @@ def reconcile(
             assert_lease()
             before_migrate(changed, dict(before), dict(targets))
             assert_lease()
-        if practice and practice_status() == "busy":
+        if practice and practice_status() not in (("ready",) if profile == 6 else ("ready", "legacy")):
             raise GateError("drain attempts, jobs and verdicts before migration")
         passwords = {}
         prepared = []
