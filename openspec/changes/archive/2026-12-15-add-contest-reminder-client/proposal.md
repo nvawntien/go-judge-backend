@@ -27,7 +27,7 @@ None.
 
 ## Impact
 
-NON-BREAKING new Notification contracts; existing Auth public behavior, accepted events/ADRs and Submission SSE remain unchanged. See the permanent [program/ownership ledger](../../../docs/architecture/notification/program.md), [contracts](../../../docs/architecture/contracts/notification/README.md) and [onboarding](../../../docs/architecture/notification/onboarding.md). No runtime files or migrations are implemented by this proposal.
+NON-BREAKING new Notification contracts; existing Auth public behavior, accepted events/ADRs and Submission SSE remain unchanged. See the permanent [program/ownership ledger](../../../../docs/architecture/notification/program.md), [contracts](../../../../docs/architecture/contracts/notification/README.md) and [onboarding](../../../../docs/architecture/notification/onboarding.md). No runtime files or migrations are implemented by this proposal.
 
 
 ## Approved proposal branch and review boundary

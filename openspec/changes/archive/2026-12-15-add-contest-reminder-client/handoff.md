@@ -18,7 +18,7 @@ Unknown timestamps are separate from on-time commits. Email remains independent.
 
 ## Ownership and RPCs
 
-- **Notification / M1-10** owns event intake, logical aliases, independent in-app and email obligations, durable attempt binding and fence/CAS, the private client, inbox/evidence commits and same-attempt recovery. Notification owns its database and the effect. [Notification persistence](../../../docs/architecture/notification/persistence.md)
+- **Notification / M1-10** owns event intake, logical aliases, independent in-app and email obligations, durable attempt binding and fence/CAS, the private client, inbox/evidence commits and same-attempt recovery. Notification owns its database and the effect. [Notification persistence](../../../../docs/architecture/notification/persistence.md)
 - **Contest / M2-01** owns confirmed schedules, registration eligibility, reminder identity, scheduling and atomic publications, plus serialization of grants, seals and outcomes in its own database. Full M2-01 retains M1-03 and M1-10 as prerequisites. The bounded Contest source exception covers the transport-independent dependency. [Contest design at `fce236d5`](https://github.com/nvawntien/astracode/blob/fce236d58410331e8bb950add1aa9fac1f44b7b8/openspec/changes/add-contests/design.md)
 
 | Private RPC | Required behavior |
@@ -27,7 +27,7 @@ Unknown timestamps are separate from on-time commits. Email remains independent.
 | `ResolveReminderAttempt` (`Resolve`) | `OBSERVE` recovers stored state or returns uncertainty. `SEAL_NO_GRANT` serializes with Authorize and returns a winning grant or terminal no-grant evidence. After a lost seal reply, one bounded same-binding observation may return unresolved state. |
 | `RecordReminderAttemptOutcome` (`RecordOutcome`) | Report the exact durable local outcome for the bound grant. Identical replay returns the same stored state and outcome revision. Recover a lost report with same-attempt Resolve. Conflicting evidence preserves the stored result. |
 
-Every operation validates the full contest/revision/recipient/reminder/kind/delivery/attempt/channel/fence/predecessor binding and the immutable start, including native nanoseconds. Decision and outcome revisions are independent. Use the approved 2s per call, 5s operation and at most three-call bounds, shortened by applicable deadlines. Recovery after expiry is read-only or reports existing evidence. [Accepted ADR-0014](../../../docs/architecture/adr/0014-contest-reminder-authorization.md) · [Review evidence](../../../docs/architecture/adr/0014-review-evidence.md) · [Acceptance closeout](../../../docs/architecture/adr/0014-acceptance-closeout.md)
+Every operation validates the full contest/revision/recipient/reminder/kind/delivery/attempt/channel/fence/predecessor binding and the immutable start, including native nanoseconds. Decision and outcome revisions are independent. Use the approved 2s per call, 5s operation and at most three-call bounds, shortened by applicable deadlines. Recovery after expiry is read-only or reports existing evidence. [Accepted ADR-0014](../../../../docs/architecture/adr/0014-contest-reminder-authorization.md) · [Review evidence](../../../../docs/architecture/adr/0014-review-evidence.md) · [Acceptance closeout](../../../../docs/architecture/adr/0014-acceptance-closeout.md)
 
 ## r2 candidate and existing evidence
 
@@ -36,7 +36,7 @@ Every operation validates the full contest/revision/recipient/reminder/kind/deli
 | [r2 candidate proto](contracts/reminder-authorization-r2.candidate.proto) | `08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383` |
 | [Conformance vectors](contracts/reminder-authorization-r2.conformance.json) | `ade651648f55c8865851b011e2ede6c4347f8de4b73337134f9beeaa5b461f34` |
 
-The vectors cover 32 scenarios for each channel. r2 appends immutable `starts_at` at binding field 11 and categories 9–11 for eligibility uncertainty, trigger pending and retry blocked. Each category is valid only for nonterminal deferral. A positive retry hint is advisory and must satisfy `observed_at < retry_after < starts_at`. The historical candidate remains at SHA256 `5c1cf02c806223102bd6d774dd823e2dfb3f2e5e50f8e6aa4523f3c40e1dc453`. The [contract registry](../../../docs/architecture/contracts/notification/contract-sets.json) records the approved protocol scope.
+The vectors cover 32 scenarios for each channel. r2 appends immutable `starts_at` at binding field 11 and categories 9–11 for eligibility uncertainty, trigger pending and retry blocked. Each category is valid only for nonterminal deferral. A positive retry hint is advisory and must satisfy `observed_at < retry_after < starts_at`. The historical candidate remains at SHA256 `5c1cf02c806223102bd6d774dd823e2dfb3f2e5e50f8e6aa4523f3c40e1dc453`. The [contract registry](../../../../docs/architecture/contracts/notification/contract-sets.json) records the approved protocol scope.
 
 ## Joint acceptance checklist
 

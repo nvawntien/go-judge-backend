@@ -830,7 +830,7 @@
         "gate2": null,
         "ci": null,
         "merge": null,
-        "staging": null,
+        "staging": "s2-259-reminder",
         "archive": null,
         "apply_authorization": null,
         "archive_authorization": null
@@ -1018,7 +1018,7 @@
           "id": "S05",
           "title": "Publish refactor evidence and normal lifecycle gates",
           "owned_files": "own docs/progress/PR",
-          "acceptance": "Pre-merge: S01–S04 acceptance, focused corrections independently re-reviewed, pkg/Auth regressions/race/vet/quick/full/exact-head CI, genuine technical PASS and Auth-owner implementation acceptance. Gate2, protected merge, authorized staging/archive and postmerge remain separately mandatory lifecycle receipts",
+          "acceptance": "Pre-merge: S01\u2013S04 acceptance, focused corrections independently re-reviewed, pkg/Auth regressions/race/vet/quick/full/exact-head CI, genuine technical PASS and Auth-owner implementation acceptance. Gate2, protected merge, authorized staging/archive and postmerge remain separately mandatory lifecycle receipts",
           "parent_cards": [
             "T08"
           ]
@@ -2108,6 +2108,24 @@
       "artifact_hashes": {
         "@notification-rest": "06e49b5dc1fbf6ae1101dacc4bf6d9924940ff125eeed5443b1e0eb1844073e9"
       }
+    },
+    "s2-259-reminder": {
+      "kind": "staging",
+      "subject_sha": "a9dd57a307fcbe0184373f92d1a8ccf5db9d3fd4",
+      "change_id": "add-contest-reminder-client",
+      "reference": "openspec/changes/archive/2026-12-15-add-contests/progress.md",
+      "verified_at": "2026-12-15T14:56:23Z",
+      "verified_by": "Contest S2 operator",
+      "verification_method": "owner_verified_artifact",
+      "scope": "One synthetic reminder through Inbox and the isolated SMTP relay on the corrected release. Retain original indeterminate outcomes without replay.",
+      "result": "passed",
+      "covered_merge_sha": "a9dd57a307fcbe0184373f92d1a8ccf5db9d3fd4",
+      "release_sha": "a9dd57a307fcbe0184373f92d1a8ccf5db9d3fd4",
+      "authorization_ref": "Owner-approved separate S2 reminder verification following #258",
+      "scenario_refs": [
+        "NC-08",
+        "https://github.com/nvawntien/astracode/commit/209ea77f2382f1d9ae60c4e32d589c875c9463a5"
+      ]
     }
   },
   "adrs": {
