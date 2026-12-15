@@ -56,7 +56,7 @@ func main() {
 		}
 		defer stop()
 	}
-	stopRatings, err := container.ServeRatingAccounts(cfg.Database)
+	stopRatings, err := container.ServeRatingAccounts(cfg.Database, app.RankingDirectory)
 	if err != nil {
 		bootstrap.Fatal("Rating accounts unavailable")
 	}

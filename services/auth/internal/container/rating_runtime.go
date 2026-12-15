@@ -14,8 +14,12 @@ import (
 	"os"
 )
 
-func ServeRatingAccounts(cfg config.DatabaseConfig) (func(), error) {
+func ServeRatingAccounts(cfg config.DatabaseConfig, directory *in.RankingDirectory) (func(), error) {
 	addr := os.Getenv("AUTH_RATING_LISTEN")
+	learning := os.Getenv("AUTH_RANKING_LEARNING_URI")
+	if learning != "" && (addr == "" || directory == nil || learning == os.Getenv("AUTH_RATING_CONTEST_URI")) {
+		return nil, errors.New("invalid ranking directory identities")
+	}
 	if addr == "" {
 		return func() {}, nil
 	}
@@ -43,7 +47,15 @@ func ServeRatingAccounts(cfg config.DatabaseConfig) (func(), error) {
 		pool.Close()
 		return nil, err
 	}
-	stop, err := shared.ServeWorkload(addr, os.Getenv("AUTH_STATEMENT_TLS_DIR"), map[string]string{pb.RatingAccounts_Visible_FullMethodName: caller, pb.RatingAccounts_Snapshot_FullMethodName: caller}, func(reg grpc.ServiceRegistrar) {
+	acl := map[string]string{pb.RatingAccounts_Visible_FullMethodName: caller, pb.RatingAccounts_Snapshot_FullMethodName: caller}
+	if learning != "" {
+		acl[pb.RankingDirectory_ContestHandles_FullMethodName] = caller
+		acl[pb.RankingDirectory_LearningHandles_FullMethodName] = learning
+	}
+	stop, err := shared.ServeWorkload(addr, os.Getenv("AUTH_STATEMENT_TLS_DIR"), acl, func(reg grpc.ServiceRegistrar) {
+		if learning != "" {
+			pb.RegisterRankingDirectoryServer(reg, directory)
+		}
 		pb.RegisterRatingAccountsServer(reg, &in.RatingAccounts{Visibility: user.NewAccountVisibility(current), History: user.NewRatingAccountSnapshots(snapshots)})
 	})
 	if err != nil {

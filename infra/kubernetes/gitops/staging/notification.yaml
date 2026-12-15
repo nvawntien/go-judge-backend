@@ -107,7 +107,7 @@ spec:
         - /app/notification
         env:
         - name: NOTIFICATION_SCHEMA_VERSION
-          value: '6'
+          value: '7'
         - name: NOTIFICATION_ENABLE_REMINDER_INTAKE
           value: 'true'
         - name: NOTIFICATION_ENABLE_INAPP_REPORTS
@@ -190,7 +190,9 @@ spec:
             secretKeyRef:
               key: NOTIFICATION_REDIS_URL
               name: notification-service-runtime
-        image: ghcr.io/nvawntien/astracode/notification-service@sha256:3537fde6bdac48a98a8fa7ec75ca8588e1c36f694b2cd80f743587b4a7143771
+        - name: NOTIFICATION_ENABLE_FOLLOW
+          value: 'true'
+        image: ghcr.io/nvawntien/astracode/notification-service@sha256:573b9c3c7754a119036d051e386fa74ca3a54dd02d6f781d4321cd7d1eb569ba
         livenessProbe:
           exec:
             command:
@@ -532,7 +534,7 @@ template:
       - /app/notification
       env:
       - name: NOTIFICATION_SCHEMA_VERSION
-        value: '6'
+        value: '7'
       - name: NOTIFICATION_ENABLE_REMINDER_INTAKE
         value: 'true'
       - name: NOTIFICATION_ENABLE_INAPP_REPORTS
@@ -615,7 +617,9 @@ template:
           secretKeyRef:
             key: NOTIFICATION_REDIS_URL
             name: notification-service-runtime
-      image: ghcr.io/nvawntien/astracode/notification-service@sha256:3537fde6bdac48a98a8fa7ec75ca8588e1c36f694b2cd80f743587b4a7143771
+      - name: NOTIFICATION_ENABLE_FOLLOW
+        value: 'true'
+      image: ghcr.io/nvawntien/astracode/notification-service@sha256:573b9c3c7754a119036d051e386fa74ca3a54dd02d6f781d4321cd7d1eb569ba
       livenessProbe:
         exec:
           command:
@@ -783,17 +787,17 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: source
-              name: notification-native-release-dbb8tm69g9
+              name: notification-native-release-tfgbmf828m
         - name: PYTHONDONTWRITEBYTECODE
           value: '1'
         - name: ASTRA_RELEASE_FORMAT
           valueFrom:
             configMapKeyRef:
               key: release_format
-              name: notification-native-release-dbb8tm69g9
+              name: notification-native-release-tfgbmf828m
         - name: ASTRA_MIGRATION_SCOPE
           value: notification
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:56c4eb1397f07fd99a752b4a0a8db8e968df2cedadbef3582d0eb36a4835b7db
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
         name: migrate
         resources:
           limits:
@@ -911,17 +915,17 @@ template:
         valueFrom:
           configMapKeyRef:
             key: source
-            name: notification-native-release-dbb8tm69g9
+            name: notification-native-release-tfgbmf828m
       - name: PYTHONDONTWRITEBYTECODE
         value: '1'
       - name: ASTRA_RELEASE_FORMAT
         valueFrom:
           configMapKeyRef:
             key: release_format
-            name: notification-native-release-dbb8tm69g9
+            name: notification-native-release-tfgbmf828m
       - name: ASTRA_MIGRATION_SCOPE
         value: notification
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:56c4eb1397f07fd99a752b4a0a8db8e968df2cedadbef3582d0eb36a4835b7db
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
       name: migrate
       resources:
         limits:
@@ -1157,9 +1161,9 @@ spec:
 ---
 apiVersion: v1
 data:
-  bundle: sha256:7aa619ee621e9a8ea4b3f134a205a1ba294969a1586d8ce9dedf3d3d824094fb
-  release_format: application/vnd.astracode.release.v7+json
-  source: 431a67e9174e048568402dcf2a8625b648c4a94e
+  bundle: sha256:61cb719cc682d9b176cea528dd280d26ccc4472d201d14339f85d8ffeca67525
+  release_format: application/vnd.astracode.release.v8+json
+  source: aa6af2f74cfaaa7b99f8c28dcf35834cfaf5fd36
 immutable: true
 kind: ConfigMap
 metadata:
@@ -1168,5 +1172,5 @@ metadata:
     argocd.argoproj.io/sync-wave: '-5'
   labels:
     astracode.io/environment: s2
-  name: notification-native-release-dbb8tm69g9
+  name: notification-native-release-tfgbmf828m
   namespace: astracode-app
