@@ -1,3 +1,6 @@
+## Purpose
+Provide moderated knowledge sharing with entitlement checks, public teasers and preference-aware community notifications.
+
 ## ADDED Requirements
 
 ### Requirement: Moderated publication
