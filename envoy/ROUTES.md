@@ -69,6 +69,7 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | POST | `/api/v1/submissions/{submission_id}/events/ticket` | submission-service | Required | Authenticated; problem access / submission ownership checked by use case | None | 3s |  |
 | GET | `/api/v1/submissions/{submission_id}` | submission-service | Required | Authenticated; problem access / submission ownership checked by use case | None | 3s |  |
 | GET | `/api/v1/me/submissions` | submission-service | Required | Authenticated; problem access / submission ownership checked by use case | page, limit, status, language, problem_id | 3s |  |
+| GET | `/api/v1/me/problem-leaderboard` | submission-service | Required | Full practice access, own comparison | problem_id, language, submission_id | 5s |  |
 | GET | `/api/v1/me/profile-stats` | submission-service | Required | Authenticated; problem access / submission ownership checked by use case | None | 3s |  |
 | GET | `/api/v1/admin/submissions` | submission-service | Required | Moderator/Admin | page, limit, status, language, problem_id, user_id | 3s |  |
 | GET | `/api/v1/admin/submissions/{submission_id}` | submission-service | Required | Moderator/Admin | None | 3s |  |

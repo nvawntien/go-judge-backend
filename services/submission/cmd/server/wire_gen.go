@@ -17,7 +17,7 @@ import (
 	"go-judge-system/services/submission/internal/adapter/inbound/http"
 	"go-judge-system/services/submission/internal/adapter/inbound/http/handler"
 	admin2 "go-judge-system/services/submission/internal/adapter/inbound/http/handler/admin"
-	"go-judge-system/services/submission/internal/adapter/inbound/http/handler/user"
+	user2 "go-judge-system/services/submission/internal/adapter/inbound/http/handler/user"
 	kafka2 "go-judge-system/services/submission/internal/adapter/inbound/kafka"
 	"go-judge-system/services/submission/internal/adapter/outbound/cooldown"
 	"go-judge-system/services/submission/internal/adapter/outbound/id"
@@ -26,7 +26,7 @@ import (
 	"go-judge-system/services/submission/internal/adapter/outbound/persistence/postgres"
 	"go-judge-system/services/submission/internal/adapter/outbound/stream"
 	"go-judge-system/services/submission/internal/application/usecase/admin"
-	user2 "go-judge-system/services/submission/internal/application/usecase/user"
+	"go-judge-system/services/submission/internal/application/usecase/user"
 	"go-judge-system/services/submission/internal/container"
 )
 
@@ -38,12 +38,6 @@ func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	if err != nil {
 		return nil, err
 	}
-	submissionRepository := container.ProvideSubmissionRepository(db)
-	transactionManager := postgres.NewTransactionManager(db)
-	outboxRepository := postgres.NewOutboxRepository(db)
-	kafkaConfig := cfg.Kafka
-	judgePublisher := judge.NewOutboxJudgePublisher(outboxRepository, kafkaConfig)
-	attemptIDGenerator := id.NewUUIDAttemptIDGenerator()
 	problemGRPCConfig, err := container.ProvideProblemGRPCConfig(cfg)
 	if err != nil {
 		return nil, err
@@ -59,6 +53,25 @@ func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	}
 	problemServiceClient := container.ProvideProblemServiceClient(clientConn)
 	problemReader := container.ProvideGRPCProblemReader(problemServiceClient, problemGRPCConfig)
+	authGRPCConfig, err := container.ProvideAuthGRPCConfig(cfg)
+	if err != nil {
+		return nil, err
+	}
+	authClientConn, err := container.ProvideAuthClientConn(authGRPCConfig, zapLogger, registry)
+	if err != nil {
+		return nil, err
+	}
+	publicUserServiceClient := container.ProvidePublicUserServiceClient(authClientConn)
+	publicHandles := container.ProvidePublicHandles(publicUserServiceClient, authGRPCConfig)
+	leaderboardReader := postgres.NewLeaderboardReader(db)
+	leaderboard := user.NewLeaderboard(problemReader, publicHandles, leaderboardReader)
+	leaderboardHandler := user2.NewLeaderboardHandler(leaderboard)
+	submissionRepository := container.ProvideSubmissionRepository(db)
+	transactionManager := postgres.NewTransactionManager(db)
+	outboxRepository := postgres.NewOutboxRepository(db)
+	kafkaConfig := cfg.Kafka
+	judgePublisher := judge.NewOutboxJudgePublisher(outboxRepository, kafkaConfig)
+	attemptIDGenerator := id.NewUUIDAttemptIDGenerator()
 	redisConfig := cfg.Redis
 	client, err := cache.ConnectRedis(redisConfig)
 	if err != nil {
@@ -71,7 +84,7 @@ func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	}
 	submissionAttemptRepository := postgres.NewSubmissionAttemptRepository(db)
 	createSubmissionUseCase := container.ProvideCreateSubmissionUseCase(submissionRepository, transactionManager, judgePublisher, attemptIDGenerator, problemReader, submissionCooldown, zapLogger, submissionAttemptRepository)
-	createSubmissionHandler := user.NewCreateSubmissionHandler(createSubmissionUseCase)
+	createSubmissionHandler := user2.NewCreateSubmissionHandler(createSubmissionUseCase)
 	judgeGRPCConfig, err := container.ProvideJudgeGRPCConfig(cfg)
 	if err != nil {
 		return nil, err
@@ -83,39 +96,30 @@ func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	judgeServiceClient := container.ProvideJudgeServiceClient(judgeClientConn)
 	judgeRunner := judge.NewGRPCRunner(judgeServiceClient)
 	runCodeLimits := container.ProvideRunCodeLimits(cfg)
-	runCodeUseCase := user2.NewRunCodeUseCase(problemReader, judgeRunner, runCodeLimits)
-	runCodeHandler := user.NewRunCodeHandler(runCodeUseCase)
+	runCodeUseCase := user.NewRunCodeUseCase(problemReader, judgeRunner, runCodeLimits)
+	runCodeHandler := user2.NewRunCodeHandler(runCodeUseCase)
 	currentSubmissionDetailRepository := postgres.NewCurrentSubmissionDetailRepository(db)
-	getSubmissionUseCase := user2.NewGetSubmissionUseCase(currentSubmissionDetailRepository)
-	getSubmissionHandler := user.NewGetSubmissionHandler(getSubmissionUseCase)
-	listMySubmissionsUseCase := user2.NewListMySubmissionsUseCase(submissionRepository)
-	listMySubmissionsHandler := user.NewListMySubmissionsHandler(listMySubmissionsUseCase)
+	getSubmissionUseCase := user.NewGetSubmissionUseCase(currentSubmissionDetailRepository)
+	getSubmissionHandler := user2.NewGetSubmissionHandler(getSubmissionUseCase)
+	listMySubmissionsUseCase := user.NewListMySubmissionsUseCase(submissionRepository)
+	listMySubmissionsHandler := user2.NewListMySubmissionsHandler(listMySubmissionsUseCase)
 	profileStatsRepository := postgres.NewProfileStatsRepository(db)
-	getMyProfileStatsUseCase := user2.NewGetMyProfileStatsUseCase(profileStatsRepository)
-	getMyProfileStatsHandler := user.NewGetMyProfileStatsHandler(getMyProfileStatsUseCase)
-	authGRPCConfig, err := container.ProvideAuthGRPCConfig(cfg)
-	if err != nil {
-		return nil, err
-	}
-	authClientConn, err := container.ProvideAuthClientConn(authGRPCConfig, zapLogger, registry)
-	if err != nil {
-		return nil, err
-	}
-	publicUserServiceClient := container.ProvidePublicUserServiceClient(authClientConn)
+	getMyProfileStatsUseCase := user.NewGetMyProfileStatsUseCase(profileStatsRepository)
+	getMyProfileStatsHandler := user2.NewGetMyProfileStatsHandler(getMyProfileStatsUseCase)
 	publicUserResolver := container.ProvideGRPCPublicUserResolver(publicUserServiceClient, authGRPCConfig)
-	getPublicProfileStatsUseCase := user2.NewGetPublicProfileStatsUseCase(publicUserResolver, profileStatsRepository)
-	getPublicProfileStatsHandler := user.NewGetPublicProfileStatsHandler(getPublicProfileStatsUseCase)
+	getPublicProfileStatsUseCase := user.NewGetPublicProfileStatsUseCase(publicUserResolver, profileStatsRepository)
+	getPublicProfileStatsHandler := user2.NewGetPublicProfileStatsHandler(getPublicProfileStatsUseCase)
 	submissionStreamSnapshotRepository := container.ProvideSubmissionStreamSnapshotRepository(db)
 	sseConfig, err := container.ProvideSSEConfig(cfg)
 	if err != nil {
 		return nil, err
 	}
 	submissionStreamTicketService := stream.NewHMACSubmissionStreamTicketService(sseConfig)
-	issueSubmissionStreamTicketUseCase := user2.NewIssueSubmissionStreamTicketUseCase(submissionStreamSnapshotRepository, submissionStreamTicketService)
-	issueSubmissionStreamTicketHandler := user.NewIssueSubmissionStreamTicketHandler(issueSubmissionStreamTicketUseCase)
+	issueSubmissionStreamTicketUseCase := user.NewIssueSubmissionStreamTicketUseCase(submissionStreamSnapshotRepository, submissionStreamTicketService)
+	issueSubmissionStreamTicketHandler := user2.NewIssueSubmissionStreamTicketHandler(issueSubmissionStreamTicketUseCase)
 	submissionEventHub := stream.NewSubmissionEventHub()
-	submissionEventsHandler := user.NewSubmissionEventsHandler(submissionStreamSnapshotRepository, submissionStreamTicketService, submissionEventHub, sseConfig, zapLogger)
-	userHandler := handler.NewUserHandler(createSubmissionHandler, runCodeHandler, getSubmissionHandler, listMySubmissionsHandler, getMyProfileStatsHandler, getPublicProfileStatsHandler, issueSubmissionStreamTicketHandler, submissionEventsHandler)
+	submissionEventsHandler := user2.NewSubmissionEventsHandler(submissionStreamSnapshotRepository, submissionStreamTicketService, submissionEventHub, sseConfig, zapLogger)
+	userHandler := handler.NewUserHandler(leaderboardHandler, createSubmissionHandler, runCodeHandler, getSubmissionHandler, listMySubmissionsHandler, getMyProfileStatsHandler, getPublicProfileStatsHandler, issueSubmissionStreamTicketHandler, submissionEventsHandler)
 	listAdminSubmissionsUseCase := admin.NewListAdminSubmissionsUseCase(submissionRepository)
 	listSubmissionsHandler := admin2.NewListSubmissionsHandler(listAdminSubmissionsUseCase)
 	submissionResultRepository := postgres.NewSubmissionResultRepository(db)

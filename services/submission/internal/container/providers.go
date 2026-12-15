@@ -298,6 +298,10 @@ var OutboundProviderSet = wire.NewSet(
 	ProvideGRPCProblemReader,
 	submissioncooldown.NewRedisSubmissionCooldown,
 	ProvideGRPCPublicUserResolver,
+	ProvidePublicHandles,
+	postgres.NewLeaderboardReader,
+	userusecase.NewLeaderboard,
+	userhandler.NewLeaderboardHandler,
 	judgepublisher.NewGRPCRunner,
 	streamadapter.NewHMACSubmissionStreamTicketService,
 	streamadapter.NewSubmissionEventHub,
@@ -376,4 +380,8 @@ func ProvideSubmissionStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionS
 		return postgres.NewPracticeStreamSnapshotRepository(db)
 	}
 	return postgres.NewSubmissionStreamSnapshotRepository(db)
+}
+
+func ProvidePublicHandles(client authv1.PublicUserServiceClient, cfg config.AuthGRPCConfig) outbound.PublicHandles {
+	return authreader.NewPublicHandles(client, cfg.Timeout)
 }
