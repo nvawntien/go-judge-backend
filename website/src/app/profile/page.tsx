@@ -29,8 +29,10 @@ export default function ProfilePage() {
   const { user, loading: authLoading } = useAuth();
   const [breakdown, setBreakdown] = useState<{ owner: string; result?: ProfileBreakdown }>();
   const [reloadActivity, retryActivity] = useState(0);
+  const [showAttempts, setShowAttempts] = useState(false);
   const owner = user?.id;
   const activity = breakdown?.owner === owner ? breakdown?.result : undefined;
+  const calendar = showAttempts ? undefined : activity;
   useEffect(() => {
     if (!owner) return;
     const controller = new AbortController();
@@ -55,7 +57,7 @@ export default function ProfilePage() {
   }, [authLoading, user, router]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!owner) return;
     const controller = new AbortController();
     setStatsLoading(true);
     setStatsError(false);
@@ -65,10 +67,10 @@ export default function ProfilePage() {
       .catch(() => { if (!controller.signal.aborted) setStatsError(true); })
       .finally(() => { if (!controller.signal.aborted) setStatsLoading(false); });
     return () => controller.abort();
-  }, [user?.id, statsReload]);
+  }, [owner, statsReload]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!owner) return;
     const controller = new AbortController();
     setRecentLoading(true);
     setRecentError(false);
@@ -78,7 +80,7 @@ export default function ProfilePage() {
       .catch(() => { if (!controller.signal.aborted) setRecentError(true); })
       .finally(() => { if (!controller.signal.aborted) setRecentLoading(false); });
     return () => controller.abort();
-  }, [user?.id, recentReload]);
+  }, [owner, recentReload]);
 
   if (!user) return null;
 
@@ -119,10 +121,23 @@ export default function ProfilePage() {
           </section>
         )}
 
+        {activity && profileStats && !statsError && (
+          <label>
+            Activity calendar{' '}
+            <select
+              aria-label="Activity calendar"
+              value={showAttempts ? 'attempts' : 'learning'}
+              onChange={(event) => setShowAttempts(event.target.value === 'attempts')}
+            >
+              <option value="learning">Learning activity</option>
+              <option value="attempts">Submission attempts</option>
+            </select>
+          </label>
+        )}
         <div className="ac-profile-dashboard-grid">
           <div className="ac-profile-grid-module ac-profile-grid-activity">
-            {statsLoading ? <ActivityLoading /> : statsError || !profileStats ? null : <ProfileActivity stats={profileStats} learning={activity}
-              emptyCopy={activity ? 'No verified learning activity yet.' : undefined} />}
+            {statsLoading ? <ActivityLoading /> : statsError || !profileStats ? null : <ProfileActivity stats={profileStats} learning={calendar}
+              emptyCopy={calendar ? 'No verified learning activity yet.' : undefined} />}
           </div>
           <div className="ac-profile-grid-module ac-profile-grid-languages">
             {statsLoading ? <LanguageLoading /> : statsError || !profileStats ? null : <ProfileLanguages stats={profileStats} />}
