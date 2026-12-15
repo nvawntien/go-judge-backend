@@ -8,7 +8,7 @@ initdb -A trust --no-locale -E UTF8 -D "$base/data" >/dev/null
 pg_ctl -D "$base/data" -o "-k $base -c listen_addresses=''" -w start >/dev/null
 export PGHOST="$base"
 owners="auth problem submission notification"
-case "$(cat /migrations/release.version)" in 3) ;; 4) owners="$owners contest" ;; 9) owners="$owners contest learning discussion" ;; 5|6|7|8) owners="$owners contest learning" ;; *) exit 1 ;; esac
+case "$(cat /migrations/release.version)" in 3) ;; 4) owners="$owners contest" ;; 9|10) owners="$owners contest learning discussion" ;; 5|6|7|8) owners="$owners contest learning" ;; *) exit 1 ;; esac
 for owner in $owners; do
     PGDATABASE="${owner}_db"
     createdb "$PGDATABASE"

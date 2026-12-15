@@ -602,7 +602,7 @@ jobs:
           assert re.fullmatch('[a-f0-9]{40}',os.environ['SOURCE'])
           checks={k:v['result'] for k,v in json.loads(os.environ['RESULTS']).items()}
           assert set(checks.values())=={'success'}
-          Path('ci.json').write_text(json.dumps(dict(contract_version=9,source=os.environ['SOURCE'],run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],checks=checks,repository=os.environ['GITHUB_REPOSITORY'],run_url='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']+'/attempts/'+os.environ['GITHUB_RUN_ATTEMPT'])))
+          Path('ci.json').write_text(json.dumps(dict(contract_version=10,source=os.environ['SOURCE'],run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],checks=checks,repository=os.environ['GITHUB_REPOSITORY'],run_url='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']+'/attempts/'+os.environ['GITHUB_RUN_ATTEMPT'])))
           PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

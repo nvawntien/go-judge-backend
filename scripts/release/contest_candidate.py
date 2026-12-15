@@ -9,8 +9,9 @@ import tempfile
 
 import yaml
 
-from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS, V6_VERSIONS, V7_VERSIONS, V8_VERSIONS, V9_VERSIONS
+from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS, V6_VERSIONS, V7_VERSIONS, V8_VERSIONS, V9_VERSIONS, V10_VERSIONS
 
+REFERENCE_GATEWAY_SHA256 = "9a7e87364665b04d590a0333b7d82f8085b6655c6f39d5ab0fe05e377922ac2f"
 COMMUNITY_GATEWAY_SHA256 = "9d4690c9bca940254af0185a93d8938ee4ea298b00e9fa0ab24c924152da911d"
 SOCIAL_GATEWAY_SHA256 = "c24588984012e86e99f07dc297bc79b8bda1afe470a7292347698d69e11c1876"
 LEARNING_GATEWAY_SHA256 = "2e73a090aac748fc8e1dd42a5ff95b872413c33b336d2b4e17113ffb41340875"
@@ -27,7 +28,7 @@ def publication_inputs(package, root=ROOT, profile=4):
     import build
     import release_profile as profiles
 
-    versions = {4: VERSIONS, 5: V5_VERSIONS, 6: V6_VERSIONS, 7: V7_VERSIONS, 8: V8_VERSIONS, 9: V9_VERSIONS}[profile]
+    versions = {4: VERSIONS, 5: V5_VERSIONS, 6: V6_VERSIONS, 7: V7_VERSIONS, 8: V8_VERSIONS, 9: V9_VERSIONS, 10: V10_VERSIONS}[profile]
     if tuple(versions) != profiles.owners(profile) or (package / "release.version").read_text() != f"{profile}\n":
         raise ValueError("expected the selected migration inventory")
     files = {}
@@ -35,16 +36,18 @@ def publication_inputs(package, root=ROOT, profile=4):
     for owner, version in versions.items():
         directory = root / "services" / owner / "migrations"
         sql = list(directory.glob("*.sql"))
-        if profile in (5, 6, 7, 8, 9) and owner in ("learning","submission","problem"):
+        if profile in (5, 6, 7, 8, 9, 10) and owner in ("learning","submission","problem"):
             sql.extend((directory.parent / "migrations-learning").glob("*.sql"))
-        if profile in (7, 8, 9) and owner in ("problem", "learning"):
+        if profile in (7, 8, 9, 10) and owner in ("problem", "learning"):
             sql.extend((directory.parent / "migrations-gamification").glob("*.sql"))
-        if profile in (6, 7, 8, 9) and owner in ("problem", "submission"):
+        if profile in (6, 7, 8, 9, 10) and owner in ("problem", "submission"):
             sql.extend((directory.parent / "migrations-premium").glob("*.sql"))
-        if profile in (8, 9) and owner in ("auth", "notification", "contest"):
+        if profile in (8, 9, 10) and owner in ("auth", "notification", "contest"):
             extension = "migrations-focus" if owner == "contest" else "migrations-social"
             sql.extend((directory.parent / extension).glob("*.sql"))
-        if profile == 9 and owner == "notification":
+        if profile == 10 and owner == "problem":
+            sql.extend((directory.parent / "migrations-reference").glob("*.sql"))
+        if profile in (9, 10) and owner == "notification":
             sql.extend((directory.parent / "migrations-community").glob("*.sql"))
         if owner == "notification":
             sql.append(directory / "admission/00006_inapp_admission.sql")
@@ -75,9 +78,9 @@ def build_plan(root, defaults, profile=4):
 
     dockerfiles = dict(defaults)
     dockerfiles["contest-service"] = (".", "services/contest/Dockerfile")
-    if profile in (5, 6, 7, 8, 9):
+    if profile in (5, 6, 7, 8, 9, 10):
         dockerfiles["learning-service"] = (".", "services/learning/Dockerfile")
-    if profile == 9:
+    if profile in (9, 10):
         dockerfiles["discussion-service"] = (".", "services/discussion/Dockerfile")
     if set(dockerfiles) != profiles.applications(profile) | {"migrate", "grafana"}:
         raise ValueError("publisher build inventory differs")
@@ -87,8 +90,10 @@ def build_plan(root, defaults, profile=4):
         if not path.is_file() or path.is_symlink() or "contestdemo" in path.read_text():
             raise ValueError("unexpected build source for " + name)
         args = quiz.website_args("canonical", name, True)
-        if profile in (8, 9) and name == "website":
+        if profile in (8, 9, 10) and name == "website":
             args += ["--build-arg", "NEXT_PUBLIC_FOLLOW_ENABLED=true"]
+        if profile == 10 and name == "website":
+            args += ["--build-arg", "NEXT_PUBLIC_CODING_REFERENCE=true"]
         if name == "migrate":
             args = ["--build-arg", f"RELEASE_PROFILE={profile}"]
         if name == "contest-service":
@@ -97,18 +102,21 @@ def build_plan(root, defaults, profile=4):
     return images
 
 
-def render(root=ROOT, *, configured=None, source=None, learning=False, premium=False, activity=False, social=False, community=False):
+def render(root=ROOT, *, configured=None, source=None, learning=False, premium=False, activity=False, social=False, community=False, reference=False):
+    if reference and not community:
+        raise ValueError("Reference execution requires Community")
     parent = (configured or root) / "infra/kubernetes"
     with tempfile.TemporaryDirectory(dir=parent, prefix=".contest-render-") as tmp:
         candidate = Path(tmp)
         subprocess.run([sys.executable, str(root / "envoy/generate.py"), "--contest",
                         "--notifications", "--membership", "--quiz-moderation",
                         *(["--social", "--contest-focus", "--rankings"] if social else []),
+                        *(["--coding-reference"] if reference else []),
                         *(["--discussion"] if community else []),
                         *(["--learning"] if learning else []), "--output-dir", tmp], check=True)
         if source:
             path = candidate / "envoy.prod.yaml"
-            if hashlib.sha256(path.read_bytes()).hexdigest() != (COMMUNITY_GATEWAY_SHA256 if community else SOCIAL_GATEWAY_SHA256 if social else LEARNING_GATEWAY_SHA256 if learning else GATEWAY_SHA256):
+            if hashlib.sha256(path.read_bytes()).hexdigest() != (REFERENCE_GATEWAY_SHA256 if reference else COMMUNITY_GATEWAY_SHA256 if community else SOCIAL_GATEWAY_SHA256 if social else LEARNING_GATEWAY_SHA256 if learning else GATEWAY_SHA256):
                 raise ValueError("unreviewed Contest gateway")
             gateway = path.read_text().replace("environment: unknown", "environment: s2")
             path.write_text(gateway.replace("version: unknown", "version: sha-" + source))
@@ -146,6 +154,8 @@ configMapGenerator:
             if not social:
                 raise ValueError("Community requires Social")
             manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/community\nconfigMapGenerator:"))
+        if reference:
+            manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/coding-reference\nconfigMapGenerator:"))
         output = subprocess.check_output(["kustomize", "build", tmp], text=True)
         docs = {(o["kind"], o["metadata"]["name"]): o for o in yaml.safe_load_all(output)}
         for name in ("auth-service", "problem-service", "submission-service", "judge-worker",
@@ -165,6 +175,25 @@ configMapGenerator:
                 expected = ["3" if activity else "2"] if name == "learning-service" else (["true"] if activity else [])
                 if flags != expected:
                     raise ValueError("unexpected activity profile")
+            if name in ("judge-worker", "problem-service"):
+                worker = spec["containers"][0]
+                required = {"CODING_REFERENCE_ENABLED": "true"}
+                if name == "judge-worker":
+                    required.update(REFERENCE_PROBLEM_ADDRESS="problem-service.astracode-app.svc:9100",
+                                    REFERENCE_JUDGE_TLS_DIR="/run/astra/reference")
+                    mounts = [(c["name"], m["mountPath"], m.get("readOnly"))
+                              for c in spec["containers"] + spec.get("initContainers", [])
+                              for m in c.get("volumeMounts", []) if m["name"] == "reference-tls"]
+                    identities = [v["name"] for v in spec["volumes"]
+                                  if v.get("secret", {}).get("secretName") == "judge-reference-tls"]
+                    if (mounts != ([(name, "/run/astra/reference", True)] if reference else [])
+                            or identities != (["reference-tls"] if reference else [])):
+                        raise ValueError("unexpected Judge reference credential binding")
+                else:
+                    required["REFERENCE_JUDGE_URI"] = "spiffe://astracode/s2/judge"
+                for key, value in required.items():
+                    if [e.get("value") for e in worker["env"] if e["name"] == key] != ([value] if reference else []):
+                        raise ValueError("unexpected reference configuration for " + name)
             if social and name in ("auth-service", "notification-service", "contest-service", "learning-service"):
                 env = spec["containers"][0]["env"]
                 required = {
