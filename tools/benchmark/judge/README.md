@@ -4,6 +4,10 @@ See [benchmark methodology](METHODOLOGY.md) for the strict separation between
 compile overhead, Judge Core, pipeline terminal observations, E2E, and
 contestant CPU diagnostics.
 
+Expected launch demand and the proposed 1×/2×/5×/10× experiment families are defined in the
+[draft workload model](../../../docs/architecture/workload-capacity.md). Benchmark throughput measures the tested
+configuration; it does not establish user demand. Existing results retain their original workload and meaning.
+
 `judge-bench` is a controlled, external HTTP client for evaluating AstraCode's
 submission and Judge capacity. It uses already-issued cookie sessions only. It
 does not register users, automate password login, create accounts, access a

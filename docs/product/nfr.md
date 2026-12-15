@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | NFR |
-| Version | 0.2 (draft for team review) |
+| Version | 0.3 (workload assumptions approved; repository review pending) |
 | Status | Draft |
 | Owner | Infra/CI owner, with Orchestrator |
 | Location | `docs/product/nfr.md` |
@@ -34,8 +34,10 @@ Architecture documents and evidence folders referenced here may be planned; see 
 | Daily active users | ~300 |
 | Weekly contest participants | up to 200 concurrent |
 
-Conversion to request rates, peak factors and capacity is in `docs/architecture/workload-capacity.md`. The contest
-load profile used for testing is defined in NFR-C01.
+Weekly contests last 90 minutes and contain four DSA problems. Conversion to request rates, peak factors and
+capacity is in [the draft workload model](../architecture/workload-capacity.md). NFR-C01 defines representative
+launch demand as explicit planning hypotheses, not measured production behaviour. Capacity experiments separately
+use 1× launch, 2× headroom, 5× intermediate stress and 10× scalability analysis (NFR-C05).
 
 ### 1.2 Constraints that shape the targets
 
@@ -73,7 +75,7 @@ load profile used for testing is defined in NFR-C01.
 
 | ID | Requirement | Target | Verification | Priority | Related |
 |---|---|---|---|---|---|
-| NFR-C01 | The system handles the **contest load profile**: 200 concurrent participants; 5 submissions/s sustained for 5 minutes at contest start and end, ~2 submissions/s otherwise; custom runs at the rate defined in `workload-capacity.md`; leaderboard viewers polling or subscribed | NFR-P01–P04 met; error rate ≤ 1%; no lost submissions | k6 contest scenario on a production-sized environment; results in `docs/evidence/load-tests/` | Must | F-09, UC-04 |
+| NFR-C01 | The system handles the **1× contest load profile**: 200 concurrent participants, four DSA problems, 90 minutes; official contest submissions at 0.1/s for the first 5 minutes, 0.25/s for the following 80 minutes and 0.5/s for the final 5 minutes, with one 2/s burst lasting 10 seconds replacing final-window baseline arrivals (1,395 submissions, about 7 per participant). These are planning hypotheses. Include background practice, separate custom-run traffic and leaderboard polling or SSE viewers from [workload-capacity.md](../architecture/workload-capacity.md) | NFR-P01–P04 met; error rate ≤ 1%; no lost submissions | k6 mixed-workload 1× contest scenario on a production-sized environment; report each phase, short burst and recovery separately; results in `docs/evidence/load-tests/` | Must | F-09, UC-04 |
 | NFR-C02 | Judge throughput scales horizontally: adding judge workers increases verdict throughput | Doubling workers ≥ 1.6× throughput on the contest profile | Load test at 1× and 2× workers | Must | F-09 |
 | NFR-C03 | Judge scaling is driven by queue backlog, not CPU | Scaling rule/runbook uses consumer lag; documented threshold | Review of `reliability-observability.md`; load test shows lag recovery | Should | — |
 | NFR-C04 | Application services are stateless: any replica can serve any request, including live updates | Live updates work with ≥ 2 replicas of the serving service | Integration test with 2 replicas | Should | F-09, F-21 |
