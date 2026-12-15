@@ -25,6 +25,8 @@ COPY services/notification/migrations/admission/00006_inapp_admission.sql /candi
 COPY services/learning/migrations/*.sql services/learning/migrations-learning/*.sql /candidate/learning/
 COPY services/problem/migrations-learning/00010_practice.sql /candidate/problem/
 COPY services/submission/migrations-learning/00003_practice.sql /candidate/submission/
+COPY services/discussion/migrations/*.sql /candidate/discussion/
+COPY services/notification/migrations-community/*.sql /candidate/community/
 COPY services/auth/migrations-social/*.sql /candidate/social/auth/
 COPY services/notification/migrations-social/*.sql /candidate/social/notification/
 COPY services/contest/migrations-focus/*.sql /candidate/social/contest/
@@ -34,12 +36,13 @@ COPY services/problem/migrations-premium/*.sql /candidate/premium/problem/
 COPY services/submission/migrations-premium/*.sql /candidate/premium/submission/
 WORKDIR /migrations
 RUN set -eu; owners="auth problem submission notification"; \
-    case "$RELEASE_PROFILE" in 3) ;; 4|5|6|7|8) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
+    case "$RELEASE_PROFILE" in 3) ;; 4|5|6|7|8|9) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
     if [ "$RELEASE_PROFILE" -ge 5 ]; then \
       cp -R /candidate/learning .; cp /candidate/problem/*.sql problem/; cp /candidate/submission/*.sql submission/; \
       if [ "$RELEASE_PROFILE" = 5 ]; then test -x /usr/local/bin/practice-upgrade; fi; owners="$owners learning"; \
     fi; \
-    if [ "$RELEASE_PROFILE" = 8 ]; then for owner in auth notification contest; do cp /candidate/social/$owner/*.sql "$owner/"; done; fi; \
+    if [ "$RELEASE_PROFILE" = 9 ]; then cp -R /candidate/discussion .; cp /candidate/community/*.sql notification/; owners="$owners discussion"; fi; \
+    if [ "$RELEASE_PROFILE" -ge 8 ]; then for owner in auth notification contest; do cp /candidate/social/$owner/*.sql "$owner/"; done; fi; \
     if [ "$RELEASE_PROFILE" -ge 7 ]; then cp /candidate/activity/problem/*.sql problem/; cp /candidate/activity/learning/*.sql learning/; fi; \
     if [ "$RELEASE_PROFILE" -ge 6 ]; then cp /candidate/premium/problem/*.sql problem/; cp /candidate/premium/submission/*.sql submission/; fi; \
     sha256sum */*.sql > sha256sums; \

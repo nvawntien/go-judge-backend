@@ -9,7 +9,7 @@ COPY pkg/ ./pkg/
 COPY services/discussion/ ./services/discussion/
 ARG SOURCE_DATE_EPOCH
 RUN --mount=type=cache,target=/root/.cache/go-build --mount=type=cache,target=/go/pkg/mod \
-    cd services/discussion && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o /out/discussion ./cmd/server
+    cd services/discussion && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o /out/discussion ./cmd/server && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o /out/healthcheck ./cmd/healthcheck
 FROM scratch
 ARG VERSION
 ARG COMMIT_SHA

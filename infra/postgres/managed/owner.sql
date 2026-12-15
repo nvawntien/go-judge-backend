@@ -33,7 +33,7 @@ DECLARE
     service text := split_part(current_database(), '_', 1);
     writer name := service || '_m_' || replace(attempt::text, '-', '');
 BEGIN
-    IF service NOT IN ('auth','problem','submission','notification','contest','learning') OR current_database() <> service || '_db'
+    IF service NOT IN ('auth','problem','submission','notification','contest','learning','discussion') OR current_database() <> service || '_db'
        OR expires <= clock_timestamp() OR expires > clock_timestamp() + interval '10 minutes'
        OR password IS NULL OR password !~ '^SCRAM-SHA-256[$]4096:[A-Za-z0-9+/]{22}==[$][A-Za-z0-9+/]{43}=:[A-Za-z0-9+/]{43}=$' THEN
         RAISE EXCEPTION 'invalid target, deadline or writer credential';
@@ -92,7 +92,7 @@ END $$;
 CREATE OR REPLACE FUNCTION astra_control.check_ddl()
 RETURNS event_trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 BEGIN
-    IF session_user !~ '^(auth|problem|submission|notification|contest|learning)_m_[0-9a-f]{32}$' THEN RETURN; END IF;
+    IF session_user !~ '^(auth|problem|submission|notification|contest|learning|discussion)_m_[0-9a-f]{32}$' THEN RETURN; END IF;
     PERFORM astra_control.assert_holder(session_user);
     IF tg_event = 'ddl_command_end' THEN
         INSERT INTO astra_control.commit_checks VALUES (session_user);
@@ -226,6 +226,9 @@ BEGIN
           public.channel_deliveries,public.reminder_fact_aliases,public.delivery_attempts,public.attempt_evidence,
           public.digest_batches,public.digest_recipients,public.transport_dispositions TO notification_runtime;
         GRANT UPDATE(version) ON public.recipient_state TO notification_runtime;
+        IF EXISTS (SELECT FROM pg_attribute WHERE attrelid='public.recipient_state'::regclass AND attname='followers_enabled' AND NOT attisdropped) THEN
+            GRANT UPDATE(followers_enabled,discussions_enabled,publications_enabled) ON public.recipient_state TO notification_runtime;
+        END IF;
         GRANT UPDATE(read_at) ON public.inbox_items TO notification_runtime;
         GRANT UPDATE ON public.channel_deliveries,public.delivery_attempts,public.digest_batches,public.digest_recipients TO notification_runtime;
         GRANT UPDATE(category) ON public.transport_dispositions TO notification_runtime;
@@ -276,6 +279,22 @@ BEGIN
                 RAISE EXCEPTION 'Notification guard function privileges exceed scope';
             END IF;
         END LOOP;
+        RETURN;
+    END IF;
+    IF runtime='discussion_runtime' THEN
+        REVOKE ALL ON ALL TABLES IN SCHEMA public FROM discussion_runtime;
+        GRANT SELECT ON public.goose_db_version TO discussion_runtime;
+        GRANT SELECT,INSERT ON public.discussion_posts,public.discussion_reviews,public.discussion_receipts,
+            public.discussion_comments,public.discussion_reports,public.discussion_likes,
+            public.outbox_registry_versions,public.outbox_streams,public.outbox_facts,public.outbox_publications TO discussion_runtime;
+        GRANT DELETE ON public.discussion_likes TO discussion_runtime;
+        GRANT UPDATE(reviewer_id,decision,decision_id,decided_at,category,feedback,hidden_at,hidden_by) ON public.discussion_reviews TO discussion_runtime;
+        GRANT UPDATE(removed_at,removed_by) ON public.discussion_comments TO discussion_runtime;
+        GRANT UPDATE(fingerprint) ON public.outbox_registry_versions TO discussion_runtime;
+        GRANT UPDATE(next_sequence) ON public.outbox_streams TO discussion_runtime;
+        GRANT UPDATE(state,generation,token,owner,expires_at,next_attempt_at,dispatch_generation,
+            outcome_generation,dispatch_count,retry_steps,failed_send_count,uncertain_count,
+            disposition,reason,partition,broker_offset,published_at) ON public.outbox_publications TO discussion_runtime;
         RETURN;
     END IF;
     IF runtime='learning_runtime' THEN

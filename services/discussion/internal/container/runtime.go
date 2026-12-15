@@ -101,11 +101,36 @@ func Run(ctx context.Context, get func(string) string) error {
 	defer closeSender()
 	run, stop := context.WithCancel(ctx)
 	defer stop()
-	done := make(chan error, 2)
+	health, err := net.Listen("tcp", "127.0.0.1:18087")
+	if err != nil {
+		return errConfig
+	}
+	defer health.Close()
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /live", func(w http.ResponseWriter, _ *http.Request) {
+		if run.Err() != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+	})
+	mux.HandleFunc("GET /ready", func(w http.ResponseWriter, r *http.Request) {
+		probe, cancel := context.WithTimeout(r.Context(), time.Second)
+		defer cancel()
+		if run.Err() != nil || db.PingContext(probe) != nil || cache.Ping(probe).Err() != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+	})
+	checks := http.Server{Handler: mux, ReadHeaderTimeout: time.Second, WriteTimeout: 2 * time.Second}
+	defer checks.Close()
+	done := make(chan error, 3)
+	go func() { done <- checks.Serve(health) }()
 	go func() { done <- runner.Run(run) }()
 	go func() { done <- server.ServeTLS(listener, "", "") }()
 	var result error
-	left := 2
+	left := 3
 	select {
 	case <-ctx.Done():
 	case <-done:
@@ -117,7 +142,8 @@ func Run(ctx context.Context, get func(string) string) error {
 	stop()
 	drain, end := context.WithTimeout(context.Background(), 10*time.Second)
 	defer end()
-	if server.Shutdown(drain) != nil {
+	probeErr := checks.Shutdown(drain)
+	if server.Shutdown(drain) != nil || probeErr != nil {
 		return errConfig
 	}
 	for ; left > 0; left-- {

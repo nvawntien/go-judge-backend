@@ -17,22 +17,25 @@ for _ in {1..60}; do
   if docker --context default exec "$fixture" pg_isready -h 127.0.0.1 -U postgres >/dev/null; then break; fi
   sleep .5
 done
+docker --context default cp infra/postgres/managed "$fixture:/tmp/managed"
 docker --context default exec -i "$fixture" psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
-CREATE ROLE discussion_test LOGIN;
-CREATE DATABASE discussion_test OWNER discussion_test;
+CREATE ROLE astra_fencer NOLOGIN;
+SELECT system_identifier AS expected_system_id FROM pg_control_system() \gset
+\i /tmp/managed/discussion-bootstrap.sql
+CREATE ROLE discussion_test LOGIN IN ROLE discussion_owner;
+CREATE ROLE discussion_service LOGIN IN ROLE discussion_runtime;
 SQL
 docker --context default run --rm --network "container:$fixture" --entrypoint goose \
- -v "$PWD/services/discussion/migrations:/sql:ro" "$image" -dir /sql postgres "host=127.0.0.1 user=discussion_test dbname=discussion_test sslmode=disable" up
-docker --context default exec -i "$fixture" psql -U postgres -d discussion_test -v ON_ERROR_STOP=1 <<'SQL'
-CREATE ROLE discussion_runtime LOGIN;
-GRANT USAGE ON SCHEMA public TO discussion_runtime;
-GRANT SELECT ON discussion_reviews,discussion_posts,discussion_comments,discussion_reports,discussion_receipts,discussion_likes,outbox_registry_versions,outbox_streams,outbox_facts,outbox_publications TO discussion_runtime;
-GRANT INSERT ON discussion_reviews,discussion_posts,discussion_comments,discussion_reports,discussion_receipts,discussion_likes,outbox_registry_versions,outbox_streams,outbox_facts,outbox_publications TO discussion_runtime;
-GRANT DELETE ON discussion_likes TO discussion_runtime;
-GRANT UPDATE(reviewer_id,decision,decision_id,decided_at,category,feedback,hidden_at,hidden_by) ON discussion_reviews TO discussion_runtime;
-GRANT UPDATE(removed_at,removed_by) ON discussion_comments TO discussion_runtime;
-GRANT UPDATE(fingerprint) ON outbox_registry_versions TO discussion_runtime;
-GRANT UPDATE ON outbox_streams,outbox_publications TO discussion_runtime;
+ -v "$PWD/services/discussion/migrations:/sql:ro" "$image" -dir /sql postgres "host=127.0.0.1 user=discussion_test dbname=discussion_db options='-c role=discussion_owner' sslmode=disable" up
+docker --context default exec -i "$fixture" psql -U postgres -d discussion_db -v ON_ERROR_STOP=1 <<'SQL'
+SELECT astra_control.allow_runtime();
+DO $$ BEGIN
+  IF has_table_privilege('discussion_service','discussion_posts','UPDATE')
+     OR has_table_privilege('discussion_service','outbox_recovery_actions','INSERT')
+     OR has_column_privilege('discussion_service','discussion_comments','body','UPDATE')
+     OR has_schema_privilege('discussion_service','astra_control','USAGE')
+  THEN RAISE EXCEPTION 'unexpected runtime grant'; END IF;
+END $$;
 SQL
 docker --context default cp "$work/discussion.test" "$fixture:/tmp/discussion.test"
 docker --context default exec -u postgres -e ASTRA_DISCUSSION_FIXTURE=1 "$fixture" /tmp/discussion.test -test.run '^TestDiscussionPostgres$' -test.v

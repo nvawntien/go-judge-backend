@@ -1,10 +1,10 @@
 package social
 
 import (
- "context"
- "go-judge-system/services/notification/internal/application/port/outbound"
- "go-judge-system/services/notification/internal/domain"
+	"context"
 	"github.com/google/uuid"
+	"go-judge-system/services/notification/internal/application/port/outbound"
+	"go-judge-system/services/notification/internal/domain"
 	"go-judge-system/services/notification/internal/domain/entity"
 )
 
@@ -43,24 +43,34 @@ func Discussion(f entity.Fact, recipient uuid.UUID) (entity.Effect, bool) {
 	return entity.Effect{RecipientID: recipient, TargetID: id, Kind: kind, Channel: string(entity.InApp), LogicalKey: "discussion:" + id.String()}, true
 }
 
-func PlanDiscussion(ctx context.Context, audience outbound.Audience,f entity.Fact,data map[string]any)([]entity.Effect,error){
- owner,_:=data["user_id"].(string)
- id,err:=uuid.Parse(owner)
- if err!=nil||id==uuid.Nil||owner!=id.String()||data["post_id"]!=f.Subject||f.OccurredAt.IsZero(){return nil,domain.ErrConflict}
- if _,ok:=Discussion(f,id);!ok{return nil,domain.ErrConflict}
- recipients:=[]uuid.UUID{id}
- if f.Type==Published{
- if audience==nil{return nil,domain.ErrUnavailable}
- recipients,err=audience.Followers(ctx,id,f.OccurredAt)
- if err!=nil||len(recipients)>1000{return nil,domain.ErrUnavailable}
- }
- effects:=make([]entity.Effect,0,len(recipients))
- seen:=make(map[uuid.UUID]bool,len(recipients))
- for _,r:=range recipients{
- effect,ok:=Discussion(f,r)
- if !ok||seen[r]||f.Type==Published&&r==id{return nil,domain.ErrConflict}
- seen[r]=true
- effects=append(effects,effect)
- }
- return effects,nil
+func PlanDiscussion(ctx context.Context, audience outbound.Audience, f entity.Fact, data map[string]any) ([]entity.Effect, error) {
+	owner, _ := data["user_id"].(string)
+	id, err := uuid.Parse(owner)
+	if err != nil || id == uuid.Nil || owner != id.String() || data["post_id"] != f.Subject || f.OccurredAt.IsZero() {
+		return nil, domain.ErrConflict
+	}
+	if _, ok := Discussion(f, id); !ok {
+		return nil, domain.ErrConflict
+	}
+	recipients := []uuid.UUID{id}
+	if f.Type == Published {
+		if audience == nil {
+			return nil, domain.ErrUnavailable
+		}
+		recipients, err = audience.Followers(ctx, id, f.OccurredAt)
+		if err != nil || len(recipients) > 1000 {
+			return nil, domain.ErrUnavailable
+		}
+	}
+	effects := make([]entity.Effect, 0, len(recipients))
+	seen := make(map[uuid.UUID]bool, len(recipients))
+	for _, r := range recipients {
+		effect, ok := Discussion(f, r)
+		if !ok || seen[r] || f.Type == Published && r == id {
+			return nil, domain.ErrConflict
+		}
+		seen[r] = true
+		effects = append(effects, effect)
+	}
+	return effects, nil
 }

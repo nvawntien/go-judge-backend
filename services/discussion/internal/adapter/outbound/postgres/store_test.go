@@ -32,7 +32,7 @@ func TestDiscussionPostgres(t *testing.T) {
 	if os.Getenv("ASTRA_DISCUSSION_FIXTURE") != "1" {
 		t.Skip("isolated Discussion fixture only")
 	}
-	db, err := sql.Open("pgx", "postgres://discussion_runtime@127.0.0.1:5432/discussion_test?sslmode=disable")
+	db, err := sql.Open("pgx", "postgres://discussion_service@127.0.0.1:5432/discussion_db?sslmode=disable")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +43,7 @@ func TestDiscussionPostgres(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	owner, err := sql.Open("pgx", "postgres://discussion_test@127.0.0.1:5432/discussion_test?sslmode=disable")
+	owner, err := sql.Open("pgx", "postgres://discussion_test@127.0.0.1:5432/discussion_db?sslmode=disable")
 	check(err)
 	defer owner.Close()
 	store, err := postgres.New(db)

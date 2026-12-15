@@ -20,6 +20,7 @@ WORKLOADS = (
 ARTIFACT = "application/vnd.astracode.release.v1+json"
 ARTIFACT_V2 = "application/vnd.astracode.release.v2+json"
 ARTIFACT_V3 = "application/vnd.astracode.release.v3+json"
+ARTIFACT_V9 = "application/vnd.astracode.release.v9+json"
 ARTIFACT_V8 = "application/vnd.astracode.release.v8+json"
 ARTIFACT_V7 = "application/vnd.astracode.release.v7+json"
 ARTIFACT_V6 = "application/vnd.astracode.release.v6+json"
@@ -33,6 +34,9 @@ def digest(data):
 
 
 def require_reader(media_type):
+    if media_type == ARTIFACT_V9:
+        from reader_capabilities import require_v9
+        return require_v9()
     if media_type == ARTIFACT_V8:
         from reader_capabilities import require_v8
         return require_v8()
@@ -84,7 +88,7 @@ class Catalog:
             raise RecoveryRequired("release manifest digest differs")
         oci = json.loads(manifest)
         media_type = oci.get("artifactType")
-        if not isinstance(media_type, str) or media_type not in {ARTIFACT, ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6, ARTIFACT_V7, ARTIFACT_V8}:
+        if not isinstance(media_type, str) or media_type not in {ARTIFACT, ARTIFACT_V2, ARTIFACT_V3, ARTIFACT_V4, ARTIFACT_V5, ARTIFACT_V6, ARTIFACT_V7, ARTIFACT_V8, ARTIFACT_V9}:
             raise RecoveryRequired("unsupported release descriptor")
         if (
             oci["schemaVersion"] != 2
