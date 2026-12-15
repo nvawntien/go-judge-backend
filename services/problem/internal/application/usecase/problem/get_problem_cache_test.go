@@ -339,7 +339,8 @@ func TestCachedGetProblemSingleflightCoalescesColdCache(t *testing.T) {
 	}
 
 	deadline := time.Now().Add(time.Second)
-	for cache.getCount() < callers && time.Now().Before(deadline) {
+	// A cache miss can be observed before the singleflight leader is scheduled.
+	for (cache.getCount() < callers || repo.callCount(42) == 0) && time.Now().Before(deadline) {
 		time.Sleep(time.Millisecond)
 	}
 	if cache.getCount() < callers {
