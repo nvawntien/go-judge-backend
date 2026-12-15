@@ -53,3 +53,14 @@ Auth SHALL record successful email verification with its account activation tran
 #### Scenario: Publication failure
 - **WHEN** durable recording of verification fails on the enabled profile
 - **THEN** the activation rolls back and the account remains unverified
+
+### Requirement: Activity projection
+Analytics SHALL derive observed daily, weekly and monthly populations from committed domain activity under ADR-0007 using only its own database.
+
+#### Scenario: Rejudge or replay
+- **WHEN** a previously observed submission is judged again on a later day
+- **THEN** activity remains attributed to the first submission receipt day without inflating practice volume
+
+#### Scenario: Conflicting evidence
+- **WHEN** an event identity reappears with incompatible ownership or activity evidence
+- **THEN** no counters change and the consumer does not acknowledge the conflicting record

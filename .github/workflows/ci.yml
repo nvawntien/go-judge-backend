@@ -35,6 +35,7 @@ jobs:
           - services/notification
           - services/learning
           - services/discussion
+          - services/analytics
           - workers/judge
     steps:
       - name: Check out repository
@@ -87,6 +88,9 @@ jobs:
 
       - name: Run PostgreSQL integration suites
         run: bash scripts/test-postgres-integration.sh
+
+      - name: Verify Analytics projection replay and UTC boundaries
+        run: bash scripts/test-analytics.sh
 
       - name: Verify Discussion publication and Inbox receipt isolation
         run: bash scripts/test-discussion-postgres.sh
@@ -512,6 +516,9 @@ jobs:
           - image: website
             context: ./website
             dockerfile: ./website/Dockerfile
+          - image: analytics-service
+            context: .
+            dockerfile: ./services/analytics/Dockerfile
           - image: discussion-service
             context: .
             dockerfile: ./services/discussion/Dockerfile

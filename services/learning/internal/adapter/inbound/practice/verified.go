@@ -3,6 +3,7 @@ package practice
 import (
 	"context"
 	"errors"
+	"go-judge-system/pkg/activityevent"
 	"time"
 
 	"github.com/IBM/sarama"
@@ -101,19 +102,5 @@ func (v Verified) ConsumeClaim(s sarama.ConsumerGroupSession, c sarama.ConsumerG
 	}
 }
 func unrelatedProblem(key, value []byte) bool {
-	env, err := object(value, "source", "subject", "type")
-	if err != nil {
-		return false
-	}
-	source, _ := text(env, "source")
-	subject, _ := text(env, "subject")
-	typ, _ := text(env, "type")
-	if source != "astracode/problem-service" || subject != string(key) {
-		return false
-	}
-	switch typ {
-	case "astracode.problem.content-submitted.v1", "astracode.problem.moderation-decided.v1", "astracode.problem.pre-check-completed.v1", "astracode.problem.review-pending.v1":
-		return true
-	}
-	return false
+	return activityevent.UnrelatedProblem(key, value)
 }

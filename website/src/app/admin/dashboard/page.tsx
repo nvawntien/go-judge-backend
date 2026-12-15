@@ -1,5 +1,6 @@
 'use client';
 
+import { ActivityCard, validateActivity, type ActivityReport } from './Activity';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { AdminForbiddenState, AdminLoadingState, AdminPageHeader, adminCard } from '@/components/admin/AdminStates';
@@ -78,6 +79,7 @@ export default function Dashboard() {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ token: object; month: string; attempt: number; report: Report | null }>();
   const [receipts, setReceipts] = useState<{ token: object; month: string; attempt: number; data: Receipts | null }>();
+  const [activity, setActivity] = useState<{ token: object; month: string; attempt: number; data: ActivityReport | null }>();
   const [reviews, setReviews] = useState<{ token: object; month: string; attempt: number; data: Reviews | null }>();
   const allowed = user?.role === 'admin' && process.env.NEXT_PUBLIC_ADMIN_DASHBOARD === 'true';
   const valid = /^\d{4}-(0[1-9]|1[012])$/.test(month) && month <= current;
@@ -106,6 +108,16 @@ export default function Dashboard() {
     }).catch(() => {
       if (active()) setResult({ token, month, attempt, report: null });
     });
+    if (process.env.NEXT_PUBLIC_ACTIVITY_REPORT === 'true') {
+      void apiRequest<ActivityReport>('/api/v1/admin/kpi/activity?month=' + month, {
+        credentialScope: active, credentialInvalidation: scope,
+      }).then(data => {
+        validateActivity(data, month);
+        if (active()) setActivity({ token, month, attempt, data });
+      }).catch(() => {
+        if (active()) setActivity({ token, month, attempt, data: null });
+      });
+    }
     void apiRequest<Receipts>('/api/v1/admin/kpi/submission?month=' + month, {
       credentialScope: active,
       credentialInvalidation: scope,
@@ -159,6 +171,8 @@ export default function Dashboard() {
         <p>Each purchaser counts once. Renewals, grants and revocations are excluded. Buyers may have registered before this month.</p>
         <p>Coverage ends immediately before {new Date(data.interval.end_exclusive).toUTCString()}.</p>
       </section>}
+    {valid && process.env.NEXT_PUBLIC_ACTIVITY_REPORT === 'true' &&
+      <ActivityCard data={activity?.token === token && activity.month === month && activity.attempt === attempt ? activity.data : undefined} />}
     {valid && <SubmissionCard data={receipts?.token === token && receipts.month === month && receipts.attempt === attempt ? receipts.data : undefined} />}
     {valid && <ReviewCard data={reviews?.token === token && reviews.month === month && reviews.attempt === attempt ? reviews.data : undefined} />}
   </>;

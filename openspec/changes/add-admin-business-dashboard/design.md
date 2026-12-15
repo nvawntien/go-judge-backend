@@ -17,3 +17,7 @@ The Submission denominator includes pending and Contest receipts. Count rows by 
 ## NON-BREAKING first verification source
 
 Use the existing astracode.auth.user-verified.v1 account lifecycle event only on successful token verification. Record the transition and outbox fact atomically with primary time and the user ID alone. Lock the inactive account and update only activation fields. Concurrent profile, password, role and suspension changes survive. Benchmark activation and administrative edits do not verify an address. Count the first recorded verification per account in UTC weeks, disclose partial source coverage and never infer history from active status.
+
+## NON-BREAKING activity projection
+
+Analytics consumes the existing Submission, Problem, Contest, Learning and Auth topics from the earliest retained positions. Only approved event types contribute activity. Deduplicate source and event ID, then count each submission or quiz attempt once, each contest registration and learning node once per account. Rejudging preserves the original submission day. UTC calendar day, Monday week and month are clipped to the requested period. Return aggregate observations, never member or submission identities. Missing producer coverage does not establish an empty cohort. Preserve the owner receipt denominator for acceptance including pending submissions.
