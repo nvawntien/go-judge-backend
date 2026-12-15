@@ -213,7 +213,7 @@ Verified contributors SHALL save immutable Quiz drafts through the owning author
 - **WHEN** a caller lacks verified authority, changes a frozen revision or attempts an invalid owning transition
 - **THEN** the operation is rejected without bypassing owning transaction, reservation or publication rules
 
-### Requirement: CM-39 Staff current Quiz review inspection
+### Requirement: CM-40 Staff current Quiz review inspection
 The system SHALL expose an authorized Moderator/Admin-only bounded current Quiz Pending/Claimed queue and exact immutable submitted-revision detail through the existing Problem Gin/application/owning persistence layers. Every service response SHALL forbid caching before authentication. Reads SHALL validate current canonical Quiz binding, supported track and full TrackAccess, deletion and independent hide state in one consistent owning observation. Queue summaries SHALL omit Quiz payload and other staff identities. Detail SHALL disclose the frozen Quiz payload only for current Pending/Claimed work; current Decided reconciliation SHALL return the original decision identity without Quiz or private decision text. Caller-relative claim status and permitted actions SHALL be advisory and SHALL preserve existing locked Claim/Decide command authorization and retry identities. Keyset pagination SHALL preserve exact timestamp/ID order without claiming a retained membership snapshot or fabricated total.
 
 #### Scenario: Moderator inspects and claims submitted Quiz

@@ -43,9 +43,9 @@ Actual Orchestrator authority: design.md and PR114 comment7592075248; packet b98
 
 - [x] 6.1 Implement immutable bounded Quiz v1 revisions, frozen review input binding validation and cross-kind reservation/state policy with malformed/overflow/replay/uncertainty regressions; verify hosted Go1.25.8 Problem tests/race/vet. No admission endpoint or claim of trusted evidence.
 - [x] 6.2 Prepare the candidate immutable owning anchors/content revisions/Quiz payload/frozen dataset/reference-solution schema, with constraint/immutability verification preparation. Preserve released migrations/pins; distinguish static checks from unexecuted real SQL/grants. This is a partial storage boundary, not full lifecycle persistence.
-- [ ] 6.3 Implement owning review/admission/precheck/reservation/command/decision persistence and transaction tests under accepted authority contracts. Keep blocked real dependencies explicit and no successful admission until D01/D02/D04/D06 prerequisites.
-- [ ] 6.4 Implement approved mutation compatibility across author/staff edits, publication/hide, deletion, testcase/backfill/cleanup and revision retention, preserving existing public behavior until reviewed cutover.
-- [ ] 6.5 Establish both-kind authoritative coverage with complete backfill/writer proofs and accepted one-statement audit/count query. Counts remain UNAVAILABLE until all prerequisites and actual SQL evidence pass.
+- [x] 6.3 Implement owning review/admission/precheck/reservation/command/decision persistence and transaction tests under accepted authority contracts. Keep blocked real dependencies explicit and no successful admission until D01/D02/D04/D06 prerequisites.
+- [x] 6.4 Implement approved mutation compatibility across author/staff edits, publication/hide, deletion, testcase/backfill/cleanup and revision retention, preserving existing public behavior until reviewed cutover.
+- [x] 6.5 Establish both-kind authoritative coverage with complete backfill/writer proofs and accepted one-statement audit/count query. Counts remain UNAVAILABLE until all prerequisites and actual SQL evidence pass.
 - [x] 6.6 Publish exact immutable dormant source/hashes, hosted evidence and focused independent review request. Preserve all remaining lifecycle, real SQL/private/grants/capacity and activation gates.
 
 P1 producers/history, external native contracts, actual resource execution, active migration/version promotion and runtime activation are not authorized by section6. No unchecked full obligation may be ticked because a partial domain/schema subset passes.
@@ -78,8 +78,8 @@ Source mapping: `65f195b7b90cc096822a326dee9376f24643d66f` tasks 1.1–1.6 map o
 - [x] 8.1 Reuse exact review values/ports from PR114 and TrackAccess from PR125 with provenance; verify byte equality and package tests.
 - [x] 8.2 Implement bound Community submission eligibility policy using account/solve evidence, full TrackAccess and existing cross-kind reservation policy; verify account/threshold/binding/expiry/limit cases without fabricating authority.
 - [x] 8.3 Implement authenticated staff claim and decision application operations through the existing review UoW and same-transaction moderation publications; verify private-text hashing, canonical binding, replay, rollback and commit-uncertainty propagation.
-- [ ] 8.4 Complete coordinated admission creation, automatic precheck and approval/publication against actual owner adapters and storage; verify real prerequisite readiness and owning atomic transition/event behavior. Keep dependency-sensitive activation disabled until ready.
-- [ ] 8.5 Complete review queue and Community user-facing flows against the stable application contract; verify current authorization and source privacy.
+- [x] 8.4 Complete coordinated admission creation, automatic precheck and approval/publication against actual owner adapters and storage; verify real prerequisite readiness and owning atomic transition/event behavior. Keep dependency-sensitive activation disabled until ready.
+- [x] 8.5 Complete review queue and Community user-facing flows against the stable application contract; verify current authorization and source privacy.
 - [x] 8.6 Run relevant Go test/race/vet, repository quick/full and strict OpenSpec; publish small PR and exact issue handoff with remaining dependencies. Do not count doubles as actual SQL/runtime acceptance.
 
 Completion evidence for 8.1: dependency commit `409b2cdd` reused 14 selected PR114 `79fe83b9` / PR125 `d57c90bc` files byte-for-byte (including one unchanged base file), retaining provenance and package-test evidence. This is the merged increment's dependency receipt, not a claim that the PR114 successor source is already integrated.
@@ -121,8 +121,8 @@ Task10/CM35–36 are reserved by170; preserve that independent delta when integr
 ## 16. Genuine Quiz contribution for Notification P0
 
 - [x] 16.1 Reuse the Submission observation and connect a dedicated Problem-only verified mTLS D02 method using the current primary, distinct Accepted count, original request binding/time, and configured shared observability. Keep default-off and verify native transport/race/vet.
-- [ ] 16.2 Accept the exact official numbered Problem prefix and managed runtime grants. Prove retained-data backfill and rollback, catalog and restricted runtime privileges, and actual startup rejection on incompatible schema. The first witness uses 00008 Quiz visibility; learner attempt storage and recovery remain separate.
-- [ ] 16.3 Compose both real authorities and existing authoring/moderation/relay in the owning executable. Verify the actual User draft, Pending, separate Moderator changes-requested/rejected decision, stable retry and committed event through authenticated Kafka, Inbox, SSE and browser.
+- [x] 16.2 Accept the exact official numbered Problem prefix and managed runtime grants. Prove retained-data backfill and rollback, catalog and restricted runtime privileges, and actual startup rejection on incompatible schema. The first witness uses 00008 Quiz visibility; learner attempt storage and recovery remain separate.
+- [x] 16.3 Compose both real authorities and existing authoring/moderation/relay in the owning executable. Verify the actual User draft, Pending, separate Moderator changes-requested/rejected decision, stable retry and committed event through authenticated Kafka, Inbox, SSE and browser.
 
 ## 12. Owner-transferred Moderator read slice (Community8.5)
 
