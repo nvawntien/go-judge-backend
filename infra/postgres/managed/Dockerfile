@@ -29,6 +29,7 @@ COPY services/auth/migrations-notices/*.sql /candidate/notices/auth/
 COPY services/notification/migrations-notices/*.sql /candidate/notices/notification/
 COPY services/problem/migrations-template/*.sql /candidate/template/
 COPY services/problem/migrations-reference/*.sql /candidate/reference/
+COPY services/analytics/migrations/*.sql /candidate/analytics/
 COPY services/discussion/migrations/*.sql /candidate/discussion/
 COPY services/notification/migrations-community/*.sql /candidate/community/
 COPY services/auth/migrations-social/*.sql /candidate/social/auth/
@@ -40,14 +41,15 @@ COPY services/problem/migrations-premium/*.sql /candidate/premium/problem/
 COPY services/submission/migrations-premium/*.sql /candidate/premium/submission/
 WORKDIR /migrations
 RUN set -eu; owners="auth problem submission notification"; \
-    case "$RELEASE_PROFILE" in 3) ;; 4|5|6|7|8|9|10|11|12) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
+    case "$RELEASE_PROFILE" in 3) ;; 4|5|6|7|8|9|10|11|12|13) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
     if [ "$RELEASE_PROFILE" -ge 5 ]; then \
       cp -R /candidate/learning .; cp /candidate/problem/*.sql problem/; cp /candidate/submission/*.sql submission/; \
       if [ "$RELEASE_PROFILE" = 5 ]; then test -x /usr/local/bin/practice-upgrade; fi; owners="$owners learning"; \
     fi; \
-    if [ "$RELEASE_PROFILE" = 12 ]; then cp /candidate/notices/auth/*.sql auth/; cp /candidate/notices/notification/*.sql notification/; fi; \
+    if [ "$RELEASE_PROFILE" -ge 12 ]; then cp /candidate/notices/auth/*.sql auth/; cp /candidate/notices/notification/*.sql notification/; fi; \
     if [ "$RELEASE_PROFILE" -ge 11 ]; then cp /candidate/template/*.sql problem/; fi; \
     if [ "$RELEASE_PROFILE" -ge 10 ]; then cp /candidate/reference/*.sql problem/; fi; \
+    if [ "$RELEASE_PROFILE" = 13 ]; then cp -R /candidate/analytics .; owners="$owners analytics"; fi; \
     if [ "$RELEASE_PROFILE" -ge 9 ]; then cp -R /candidate/discussion .; cp /candidate/community/*.sql notification/; owners="$owners discussion"; fi; \
     if [ "$RELEASE_PROFILE" -ge 8 ]; then for owner in auth notification contest; do cp /candidate/social/$owner/*.sql "$owner/"; done; fi; \
     if [ "$RELEASE_PROFILE" -ge 7 ]; then cp /candidate/activity/problem/*.sql problem/; cp /candidate/activity/learning/*.sql learning/; fi; \

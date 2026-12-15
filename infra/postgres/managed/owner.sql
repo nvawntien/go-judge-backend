@@ -33,7 +33,7 @@ DECLARE
     service text := split_part(current_database(), '_', 1);
     writer name := service || '_m_' || replace(attempt::text, '-', '');
 BEGIN
-    IF service NOT IN ('auth','problem','submission','notification','contest','learning','discussion') OR current_database() <> service || '_db'
+    IF service NOT IN ('auth','problem','submission','notification','contest','learning','discussion','analytics') OR current_database() <> service || '_db'
        OR expires <= clock_timestamp() OR expires > clock_timestamp() + interval '10 minutes'
        OR password IS NULL OR password !~ '^SCRAM-SHA-256[$]4096:[A-Za-z0-9+/]{22}==[$][A-Za-z0-9+/]{43}=:[A-Za-z0-9+/]{43}=$' THEN
         RAISE EXCEPTION 'invalid target, deadline or writer credential';
@@ -92,7 +92,7 @@ END $$;
 CREATE OR REPLACE FUNCTION astra_control.check_ddl()
 RETURNS event_trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 BEGIN
-    IF session_user !~ '^(auth|problem|submission|notification|contest|learning|discussion)_m_[0-9a-f]{32}$' THEN RETURN; END IF;
+    IF session_user !~ '^(auth|problem|submission|notification|contest|learning|discussion|analytics)_m_[0-9a-f]{32}$' THEN RETURN; END IF;
     PERFORM astra_control.assert_holder(session_user);
     IF tg_event = 'ddl_command_end' THEN
         INSERT INTO astra_control.commit_checks VALUES (session_user);
@@ -282,6 +282,12 @@ BEGIN
                 RAISE EXCEPTION 'Notification guard function privileges exceed scope';
             END IF;
         END LOOP;
+        RETURN;
+    END IF;
+    IF runtime='analytics_runtime' THEN
+        REVOKE ALL ON ALL TABLES IN SCHEMA public FROM analytics_runtime;
+        GRANT SELECT ON public.goose_db_version TO analytics_runtime;
+        GRANT SELECT,INSERT ON public.analytics_receipts,public.analytics_activity TO analytics_runtime;
         RETURN;
     END IF;
     IF runtime='discussion_runtime' THEN
