@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import yaml
+
 import build
 import contest_candidate
 import gitops
@@ -75,6 +77,23 @@ class ContestPublication(unittest.TestCase):
                     target = target[field]
                 del target[path[-1]]
                 policy.envelope(payload, policy.ARTIFACT_V4)
+
+    def test_learning_can_resolve_only_cluster_dns(self):
+        component = build.ROOT / "infra/kubernetes/components/learning/network.yaml"
+        policy, = [item for item in yaml.safe_load_all(component.read_text())
+                   if item["metadata"]["name"] == "learning-learning-service"]
+        rules = policy["spec"]["egress"]
+        dns, = [rule for rule in rules if any(port["port"] == 53 for port in rule["ports"])]
+        self.assertEqual(dns["to"], [{
+            "namespaceSelector": {"matchLabels": {"kubernetes.io/metadata.name": "kube-system"}},
+            "podSelector": {"matchLabels": {"k8s-app": "kube-dns"}},
+        }])
+        self.assertCountEqual(dns["ports"], [{"port": 53, "protocol": p} for p in ("UDP", "TCP")])
+        self.assertEqual(len(rules), 6)
+        for rule in rules:
+            self.assertTrue(rule["to"])
+            for peer in rule["to"]:
+                self.assertTrue(peer["podSelector"]["matchLabels"])
 
     def test_learning_inventory_and_held_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
