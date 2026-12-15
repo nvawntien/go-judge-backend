@@ -724,8 +724,8 @@ export const userApi = {
 /* --------------------------------------------------------------- problem */
 
 export const problemApi = {
-  list: (params: ListProblemsParams = {}, signal?: AbortSignal) =>
-    apiRequest<ListProblemsResponse>('/api/v1/problems', {
+  list: (params: ListProblemsParams = {}, signal?: AbortSignal, personal = false) =>
+    apiRequest<ListProblemsResponse>(personal ? '/api/v1/me/problems' : '/api/v1/problems', {
       query: {
         page: params.page,
         limit: params.limit,

@@ -1,5 +1,7 @@
 'use client';
 
+import { tagLabel } from '@/lib/interview-tags';
+
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useToast } from '@/components/ToastProvider';
@@ -434,7 +436,7 @@ export function AdminProblemForm({
                       );
                     }}
                   />
-                  {tag.name}
+                  {tagLabel(tag)}
                 </label>
               );
             })}

@@ -35,6 +35,7 @@ func (uc *updateTagUseCase) Execute(ctx context.Context, claims auth.Claims, par
 		return dto.AdminTagResponse{}, domain.ErrInternalServer.Wrap(err)
 	}
 
+	previous := *tag
 	if req.Name != nil {
 		name := normalizeTagName(*req.Name)
 		if name == "" {
@@ -51,6 +52,9 @@ func (uc *updateTagUseCase) Execute(ctx context.Context, claims auth.Claims, par
 		tag.Description = normalizeTagDescription(*req.Description)
 	}
 
+	if err := validateCompanyTag(&previous, tag); err != nil {
+		return dto.AdminTagResponse{}, err
+	}
 	if req.IsActive != nil {
 		if tag.IsActive && !*req.IsActive {
 			if err := ensureTagCanBeDeactivated(ctx, uc.tagRepo, tag); err != nil {

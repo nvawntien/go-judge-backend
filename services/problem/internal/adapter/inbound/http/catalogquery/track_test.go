@@ -32,7 +32,7 @@ func (u *privateList) Execute(_ context.Context, _ auth.Claims, req dto.ListProb
 	return u.publicList.Execute(context.Background(), req)
 }
 func TestCatalogRawQueryAcrossRoutes(t *testing.T) {
-	for _, route := range []string{"public", "own", "staff"} {
+	for _, route := range []string{"public", "personal", "own", "staff"} {
 		for _, tc := range []struct {
 			raw, track string
 			status     int
@@ -62,6 +62,8 @@ func TestCatalogRawQueryAcrossRoutes(t *testing.T) {
 				switch route {
 				case "public":
 					router.GET("/catalog", user.NewListProblemsHandler(uc).Handle)
+				case "personal":
+					router.GET("/catalog", user.NewListProblemsHandler(uc).HandlePersonal)
 				case "own":
 					router.GET("/catalog", user.NewListMyProblemsHandler(private).Handle)
 					uc = &private.publicList
@@ -75,6 +77,9 @@ func TestCatalogRawQueryAcrossRoutes(t *testing.T) {
 				router.ServeHTTP(rec, req)
 				if rec.Code != tc.status {
 					t.Fatalf("status %d want %d: %s", rec.Code, tc.status, rec.Body.String())
+				}
+				if route == "personal" && (rec.Header().Get("Cache-Control") != "no-store" || (tc.status == 200 && uc.request.Actor.UserID != "synthetic")) {
+					t.Fatal("personal response did not bind actor or cache policy")
 				}
 				if tc.status == 400 {
 					var body struct {
