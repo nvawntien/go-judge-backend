@@ -2,6 +2,9 @@ package container
 
 import (
 	"context"
+	"go-judge-system/pkg/schema"
+	"go-judge-system/services/problem/internal/application/usecase/community"
+	"time"
 
 	sharedoutbox "go-judge-system/pkg/outbox"
 	sharedpostgres "go-judge-system/pkg/outbox/postgres"
@@ -31,6 +34,14 @@ func ProvidePrimaryCommunityModerationHandler(db *gorm.DB) (*review.ModerationHa
 	publications, err := postgres.NewReviewPublicationWriter(primary)
 	if err != nil {
 		return nil, reviewlifecycle.ErrUnavailable
+	}
+	if schema.ProblemRuntimeVersion() == 14 {
+		refs, err := postgres.NewCodingCompletions(primary)
+		if err != nil {
+			return nil, err
+		}
+		svc := community.NewReferenceModeration(postgres.NewCommunityReviewLookup(primary), unit, publications, time.Now, refs)
+		return review.NewModerationHandler(svc), nil
 	}
 	return ProvideCommunityModerationHandler(postgres.NewCommunityReviewLookup(primary), unit, publications)
 }

@@ -57,3 +57,15 @@ Problem SHALL require trusted, complete Judge evidence for the admitted referenc
 - **WHEN** execution or its completion response becomes uncertain
 - **THEN** the original attempt must not execute again
 - **AND** only a matching durable completion permits recovery, with no practice credit or delivery of hidden inputs
+
+### Requirement: Publication of approved interview exercises
+Problem SHALL publish an admitted coding draft only through the assigned staff review decision with an exact successful reference receipt. The approved statement, metadata, tags and testcase object must match the frozen draft and remain separate from reserved contest content.
+
+#### Scenario: Editor changes inputs during review
+- **WHEN** any public exercise field, active tag set or testcase package changes after submission
+- **THEN** approval fails atomically without publishing a decision, releasing the reservation or exposing the changed exercise
+
+#### Scenario: Paid interview exercise
+- **WHEN** a moderator approves a Beyond exercise with a valid reference receipt
+- **THEN** only the approved revision becomes visible through the existing track access checks
+- **AND** the reference solution and hidden testcase material remain private

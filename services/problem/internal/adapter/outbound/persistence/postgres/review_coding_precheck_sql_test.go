@@ -211,7 +211,7 @@ func TestReferenceSealPostgres(t *testing.T) {
 	}
 	api := community.ReferenceExecution{Store: store}
 	attempt := uuid.NewString()
-	f := seedLookupWithAttempt(t, db, "problem", attempt)
+	f := seedTrackFixture(t, db, "problem", attempt, "beyond-leetcode")
 	actor := community.Actor{ID: f.author, Role: rbac.RoleUser}
 	cmd := community.CodingSubmissionInput{CommandID: uuid.NewString(), RequestID: uuid.NewString(), AdmissionID: uuid.NewString(), ReviewID: f.review, ContentID: f.content, RevisionID: f.revision}
 	var now time.Time
@@ -220,6 +220,10 @@ func TestReferenceSealPostgres(t *testing.T) {
 	}
 	obs := quizObservationFixture{at: now.Add(-time.Second)}
 	u := community.NewCodingSubmission(s, obs, obs, quizAdmissionPolicy, 5*time.Second, func() time.Time { return now })
+	if _, err = u.Submit(ctx, actor, cmd); err == nil {
+		t.Fatal("free submission accepted")
+	}
+	actor.PremiumUntil = now.Add(time.Hour)
 	if _, err = u.Submit(ctx, actor, cmd); err != nil {
 		t.Fatal(err)
 	}
@@ -258,5 +262,37 @@ func TestReferenceSealPostgres(t *testing.T) {
 	}
 	if ok, err := api.Confirm(ctx, conflict); ok || !errors.Is(err, d.ErrConflict) {
 		t.Fatal("conflicting replay", err)
+	}
+	svc := community.NewReferenceModeration(NewCommunityReviewLookup(db), store.unit, store.writer, time.Now, store)
+	staff := community.Actor{ID: uuid.NewString(), Role: rbac.RoleModerator}
+	if _, err = svc.Claim(ctx, staff, uuid.NewString(), f.review); err != nil {
+		t.Fatal("claim review", err)
+	}
+	if _, err = db.Exec("UPDATE problems SET is_hidden=false WHERE id=$1", f.problem); err == nil {
+		t.Fatal("visibility bypass")
+	}
+	if _, err = db.Exec("UPDATE problems SET title='changed' WHERE id=$1", f.problem); err != nil {
+		t.Fatal(err)
+	}
+	decision := d.Decision{ID: uuid.NewString(), Type: "approved"}
+	command := uuid.NewString()
+	if _, err = svc.Decide(ctx, staff, command, f.review, decision); !errors.Is(err, d.ErrConflict) {
+		t.Fatal("approved changed draft", err)
+	}
+	var intact bool
+	if err = db.QueryRow(`SELECT state='claimed' AND EXISTS(SELECT FROM review_reservations WHERE review_id=$1) AND NOT EXISTS(SELECT FROM review_decisions WHERE review_id=$1) FROM content_reviews WHERE id=$1`, f.review).Scan(&intact); err != nil || !intact {
+		t.Fatal("partial decision", err)
+	}
+	if _, err = db.Exec("UPDATE problems SET title='Synthetic' WHERE id=$1", f.problem); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = svc.Decide(ctx, staff, command, f.review, decision); err != nil {
+		t.Fatal("approval", err)
+	}
+	if err = db.QueryRow(`SELECT NOT p.is_hidden AND c.public_revision_id=$2 AND c.draft_revision_id IS NULL
+AND NOT EXISTS(SELECT FROM review_reservations WHERE review_id=$3)
+AND (SELECT count(*) FROM review_publication_facts WHERE review_id=$3)=4
+FROM problems p JOIN review_contents c ON c.problem_id=p.id WHERE p.id=$1`, f.problem, f.revision, f.review).Scan(&intact); err != nil || !intact {
+		t.Fatal("missing public approval", err)
 	}
 }

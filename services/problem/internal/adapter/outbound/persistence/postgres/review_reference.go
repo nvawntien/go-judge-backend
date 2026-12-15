@@ -140,3 +140,25 @@ func (s *CodingCompletions) ClaimedReference(ctx context.Context, id string) (ju
 	}
 	return b, &out, nil
 }
+
+func (s *CodingCompletions) VerifyPassedReference(ctx context.Context, b d.FrozenBinding) error {
+	if b.Kind != d.Problem || b.Validate() != nil {
+		return d.ErrInvalid
+	}
+	var valid bool
+	err := s.unit.primary.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM public.content_reviews r
+ JOIN public.review_prechecks p ON p.id=r.successful_precheck_id AND p.review_id=r.id AND p.revision_id=r.revision_id AND p.content_id=r.content_id
+ JOIN public.review_reference_dispatches j ON j.review_id=r.id AND j.attempt_id=p.attempt_id
+ JOIN public.review_reference_claims k ON k.attempt_id=j.attempt_id
+ WHERE r.id=$1 AND r.content_id=$2 AND r.revision_id=$3 AND r.kind='problem'
+ AND r.dataset_id=$4 AND p.dataset_id=$4 AND r.reference_solution_revision_id=$5 AND p.reference_solution_revision_id=$5
+ AND p.outcome='passed' AND p.completed_at BETWEEN k.claimed_at AND r.pending_at AND p.completed_at<j.deadline)`,
+		b.ReviewID, b.ContentID, b.RevisionID, b.DatasetID, b.ReferenceSolutionRevisionID).Scan(&valid)
+	if err != nil {
+		return reviewUnitError(ctx, err)
+	}
+	if !valid {
+		return d.ErrConflict
+	}
+	return nil
+}

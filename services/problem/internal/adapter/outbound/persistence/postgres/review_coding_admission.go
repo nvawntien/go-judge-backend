@@ -77,14 +77,15 @@ const codingDraftSQL = `SELECT p.id::text,c.author_id::text,c.track,c.id::text,r
  JOIN public.problem_review_revisions pr ON pr.revision_id=r.id AND pr.content_id=c.id AND pr.problem_id=p.id
  JOIN public.problem_testcase_revisions ds ON ds.id=pr.dataset_id AND ds.problem_id=p.id
  JOIN public.reference_solution_revisions sol ON sol.id=pr.reference_solution_revision_id AND sol.content_id=c.id AND sol.problem_id=p.id
- WHERE c.author_id=$1 AND c.kind='problem' AND c.id=$2 AND r.id=$3 AND p.deleted_at IS NULL AND p.is_hidden
+ JOIN public.test_cases tc ON tc.problem_id=p.id
+ WHERE ` + codingSnapshot + ` AND c.public_revision_id IS NULL AND c.author_id=$1 AND c.kind='problem' AND c.id=$2 AND r.id=$3 AND p.deleted_at IS NULL AND p.is_hidden
  AND c.track IN ('dsa','beyond-leetcode') AND encode(sha256(convert_to(sol.source,'UTF8')),'hex')=sol.source_sha256
  AND NOT EXISTS(SELECT 1 FROM public.content_reviews live WHERE live.content_id=c.id AND live.state IN ('precheck','pending','claimed'))`
 
 func (l codingDraft) draft(ctx context.Context, db admissionReader, author string, locked bool) (community.Review, error) {
 	query := codingDraftSQL
 	if locked {
-		query += " FOR SHARE OF p NOWAIT"
+		query += " FOR SHARE OF p,tc NOWAIT"
 	}
 	var current community.Review
 	var attempt d.ReferenceAttempt

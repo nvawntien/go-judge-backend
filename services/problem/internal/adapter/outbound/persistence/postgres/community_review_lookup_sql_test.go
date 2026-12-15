@@ -87,6 +87,9 @@ func seedCommunityLookupSQL(t *testing.T, db *sql.DB, kind string) communityLook
 	return seedLookupWithAttempt(t, db, kind, "")
 }
 func seedLookupWithAttempt(t *testing.T, db *sql.DB, kind, attempt string) communityLookupSQLCase {
+	return seedTrackFixture(t, db, kind, attempt, "dsa")
+}
+func seedTrackFixture(t *testing.T, db *sql.DB, kind, attempt, track string) communityLookupSQLCase {
 	t.Helper()
 	f := communityLookupSQLCase{review: uuid.NewString(), content: uuid.NewString(), revision: uuid.NewString(), author: uuid.NewString(), quiz: uuid.NewString(), dataset: uuid.NewString(), reference: uuid.NewString()}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -109,10 +112,10 @@ func seedLookupWithAttempt(t *testing.T, db *sql.DB, kind, attempt string) commu
 		exec(`INSERT INTO public.content_revisions(id,content_id,kind,revision_number) VALUES($1,$2,'quiz',1)`, f.revision, f.content)
 		exec(`INSERT INTO public.quiz_revisions(revision_id,validator_revision,question,options,correct_option,explanation) VALUES($1,'quiz-v1','Synthetic private question',ARRAY['a','b','c','d'],1,'Synthetic private explanation')`, f.revision)
 	} else {
-		if err := tx.QueryRowContext(ctx, `INSERT INTO public.problems(title_slug,title,description,difficulty,time_limit,memory_limit,author_id,is_hidden) VALUES($1,'Synthetic','Private statement','easy',1,128,$2,true) RETURNING id`, "lookup-"+f.content, f.author).Scan(&f.problem); err != nil {
+		if err := tx.QueryRowContext(ctx, `INSERT INTO public.problems(title_slug,title,description,difficulty,time_limit,memory_limit,author_id,is_hidden,track) VALUES($1,'Synthetic','Private statement','easy',1,128,$2,true,$3) RETURNING id`, "lookup-"+f.content, f.author, track).Scan(&f.problem); err != nil {
 			t.Fatal("synthetic Problem fixture rejected:", err)
 		}
-		exec(`INSERT INTO public.review_contents(id,kind,problem_id,author_id,track) VALUES($1,'problem',$2,$3,'dsa')`, f.content, f.problem, f.author)
+		exec(`INSERT INTO public.review_contents(id,kind,problem_id,author_id,track) VALUES($1,'problem',$2,$3,$4)`, f.content, f.problem, f.author, track)
 		exec(`INSERT INTO public.content_revisions(id,content_id,kind,revision_number) VALUES($1,$2,'problem',1)`, f.revision, f.content)
 		exec(`INSERT INTO public.problem_testcase_revisions(id,problem_id,object_key,checksum,test_count,policy_version) VALUES($1,$2,$3,$4,1,'reference-v1')`, f.dataset, f.problem, "private/"+f.dataset, strings.Repeat("a", 64))
 		if attempt == "" {
@@ -120,7 +123,8 @@ func seedLookupWithAttempt(t *testing.T, db *sql.DB, kind, attempt string) commu
 			exec(`INSERT INTO public.problem_review_revisions(revision_id,content_id,problem_id,statement,metadata,dataset_id,reference_solution_revision_id) VALUES($1,$2,$3,'Synthetic private statement','{}'::jsonb,$4,$5)`, f.revision, f.content, f.problem, f.dataset, f.reference)
 		} else {
 			exec(`INSERT INTO public.reference_solution_revisions(id,content_id,problem_id,language,source,source_sha256,policy_version) VALUES($1,$2,$3,'go','Synthetic private source',encode(sha256(convert_to('Synthetic private source','UTF8')),'hex'),'reference-v1')`, f.reference, f.content, f.problem)
-			exec(`INSERT INTO public.problem_review_revisions(revision_id,content_id,problem_id,statement,metadata,dataset_id,reference_solution_revision_id) VALUES($1,$2,$3,'Synthetic private statement',jsonb_build_object('reference_attempt_id',$6::text,'dataset_version',1),$4,$5)`, f.revision, f.content, f.problem, f.dataset, f.reference, attempt)
+			exec(`INSERT INTO public.problem_review_revisions(revision_id,content_id,problem_id,statement,metadata,dataset_id,reference_solution_revision_id) SELECT $1,$2,$3,p.description,jsonb_build_object('reference_attempt_id',$6::text,'dataset_version',1,'publication',`+codingPublicFields+`),$4,$5 FROM public.problems p WHERE p.id=$3`, f.revision, f.content, f.problem, f.dataset, f.reference, attempt)
+			exec(`INSERT INTO public.test_cases(problem_id,zip_object_key,test_count,version) VALUES($1,$2,1,1)`, f.problem, "private/"+f.dataset)
 		}
 	}
 	exec(`UPDATE public.review_contents SET draft_revision_id=$2 WHERE id=$1`, f.content, f.revision)

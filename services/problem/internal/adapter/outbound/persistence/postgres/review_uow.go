@@ -194,12 +194,14 @@ func (t *reviewTransaction) Decide(ctx context.Context, b reviewlifecycle.Frozen
 	if t.command.Purpose != "decide" || b.Validate() != nil || d.Validate() != nil || b.ContentID != t.command.ContentID || b.RevisionID != t.command.RevisionID {
 		return receipt, reviewlifecycle.ErrInvalid
 	}
-	// Coding approval still needs the Judge precheck and dataset cutover.
+	var approvedProblem int64
 	if d.Type == "approved" {
-		if b.Kind != reviewlifecycle.Quiz {
-			return receipt, reviewlifecycle.ErrUnavailable
+		if b.Kind == reviewlifecycle.Problem {
+			approvedProblem, err = t.checkCodingApproval(ctx, b)
+		} else {
+			err = t.checkQuizApproval(ctx, b)
 		}
-		if err = t.checkQuizApproval(ctx, b); err != nil {
+		if err != nil {
 			return receipt, err
 		}
 	}
@@ -229,7 +231,11 @@ func (t *reviewTransaction) Decide(ctx context.Context, b reviewlifecycle.Frozen
 		{reviewReservationReleaseSQL, []any{b.ReviewID, t.command.AuthorID}},
 	}
 	if d.Type == "approved" {
-		statements = append(statements, statement{reviewPublishQuizSQL, []any{b.ContentID, b.RevisionID, b.ReviewID}})
+		if b.Kind == reviewlifecycle.Quiz {
+			statements = append(statements, statement{reviewPublishQuizSQL, []any{b.ContentID, b.RevisionID, b.ReviewID}})
+		} else {
+			statements = append(statements, statement{codingPublishPointer, []any{b.ContentID, b.RevisionID, b.ReviewID}}, statement{codingPublishProblem, []any{approvedProblem}})
+		}
 	}
 	if d.Type == "changes_requested" {
 		statements = append(statements, statement{reviewChangesDraftSQL, []any{b.ContentID, b.RevisionID, b.ReviewID}})

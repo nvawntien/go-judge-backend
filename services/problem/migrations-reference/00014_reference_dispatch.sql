@@ -20,3 +20,22 @@ CREATE TRIGGER reference_claim_immutable BEFORE UPDATE OR DELETE ON public.revie
 FOR EACH ROW EXECUTE FUNCTION public.deny_review_revision_mutation();
 CREATE TRIGGER reference_claim_no_truncate BEFORE TRUNCATE ON public.review_reference_claims
 FOR EACH STATEMENT EXECUTE FUNCTION public.deny_review_revision_mutation();
+
+-- A generic staff visibility change must not publish an unapproved draft.
+-- The owning decision sets the approved pointer before flipping visibility.
+-- +goose StatementBegin
+CREATE FUNCTION public.guard_coding_publication() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog AS $$
+BEGIN
+    IF NEW.is_hidden IS NOT TRUE AND OLD.is_hidden IS TRUE AND EXISTS (
+        SELECT FROM public.review_contents c
+        JOIN public.problem_review_revisions pr ON pr.content_id=c.id
+        WHERE c.problem_id=NEW.id AND c.public_revision_id IS NULL
+    ) THEN
+        RAISE EXCEPTION 'Coding approval required' USING ERRCODE='23514';
+    END IF;
+    RETURN NEW;
+END $$;
+-- +goose StatementEnd
+CREATE TRIGGER coding_publication_guard BEFORE UPDATE OF is_hidden ON public.problems
+FOR EACH ROW EXECUTE FUNCTION public.guard_coding_publication();
