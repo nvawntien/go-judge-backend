@@ -53,7 +53,7 @@ practice consumer. The local helper stages the optional migrations-learning
 files with each owning Goose chain on a fresh database. Use Problem 10,
 Submission 3 and Learning 2 together. Existing registries require a quiesced
 cutover before adopting the practice profile. See the
-[owner contract](../../openspec/changes/add-learning-roadmaps/contracts/submission-practice.md).
+[owner contract](../../openspec/changes/archive/2026-12-15-add-learning-roadmaps/contracts/submission-practice.md).
 The local broker is isolated. Private owner histories use mTLS and supply all
 solved-item authority. Managed use requires separate authenticated Kafka
 configuration, workload authorization and release integration.
@@ -95,7 +95,7 @@ with Codex1/Codex2; runtime executes no DDL or grant.
 
 Business transport requires verified client certificates and TLS1.2 or newer.
 Use the unchanged13 operations in
-[learning.openapi.yaml](../../openspec/changes/add-learning-roadmaps/contracts/learning.openapi.yaml).
+[learning.openapi.yaml](../../openspec/changes/archive/2026-12-15-add-learning-roadmaps/contracts/learning.openapi.yaml).
 Public Guest-only catalog/roadmap/node paths are /api/v1/learning/roadmaps;
 personal reads/follow/reading/Continue are /api/v1/me/learning; staff template and
 explicit create/update/publication are /api/v1/admin/learning. No solved-fact
@@ -159,8 +159,8 @@ over the private workload channel before interactive writes.
 
 The optional managed migration image uses `RELEASE_PROFILE=5`. It preserves
 the four previous formats, adds Learning 2 and appends Problem 10 and Submission
-3 from the local Practice History profile. The standard v4 publication and
-selected deployments remain unchanged. The v5 Job requires the scoped GitOps
+3 from the Practice History profile. S2 selected v5 in PR #270.
+The v5 Job requires the scoped GitOps
 runner, protected operator bindings and an approved Learning Deployment at zero
 replicas. The legacy host entry point refuses v5.
 

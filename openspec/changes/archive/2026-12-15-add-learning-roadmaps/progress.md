@@ -32,3 +32,9 @@
 ## Managed package rehearsal
 
 A local v5 migration image applied the original Problem 10, Submission 3 and Learning 2 SQL with Goose 3.30.0 on disposable PostgreSQL 15.6. The one-use Submission writer advanced a retained Contest registry over verified TLS under the advisory fence. Runtime grant checks and the 257-stream PostgreSQL regression passed. The coordinator tests cover an interruption between Goose and mapping, retained traffic, incomplete adoption and immutable historical profiles. This is offline verification. Managed publication, workload provisioning and the S2 journey remain open under 7.4.
+
+## S2 acceptance on 2026-12-15
+
+PR #269 aligned secondary startup checks with the exact Practice History owner versions. Protected run 49452284749 and selection #270 at `84ea1a4d960d17d0a474da8c6df8039a1fe11a8d` supersede the initial failed rollout. All nine product workloads matched the receipt. Auth 4, Problem 10, Submission 3, Contest 2, Notification 6 and Learning 2 verified on their writable targets with no remaining fences. Both Argo applications were healthy and synced after restoring self-healing. No practice publication or Notification report backlog remained.
+
+Chromium exercised the synthetic learner and staff routes on staging. Reading, Continue Learning, a real Go acceptance and a correct Quiz answer completed First Steps at 2/2. A premature node write returned 409. Both branches unlocked the merge and progress persisted at 5/5 after login. Staff published definitions through the API and opened the editor at desktop and mobile widths. Guest and free views withheld the protected reading even with forged headers. Synthetic checkout and renewal persisted through reload and restored full reading access. Protected anonymous routes returned 401. The separate Premium storage extension remains outside v5.
