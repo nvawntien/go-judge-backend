@@ -62,7 +62,7 @@ func NewAppWithFollow(cfg *config.Config, router *http.Router, grpcServer *authg
 			return nil, err
 		}
 		app.followPublications = store
-		if schema.AuthRuntimeVersion() == 7 {
+		if schema.AuthRuntimeVersion() >= 7 {
 			app.RankingDirectory.Premium = &authgrpc.PremiumAuthority{Read: membership.Authority{Reader: postgres.TermReader{DB: db}}}
 			app.premium, err = postgres.NewPremiumSchedule(db)
 			if err != nil {

@@ -4,6 +4,58 @@ info:
   version: 1.0.0
   description: NON-BREAKING. Read aggregates only, restricted to administrators.
 paths:
+  /api/v1/admin/kpi/activity:
+    get:
+      operationId: getActivityKpi
+      security: [{ bearer: [] }]
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema: {type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'}
+      responses:
+        '200':
+          description: Retained activity only, limited to the requested UTC month. Weeks start on Monday and exclude days outside the interval.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [coverage, interval, monthly_active, cohorts, days, weeks]
+                    properties:
+                      coverage: {type: string, enum: [retained_events]}
+                      interval:
+                        type: object
+                        required: [start, end_exclusive]
+                        properties:
+                          start: {type: string, format: date-time}
+                          end_exclusive: {type: string, format: date-time}
+                      cohorts:
+                        type: object
+                        required: [as_of, converted, d7_eligible, returned, week_eligible, progressed]
+                        properties:
+                          as_of: {type: string, format: date-time}
+                          converted: {type: integer, minimum: 0}
+                          d7_eligible: {type: integer, minimum: 0}
+                          returned: {type: integer, minimum: 0}
+                          week_eligible: {type: integer, minimum: 0}
+                          progressed: {type: integer, minimum: 0}
+                      monthly_active: {type: integer, minimum: 0}
+                      days:
+                        type: array
+                        maxItems: 31
+                        items: {$ref: '#/components/schemas/ActivityPeriod'}
+                      weeks:
+                        type: array
+                        maxItems: 6
+                        items: {$ref: '#/components/schemas/ActivityPeriod'}
+        '400': {description: Invalid or future month}
+        '401': {description: Authentication required}
+        '403': {description: Administrator required}
+        '500': {description: Activity unavailable}
   /api/v1/admin/kpi/auth:
     get:
       operationId: getAuthKpi
@@ -121,5 +173,15 @@ paths:
         '403': {description: Administrator role required}
         '503': {description: Source unavailable}
 components:
+  schemas:
+    ActivityPeriod:
+      type: object
+      required: [from, active, dsa, beyond, registrants]
+      properties:
+        from: {type: string, format: date}
+        active: {type: integer, minimum: 1}
+        dsa: {type: integer, minimum: 0}
+        beyond: {type: integer, minimum: 0}
+        registrants: {type: integer, minimum: 0}
   securitySchemes:
     bearer: {type: http, scheme: bearer}

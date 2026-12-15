@@ -6,7 +6,21 @@ import (
 	"testing"
 )
 
+func TestSignupMapping(t *testing.T) {
+	t.Setenv("AUTH_SIGNUP_EVENTS", "true")
+	t.Setenv("AUTH_PREMIUM_NOTICES", "true")
+	t.Setenv("AUTH_FOLLOW_ENABLED", "true")
+	r, err := accountRegistry(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	migration, err := os.ReadFile("../../../../../migrations-signup/00008_signup.sql")
+	if err != nil || r.Version() != "auth-account-v4" || !strings.Contains(string(migration), "'"+r.Fingerprint()+"'") {
+		t.Fatal("signup registry mismatch", r.Fingerprint())
+	}
+}
 func TestAccountMappings(t *testing.T) {
+	t.Setenv("AUTH_SIGNUP_EVENTS", "false")
 	migration, err := os.ReadFile("../../../../../migrations-notices/00006_premium_terms.sql")
 	if err != nil {
 		t.Fatal(err)

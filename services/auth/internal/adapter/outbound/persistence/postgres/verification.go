@@ -20,7 +20,7 @@ type verificationRepository struct {
 
 func NewVerificationRepository(db *gorm.DB) (outbound.VerificationRepository, error) {
 	r := &verificationRepository{userRepository: &userRepository{db: db}}
-	if schema.AuthRuntimeVersion() == 7 {
+	if schema.AuthRuntimeVersion() >= 7 {
 		store, err := newFollowStore(db)
 		if err != nil {
 			return nil, err

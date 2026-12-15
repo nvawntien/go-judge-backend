@@ -58,7 +58,7 @@ func ServeRatingAccounts(cfg config.DatabaseConfig, directory *in.RankingDirecto
 	acl := map[string]string{pb.RatingAccounts_Visible_FullMethodName: caller, pb.RatingAccounts_Snapshot_FullMethodName: caller}
 	if notification != "" {
 		acl[pb.FollowerDirectory_Audience_FullMethodName] = notification
-		if schema.AuthRuntimeVersion() == 7 {
+		if schema.AuthRuntimeVersion() >= 7 {
 			if directory.Premium == nil {
 				pool.Close()
 				return nil, errors.New("premium authority unavailable")
@@ -76,7 +76,7 @@ func ServeRatingAccounts(cfg config.DatabaseConfig, directory *in.RankingDirecto
 	stop, err := shared.ServeWorkload(addr, os.Getenv("AUTH_STATEMENT_TLS_DIR"), acl, func(reg grpc.ServiceRegistrar) {
 		if notification != "" {
 			pb.RegisterFollowerDirectoryServer(reg, directory.Followers)
-			if schema.AuthRuntimeVersion() == 7 {
+			if schema.AuthRuntimeVersion() >= 7 {
 				pb.RegisterPremiumAuthorityServer(reg, directory.Premium)
 			}
 		}

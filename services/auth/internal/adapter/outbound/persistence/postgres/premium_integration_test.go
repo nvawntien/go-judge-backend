@@ -51,7 +51,7 @@ func TestPremiumTermsPostgres(t *testing.T) {
 	check(sqlDB.QueryRowContext(ctx, `SELECT EXISTS(
  SELECT FROM outbox_streams s JOIN outbox_facts f USING(producer,kind,aggregate_key)
  JOIN outbox_publications p ON p.fact_id=f.id
- WHERE f.id='prior' AND s.mapping_version='auth-account-v3' AND s.next_sequence=1
+ WHERE f.id='prior' AND s.mapping_version='auth-account-v4' AND s.next_sequence=1
  AND f.mapping_version='auth-follow-v1' AND f.sequence=1 AND p.state='PUBLISHED'
  AND p.broker_offset=1)`).Scan(&preserved))
 	if !preserved {
@@ -59,6 +59,7 @@ func TestPremiumTermsPostgres(t *testing.T) {
 	}
 	t.Setenv("AUTH_FOLLOW_ENABLED", "true")
 	t.Setenv("AUTH_PREMIUM_NOTICES", "true")
+	t.Setenv("AUTH_SIGNUP_EVENTS", "true")
 	repo, err := ProvideMembershipRepository(db)
 	check(err)
 	a, b := uuid.NewString(), uuid.NewString()
@@ -198,5 +199,28 @@ func TestPremiumTermsPostgres(t *testing.T) {
 		if counts.Observed == nil || len(counts.Observed.Weeks) != tc.n || (tc.n == 1 && counts.Observed.Weeks[0] != (analytics.VerificationWeek{WeekStart: week, Accounts: 1})) {
 			t.Fatal("UTC verification cohort")
 		}
+	}
+
+	registrations, err := NewRegistrationRepository(db)
+	check(err)
+	account := &entity.User{ID: uuid.NewString(), Username: "signup", Email: "signup@example.invalid", Role: "user", Password: "fixture"}
+	check(registrations.CreateUser(ctx, account))
+	check(sqlDB.QueryRowContext(ctx, `SELECT count(*) FROM users u JOIN outbox_publications p ON p.message_key=u.id::text
+ WHERE u.id=$1 AND NOT u.is_active AND p.full_type=$2 AND convert_from(p.payload,'UTF8')::jsonb->'data'=jsonb_build_object('user_id',u.id)
+ AND (convert_from(p.payload,'UTF8')::jsonb->>'time')::timestamptz=u.created_at`, account.ID, registeredType).Scan(&n))
+	if n != 1 {
+		t.Fatal("registration evidence mismatch")
+	}
+	// A stale Follow-only registry must fail after the insert and roll it back.
+	stale, err := accountRegistry(false)
+	check(err)
+	registrations.(*registrationRepository).changes.reg = stale
+	account.ID, account.Username, account.Email = uuid.NewString(), "abort", "abort@example.invalid"
+	if registrations.CreateUser(ctx, account) == nil {
+		t.Fatal("missing outbox failure")
+	}
+	check(sqlDB.QueryRowContext(ctx, "SELECT count(*) FROM users WHERE id=$1", account.ID).Scan(&n))
+	if n != 0 {
+		t.Fatal("orphan registration after publication failure")
 	}
 }

@@ -55,7 +55,7 @@ func newFollowStore(primary *gorm.DB) (*followStore, error) {
 	if err != nil {
 		return nil, err
 	}
-	reg, err := accountRegistry(schema.AuthRuntimeVersion() == 7)
+	reg, err := accountRegistry(schema.AuthRuntimeVersion() >= 7)
 	if err != nil {
 		return nil, err
 	}

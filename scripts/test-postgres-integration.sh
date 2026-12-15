@@ -71,6 +71,7 @@ run_suite() {
         extra=(-v "$PWD/services/auth/migrations-social/00005_follow.sql:/migrations/auth/00005_follow.sql:ro")
         if [[ "$suite" == TestPremiumTermsPostgres ]]; then
             extra+=(-v "$PWD/services/auth/migrations-notices/00006_premium_terms.sql:/migrations/auth/00006_premium_terms.sql:ro")
+            extra+=(-v "$PWD/services/auth/migrations-signup/00008_signup.sql:/migrations/auth/00008_signup.sql:ro")
             extra+=(-v "$PWD/services/auth/migrations-notices/00007_verification_source.sql:/migrations/auth/00007_verification_source.sql:ro")
         fi
     fi
@@ -126,6 +127,15 @@ SQL
         "${docker_cmd[@]}" exec "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" -c \
             "UPDATE outbox_publications SET state='PUBLISHED', dispatch_generation=0, outcome_generation=0,
              partition=0, broker_offset=1, published_at=now() WHERE id='prior' AND state='PENDING'" | grep -qx 'UPDATE 1'
+        # Check the existing v7 downgrade boundary before advancing to v8.
+        upgrade_auth 7
+        if PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
+            "${extra[@]}" --entrypoint goose "$image" -dir /migrations/auth postgres \
+            "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" down-to 1 >"$state/verification-down.log" 2>&1; then
+            echo "Verification downgrade unexpectedly succeeded." >&2
+            return 1
+        fi
+        grep -q "forward-only verification history" "$state/verification-down.log"
     fi
     PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
         "${extra[@]}" --entrypoint goose "$image" -dir "/migrations/$owner" postgres \
@@ -236,7 +246,7 @@ PYREPORT
             return 1
         fi
         if [[ "$suite" == TestPremiumTermsPostgres ]]; then
-            grep -q "forward-only verification history" "$state/guarded-down.log"
+            grep -q "forward-only signup history" "$state/guarded-down.log"
         elif [[ "$suite" == TestFollowPostgres ]]; then
             grep -q 'Follow history requires forward recovery' "$state/guarded-down.log"
         else

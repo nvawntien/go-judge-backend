@@ -1,0 +1,80 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+- service.yaml
+- network.yaml
+patches:
+- target:
+    kind: ValidatingAdmissionPolicy
+    name: astracode-workload-names
+  patch: |
+    - op: replace
+      path: /spec/validations/0/expression
+      value: >-
+        (object.metadata.namespace == "astracode-app" && variables.label in
+        ["auth-service", "envoy", "kafka", "minio", "kafka-init", "migrate", "postgres",
+        "problem-service", "redis", "submission-service", "website", "notification-service",
+        "contest-service", "learning-service", "discussion-service", "analytics-service", "alloy", "victorialogs", "prometheus", "grafana"] ||
+        object.metadata.namespace == "astracode-judge" && variables.label in ["judge-worker"])
+- target:
+    kind: Deployment
+    name: envoy
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /spec/template/spec/volumes/-
+      value:
+        name: analytics-gateway
+        secret:
+          secretName: analytics-gateway-tls
+          defaultMode: 288
+    - op: add
+      path: /spec/template/spec/containers/0/volumeMounts/-
+      value:
+        name: analytics-gateway
+        mountPath: /etc/analytics
+        readOnly: true
+- target:
+    kind: PodTemplate
+    name: approved-envoy
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /template/spec/volumes/-
+      value:
+        name: analytics-gateway
+        secret:
+          secretName: analytics-gateway-tls
+          defaultMode: 288
+    - op: add
+      path: /template/spec/containers/0/volumeMounts/-
+      value:
+        name: analytics-gateway
+        mountPath: /etc/analytics
+        readOnly: true
+- target:
+    kind: Deployment
+    name: auth-service
+    namespace: astracode-app
+  patch: |
+    - op: test
+      path: /spec/template/spec/containers/0/name
+      value: auth-service
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: AUTH_SIGNUP_EVENTS
+        value: 'true'
+- target:
+    kind: PodTemplate
+    name: approved-auth-service
+    namespace: astracode-app
+  patch: |
+    - op: test
+      path: /template/spec/containers/0/name
+      value: auth-service
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: AUTH_SIGNUP_EVENTS
+        value: 'true'

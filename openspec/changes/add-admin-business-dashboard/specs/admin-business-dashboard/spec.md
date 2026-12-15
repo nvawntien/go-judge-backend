@@ -53,3 +53,32 @@ Auth SHALL record successful email verification with its account activation tran
 #### Scenario: Publication failure
 - **WHEN** durable recording of verification fails on the enabled profile
 - **THEN** the activation rolls back and the account remains unverified
+
+### Requirement: Activity projection
+Analytics SHALL derive observed daily, weekly and monthly populations from committed domain activity under ADR-0007 using only its own database.
+
+#### Scenario: Rejudge or replay
+- **WHEN** a previously observed submission is judged again on a later day
+- **THEN** activity remains attributed to the first submission receipt day without inflating practice volume
+
+#### Scenario: Conflicting evidence
+- **WHEN** an event identity reappears with incompatible ownership or activity evidence
+- **THEN** no counters change and the consumer does not acknowledge the conflicting record
+
+### Requirement: Observed signup cohorts and Premium conversion
+Analytics SHALL report distinct monthly active users with their first retained Premium grant in that month. A grant includes a simulated purchase or administrator grant. Renewals and revocations do not count. Signup cohorts SHALL use Auth registration time, the seventh subsequent UTC calendar day for retention and the first 168 hours for Learning node completion. Count only windows closed by observation time. State the limits of retained evidence.
+
+#### Scenario: Incomplete signup window
+- **WHEN** an account registered in the selected month and day seven has not ended
+- **THEN** exclude it from both the retention numerator and denominator, even if it returned early
+
+#### Scenario: Replay or second grant
+- **WHEN** an active account receives another grant after its first observed grant in a prior month
+- **THEN** the account does not count as a new conversion this month
+
+### Requirement: Committed public signups
+Auth SHALL record a public signup and its registration fact atomically on the enabled profile, using the primary time and account ID alone.
+
+#### Scenario: Registration cannot commit
+- **WHEN** token reservation fails or durable registration recording fails
+- **THEN** no signup is counted and no verification email is sent

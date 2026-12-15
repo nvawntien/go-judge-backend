@@ -21,6 +21,7 @@ import release_profile as profiles
 # Problem metadata is read by Submission admission and Judge testcase loading.
 # Conservatively freeze both consumers while the owning schema changes.
 OWNER_WORKLOADS = {
+    "analytics": {"astracode-app": ("analytics-service",)},
     "discussion": {"astracode-app": ("discussion-service",)},
     "learning": {"astracode-app": ("learning-service",)},
     "auth": {"astracode-app": ("auth-service",)},
@@ -62,6 +63,8 @@ def migration_owners(scope, profile):
     inventory = profiles.owners(profile)
     if scope == "all":
         return inventory
+    if scope == "analytics" and "analytics" in inventory:
+        return ("analytics",)
     if scope == "discussion" and "discussion" in inventory:
         return ("discussion",)
     if scope == "contest" and "contest" in inventory:
@@ -169,7 +172,7 @@ def quiesce(request=api, *, timeout=120, pause=time.sleep, notification=False,
 SCOPED_GOOSE = r"""
 export PGHOST=postgres.astracode-app.svc PGPORT=5432 PGCONNECT_TIMEOUT=5
 export PGSSLMODE=verify-full PGSSLROOTCERT=/run/astra/pg-ca/ca.crt
-case "$(cat /migrations/release.version)" in 3|4|5|6|7|8|9|10|11|12) ;; *) exit 1 ;; esac
+case "$(cat /migrations/release.version)" in 3|4|5|6|7|8|9|10|11|12|13) ;; *) exit 1 ;; esac
 [ -r "$PGSSLROOTCERT" ]
 cd /migrations
 sha256sum -c sha256sums
