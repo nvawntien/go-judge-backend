@@ -14,7 +14,7 @@ Only the separately authorized release owner executes the established cutover.
    titles need their own evidence; matching a current title is insufficient.
    Unavailable or ambiguous provenance is a blocker, not permission to infer DSA.
 2. Follow the existing closed-ingress/drain/stop cutover in the
-   [change design](../../openspec/changes/add-content-tracks/design.md#migration-plan-and-runtime-compatibility).
+   [change design](../../openspec/changes/archive/2026-12-15-add-content-tracks/design.md#migration-plan-and-runtime-compatibility).
    Freeze authoring/imports and drain Submission/Attempt/result/outbox work using
    the existing release procedure. Stop old Problem servers; do not start strict
    consumers against old servers. Apply the owning Problem migration. Keep all

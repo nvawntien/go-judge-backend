@@ -8,7 +8,7 @@ from openapi_spec_validator import validate
 
 root = Path(__file__).resolve().parents[1]
 paths = [root / 'docs/architecture/contracts/openapi/problem.yaml',
-         root / 'openspec/changes/add-content-tracks/contracts/problem.openapi.yaml']
+         root / 'openspec/changes/archive/2026-12-15-add-content-tracks/contracts/problem.openapi.yaml']
 assertions = 0
 for path in paths:
     document = yaml.safe_load(path.read_text())

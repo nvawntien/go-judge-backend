@@ -10,12 +10,12 @@
 
 ## 3. Content and UI
 
-- [ ] 3.1 Coordinate owning content delta specs and implement TrackAccess on full/secondary reads and Run/Submit with explicit safe teasers; remove temporary premium guards/CHECK only after all paths pass. Verify access matrix across roles/expiry/visibility/cache/history/derived results and zero side effects on denied admission, preserving official testcase secrecy and outbox/AttemptID handling.
-- [ ] 3.2 Add membership status, mock checkout and admin grant/revoke UI, plus locked teasers and content action behavior using existing components. Verify website tests/typecheck/build and backend direct-request denials; no UI-only security.
+- [x] 3.1 Coordinate owning content delta specs and implement TrackAccess on full/secondary reads and Run/Submit with explicit safe teasers; remove temporary premium guards/CHECK only after all paths pass. Verify access matrix across roles/expiry/visibility/cache/history/derived results and zero side effects on denied admission, preserving official testcase secrecy and outbox/AttemptID handling.
+- [x] 3.2 Add membership status, mock checkout and admin grant/revoke UI, plus locked teasers and content action behavior using existing components. Verify website tests/typecheck/build and backend direct-request denials; no UI-only security.
 
 ## 4. Integration
 
-- [ ] 4.1 Update affected codebase/contract documentation and deliver focused PRs to develop with peer review, smoke scenario, migrations/configuration/dependencies and actual CI status. Verify every delta scenario, GOTOOLCHAIN=go1.25.8 make test, applicable owning PostgreSQL suites, strict OpenSpec and git diff --check before feature completion. Do not mark the whole feature complete from the shared contract slice.
+- [x] 4.1 Update affected codebase/contract documentation and deliver focused PRs to develop with peer review, smoke scenario, migrations/configuration/dependencies and actual CI status. Verify every delta scenario, GOTOOLCHAIN=go1.25.8 make test, applicable owning PostgreSQL suites, strict OpenSpec and git diff --check before feature completion. Do not mark the whole feature complete from the shared contract slice.
 
 ## 5. Simulated card checkout
 
@@ -25,11 +25,11 @@
 
 - [x] 6.1 Carry verified expiry to Problem and enforce admission after lookup on both sides. Test mixed versions, warm caches, visibility, staff and expiry without denied side effects.
 - [x] 6.2 Serve protected Problem and Quiz details and safe public projections. Verify direct API and browser behavior across roles.
-- [ ] 6.3 Verify secondary access, immutable practice classification and credit before removing the owning DSA-only storage restrictions.
+- [x] 6.3 Verify secondary access, immutable practice classification and credit before removing the owning DSA-only storage restrictions.
 - [x] 6.4 NON-BREAKING Quiz draft track selection. Verify DSA compatibility, explicit Premium access at write time, immutable revision binding, claim and decision integrity, and authorized delivery of practice credit.
 - [x] 6.5 NON-BREAKING staff authoring of Premium Problems. Validate locked mutation and package access, protect privileged fields and preserve prior DSA workflows.
 
 ## 7. Managed practice storage
 - [x] 7.1 Package the NON-BREAKING v6 release with exact Problem 12 and Submission 4 inventories. Preserve historical v5 receipts, owners and reader checks.
-- [ ] 7.2 Exercise the fenced upgrade from drained v5 with current Practice History mappings. Refuse unknown histories, incompatible profiles and legacy mappings.
-- [ ] 7.3 Verify compatible published images, activation, authenticated practice and post-refresh denial on S2 before archival.
+- [x] 7.2 Exercise the fenced upgrade from drained v5 with current Practice History mappings. Refuse unknown histories, incompatible profiles and legacy mappings.
+- [x] 7.3 Verify compatible published images, activation, authenticated practice and post-refresh denial on S2 before archival.

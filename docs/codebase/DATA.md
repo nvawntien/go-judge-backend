@@ -49,7 +49,7 @@ Kafka runs in single-node KRaft mode. `infra/kafka/kafka-init.sh` explicitly cre
 
 Problem migration 2 backfills `dsa` and adds supported-track and DSA-only
 constraints. Managed v5 retains those constraints with Problem 10 and Submission 3.
-The opt-in Premium fixture adds Problem 11 and 12 and Submission 4 from each
+Managed v6 and the opt-in Premium fixture add Problem 11 and 12 and Submission 4 from each
 owner’s `migrations-premium` directory. They preserve supported values, prevent
 author or track reassignment and protect historical null Submission classifications.
 The Submission outbox mapping must already be compatible before this step.
@@ -69,8 +69,10 @@ expiry and server time, without names, emails, credentials or free text. Runtime
 updates/deletes are rejected by a database trigger. Downgrade refuses retained
 membership/audit data; use a forward fix. No expiry job is needed: `TrackAccess`
 compares the current request clock with the signed expiry, and refresh obtains the
-current expiry from the account it already loads. Problem premium containment
-remains active until the complete owning access matrix passes.
+current expiry from the account it already loads. Problem and Submission use the verified role and signed expiry on every
+paid practice lookup. Only staff can manage paid coding problems. V6 requires
+adopted Practice History, drained work and the existing Learning migration
+scope. Both owners select Premium storage together after fenced Goose completes.
 
 The Redis v2 submission metadata requires a valid track. No v1 fallback is
 permitted. Problem stores no entitlement. A restore that cannot prove the original
