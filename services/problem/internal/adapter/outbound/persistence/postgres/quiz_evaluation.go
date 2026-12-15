@@ -67,6 +67,11 @@ type quizRow interface{ Scan(...any) error }
 // Never normalize corrupt stored revisions into valid values. The constructor
 // validates limits/Unicode/duplicates; the equality checks enforce canonical bytes.
 func scanQuizRevision(row quizRow, prefix ...any) (reviewlifecycle.QuizRevision, error) {
+	track := contenttrack.DSA
+	return scanClassifiedRevision(row, &track, prefix...)
+}
+
+func scanClassifiedRevision(row quizRow, track *contenttrack.Track, prefix ...any) (reviewlifecycle.QuizRevision, error) {
 	var id, content, validator, question, explanation string
 	var number int64
 	var correct int
@@ -79,7 +84,7 @@ func scanQuizRevision(row quizRow, prefix ...any) (reviewlifecycle.QuizRevision,
 	if json.Unmarshal(raw, &options) != nil || validator != reviewlifecycle.QuizValidatorRevision {
 		return reviewlifecycle.QuizRevision{}, quiz.ErrUnavailable
 	}
-	r, err := reviewlifecycle.NewQuizRevision(id, content, number, "dsa", question, options, correct, explanation)
+	r, err := reviewlifecycle.NewQuizRevision(id, content, number, string(*track), question, options, correct, explanation)
 	if err != nil || r.Question() != question || r.Explanation() != explanation {
 		return reviewlifecycle.QuizRevision{}, quiz.ErrUnavailable
 	}
@@ -98,20 +103,20 @@ const quizCurrentSQL = `SELECT q.id::text,c.id::text,c.track,` + quizRevisionCol
  JOIN public.content_revisions r ON r.id=c.public_revision_id AND r.content_id=c.id AND r.kind='quiz'
  JOIN public.quiz_revisions v ON v.revision_id=r.id AND v.kind='quiz'
  WHERE q.id=$1 AND q.deleted_at IS NULL AND q.is_hidden=false
- AND q.track='dsa' AND c.track=q.track AND c.author_id=q.author_id
+ AND q.track IN ('dsa','beyond-leetcode') AND c.track=q.track AND c.author_id=q.author_id
  AND EXISTS (SELECT 1 FROM public.content_reviews cr JOIN public.review_decisions d ON d.review_id=cr.id
  WHERE cr.content_id=c.id AND cr.revision_id=r.id AND cr.state='decided' AND d.decision_type='approved')`
 
 func currentQuiz(ctx context.Context, db quizSQLReader, id string) (quiz.Snapshot, error) {
 	var s quiz.Snapshot
-	r, err := scanQuizRevision(db.QueryRowContext(ctx, quizCurrentSQL, id), &s.QuizID, &s.ContentID, &s.Track)
+	r, err := scanClassifiedRevision(db.QueryRowContext(ctx, quizCurrentSQL, id), &s.Track, &s.QuizID, &s.ContentID, &s.Track)
 	if errors.Is(err, sql.ErrNoRows) {
 		return quiz.Snapshot{}, quiz.ErrNotFound
 	}
 	if err != nil {
 		return quiz.Snapshot{}, quizStorageError(ctx, err)
 	}
-	if s.QuizID != id || !quizUUID(s.ContentID) || r.ContentID() != s.ContentID || s.Track != contenttrack.DSA {
+	if s.QuizID != id || !quizUUID(s.ContentID) || r.ContentID() != s.ContentID || !s.Track.Valid() || s.Track != r.Track() {
 		return quiz.Snapshot{}, quiz.ErrUnavailable
 	}
 	s.Published, s.Revision = true, r
@@ -222,7 +227,8 @@ func (t *quizAttemptTx) Revision(ctx context.Context, id string) (r reviewlifecy
 	if !quizUUID(id) {
 		return r, quiz.ErrInvalid
 	}
-	r, err = scanQuizRevision(t.tx.QueryRowContext(ctx, `SELECT `+quizRevisionColumns+` FROM public.content_revisions r JOIN public.quiz_revisions v ON v.revision_id=r.id AND v.kind='quiz' WHERE r.content_id=$1 AND r.id=$2 AND r.kind='quiz'`, t.contentID, id))
+	var track contenttrack.Track
+	r, err = scanClassifiedRevision(t.tx.QueryRowContext(ctx, `SELECT c.track,`+quizRevisionColumns+` FROM public.content_revisions r JOIN public.review_contents c ON c.id=r.content_id AND c.kind='quiz' JOIN public.quiz_revisions v ON v.revision_id=r.id AND v.kind='quiz' WHERE r.content_id=$1 AND r.id=$2 AND r.kind='quiz'`, t.contentID, id), &track, &track)
 	if err != nil || r.ID() != id || r.ContentID() != t.contentID {
 		return reviewlifecycle.QuizRevision{}, quiz.ErrUnavailable
 	}
@@ -280,7 +286,7 @@ func (t *quizAttemptTx) FindAttempt(ctx context.Context, id string) (r quiz.Rece
 }
 
 func validateQuizReceipt(r quiz.Receipt) error {
-	if !quizUUID(r.UserID) || !quizUUID(r.QuizID) || !quizUUID(r.RevisionID) || !quizUUID(r.AttemptID) || r.SelectedOption < 1 || r.SelectedOption > 4 || r.Track != contenttrack.DSA {
+	if !quizUUID(r.UserID) || !quizUUID(r.QuizID) || !quizUUID(r.RevisionID) || !quizUUID(r.AttemptID) || r.SelectedOption < 1 || r.SelectedOption > 4 || !r.Track.Valid() {
 		return quiz.ErrInvalid
 	}
 	return nil
@@ -321,7 +327,7 @@ func (t *quizAttemptTx) InsertAttemptAndEnqueue(ctx context.Context, r quiz.Rece
 	if err = t.owner.store.Enqueue(ctx, t.tx, prepared); err != nil {
 		return quiz.ErrUnavailable
 	}
-	if t.owner.capture && r.Correct && r.Track == contenttrack.DSA {
+	if t.owner.capture && r.Correct && r.Track.Valid() {
 		t.qualifyingAttempt = r.AttemptID
 	}
 	return quizStorageError(ctx, nil)

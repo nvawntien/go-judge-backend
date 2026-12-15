@@ -33,6 +33,7 @@ func (r *fakeIssueTicketSnapshotRepository) GetStreamSnapshot(
 }
 
 type fakeIssueTicketService struct {
+	deadline     int64
 	ticket       string
 	expiresAt    time.Time
 	err          error
@@ -41,8 +42,9 @@ type fakeIssueTicketService struct {
 	submissionID int64
 }
 
-func (s *fakeIssueTicketService) Issue(userID string, submissionID int64) (string, time.Time, error) {
+func (s *fakeIssueTicketService) Issue(userID string, submissionID int64, accessUntil int64) (string, time.Time, error) {
 	s.issueCalls++
+	s.deadline = accessUntil
 	s.userID = userID
 	s.submissionID = submissionID
 	return s.ticket, s.expiresAt, s.err

@@ -737,6 +737,9 @@ export const problemApi = {
       signal,
     }),
 
+  personalBySlug: (slug: string, signal?: AbortSignal) =>
+    apiRequest<Problem>(`/api/v1/me/problems/${encodeURIComponent(slug)}`, { signal }),
+
   bySlug: (slug: string, signal?: AbortSignal) =>
     apiRequest<Problem>(`/api/v1/problems/${encodeURIComponent(slug)}`, { signal }),
 

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/url"
 
+	"go-judge-system/pkg/contenttrack"
 	shared "go-judge-system/pkg/grpc"
 	pb "go-judge-system/pkg/pb/learning/v1"
 	"google.golang.org/grpc"
@@ -44,7 +45,7 @@ func Serve(addr, dir, identity string, read ReadPage) (func(), error) {
 	return serve(addr, dir, identity, read, nil)
 }
 
-type Check func(context.Context, string, string) (bool, error)
+type Check func(context.Context, string, string, contenttrack.Track) (bool, error)
 type catalog struct {
 	pb.UnimplementedPracticeCatalogServer
 	check Check
@@ -54,11 +55,21 @@ func (c catalog) Check(ctx context.Context, r *pb.Reference) (*pb.Availability, 
 	if r == nil {
 		return nil, status.Error(codes.InvalidArgument, "missing reference")
 	}
-	ok, err := c.check(ctx, r.Kind, r.Id)
+	track := contenttrack.Track(r.Track)
+	if track == "" {
+		track = contenttrack.DSA
+	}
+	if !track.Valid() {
+		return nil, status.Error(codes.InvalidArgument, "invalid track")
+	}
+	ok, err := c.check(ctx, r.Kind, r.Id, track)
 	if err != nil {
 		return nil, status.Error(codes.Unavailable, "practice catalog unavailable")
 	}
-	return &pb.Availability{Available: ok}, nil
+	if !ok {
+		return &pb.Availability{}, nil
+	}
+	return &pb.Availability{Available: true, Track: string(track)}, nil
 }
 func ServeProblem(addr, dir, identity string, read ReadPage, check Check) (func(), error) {
 	if check == nil {

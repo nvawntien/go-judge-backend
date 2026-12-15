@@ -159,3 +159,18 @@ func TestMetadataRejectsForeignPracticeTrack(t *testing.T) {
 		t.Fatalf("foreign metadata: %v", err)
 	}
 }
+
+func TestPremiumMetadataWire(t *testing.T) {
+	client := &fakeProblemServiceClient{response: &problemv1.GetProblemResponse{ProblemId: 42, Title: "Fixture", Slug: "fixture", Track: "beyond-leetcode", PremiumAccessChecked: true}}
+	reader := NewGRPCProblemReader(client, time.Second)
+	for _, tc := range []dto.ProblemActor{{UserID: "learner", Role: rbac.RoleUser, PremiumUntil: time.Now().Add(time.Hour)}, {UserID: "moderator", Role: rbac.RoleModerator}} {
+		got, err := reader.GetProblem(context.Background(), 42, tc)
+		expiry := int64(0)
+		if !tc.PremiumUntil.IsZero() {
+			expiry = tc.PremiumUntil.Unix()
+		}
+		if err != nil || !got.PremiumAccessChecked || client.request.ActorPremiumUntil == nil || client.request.GetActorPremiumUntil() != expiry {
+			t.Fatalf("lost expiry or decision: %v", err)
+		}
+	}
+}

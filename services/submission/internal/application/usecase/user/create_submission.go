@@ -4,6 +4,7 @@ import (
 	"context"
 	"go-judge-system/pkg/contenttrack"
 	"strings"
+	"time"
 
 	"go-judge-system/pkg/auth"
 	pkgjudge "go-judge-system/pkg/judge"
@@ -93,8 +94,9 @@ func (uc *createSubmissionUseCase) Execute(
 	}
 
 	problem, err := uc.problemReader.GetProblem(ctx, req.ProblemID, dto.ProblemActor{
-		UserID: claims.UserID,
-		Role:   claims.Role,
+		UserID:       claims.UserID,
+		Role:         claims.Role,
+		PremiumUntil: claims.PremiumUntil,
 	})
 	if err != nil {
 		return dto.CreateSubmissionResponse{}, err
@@ -102,7 +104,7 @@ func (uc *createSubmissionUseCase) Execute(
 	if !problem.Track.Valid() {
 		return dto.CreateSubmissionResponse{}, domain.ErrProblemServiceUnavailable
 	}
-	if problem.Track != contenttrack.DSA {
+	if !allowsPractice(problem, claims, time.Now()) {
 		return dto.CreateSubmissionResponse{}, domain.ErrProblemNotFound
 	}
 
@@ -157,4 +159,11 @@ func (uc *createSubmissionUseCase) Execute(
 		Status:       string(submission.Status),
 		CreatedAt:    submission.CreatedAt,
 	}, nil
+}
+
+func allowsPractice(problem dto.ProblemMetadata, claims auth.Claims, now time.Time) bool {
+	if problem.Track == contenttrack.BeyondLeetcode && !problem.PremiumAccessChecked {
+		return false
+	}
+	return contenttrack.TrackAccess(problem.Track, claims.Role, claims.PremiumUntil, now) == contenttrack.Full
 }

@@ -41,12 +41,24 @@ for path in paths:
         assert Draft202012Validator(schemas[name]).is_valid(value) == expected, (path, name)
         assertions += 1
     operations = [operation for methods in document['paths'].values() for operation in methods.values()]
-    expected_operations = 21 if path == paths[0] else 15
+    expected_operations = 24 if path == paths[0] else 15
     assert len(operations) == len({operation['operationId'] for operation in operations}) == expected_operations
     for operation in operations:
         assert not operation['security'] or operation['security'] == [
             {'gatewayCookie': []}, {'gatewayBearer': []}]
     if path == paths[0]:
+        for route in ['/api/v1/me/problems/{slug}', '/api/v1/me/quizzes/{quiz_id}']:
+            operation = expanded['paths'][route]['get']
+            assert operation['security']
+            assert operation['responses']['200']['headers']['Cache-Control']['schema']['const'] == 'no-store'
+        teaser = dict(id=1, slug='fixture', title='Fixture', difficulty='hard', track='beyond-leetcode',
+                      description='', input_format='', output_format='', created_at='', time_limit=0, memory_limit=0)
+        catalog = expanded['paths']['/api/v1/problems']['get']['responses']['200']['content']['application/json']['schema']
+        item = Draft202012Validator(catalog['properties']['data']['properties']['items']['items'])
+        assert item.is_valid(teaser)
+        for field in ['description', 'input_format', 'output_format', 'author_id', 'hints', 'tags', 'examples']:
+            assert not item.is_valid({**teaser, field: 'private'})
+        assertions += 12
         moderation = [('/api/v1/content-reviews', 'get', 'listModeratorQuizReviews'),
                       ('/api/v1/content-reviews/{review_id}', 'get', 'getModeratorSubmittedQuizReview'),
                       ('/api/v1/content-reviews/{review_id}/claim', 'post', 'claimContentReview'),

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"go-judge-system/pkg/contenttrack"
 	problemv1 "go-judge-system/pkg/pb/problem/v1"
 	"go-judge-system/pkg/rbac"
 	inbound "go-judge-system/services/problem/internal/application/port/inbound"
@@ -30,9 +31,10 @@ func (h *GetProblemHandler) Handle(
 	}
 
 	result, err := h.useCase.Execute(ctx, inbound.GetProblemRequest{
-		ProblemID:   req.GetProblemId(),
-		ActorUserID: req.GetActorUserId(),
-		ActorRole:   rbac.Role(req.GetActorRole()),
+		ProblemID:         req.GetProblemId(),
+		ActorUserID:       req.GetActorUserId(),
+		ActorRole:         rbac.Role(req.GetActorRole()),
+		ActorPremiumUntil: req.ActorPremiumUntil,
 	})
 	if err != nil {
 		switch {
@@ -54,11 +56,12 @@ func (h *GetProblemHandler) Handle(
 	}
 
 	return &problemv1.GetProblemResponse{
-		Track:       string(result.Track),
-		ProblemId:   result.ID,
-		Title:       result.Title,
-		Slug:        result.Slug,
-		TimeLimit:   result.TimeLimit,
-		MemoryLimit: int32(result.MemoryLimit),
+		Track:                string(result.Track),
+		PremiumAccessChecked: req.ActorPremiumUntil != nil && result.Track == contenttrack.BeyondLeetcode,
+		ProblemId:            result.ID,
+		Title:                result.Title,
+		Slug:                 result.Slug,
+		TimeLimit:            result.TimeLimit,
+		MemoryLimit:          int32(result.MemoryLimit),
 	}, nil
 }

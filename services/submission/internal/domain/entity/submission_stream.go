@@ -1,10 +1,14 @@
 package entity
 
-import "time"
+import (
+	"go-judge-system/pkg/contenttrack"
+	"time"
+)
 
 const SubmissionStreamTicketPurpose = "submission_sse"
 
 type SubmissionStreamTicketClaims struct {
+	AccessUntil  int64     `json:"access_until,omitempty"`
 	Purpose      string    `json:"purpose"`
 	UserID       string    `json:"user_id"`
 	SubmissionID int64     `json:"submission_id"`
@@ -13,11 +17,12 @@ type SubmissionStreamTicketClaims struct {
 }
 
 type SubmissionStreamSnapshot struct {
-	SubmissionID int64     `json:"submission_id"`
-	UserID       string    `json:"-"`
-	AttemptID    string    `json:"attempt_id"`
-	Status       Status    `json:"status"`
-	UpdatedAt    time.Time `json:"updated_at"`
+	PracticeTrack *contenttrack.Track `json:"-"`
+	SubmissionID  int64               `json:"submission_id"`
+	UserID        string              `json:"-"`
+	AttemptID     string              `json:"attempt_id"`
+	Status        Status              `json:"status"`
+	UpdatedAt     time.Time           `json:"updated_at"`
 }
 
 type SubmissionEvent struct {
@@ -34,4 +39,8 @@ func (s SubmissionStreamSnapshot) Event() SubmissionEvent {
 		Status:       string(s.Status),
 		UpdatedAt:    s.UpdatedAt,
 	}
+}
+
+func (c SubmissionStreamTicketClaims) AccessExpired(now time.Time) bool {
+	return c.AccessUntil != 0 && now.Unix() >= c.AccessUntil
 }

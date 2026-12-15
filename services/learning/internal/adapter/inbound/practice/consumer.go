@@ -8,11 +8,10 @@ import (
 
 	"github.com/IBM/sarama"
 	"github.com/google/uuid"
-	"go-judge-system/pkg/contenttrack"
+
 	"go-judge-system/pkg/practicehistory"
 	"go-judge-system/services/learning/internal/application/dto"
 	"go-judge-system/services/learning/internal/application/port/inbound"
-	"go-judge-system/services/learning/internal/domain"
 )
 
 const submissionTopic = "astracode.submission.events"
@@ -110,10 +109,8 @@ func (h *Handler) apply(ctx context.Context, topic string, key, value []byte, ro
 		}
 	}
 	digest := sha256.Sum256(value)
-	qualified := f.Success && f.Contest == nil && f.Track == contenttrack.DSA
-	if f.Item.Kind == domain.Problem && f.Track != contenttrack.DSA {
-		return ErrInvalid
-	}
+	qualified := f.Success && f.Contest == nil && f.Track.Valid()
+
 	if row != nil && (!qualified || f.EventID != row.EventID || f.AttemptID != row.AttemptID || !bytes.Equal(row.Digest, digest[:])) {
 		return ErrInvalid
 	}
@@ -122,5 +119,5 @@ func (h *Handler) apply(ctx context.Context, topic string, key, value []byte, ro
 	return h.Projection.Consume(bounded, evidence(f, value))
 }
 func evidence(f Fact, value []byte) dto.Evidence {
-	return dto.Evidence{Source: f.Source, EventID: f.EventID, AttemptID: f.AttemptID, UserID: f.UserID, Item: f.Item, Digest: sha256.Sum256(value), Qualified: f.Success && f.Contest == nil && f.Track == contenttrack.DSA}
+	return dto.Evidence{Source: f.Source, EventID: f.EventID, AttemptID: f.AttemptID, UserID: f.UserID, Item: f.Item, Digest: sha256.Sum256(value), Qualified: f.Success && f.Contest == nil && f.Track.Valid()}
 }

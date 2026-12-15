@@ -57,6 +57,10 @@ func NewProfileStatsRepository(db *gorm.DB) outbound.ProfileStatsRepository {
 	return &submissionRepository{db: db}
 }
 
+func NewPracticeStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStreamSnapshotRepository {
+	return &submissionRepository{db: db, capturePracticeTrack: true}
+}
+
 func NewSubmissionStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStreamSnapshotRepository {
 	return &submissionRepository{db: db}
 }
@@ -66,7 +70,7 @@ func (r *submissionRepository) Create(ctx context.Context, submission *entity.Su
 	db := getDB(ctx, r.db)
 	if !r.capturePracticeTrack || dao.PracticeTrack == nil {
 		db = db.Omit("PracticeTrack")
-	} else if *dao.PracticeTrack != contenttrack.DSA {
+	} else if !dao.PracticeTrack.Valid() {
 		return errors.New("invalid practice track")
 	}
 	if err := db.Create(dao).Error; err != nil {
@@ -90,10 +94,11 @@ func (r *submissionRepository) GetStreamSnapshot(
 	submissionID int64,
 ) (*entity.SubmissionStreamSnapshot, error) {
 	var dao SubmissionDAO
-	if err := r.db.WithContext(ctx).
-		Model(&SubmissionDAO{}).
-		Select("id", "user_id", "current_attempt_id", "status", "updated_at").
-		First(&dao, submissionID).Error; err != nil {
+	fields := []string{"id", "user_id", "current_attempt_id", "status", "updated_at"}
+	if r.capturePracticeTrack {
+		fields = append(fields, "practice_track")
+	}
+	if err := r.db.WithContext(ctx).Model(&SubmissionDAO{}).Select(fields).First(&dao, submissionID).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, domain.ErrSubmissionNotFound
 		}
@@ -101,11 +106,12 @@ func (r *submissionRepository) GetStreamSnapshot(
 	}
 
 	return &entity.SubmissionStreamSnapshot{
-		SubmissionID: dao.ID,
-		UserID:       dao.UserID,
-		AttemptID:    dao.CurrentAttemptID,
-		Status:       entity.Status(dao.Status),
-		UpdatedAt:    dao.UpdatedAt,
+		SubmissionID:  dao.ID,
+		PracticeTrack: dao.PracticeTrack,
+		UserID:        dao.UserID,
+		AttemptID:     dao.CurrentAttemptID,
+		Status:        entity.Status(dao.Status),
+		UpdatedAt:     dao.UpdatedAt,
 	}, nil
 }
 
@@ -272,7 +278,7 @@ func (r *submissionRepository) List(
 	filter outbound.ListSubmissionsFilter,
 ) (outbound.ListSubmissionsResult, error) {
 	var total int64
-	countQuery := applyListFilters(
+	countQuery := r.applyListFilters(
 		r.db.WithContext(ctx).Model(&SubmissionDAO{}),
 		filter,
 	)
@@ -281,12 +287,15 @@ func (r *submissionRepository) List(
 	}
 
 	var daos []SubmissionDAO
-	itemQuery := applyListFilters(
+	itemQuery := r.applyListFilters(
 		r.db.WithContext(ctx).Model(&SubmissionDAO{}),
 		filter,
 	)
-	if err := itemQuery.
-		Select("id", "problem_id", "problem_name", "user_id", "username", "language", "status", "execution_time", "memory_used", "created_at").
+	fields := []string{"id", "problem_id", "problem_name", "user_id", "username", "language", "status", "execution_time", "memory_used", "created_at"}
+	if r.capturePracticeTrack {
+		fields = append(fields, "practice_track")
+	}
+	if err := itemQuery.Select(fields).
 		Order("created_at DESC, id DESC").
 		Offset(filter.Offset).
 		Limit(filter.Limit).
@@ -341,10 +350,13 @@ func (r *submissionRepository) ResultSummaries(
 	return summaries, nil
 }
 
-func applyListFilters(
+func (r *submissionRepository) applyListFilters(
 	query *gorm.DB,
 	filter outbound.ListSubmissionsFilter,
 ) *gorm.DB {
+	if r.capturePracticeTrack && !filter.IncludePremium {
+		query = query.Where("(practice_track IS NULL OR practice_track=?)", contenttrack.DSA)
+	}
 	if filter.UserID != nil {
 		query = query.Where("user_id = ?", *filter.UserID)
 	}

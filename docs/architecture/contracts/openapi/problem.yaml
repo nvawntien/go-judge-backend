@@ -11,9 +11,8 @@ paths:
   /api/v1/problems:
     get:
       operationId: listPublicProblems
-      description: Filter eligibility before count/pagination. Public/User exclude
-        premium; staff inspection permits supported premium fixtures. Staff list requires
-        Moderator/Admin; own list additionally restricts author.
+      description: By default list published DSA only. Explicit beyond-leetcode
+        returns title-only teasers. Tag predicates return no premium matches.
       security: []
       parameters:
       - &id001
@@ -68,9 +67,7 @@ paths:
           nondeleted tags.
       responses:
         '200':
-          description: 200/20000; Filter eligibility before count/pagination. Public/User
-            exclude premium; staff inspection permits supported premium fixtures.
-            Staff list requires Moderator/Admin; own list additionally restricts author.
+          description: Published DSA rows or explicit premium teasers, filtered before pagination.
           content:
             application/json:
               schema:
@@ -88,7 +85,12 @@ paths:
                       items:
                         type: array
                         items:
-                          $ref: '#/components/schemas/PublicProblem'
+                          oneOf:
+                          - allOf:
+                            - $ref: '#/components/schemas/PublicProblem'
+                            - properties:
+                                track: {const: dsa}
+                          - $ref: '#/components/schemas/PremiumTeaser'
                       total:
                         type: integer
                         minimum: 0
@@ -371,6 +373,112 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateProblem'
+  /api/v1/me/problems/{slug}:
+    get:
+      operationId: getPersonalProblem
+      description: Authenticated published detail with server-side track and expiry checks.
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: Authorized detail
+          headers:
+            Cache-Control:
+              schema: {const: no-store}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, msg, data]
+                properties:
+                  status: {const: success}
+                  code: {const: 20000}
+                  msg: {type: string}
+                  data:
+                    $ref: '#/components/schemas/PublicProblem'
+        '400':
+          description: Invalid identifier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Unavailable content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Dependency failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/me/quizzes/{quiz_id}:
+    get:
+      operationId: getPersonalQuiz
+      description: Authenticated published detail with server-side track and expiry checks.
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/CommunityQuizUUID'}
+      responses:
+        '200':
+          description: Authorized detail
+          headers:
+            Cache-Control:
+              schema: {const: no-store}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, msg, data]
+                properties:
+                  status: {const: success}
+                  code: {const: 20003}
+                  msg: {type: string}
+                  data:
+                    $ref: '#/components/schemas/PersonalQuiz'
+        '400':
+          description: Invalid identifier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Unavailable content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '503':
+          description: Dependency failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /api/v1/problems/{slug}:
     get:
       operationId: getPublicProblem
@@ -2292,6 +2400,36 @@ components:
       - memory_limit
       - created_at
       additionalProperties: true
+    PremiumTeaser:
+      type: object
+      additionalProperties: false
+      required: [id, slug, title, track, difficulty, description, input_format, output_format, time_limit, memory_limit, created_at]
+      properties:
+        id: *id025
+        slug: *id026
+        title: *id021
+        difficulty: *id017
+        track: {const: beyond-leetcode}
+        description: {const: ''}
+        input_format: {const: ''}
+        output_format: {const: ''}
+        created_at: {const: ''}
+        time_limit: {const: 0}
+        memory_limit: {const: 0}
+    PersonalQuiz:
+      type: object
+      additionalProperties: false
+      required: [quiz_id, revision_id, track, question, options]
+      properties:
+        quiz_id: {$ref: '#/components/schemas/CommunityQuizUUID'}
+        revision_id: {$ref: '#/components/schemas/CommunityQuizUUID'}
+        track: {$ref: '#/components/schemas/Track'}
+        question: {type: string, minLength: 1}
+        options:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items: {type: string, minLength: 1}
     OwnedProblem:
       type: object
       properties:

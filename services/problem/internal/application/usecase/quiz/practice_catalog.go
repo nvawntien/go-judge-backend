@@ -11,9 +11,12 @@ import (
 	"go-judge-system/services/problem/internal/domain"
 )
 
-// PracticeCatalog checks only published, public DSA material. Return no content.
-func PracticeCatalog(problems outbound.SubmissionProblemRepository, quizzes Reader) func(context.Context, string, string) (bool, error) {
-	return func(ctx context.Context, kind, id string) (bool, error) {
+// PracticeCatalog checks only published material in the requested track. Return no content.
+func PracticeCatalog(problems outbound.SubmissionProblemRepository, quizzes Reader) func(context.Context, string, string, contenttrack.Track) (bool, error) {
+	return func(ctx context.Context, kind, id string, track contenttrack.Track) (bool, error) {
+		if !track.Valid() {
+			return false, nil
+		}
 		switch kind {
 		case "problem":
 			number, err := strconv.ParseInt(id, 10, 64)
@@ -24,7 +27,7 @@ func PracticeCatalog(problems outbound.SubmissionProblemRepository, quizzes Read
 			if errors.Is(err, domain.ErrProblemNotFound) {
 				return false, nil
 			}
-			return err == nil && meta.ID == number && !meta.IsHidden && meta.Track == contenttrack.DSA, err
+			return err == nil && meta.ID == number && !meta.IsHidden && meta.Track == track, err
 		case "quiz":
 			key, err := uuid.Parse(id)
 			if err != nil || key == uuid.Nil || key.String() != id {
@@ -34,7 +37,7 @@ func PracticeCatalog(problems outbound.SubmissionProblemRepository, quizzes Read
 			if errors.Is(err, ErrNotFound) {
 				return false, nil
 			}
-			return err == nil && q.Published && q.QuizID == id && q.Track == contenttrack.DSA, err
+			return err == nil && q.Published && q.QuizID == id && q.Track == track, err
 		default:
 			return false, nil
 		}

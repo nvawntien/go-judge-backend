@@ -38,6 +38,7 @@ func (r *Router) RegisterQuizRoutes(quizzes *quizhttp.Handler) error {
 		}
 		c.Next()
 	}, quizzes.Detail)
+	r.engine.GET("/api/v1/me/quizzes/:quiz_id", r.authMiddleware, quizzes.Detail)
 	routes.POST("/:quiz_id/answers", r.authMiddleware, quizzes.Answer)
 	return nil
 }

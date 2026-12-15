@@ -285,10 +285,10 @@ var MiddlewareProviderSet = wire.NewSet(
 )
 
 var OutboundProviderSet = wire.NewSet(
-	postgres.NewSubmissionRepository,
+	ProvideSubmissionRepository,
 	postgres.NewCurrentSubmissionDetailRepository,
 	postgres.NewProfileStatsRepository,
-	postgres.NewSubmissionStreamSnapshotRepository,
+	ProvideSubmissionStreamSnapshotRepository,
 	postgres.NewSubmissionResultRepository,
 	postgres.NewSubmissionAttemptRepository,
 	postgres.NewTransactionManager,
@@ -364,4 +364,19 @@ func ProvideMetricsServer(cfg *config.Config, registry *metrics.Registry, observ
 		return kafka.ReadOwnLag(ctx, cfg.Kafka, "judge.submission.results")
 	}})
 	return server
+}
+
+func ProvideSubmissionRepository(db *gorm.DB) outbound.SubmissionRepository {
+	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
+		return postgres.NewSubmissionRepositoryWithPracticeTrack(db)
+	}
+	return postgres.NewSubmissionRepository(db)
+}
+
+// Both admission and SSE observe the same schema boundary as the submission writer.
+func ProvideSubmissionStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStreamSnapshotRepository {
+	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
+		return postgres.NewPracticeStreamSnapshotRepository(db)
+	}
+	return postgres.NewSubmissionStreamSnapshotRepository(db)
 }

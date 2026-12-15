@@ -2,7 +2,6 @@ package user
 
 import (
 	"context"
-	"go-judge-system/pkg/contenttrack"
 	"strings"
 	"time"
 
@@ -75,8 +74,9 @@ func (uc *runCodeUseCase) Execute(
 	}
 
 	problem, err := uc.problemReader.GetProblem(ctx, req.ProblemID, dto.ProblemActor{
-		UserID: claims.UserID,
-		Role:   claims.Role,
+		UserID:       claims.UserID,
+		Role:         claims.Role,
+		PremiumUntil: claims.PremiumUntil,
 	})
 	if err != nil {
 		return dto.RunCodeResponse{}, err
@@ -84,7 +84,7 @@ func (uc *runCodeUseCase) Execute(
 	if !problem.Track.Valid() {
 		return dto.RunCodeResponse{}, domain.ErrProblemServiceUnavailable
 	}
-	if problem.Track != contenttrack.DSA {
+	if !allowsPractice(problem, claims, time.Now()) {
 		return dto.RunCodeResponse{}, domain.ErrProblemNotFound
 	}
 

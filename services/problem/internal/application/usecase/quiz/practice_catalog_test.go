@@ -27,7 +27,10 @@ func TestPracticeCatalogRejectsHiddenAndNonCanonicalReferences(t *testing.T) {
 			{"problem", "42", !hidden}, {"problem", "042", false}, {"problem", "43", false},
 			{"quiz", "b2222222-2222-4222-8222-222222222222", !hidden}, {"quiz", "bad", false}, {"video", "42", false},
 		} {
-			ok, err := check(context.Background(), tc.kind, tc.id)
+			ok, err := check(context.Background(), tc.kind, tc.id, contenttrack.DSA)
+			if accepted, e := check(context.Background(), tc.kind, tc.id, contenttrack.BeyondLeetcode); e != nil || accepted {
+				t.Fatal("cross-track reference accepted")
+			}
 			if err != nil || ok != tc.want {
 				t.Fatalf("%s %s hidden=%t: %t %v", tc.kind, tc.id, hidden, ok, err)
 			}

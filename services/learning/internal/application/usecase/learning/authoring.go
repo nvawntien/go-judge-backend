@@ -33,7 +33,7 @@ func (s *service) validateItems(ctx context.Context, roadmap domain.Roadmap) err
 			if seen[item] {
 				continue
 			}
-			ok, err := s.catalog.Available(ctx, item)
+			ok, err := s.catalog.Available(ctx, item, roadmap.Track)
 			if err != nil {
 				return err
 			}

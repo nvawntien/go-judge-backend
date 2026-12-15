@@ -110,7 +110,7 @@ func (s *Service) Evaluate(ctx context.Context, in Answer) (Result, error) {
 			if err != nil {
 				return ErrUnavailable
 			}
-			if !validRevision(revision, snapshot.ContentID, saved.RevisionID) || saved.Track != snapshot.Track || saved.Correct != (saved.SelectedOption == revision.CorrectOption()) {
+			if !validRevision(revision, snapshot.ContentID, saved.RevisionID) || saved.Track != snapshot.Track || revision.Track() != saved.Track || saved.Correct != (saved.SelectedOption == revision.CorrectOption()) {
 				return ErrUnavailable
 			}
 			graded = revision
@@ -166,9 +166,15 @@ func validateActor(a Actor, required bool) error {
 }
 
 func authorize(snapshot Snapshot, actor Actor, now time.Time) error {
-	// Always evaluate shared policy before independent temporary DSA containment.
+	// Reject mismatched revision classification even for entitled actors.
 	access := contenttrack.TrackAccess(snapshot.Track, actor.Role, actor.PremiumUntil, now)
-	if !snapshot.Published || access != contenttrack.Full || snapshot.Track != contenttrack.DSA {
+	if !snapshot.Published || access != contenttrack.Full {
+		return ErrNotFound
+	}
+	if !snapshot.Revision.Track().Valid() {
+		return ErrUnavailable
+	}
+	if snapshot.Revision.Track() != snapshot.Track {
 		return ErrNotFound
 	}
 	return nil

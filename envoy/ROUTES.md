@@ -120,6 +120,8 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | POST | `/api/v1/admin/learning/roadmaps` | learning-service | Required | Moderator/Admin | None | 5s |  |
 | GET | `/api/v1/admin/learning/roadmaps/{id}` | learning-service | Required | Owning Moderator or Admin | None | 5s |  |
 | PUT | `/api/v1/admin/learning/roadmaps/{id}` | learning-service | Required | Owning Moderator or Admin | None | 5s |  |
+| GET | `/api/v1/me/problems/{slug}` | problem-service | Required | Authenticated, published and entitled | None | 5s |  |
+| GET | `/api/v1/me/quizzes/{quiz_id}` | problem-service | Required | Authenticated, published and entitled | None | 5s |  |
 | GET | `/api/v1/quizzes/{quiz_id}` | problem-service | Public | Guest projection | None | 5s |  |
 | POST | `/api/v1/quizzes/{quiz_id}/answers` | problem-service | Required | Authenticated learner | None | 5s |  |
 

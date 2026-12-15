@@ -81,3 +81,14 @@ func TestGetProblemHandlerMapsErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestPremiumMetadataWire(t *testing.T) {
+	uc := &fakeGetProblemUseCase{result: inbound.ProblemMetadata{Track: "beyond-leetcode", ID: 42}}
+	expiry := int64(2000000000)
+	got, err := NewGetProblemHandler(uc).Handle(context.Background(), &problemv1.GetProblemRequest{
+		ProblemId: 42, ActorUserId: "learner", ActorRole: "user", ActorPremiumUntil: &expiry,
+	})
+	if err != nil || !got.GetPremiumAccessChecked() || uc.req.ActorPremiumUntil == nil || *uc.req.ActorPremiumUntil != expiry {
+		t.Fatalf("lost verified request or decision: %v", err)
+	}
+}

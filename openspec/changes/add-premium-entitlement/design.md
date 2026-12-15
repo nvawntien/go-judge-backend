@@ -31,3 +31,57 @@ First slice requires no migration, configuration, service registration, feature 
 ## Documentation impact
 
 Publish the shared interface here with its tests and PR handoff. At runtime completion update existing codebase Auth/Problem/Submission and website documentation and contract index; never directly edit canonical specs. PR92's infrastructure work stays with Codex2.
+
+## Practice entitlement integration
+
+The NON-BREAKING ProblemService.GetProblem request adds optional int64
+actor_premium_until at field 4. Only Submission supplies it from the verified
+Auth context, as UTC Unix seconds. Zero represents no paid expiry. Absence
+identifies a legacy caller which can only request DSA. Invalid values never
+grant access. Staff roles retain TrackAccess precedence but may not bypass
+visibility. The response contains the owning classification and no credentials.
+Problem checks the caller after metadata lookup, including cache hits, and
+Submission checks the returned classification against the current clock before
+execution or durable effects. Neither caches an entitlement decision. Existing
+Contest-specific admission and immutable snapshots do not use this RPC.
+
+NON-BREAKING protected GET routes /api/v1/me/problems/{slug} and
+/api/v1/me/quizzes/{quiz_id} reuse the existing detail responses with
+no-store and verified identity. Public detail routes remain Guest reads.
+Only safe published metadata is eligible for a locked catalog projection.
+The DSA-only storage constraints remain until secondary paths and history
+are covered and both services are compatible.
+
+The same NON-BREAKING response adds premium_access_checked (bool, field 7).
+Problem sets it only after checking an entitled premium request. An old
+response defaults to false and cannot authorize premium execution, even for
+staff. This per-call indication is never stored in shared metadata caches.
+
+### Practice references and evidence (NON-BREAKING)
+
+PracticeCatalog.Reference adds track at field 3 and Availability echoes the
+matched track at field 2. Omitted track means DSA only. Learning refuses a
+Premium reference unless Problem affirms the exact same track and publication
+status. Legacy clients and servers retain their existing DSA behavior.
+
+The existing submission.judged and quiz.answered shapes and topic mappings
+remain unchanged. Both owners may emit the supported beyond-leetcode track
+for ordinary practice after the consumers are upgraded. Contest admissions
+and their verdicts remain DSA-only. Only successful, non-Contest activity
+backed by the authenticated owner history qualifies. Retain the same event
+and original attempt identities during replay. Enable writers after readers.
+
+### Secondary Submission reads (NON-BREAKING)
+
+The private detail, listing and stream-ticket reads use Submission's
+immutable practice_track. Null is a retained legacy DSA or Contest record.
+Only the active practice schema writes classified submissions. The signed
+stream ticket adds an optional paid access deadline. A learner ticket is
+capped at that deadline and an open stream stops before any subsequent
+event. Existing DSA ticket semantics and ownership checks stay in force.
+
+The explicit Beyond LeetCode catalog filter returns only published title,
+slug, ID, difficulty and track in the existing list envelope. The default
+list stays DSA-only. Search applies only to title and slug. Tag filters
+return no premium rows to prevent disclosure by counting guesses. The
+protected detail endpoint makes its own entitlement decision.

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"go-judge-system/pkg/contenttrack"
 	"strconv"
 
 	"go-judge-system/pkg/outbox"
@@ -120,7 +121,7 @@ func (h *PracticeHistory) ReadQualifiedPracticeFacts(ctx context.Context, after 
 		if row.Position != start+int64(i)+1 || len(row.Digest) != sha256.Size || sha256.Sum256(row.Value) != [sha256.Size]byte(row.Digest) ||
 			json.Unmarshal(row.Value, &event) != nil || event.ID != row.EventID || event.Source != contestJudgedSource || event.Type != ContestJudgedType ||
 			event.SpecVersion != "1.0" || event.DataContentType != "application/json" || validateJudgedData(mustPracticeData(event.Data)) != nil || event.Subject != row.Key || strconv.FormatInt(event.Data.SubmissionID, 10) != row.Key || event.Data.AttemptID != row.AttemptID ||
-			event.Data.ContestID != "" || event.Data.AdmittedAt != "" || event.Data.Verdict != "accepted" || event.Data.Track != "dsa" {
+			event.Data.ContestID != "" || event.Data.AdmittedAt != "" || event.Data.Verdict != "accepted" || !contenttrack.Track(event.Data.Track).Valid() {
 			return nil, op.ErrUnavailable
 		}
 	}

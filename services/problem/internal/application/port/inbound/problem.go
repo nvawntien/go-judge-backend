@@ -8,9 +8,10 @@ import (
 )
 
 type GetProblemRequest struct {
-	ProblemID   int64
-	ActorUserID string
-	ActorRole   rbac.Role
+	ProblemID         int64
+	ActorUserID       string
+	ActorRole         rbac.Role
+	ActorPremiumUntil *int64
 }
 
 type ProblemMetadata struct {

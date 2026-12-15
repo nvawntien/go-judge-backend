@@ -28,11 +28,16 @@ message GetProblemRequest {
   int64 problem_id = 1;
   string actor_user_id = 2;
   string actor_role = 3;
+  // Verified session expiry in UTC Unix seconds. Zero means no paid term.
+  // Absent on legacy requests, which remain DSA-only.
+  optional int64 actor_premium_until = 4;
 }
 
 message GetProblemResponse {
-  // Canonical classification. M1-03 admission succeeds for dsa only.
+  // Canonical classification. Submission rechecks entitlement at admission.
   string track = 6;
+  // True only for authorized premium metadata. Never a reusable grant.
+  bool premium_access_checked = 7;
   int64 problem_id = 1;
   string title = 2;
   string slug = 3;

@@ -15,5 +15,11 @@ fi
 protoc -I . --go_out="$output" --go_opt=module=go-judge-system \
     --go-grpc_out="$output" --go-grpc_opt=module=go-judge-system proto/problem/v1/problem.proto
 if [[ $output != . ]]; then
+    # The shared package also contains two independently owned contracts.
+    # Preserve each original descriptor path when verifying the full tree.
+    protoc -I . --go_out="$output" --go_opt=module=go-judge-system \
+        --go-grpc_out="$output" --go-grpc_opt=module=go-judge-system proto/problem/v1/review_digest.proto
+    protoc -I proto --go_out="$output" --go_opt=module=go-judge-system \
+        --go-grpc_out="$output" --go-grpc_opt=module=go-judge-system proto/problem/v1/contest_reservations.proto
     diff -ru pkg/pb/problem/v1 "$output/pkg/pb/problem/v1"
 fi

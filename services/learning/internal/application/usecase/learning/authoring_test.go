@@ -103,7 +103,7 @@ type practiceLookup struct {
 	err       error
 }
 
-func (p *practiceLookup) Available(context.Context, domain.Item) (bool, error) {
+func (p *practiceLookup) Available(context.Context, domain.Item, contenttrack.Track) (bool, error) {
 	p.calls++
 	return p.available, p.err
 }

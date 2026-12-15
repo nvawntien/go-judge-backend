@@ -679,3 +679,37 @@ func TestReadCancellationImmediatelyBeforeProjection(t *testing.T) {
 		t.Fatal("pre-return cancellation leaked detail")
 	}
 }
+
+func TestPremiumQuizReadGradeAndReplayAtExpiry(t *testing.T) {
+	o := owner(t)
+	r, err := reviewlifecycle.NewQuizRevision(revisionID, contentID, 1, "beyond-leetcode", "Question", []string{"A", "B", "C", "D"}, 2, "Private explanation")
+	if err != nil {
+		t.Fatal(err)
+	}
+	o.snapshot.Track, o.snapshot.Revision = contenttrack.BeyondLeetcode, r
+	o.history[revisionID] = r
+	in := input()
+	now := instant
+	s := New(o, o, func() time.Time { return now })
+	for _, actor := range []Actor{{}, in.Actor} {
+		d, err := s.Read(context.Background(), actor, quizID)
+		if !errors.Is(err, ErrNotFound) || d != (Detail{}) {
+			t.Fatal("locked read")
+		}
+	}
+	in.Actor.PremiumUntil = instant.Add(time.Minute)
+	d, err := s.Read(context.Background(), in.Actor, quizID)
+	if err != nil || d.Track != contenttrack.BeyondLeetcode || d.Question != "Question" {
+		t.Fatalf("paid read %v", err)
+	}
+	if _, err = s.Evaluate(context.Background(), in); err != nil {
+		t.Fatal(err)
+	}
+	now = in.Actor.PremiumUntil
+	result, err := s.Evaluate(context.Background(), in)
+	expectError(t, err, ErrNotFound)
+	assertNoResult(t, result)
+	if o.inserts != 1 {
+		t.Fatal("unexpected durable attempts")
+	}
+}

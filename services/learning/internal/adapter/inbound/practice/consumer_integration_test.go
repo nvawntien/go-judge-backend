@@ -276,4 +276,33 @@ func TestCreditCutover(t *testing.T) {
 	if other.Completed != 0 || other.Nodes[0].SolvedPractice != 0 || other.Followed {
 		t.Fatal("practice credit leaked across learners")
 	}
+
+	paid := replace(t, submission("44", "25", "accepted"), "dsa", "beyond-leetcode")
+	paid = replace(t, paid, eventID, "a1111111-1111-4111-8111-111111111115")
+	paid = replace(t, paid, attemptID, "c3333333-3333-4333-8333-333333333336")
+	premium := alice
+	premium.PremiumUntil = time.Now().Add(time.Hour)
+	paidNode := domain.Node{ID: "os", Reading: "Practice", Title: "Systems", Practice: []domain.Item{{Kind: domain.Problem, ID: "25"}}}
+	must(svc.Create(ctx, staff, dto.Definition{ID: "systems", Title: "Systems", Track: contenttrack.BeyondLeetcode, Published: true, Nodes: []domain.Node{paidNode}}))
+	must(svc.MarkReading(ctx, premium, "systems", "os", time.Now))
+	f, err := decode(paid)
+	must(err)
+	digest := sha256.Sum256([]byte(paid.value))
+	prior := owners[paid.topic]
+	owners[paid.topic] = func(ctx context.Context, after int64, limit int) ([]HistoryRow, error) {
+		rows, e := prior(ctx, after, limit)
+		if e != nil || after >= 2 {
+			return rows, e
+		}
+		return append(rows, HistoryRow{Position: 2, Key: paid.key, EventID: f.EventID, AttemptID: f.AttemptID, Value: []byte(paid.value), Digest: digest[:]}), nil
+	}
+	must(deliver(paid))
+	must(deliver(paid))
+	view, err := svc.Read(ctx, premium, "systems", time.Now)
+	must(err)
+	if view.Completed != 1 || view.Nodes[0].SolvedPractice != 1 {
+		t.Fatal("verified paid credit missing")
+	}
+	count("learning_node_completions", 4)
+	count("learning_practice_event_receipts", 6)
 }

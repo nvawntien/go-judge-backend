@@ -3,9 +3,10 @@ package problem
 import (
 	"context"
 	"errors"
-	"go-judge-system/pkg/contenttrack"
 	"strings"
+	"time"
 
+	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/services/problem/internal/application/dto"
 	inbound "go-judge-system/services/problem/internal/application/port/inbound/user"
 	"go-judge-system/services/problem/internal/application/port/outbound"
@@ -35,7 +36,11 @@ func (uc *getProblemUseCase) Execute(ctx context.Context, params dto.ProblemSlug
 		return dto.ProblemDetailResponse{}, domain.ErrInternalServer.Wrap(err)
 	}
 
-	if problem.IsHidden || problem.IsDeleted() || problem.Track != contenttrack.DSA {
+	actor := params.Actor
+	if actor.Role != "" && strings.TrimSpace(actor.UserID) == "" {
+		return dto.ProblemDetailResponse{}, domain.ErrProblemNotFound
+	}
+	if problem.IsHidden || problem.IsDeleted() || contenttrack.TrackAccess(problem.Track, actor.Role, actor.PremiumUntil, time.Now()) != contenttrack.Full {
 		return dto.ProblemDetailResponse{}, domain.ErrProblemNotFound
 	}
 

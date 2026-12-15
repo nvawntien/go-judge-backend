@@ -82,6 +82,7 @@ func (r *Router) SetupRoutes() {
 
 	v1.GET("/problems", r.userHandler.ListProblems.Handle)
 	v1.GET("/problems/:slug", r.userHandler.GetProblem.Handle)
+	v1.GET("/me/problems/:slug", r.authMiddleware, isUser, r.userHandler.GetProblem.HandlePersonal)
 	v1.GET("/tags", r.userHandler.ListTags.Handle)
 	my := v1.Group("/my")
 	my.Use(r.authMiddleware)

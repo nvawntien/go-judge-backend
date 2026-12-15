@@ -3,7 +3,7 @@ import { ApiError, apiRequest } from '@/lib/api';
 export type QuizDetail = {
   quiz_id: string;
   revision_id: string;
-  track: 'dsa';
+  track: 'dsa' | 'beyond-leetcode';
   question: string;
   options: [string, string, string, string];
 };
@@ -33,13 +33,14 @@ const option = (value: unknown): value is number =>
 const unavailable = () => new ApiError('Quiz is temporarily unavailable.', 503, 50300);
 
 export const quizApi = {
-  async read(quizID: string, signal?: AbortSignal): Promise<QuizDetail> {
+  async read(quizID: string, signal?: AbortSignal, personal = false): Promise<QuizDetail> {
     if (!validID(quizID)) throw new ApiError('Invalid quiz.', 400, 40001);
-    const data = record(await apiRequest<unknown>(`/api/v1/quizzes/${quizID}`, { signal }));
+    const prefix = personal ? '/api/v1/me' : '/api/v1';
+    const data = record(await apiRequest<unknown>(`${prefix}/quizzes/${quizID}`, { signal }));
     if (
       data.quiz_id !== quizID ||
       !validID(data.revision_id) ||
-      data.track !== 'dsa' ||
+      (data.track !== 'dsa' && (!personal || data.track !== 'beyond-leetcode')) ||
       typeof data.question !== 'string' ||
       !data.question.trim() ||
       !Array.isArray(data.options) ||
@@ -53,7 +54,7 @@ export const quizApi = {
     return {
       quiz_id: quizID,
       revision_id: data.revision_id,
-      track: 'dsa',
+      track: data.track,
       question: data.question,
       options: [...data.options] as QuizDetail['options'],
     };

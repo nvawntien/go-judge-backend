@@ -169,6 +169,16 @@ func TestPracticeJudgedPublication(t *testing.T) {
 		AttemptID: uuid.NewString(), AttemptRevision: 319, Status: "ACCEPTED", AttemptStatus: "ACCEPTED",
 		SubmittedAt: now.Add(-time.Minute), CompletedAt: now,
 	}
+	paid := row
+	paid.PracticeTrack = "beyond-leetcode"
+	earned, err := prepareContestJudged(context.Background(), registry, paid, paid.SubmissionID, paid.AttemptID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fact contestJudgedEnvelope
+	if json.Unmarshal(earned.Records()[0].Input.Payload, &fact) != nil || fact.Data.Track != paid.PracticeTrack || fact.Data.ContestID != "" {
+		t.Fatal("wrong paid verdict classification")
+	}
 	prepared, err := prepareContestJudged(context.Background(), registry, row, row.SubmissionID, row.AttemptID)
 	if err != nil {
 		t.Fatal(err)

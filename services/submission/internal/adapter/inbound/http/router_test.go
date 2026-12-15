@@ -177,7 +177,7 @@ func (*fakeRouterSnapshotRepository) GetStreamSnapshot(
 
 type fakeRouterStreamTicketService struct{}
 
-func (*fakeRouterStreamTicketService) Issue(string, int64) (string, time.Time, error) {
+func (*fakeRouterStreamTicketService) Issue(string, int64, int64) (string, time.Time, error) {
 	return "", time.Time{}, nil
 }
 

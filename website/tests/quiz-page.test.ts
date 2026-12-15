@@ -49,7 +49,11 @@ describe('Quiz page through the shared API client', () => {
   it('reads safe detail and submits revision-bound answers before showing committed feedback', async () => {
     const fetcher = vi.fn();
     fetcher.mockImplementation(async (url: string, init: RequestInit) => {
-      expect(url).toBe(`/api/v1/quizzes/${state.id}${init.method === 'POST' ? '/answers' : ''}`);
+      expect(url).toBe(
+        init.method === 'POST'
+          ? `/api/v1/quizzes/${state.id}/answers`
+          : `/api/v1/me/quizzes/${state.id}`,
+      );
       expect(init.credentials).toBe('include');
       if (init.method !== 'POST') return envelope(detail);
       const answer = JSON.parse(init.body as string);

@@ -35,12 +35,17 @@ func (r *grpcProblemReader) GetProblem(
 	callCtx, cancel := context.WithTimeout(ctx, r.timeout)
 	defer cancel()
 
+	var expiry int64
+	if !actor.PremiumUntil.IsZero() {
+		expiry = actor.PremiumUntil.Unix()
+	}
 	response, err := r.client.GetProblem(
 		callCtx,
 		&problemv1.GetProblemRequest{
-			ProblemId:   problemID,
-			ActorUserId: actor.UserID,
-			ActorRole:   string(actor.Role),
+			ProblemId:         problemID,
+			ActorUserId:       actor.UserID,
+			ActorRole:         string(actor.Role),
+			ActorPremiumUntil: &expiry,
 		},
 	)
 	if err != nil {
@@ -72,17 +77,18 @@ func (r *grpcProblemReader) GetProblem(
 	if !valid {
 		return dto.ProblemMetadata{}, domain.ErrProblemServiceUnavailable
 	}
-	if track != contenttrack.DSA {
+	if track == contenttrack.BeyondLeetcode && !response.GetPremiumAccessChecked() {
 		return dto.ProblemMetadata{}, domain.ErrProblemNotFound
 	}
 
 	return dto.ProblemMetadata{
-		Track:       track,
-		ID:          response.GetProblemId(),
-		Title:       response.GetTitle(),
-		Slug:        response.GetSlug(),
-		TimeLimit:   response.GetTimeLimit(),
-		MemoryLimit: int(response.GetMemoryLimit()),
+		Track:                track,
+		PremiumAccessChecked: response.GetPremiumAccessChecked(),
+		ID:                   response.GetProblemId(),
+		Title:                response.GetTitle(),
+		Slug:                 response.GetSlug(),
+		TimeLimit:            response.GetTimeLimit(),
+		MemoryLimit:          int(response.GetMemoryLimit()),
 	}, nil
 }
 

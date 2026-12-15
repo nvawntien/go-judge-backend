@@ -161,6 +161,12 @@ func TestContentTrackPostgresAccessMatrix(t *testing.T) {
 			if _, err := user.NewGetProblemUseCase(repo).Execute(ctx, dto.ProblemSlugRequest{Slug: "fixture-26"}); trackCode(err) != 40400 {
 				t.Fatalf("public: %v", err)
 			}
+			for _, actor := range []auth.Claims{{UserID: trackOther, Role: rbac.RoleUser, PremiumUntil: time.Now().Add(time.Hour)}, {UserID: trackStaff, Role: rbac.RoleModerator}} {
+				got, err := user.NewGetProblemUseCase(repo).Execute(ctx, dto.ProblemSlugRequest{Slug: "fixture-26", Actor: actor})
+				if hidden && (trackCode(err) != 40400 || got.ID != 0) || !hidden && (err != nil || got.ID != 26 || got.Track != contenttrack.BeyondLeetcode) {
+					t.Fatalf("private statement hidden=%t: %v", hidden, err)
+				}
+			}
 			for _, claims := range []auth.Claims{{UserID: trackOwner, Role: rbac.RoleUser}, {UserID: trackOther, Role: rbac.RoleUser}, {UserID: trackStaff, Role: rbac.RoleModerator}, {UserID: trackOwner, Role: rbac.RoleAdmin}} {
 				got, err := admin.NewGetProblemUseCase(repo, postgres.NewTestCaseRepository(db)).Execute(ctx, claims, dto.ProblemIDRequest{ID: 26})
 				if claims.Role == rbac.RoleUser {

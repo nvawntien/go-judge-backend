@@ -4,12 +4,14 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/contenttrack"
 	"strings"
 )
 
 type ProblemSlugRequest struct {
-	Slug string `uri:"slug" binding:"required"`
+	Actor auth.Claims `uri:"-" form:"-" json:"-"`
+	Slug  string      `uri:"slug" binding:"required"`
 }
 
 type ProblemIDRequest struct {

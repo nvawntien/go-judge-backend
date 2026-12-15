@@ -74,7 +74,20 @@ export default function WorkspacePage() {
     scope: typeof problemScope;
     result: ProblemLoadResult;
   } | null>(null);
-  const problemResult = problemLoad?.scope === problemScope ? problemLoad.result : null;
+  const publicResult = problemLoad?.scope === problemScope ? problemLoad.result : null;
+  const personalScope = useMemo(
+    () => publicResult?.status === 'notfound' && accountId && !authLoading
+      ? { accountId, problemScope }
+      : null,
+    [publicResult, accountId, authLoading, problemScope],
+  );
+  const [personalLoad, setPersonalLoad] = useState<{
+    scope: NonNullable<typeof personalScope>;
+    result: ProblemLoadResult;
+  } | null>(null);
+  const problemResult = personalScope
+    ? personalLoad?.scope === personalScope ? personalLoad.result : null
+    : publicResult;
   const problem = problemResult?.status === 'ready' ? problemResult.problem : null;
   const [tab, setTab] = useState<ProblemTab>('description');
 
@@ -111,6 +124,23 @@ export default function WorkspacePage() {
       controller.abort();
     };
   }, [problemScope]);
+
+  // Public DSA reads survive identity changes. A private reply belongs only
+  // to this visit and this uninterrupted signed-in identity.
+  useLayoutEffect(() => {
+    if (!personalScope) return;
+    const controller = new AbortController();
+    const settle = (result: ProblemLoadResult) => {
+      if (!controller.signal.aborted) setPersonalLoad({ scope: personalScope, result });
+    };
+    problemApi.personalBySlug(personalScope.problemScope.slug, controller.signal).then(
+      (problem) => settle({ status: 'ready', problem }),
+      (err) => settle(err instanceof ApiError && err.isNotFound
+        ? { status: 'notfound' }
+        : { status: 'error', message: 'This problem could not be loaded.' }),
+    );
+    return () => controller.abort();
+  }, [personalScope]);
 
   /* ------------------------------------------------------------- progress */
 
