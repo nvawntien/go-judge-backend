@@ -6,7 +6,7 @@
 ## 2. Membership runtime
 
 - [x] 2.1 Implement the owning versioned migration, account expiry persistence, atomic audit records, 30-day admin grant/revoke and mock checkout using existing ports within the narrow Auth boundary posted in issue124; prepare candidate SQL outside applied migrations while Codex1 allocates a version. Verify owning PostgreSQL migration/repository tests, authorization, renewal from max(now,current expiry), retry idempotency/concurrency and no real payment; add classified API/schema contracts before changing them. Do not mark migration delivery done before actual version allocation/promotion.
-- [ ] 2.2 Implement current entitlement in issued/refreshed credentials and sanitized gateway/context propagation with the coordinated Auth owner. Verify refresh-after-grant/revoke, checkout credentials, expiry, malformed/missing claims, spoofed identity, session invalidation and gateway parity; add classified contract before gateway changes.
+- [x] 2.2 Implement current entitlement in issued/refreshed credentials and sanitized gateway/context propagation with the coordinated Auth owner. Verify refresh-after-grant/revoke, checkout credentials, expiry, malformed/missing claims, spoofed identity, session invalidation and gateway parity; add classified contract before gateway changes.
 
 ## 3. Content and UI
 

@@ -31,3 +31,7 @@
 ## Local checkout and renewal
 
 The combined Learning and Contest gateway now selects the existing Membership routes. A fresh verified synthetic learner purchased and renewed through Auth in Chromium at 390 px. Two receipts survived reload with expiry advancing 30 days. Both requests contained only request_id, expected_actor_id and confirm. The PostgreSQL membership suite checked concurrent checkout, stable receipt identity, account isolation, grant, revoke and replay. The website membership suites passed 25 cases. Managed rollout and full premium content coverage remain open.
+
+### Verified credential propagation and Learning access
+
+The earlier gateway handoff is integrated. The local Learning profile exercised Auth cookies through Envoy with private Learning endpoints. The synthetic scenario in scripts/learning-membership.py verifies guest and free teaser boundaries, forged headers, staff and paid reads, denied reading mutations, refreshed grants and revocations, idempotent checkout, replay after revoke and logout-all. The signed claim, middleware, TrackAccess, Auth issuance and Learning use-case tests cover malformed claims and exact expiry. The website suppresses inaccessible recommendations while preserving progress. Problem, Quiz, Submission and managed acceptance remain open.

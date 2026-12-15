@@ -352,6 +352,24 @@ it('handles unavailable/loading and empty catalog without fabricating data', asy
   expect(view.container.textContent).toContain('No roadmaps');
 });
 
+it('retains followed progress without inviting a free learner into a locked reading', async () => {
+  auth.user = a;
+  const next = { ...summary, locked: true };
+  const teaser = {
+    ...roadmap,
+    track: 'beyond-leetcode',
+    access: 'teaser',
+    followed: true,
+    nodes: [next],
+    next,
+  };
+  fetchMock.mockResolvedValueOnce(response({ items: [teaser] }));
+  view = await renderReact(createElement(ContinueLearning));
+  expect(view.container.textContent).toContain(roadmap.title);
+  expect(view.container.querySelector('a[href="/membership"]')).not.toBeNull();
+  expect(view.container.querySelector('a[href*="/nodes/"]')).toBeNull();
+});
+
 it('links Continue to the owning recommendation and displays empty followed state', async () => {
   auth.user = a;
   view = await renderReact(createElement(ContinueLearning));

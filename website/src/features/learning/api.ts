@@ -135,6 +135,9 @@ function roadmap(raw: unknown, catalog = false): Roadmap {
     (result.access !== 'full' && result.nodes.some((n) => n.content))
   )
     return invalid();
+  if (result.next && (result.access !== 'full' || result.next.locked || !result.next.eligible)) {
+    delete result.next;
+  }
   return result;
 }
 const base = (personal: boolean) => (personal ? '/api/v1/me/learning' : '/api/v1/learning');
