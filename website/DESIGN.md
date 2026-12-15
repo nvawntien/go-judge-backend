@@ -1,4 +1,4 @@
-# AstraCode design contract — ASTRA · Refined Technical Elegance
+# AstraCode design contract — ASTRA · Editorial Technical Elegance
 
 Authoritative, concise design contract for the website. Tokens live only in
 `src/app/globals.css`; feature compositions live in CSS Modules beside the feature.
@@ -24,17 +24,17 @@ Cream `#F4EDE0` the supporting type/material, Coral `#FF6B5B` the accent (primar
 current Journey node, focus, progress). 60/30/10 is an art-direction heuristic, not a rule
 per screen. Coral is a signature, never a wallpaper.
 
-| Token | Astra Night (dark) | Astra Porcelain (light) |
+| Token | Astra Night (dark) | Astra Day (light) |
 | --- | --- | --- |
-| `--bg` / `--surface` / `--surface2` / `--surface-soft` | `#14213D` / `#1A2A4A` / `#213358` / `#172644` | `#FBF7F2` / `#FFF` / `#F6EFE8` / `#F9F4EE` |
-| `--navy-tint` | `#1D2C4F` | `#EEF2FA` |
-| `--text` / `--text2` / `--text3` | `#F4EDE0` / `#CFC6B8` / `#ABA597` | `#14213D` / `#5F6780` / `#6A7086` |
-| `--border` / `--border-strong` | `#2B3C62` / `#7D869E` | `#E8DED5` / `#8C8275` |
-| `--accent` / hover | `#FF6B5B` / `#FF8475` | `#FF6B5B` / `#F85A49` |
+| `--bg` / `--surface-deep` / `--surface` / `--surface2` | `#14213D` / `#101A30` / `#1C2A45` / `#263650` | `#FBF7F2` / `#F6EFE8` / `#FFFFFF` / `#F6EFE8` |
+| `--navy-tint` | `#1D2D4C` | `#EEF2FA` |
+| `--text` / `--text2` / `--text3` | `#F4EDE0` / `#BCC5D2` / `#9BA9BD` | `#14213D` / `#5F6780` / `#626A82` |
+| `--border` / `--border-strong` | `#344561` / `#7E8DA4` | `#E8DED5` / `#8C8275` |
+| `--accent` / hover | `#FF6B5B` / `#FF8173` | `#FF6B5B` / `#F85A49` |
 | `--accent-ink` (text on coral) | `#14213D` (5.7:1) | `#14213D` (5.7:1; 5.0 on hover) |
-| `--accent-fg` (coral text) | `#FF8A7D` | `#B8412F` (5.5:1) |
+| `--accent-fg` (coral text) | `#FF8F82` (6.3:1) | `#B8412F` (5.5:1) |
 | `--accent-display` (display-size coral) | `#FF6B5B` | `#E4513D` (3.6:1, large text) |
-| `--accent-soft` | `#33304C` | `#FFF0EC` |
+| `--accent-soft` | `rgba(255, 107, 91, 0.14)` | `#FFF0EC` |
 | success / warn / error / info | `#8FD3A0` `#F2C879` `#F47C8F` `#9DB8FF` | `#2E6B3F` `#8A5A06` `#B4234A` `#2F4FA8` |
 
 Cream text on coral is 2.4:1 and is never used. Error is crimson/pink, distinct from brand
@@ -93,27 +93,34 @@ Every animation is disabled under `prefers-reduced-motion`.
 
 ## 7. Astra Journey (Learning Tree)
 
-- **Level 1 Skill Map** (`/library`): roadmaps grouped by track; each row leads with a
-  structural mini-map of its real prerequisite graph, progress ring and Continue action.
+- **Experience A — Learning Library** (`/library`): roadmaps grouped by track; each row leads with a
+  structural mini-map of its real prerequisite graph, skill count, actual progress ring and Start/Continue action.
   Premium roadmaps show a Premium chip and membership notice (server decides access).
-- **Level 2 Path** (`/library/[id]`): sticky unit banner (track, title, progress, Start/
-  Continue for `roadmap.next`) above a centered zigzag lane (≤600px) of tactile circular
-  nodes (64px; final sink 76px). Rows follow the longest-prerequisite depth from
-  `levels()`; branches render side by side; skipped levels arc along the lane edge.
+- **Experience B & C — Full Skill Map & Guided Learning Path** (`/library/[id]`): sticky unit banner
+  (track, title, progress, Start/Continue for `roadmap.next`) above a view switcher between the
+  **Guided Path** (tactile circular nodes in a responsive zigzag/branching lane, grouped with
+  presentation-only unit landmarks when helpful) and the **Full Skill Map** (complete DAG overview of
+  all skills and prerequisite edges with search, zoom, fit-to-view, locate-current and unit jump).
 - **Node states** come only from `complete`, `locked`, `eligible`, `reading_done`,
-  `solved_practice`, `access` and `roadmap.next`: Completed (soft green, check), Current
+  `solved_practice`, `access` and `roadmap.next`: Completed (muted sage green, check), Current
   (`next`, solid coral + Start/Continue bubble), In progress (conic progress ring),
-  Available (lavender outline on tinted surface), Locked (neutral, lock icon, reason).
+  Available (soft coral/neutral outline on surface), Locked (neutral, lock icon, reason).
 - **Node detail**: every node is a button. Desktop opens a non-modal popover; <640px a
   bottom sheet. It shows activity type, reading/practice checklist, prerequisites and the
   action (Start / Continue / Review) or the lock reason / membership link. Escape restores
   focus to the node. The ordered list remains a screen-reader friendly curriculum.
+- **Reading & Resources** (`/library/[id]/nodes/[node]`): 720–760px reading column, section outline,
+  classified resources (Video / Documentation / Book where URL metadata supports it), and click-to-load
+  YouTube preview cards (no autoplay, no preloaded third-party embeds, external link fallback).
 - **Momentum**: Level, XP and current/best streak from `GET /api/v1/me/learning/achievements`
   (`LearnerStats`), shown in the path rail, Library heading and Overview. No level
   thresholds or "XP to next level" are derived on the client.
 - **Completion**: when the backend reports a newly complete node (compared to the last view
   in this tab), the node checks in and its outgoing connector draws once; the newly
   recommended node rings once. First visits never animate.
+- **Development Design Lab** (`/design-preview` and `/design-preview/learning`): development-only
+  preview surfaces backed by offline fixtures (`NODE_ENV !== 'production'`), strictly returning 404
+  and excluded from client runtime in production builds.
 
 ## 8. Astra Workspace and Arena
 

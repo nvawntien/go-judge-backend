@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { apiRequest } from '@/lib/api';
 import { LANGUAGES } from '@/lib/format';
 import type { Submission } from '@/lib/types';
+import styles from '@/app/leaderboard/Leaderboard.module.css';
 
 type Comparison = { peers: number; runtime_beaten: number; memory_beaten: number };
 type Board = {
@@ -54,9 +55,11 @@ function Results({
   }, [attempt, problem, language, submission, order]);
   if (failed)
     return (
-      <p>
+      <p style={{ fontSize: 13, color: 'var(--text2)' }}>
         Performance unavailable.{' '}
         <button
+          type="button"
+          className="ac-button ac-button-secondary ac-button-sm"
           onClick={() => {
             setFailed(false);
             retry((n) => n + 1);
@@ -66,49 +69,78 @@ function Results({
         </button>
       </p>
     );
-  if (!board) return <p role="status">Loading measurements…</p>;
+  if (!board)
+    return (
+      <p role="status" style={{ fontSize: 13, color: 'var(--text2)' }}>
+        Loading measurements…
+      </p>
+    );
   if (submission)
     return (
-      <p>{board.comparison ? performanceSummary(board.comparison) : 'No comparison available.'}</p>
+      <p style={{ fontSize: 13, color: 'var(--text2)', fontVariantNumeric: 'tabular-nums' }}>
+        {board.comparison ? performanceSummary(board.comparison) : 'No comparison available.'}
+      </p>
     );
-  if (!board.items.length) return <p>No measured accepted solutions in this language yet.</p>;
+  if (!board.items.length)
+    return (
+      <p style={{ fontSize: 13, color: 'var(--text2)' }}>
+        No measured accepted solutions in this language yet.
+      </p>
+    );
   return (
-    <table style={{ width: '100%', textAlign: 'left', fontVariantNumeric: 'tabular-nums' }}>
-      <caption>
-        {' '}
-        {order === 'memory' ? 'Lowest memory' : 'Fastest'} accepted practice solution per learner
-      </caption>
-      <thead>
-        <tr>
-          <th>Rank</th>
-          <th>Solver</th>
-          <th>Runtime</th>
-          <th>Memory</th>
-        </tr>
-      </thead>
-      <tbody>
-        {board.items.map((item) => (
-          <tr key={item.rank}>
-            <td>{item.rank}</td>
-            <td style={{ overflowWrap: 'anywhere' }}>
-              {item.username ? (
-                <Link href={'/u/' + encodeURIComponent(item.username)}>{item.username}</Link>
-              ) : (
-                'Private'
-              )}
-            </td>
-            <td>{item.execution_time_ms} ms</td>
-            <td>{item.memory_used_kb} KB</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="ac-data-frame">
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <caption className={styles.caption}>
+            {' '}
+            {order === 'memory' ? 'Lowest memory' : 'Fastest'} accepted practice solution per
+            learner
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Solver</th>
+              <th scope="col">Runtime</th>
+              <th scope="col">Memory</th>
+            </tr>
+          </thead>
+          <tbody>
+            {board.items.map((item) => (
+              <tr key={item.rank}>
+                <td className={styles.rankCell}>
+                  <span
+                    className={styles.rankBadge}
+                    data-top={item.rank <= 3 ? String(item.rank) : undefined}
+                  >
+                    {item.rank}
+                  </span>
+                </td>
+                <td style={{ overflowWrap: 'anywhere' }}>
+                  {item.username ? (
+                    <Link
+                      href={'/u/' + encodeURIComponent(item.username)}
+                      className={styles.profileLink}
+                    >
+                      {item.username}
+                    </Link>
+                  ) : (
+                    <span style={{ color: 'var(--text3)' }}>Private</span>
+                  )}
+                </td>
+                <td className={styles.scoreCell}>{item.execution_time_ms} ms</td>
+                <td className={styles.scoreCell}>{item.memory_used_kb} KB</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 
 export function PerformanceComparison({ submission }: { submission: Submission }) {
   if (submission.execution_time_ms == null || submission.memory_used_kb == null) {
-    return <p>Judge measurements unavailable.</p>;
+    return <p style={{ fontSize: 13, color: 'var(--text3)' }}>Judge measurements unavailable.</p>;
   }
   return (
     <section aria-label="Performance comparison" style={{ paddingInline: 12 }}>
@@ -126,29 +158,37 @@ export function ProblemLeaderboard({ problem }: { problem: number }) {
   const [order, setOrder] = useState('runtime');
   const [language, setLanguage] = useState<string>('CPP');
   return (
-    <section aria-label="Leaderboard" style={{ padding: 14, overflowX: 'auto' }}>
-      <label>
-        Language{' '}
-        <select value={language} onChange={(e) => setLanguage(e.target.value)} className="ac-input">
-          {LANGUAGES.map((item) => (
-            <option key={item.code} value={item.code}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Rank by{' '}
-        <select
-          className="ac-input"
-          value={order}
-          onChange={(event) => setOrder(event.target.value)}
-        >
-          <option value="runtime">Runtime</option>
-          <option value="memory">Memory</option>
-        </select>
-      </label>
-      <p>
+    <section aria-label="Leaderboard" className={styles.problemSection}>
+      <div className={styles.problemControls}>
+        <label className={styles.controlLabel}>
+          Language{' '}
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            className="ac-input"
+            style={{ width: 'auto', minWidth: 132 }}
+          >
+            {LANGUAGES.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={styles.controlLabel}>
+          Rank by{' '}
+          <select
+            className="ac-input"
+            style={{ width: 'auto', minWidth: 132 }}
+            value={order}
+            onChange={(event) => setOrder(event.target.value)}
+          >
+            <option value="runtime">Runtime</option>
+            <option value="memory">Memory</option>
+          </select>
+        </label>
+      </div>
+      <p className={styles.problemHint}>
         Latest measured dataset in this language. Ties use the other metric, then the earlier
         submission ID.
       </p>

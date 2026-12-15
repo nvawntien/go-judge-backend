@@ -327,6 +327,25 @@ export function Header({ variant = 'classic' }: { variant?: HeaderVariant } = {}
         )}
 
         {workspace && !isMobile && searchControl(false)}
+        {workspace && !isMobile && canAccessContributions && isCurrent('/contributions') && (
+          <Link
+            href="/contributions"
+            className="ac-hover-surface2-text"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              height: 32,
+              padding: '0 10px',
+              borderRadius: 7,
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: 'var(--text2)',
+              textDecoration: 'none',
+            }}
+          >
+            Contributions
+          </Link>
+        )}
 
         {classic && !isMobile && (
           <nav aria-label="Primary" style={{ display: 'flex', alignItems: 'center', gap: 4, height: '100%' }}>

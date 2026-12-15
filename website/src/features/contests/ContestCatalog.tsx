@@ -1,11 +1,61 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { EmptyState, ErrorState } from '@/components/ui';
 import { contestApi } from './api';
-import type { ContestPage } from './types';
+import type { Contest, ContestPage, ContestState } from './types';
 import { contestDate, contestError, contestStateLabel } from './presentation';
+import styles from './Contests.module.css';
+
+const SECTION_ORDER: readonly { state: ContestState; heading: string }[] = [
+  { state: 'running', heading: 'Active rounds' },
+  { state: 'upcoming', heading: 'Upcoming schedule' },
+  { state: 'finished', heading: 'Finished archive' },
+];
+
+function ContestCard({ contest }: { contest: Contest }) {
+  const durationMinutes = Math.round(
+    (Date.parse(contest.ends_at) - Date.parse(contest.starts_at)) / 60000,
+  );
+  return (
+    <article
+      className={`ac-panel ${styles.card} ${contest.state === 'running' ? styles.cardRunning : ''}`}
+    >
+      <div className={styles.cardTop}>
+        <p className={styles.stateBadge} data-state={contest.state}>
+          <span className={styles.stateDot} aria-hidden="true" />
+          {contestStateLabel(contest.state)}
+        </p>
+        <h2 className={styles.cardTitle}>
+          <Link href={`/contests/${contest.contest_id}`}>{contest.title}</Link>
+        </h2>
+        <p className={styles.metaRow}>
+          <time dateTime={contest.starts_at}>{contestDate(contest.starts_at)}</time>
+        </p>
+        <p className={styles.metaMuted}>Four problems · {durationMinutes} minutes</p>
+      </div>
+      <div className={styles.cardActions}>
+        <Link
+          href={`/contests/${contest.contest_id}`}
+          className={
+            contest.state === 'running'
+              ? 'ac-button ac-button-primary ac-button-sm'
+              : 'ac-button ac-button-secondary ac-button-sm'
+          }
+        >
+          View contest
+        </Link>
+        <Link
+          href={`/contests/${contest.contest_id}/standings`}
+          className="ac-button ac-button-ghost ac-button-sm"
+        >
+          Standings
+        </Link>
+      </div>
+    </article>
+  );
+}
 
 export function ContestCatalog() {
   const [page, setPage] = useState(1);
@@ -33,6 +83,15 @@ export function ContestCatalog() {
   const current = result?.page === page ? result : null;
   const data = current?.data;
   const totalPages = data ? Math.ceil(data.total / data.page_size) : 0;
+
+  const grouped = useMemo(() => {
+    if (!data) return [];
+    return SECTION_ORDER.map((section) => ({
+      ...section,
+      items: data.items.filter((item) => item.state === section.state),
+    })).filter((section) => section.items.length > 0);
+  }, [data]);
+
   if (current?.error)
     return (
       <ErrorState
@@ -50,21 +109,20 @@ export function ContestCatalog() {
 
   return (
     <>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 16,
-          marginBottom: 16,
-        }}
-      >
-        <span>
-          {data.total} {data.total === 1 ? 'contest' : 'contests'}
-        </span>
+      <div className={styles.toolbar}>
+        <div className={styles.toolbarSummary}>
+          <span className={styles.countPill}>
+            {data.total} {data.total === 1 ? 'contest' : 'contests'}
+          </span>
+          {grouped.map((section) => (
+            <span key={section.state}>
+              {section.items.length} {section.state}
+            </span>
+          ))}
+        </div>
         <button
           type="button"
-          className="ac-button ac-button-secondary"
+          className="ac-button ac-button-secondary ac-button-sm"
           onClick={() => setRetry((n) => n + 1)}
         >
           Refresh contests
@@ -75,51 +133,33 @@ export function ContestCatalog() {
           title="No contests scheduled"
           description="Upcoming contests and past rounds will appear here."
         />
-      ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-            gap: 16,
-          }}
-        >
+      ) : grouped.length <= 1 ? (
+        <div className={styles.grid}>
           {data.items.map((contest) => (
-            <article
-              className="ac-panel"
-              key={contest.contest_id}
-              style={{ padding: 20, minWidth: 0 }}
-            >
-              <p style={{ color: 'var(--accent-fg)', margin: '0 0 8px' }}>
-                {contestStateLabel(contest.state)}
-              </p>
-              <h2 style={{ margin: '0 0 12px', overflowWrap: 'anywhere', fontSize: 20 }}>
-                <Link href={`/contests/${contest.contest_id}`}>{contest.title}</Link>
-              </h2>
-              <p>
-                <time dateTime={contest.starts_at}>{contestDate(contest.starts_at)}</time>
-              </p>
-              <p style={{ color: 'var(--text2)' }}>Four problems · {(Date.parse(contest.ends_at) - Date.parse(contest.starts_at)) / 60000} minutes</p>
-              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-                <Link href={`/contests/${contest.contest_id}`}>View contest</Link>
-                <Link href={`/contests/${contest.contest_id}/standings`}>Standings</Link>
+            <ContestCard key={contest.contest_id} contest={contest} />
+          ))}
+        </div>
+      ) : (
+        <div className={styles.sections}>
+          {grouped.map((section) => (
+            <section key={section.state} className={styles.sectionBlock}>
+              <div className={styles.sectionHeader}>
+                <h3 className={styles.sectionTitle}>{section.heading}</h3>
+                <span className={styles.metaMuted}>{section.items.length}</span>
               </div>
-            </article>
+              <div className={styles.grid}>
+                {section.items.map((contest) => (
+                  <ContestCard key={contest.contest_id} contest={contest} />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       )}
-      <nav
-        aria-label="Contest pages"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 16,
-          marginTop: 24,
-        }}
-      >
+      <nav aria-label="Contest pages" className={styles.pagination}>
         <button
           type="button"
-          className="ac-button ac-button-secondary"
+          className="ac-button ac-button-secondary ac-button-sm"
           disabled={page <= 1}
           onClick={() => setPage((n) => n - 1)}
         >
@@ -131,7 +171,7 @@ export function ContestCatalog() {
         </span>
         <button
           type="button"
-          className="ac-button ac-button-secondary"
+          className="ac-button ac-button-secondary ac-button-sm"
           disabled={page >= totalPages}
           onClick={() => setPage((n) => n + 1)}
         >

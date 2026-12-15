@@ -696,11 +696,264 @@
 }
 
 .resources {
+  display: grid;
+  width: 100%;
+  gap: 10px;
   margin: 0;
-  padding-left: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.resourceCard {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition: border-color var(--dur-hover) ease;
+}
+
+.resourceCard:hover {
+  border-color: var(--border2);
+}
+
+.resourceHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.resourceLinkWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.resourceBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
   color: var(--text2);
-  font-size: 15px;
-  line-height: 26px;
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 16px;
+}
+
+.resourceBadge[data-cat='video'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+  color: var(--accent-fg);
+}
+
+.resourceBadge[data-cat='book'] {
+  border-color: color-mix(in srgb, var(--milestone) 45%, var(--border));
+  background: var(--milestone-bg);
+  color: var(--milestone);
+}
+
+.resourceBadge[data-cat='docs'],
+.resourceBadge[data-cat='lecture'] {
+  border-color: color-mix(in srgb, var(--info) 45%, var(--border));
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.resourceAnchor {
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 550;
+  line-height: 22px;
+  min-width: 0;
+}
+
+.resourceAnchor:hover {
+  color: var(--accent-fg);
+}
+
+.resourceHost {
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.videoFrameWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #0d1527;
+}
+
+.videoFrameWrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.readingToc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 22px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.readingTocChip {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 12px;
+}
+
+/* Explorer bar & structured unit index for 52-node roadmaps */
+.explorerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.modeTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--surface2);
+}
+
+.modeTab {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 560;
+  transition: background-color var(--dur-tab) ease, color var(--dur-tab) ease;
+}
+
+.modeTab:hover {
+  color: var(--text);
+}
+
+.modeTab[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.pathTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pathTools select,
+.pathTools input {
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.unitList {
+  display: grid;
+  gap: 16px;
+}
+
+.unitSection {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.unitSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.unitSectionTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.unitSectionSub {
+  margin: 2px 0 0;
+  color: var(--text2);
+  font-size: 13px;
+}
+
+.unitSkillGrid {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unitSkillRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.unitSkillRow:first-child {
+  border-top: 0;
+}
+
+.unitSkillMain {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.unitSkillMeta {
+  margin: 2px 0 0;
+  color: var(--text3);
+  font-size: 12px;
 }
 
 .markRow {

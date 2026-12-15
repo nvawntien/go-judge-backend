@@ -11,7 +11,7 @@ type Skill = Pick<NodeSummary, 'id' | 'title' | 'prerequisites'>;
 
 // Longest prerequisite path determines depth. Preserve the author's ordering
 // within each depth, including when a prerequisite appears later in the input.
-export function levels(nodes: Skill[]) {
+export function levels<T extends Skill>(nodes: readonly T[]): T[][] | null {
   const depth = new Map<string, number>();
   if (new Set(nodes.map((n) => n.id)).size !== nodes.length) return null;
   while (depth.size < nodes.length) {
@@ -26,7 +26,7 @@ export function levels(nodes: Skill[]) {
     }
     if (before === depth.size) return null;
   }
-  const rows: Skill[][] = [];
+  const rows: T[][] = [];
   for (const n of nodes) (rows[depth.get(n.id)!] ??= []).push(n);
   return rows;
 }
@@ -63,16 +63,27 @@ function writeSeen(roadmapId: string, ids: string[]) {
   }
 }
 
-function activity(node: NodeSummary) {
+export function skillActivityLabel(node: NodeSummary) {
   if (!node.total_practice) return 'Reading';
   return `Reading + ${node.total_practice} practice`;
 }
 
-export function SkillTree(
-  props: { roadmap: Roadmap } | { draft: Skill[]; onSelect: (index: number) => void },
-) {
+export type SkillTreeProps =
+  | {
+      roadmap: Roadmap;
+      onOpenNode?: (nodeId: string) => void;
+      focusNodeId?: string;
+      highlightIds?: ReadonlySet<string> | null;
+    }
+  | { draft: Skill[]; onSelect: (index: number) => void };
+
+export function SkillTree(props: SkillTreeProps) {
   const [selected, setSelected] = useState('');
+  const [hovered, setHovered] = useState('');
   const roadmap = 'roadmap' in props ? props.roadmap : null;
+  const onOpenNode = 'roadmap' in props ? props.onOpenNode : undefined;
+  const focusNodeId = 'roadmap' in props ? props.focusNodeId : undefined;
+  const highlightIds = 'roadmap' in props ? props.highlightIds : null;
   const skills = 'draft' in props ? props.draft : props.roadmap.nodes;
   const rows = useMemo(() => levels(skills), [skills]);
   const popoverId = useId();
@@ -116,6 +127,15 @@ export function SkillTree(
   }, [roadmap]);
 
   useEffect(() => {
+    if (!focusNodeId || !laneEl) return;
+    const target = laneEl.querySelector<HTMLElement>(`[data-journey-node="${focusNodeId}"]`);
+    if (!target) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView?.({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    setSelected(focusNodeId);
+  }, [focusNodeId, laneEl]);
+
+  useEffect(() => {
     if (!selected) return;
     const close = (restore: boolean) => {
       if (restore) returnFocus.current = selected;
@@ -142,7 +162,6 @@ export function SkillTree(
     if (selected || !returnFocus.current || !laneEl) return;
     const id = returnFocus.current;
     returnFocus.current = '';
-    // Learning IDs are restricted to [A-Za-z0-9_-] by the API parser, so they are selector-safe.
     laneEl.querySelector<HTMLElement>(`[data-journey-node="${id}"]`)?.focus();
   }, [selected, laneEl]);
 
@@ -161,12 +180,13 @@ export function SkillTree(
   const byId = new Map(skills.map((n) => [n.id, n]));
   const title = (id: string) => byId.get(id)?.title || id;
   const activeLayout = layout.nodes.find((node) => node.id === selected);
-  const popoverWidth = Math.min(300, lane - 8);
+  const focusEdgeNode = selected || hovered;
+  const popoverWidth = Math.min(308, lane - 8);
   const popoverLeft = activeLayout
     ? Math.max(0, Math.min(lane - popoverWidth, activeLayout.x - popoverWidth / 2))
     : 0;
   const popoverTop = activeLayout
-    ? activeLayout.y + activeLayout.size / 2 + (activeLayout.side === 'below' ? 60 : 14)
+    ? activeLayout.y + activeLayout.size / 2 + (activeLayout.side === 'below' ? 76 : 14)
     : 0;
   const extra = activeLayout ? Math.max(0, popoverTop + 260 - layout.height) : 0;
 
@@ -189,12 +209,18 @@ export function SkillTree(
           {layout.edges.map((edge) => {
             const done = !!states.get(edge.from)?.complete;
             const replay = done && fresh.has(edge.from);
+            const isConnected =
+              focusEdgeNode !== '' &&
+              (edge.from === focusEdgeNode || edge.to === focusEdgeNode);
             return (
               <path
                 key={`${edge.from}>${edge.to}`}
                 d={edge.d}
                 className={styles.edge}
+                data-long={edge.long || undefined}
                 data-done={done || undefined}
+                data-active={isConnected || undefined}
+                data-dim={(focusEdgeNode !== '' && !isConnected) || undefined}
                 data-replay={replay || undefined}
                 pathLength={replay ? 1 : undefined}
               />
@@ -209,6 +235,7 @@ export function SkillTree(
             const status: SkillStatus | 'Preview' =
               state && roadmap ? skillStatus(state, roadmap.access) : 'Preview';
             const recommended = roadmap?.next?.id === n.id;
+            const dimmed = Boolean(highlightIds && highlightIds.size > 0 && !highlightIds.has(n.id));
             const progress =
               state && status === 'In progress'
                 ? Math.round(
@@ -245,7 +272,13 @@ export function SkillTree(
               <li
                 className={styles.item}
                 key={n.id}
-                style={{ left: pos.x, top: pos.y, width: pos.size, height: pos.size }}
+                style={{
+                  left: pos.x,
+                  top: pos.y,
+                  width: pos.size,
+                  height: pos.size,
+                  opacity: dimmed ? 0.3 : undefined,
+                }}
               >
                 <button
                   type="button"
@@ -257,6 +290,8 @@ export function SkillTree(
                   aria-expanded={roadmap ? open : undefined}
                   aria-controls={roadmap && open ? popoverId : undefined}
                   title={requires}
+                  onMouseEnter={() => setHovered(n.id)}
+                  onMouseLeave={() => setHovered((curr) => (curr === n.id ? '' : curr))}
                   onClick={() =>
                     'onSelect' in props
                       ? props.onSelect(skills.indexOf(n))
@@ -307,6 +342,7 @@ export function SkillTree(
             final={activeLayout.final}
             title={title}
             style={{ left: popoverLeft, top: popoverTop, width: popoverWidth }}
+            onOpenNode={onOpenNode}
             onClose={() => {
               returnFocus.current = activeLayout.id;
               setSelected('');
@@ -318,13 +354,15 @@ export function SkillTree(
   );
 }
 
-function SkillDetail({
+export function SkillDetail({
   id,
   roadmap,
   node,
   final,
   title,
   style,
+  inline = false,
+  onOpenNode,
   onClose,
 }: {
   id: string;
@@ -332,21 +370,25 @@ function SkillDetail({
   node: LearningNode;
   final: boolean;
   title: (id: string) => string;
-  style: CSSProperties;
+  style?: CSSProperties;
+  inline?: boolean;
+  onOpenNode?: (nodeId: string) => void;
   onClose: () => void;
 }) {
   const status = skillStatus(node, roadmap.access);
   const headingId = `${id}-title`;
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (inline) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     panel.current?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-  }, [node.id]);
+  }, [node.id, inline]);
   const remaining = node.prerequisites.filter(
     (p) => !roadmap.nodes.find((n) => n.id === p)?.complete,
   );
   const quizzes = node.content?.practice.filter((p) => p.kind === 'quiz').length ?? 0;
   const problems = node.content ? node.content.practice.length - quizzes : 0;
+  const resourcesCount = node.content?.resources.length ?? 0;
   const action =
     status === 'Locked'
       ? null
@@ -362,7 +404,7 @@ function SkillDetail({
       role="dialog"
       aria-modal="false"
       aria-labelledby={headingId}
-      className={styles.popover}
+      className={inline ? undefined : styles.popover}
       data-journey-popover
       data-state={status}
       style={style}
@@ -371,7 +413,7 @@ function SkillDetail({
         <span className={styles.popType}>
           {final ? <Icon.Trophy size={14} /> : node.total_practice ? <Icon.Code size={14} /> : <Icon.BookOpen size={14} />}
           {final ? 'Final skill · ' : ''}
-          {activity(node)}
+          {skillActivityLabel(node)}
         </span>
         <button type="button" className={styles.popClose} onClick={onClose} aria-label="Close skill details">
           <Icon.X size={16} />
@@ -400,6 +442,14 @@ function SkillDetail({
             )}
           </li>
         )}
+        {resourcesCount > 0 && (
+          <li>
+            <Icon.Link size={13} />
+            <span className="ac-tabular">
+              {resourcesCount} attached resource{resourcesCount === 1 ? '' : 's'}
+            </span>
+          </li>
+        )}
       </ul>
       {status === 'Locked' ? (
         <p className={styles.reason} role="status">
@@ -421,13 +471,24 @@ function SkillDetail({
           {node.prerequisites.length > 0 && (
             <p className={styles.popMeta}>Builds on {node.prerequisites.map(title).join(', ')}</p>
           )}
-          <Link
-            className={`ac-button ${action === 'Review' ? 'ac-button-secondary' : 'ac-button-primary'} ${styles.popAction}`}
-            href={skillHref(roadmap.id, node.id)}
-          >
-            {action}
-            {action !== 'Review' && <Icon.ArrowRight size={16} />}
-          </Link>
+          {onOpenNode ? (
+            <button
+              type="button"
+              className={`ac-button ${action === 'Review' ? 'ac-button-secondary' : 'ac-button-primary'} ${styles.popAction}`}
+              onClick={() => onOpenNode(node.id)}
+            >
+              {action}
+              {action !== 'Review' && <Icon.ArrowRight size={16} />}
+            </button>
+          ) : (
+            <Link
+              className={`ac-button ${action === 'Review' ? 'ac-button-secondary' : 'ac-button-primary'} ${styles.popAction}`}
+              href={skillHref(roadmap.id, node.id)}
+            >
+              {action}
+              {action !== 'Review' && <Icon.ArrowRight size={16} />}
+            </Link>
+          )}
         </>
       )}
     </div>
@@ -435,7 +496,7 @@ function SkillDetail({
 }
 
 function labelWidth(pos: JourneyNodeLayout, lane: number) {
-  if (pos.side === 'below') return Math.min(150, Math.max(96, Math.round(lane * 0.34 - 12)));
+  if (pos.side === 'below') return Math.min(162, Math.max(104, Math.round(lane * 0.31)));
   const room =
     pos.side === 'right' ? lane - (pos.x + pos.size / 2 + 14) - 4 : pos.x - pos.size / 2 - 14 - 4;
   return Math.max(96, Math.min(220, Math.floor(room)));

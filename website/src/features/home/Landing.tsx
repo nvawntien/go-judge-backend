@@ -153,10 +153,15 @@ function Hero({ zone }: { zone: string }) {
         </div>
       </div>
 
-      <figure className={`${styles.preview} ${styles.cream}`} aria-label="Astra Journey preview">
+      <figure className={styles.preview} aria-label="Astra Journey preview">
         <figcaption className={styles.previewBar}>
           <span className={styles.previewTitle}>
             <Icon.Route size={14} /> Astra Journey
+            {illustrative && (
+              <span className={styles.previewBadge} title="Development preview fixture — not published curriculum">
+                Preview
+              </span>
+            )}
           </span>
           {roadmap && roadmap !== 'none' && (
             <span className={styles.previewMeta}>
@@ -164,11 +169,6 @@ function Hero({ zone }: { zone: string }) {
             </span>
           )}
         </figcaption>
-        {illustrative && (
-          <p className={styles.illustrative}>
-            Illustrative roadmap · development preview only, not published curriculum
-          </p>
-        )}
         <div className={styles.previewBody} inert={illustrative || undefined}>
           {roadmap === null ? (
             <div className={styles.previewLoading} aria-busy="true">
@@ -186,6 +186,11 @@ function Hero({ zone }: { zone: string }) {
             <SkillTree roadmap={roadmap} />
           )}
         </div>
+        {illustrative && (
+          <p className={styles.illustrativeFoot}>
+            Illustrative DSA excerpt · development preview only
+          </p>
+        )}
       </figure>
       </div>
     </section>

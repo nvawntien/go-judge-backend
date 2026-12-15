@@ -148,12 +148,17 @@ const SAMPLE = [
 ];
 const SAMPLE_CHARS = SAMPLE.reduce((n, l) => n + l.length, 0);
 
-type DemoPhase = 'idle' | 'typing' | 'running' | 'accepted';
+type DemoPhase = 'idle' | 'typing' | 'pressing' | 'running' | 'accepted';
 
 /**
- * Illustrative editor sequence: code types in, a short evaluation state, then the verdict.
+ * Illustrative editor sequence:
+ * 1. Code types progressively.
+ * 2. Run action is visually demonstrated.
+ * 3. Evaluating state appears.
+ * 4. Accepted verdict is revealed.
+ * 5. Preview settles into its completed state.
  * Plays once when scrolled into view. Glyph space is reserved, so the frame never resizes.
- * The figure is labelled as an example; no judge is contacted.
+ * Clearly distinguished from actual judge execution; no judge is contacted.
  */
 export function WorkspaceDemo() {
   const ref = useRef<HTMLElement>(null);
@@ -164,11 +169,12 @@ export function WorkspaceDemo() {
     const el = ref.current;
     if (!el || reducedMotion() || typeof IntersectionObserver === 'undefined') return;
     setPhase('idle');
-    setTyped(0);
+    setTyped(SAMPLE[0].length);
     let frame = 0;
     const timers: number[] = [];
     const play = () => {
       setPhase('typing');
+      setTyped(0);
       let start = 0;
       const perChar = 11;
       const tick = (now: number) => {
@@ -177,8 +183,9 @@ export function WorkspaceDemo() {
         setTyped(n);
         if (n < SAMPLE_CHARS) frame = requestAnimationFrame(tick);
         else {
-          timers.push(window.setTimeout(() => setPhase('running'), 260));
-          timers.push(window.setTimeout(() => setPhase('accepted'), 1500));
+          timers.push(window.setTimeout(() => setPhase('pressing'), 180));
+          timers.push(window.setTimeout(() => setPhase('running'), 480));
+          timers.push(window.setTimeout(() => setPhase('accepted'), 1650));
         }
       };
       frame = requestAnimationFrame(tick);
@@ -190,7 +197,7 @@ export function WorkspaceDemo() {
           play();
         }
       },
-      { threshold: 0.45 },
+      { threshold: 0.15 },
     );
     observer.observe(el);
     return () => {
@@ -202,17 +209,17 @@ export function WorkspaceDemo() {
 
   let remaining = typed;
   return (
-    <figure ref={ref} className={styles.editor} aria-label="Example solution in the editor">
+    <figure ref={ref} className={styles.editor} aria-label="Illustrative product preview in the editor">
       <div className={styles.editorBar}>
-        <span>main.cpp</span>
+        <span>main.cpp · Illustrative demo</span>
         <span className={styles.editorActions}>
           <span className={styles.editorLang}>C++</span>
           <span className={styles.runChip} data-phase={phase} aria-hidden="true">
-            <Icon.Play size={10} /> Run
+            <Icon.Play size={10} /> {phase === 'running' ? 'Running…' : 'Run'}
           </span>
         </span>
       </div>
-      <pre className={styles.code}>
+      <pre className={styles.code} data-idle={phase === 'idle' || undefined}>
         {SAMPLE.map((line, n) => {
           const visible = Math.max(0, Math.min(line.length, remaining));
           remaining -= line.length;
@@ -249,6 +256,8 @@ export function WorkspaceDemo() {
 }
 
 function VerdictState({ phase }: { phase: DemoPhase }): ReactNode {
+  if (phase === 'pressing')
+    return <span className={styles.evaluating}>Triggering sample run…</span>;
   if (phase === 'running')
     return (
       <span className={styles.evaluating}>
@@ -257,7 +266,7 @@ function VerdictState({ phase }: { phase: DemoPhase }): ReactNode {
           <i />
           <i />
         </span>
-        Judging · 3 / 3 tests
+        Evaluating · 3 / 3 sample tests
       </span>
     );
   if (phase === 'accepted')
@@ -267,8 +276,8 @@ function VerdictState({ phase }: { phase: DemoPhase }): ReactNode {
           <Icon.Check size={14} /> Accepted
         </span>
         <span className={`${styles.verdictMeta} ac-tabular`}>12 ms · 3.1 MB</span>
-        <span className={styles.verdictNote}>Example run</span>
+        <span className={styles.verdictNote}>Illustrative preview · not live judge</span>
       </>
     );
-  return <span className={styles.verdictNote}>Ready · Example run</span>;
+  return <span className={styles.verdictNote}>Ready · Illustrative preview</span>;
 }

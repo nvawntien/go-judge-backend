@@ -4,8 +4,14 @@ import Link from 'next/link';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useAuth, type NotificationCredentialSource } from '@/components/AuthProvider';
 import { apiRequest, CredentialScopeInvalidation } from '@/lib/api';
+import styles from './Leaderboard.module.css';
 
 const labels = { elo: 'Contest ELO', xp: 'XP', solved: 'Problems solved' } as const;
+const subtitles: Record<Metric, string> = {
+  elo: 'Official contest rating calculated from finalized rated rounds.',
+  xp: 'Cumulative learning and practice experience across roadmaps and challenges.',
+  solved: 'Distinct accepted coding problems across practice tracks.',
+};
 type Metric = keyof typeof labels;
 type Row = { rank: number; username: string; score: number };
 type Board = { items: Row[]; mine?: Row; total: number; page: number };
@@ -15,26 +21,36 @@ export default function LeaderboardPage() {
   const token = useSyncExternalStore(credentials.subscribe, credentials.capture, () => null);
   const [view, setView] = useState<{ metric: Metric; page: number }>({ metric: 'elo', page: 1 });
   return (
-    <div className="ac-profile-page">
-      <h1>Leaderboard</h1>
-      <div role="group" aria-label="Ranking metric">
-        {(Object.keys(labels) as Metric[]).map((metric) => (
-          <button
-            key={metric}
-            aria-pressed={view.metric === metric}
-            className={
-              view.metric === metric
-                ? 'ac-button ac-button-primary'
-                : 'ac-button ac-button-secondary'
-            }
-            onClick={() => setView({ metric, page: 1 })}
-          >
-            {labels[metric]}
-          </button>
-        ))}
-      </div>
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.titleGroup}>
+          <h1>Leaderboard</h1>
+          <p className={styles.subtitle}>{subtitles[view.metric]}</p>
+        </div>
+        <div role="group" aria-label="Ranking metric" className={styles.metricTabs}>
+          {(Object.keys(labels) as Metric[]).map((metric) => (
+            <button
+              key={metric}
+              type="button"
+              aria-pressed={view.metric === metric}
+              className={
+                view.metric === metric
+                  ? 'ac-button ac-button-primary ac-button-sm'
+                  : `ac-button ac-button-sm ${styles.metricTab}`
+              }
+              onClick={() => setView({ metric, page: 1 })}
+            >
+              {labels[metric]}
+            </button>
+          ))}
+        </div>
+      </header>
       {loading || (user && !token) ? (
-        <p role="status">Loading rankings…</p>
+        <section className="ac-data-frame">
+          <p role="status" className={styles.statusMessage}>
+            Loading rankings…
+          </p>
+        </section>
       ) : (
         <Results
           key={JSON.stringify([view.metric, view.page, user?.id])}
@@ -87,53 +103,83 @@ function Results({
     return () => invalidation.invalidate();
   }, [metric, page, token, credentials, attempt]);
   if (result?.token !== token || result.attempt !== attempt)
-    return <p role="status">Loading rankings…</p>;
+    return (
+      <section className="ac-data-frame">
+        <p role="status" className={styles.statusMessage}>
+          Loading rankings…
+        </p>
+      </section>
+    );
   if (!result.data)
     return (
-      <p role="alert">
-        Rankings unavailable. <button onClick={() => retry((n) => n + 1)}>Retry</button>
-      </p>
+      <section className="ac-data-frame">
+        <p role="alert" className={styles.statusMessage}>
+          Rankings unavailable.{' '}
+          <button
+            type="button"
+            className="ac-button ac-button-secondary ac-button-sm"
+            onClick={() => retry((n) => n + 1)}
+          >
+            Retry
+          </button>
+        </p>
+      </section>
     );
   const { items, mine, total } = result.data;
   return (
-    <section className="ac-profile-panel" aria-label={labels[metric]}>
+    <section className="ac-data-frame" aria-label={labels[metric]}>
       {token && (
-        <p>
+        <p className={styles.mineBanner}>
           {mine
             ? 'Your rank #' + mine.rank + ' · ' + mine.score + ' ' + labels[metric]
             : 'You are not ranked in this category yet.'}
         </p>
       )}
       {items.length ? (
-        <table style={{ width: '100%', textAlign: 'left', overflowWrap: 'anywhere' }}>
-          <caption>
-            {labels[metric]} · {total} ranked
-          </caption>
-          <thead>
-            <tr>
-              <th>Rank</th>
-              <th>Profile</th>
-              <th>{labels[metric]}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.username}>
-                <td>{item.rank}</td>
-                <td>
-                  <Link href={'/u/' + encodeURIComponent(item.username)}>{item.username}</Link>
-                </td>
-                <td>{item.score}</td>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <caption className={styles.caption}>
+              {labels[metric]} · {total} ranked
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Profile</th>
+                <th scope="col">{labels[metric]}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.username}>
+                  <td className={styles.rankCell}>
+                    <span
+                      className={styles.rankBadge}
+                      data-top={item.rank <= 3 ? String(item.rank) : undefined}
+                    >
+                      {item.rank}
+                    </span>
+                  </td>
+                  <td>
+                    <Link
+                      href={'/u/' + encodeURIComponent(item.username)}
+                      className={styles.profileLink}
+                    >
+                      {item.username}
+                    </Link>
+                  </td>
+                  <td className={styles.scoreCell}>{item.score}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
-        <p>No ranked profiles on this page.</p>
+        <p className={styles.statusMessage}>No ranked profiles on this page.</p>
       )}
-      <nav aria-label="Leaderboard pages">
+      <nav aria-label="Leaderboard pages" className={styles.pagination}>
         <button
-          className="ac-button ac-button-secondary"
+          type="button"
+          className="ac-button ac-button-secondary ac-button-sm"
           disabled={page <= 1}
           onClick={() => go(page - 1)}
         >
@@ -141,7 +187,8 @@ function Results({
         </button>
         <span> Page {page} </span>
         <button
-          className="ac-button ac-button-secondary"
+          type="button"
+          className="ac-button ac-button-secondary ac-button-sm"
           disabled={page * 20 >= total}
           onClick={() => go(page + 1)}
         >

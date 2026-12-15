@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { NotificationCredentialSource } from '@/components/AuthProvider';
 import { apiRequest, CredentialScopeInvalidation } from '@/lib/api';
+import styles from '@/features/discussion/Discussion.module.css';
 
 const labels = {
   premium: 'Premium membership and expiration',
@@ -71,36 +72,57 @@ export function CommunityPreferences({
     }
   }
   return (
-    <details>
-      <summary>Community notifications</summary>
-      <p>Choose what appears in your Inbox. Review decisions remain enabled.</p>
-      {prefs ? (
-        <fieldset disabled={busy}>
-          {keys
-            .filter((k) => prefs[k] !== undefined)
-            .map((k) => (
-              <label style={{ display: 'block' }} key={k}>
-                <input
-                  type="checkbox"
-                  checked={prefs[k]}
-                  onChange={(e) => {
-                    report('');
-                    set({ ...prefs, [k]: e.target.checked });
-                  }}
-                />{' '}
-                {labels[k]}
-              </label>
-            ))}
-          <button className="ac-button" onClick={() => void load(prefs)}>
-            Save preferences
-          </button>
-        </fieldset>
-      ) : (
-        <button disabled={busy} className="ac-button" onClick={() => void load()}>
-          Load preferences
-        </button>
-      )}
-      {message && <p role="status">{message}</p>}
+    <details className={styles.prefsDetails}>
+      <summary className={styles.prefsSummary}>Community notifications</summary>
+      <div className={styles.prefsBody}>
+        <p style={{ margin: 0 }}>
+          Choose what appears in your Inbox. Review decisions remain enabled.
+        </p>
+        {prefs ? (
+          <fieldset disabled={busy} className={styles.prefsFieldset}>
+            {keys
+              .filter((k) => prefs[k] !== undefined)
+              .map((k) => (
+                <label className={styles.prefsCheck} key={k}>
+                  <input
+                    type="checkbox"
+                    checked={prefs[k]}
+                    onChange={(e) => {
+                      report('');
+                      set({ ...prefs, [k]: e.target.checked });
+                    }}
+                  />{' '}
+                  {labels[k]}
+                </label>
+              ))}
+            <div>
+              <button
+                type="button"
+                className="ac-button ac-button-primary ac-button-sm"
+                onClick={() => void load(prefs)}
+              >
+                Save preferences
+              </button>
+            </div>
+          </fieldset>
+        ) : (
+          <div>
+            <button
+              type="button"
+              disabled={busy}
+              className="ac-button ac-button-secondary ac-button-sm"
+              onClick={() => void load()}
+            >
+              Load preferences
+            </button>
+          </div>
+        )}
+        {message && (
+          <p role="status" style={{ margin: 0 }}>
+            {message}
+          </p>
+        )}
+      </div>
     </details>
   );
 }

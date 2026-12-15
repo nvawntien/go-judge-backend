@@ -8,6 +8,7 @@ import { contestApi, isContestId } from './api';
 import type { ContestStandings } from './types';
 import { SwitchWarnings, useSwitchQueue } from './Focus';
 import { contestError } from './presentation';
+import styles from './Contests.module.css';
 
 export function ContestResults({ id }: { id: string }) {
   const { user } = useAuth();
@@ -106,53 +107,58 @@ export function ContestResults({ id }: { id: string }) {
   if (!isContestId(id))
     return <ErrorState title="Invalid contest" detail="Choose a contest from the catalog." />;
   return (
-    <section className="ac-panel" style={{ padding: 20, minWidth: 0 }}>
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 16,
-        }}
-      >
-        <Link href={`/contests/${id}`}>← Contest details</Link>
+    <section className={`ac-panel ${styles.standingsPanel}`}>
+      <div className={styles.standingsTop}>
+        <Link href={`/contests/${id}`} className={styles.backLink}>
+          ← Contest details
+        </Link>
         <button
           type="button"
-          className="ac-button ac-button-secondary"
+          className="ac-button ac-button-secondary ac-button-sm"
           onClick={() => setRetry((n) => n + 1)}
         >
           Refresh standings
         </button>
       </div>
-      {participant && <SwitchWarnings {...switches} />}
+      {participant && (
+        <div style={{ paddingInline: 20 }}>
+          <SwitchWarnings {...switches} />
+        </div>
+      )}
       {visible?.error && (
-        <ErrorState
-          title="Standings unavailable"
-          detail={visible.error}
-          onRetry={() => setRetry((n) => n + 1)}
-        />
+        <div style={{ padding: 16 }}>
+          <ErrorState
+            title="Standings unavailable"
+            detail={visible.error}
+            onRetry={() => setRetry((n) => n + 1)}
+          />
+        </div>
       )}
       {!data ? (
-        !visible?.error && <p role="status">Loading standings…</p>
+        !visible?.error && (
+          <p role="status" style={{ padding: 20, margin: 0, color: 'var(--text2)' }}>
+            Loading standings…
+          </p>
+        )
       ) : (
         <>
-          {participant && <SwitchWarnings {...switches} />}
           {visible?.error && (
-            <p>
+            <p className={styles.standingsNote} style={{ padding: '10px 20px 0' }}>
               {data.finalized
                 ? 'Showing the last confirmed final results.'
                 : 'Showing the last available standings.'}
             </p>
           )}
-          <p role="status">
-            {data.finalized ? 'Final results' : 'Results pending — standings may change.'}
-          </p>
-          {!data.finalized && !visible?.error && (
-            <p style={{ color: 'var(--text2)' }}>
-              Standings refresh automatically while this tab is visible.
+          <div className={styles.standingsStatusRow}>
+            <p role="status" className={styles.statusPill} data-final={String(data.finalized)}>
+              {data.finalized ? 'Final results' : 'Results pending — standings may change.'}
             </p>
-          )}
+            {!data.finalized && !visible?.error && (
+              <p className={styles.standingsNote}>
+                Standings refresh automatically while this tab is visible.
+              </p>
+            )}
+          </div>
           {data.rows.length === 0 ? (
             <EmptyState
               title={data.finalized ? 'No ranked participants' : 'No results yet'}
@@ -167,16 +173,18 @@ export function ContestResults({ id }: { id: string }) {
               role="region"
               aria-label="Contest standings"
               tabIndex={0}
-              style={{ overflowX: 'auto' }}
+              className={styles.standingsScroll}
             >
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                <caption style={{ textAlign: 'left', paddingBottom: 12 }}>
+              <table className={styles.standingsTable}>
+                <caption className={styles.standingsCaption}>
                   Schedule revision {data.schedule_revision} · Standings revision{' '}
                   {data.standings_revision}
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col">Rank</th>
+                    <th scope="col" className={styles.stickyRank}>
+                      Rank
+                    </th>
                     <th scope="col">Participant</th>
                     <th scope="col">Solved</th>
                     <th scope="col">Penalty (minutes)</th>
@@ -184,34 +192,49 @@ export function ContestResults({ id }: { id: string }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.rows.map((row) => (
-                    <tr
-                      key={row.user_id}
-                      aria-label={row.user_id === user?.id ? 'Your standing' : undefined}
-                      style={{
-                        background: row.user_id === user?.id ? 'var(--accent-soft)' : undefined,
-                      }}
-                    >
-                      <td style={{ padding: '12px 8px' }}>{row.rank}</td>
-                      <th
-                        scope="row"
-                        style={{ padding: 8, fontWeight: 400, overflowWrap: 'anywhere' }}
+                  {data.rows.map((row) => {
+                    const isMine = row.user_id === user?.id;
+                    return (
+                      <tr
+                        key={row.user_id}
+                        aria-label={isMine ? 'Your standing' : undefined}
+                        className={isMine ? styles.mineRow : undefined}
                       >
-                        {row.user_id === user?.id ? `${user.username} (you)` : row.user_id}
-                      </th>
-                      <td style={{ padding: 8 }}>{row.solved}</td>
-                      <td style={{ padding: 8 }}>{row.penalty_minutes}</td>
-                      <td style={{ padding: 8 }}>
-                        {row.problems.map((problem) => (
-                          <div key={problem.problem_id}>
-                            #{problem.problem_id}:{' '}
-                            {problem.solved ? 'Solved' : problem.pending ? 'Judging' : 'Not solved'}{' '}
-                            · {problem.wrong_attempts} wrong
+                        <td className={styles.stickyRank}>#{row.rank}</td>
+                        <th scope="row" className={styles.participantCell}>
+                          {isMine ? `${user.username} (you)` : row.user_id}
+                        </th>
+                        <td className={styles.numericCell}>{row.solved}</td>
+                        <td className={styles.numericCell}>{row.penalty_minutes}</td>
+                        <td>
+                          <div className={styles.problemResults}>
+                            {row.problems.map((problem) => {
+                              const statusKey = problem.solved
+                                ? 'solved'
+                                : problem.pending
+                                  ? 'pending'
+                                  : 'unsolved';
+                              return (
+                                <div
+                                  key={problem.problem_id}
+                                  className={styles.problemChip}
+                                  data-status={statusKey}
+                                >
+                                  #{problem.problem_id}:{' '}
+                                  {problem.solved
+                                    ? 'Solved'
+                                    : problem.pending
+                                      ? 'Judging'
+                                      : 'Not solved'}{' '}
+                                  · {problem.wrong_attempts} wrong
+                                </div>
+                              );
+                            })}
                           </div>
-                        ))}
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -29,24 +29,29 @@ const done = { reading_done: true, complete: true, eligible: true, locked: false
 
 export function illustrativeRoadmap(): Roadmap {
   const nodes = [
-    node('arrays', 'Arrays and strings', [], 2, { ...done, solved_practice: 2 }),
-    node('hashing', 'Hash maps', ['arrays'], 2, { ...done, solved_practice: 2 }),
-    node('pointers', 'Two pointers', ['arrays'], 2, { reading_done: true, solved_practice: 1, eligible: true, locked: false }),
-    node('stack', 'Stacks and queues', ['hashing'], 2, { eligible: true, locked: false }),
-    node('search', 'Binary search', ['pointers', 'stack'], 3),
-    node('trees', 'Trees', ['search'], 3),
-    node('graphs', 'Graph traversal', ['trees'], 3),
+    node('contracts', 'Specify the answer', [], 0, { ...done }),
+    node('growth', 'Count work, not seconds', ['contracts'], 0, { ...done }),
+    node('invariant', 'Prove a loop invariant', ['contracts'], 0, {
+      eligible: true,
+      locked: false,
+    }),
+    node('arrays', 'Index and resize an array', ['growth'], 0, {
+      eligible: true,
+      locked: false,
+    }),
+    node('strings', 'Scan text without slicing', ['arrays', 'invariant'], 0),
+    node('prefix', 'Build an exclusive prefix sum', ['arrays', 'invariant'], 0),
   ];
   const { content: _content, ...next } = nodes[2];
   void _content;
   return {
     id: 'illustrative',
-    title: 'Data Structures & Algorithms',
+    title: 'DSA — Zero to Advanced',
     track: 'dsa',
     access: 'full',
     followed: false,
     completed: 2,
-    total: nodes.length,
+    total: 52,
     nodes,
     next,
   };

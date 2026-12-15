@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Contest } from './types';
+import styles from './Contests.module.css';
 
 export function Countdown({ contest, onBoundary }: { contest: Contest; onBoundary?: () => void }) {
   const [now, setNow] = useState<number>();
@@ -27,7 +28,7 @@ export function Countdown({ contest, onBoundary }: { contest: Contest; onBoundar
     .map((n) => String(n).padStart(2, '0'))
     .join(':');
   return (
-    <p role="timer">
+    <p role="timer" className={styles.countdown}>
       {upcoming ? 'Starts in' : 'Time remaining'} · {display}
     </p>
   );

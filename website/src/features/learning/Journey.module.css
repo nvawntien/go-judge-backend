@@ -28,14 +28,34 @@
 .edge {
   fill: none;
   stroke: var(--border2);
-  stroke-width: 3;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-dasharray: 2 9;
+}
+
+.edge[data-long] {
+  stroke-width: 1.6;
+  opacity: 0.28;
 }
 
 .edge[data-done] {
   stroke: color-mix(in srgb, var(--success) 55%, var(--border2));
   stroke-dasharray: none;
+}
+
+.edge[data-done][data-long] {
+  opacity: 0.42;
+}
+
+.edge[data-active] {
+  stroke: var(--accent);
+  stroke-width: 3.2;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.edge[data-dim] {
+  opacity: 0.16;
 }
 
 .edge[data-replay] {
