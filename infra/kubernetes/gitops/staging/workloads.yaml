@@ -8521,8 +8521,9 @@ spec:
   - expression: (object.metadata.namespace == "astracode-app" && variables.label in
       ["auth-service", "envoy", "kafka", "minio", "kafka-init", "migrate", "migrate-notification","migrate-contest",
       "postgres", "problem-service", "redis", "submission-service", "website", "notification-service",
-      "contest-service", "alloy", "victorialogs", "prometheus", "grafana"] || object.metadata.namespace
-      == "astracode-judge" && variables.label in ["judge-worker"])
+      "contest-service", "learning-service", "alloy", "victorialogs", "prometheus",
+      "grafana"] || object.metadata.namespace == "astracode-judge" && variables.label
+      in ["judge-worker"])
   - expression: object.kind == "Pod" || object.spec.template.metadata.labels["astracode.io/template"]
       == variables.label
   - expression: object.kind != "Deployment" || object.metadata.name == variables.label
@@ -14287,3 +14288,328 @@ spec:
       app.kubernetes.io/name: postgres
   policyTypes:
   - Ingress
+---
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: learning-service
+  namespace: astracode-app
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-learning-service
+  namespace: astracode-app
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+    astracode.io/activation: closed
+template:
+  metadata:
+    labels:
+      app.kubernetes.io/name: learning-service
+      astracode.io/template: learning-service
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: astracode.io/node-role
+              operator: In
+              values:
+              - app
+    automountServiceAccountToken: false
+    containers:
+    - env:
+      - name: LEARNING_LISTEN_ADDR
+        value: 0.0.0.0:8086
+      - name: LEARNING_HEALTH_ADDR
+        value: 127.0.0.1:9186
+      - name: LEARNING_SCHEMA_VERSION
+        value: '2'
+      - name: LEARNING_GATEWAY_URI
+        value: spiffe://astracode/s2/learning-gateway
+      - name: LEARNING_TLS_CERT_FILE
+        value: /run/astra/competition/cert.pem
+      - name: LEARNING_TLS_KEY_FILE
+        value: /run/astra/competition/key.pem
+      - name: LEARNING_CLIENT_CA_FILE
+        value: /run/astra/competition/ca.pem
+      - name: LEARNING_PRACTICE_TLS_DIR
+        value: /run/astra/competition
+      - name: LEARNING_SUBMISSION_HISTORY
+        value: submission-service.astracode-app.svc:9100
+      - name: LEARNING_QUIZ_HISTORY
+        value: problem-service.astracode-app.svc:9100
+      - name: KAFKA_BROKERS
+        value: kafka.astracode-app.svc:9092
+      - name: KAFKA_TLS_ENABLED
+        value: 'true'
+      - name: KAFKA_TLS_CA_FILE
+        value: /run/astra/kafka/ca.crt
+      - name: KAFKA_TLS_CERT_FILE
+        value: /run/astra/kafka/tls.crt
+      - name: KAFKA_TLS_KEY_FILE
+        value: /run/astra/kafka/tls.key
+      - name: KAFKA_TLS_SERVER_NAME
+        value: kafka.astracode-app.svc
+      envFrom:
+      - secretRef:
+          name: learning-service-runtime
+      image: ghcr.io/nvawntien/astracode/learning-service@sha256:2cf855affd0103c895683dc233fcf70ca1865daaa158ee2b95baaac953d3372e
+      livenessProbe:
+        exec:
+          command:
+          - /app/healthcheck
+        failureThreshold: 3
+        periodSeconds: 20
+      name: learning-service
+      readinessProbe:
+        exec:
+          command:
+          - /app/healthcheck
+        periodSeconds: 5
+      resources:
+        limits:
+          cpu: '1'
+          memory: 512Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      startupProbe:
+        exec:
+          command:
+          - /app/healthcheck
+        failureThreshold: 120
+        periodSeconds: 5
+      volumeMounts:
+      - mountPath: /run/astra/competition
+        name: competition
+        readOnly: true
+      - mountPath: /run/astra/pg-ca
+        name: pg-ca
+        readOnly: true
+      - mountPath: /run/astra/kafka
+        name: kafka-tls
+        readOnly: true
+    enableServiceLinks: false
+    imagePullSecrets:
+    - name: release-pull
+    securityContext:
+      fsGroup: 2000
+    serviceAccountName: learning-service
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: competition
+      secret:
+        defaultMode: 288
+        secretName: competition-learning-tls
+    - name: pg-ca
+      secret:
+        defaultMode: 288
+        secretName: postgres-public-ca
+    - name: kafka-tls
+      secret:
+        defaultMode: 288
+        items:
+        - key: ca.crt
+          path: ca.crt
+        - key: tls.crt
+          path: tls.crt
+        - key: tls.key
+          path: tls.key
+        secretName: kafka-learning-tls
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: astracode-workloads-learning-service
+  annotations:
+    argocd.argoproj.io/sync-wave: '-5'
+spec:
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: astracode-app
+    objectSelector:
+      matchLabels:
+        astracode.io/template: learning-service
+  paramRef:
+    name: approved-learning-service
+    namespace: astracode-app
+    parameterNotFoundAction: Deny
+  policyName: astracode-workloads
+  validationActions:
+  - Deny
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    astracode.io/template: learning-service
+  name: learning-service
+  namespace: astracode-app
+  annotations:
+    argocd.argoproj.io/sync-wave: '0'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: learning-service
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: learning-service
+        astracode.io/template: learning-service
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: astracode.io/node-role
+                operator: In
+                values:
+                - app
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: LEARNING_LISTEN_ADDR
+          value: 0.0.0.0:8086
+        - name: LEARNING_HEALTH_ADDR
+          value: 127.0.0.1:9186
+        - name: LEARNING_SCHEMA_VERSION
+          value: '2'
+        - name: LEARNING_GATEWAY_URI
+          value: spiffe://astracode/s2/learning-gateway
+        - name: LEARNING_TLS_CERT_FILE
+          value: /run/astra/competition/cert.pem
+        - name: LEARNING_TLS_KEY_FILE
+          value: /run/astra/competition/key.pem
+        - name: LEARNING_CLIENT_CA_FILE
+          value: /run/astra/competition/ca.pem
+        - name: LEARNING_PRACTICE_TLS_DIR
+          value: /run/astra/competition
+        - name: LEARNING_SUBMISSION_HISTORY
+          value: submission-service.astracode-app.svc:9100
+        - name: LEARNING_QUIZ_HISTORY
+          value: problem-service.astracode-app.svc:9100
+        - name: KAFKA_BROKERS
+          value: kafka.astracode-app.svc:9092
+        - name: KAFKA_TLS_ENABLED
+          value: 'true'
+        - name: KAFKA_TLS_CA_FILE
+          value: /run/astra/kafka/ca.crt
+        - name: KAFKA_TLS_CERT_FILE
+          value: /run/astra/kafka/tls.crt
+        - name: KAFKA_TLS_KEY_FILE
+          value: /run/astra/kafka/tls.key
+        - name: KAFKA_TLS_SERVER_NAME
+          value: kafka.astracode-app.svc
+        envFrom:
+        - secretRef:
+            name: learning-service-runtime
+        image: ghcr.io/nvawntien/astracode/learning-service@sha256:2cf855affd0103c895683dc233fcf70ca1865daaa158ee2b95baaac953d3372e
+        livenessProbe:
+          exec:
+            command:
+            - /app/healthcheck
+          failureThreshold: 3
+          periodSeconds: 20
+        name: learning-service
+        readinessProbe:
+          exec:
+            command:
+            - /app/healthcheck
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 65532
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          exec:
+            command:
+            - /app/healthcheck
+          failureThreshold: 120
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /run/astra/competition
+          name: competition
+          readOnly: true
+        - mountPath: /run/astra/pg-ca
+          name: pg-ca
+          readOnly: true
+        - mountPath: /run/astra/kafka
+          name: kafka-tls
+          readOnly: true
+      enableServiceLinks: false
+      imagePullSecrets:
+      - name: release-pull
+      securityContext:
+        fsGroup: 2000
+      serviceAccountName: learning-service
+      tolerations:
+      - effect: NoExecute
+        key: node.kubernetes.io/not-ready
+        operator: Exists
+        tolerationSeconds: 300
+      - effect: NoExecute
+        key: node.kubernetes.io/unreachable
+        operator: Exists
+        tolerationSeconds: 300
+      volumes:
+      - name: competition
+        secret:
+          defaultMode: 288
+          secretName: competition-learning-tls
+      - name: pg-ca
+        secret:
+          defaultMode: 288
+          secretName: postgres-public-ca
+      - name: kafka-tls
+        secret:
+          defaultMode: 288
+          items:
+          - key: ca.crt
+            path: ca.crt
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+          secretName: kafka-learning-tls
