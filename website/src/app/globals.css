@@ -585,6 +585,44 @@ p {
   padding-inline: 20px;
 }
 
+/* ------------------------------------------------ workspace layout family */
+
+.ac-workspace-shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Header and main share one grid row so the sticky header's containing block is the full
+   page height (a sticky element cannot escape its own grid area). */
+.ac-site-header-workspace { grid-column: 2; grid-row: 1; align-self: start; background: var(--bg); backdrop-filter: none; }
+.ac-site-header-workspace .ac-site-header-inner { width: 100%; padding-inline: 24px; }
+.ac-site-header-workspace #ac-global-search { width: min(320px, 100%) !important; }
+
+.ac-workspace-main {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  padding: calc(var(--header-height) + 24px) 32px 64px;
+  animation: acFadeUp .22s ease;
+}
+
+.ac-site-header-focus { height: var(--focus-header-height); }
+.ac-site-header-focus .ac-site-header-inner { height: calc(var(--focus-header-height) - 1px); }
+
+@media (max-width: 1023.98px) {
+  .ac-workspace-shell { grid-template-columns: minmax(0, 1fr); }
+  .ac-site-header-workspace,
+  .ac-workspace-main { grid-column: 1; }
+  .ac-site-header-workspace .ac-site-header-inner { padding-inline: 12px; }
+  .ac-workspace-main { padding: calc(var(--header-height) + 16px) 16px 56px; }
+}
+
 .ac-search-group-label {
   padding: 7px 9px 4px;
   color: var(--text3);

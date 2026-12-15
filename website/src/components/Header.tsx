@@ -14,6 +14,7 @@ import { Icon, Logo, Wordmark, buttonStyles } from './ui';
 import { ADMIN_CONSOLE_MIN_ROLE } from './admin/AdminNavigation';
 import { isContributionsWorkspaceUser, roleAtLeast } from './admin/roles';
 import { NotificationMenu } from '@/features/notifications/NotificationMenu';
+import { AppSidebar } from './shell/AppSidebar';
 
 const NAV_ITEMS = [
   { label: 'Problems', href: '/problems' },
@@ -27,7 +28,9 @@ type GlobalSearchResult =
   | { key: string; kind: 'problem'; problem: Problem }
   | { key: string; kind: 'user'; user: PublicUserSearchItem };
 
-export function Header() {
+export type HeaderVariant = 'classic' | 'workspace' | 'focus';
+
+export function Header({ variant = 'classic' }: { variant?: HeaderVariant } = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout } = useAuth();
@@ -44,7 +47,13 @@ export function Header() {
   // The desktop navigation, search, and account controls no longer fit reliably
   // at tablet widths. Privileged navigation needs one extra item, so it moves
   // to the compact menu slightly earlier to prevent page-level overflow.
-  const isMobile = width < (canAccessAdminConsole ? 1320 : canAccessContributions ? 1140 : 1040);
+  const isMobile =
+    variant === 'classic'
+      ? width < (canAccessAdminConsole ? 1320 : canAccessContributions ? 1140 : 1040)
+      : width < 1024;
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerTrigger = useRef<HTMLButtonElement>(null);
+  const drawerWasOpen = useRef(false);
 
   const [menu, setMenu] = useState<'notif' | 'user' | 'mobile' | null>(null);
   const [query, setQuery] = useState('');
@@ -78,8 +87,23 @@ export function Header() {
 
   useEffect(() => {
     setMenu(null);
+    setDrawerOpen(false);
     closeSearch();
   }, [pathname, closeSearch]);
+
+  // Return focus to the trigger after the navigation drawer closes.
+  useEffect(() => {
+    if (drawerOpen) drawerWasOpen.current = true;
+    else if (drawerWasOpen.current) {
+      drawerWasOpen.current = false;
+      drawerTrigger.current?.focus();
+    }
+  }, [drawerOpen]);
+
+  // Leaving compact width must not leave a stale open drawer behind.
+  useEffect(() => {
+    if (!isMobile) setDrawerOpen(false);
+  }, [isMobile]);
 
   useEffect(() => {
     if (menu !== 'user') return;
@@ -205,15 +229,64 @@ export function Header() {
   };
 
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const classic = variant === 'classic';
+  const workspace = variant === 'workspace';
+  const focus = variant === 'focus';
+
+  const searchControl = (mobile: boolean) => (
+    <div ref={searchRef}>
+      <UserSearch
+        mobile={mobile}
+        query={query}
+        open={searchOpen && query.trim().length >= 2}
+        loading={searchLoading}
+        failed={searchError}
+        results={searchResults}
+        activeIndex={activeSearchIndex}
+        onChange={onSearchChange}
+        onFocus={() => query.trim().length >= 2 && setSearchOpen(true)}
+        onKeyDown={onSearchKeyDown}
+        onSubmit={submitSearch}
+        onActivate={setActiveSearchIndex}
+        onSelect={navigateToSearchResult}
+      />
+    </div>
+  );
 
   return (
-    <header className="ac-site-header">
+    <>
+      {workspace && (
+        <AppSidebar
+          drawerMode={isMobile}
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          searchSlot={isMobile && drawerOpen ? searchControl(true) : undefined}
+        />
+      )}
+    <header
+      className={`ac-site-header${workspace ? ' ac-site-header-workspace' : ''}${focus ? ' ac-site-header-focus' : ''}`}
+    >
       <div
         className="ac-site-header-inner"
         style={{
           gap: 8,
         }}
       >
+        {workspace && isMobile && (
+          <button
+            type="button"
+            ref={drawerTrigger}
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Open navigation"
+            aria-expanded={drawerOpen}
+            aria-controls="ac-app-sidebar"
+            className="ac-hover-surface2-text"
+            style={buttonStyles.iconButton(44)}
+          >
+            <Icon.Menu />
+          </button>
+        )}
+        {(!workspace || isMobile) && (
         <Link
           href="/"
           aria-label="AstraCode home"
@@ -223,15 +296,39 @@ export function Header() {
             gap: 9,
             color: 'var(--text)',
             textDecoration: 'none',
-            marginRight: 20,
+            marginRight: focus ? 12 : 20,
             flexShrink: 0,
           }}
         >
           <Logo />
-          <Wordmark />
+          {classic && <Wordmark />}
         </Link>
+        )}
 
-        {!isMobile && (
+        {focus && (
+          <Link
+            href="/problems"
+            className="ac-hover-surface2-text"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              minHeight: isMobile ? 44 : 32,
+              padding: '0 10px 0 6px',
+              borderRadius: 8,
+              color: 'var(--text2)',
+              fontSize: 14,
+              textDecoration: 'none',
+            }}
+          >
+            <Icon.ChevronLeft size={16} />
+            Problems
+          </Link>
+        )}
+
+        {workspace && !isMobile && searchControl(false)}
+
+        {classic && !isMobile && (
           <nav aria-label="Primary" style={{ display: 'flex', alignItems: 'center', gap: 4, height: '100%' }}>
             {navItems.map((item) => {
               const current = isCurrent(item.href);
@@ -273,24 +370,7 @@ export function Header() {
         )}
 
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
-          {!isMobile && (
-            <div ref={searchRef}>
-              <UserSearch
-                query={query}
-                open={searchOpen && query.trim().length >= 2}
-                loading={searchLoading}
-                failed={searchError}
-                results={searchResults}
-                activeIndex={activeSearchIndex}
-                onChange={onSearchChange}
-                onFocus={() => query.trim().length >= 2 && setSearchOpen(true)}
-                onKeyDown={onSearchKeyDown}
-                onSubmit={submitSearch}
-                onActivate={setActiveSearchIndex}
-                onSelect={navigateToSearchResult}
-              />
-            </div>
-          )}
+          {classic && !isMobile && searchControl(false)}
 
           <button
             type="button"
@@ -430,7 +510,7 @@ export function Header() {
             </Link>
           )}
 
-          {isMobile && (
+          {classic && isMobile && (
             <button
               type="button"
               onClick={() => setMenu(menu === 'mobile' ? null : 'mobile')}
@@ -444,7 +524,7 @@ export function Header() {
         </div>
       </div>
 
-      {menu === 'mobile' && (
+      {classic && menu === 'mobile' && (
         <nav
           aria-label="Mobile"
           style={{
@@ -509,6 +589,7 @@ export function Header() {
         </nav>
       )}
     </header>
+    </>
   );
 }
 
