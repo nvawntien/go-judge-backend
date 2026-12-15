@@ -7,6 +7,8 @@ import (
 	"github.com/google/uuid"
 	"go-judge-system/pkg/schema"
 	"go-judge-system/services/auth/internal/application/port/outbound"
+	"go-judge-system/services/auth/internal/domain"
+	"go-judge-system/services/auth/internal/domain/analytics"
 	"go-judge-system/services/auth/internal/domain/entity"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -139,5 +141,62 @@ func TestPremiumTermsPostgres(t *testing.T) {
 	check(sqlDB.QueryRowContext(ctx, "SELECT count(*) FROM premium_terms WHERE expired AND NOT reminded").Scan(&expired))
 	if expired != 1 {
 		t.Fatal("late reminder issued")
+	}
+
+	verification, err := NewVerificationRepository(db)
+	check(err)
+	verifiedID := uuid.NewString()
+	_, err = sqlDB.ExecContext(ctx, `INSERT INTO users(id,username,email,password,is_active,is_suspended)
+ VALUES ($1,'verify','verify@example.invalid','current',false,true)`, verifiedID)
+	check(err)
+	// Reject the outbox write to prove the account transition rolls back.
+	_, err = sqlDB.ExecContext(ctx, `INSERT INTO outbox_streams VALUES ('auth','user',$1,'bad','bad',0)`, verifiedID)
+	check(err)
+	if err = verification.ActivateVerified(ctx, verifiedID); err == nil {
+		t.Fatal("accepted conflicting registry")
+	}
+	var active bool
+	check(sqlDB.QueryRowContext(ctx, "SELECT is_active FROM users WHERE id=$1", verifiedID).Scan(&active))
+	if active {
+		t.Fatal("activation escaped rollback")
+	}
+	_, err = sqlDB.ExecContext(ctx, `DELETE FROM outbox_streams WHERE aggregate_key=$1 AND mapping_version='bad'`, verifiedID)
+	check(err)
+	activations := make(chan error, 2)
+	for range 2 {
+		go func() { activations <- verification.ActivateVerified(ctx, verifiedID) }()
+	}
+	first, second := <-activations, <-activations
+	if first != nil {
+		first, second = second, first
+	}
+	if first != nil || !errors.Is(second, domain.ErrUserAlreadyActive) {
+		t.Fatal("expected one verification", first, second)
+	}
+	var n int
+	check(sqlDB.QueryRowContext(ctx, `SELECT count(*) FROM users u JOIN outbox_publications p ON p.message_key=u.id::text
+ WHERE u.id=$1 AND u.is_active AND u.is_suspended AND u.password='current'
+ AND p.full_type=$2 AND convert_from(p.payload,'UTF8')::jsonb->'data'=jsonb_build_object('user_id',u.id)`, verifiedID, verifiedType).Scan(&n))
+	if n != 1 {
+		t.Fatal("verification evidence mismatch")
+	}
+	reader, err := NewKPISourceReader(db)
+	check(err)
+	var instant time.Time
+	check(sqlDB.QueryRowContext(ctx, "SELECT updated_at FROM users WHERE id=$1", verifiedID).Scan(&instant))
+	instant = instant.UTC()
+	week := instant.AddDate(0, 0, -(int(instant.Weekday())+6)%7).Format(time.DateOnly)
+	for _, tc := range []struct {
+		start, end time.Time
+		n          int
+	}{
+		{instant.Add(-time.Hour), instant, 0},
+		{instant, instant.Add(time.Hour), 1},
+	} {
+		counts, err := reader.ReadKPICounts(ctx, analytics.Interval{Start: tc.start, EndExclusive: tc.end})
+		check(err)
+		if counts.Observed == nil || len(counts.Observed.Weeks) != tc.n || (tc.n == 1 && counts.Observed.Weeks[0] != (analytics.VerificationWeek{WeekStart: week, Accounts: 1})) {
+			t.Fatal("UTC verification cohort")
+		}
 	}
 }

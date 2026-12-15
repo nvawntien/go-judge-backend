@@ -53,6 +53,7 @@ var InfrastructureProviderSet = wire.NewSet(
 
 var OutboundProviderSet = wire.NewSet(
 	postgres.NewUserRepository,
+	postgres.NewVerificationRepository,
 	postgres.ProvideMembershipRepository,
 	postgres.NewKPISourceReader,
 	wire.Bind(new(outbound.KPISourceReader), new(*postgres.KPISourceReader)),

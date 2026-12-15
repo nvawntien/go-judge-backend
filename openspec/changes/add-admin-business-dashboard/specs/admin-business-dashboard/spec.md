@@ -42,3 +42,14 @@ The dashboard SHALL distinguish quiz attempts by immutable track and measure ela
 #### Scenario: Precheck failure
 - **WHEN** a failed precheck has no authoritative broken classification
 - **THEN** the failure count is distinct from moderator-confirmed broken cycles and no effectiveness ratio is inferred
+
+### Requirement: Verification activity
+Auth SHALL record successful email verification with its account activation transaction and count each first verification once.
+
+#### Scenario: Concurrent verification
+- **WHEN** two tokens race to activate the same inactive account
+- **THEN** only one activation and one verification event commit, without overwriting unrelated account fields
+
+#### Scenario: Publication failure
+- **WHEN** durable recording of verification fails on the enabled profile
+- **THEN** the activation rolls back and the account remains unverified

@@ -64,8 +64,12 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	authAbuseConfig := cfg.AuthAbuse
 	registerUseCase := auth.NewRegisterUseCaseWithAbuse(userRepository, mailProvider, tokenGenerator, tokenRepository, passwordEncoder, abuseAdmission, authAbuseConfig)
 	registerHandler := auth2.NewRegisterHandler(registerUseCase)
+	verificationRepository, err := postgres.NewVerificationRepository(db)
+	if err != nil {
+		return nil, err
+	}
 	authAbuseLimiter := redis.NewAuthAbuseLimiter(client)
-	verifyEmailUseCase := auth.NewVerifyEmailUseCaseWithAbuse(tokenGenerator, tokenRepository, userRepository, authAbuseLimiter, authAbuseConfig)
+	verifyEmailUseCase := auth.NewVerifyEmailUseCaseWithAbuse(tokenGenerator, tokenRepository, verificationRepository, authAbuseLimiter, authAbuseConfig)
 	verifyEmailHandler := auth2.NewVerifyEmailHandler(verifyEmailUseCase)
 	resendVerificationUseCase := auth.NewResendVerificationUseCaseWithAbuse(userRepository, mailProvider, tokenGenerator, tokenRepository, abuseAdmission, authAbuseConfig)
 	resendVerificationHandler := auth2.NewResendVerificationHandler(resendVerificationUseCase)

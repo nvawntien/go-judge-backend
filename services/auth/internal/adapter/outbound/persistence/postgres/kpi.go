@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"go-judge-system/pkg/schema"
 	"time"
 
 	"go-judge-system/services/auth/internal/application/port/outbound"
@@ -51,6 +52,23 @@ func (r *KPISourceReader) ReadKPICounts(ctx context.Context, interval analytics.
 	}
 	if result.Error != nil || result.RowsAffected != 1 || counts.AccountsCreated < 0 || counts.FirstQualifyingMockCheckouts < 0 {
 		return analytics.Counts{}, analytics.ErrUnavailable
+	}
+	if schema.AuthRuntimeVersion() == 6 {
+		observed := &analytics.ObservedVerifications{Weeks: []analytics.VerificationWeek{}}
+		// Bucket first recorded verifications by Monday UTC. A redelivery or
+		// reverification in a later week cannot create a second registration.
+		err := r.db.WithContext(ctx).Raw(`WITH first_seen AS (
+   SELECT f.aggregate_key, min(f.fact_time::timestamptz) AS verified_at
+   FROM public.outbox_facts f JOIN public.outbox_publications p ON p.fact_id=f.id
+   WHERE f.producer='auth' AND f.kind='user' AND p.full_type=? GROUP BY f.aggregate_key
+  )
+  SELECT to_char(date_trunc('week',verified_at AT TIME ZONE 'UTC'),'YYYY-MM-DD') AS week_start,
+   count(*) AS accounts FROM first_seen WHERE verified_at>=? AND verified_at<? GROUP BY 1 ORDER BY 1`,
+			verifiedType, interval.Start, interval.EndExclusive).Scan(&observed.Weeks).Error
+		if err != nil {
+			return analytics.Counts{}, analytics.ErrUnavailable
+		}
+		counts.Observed = observed
 	}
 	return counts, nil
 }

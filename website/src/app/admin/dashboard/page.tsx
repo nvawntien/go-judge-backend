@@ -67,6 +67,7 @@ type Report = {
   coverage: string;
   accounts_created: number;
   first_qualifying_mock_checkouts: number;
+  observed_verifications?: { weeks: { week_start: string; accounts: number }[] };
 };
 
 export default function Dashboard() {
@@ -94,6 +95,12 @@ export default function Dashboard() {
           !Number.isFinite(Date.parse(report.interval.end_exclusive)) ||
           ![report.accounts_created, report.first_qualifying_mock_checkouts].every(n => Number.isSafeInteger(n) && n >= 0)) {
         throw new Error('Invalid source response');
+      }
+      const observed = report.observed_verifications;
+      if (observed !== undefined && (!Array.isArray(observed?.weeks) || observed.weeks.length > 6 ||
+          observed.weeks.some(w => !/^\d{4}-\d{2}-\d{2}$/.test(w.week_start) ||
+            new Date(w.week_start).getUTCDay() !== 1 || !Number.isSafeInteger(w.accounts) || w.accounts < 1))) {
+        throw new Error('Invalid verification aggregates');
       }
       if (active()) setResult({ token, month, attempt, report });
     }).catch(() => {
@@ -142,6 +149,13 @@ export default function Dashboard() {
           <dt>Accounts created</dt><dd>{data.accounts_created}</dd>
           <dt>First simulated Premium purchases</dt><dd>{data.first_qualifying_mock_checkouts}</dd>
         </dl>
+        <h3>First recorded email verifications</h3>
+        {data.observed_verifications?.weeks.length ? <>
+          <p>Weeks start on Monday UTC. Counts include only days in the selected interval and exclude unrecorded history.</p>
+          <dl>{data.observed_verifications.weeks.map(w => <div key={w.week_start}>
+            <dt>Week of {w.week_start}</dt><dd>{w.accounts}</dd>
+          </div>)}</dl>
+        </> : <p>No verification evidence for this interval.</p>}
         <p>Each purchaser counts once. Renewals, grants and revocations are excluded. Buyers may have registered before this month.</p>
         <p>Coverage ends immediately before {new Date(data.interval.end_exclusive).toUTCString()}.</p>
       </section>}

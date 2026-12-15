@@ -13,6 +13,7 @@ import (
 	"time"
 )
 
+const verifiedType = "astracode.auth.user-verified.v1"
 const changeType = "astracode.auth.entitlement-changed.v1"
 const noticeType = "astracode.auth.premium-notice.v1"
 const accountLane = "account-lifecycle"
@@ -22,7 +23,7 @@ func accountRegistry(enabled bool) (*outbox.Registry, error) {
 	if !enabled {
 		return outbox.NewRegistry("auth-follow-v1", maps)
 	}
-	for _, kind := range []string{changeType, noticeType} {
+	for _, kind := range []string{changeType, noticeType, verifiedType} {
 		maps = append(maps, outbox.Mapping{KeyFormat: outbox.UUIDKey, Producer: "auth", Kind: "user", Type: kind, Source: followSource, Destination: followTopic, Lane: accountLane, Cohort: accountLane, ValidateData: func(raw json.RawMessage) error { return validatePremium(kind, raw) }})
 	}
 	return outbox.NewRegistry("auth-account-v2", maps)
@@ -35,6 +36,9 @@ func validatePremium(kind string, raw json.RawMessage) error {
 	valid := func(s string) bool { v, e := uuid.Parse(s); return e == nil && v != uuid.Nil && v.String() == s }
 	if !valid(d["user_id"]) {
 		return outbox.ErrInvalid
+	}
+	if kind == verifiedType && len(d) == 1 {
+		return nil
 	}
 	if kind == changeType && d["change"] == "revoked" && len(d) == 2 {
 		return nil
@@ -54,7 +58,7 @@ func validatePremium(kind string, raw json.RawMessage) error {
 func (s *followStore) accountEvent(ctx context.Context, tx *sql.Tx, id, kind string, at time.Time, data map[string]string) error {
 	user := data["user_id"]
 	env := map[string]any{"specversion": "1.0", "id": id, "source": followSource, "type": kind, "subject": user, "time": at.UTC(), "datacontenttype": "application/json", "data": data}
-	if cid, origin := requestctx.Correlation(ctx); kind == changeType && (origin == "gateway" || origin == "propagated") {
+	if cid, origin := requestctx.Correlation(ctx); kind != noticeType && (origin == "gateway" || origin == "propagated") {
 		env["correlationid"] = cid
 	}
 	raw, e := json.Marshal(env)
