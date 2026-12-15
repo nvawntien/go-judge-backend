@@ -237,10 +237,7 @@ func ProvideAdminHandler(
 }
 
 func ProvideDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
-	version := schema.SubmissionVersion
-	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
-		version = 3
-	}
+	version := schema.SubmissionRuntimeVersion()
 	db, err := database.ConnectServiceDatabase(cfg, "submission", version)
 	if err != nil || version != 3 {
 		return db, err
