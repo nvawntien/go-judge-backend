@@ -103,8 +103,14 @@ function RoadmapCards({ items }: { items: Roadmap[] }) {
   );
 }
 
-// Learning keeps stable owner IDs. Resolve slugs only from visible DSA catalog entries.
-function PracticeLinks({ items }: { items: NonNullable<LearningNode['content']>['practice'] }) {
+// Learning keeps stable owner IDs. Resolve slugs only from visible entries in the roadmap track.
+function PracticeLinks({
+  items,
+  track,
+}: {
+  track: Roadmap['track'];
+  items: NonNullable<LearningNode['content']>['practice'];
+}) {
   const [links, setLinks] = useState<Map<string, { slug: string; title: string }> | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -119,9 +125,10 @@ function PracticeLinks({ items }: { items: NonNullable<LearningNode['content']>[
     const found = new Map<string, { slug: string; title: string }>();
     async function resolve() {
       for (let page = 1; wanted.size > 0 && !controller.signal.aborted; page++) {
-        const result = await problemApi.list({ page, limit: 50, track: 'dsa' }, controller.signal);
+        const result = await problemApi.list({ page, limit: 50, track }, controller.signal);
         for (const problem of result.items) {
-          if (wanted.delete(String(problem.id))) found.set(String(problem.id), problem);
+          if (problem.track === track && wanted.delete(String(problem.id)))
+            found.set(String(problem.id), problem);
         }
         if (
           !result.items.length ||
@@ -138,7 +145,7 @@ function PracticeLinks({ items }: { items: NonNullable<LearningNode['content']>[
         if (!controller.signal.aborted) setLinks(found);
       });
     return () => controller.abort();
-  }, [items]);
+  }, [items, track]);
   return (
     <ul>
       {items.map((item) => {
@@ -427,7 +434,11 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
               {node.content.practice.length > 0 && (
                 <>
                   <h3>Practice references</h3>
-                  <PracticeLinks items={node.content.practice} />
+                  <PracticeLinks
+                    key={roadmap.track}
+                    track={roadmap.track}
+                    items={node.content.practice}
+                  />
                   {user && (
                     <button type="button" onClick={reload} disabled={pending}>
                       Refresh progress

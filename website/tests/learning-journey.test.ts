@@ -415,14 +415,26 @@ it('rejects locked content, wrong identities, malformed counts and unsafe path I
   expect(fetchMock).toHaveBeenCalledTimes(count);
 });
 
-it('links practice to the visible Problem slug and the owner quiz ID', async () => {
+it.each(['dsa', 'beyond-leetcode'])('links practice within the %s roadmap track', async (track) => {
+  if (track === 'beyond-leetcode') auth.user = a;
   const original = fetchMock.getMockImplementation()!;
   fetchMock.mockImplementation(async (input, init) => {
     const path = url(input).pathname;
+    if (path.endsWith('/roadmaps/dsa-start')) return response({ ...roadmap, track });
+    if (path === '/api/v1/problems' && url(input).searchParams.get('track') !== track)
+      return response(null, 403);
     if (path === '/api/v1/problems')
       return response({
-        items: [{ id: 17, slug: 'sum', title: 'Sum' }],
-        total: 1,
+        items: [
+          {
+            id: 17,
+            track: track === 'dsa' ? 'beyond-leetcode' : 'dsa',
+            slug: 'wrong',
+            title: 'Wrong',
+          },
+          { id: 17, track, slug: 'sum', title: 'Sum' },
+        ],
+        total: 2,
         page: 1,
         limit: 50,
       });
