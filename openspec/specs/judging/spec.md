@@ -101,7 +101,7 @@ The worker SHALL recognize testcase pairs by positive numeric identity, allowing
 
 ### Requirement: J07 Standard mode and supported languages
 
-The worker SHALL judge a submission in Standard mode, running the supplied complete program with each official input on standard input. It SHALL support the exact language identifiers CPP, GO, PYTHON, and JAVA. C++ SHALL compile with C++17 and level-three optimization; Go and Java SHALL compile before execution, while Python SHALL run through Python 3 without a separate compilation step. Blank or unsupported language identifiers, empty source, and an empty testcase list SHALL be non-retryable failures.
+For absent or standard mode the worker SHALL judge a submission in Standard mode, running the supplied complete program with each official input on standard input. It SHALL support the exact language identifiers CPP, GO, PYTHON, and JAVA. C++ SHALL compile with C++17 and level-three optimization; Go and Java SHALL compile before execution, while Python SHALL run through Python 3 without a separate compilation step. Blank or unsupported language identifiers, empty source, and an empty testcase list SHALL be non-retryable failures.
 
 #### Scenario: Compiled or interpreted submission
 
@@ -120,7 +120,7 @@ The worker SHALL judge a submission in Standard mode, running the supplied compl
 
 ### Requirement: J08 Compilation budget and outcome
 
-Compilation SHALL request CPU time of at least 30 seconds or the official CPU limit, whichever is larger, memory of at least 512 MiB or the official memory limit, whichever is larger, wall time twice its CPU limit, and a process limit of 500. Any returned non-success compilation status SHALL produce COMPILATION_ERROR with no testcase results. Compilation output SHALL prefer standard error, then standard output, then the executor error, with known internal path prefixes removed and surrounding whitespace trimmed. A successful compilation SHALL require a reusable executable artifact.
+Compilation SHALL request CPU time of at least 30 seconds or the official CPU limit, whichever is larger, memory of at least 512 MiB or the official memory limit, whichever is larger, wall time twice its CPU limit, and a process limit of 500. Any returned non-success compilation status SHALL produce COMPILATION_ERROR with no testcase results. For a template, compiler output SHALL contain only a generic component error with no driver text. For standard programs, compilation output SHALL prefer standard error, then standard output, then the executor error, with known internal path prefixes removed and surrounding whitespace trimmed. A successful compilation SHALL require a reusable executable artifact.
 
 #### Scenario: Small official limits
 
@@ -382,3 +382,17 @@ The worker SHALL mark a failed source message eligible for acknowledgement only 
 
 - **WHEN** cancellation occurs during judging, retry waiting, or dead-letter publication
 - **THEN** the worker leaves the source message unacknowledged and does not start another processing retry
+
+### Requirement: C++ queue component execution
+
+Judge SHALL use only canonical Problem mode to compose a CPP component with its fixed queue driver, preserve attempts and execution budgets, and reject unknown modes, unsupported languages and forbidden includes. Driver details SHALL stay private.
+
+#### Scenario: Judge an eligible queue implementation
+
+- **WHEN** a queue submission is admitted in CPP with valid component code
+- **THEN** the existing sandbox executes it against the official queue operations and publishes the attempt-correlated verdict
+
+#### Scenario: Compilation failure
+
+- **WHEN** the composed program fails compilation
+- **THEN** the learner gets a compilation error without driver code or hidden data
