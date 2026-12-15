@@ -39,10 +39,12 @@ func (a *App) ConfigureLearning(primary *gorm.DB) (func(), error) {
 		return nil, err
 	}
 	var catalog quiz.Reader = q
+	var grades quiz.ReservationGrades
 	if schema.ProblemRuntimeVersion() == 13 {
 		catalog = postgres.NewGradedQuizReader(q)
+		grades = postgres.NewReservationGrades(db)
 	}
-	stop, err := practicehistory.ServeProblem(os.Getenv("LEARNING_HISTORY_LISTEN"), dir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), q.ReadQualifiedQuizFacts, quiz.PracticeCatalog(postgres.NewSubmissionProblemRepository(primary), catalog))
+	stop, err := practicehistory.ServeProblem(os.Getenv("LEARNING_HISTORY_LISTEN"), dir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), q.ReadQualifiedQuizFacts, quiz.PracticeCatalog(postgres.NewSubmissionProblemRepository(primary), catalog, grades))
 	if err != nil {
 		closeSender()
 		return nil, err

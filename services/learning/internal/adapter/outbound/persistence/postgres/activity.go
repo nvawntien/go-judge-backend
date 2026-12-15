@@ -14,10 +14,15 @@ type activityLedger struct{ db *sql.DB }
 
 func NewActivityLedger(db *sql.DB) outbound.ActivityLedger { return &activityLedger{db} }
 
-func (l *activityLedger) RecordActivity(ctx context.Context, a domain.Activity) error {
-	points, err := a.Points()
-	if err != nil {
-		return err
+func (l *activityLedger) RecordActivity(ctx context.Context, a domain.Activity, participation ...domain.Activity) error {
+	if len(participation) > 1 {
+		return domain.ErrActivity
+	}
+	if len(participation) == 1 {
+		p := participation[0]
+		if p.Kind != domain.Participation || a.Kind != domain.Problem || p.UserID != a.UserID || p.EventID != a.EventID || p.Digest != a.Digest || p.At.After(a.At) {
+			return domain.ErrActivity
+		}
 	}
 	tx, err := l.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -26,6 +31,22 @@ func (l *activityLedger) RecordActivity(ctx context.Context, a domain.Activity) 
 	defer tx.Rollback()
 	// Serialize first-award selection for this learner even when no award exists.
 	if _, err = tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 71))`, a.UserID.String()); err != nil {
+		return err
+	}
+	if err = insertActivity(ctx, tx, a); err != nil {
+		return err
+	}
+	if len(participation) == 1 {
+		if err = insertActivity(ctx, tx, participation[0]); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+func insertActivity(ctx context.Context, tx *sql.Tx, a domain.Activity) error {
+	points, err := a.Points()
+	if err != nil {
 		return err
 	}
 	args := []any{a.Owner, a.EventID, a.Digest[:], a.UserID, a.Kind, a.ItemID, a.At.UTC(), a.Difficulty, points}
@@ -49,7 +70,7 @@ func (l *activityLedger) RecordActivity(ctx context.Context, a domain.Activity) 
 		if !same {
 			return domain.ErrConflict
 		}
-		return tx.Commit()
+		return nil
 	}
 	if _, err = tx.ExecContext(ctx, `INSERT INTO learning_active_days(user_id,active_on) VALUES ($1,($2::timestamptz AT TIME ZONE 'UTC')::date) ON CONFLICT DO NOTHING`, a.UserID, a.At); err != nil {
 		return err
@@ -64,7 +85,7 @@ func (l *activityLedger) RecordActivity(ctx context.Context, a domain.Activity) 
 			return err
 		}
 	}
-	return tx.Commit()
+	return nil
 }
 
 func (l *activityLedger) Achievements(ctx context.Context, user uuid.UUID, now time.Time) (domain.Achievements, error) {

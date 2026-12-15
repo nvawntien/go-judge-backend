@@ -45,14 +45,12 @@ func (u *practiceActivity) RecordContest(ctx context.Context, e dto.Evidence, co
 		return err
 	}
 	if accepted {
-		if err := u.award(ctx, e, contenttrack.DSA, completed); err != nil {
-			return err
-		}
+		return u.award(ctx, e, contenttrack.DSA, completed, participation)
 	}
 	return u.ledger.RecordActivity(ctx, participation)
 }
 
-func (u *practiceActivity) award(ctx context.Context, e dto.Evidence, track contenttrack.Track, at time.Time) error {
+func (u *practiceActivity) award(ctx context.Context, e dto.Evidence, track contenttrack.Track, at time.Time, participation ...domain.Activity) error {
 	var owner string
 	switch {
 	case e.Source == "astracode/submission-service" && e.Item.Kind == domain.Problem:
@@ -71,14 +69,31 @@ func (u *practiceActivity) award(ctx context.Context, e dto.Evidence, track cont
 		return domain.ErrActivity
 	}
 	a := domain.Activity{Owner: owner, EventID: event, UserID: learner, Digest: e.Digest, Kind: e.Item.Kind, ItemID: e.Item.ID, At: at}
-	if found, err := u.ledger.RecordedActivity(ctx, a); err != nil || found {
-		return err
-	}
-	a.Difficulty, err = u.catalog.Difficulty(ctx, e.Item, track)
+	found, err := u.ledger.RecordedActivity(ctx, a)
 	if err != nil {
 		return err
 	}
-	return u.ledger.RecordActivity(ctx, a)
+	if len(participation) == 1 {
+		paired, err := u.ledger.RecordedActivity(ctx, participation[0])
+		if err != nil {
+			return err
+		}
+		if found && !paired {
+			return domain.ErrConflict
+		}
+	}
+	if found {
+		return nil
+	}
+	var contestID string
+	if len(participation) == 1 {
+		contestID = participation[0].ItemID
+	}
+	a.Difficulty, err = u.catalog.Difficulty(ctx, e.Item, track, contestID)
+	if err != nil {
+		return err
+	}
+	return u.ledger.RecordActivity(ctx, a, participation...)
 }
 
 type achievementReader struct {

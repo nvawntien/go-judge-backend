@@ -30,6 +30,7 @@ message Reference {
   string kind = 1;
   string id = 2;
   string track = 3; // Empty means legacy DSA.
+  string contest_id = 4; // Only for contest-problem difficulty, never practice availability.
 }
 message Availability {
   bool available = 1;

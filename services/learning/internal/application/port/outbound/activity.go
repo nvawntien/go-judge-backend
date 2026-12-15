@@ -10,10 +10,10 @@ import (
 
 type ActivityLedger interface {
 	RecordedActivity(context.Context, domain.Activity) (bool, error)
-	RecordActivity(context.Context, domain.Activity) error
+	RecordActivity(context.Context, domain.Activity, ...domain.Activity) error
 	Achievements(context.Context, uuid.UUID, time.Time) (domain.Achievements, error)
 }
 
 type ActivityCatalog interface {
-	Difficulty(context.Context, domain.Item, contenttrack.Track) (string, error)
+	Difficulty(context.Context, domain.Item, contenttrack.Track, string) (string, error)
 }

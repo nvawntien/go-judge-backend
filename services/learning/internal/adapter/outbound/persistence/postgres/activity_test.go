@@ -64,6 +64,18 @@ func TestActivityLedger(t *testing.T) {
 	contest := event
 	contest.Owner, contest.Kind, contest.ItemID, contest.Difficulty, contest.EventID, contest.At = "contest", domain.Participation, uuid.NewString(), "", uuid.New(), now.Add(-48*time.Hour)
 	check(t, l.RecordActivity(ctx, contest))
+	// Force a conflict on the second receipt. There must be no partial XP award.
+	solve := event
+	solve.EventID = contest.EventID
+	solve.ItemID = "8888"
+	contradict := contest
+	contradict.ItemID = uuid.NewString()
+	if err := l.RecordActivity(ctx, solve, contradict); !errors.Is(err, domain.ErrConflict) {
+		t.Fatal("partial pair committed", err)
+	}
+	if found, err := l.RecordedActivity(ctx, solve); found || err != nil {
+		t.Fatal("rollback lost", err)
+	}
 	quiz := event
 	quiz.Owner, quiz.Kind, quiz.ItemID, quiz.EventID = "problem", domain.Quiz, uuid.NewString(), uuid.New()
 	check(t, l.RecordActivity(ctx, quiz))

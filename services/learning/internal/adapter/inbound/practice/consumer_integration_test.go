@@ -51,7 +51,10 @@ func (c testClaim) Partition() int32                         { return 0 }
 
 type activityGrades struct{ unavailable bool }
 
-func (g *activityGrades) Difficulty(_ context.Context, item domain.Item, track contenttrack.Track) (string, error) {
+func (g *activityGrades) Difficulty(_ context.Context, item domain.Item, track contenttrack.Track, reservation string) (string, error) {
+	if reservation != "" && reservation != contestID {
+		return "", domain.ErrActivity
+	}
 	if !g.unavailable && track == contenttrack.BeyondLeetcode && item.Kind == domain.Problem && item.ID == "25" {
 		return "easy", nil
 	}

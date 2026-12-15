@@ -205,7 +205,8 @@ type Reference struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
 	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
-	Track         string                 `protobuf:"bytes,3,opt,name=track,proto3" json:"track,omitempty"` // Empty means legacy DSA.
+	Track         string                 `protobuf:"bytes,3,opt,name=track,proto3" json:"track,omitempty"`                          // Empty means legacy DSA.
+	ContestId     string                 `protobuf:"bytes,4,opt,name=contest_id,json=contestId,proto3" json:"contest_id,omitempty"` // Only for contest-problem difficulty, never practice availability.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -257,6 +258,13 @@ func (x *Reference) GetId() string {
 func (x *Reference) GetTrack() string {
 	if x != nil {
 		return x.Track
+	}
+	return ""
+}
+
+func (x *Reference) GetContestId() string {
+	if x != nil {
+		return x.ContestId
 	}
 	return ""
 }
@@ -338,11 +346,13 @@ const file_learning_v1_practice_proto_rawDesc = "" +
 	"\n" +
 	"attempt_id\x18\x04 \x01(\tR\tattemptId\x12\x14\n" +
 	"\x05value\x18\x05 \x01(\fR\x05value\x12\x16\n" +
-	"\x06digest\x18\x06 \x01(\fR\x06digest\"E\n" +
+	"\x06digest\x18\x06 \x01(\fR\x06digest\"d\n" +
 	"\tReference\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x14\n" +
-	"\x05track\x18\x03 \x01(\tR\x05track\"b\n" +
+	"\x05track\x18\x03 \x01(\tR\x05track\x12\x1d\n" +
+	"\n" +
+	"contest_id\x18\x04 \x01(\tR\tcontestId\"b\n" +
 	"\fAvailability\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x14\n" +
 	"\x05track\x18\x02 \x01(\tR\x05track\x12\x1e\n" +

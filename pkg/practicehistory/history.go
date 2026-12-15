@@ -61,7 +61,7 @@ func ServeSubmission(addr, dir, identity string, read, contest ReadPage) (func()
 	return serve(addr, dir, identity, read, nil, contest)
 }
 
-type Check func(context.Context, string, string, contenttrack.Track) (bool, string, error)
+type Check func(context.Context, string, string, contenttrack.Track, string) (bool, string, error)
 type catalog struct {
 	pb.UnimplementedPracticeCatalogServer
 	check Check
@@ -75,14 +75,17 @@ func (c catalog) Check(ctx context.Context, r *pb.Reference) (*pb.Availability, 
 	if track == "" {
 		track = contenttrack.DSA
 	}
-	if !track.Valid() {
+	if !track.Valid() || (r.ContestId != "" && r.Track == "") {
 		return nil, status.Error(codes.InvalidArgument, "invalid track")
 	}
-	ok, difficulty, err := c.check(ctx, r.Kind, r.Id, track)
+	ok, difficulty, err := c.check(ctx, r.Kind, r.Id, track, r.ContestId)
 	if err != nil {
 		return nil, status.Error(codes.Unavailable, "practice catalog unavailable")
 	}
 	if !ok {
+		if r.Kind == "contest-problem" && r.ContestId != "" {
+			return &pb.Availability{Difficulty: difficulty}, nil
+		}
 		return &pb.Availability{}, nil
 	}
 	return &pb.Availability{Available: true, Track: string(track), Difficulty: difficulty}, nil

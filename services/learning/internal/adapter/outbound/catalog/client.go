@@ -18,7 +18,20 @@ func (c Client) Available(ctx context.Context, item domain.Item, track contenttr
 	return track.Valid() && result.GetAvailable() && (result.GetTrack() == string(track) || track == contenttrack.DSA && result.GetTrack() == ""), nil
 }
 
-func (c Client) Difficulty(ctx context.Context, item domain.Item, track contenttrack.Track) (string, error) {
+func (c Client) Difficulty(ctx context.Context, item domain.Item, track contenttrack.Track, contestID string) (string, error) {
+	if contestID != "" {
+		if item.Kind != domain.Problem || !item.Valid() || track != contenttrack.DSA {
+			return "", domain.ErrActivity
+		}
+		r, err := c.Owner.Check(ctx, &pb.Reference{Kind: "contest-problem", Id: item.ID, Track: string(track), ContestId: contestID})
+		if err != nil {
+			return "", err
+		}
+		if r.GetAvailable() || r.GetTrack() != "" || r.GetDifficulty() == "" {
+			return "", domain.ErrNotFound
+		}
+		return r.Difficulty, nil
+	}
 	if !track.Valid() || !item.Valid() {
 		return "", domain.ErrActivity
 	}
