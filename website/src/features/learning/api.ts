@@ -154,7 +154,32 @@ export interface Achievements {
   longest_streak: number;
 }
 
+export interface ProfileBreakdown {
+  easy: number;
+  medium: number;
+  hard: number;
+  days: { date: string; problems: number; quizzes: number; contests: number }[];
+  tags: { slug: string; name: string; solved: number }[];
+}
+
 export const learningApi = {
+  async profileActivity(options: LearningRequest): Promise<ProfileBreakdown> {
+    const data = object(await apiRequest<unknown>('/api/v1/me/learning/profile-activity', options));
+    const days = array(data.days, (raw) => {
+      const d = object(raw);
+      return {
+        date: string(d.date),
+        problems: count(d.problems),
+        quizzes: count(d.quizzes),
+        contests: count(d.contests),
+      };
+    });
+    const tags = array(data.tags, (raw) => {
+      const t = object(raw);
+      return { slug: string(t.slug), name: string(t.name), solved: count(t.solved) };
+    });
+    return { easy: count(data.easy), medium: count(data.medium), hard: count(data.hard), days, tags };
+  },
   async achievements(options: LearningRequest): Promise<Achievements> {
     const data = object(await apiRequest<unknown>('/api/v1/me/learning/achievements', options));
     const xp = count(data.xp);

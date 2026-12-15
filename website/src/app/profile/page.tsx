@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { useAuth } from '@/components/AuthProvider';
+import { learningApi, type ProfileBreakdown } from '@/features/learning/api';
 import { ActivitySummary } from '@/features/learning/ActivitySummary';
 import { ProfileRatings } from '@/features/contests/ratings/RatingViews';
 import {
@@ -26,6 +27,20 @@ const RECENT_SUBMISSION_LIMIT = 8;
 export default function ProfilePage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const [breakdown, setBreakdown] = useState<{ owner: string; result?: ProfileBreakdown }>();
+  const [reloadActivity, retryActivity] = useState(0);
+  const owner = user?.id;
+  const activity = breakdown?.owner === owner ? breakdown?.result : undefined;
+  useEffect(() => {
+    if (!owner) return;
+    const controller = new AbortController();
+    setBreakdown(undefined);
+    learningApi.profileActivity({ signal: controller.signal }).then(
+      (result) => { if (!controller.signal.aborted) setBreakdown({ owner, result }); },
+      () => { if (!controller.signal.aborted) setBreakdown({ owner }); },
+    );
+    return () => controller.abort();
+  }, [owner, reloadActivity]);
   const [profileStats, setProfileStats] = useState<MyProfileStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState(false);
@@ -80,11 +95,34 @@ export default function ProfilePage() {
             detail="Your identity and recent submissions are still available."
             onRetry={() => setStatsReload((value) => value + 1)}
           />
-        ) : <ProfileCompetitiveOverview stats={profileStats} />}
+        ) : <ProfileCompetitiveOverview stats={profileStats} difficultyProgress={activity && {
+          easy: { solved: activity.easy },
+          medium: { solved: activity.medium },
+          hard: { solved: activity.hard },
+        }} />}
+        {breakdown?.owner === user.id && !activity && (
+          <ProfileSectionError title="Learning breakdown unavailable" detail="Daily counts, difficulty and tags could not be loaded."
+            onRetry={() => retryActivity((n) => n + 1)} />
+        )}
+        {activity && (
+          <section className="ac-profile-panel" aria-label="Most-solved tags">
+            <h2>Most-solved tags</h2>
+            <p>Difficulty reflects first solves. Tags cover problems currently visible to you.</p>
+            {!activity.tags.length && <p>No visible solved tags yet.</p>}
+            {activity.tags.map((t) => (
+              <div key={t.slug} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span>{t.name}</span>
+                <meter aria-label={t.name} min={0} max={activity.tags[0].solved} value={t.solved} />
+                <strong>{t.solved}</strong>
+              </div>
+            ))}
+          </section>
+        )}
 
         <div className="ac-profile-dashboard-grid">
           <div className="ac-profile-grid-module ac-profile-grid-activity">
-            {statsLoading ? <ActivityLoading /> : statsError || !profileStats ? null : <ProfileActivity stats={profileStats} />}
+            {statsLoading ? <ActivityLoading /> : statsError || !profileStats ? null : <ProfileActivity stats={profileStats} learning={activity}
+              emptyCopy={activity ? 'No verified learning activity yet.' : undefined} />}
           </div>
           <div className="ac-profile-grid-module ac-profile-grid-languages">
             {statsLoading ? <LanguageLoading /> : statsError || !profileStats ? null : <ProfileLanguages stats={profileStats} />}

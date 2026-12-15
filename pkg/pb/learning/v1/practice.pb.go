@@ -201,19 +201,82 @@ func (x *Fact) GetDigest() []byte {
 	return nil
 }
 
-type Reference struct {
+type SolvedTag struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
-	Track         string                 `protobuf:"bytes,3,opt,name=track,proto3" json:"track,omitempty"`                          // Empty means legacy DSA.
-	ContestId     string                 `protobuf:"bytes,4,opt,name=contest_id,json=contestId,proto3" json:"contest_id,omitempty"` // Only for contest-problem difficulty, never practice availability.
+	Slug          string                 `protobuf:"bytes,1,opt,name=slug,proto3" json:"slug,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Solved        int64                  `protobuf:"varint,3,opt,name=solved,proto3" json:"solved,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
+func (x *SolvedTag) Reset() {
+	*x = SolvedTag{}
+	mi := &file_learning_v1_practice_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SolvedTag) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SolvedTag) ProtoMessage() {}
+
+func (x *SolvedTag) ProtoReflect() protoreflect.Message {
+	mi := &file_learning_v1_practice_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SolvedTag.ProtoReflect.Descriptor instead.
+func (*SolvedTag) Descriptor() ([]byte, []int) {
+	return file_learning_v1_practice_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SolvedTag) GetSlug() string {
+	if x != nil {
+		return x.Slug
+	}
+	return ""
+}
+
+func (x *SolvedTag) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SolvedTag) GetSolved() int64 {
+	if x != nil {
+		return x.Solved
+	}
+	return 0
+}
+
+type Reference struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Kind  string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Id    string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	Track string                 `protobuf:"bytes,3,opt,name=track,proto3" json:"track,omitempty"` // Empty means legacy DSA.
+	// Aggregate mode is exclusive with single item and contest checks.
+	SolvedIds      []int64 `protobuf:"varint,5,rep,packed,name=solved_ids,json=solvedIds,proto3" json:"solved_ids,omitempty"`
+	IncludePremium bool    `protobuf:"varint,6,opt,name=include_premium,json=includePremium,proto3" json:"include_premium,omitempty"`
+	ContestId      string  `protobuf:"bytes,4,opt,name=contest_id,json=contestId,proto3" json:"contest_id,omitempty"` // Only for contest-problem difficulty, never practice availability.
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
 func (x *Reference) Reset() {
 	*x = Reference{}
-	mi := &file_learning_v1_practice_proto_msgTypes[3]
+	mi := &file_learning_v1_practice_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -225,7 +288,7 @@ func (x *Reference) String() string {
 func (*Reference) ProtoMessage() {}
 
 func (x *Reference) ProtoReflect() protoreflect.Message {
-	mi := &file_learning_v1_practice_proto_msgTypes[3]
+	mi := &file_learning_v1_practice_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -238,7 +301,7 @@ func (x *Reference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Reference.ProtoReflect.Descriptor instead.
 func (*Reference) Descriptor() ([]byte, []int) {
-	return file_learning_v1_practice_proto_rawDescGZIP(), []int{3}
+	return file_learning_v1_practice_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Reference) GetKind() string {
@@ -262,6 +325,20 @@ func (x *Reference) GetTrack() string {
 	return ""
 }
 
+func (x *Reference) GetSolvedIds() []int64 {
+	if x != nil {
+		return x.SolvedIds
+	}
+	return nil
+}
+
+func (x *Reference) GetIncludePremium() bool {
+	if x != nil {
+		return x.IncludePremium
+	}
+	return false
+}
+
 func (x *Reference) GetContestId() string {
 	if x != nil {
 		return x.ContestId
@@ -271,6 +348,8 @@ func (x *Reference) GetContestId() string {
 
 type Availability struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tags          []*SolvedTag           `protobuf:"bytes,4,rep,name=tags,proto3" json:"tags,omitempty"`
+	TagsComplete  bool                   `protobuf:"varint,5,opt,name=tags_complete,json=tagsComplete,proto3" json:"tags_complete,omitempty"`
 	Available     bool                   `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`
 	Track         string                 `protobuf:"bytes,2,opt,name=track,proto3" json:"track,omitempty"`           // Echo only on a verified match.
 	Difficulty    string                 `protobuf:"bytes,3,opt,name=difficulty,proto3" json:"difficulty,omitempty"` // Empty means unclassified. Never infer points from an empty field.
@@ -280,7 +359,7 @@ type Availability struct {
 
 func (x *Availability) Reset() {
 	*x = Availability{}
-	mi := &file_learning_v1_practice_proto_msgTypes[4]
+	mi := &file_learning_v1_practice_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -292,7 +371,7 @@ func (x *Availability) String() string {
 func (*Availability) ProtoMessage() {}
 
 func (x *Availability) ProtoReflect() protoreflect.Message {
-	mi := &file_learning_v1_practice_proto_msgTypes[4]
+	mi := &file_learning_v1_practice_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -305,7 +384,21 @@ func (x *Availability) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Availability.ProtoReflect.Descriptor instead.
 func (*Availability) Descriptor() ([]byte, []int) {
-	return file_learning_v1_practice_proto_rawDescGZIP(), []int{4}
+	return file_learning_v1_practice_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Availability) GetTags() []*SolvedTag {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+func (x *Availability) GetTagsComplete() bool {
+	if x != nil {
+		return x.TagsComplete
+	}
+	return false
 }
 
 func (x *Availability) GetAvailable() bool {
@@ -346,14 +439,23 @@ const file_learning_v1_practice_proto_rawDesc = "" +
 	"\n" +
 	"attempt_id\x18\x04 \x01(\tR\tattemptId\x12\x14\n" +
 	"\x05value\x18\x05 \x01(\fR\x05value\x12\x16\n" +
-	"\x06digest\x18\x06 \x01(\fR\x06digest\"d\n" +
+	"\x06digest\x18\x06 \x01(\fR\x06digest\"K\n" +
+	"\tSolvedTag\x12\x12\n" +
+	"\x04slug\x18\x01 \x01(\tR\x04slug\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
+	"\x06solved\x18\x03 \x01(\x03R\x06solved\"\xac\x01\n" +
 	"\tReference\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x14\n" +
 	"\x05track\x18\x03 \x01(\tR\x05track\x12\x1d\n" +
 	"\n" +
-	"contest_id\x18\x04 \x01(\tR\tcontestId\"b\n" +
-	"\fAvailability\x12\x1c\n" +
+	"solved_ids\x18\x05 \x03(\x03R\tsolvedIds\x12'\n" +
+	"\x0finclude_premium\x18\x06 \x01(\bR\x0eincludePremium\x12\x1d\n" +
+	"\n" +
+	"contest_id\x18\x04 \x01(\tR\tcontestId\"\xb3\x01\n" +
+	"\fAvailability\x12*\n" +
+	"\x04tags\x18\x04 \x03(\v2\x16.learning.v1.SolvedTagR\x04tags\x12#\n" +
+	"\rtags_complete\x18\x05 \x01(\bR\ftagsComplete\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x14\n" +
 	"\x05track\x18\x02 \x01(\tR\x05track\x12\x1e\n" +
 	"\n" +
@@ -377,27 +479,29 @@ func file_learning_v1_practice_proto_rawDescGZIP() []byte {
 	return file_learning_v1_practice_proto_rawDescData
 }
 
-var file_learning_v1_practice_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_learning_v1_practice_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_learning_v1_practice_proto_goTypes = []any{
 	(*ReadRequest)(nil),  // 0: learning.v1.ReadRequest
 	(*Page)(nil),         // 1: learning.v1.Page
 	(*Fact)(nil),         // 2: learning.v1.Fact
-	(*Reference)(nil),    // 3: learning.v1.Reference
-	(*Availability)(nil), // 4: learning.v1.Availability
+	(*SolvedTag)(nil),    // 3: learning.v1.SolvedTag
+	(*Reference)(nil),    // 4: learning.v1.Reference
+	(*Availability)(nil), // 5: learning.v1.Availability
 }
 var file_learning_v1_practice_proto_depIdxs = []int32{
 	2, // 0: learning.v1.Page.facts:type_name -> learning.v1.Fact
-	0, // 1: learning.v1.PracticeHistory.Read:input_type -> learning.v1.ReadRequest
-	0, // 2: learning.v1.PracticeHistory.ReadContest:input_type -> learning.v1.ReadRequest
-	3, // 3: learning.v1.PracticeCatalog.Check:input_type -> learning.v1.Reference
-	1, // 4: learning.v1.PracticeHistory.Read:output_type -> learning.v1.Page
-	1, // 5: learning.v1.PracticeHistory.ReadContest:output_type -> learning.v1.Page
-	4, // 6: learning.v1.PracticeCatalog.Check:output_type -> learning.v1.Availability
-	4, // [4:7] is the sub-list for method output_type
-	1, // [1:4] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	3, // 1: learning.v1.Availability.tags:type_name -> learning.v1.SolvedTag
+	0, // 2: learning.v1.PracticeHistory.Read:input_type -> learning.v1.ReadRequest
+	0, // 3: learning.v1.PracticeHistory.ReadContest:input_type -> learning.v1.ReadRequest
+	4, // 4: learning.v1.PracticeCatalog.Check:input_type -> learning.v1.Reference
+	1, // 5: learning.v1.PracticeHistory.Read:output_type -> learning.v1.Page
+	1, // 6: learning.v1.PracticeHistory.ReadContest:output_type -> learning.v1.Page
+	5, // 7: learning.v1.PracticeCatalog.Check:output_type -> learning.v1.Availability
+	5, // [5:8] is the sub-list for method output_type
+	2, // [2:5] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_learning_v1_practice_proto_init() }
@@ -411,7 +515,7 @@ func file_learning_v1_practice_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_learning_v1_practice_proto_rawDesc), len(file_learning_v1_practice_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

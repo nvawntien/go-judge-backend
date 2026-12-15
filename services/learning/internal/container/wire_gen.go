@@ -49,7 +49,7 @@ func initializeCreditHTTP(db *sql.DB, catalog outbound.PracticeCatalog, private 
 	return engine, nil
 }
 
-func initializeActivityHTTP(db *sql.DB, catalog outbound.PracticeCatalog, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
+func initializeActivityHTTP(db *sql.DB, catalog outbound.PracticeCatalog, tags outbound.ProfileTags, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
 	learningRepository, err := postgres.NewCreditStore(db)
 	if err != nil {
 		return nil, err
@@ -64,6 +64,9 @@ func initializeActivityHTTP(db *sql.DB, catalog outbound.PracticeCatalog, privat
 	activityLedger := postgres.NewActivityLedger(db)
 	achievementReader := learning.NewAchievementReader(activityLedger, v)
 	achievements := user.NewAchievements(achievementReader)
-	engine := http.NewActivityRouter(handler, adminHandler, achievements, private, log, registry)
+	profileSnapshot := postgres.NewProfileSnapshot(db)
+	profileReader := learning.NewProfileReader(profileSnapshot, tags, v)
+	profileActivity := user.NewProfileActivity(profileReader)
+	engine := http.NewActivityRouter(handler, adminHandler, achievements, profileActivity, private, log, registry)
 	return engine, nil
 }
