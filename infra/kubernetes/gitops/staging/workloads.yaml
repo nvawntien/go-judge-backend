@@ -6476,7 +6476,7 @@ spec:
               key: gateway-cidrs
               name: competition-release
         - name: CONTEST_REMINDER_FACTS
-          value: 'true'
+          value: 'false'
         - name: CONTEST_KAFKA_BROKERS
           value: kafka.astracode-app.svc:9092
         - name: KAFKA_TLS_ENABLED
@@ -11794,7 +11794,7 @@ template:
             key: gateway-cidrs
             name: competition-release
       - name: CONTEST_REMINDER_FACTS
-        value: 'true'
+        value: 'false'
       - name: CONTEST_KAFKA_BROKERS
         value: kafka.astracode-app.svc:9092
       - name: KAFKA_TLS_ENABLED
