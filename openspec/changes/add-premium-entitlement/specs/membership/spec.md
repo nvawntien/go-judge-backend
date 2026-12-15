@@ -125,3 +125,39 @@ Learning SHALL require each practice reference to belong to the same track as th
 - **WHEN** a guest selects the Beyond LeetCode problem track
 - **THEN** only visible published problem identifiers, titles, slugs, track and difficulty are disclosed
 - **AND** a tag predicate cannot reveal private tags through result counts or page contents
+
+#### Scenario: Following a moderation decision link
+- **WHEN** the author or authorized staff opens a decision concerning Beyond LeetCode
+- **THEN** Problem rechecks current visibility and TrackAccess after reading the decision
+- **AND** an expired author, a different learner or a caller requesting hidden content receives no reason or comment
+
+#### Scenario: Membership expires while an eligible author waits for the Quiz admission lock
+- **WHEN** the author has five distinct accepted problems and fresh authority evidence but Premium expires before the locked admission check
+- **THEN** no review, reservation or publication is committed
+- **AND** a changed track invalidates the original evidence even for staff
+
+#### Scenario: Staff moderates a Premium Quiz
+- **WHEN** staff reviews a submitted Premium quiz
+- **THEN** the review, owner and immutable quiz revision must agree on the track
+- **AND** existing visibility, claim, eligibility and publication rules still apply
+
+#### Scenario: An eligible contributor chooses the Quiz track
+- **WHEN** the contributor saves a draft with an optional track
+- **THEN** omission selects DSA and an explicit track must be supported, authorized at the owning lock and identical on every revision and retry
+- **AND** the submit command cannot override the persisted track or bypass eligibility
+
+#### Scenario: Publishing a Premium Problem
+- **WHEN** a Moderator or Admin creates a Beyond LeetCode Problem or attaches its package
+- **THEN** the same hidden-first, immutable classification, publication prerequisites, locking and package validation rules apply as for a DSA Problem
+- **AND** a learner membership never grants privileged Premium authoring, package mutation or access to official files
+
+#### Scenario: A retained submission is rejudged after a track cutover
+- **WHEN** the owner records another outcome for an existing submission
+- **THEN** the owning database preserves the original practice track, including a legacy absent classification
+- **AND** Problem and Quiz updates cannot change the original track or transfer author ownership
+- **AND** Contest remains DSA-only
+
+#### Scenario: NON-BREAKING catalog track filter through Envoy
+- **WHEN** a caller lists Problems through the public, own or admin GET catalog
+- **THEN** Envoy passes the optional `track` parameter including repeated values to Problem for validation
+- **AND** all other query, identity and authorization rules remain unchanged

@@ -61,3 +61,16 @@ describe('Quiz authoring contract', () => {
     });
   });
 });
+
+it('binds the selected Premium track to the immutable draft only', () => {
+  const draft = firstQuizDraft({ ...initial().body, track: 'beyond-leetcode' });
+  expect(draft.body.track).toBe('beyond-leetcode');
+  expect(newQuizReview(draft.body.revision_id)).not.toHaveProperty('track');
+});
+
+it('never downgrades an invalid explicit classification to DSA', () => {
+  for (const track of [null, '', 'premium', 'DSA']) {
+    // @ts-expect-error Exercise invalid input at the JavaScript boundary.
+    expect(() => firstQuizDraft({ ...initial().body, track })).toThrow('Unsupported quiz track');
+  }
+});

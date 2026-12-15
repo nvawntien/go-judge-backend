@@ -6,6 +6,7 @@ import (
 	"errors"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
+
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/domain/reviewlifecycle"
 )
@@ -25,9 +26,12 @@ func draftUUID(s string) bool {
 	return e == nil && id != uuid.Nil && id.String() == s
 }
 
-// Save follows author -> content -> Quiz lock ordering. All immutable payload and
+// SaveAuthorized follows author -> content -> Quiz lock ordering. All immutable payload and
 // draft pointer writes share this transaction. No external observations occur here.
-func (s *QuizDraftStore) Save(ctx context.Context, author, quiz, expected string, r reviewlifecycle.QuizRevision) error {
+func (s *QuizDraftStore) SaveAuthorized(ctx context.Context, author, quiz, expected string, r reviewlifecycle.QuizRevision, authorize func() error) error {
+	if authorize == nil {
+		return reviewlifecycle.ErrInvalid
+	}
 	ctx, cancel := context.WithTimeout(ctx, reviewUnitBudget)
 	defer cancel()
 	if err := ctx.Err(); err != nil {
@@ -57,31 +61,39 @@ func (s *QuizDraftStore) Save(ctx context.Context, author, quiz, expected string
 	var owner, qid, track string
 	var current sql.NullString
 	err = tx.QueryRowContext(ctx, `SELECT author_id::text,quiz_id::text,track,draft_revision_id::text FROM public.review_contents WHERE id=$1 AND kind='quiz' FOR UPDATE`, r.ContentID()).Scan(&owner, &qid, &track, &current)
+	if err == nil || errors.Is(err, sql.ErrNoRows) {
+		if denied := authorize(); denied != nil {
+			return denied
+		}
+	}
 	if errors.Is(err, sql.ErrNoRows) {
 		if expected != "" {
 			return reviewlifecycle.ErrConflict
 		}
-		if _, err = tx.ExecContext(ctx, `INSERT INTO public.quizzes(id,author_id,track) VALUES($1,$2,'dsa')`, quiz, author); err != nil {
+		if _, err = tx.ExecContext(ctx, `INSERT INTO public.quizzes(id,author_id,track) VALUES($1,$2,$3)`, quiz, author, r.Track()); err != nil {
 			var pgerr *pgconn.PgError
 			if errors.As(err, &pgerr) && pgerr.Code == "23505" {
 				return reviewlifecycle.ErrConflict
 			}
 			return fail(err)
 		}
-		if _, err = tx.ExecContext(ctx, `INSERT INTO public.review_contents(id,kind,quiz_id,author_id,track) VALUES($1,'quiz',$2,$3,'dsa')`, r.ContentID(), quiz, author); err != nil {
+		if _, err = tx.ExecContext(ctx, `INSERT INTO public.review_contents(id,kind,quiz_id,author_id,track) VALUES($1,'quiz',$2,$3,$4)`, r.ContentID(), quiz, author, r.Track()); err != nil {
 			return fail(err)
 		}
 	} else {
 		if err != nil {
 			return fail(err)
 		}
-		if owner != author || qid != quiz || track != "dsa" {
+		if owner != author || qid != quiz || track != string(r.Track()) {
 			return reviewlifecycle.ErrConflict
 		}
 	}
 	var visible bool
-	if err = tx.QueryRowContext(ctx, `SELECT track='dsa' AND deleted_at IS NULL AND NOT is_hidden FROM public.quizzes WHERE id=$1 AND author_id=$2 FOR UPDATE`, quiz, author).Scan(&visible); err != nil {
+	if err = tx.QueryRowContext(ctx, `SELECT track=$3 AND deleted_at IS NULL AND NOT is_hidden FROM public.quizzes WHERE id=$1 AND author_id=$2 FOR UPDATE`, quiz, author, r.Track()).Scan(&visible); err != nil {
 		return fail(err)
+	}
+	if denied := authorize(); denied != nil {
+		return denied
 	}
 	if !visible {
 		return reviewlifecycle.ErrConflict

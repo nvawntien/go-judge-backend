@@ -22,8 +22,9 @@ var (
 )
 
 type Actor struct {
-	UserID string
-	Role   rbac.Role
+	UserID       string
+	Role         rbac.Role
+	PremiumUntil time.Time
 }
 
 func (a Actor) Validate() error {

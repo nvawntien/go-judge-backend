@@ -111,7 +111,7 @@ func TestEligibilityAuthoritiesFailClosedWithoutInventingDenial(t *testing.T) {
 	}
 }
 func TestEligibilityAuthoritiesCheckOwnershipAndReadinessBeforeCalls(t *testing.T) {
-	for _, scenario := range []string{"foreign author", "deleted", "bad frozen binding", "premium even staff", "unsupported role", "missing policy", "missing accounts", "missing solves", "missing lookup", "canceled"} {
+	for _, scenario := range []string{"foreign author", "deleted", "bad frozen binding", "expired premium author", "unsupported role", "missing policy", "missing accounts", "missing solves", "missing lookup", "canceled"} {
 		t.Run(scenario, func(t *testing.T) {
 			actor, lookup, unit, _, _ := fixture(reviewlifecycle.Quiz)
 			actor.ID = lookup.review.AuthorID
@@ -134,10 +134,10 @@ func TestEligibilityAuthoritiesCheckOwnershipAndReadinessBeforeCalls(t *testing.
 				lookup.review.Deleted = true
 			case "bad frozen binding":
 				lookup.review.Binding.ValidatorRevision = "other"
-			case "premium even staff":
+			case "expired premium author":
 				lookup.review.Track = contenttrack.BeyondLeetcode
-				actor.Role = rbac.RoleAdmin
-				actor.PremiumUntil = unit.now.Add(time.Hour)
+				actor.Role = rbac.RoleUser
+				actor.PremiumUntil = unit.now
 			case "unsupported role":
 				actor.Role = "owner"
 			case "missing policy":

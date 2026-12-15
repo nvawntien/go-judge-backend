@@ -50,7 +50,7 @@ func (u *ReviewUnitOfWork) CompleteQuizPrecheck(ctx context.Context, w *ReviewPu
 // Admission was valid at submission, not necessarily at completion. Keep the
 // reservation through Pending. As in approval, never wait behind a Quiz answer
 // which may itself be waiting for our content lock.
-const quizPrecheckSQL = `SELECT q.id::text,j.origin,COALESCE(j.originating_request_id,''),` + quizRevisionColumns + `
+const quizPrecheckSQL = `SELECT q.id::text,j.origin,COALESCE(j.originating_request_id,''),c.track,` + quizRevisionColumns + `
  FROM public.review_contents c
  JOIN public.quizzes q ON q.id=c.quiz_id AND q.author_id=c.author_id AND q.track=c.track
  JOIN public.content_reviews cr ON cr.id=c.current_review_id AND cr.content_id=c.id AND cr.author_id=c.author_id
@@ -60,7 +60,7 @@ const quizPrecheckSQL = `SELECT q.id::text,j.origin,COALESCE(j.originating_reque
     AND a.content_id=c.id AND a.revision_id=r.id AND a.observed_at<=cr.submitted_at AND cr.submitted_at<a.valid_until
  JOIN public.review_reservations held ON held.review_id=cr.id AND held.author_id=c.author_id
  JOIN public.review_publication_facts j ON j.review_id=cr.id AND j.content_id=c.id AND j.full_type=$6
- WHERE c.id=$1 AND c.author_id=$2 AND c.kind='quiz' AND c.track='dsa'
+ WHERE c.id=$1 AND c.author_id=$2 AND c.kind='quiz' AND c.track IN ('dsa','beyond-leetcode')
    AND q.deleted_at IS NULL AND NOT q.is_hidden
    AND cr.id=$3 AND cr.kind='quiz' AND cr.state='precheck'
    AND r.id=$4 AND c.draft_revision_id=r.id AND v.validator_revision=$5

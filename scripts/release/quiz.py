@@ -9,7 +9,7 @@ from policy import Refused
 BOOTSTRAP = Path("infra/kubernetes/components/quiz-staging/quiz-envoy.prod.yaml")
 OVERLAY = Path("infra/kubernetes/overlays/staging/notification-envoy.prod.yaml")
 # Generated with --notifications --membership --quiz-moderation.
-GATEWAY_SHA256 = "be2b5081fc1fe9c598e257758457fb84d9b2d1c1c4f86781539a57930ff0cd5c"
+GATEWAY_SHA256 = "403cac9ac4316aec511a0b46c0942bf0d732d99d2f98f5827e136dc34ea6d0c8"
 VERSIONS = {"auth": 4, "problem": 9, "submission": 2, "notification": 5}
 COMPONENT = "../../components/quiz-staging"
 

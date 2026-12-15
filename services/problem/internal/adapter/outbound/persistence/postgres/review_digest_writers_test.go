@@ -59,8 +59,8 @@ func TestReviewDigestWritersRollBackMissingAnchor(t *testing.T) {
 		mock.ExpectExec(regexp.QuoteMeta(reviewAuthorInsert)).WithArgs(author).WillReturnResult(sqlmock.NewResult(0, 1))
 		mock.ExpectQuery(regexp.QuoteMeta(reviewAuthorLock)).WithArgs(author).WillReturnRows(sqlmock.NewRows([]string{"author_id"}).AddRow(author))
 		mock.ExpectQuery(`SELECT author_id::text,quiz_id::text,track,draft_revision_id::text FROM public.review_contents`).WithArgs(revision.ContentID()).WillReturnRows(sqlmock.NewRows([]string{"author", "quiz", "track", "draft"}))
-		mock.ExpectExec(`INSERT INTO public.quizzes`).WithArgs(quiz, author).WillReturnResult(sqlmock.NewResult(0, 1))
-		mock.ExpectExec(`INSERT INTO public.review_contents.*'quiz'`).WithArgs(revision.ContentID(), quiz, author).WillReturnError(anchorErr)
+		mock.ExpectExec(`INSERT INTO public.quizzes`).WithArgs(quiz, author, "dsa").WillReturnResult(sqlmock.NewResult(0, 1))
+		mock.ExpectExec(`INSERT INTO public.review_contents.*'quiz'`).WithArgs(revision.ContentID(), quiz, author, "dsa").WillReturnError(anchorErr)
 		mock.ExpectRollback()
 		if err := draft.Save(t.Context(), author, quiz, "", revision); err == nil {
 			t.Fatal("draft committed without anchor")

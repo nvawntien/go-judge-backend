@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"go-judge-system/pkg/auth"
-	"go-judge-system/pkg/contenttrack"
+
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/problem/internal/application/dto"
 	inbound "go-judge-system/services/problem/internal/application/port/inbound/admin"
@@ -148,7 +148,7 @@ func (uc *uploadTestCaseUseCase) Execute(ctx context.Context, claims auth.Claims
 }
 
 func canMutateTestcase(claims auth.Claims, problem *entity.Problem) bool {
-	return problem.Track == contenttrack.DSA && (claims.Role.AtLeast(rbac.RoleModerator) || (problem.AuthorID == claims.UserID && problem.IsHidden))
+	return usecase.AuthorizeProblemMutation(problem.Track, claims.Role) == nil && (claims.Role.AtLeast(rbac.RoleModerator) || (problem.AuthorID == claims.UserID && problem.IsHidden))
 }
 
 func validateTestCaseZip(filePath string) (int, error) {

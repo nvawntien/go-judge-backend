@@ -41,7 +41,7 @@ func (uc *publishProblemUseCase) Execute(ctx context.Context, claims auth.Claims
 		if err := usecase.ValidateStoredTrack(locked); err != nil {
 			return err
 		}
-		if err := usecase.DenyPremiumMutation(locked); err != nil {
+		if err := usecase.AuthorizeProblemMutation(locked.Track, claims.Role); err != nil {
 			return err
 		}
 		if hasInactiveTags(locked.Tags) {

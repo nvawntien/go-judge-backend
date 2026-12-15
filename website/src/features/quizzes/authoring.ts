@@ -6,14 +6,19 @@ type RequestScope = Pick<
 >;
 
 export function firstQuizDraft(input: {
+  track?: 'dsa' | 'beyond-leetcode';
   question: string;
   options: string[];
   correct_option: number;
   explanation: string;
 }) {
+  if (input.track !== undefined && input.track !== 'dsa' && input.track !== 'beyond-leetcode') {
+    throw new Error('Unsupported quiz track');
+  }
   return {
     quizId: crypto.randomUUID(),
     body: {
+      ...(input.track === 'beyond-leetcode' ? { track: input.track } : {}),
       content_id: crypto.randomUUID(),
       revision_id: crypto.randomUUID(),
       revision_number: '1',

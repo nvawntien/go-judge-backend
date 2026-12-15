@@ -106,8 +106,9 @@ class ContestPublication(unittest.TestCase):
                 for i in range(version + 1):
                     (package / f"{owner}.{i}.catalog").write_text("a" * 64 + "\n")
                 source = build.ROOT / "services" / owner
-                for path in source.glob("migrations*/*.sql"):
-                    shutil.copyfile(path, package / owner / path.name)
+                for directory in ("migrations", "migrations-learning"):
+                    for path in (source / directory).glob("*.sql"):
+                        shutil.copyfile(path, package / owner / path.name)
             (package / "sha256sums").write_text("".join(
                 f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(package)}\n"
                 for p in sorted(package.glob("*/*.sql"))))
@@ -125,6 +126,12 @@ class ContestPublication(unittest.TestCase):
                 policy.envelope(payload, policy.ARTIFACT_V4)
             with patch.object(gitops, "latest_source", return_value=self.sha):
                 self.assertFalse(gitops.select(Path(tmp), record, self.sha))
+
+            # A future profile cannot silently extend a verified v5 bundle.
+            candidate = build.ROOT / "services/submission/migrations-premium/00004_practice_tracks.sql"
+            shutil.copyfile(candidate, package / "submission" / candidate.name)
+            with self.assertRaisesRegex(ValueError, "unexpected migration package entries"):
+                contest_candidate.publication_inputs(package, profile=5)
 
     def test_changed_sql_cannot_be_published(self):
         with tempfile.TemporaryDirectory() as tmp:

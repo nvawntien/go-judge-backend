@@ -7,13 +7,18 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"go-judge-system/pkg/contenttrack"
+	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/problem/internal/domain"
 	"go-judge-system/services/problem/internal/domain/reviewlifecycle"
 )
 
 type draftSaveFunc func(context.Context, string, string, string, reviewlifecycle.QuizRevision) error
 
-func (f draftSaveFunc) Save(ctx context.Context, author, quiz, expected string, revision reviewlifecycle.QuizRevision) error {
+func (f draftSaveFunc) SaveAuthorized(ctx context.Context, author, quiz, expected string, revision reviewlifecycle.QuizRevision, check func() error) error {
+	if err := check(); err != nil {
+		return err
+	}
 	return f(ctx, author, quiz, expected, revision)
 }
 
@@ -149,4 +154,34 @@ type authoringLookupFunc func(context.Context, string) (Review, error)
 
 func (f authoringLookupFunc) Get(ctx context.Context, id string) (Review, error) {
 	return f(ctx, id)
+}
+
+func TestPremiumDraftChecksVerifiedActorBeforeWriting(t *testing.T) {
+	actor, in, _, _, _, _ := submissionFixture(t)
+	actor.Role = rbac.RoleUser
+	track := contenttrack.BeyondLeetcode
+	draft := QuizDraftInput{Track: &track, QuizID: in.QuizID, ContentID: uuid.NewString(), RevisionID: uuid.NewString(), RevisionNumber: 1, Question: "Question", Options: []string{"A", "B", "C", "D"}, CorrectOption: 1, Explanation: "Explanation"}
+	writes := 0
+	u := NewQuizAuthoring(draftSaveFunc(func(_ context.Context, author, quiz, expected string, r reviewlifecycle.QuizRevision) error {
+		if author != actor.ID || r.Track() != contenttrack.BeyondLeetcode {
+			t.Fatal("lost immutable classification")
+		}
+		writes++
+		return nil
+	}), nil, nil, nil)
+	for _, term := range []time.Time{{}, time.Now().Add(-time.Second)} {
+		actor.PremiumUntil = term
+		if _, err := u.SaveDraft(t.Context(), actor, draft); !errors.Is(err, domain.ErrPermissionDenied) || writes != 0 {
+			t.Fatal("denied draft reached writer", err)
+		}
+	}
+	actor.PremiumUntil = time.Now().Add(time.Hour)
+	if _, err := u.SaveDraft(t.Context(), actor, draft); err != nil || writes != 1 {
+		t.Fatal(err)
+	}
+	actor.PremiumUntil = time.Time{}
+	actor.Role = rbac.RoleModerator
+	if _, err := u.SaveDraft(t.Context(), actor, draft); err != nil || writes != 2 {
+		t.Fatal(err)
+	}
 }

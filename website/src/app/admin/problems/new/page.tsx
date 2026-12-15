@@ -20,7 +20,7 @@ export default function AdminNewProblemPage() {
   return (
     <>
       <AdminPageHeader title="New problem" description="Create a problem through the real problem-service admin API." />
-      <AdminProblemForm mode="create" onSubmit={createProblem} />
+      <AdminProblemForm allowPremium mode="create" onSubmit={createProblem} />
     </>
   );
 }

@@ -43,7 +43,7 @@ func (uc *deleteProblemUseCase) Execute(ctx context.Context, claims auth.Claims,
 		if !claims.Role.AtLeast(rbac.RoleModerator) && (locked.AuthorID != claims.UserID || !locked.IsHidden) {
 			return domain.ErrForbidden
 		}
-		if err := usecase.DenyPremiumMutation(locked); err != nil {
+		if err := usecase.AuthorizeProblemMutation(locked.Track, claims.Role); err != nil {
 			return err
 		}
 		if err := uc.problemRepo.Delete(txCtx, params.ID); err != nil {

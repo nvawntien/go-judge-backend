@@ -27,7 +27,7 @@ func (h *GetModerationDecisionHandler) Handle(c *gin.Context) {
 		response.Error(c, response.CodeUnauthorized, "authentication required")
 		return
 	}
-	actor := moderationdetail.Actor{UserID: claims.UserID, Role: claims.Role}
+	actor := moderationdetail.Actor{UserID: claims.UserID, Role: claims.Role, PremiumUntil: claims.PremiumUntil}
 	if actor.Validate() != nil {
 		response.Error(c, response.CodeUnauthorized, "authentication required")
 		return

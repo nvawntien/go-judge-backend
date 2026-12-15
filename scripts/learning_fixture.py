@@ -8,7 +8,9 @@ import requests
 
 root = Path("environment/.learning")
 accounts = root / "accounts.json"
-api = "http://127.0.0.1:8180/api/v1"
+premium = (root / "migrations/submission/00004_practice_tracks.sql").is_file()
+api = "http://127.0.0.1:%d/api/v1" % (8280 if premium else 8180)
+mail_url = "http://127.0.0.1:%d/api/v2/messages" % (8225 if premium else 8125)
 session = requests.Session()
 session.trust_env = False
 
@@ -24,7 +26,7 @@ def register(name, password):
     address = name + "@example.test"
     post("/auth/register", json=dict(username=name, password=password, full_name="Learning Demo", email=address))
     for _ in range(40):
-        messages = session.get("http://127.0.0.1:8125/api/v2/messages", timeout=3).json()
+        messages = session.get(mail_url, timeout=3, allow_redirects=False).json()
         for msg in messages["items"]:
             mail = email.message_from_string(msg["Raw"]["Data"])
             if address not in mail["To"]:

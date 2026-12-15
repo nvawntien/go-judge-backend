@@ -1177,6 +1177,7 @@ static_resources:
                       - difficulty
                       - search
                       - tag_slug
+                      - track
                 typed_per_filter_config:
                   envoy.filters.http.cors: *id001
               - name: GET /api/v1/problems/{slug}
@@ -1878,6 +1879,7 @@ static_resources:
                       - difficulty
                       - search
                       - tag_slug
+                      - track
                       protected: true
                 typed_per_filter_config:
                   envoy.filters.http.jwt_authn:
@@ -1963,6 +1965,7 @@ static_resources:
                       - difficulty
                       - search
                       - tag_slug
+                      - track
                       protected: true
                 typed_per_filter_config:
                   envoy.filters.http.jwt_authn:

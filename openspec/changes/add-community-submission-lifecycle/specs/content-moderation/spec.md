@@ -85,7 +85,7 @@ The system SHALL treat hidden-draft visibility independently from review eligibi
 - **THEN** existing public behavior and track containment are preserved and no active digest dependency is claimed
 
 ### Requirement: CM-29 Dormant immutable lifecycle foundations
-The system SHALL validate complete immutable Quiz revisions with four distinct nonblank options, exactly one correct option and an explanation. It SHALL bind each admitted review to its exact immutable submitted inputs and enforce the accepted at-most-three cross-kind reservation interval through precheck uncertainty. Dormant policy and storage preparation SHALL NOT establish trusted eligibility, successful precheck or complete queue coverage. Existing DSA-only containment SHALL remain in force.
+The system SHALL validate complete immutable Quiz revisions with four distinct nonblank options, exactly one correct option and an explanation. It SHALL bind each admitted review to its exact immutable submitted inputs and enforce the accepted at-most-three cross-kind reservation interval through precheck uncertainty. Dormant policy and storage preparation SHALL NOT establish trusted eligibility, successful precheck or complete queue coverage. Quiz reviews SHALL require full TrackAccess and immutable track binding. Problem reviews remain DSA-only until their separate cutover.
 
 #### Scenario: Quiz revision is malformed or changed after construction
 - **WHEN** a Quiz payload is blank, duplicated after outer whitespace normalization, invalid UTF-8 or exceeds approved byte limits, or a caller mutates retained input/output collections
@@ -214,14 +214,14 @@ Verified contributors SHALL save immutable Quiz drafts through the owning author
 - **THEN** the operation is rejected without bypassing owning transaction, reservation or publication rules
 
 ### Requirement: CM-39 Staff current Quiz review inspection
-The system SHALL expose an authorized Moderator/Admin-only bounded current Quiz Pending/Claimed queue and exact immutable submitted-revision detail through the existing Problem Gin/application/owning persistence layers. Every service response SHALL forbid caching before authentication. Reads SHALL validate current canonical Quiz binding, DSA containment, deletion and independent hide state in one consistent owning observation. Queue summaries SHALL omit Quiz payload and other staff identities. Detail SHALL disclose the frozen Quiz payload only for current Pending/Claimed work; current Decided reconciliation SHALL return the original decision identity without Quiz or private decision text. Caller-relative claim status and permitted actions SHALL be advisory and SHALL preserve existing locked Claim/Decide command authorization and retry identities. Keyset pagination SHALL preserve exact timestamp/ID order without claiming a retained membership snapshot or fabricated total.
+The system SHALL expose an authorized Moderator/Admin-only bounded current Quiz Pending/Claimed queue and exact immutable submitted-revision detail through the existing Problem Gin/application/owning persistence layers. Every service response SHALL forbid caching before authentication. Reads SHALL validate current canonical Quiz binding, supported track and full TrackAccess, deletion and independent hide state in one consistent owning observation. Queue summaries SHALL omit Quiz payload and other staff identities. Detail SHALL disclose the frozen Quiz payload only for current Pending/Claimed work; current Decided reconciliation SHALL return the original decision identity without Quiz or private decision text. Caller-relative claim status and permitted actions SHALL be advisory and SHALL preserve existing locked Claim/Decide command authorization and retry identities. Keyset pagination SHALL preserve exact timestamp/ID order without claiming a retained membership snapshot or fabricated total.
 
 #### Scenario: Moderator inspects and claims submitted Quiz
 - **WHEN** verified moderation staff inspects an eligible current submitted Quiz and claims it through the existing command
 - **THEN** detail contains the exact submitted revision and a fresh read identifies the caller-owned claim and permits existing decision actions
 
 #### Scenario: Private or retired content is requested
-- **WHEN** a nonstaff caller requests these reads, or the Quiz is deleted, independently hidden, non-DSA or no longer the current review
+- **WHEN** a nonstaff caller requests these reads, or the Quiz is deleted, independently hidden, on an unsupported track or no longer the current review
 - **THEN** access is denied without revealing the frozen Quiz payload or staff personal data
 
 #### Scenario: Decision response is uncertain

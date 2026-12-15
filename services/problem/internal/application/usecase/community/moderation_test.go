@@ -271,7 +271,7 @@ func TestCommunitySubmissionEligibility(t *testing.T) {
 	actor.ID = lookup.review.AuthorID
 	actor.Role = rbac.RoleUser
 	binding := lookup.review.Binding
-	base := EligibilityEvidence{AuthorID: actor.ID, Binding: binding, AccountEligible: true, DistinctAccepted: 5, ObservedAt: unit.now, ValidUntil: unit.now.Add(time.Second)}
+	base := EligibilityEvidence{Track: contenttrack.DSA, AuthorID: actor.ID, Binding: binding, AccountEligible: true, DistinctAccepted: 5, ObservedAt: unit.now, ValidUntil: unit.now.Add(time.Second)}
 	for _, test := range []string{"eligible", "four-accepted", "unverified", "missing", "changed-binding", "future", "at-expiry", "premium", "limit", "same-review-replay"} {
 		t.Run(test, func(t *testing.T) {
 			e := base
@@ -293,6 +293,7 @@ func TestCommunitySubmissionEligibility(t *testing.T) {
 				e.ValidUntil = unit.now
 			case "premium":
 				track = contenttrack.BeyondLeetcode
+				e.Track = track
 				actor.PremiumUntil = unit.now.Add(time.Hour)
 			}
 			if test == "limit" || test == "same-review-replay" {
@@ -307,7 +308,7 @@ func TestCommunitySubmissionEligibility(t *testing.T) {
 				}
 			}
 			err := CheckSubmissionEligibility(actor, track, binding, ep, reservations, unit.now)
-			if test == "eligible" || test == "same-review-replay" {
+			if test == "eligible" || test == "premium" || test == "same-review-replay" {
 				if err != nil {
 					t.Fatal(err)
 				}

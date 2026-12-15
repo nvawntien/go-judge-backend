@@ -445,6 +445,15 @@ class EdgeTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)["path"], "/api/v1/users/alice%20smith/profile")
 
+    def test_catalog_track_reaches_owner_without_collapsing_duplicates(self):
+        headers = {**self.identity(), "Cookie": "access_token=" + self.token()}
+        for path in ("/api/v1/problems", "/api/v1/my/problems", "/api/v1/admin/problems"):
+            for query in ("track=beyond-leetcode", "track=dsa&track=beyond-leetcode", "track="):
+                with self.subTest(path=path, query=query):
+                    status, _, body = self.request("GET", path + "?" + query + "&ignored=1", headers)
+                    self.assertEqual(status, 200)
+                    self.assertEqual(json.loads(body)["path"], path + "?" + query)
+
     def test_query_upload_cookies_and_backend_errors(self):
         status, _, body = self.request("GET", "/api/v1/problems?search=a%2Bb+%26c&page=1&page=2&ignored=1")
         self.assertEqual(status, 200)

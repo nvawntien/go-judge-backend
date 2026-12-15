@@ -239,7 +239,7 @@ func ProvideAdminHandler(
 func ProvideDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
 	version := schema.SubmissionRuntimeVersion()
 	db, err := database.ConnectServiceDatabase(cfg, "submission", version)
-	if err != nil || version != 3 {
+	if err != nil || version == schema.SubmissionVersion {
 		return db, err
 	}
 	primary, err := db.DB()

@@ -4,14 +4,14 @@ Define a bounded, dormant Quiz contract for safe published content and authentic
 ## ADDED Requirements
 
 ### Requirement: Safe published reads
-Quiz reads SHALL require current publication and full track access and expose only identity, immutable revision identity, track, question and four ordered options. DSA-only containment SHALL remain enforced, including for staff.
+Quiz reads SHALL require current publication and full track access and expose only identity, immutable revision identity, track, question and four ordered options. Public reads SHALL remain DSA-only. Authenticated Premium reads SHALL require staff access or an unexpired membership.
 
 #### Scenario: Published DSA read
 - **WHEN** a Guest or supported authenticated actor reads a published DSA Quiz
 - **THEN** the response contains four options without the correct option or explanation
 
 #### Scenario: Hidden or unsupported content
-- **WHEN** content is hidden, deleted, unclassified, unsupported or outside DSA containment
+- **WHEN** content is hidden, deleted, unclassified, unsupported or outside the caller’s current track access
 - **THEN** no content is returned, including to staff
 
 ### Requirement: Authenticated exact-revision evaluation
@@ -86,7 +86,7 @@ The Problem composition SHALL reuse the owning QuizEvaluation as both Reader and
 - **THEN** no Quiz API routes are installed
 
 ### Requirement: Original committed Quiz practice recovery
-Qualified correct DSA Quiz facts SHALL be recovered in bounded pages using original committed event bytes, Kafka key, stable identities and SHA256. Capture SHALL share the owning answer/Outbox transaction and use a commit-safe contiguous cursor. Coverage SHALL explicitly exclude unrecorded pre-cutover history. Later visibility/revision changes SHALL NOT revoke earned credit, while interactive access rules remain enforced.
+Qualified correct Quiz facts on both supported tracks SHALL be recovered in bounded pages using original committed event bytes, Kafka key, stable identities and SHA256. Capture SHALL share the owning answer/Outbox transaction and use a commit-safe contiguous cursor. Coverage SHALL explicitly exclude unrecorded pre-cutover history. Later visibility/revision changes SHALL NOT revoke earned credit, while interactive access rules remain enforced.
 
 #### Scenario: Recovery overlaps live delivery
 - **WHEN** the same original fact arrives through recovery and live delivery

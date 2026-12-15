@@ -10,7 +10,7 @@ import (
 )
 
 // CurrentAccess uses session-checked claims and the same primary snapshot as
-// the immutable decision. Community supports DSA only, even for staff.
+// the immutable decision.
 type CurrentAccess struct{}
 
 func (CurrentAccess) Evaluate(ctx context.Context, actor moderationdetail.Actor, subject moderationdetail.Subject) (moderationdetail.Access, error) {
@@ -28,6 +28,6 @@ func (CurrentAccess) Evaluate(ctx context.Context, actor moderationdetail.Actor,
 	return moderationdetail.Access{
 		StaffAuthorized: staff,
 		Visible:         !subject.Hidden && (actor.UserID == subject.AuthorID || staff),
-		TrackAllowed:    track == contenttrack.DSA && contenttrack.TrackAccess(track, actor.Role, time.Time{}, time.Now()) == contenttrack.Full,
+		TrackAllowed:    contenttrack.TrackAccess(track, actor.Role, actor.PremiumUntil, time.Now()) == contenttrack.Full,
 	}, nil
 }

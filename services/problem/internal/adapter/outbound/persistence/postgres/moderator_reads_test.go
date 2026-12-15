@@ -71,12 +71,13 @@ func TestModeratorReadQueuePagingAndMetadata(t *testing.T) {
 	s, m := moderatorMock(t)
 	first := moderatorValues("pending")
 	second := moderatorValues("claimed")
+	second[6] = "beyond-leetcode"
 	second[0] = moderatorSecondID
 	m.ExpectQuery(regexp.QuoteMeta(moderatorQueueSQL)).WithArgs(nil, nil, 2).
 		WillReturnRows(sqlmock.NewRows(moderatorColumns).AddRow(first...).AddRow(second...)).RowsWillBeClosed()
 	rows, err := s.Queue(context.Background(), nil, 2)
 	if err != nil || len(rows) != 2 || rows[0].Quiz != nil || rows[1].Quiz != nil ||
-		rows[0].ReviewID != moderatorReviewID || rows[1].ClaimedBy != moderatorActorID || !rows[0].Consistent {
+		rows[0].ReviewID != moderatorReviewID || rows[1].Track != "beyond-leetcode" || rows[1].ClaimedBy != moderatorActorID || !rows[0].Consistent {
 		t.Fatalf("queue failed: %v", err)
 	}
 	cursor := &community.ReviewCursor{PendingAt: moderatorPendingAt, ReviewID: moderatorReviewID}
@@ -131,7 +132,7 @@ func TestModeratorReadQueueRejectsCorruptionWithoutPartialPage(t *testing.T) {
 			case "foreign-kind":
 				bad[4] = "problem"
 			case "track":
-				bad[6] = "beyond-leetcode"
+				bad[6] = "reserved"
 			case "null-pending":
 				bad[7] = nil
 			case "claim":
@@ -270,7 +271,7 @@ func TestModeratorReadSQLPrivacyAndMembership(t *testing.T) {
 	for _, query := range []string{moderatorQueueSQL, moderatorDetailSQL} {
 		for _, required := range []string{
 			"LEFT JOIN public.review_admissions", "LEFT JOIN public.review_prechecks", "LEFT JOIN public.review_reservations",
-			"c.current_review_id=r.id", "q.deleted_at IS NULL AND NOT q.is_hidden AND q.track='dsa'",
+			"c.current_review_id=r.id", "q.deleted_at IS NULL AND NOT q.is_hidden AND q.track IN ('dsa','beyond-leetcode')", "c.track=q.track AND c.track IN ('dsa','beyond-leetcode')",
 			"v.id=r.revision_id AND v.content_id=c.id AND v.kind='quiz'", "qr.validator_revision=r.validator_revision",
 			"a.review_id=r.id AND a.content_id=c.id", "a.revision_id=v.id AND a.author_id=c.author_id",
 			"a.observed_at<=r.submitted_at AND r.submitted_at<a.valid_until",

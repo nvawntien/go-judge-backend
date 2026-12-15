@@ -35,6 +35,10 @@ function errorMessage(err: unknown) {
   return 'Request failed.';
 }
 
+function canManage(track: ContentTrack) {
+  return track === 'dsa' || track === 'beyond-leetcode';
+}
+
 export default function AdminProblemsPage() {
   const { showToast } = useToast();
   const [items, setItems] = useState<Problem[]>([]);
@@ -91,7 +95,7 @@ export default function AdminProblemsPage() {
   };
 
   const updateVisibility = async (problem: Problem, next: 'publish' | 'hide') => {
-    if (problem.track !== 'dsa' || busyRef.current) return;
+    if (!canManage(problem.track) || busyRef.current) return;
     busyRef.current = true;
     setBusyId(problem.id);
     try {
@@ -108,7 +112,7 @@ export default function AdminProblemsPage() {
   };
 
   const deleteProblem = async () => {
-    if (!deleteTarget || deleteTarget.track !== 'dsa') return;
+    if (!deleteTarget || !canManage(deleteTarget.track)) return;
     if (busyRef.current) return;
     busyRef.current = true;
     setBusyId(deleteTarget.id);
@@ -237,7 +241,7 @@ export default function AdminProblemsPage() {
                         <Link href={`/admin/problems/${problem.id}`} className="ac-hover-surface2" style={buttonStyles.secondary(32)}>
                           Open
                         </Link>
-                        {problem.track === 'dsa' && (<>{problem.is_hidden ? (
+                        {canManage(problem.track) && (<>{problem.is_hidden ? (
                           <button
                             type="button"
                             disabled={busyId === problem.id}

@@ -173,7 +173,16 @@ func TestCurrentDecisionPolicyRechecksVisibilityAndTrack(t *testing.T) {
 	r.Hidden = false
 	r.Track = "beyond-leetcode"
 	check(owner, moderationdetail.ErrForbidden)
+	owner.PremiumUntil = time.Now().Add(-time.Hour)
+	check(owner, moderationdetail.ErrForbidden)
+	owner.PremiumUntil = time.Now().Add(time.Hour)
+	check(owner, nil)
+	check(staff, nil)
+	check(moderationdetail.Actor{UserID: staff.UserID, Role: rbac.RoleUser, PremiumUntil: owner.PremiumUntil}, moderationdetail.ErrNotFound)
+	r.Hidden = true
+	check(owner, moderationdetail.ErrNotFound)
 	check(staff, moderationdetail.ErrNotFound)
+	r.Hidden = false
 	r.Track = "dsa"
 	r.AuthorID = staff.UserID
 	check(owner, moderationdetail.ErrNotFound)

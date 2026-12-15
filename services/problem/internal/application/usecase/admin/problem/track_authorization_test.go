@@ -42,7 +42,7 @@ func TestUpdateAuthorizationBeforeTrackConflict(t *testing.T) {
 						want = 40000
 					case actor.role == rbac.RoleUser && (actor.id != "owner" || !hidden):
 						want = 40300
-					case stored == contenttrack.BeyondLeetcode:
+					case stored == contenttrack.BeyondLeetcode && actor.role == rbac.RoleUser:
 						want = 40300
 					case supplied != nil && *supplied != stored:
 						want = 40900
@@ -65,30 +65,36 @@ func TestUpdateAuthorizationBeforeTrackConflict(t *testing.T) {
 }
 func ptrTrack(t contenttrack.Track) *contenttrack.Track { return &t }
 
-func TestPremiumCreateAndMutationsDeniedAllRoles(t *testing.T) {
+func TestPremiumCreateAndMutationsRequireStaff(t *testing.T) {
 	for _, role := range []rbac.Role{rbac.RoleUser, rbac.RoleModerator, rbac.RoleAdmin} {
 		repo := &accessMatrixProblemRepository{problem: matrixProblem("owner", true)}
 		repo.problem.Track = contenttrack.BeyondLeetcode
 		claims := matrixClaims(role, "owner")
 		ctx := context.Background()
 		id := dto.ProblemIDRequest{ID: 42}
-		_, err := NewCreateProblemUseCase(repo, nil).Execute(ctx, claims, dto.CreateProblemRequest{Track: ptrTrack(contenttrack.BeyondLeetcode)})
-		if appCode(err) != 40300 || repo.created != nil {
-			t.Fatalf("premium create %s: %v", role, err)
-		}
-		if err := NewDeleteProblemUseCase(repo).Execute(ctx, claims, id); appCode(err) != 40300 || repo.deleted != 0 {
-			t.Fatalf("delete: %v", err)
-		}
-		if role != rbac.RoleUser {
-			if _, err := NewPublishProblemUseCase(repo).Execute(ctx, claims, id); appCode(err) != 40300 {
-				t.Fatalf("publish: %v", err)
+		_, err := NewCreateProblemUseCase(repo, nil).Execute(ctx, claims, dto.CreateProblemRequest{Track: ptrTrack(contenttrack.BeyondLeetcode), Title: "Premium", Description: "Description", InputFormat: "Input", OutputFormat: "Output", Difficulty: "easy"})
+		if role == rbac.RoleUser {
+			if appCode(err) != 40300 || repo.created != nil {
+				t.Fatal("learner created premium problem", err)
 			}
-			if _, err := NewHiddenProblemUseCase(repo).Execute(ctx, claims, id); appCode(err) != 40300 {
-				t.Fatalf("hide: %v", err)
+			if err := NewDeleteProblemUseCase(repo).Execute(ctx, claims, id); appCode(err) != 40300 || repo.deleted != 0 {
+				t.Fatal("learner deleted premium problem", err)
 			}
+			continue
 		}
-		if repo.updated != nil {
-			t.Fatal("premium visibility changed")
+		if err != nil || repo.created == nil || repo.created.Track != contenttrack.BeyondLeetcode || !repo.created.IsHidden {
+			t.Fatal("staff draft", err)
+		}
+		if _, err := NewPublishProblemUseCase(repo).Execute(ctx, claims, id); err != nil || repo.updated == nil || repo.updated.IsHidden {
+			t.Fatal("publish", err)
+		}
+		repo.problem = repo.updated
+		repo.updated = nil
+		if _, err := NewHiddenProblemUseCase(repo).Execute(ctx, claims, id); err != nil || repo.updated == nil || !repo.updated.IsHidden {
+			t.Fatal("hide", err)
+		}
+		if err := NewDeleteProblemUseCase(repo).Execute(ctx, claims, id); err != nil || repo.deleted != id.ID {
+			t.Fatal("delete", err)
 		}
 	}
 }

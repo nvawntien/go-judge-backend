@@ -102,3 +102,11 @@ func TestQuizDraftPostgres(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+// Save retains the DSA-only writer for existing import fixtures.
+func (s *QuizDraftStore) Save(ctx context.Context, author, quiz, expected string, r reviewlifecycle.QuizRevision) error {
+	if r.Track() != "dsa" {
+		return reviewlifecycle.ErrInvalid
+	}
+	return s.SaveAuthorized(ctx, author, quiz, expected, r, func() error { return nil })
+}

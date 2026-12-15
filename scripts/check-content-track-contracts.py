@@ -87,6 +87,8 @@ for path in paths:
                 assert response['headers']['Cache-Control']['schema']['const'] == 'no-store'
             if name == 'CommunityQuizDraft':
                 assert schemas[name]['x-runtime-validation']
+                cases += [({**body, 'track': value}, value in ('dsa','beyond-leetcode'))
+                          for value in ['dsa','beyond-leetcode','',None,'unknown']]
                 # JSON Schema character lengths cannot enforce normalized UTF8 byte budgets;
                 # the formal contract explicitly leaves these to the owning validator.
                 cases += [({**body, 'revision_number': value}, False)

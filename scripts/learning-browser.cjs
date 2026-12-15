@@ -2,8 +2,13 @@ const { chromium } = require("playwright");
 const fs = require("fs"),
   dest = "environment/.learning/screenshots";
 fs.mkdirSync(dest, { recursive: true, mode: 0o700 });
-const base = "http://127.0.0.1:3100",
-  name = "lesson_user";
+const paid = process.argv[2] === "premium";
+const profile = fs.existsSync("environment/.learning/migrations/submission/00004_practice_tracks.sql");
+if (paid && !profile) throw new Error("prepare-premium fixture required");
+const base = profile
+    ? "http://127.0.0.1:3200"
+    : "http://127.0.0.1:3100",
+  name = paid ? "lesson_guest" : "lesson_user";
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const c = await browser.newContext({
@@ -14,7 +19,7 @@ const base = "http://127.0.0.1:3100",
   watch(p);
   const snap = async (n) => {
     await p.waitForTimeout(600);
-    await p.screenshot({ path: dest + "/" + n + ".png", fullPage: true });
+    await p.screenshot({ path: dest + (paid ? "/premium-" : "/") + n + ".png", fullPage: true });
   };
   const text = (t) => p.getByText(t, { exact: true }).first();
   const button = (t) => p.getByRole("button", { name: t, exact: true }).first();
@@ -31,10 +36,19 @@ const base = "http://127.0.0.1:3100",
       );
     await p.locator('button[type="submit"]').click();
     await p.waitForURL((u) => u.pathname != "/login");
+    if (paid) {
+      await goto("/membership");
+      await p.getByRole("button", { name: /^(Activate|Renew) membership$/ }).waitFor();
+      if (await button("Activate membership").isVisible()) {
+        await button("Activate membership").click();
+        await button("Confirm mock checkout").click();
+        await p.getByText(/Premium receipt/).first().waitFor();
+      }
+    }
     await goto("/library");
-    await text("First Steps in Algorithms").waitFor();
+    await text(paid ? "Page tables" : "First Steps in Algorithms").waitFor();
     await snap("01-library");
-    await text("First Steps in Algorithms").click();
+    await text(paid ? "Page tables" : "First Steps in Algorithms").click();
     await p
       .getByRole("button", { name: /follow roadmap/i })
       .first()
@@ -43,20 +57,25 @@ const base = "http://127.0.0.1:3100",
       await button("Follow roadmap").click();
     await button("Unfollow roadmap").waitFor();
     await snap("02-roadmap");
-    await text("Understanding input").click();
-    await p
-      .getByRole("button", { name: /reading/i })
-      .first()
-      .waitFor();
-    if (await button("Mark reading done").isEnabled())
-      await button("Mark reading done").click();
-    await text("Reading marked done").waitFor();
-    await snap("03-reading");
-    await goto("/");
-    await text("Continue: Adding distances").waitFor();
-    await snap("04-continue");
-    await text("Continue: Adding distances").click();
-    await text("Solve River Crossing").waitFor();
+    const solve = paid ? "Solve Virtual Page Index" : "Solve River Crossing";
+    if (paid) {
+      await text("Page numbers").click();
+    } else {
+      await text("Understanding input").click();
+      await p
+        .getByRole("button", { name: /reading/i })
+        .first()
+        .waitFor();
+      if (await button("Mark reading done").isEnabled())
+        await button("Mark reading done").click();
+      await text("Reading marked done").waitFor();
+      await snap("03-reading");
+      await goto("/");
+      await text("Continue: Adding distances").waitFor();
+      await snap("04-continue");
+      await text("Continue: Adding distances").click();
+    }
+    await text(solve).waitFor();
     if (await button("Mark reading done").isEnabled())
       await button("Mark reading done").click();
     await text("Reading marked done").waitFor();
@@ -78,14 +97,14 @@ const base = "http://127.0.0.1:3100",
       watch(p);
       await p.waitForLoadState("domcontentloaded");
     };
-    await launch("Solve River Crossing");
+    await launch(solve);
     await button("Submit").waitFor();
     await p.locator("textarea").first().waitFor({ state: "attached" });
     const editor = p.locator("textarea").first();
     await editor.focus();
     await p.keyboard.press("Control+a");
     await p.keyboard.insertText(
-      'package main\nimport "fmt"\nfunc main(){var a,b int;fmt.Scan(&a,&b);fmt.Println(a+b)}',
+      'package main\nimport "fmt"\nfunc main(){var a,b int;fmt.Scan(&a,&b);fmt.Println(a+b)}'.replace("a+b", paid ? "a/b" : "a+b"),
     );
     await button("Submit").click();
     await p
@@ -107,7 +126,7 @@ const base = "http://127.0.0.1:3100",
     await refreshUntil(/Practice 2 \/ 2/);
     await snap("09-complete");
     await goto("/library");
-    await p.getByText(/2 \/ 2 nodes complete/).waitFor();
+    await p.getByText(paid ? /1 \/ 1 nodes complete/ : /2 \/ 2 nodes complete/).first().waitFor();
     await snap("10-progress");
     console.log("COMPLETE");
   } catch (e) {

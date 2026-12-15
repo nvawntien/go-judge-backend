@@ -19,6 +19,7 @@ const authorQuizID = "b1000000-0000-4000-8000-000000000001"
 
 type authoringService struct {
 	calls  int
+	track  string
 	actor  community.Actor
 	cancel context.CancelFunc
 }
@@ -26,6 +27,9 @@ type authoringService struct {
 func (s *authoringService) SaveDraft(_ context.Context, a community.Actor, in community.QuizDraftInput) (community.QuizDraftResult, error) {
 	s.calls++
 	s.actor = a
+	if in.Track != nil {
+		s.track = string(*in.Track)
+	}
 	if s.cancel != nil {
 		s.cancel()
 	}
@@ -98,9 +102,9 @@ func TestQuizAuthoringHTTPStrictInputBeforeInvocation(t *testing.T) {
 		if draft {
 			body = draftJSON()
 		}
-		cases := []string{`null`, `[]`, `{}`, body + `{}`, strings.Replace(body, "{", `{"actor_id":"forged",`, 1), strings.Replace(body, "{", `{"track":"beyond-leetcode",`, 1), strings.Replace(body, "{", `{"revision_id":"b1000000-0000-4000-8000-000000000003",`, 1), strings.Replace(body, `"revision_id":"b1000000-0000-4000-8000-000000000003"`, `"revision_id":null`, 1), strings.Repeat(" ", 128*1024) + body}
+		cases := []string{`null`, `[]`, `{}`, body + `{}`, strings.Replace(body, "{", `{"actor_id":"forged",`, 1), strings.Replace(body, "{", `{"track":"reserved",`, 1), strings.Replace(body, "{", `{"revision_id":"b1000000-0000-4000-8000-000000000003",`, 1), strings.Replace(body, `"revision_id":"b1000000-0000-4000-8000-000000000003"`, `"revision_id":null`, 1), strings.Repeat(" ", 128*1024) + body}
 		if draft {
-			cases = append(cases, strings.Replace(body, `"revision_number":"1"`, `"revision_number":1`, 1), strings.Replace(body, `"revision_number":"1"`, `"revision_number":"01"`, 1), strings.Replace(body, `"correct_option":1`, `"correct_option":1.0`, 1), strings.Replace(body, `["A","B","C","D"]`, `["A"]`, 1))
+			cases = append(cases, strings.Replace(body, "{", `{"track":"",`, 1), strings.Replace(body, "{", `{"track":null,`, 1), strings.Replace(body, `"revision_number":"1"`, `"revision_number":1`, 1), strings.Replace(body, `"revision_number":"1"`, `"revision_number":"01"`, 1), strings.Replace(body, `"correct_option":1`, `"correct_option":1.0`, 1), strings.Replace(body, `["A","B","C","D"]`, `["A"]`, 1))
 		}
 		for _, malformed := range cases {
 			service := &authoringService{}
@@ -150,6 +154,25 @@ func TestQuizAuthoringHeadersNeverEstablishIdentity(t *testing.T) {
 		router.ServeHTTP(w, req)
 		if w.Code != 401 || service.calls != 0 || w.Header().Get("Cache-Control") != "no-store" {
 			t.Fatal("forged identity accepted", w.Code)
+		}
+	}
+}
+
+func TestQuizTrackBelongsOnlyToDraft(t *testing.T) {
+	for _, draft := range []bool{false, true} {
+		body := submitJSON()
+		if draft {
+			body = draftJSON()
+		}
+		body = strings.Replace(body, "{", `{"track":"beyond-leetcode",`, 1)
+		s := &authoringService{}
+		w := authoringRequest(s, true, draft, strings.NewReader(body), t.Context())
+		if draft {
+			if w.Code != 200 || s.calls != 1 || s.track != "beyond-leetcode" || !s.actor.PremiumUntil.IsZero() {
+				t.Fatal("classification lost or injected entitlement")
+			}
+		} else if w.Code != 400 || s.calls != 0 {
+			t.Fatal("submission overrode track")
 		}
 	}
 }
