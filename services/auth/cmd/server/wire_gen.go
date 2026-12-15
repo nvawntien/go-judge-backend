@@ -121,7 +121,10 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	adminHandler := handler.NewAdminHandler(assignRoleHandler, adminUsersHandler, dashboardHandler)
 	handlerFunc := middleware.NewAuthMiddleware(logoutAllIATStore)
 	registry := metrics.Provide(loggerConfig)
-	membershipRepository := postgres.NewMembershipRepository(db)
+	membershipRepository, err := postgres.ProvideMembershipRepository(db)
+	if err != nil {
+		return nil, err
+	}
 	membershipUseCase := membership.NewService(membershipRepository, jwtProvider, logoutAllIATStore)
 	membershipHandler := membership2.NewHandler(membershipUseCase)
 	followStore, err := postgres.NewFollowStore(db)

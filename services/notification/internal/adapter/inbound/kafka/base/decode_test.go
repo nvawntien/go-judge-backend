@@ -43,7 +43,7 @@ func TestAcceptedInventory(t *testing.T) {
 		_ = json.Unmarshal(row.Event, &event)
 		types[event.Type] = true
 	}
-	if len(types) != 15 || !types["astracode.auth.user-followed.v1"] {
+	if len(types) != 16 || !types["astracode.auth.premium-notice.v1"] || !types["astracode.auth.user-followed.v1"] {
 		t.Fatal("inventory drift")
 	}
 }

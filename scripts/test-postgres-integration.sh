@@ -28,7 +28,7 @@ image=astracode-migrations:integration
 run_suite() {
     local suite=$1 owner database password port variable state
     case "$suite" in
-        TestFollowPostgres|TestMembershipPostgresFlow|TestKPISourcePostgresCounts|TestReviewAccountObservationPostgres)
+        TestPremiumTermsPostgres|TestFollowPostgres|TestMembershipPostgresFlow|TestKPISourcePostgresCounts|TestReviewAccountObservationPostgres)
             owner=auth database=auth_membership_test password=membership_fixture
             variable=ASTRACODE_MEMBERSHIP_TEST_PGPORT ;;
         TestProblemMutationPostgresConcurrency|TestTestcaseMutationPostgresConcurrency|TestContentTrackPostgresAccessMatrix)
@@ -67,8 +67,11 @@ run_suite() {
     port=${BASH_REMATCH[1]}
     "${docker_cmd[@]}" exec "$fixture" createdb -U postgres "$database"
     local -a migrate=(up) extra=()
-    if [[ "$suite" == TestFollowPostgres ]]; then
+    if [[ "$suite" == TestFollowPostgres || "$suite" == TestPremiumTermsPostgres ]]; then
         extra=(-v "$PWD/services/auth/migrations-social/00005_follow.sql:/migrations/auth/00005_follow.sql:ro")
+        if [[ "$suite" == TestPremiumTermsPostgres ]]; then
+            extra+=(-v "$PWD/services/auth/migrations-notices/00006_premium_terms.sql:/migrations/auth/00006_premium_terms.sql:ro")
+        fi
     fi
     if [[ "$suite" == TestPracticeJudgedPostgres ]]; then
         extra=(-v "$PWD/services/submission/migrations-learning/00003_practice.sql:/migrations/submission/00003_practice.sql:ro")
@@ -204,7 +207,9 @@ PYREPORT
             echo "Membership downgrade unexpectedly reached schema 1." >&2
             return 1
         fi
-        if [[ "$suite" == TestFollowPostgres ]]; then
+        if [[ "$suite" == TestPremiumTermsPostgres ]]; then
+            grep -q "forward-only premium terms" "$state/guarded-down.log"
+        elif [[ "$suite" == TestFollowPostgres ]]; then
             grep -q 'Follow history requires forward recovery' "$state/guarded-down.log"
         else
             grep -q 'account history is retained; use an approved forward fix' "$state/guarded-down.log"
@@ -219,6 +224,7 @@ PYREPORT
 if (( $# > 0 )); then
     for suite in "$@"; do run_suite "$suite"; done
 else
+    run_suite TestPremiumTermsPostgres
     run_suite TestFollowPostgres
     run_suite TestMembershipPostgresFlow
     run_suite TestProblemMutationPostgresConcurrency

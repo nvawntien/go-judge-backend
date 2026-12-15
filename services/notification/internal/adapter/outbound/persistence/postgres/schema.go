@@ -14,10 +14,15 @@ const DeliverySchemaVersion = 5
 const AdmissionSchemaVersion = 6
 const SocialSchemaVersion = 7
 const CommunitySchemaVersion = 8
+const PremiumSchemaVersion = 9
+
+func SupportsCommunity(v int) bool { return v == CommunitySchemaVersion || v == PremiumSchemaVersion }
 
 // ExpectedSchemaVersion binds the executable to an explicit managed migration version.
 func ExpectedSchemaVersion(value string) (int, error) {
 	switch value {
+	case "9":
+		return PremiumSchemaVersion, nil
 	case "8":
 		return CommunitySchemaVersion, nil
 	case "7":
@@ -58,7 +63,7 @@ func OpenRuntime(ctx context.Context, dsn string, version int) (*pgxpool.Pool, e
 func VerifySchema(ctx context.Context, pool *pgxpool.Pool) error { return verifySchema(ctx, pool) }
 
 func VerifySchemaVersion(ctx context.Context, pool *pgxpool.Pool, version int) error {
-	if version != SchemaVersion && version != DeliverySchemaVersion && version != AdmissionSchemaVersion && version != SocialSchemaVersion && version != CommunitySchemaVersion {
+	if version != SchemaVersion && version != DeliverySchemaVersion && version != AdmissionSchemaVersion && version != SocialSchemaVersion && !SupportsCommunity(version) {
 		return errors.New("unsupported Notification schema version")
 	}
 	return verifySchemaVersion(ctx, pool, version)
@@ -194,14 +199,16 @@ func verifySchemaVersion(ctx context.Context, pool schemaReader, expected int) e
  ('digest_requests','expires_at'),('digest_requests','frozen_at'),('digest_requests','problem_count'),
  ('digest_requests','quiz_count'),('digest_requests','directory_sealed'),('digest_rpc_operations','calls'),
  ('digest_rpc_operations','window_started_at'),('digest_rpc_operations','window_calls')))
- OR ($1 = 8 AND a.privilege_type='UPDATE' AND c.relname='recipient_state'
+ OR ($1 = 9 AND a.privilege_type='UPDATE' AND c.relname='recipient_state' AND col.attname='premium_enabled')
+ OR ($1 IN (8,9) AND a.privilege_type='UPDATE' AND c.relname='recipient_state'
  AND col.attname IN ('followers_enabled','discussions_enabled','publications_enabled'))
  OR ($1 >= 5 AND (a.privilege_type,c.relname,col.attname) IN(
  ('INSERT','notification_email_candidate_state','attempt_id'),
  ('UPDATE','notification_email_candidate_state','decision'),('UPDATE','notification_email_candidate_state','outcome'),
  ('UPDATE','attempt_evidence','outcome_revision'),('UPDATE','attempt_evidence','contest_committed_at'),
  ('UPDATE','attempt_evidence','report_pending'),('UPDATE','attempt_evidence','report_next_at'))))))
- AND CASE WHEN $1 = 8 THEN NOT EXISTS(
+ AND CASE WHEN $1 = 9 THEN has_column_privilege(current_user,'public.recipient_state','premium_enabled','UPDATE') ELSE true END
+ AND CASE WHEN $1 IN (8,9) THEN NOT EXISTS(
  SELECT FROM unnest(ARRAY['followers_enabled','discussions_enabled','publications_enabled']) col
  WHERE NOT has_column_privilege(current_user,'public.recipient_state',col,'UPDATE')) ELSE true END
  AND CASE WHEN $1 >= 5 THEN

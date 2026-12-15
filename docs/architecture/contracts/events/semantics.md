@@ -175,6 +175,7 @@ handoff identifiers, not concrete lane IDs or caller-supplied routing options. F
 | astracode.auth.user-registered.v1 | user | user_id | account-lifecycle |
 | astracode.auth.user-verified.v1 | user | user_id | account-lifecycle |
 | astracode.auth.entitlement-changed.v1 | user | user_id | account-lifecycle |
+| astracode.auth.premium-notice.v1 | user | user_id | account-lifecycle |
 
 Content kind is part of stream identity; content review cycles cannot escape failed older work by changing
 review_id. Different users' node completions retain the existing node key, so the stream is intentionally
@@ -203,3 +204,5 @@ remain mandatory and are not claimed to have occurred. The new ADR-0014 protocol
 Independent finalized-head review passed at M1-06 `81ad219f71c0172b84f4e35ca94c4b14ccb2ce2d`; the Orchestrator explicitly approved Gate 1 and the 14 contract-only tasks are complete with reverification evidence. ADR-0014 focused protocol review remains separate; neither its acceptance nor runtime completion by M1-10/M1-13/M2-01/M2-03/M3-04 blocks M1-06 contract completion. See permanent [handoffs](handoffs.md).
 Post-finalization standings/rating corrections remain outside D01–D06 and require their separately reviewed
 policy. D06 assigns KPI completeness choices to M3-04; approval of ownership does not invent those choices.
+
+Premium notice publication is NON-BREAKING. The term ID is the immutable entitlement change event ID, distinct from the client request ID. Renewals supersede the previous term. Scheduled events have no originating request. The reminder interval is [premium_until − 72 hours, premium_until). A revoked or replaced term is never current. Do not infer delivery authority from an event.

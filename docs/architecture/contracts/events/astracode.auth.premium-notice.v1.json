@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astracode:event:astracode.auth.premium-notice.v1",
+  "title": "astracode.auth.premium-notice.v1",
+  "description": "One due notification per membership term and notice kind.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "term_id",
+    "notice",
+    "premium_until"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "term_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "notice": {
+      "type": "string",
+      "enum": [
+        "expiring",
+        "expired"
+      ]
+    },
+    "premium_until": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    }
+  },
+  "additionalProperties": false
+}

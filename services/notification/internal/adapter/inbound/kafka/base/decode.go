@@ -63,7 +63,7 @@ func newDecoder(assets fs.FS, discussion bool) (*Decoder, error) {
 	if err = json.Unmarshal(raw, &d.registry); err != nil {
 		return nil, err
 	}
-	if d.registry.MaxValueBytes != 65536 || len(d.registry.Events) != 15 {
+	if d.registry.MaxValueBytes != 65536 || len(d.registry.Events) != 16 || d.registry.Events["astracode.auth.premium-notice.v1"].OrderingCohort != "account-lifecycle" {
 		return nil, errors.New("unexpected accepted event inventory")
 	}
 	c := js.NewCompiler()
@@ -219,7 +219,7 @@ func (d *Decoder) Decode(r Record) Result {
 		}
 	}
 	out.Category = "unselected"
-	if route.Producer != "discussion" && typ != "astracode.auth.user-followed.v1" && typ != "astracode.problem.pre-check-completed.v1" && typ != "astracode.problem.moderation-decided.v1" && typ != "astracode.contest.starting-soon.v1" {
+	if route.Producer != "discussion" && typ != "astracode.auth.entitlement-changed.v1" && typ != "astracode.auth.premium-notice.v1" && typ != "astracode.auth.user-followed.v1" && typ != "astracode.problem.pre-check-completed.v1" && typ != "astracode.problem.moderation-decided.v1" && typ != "astracode.contest.starting-soon.v1" {
 		return out
 	}
 	known := map[string]any{}

@@ -229,6 +229,9 @@ BEGIN
         IF EXISTS (SELECT FROM pg_attribute WHERE attrelid='public.recipient_state'::regclass AND attname='followers_enabled' AND NOT attisdropped) THEN
             GRANT UPDATE(followers_enabled,discussions_enabled,publications_enabled) ON public.recipient_state TO notification_runtime;
         END IF;
+        IF EXISTS (SELECT FROM pg_attribute WHERE attrelid='public.recipient_state'::regclass AND attname='premium_enabled' AND NOT attisdropped) THEN
+            GRANT UPDATE(premium_enabled) ON public.recipient_state TO notification_runtime;
+        END IF;
         GRANT UPDATE(read_at) ON public.inbox_items TO notification_runtime;
         GRANT UPDATE ON public.channel_deliveries,public.delivery_attempts,public.digest_batches,public.digest_recipients TO notification_runtime;
         GRANT UPDATE(category) ON public.transport_dispositions TO notification_runtime;
@@ -432,6 +435,9 @@ BEGIN
             GRANT SELECT,UPDATE(last_position) ON public.submission_practice_cursor TO submission_runtime;
         ELSIF rel.relname='goose_db_version_id_seq' THEN
             CONTINUE;
+        ELSIF runtime='auth_runtime' AND rel.relname='premium_terms' THEN
+            REVOKE ALL ON public.premium_terms FROM auth_runtime, PUBLIC;
+            GRANT SELECT,INSERT,UPDATE(term_id,expires_at,reminded,expired) ON public.premium_terms TO auth_runtime;
         ELSIF runtime='auth_runtime' AND rel.relname IN (
             'user_follows','outbox_registry_versions','outbox_streams','outbox_facts',
             'outbox_publications','outbox_recovery_actions'

@@ -57,8 +57,10 @@ func NewRuntime(ctx context.Context, address, gatewayURI, origin string, pool *p
 	inbox := inboxapp.NewService(postgres.NewInboxStore(pool), revocations, clock)
 	ticketService := realtimeapp.NewTicketService(tickets, clock, revocations)
 	var preferences *inboxhttp.PreferencesHandler
-	if version == postgres.CommunitySchemaVersion {
-		preferences = &inboxhttp.PreferencesHandler{Service: inboxapp.Preferences{Inbox: inbox, Store: postgres.NewInboxStore(pool)}, Resolve: ingress}
+	if postgres.SupportsCommunity(version) {
+		store := postgres.NewInboxStore(pool)
+		store.Premium = version == postgres.PremiumSchemaVersion
+		preferences = &inboxhttp.PreferencesHandler{Premium: store.Premium, Service: inboxapp.Preferences{Inbox: inbox, Store: store}, Resolve: ingress}
 	}
 	router := notificationhttp.NewRouter(
 		inboxhttp.NewListNotificationsHandler(inbox, ingress),

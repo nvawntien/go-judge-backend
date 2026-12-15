@@ -100,10 +100,13 @@ func main() {
 }
 
 func validFollowSelection(getenv func(string) string, version int) bool {
+	if version == postgres.PremiumSchemaVersion && getenv("NOTIFICATION_ENABLE_DISCUSSION") != "true" {
+		return false
+	}
 	switch getenv("NOTIFICATION_ENABLE_DISCUSSION") {
 	case "", "false":
 	case "true":
-		if version != postgres.CommunitySchemaVersion || getenv("NOTIFICATION_AUDIENCE_ADDRESS") == "" || getenv("NOTIFICATION_AUDIENCE_TLS_DIR") == "" {
+		if !postgres.SupportsCommunity(version) || getenv("NOTIFICATION_AUDIENCE_ADDRESS") == "" || getenv("NOTIFICATION_AUDIENCE_TLS_DIR") == "" {
 			return false
 		}
 	default:
@@ -111,9 +114,9 @@ func validFollowSelection(getenv func(string) string, version int) bool {
 	}
 	switch getenv("NOTIFICATION_ENABLE_FOLLOW") {
 	case "", "false":
-		return version != postgres.SocialSchemaVersion && version != postgres.CommunitySchemaVersion
+		return version != postgres.SocialSchemaVersion && !postgres.SupportsCommunity(version)
 	case "true":
-		return (version == postgres.SocialSchemaVersion || version == postgres.CommunitySchemaVersion) && getenv("NOTIFICATION_ENABLE_MODERATION") == "true" && getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" && getenv("KAFKA_TLS_ENABLED") == "true"
+		return (version == postgres.SocialSchemaVersion || postgres.SupportsCommunity(version)) && getenv("NOTIFICATION_ENABLE_MODERATION") == "true" && getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" && getenv("KAFKA_TLS_ENABLED") == "true"
 	default:
 		return false
 	}

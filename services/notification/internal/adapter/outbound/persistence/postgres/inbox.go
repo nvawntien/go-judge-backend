@@ -56,6 +56,7 @@ type readTx interface {
 
 // InboxStore implements Notification-owned inbox read/list queries against notification_db.
 type InboxStore struct {
+	Premium bool
 	Pool    *pgxpool.Pool
 	beginTx func(context.Context, pgx.TxOptions) (readTx, error)
 }
@@ -281,7 +282,7 @@ func scanInboxItem(rows pgx.Rows) (entity.Item, error) {
 
 func validInboxKind(kind entity.Kind) bool {
 	switch kind {
-	case entity.DiscussionApproved, entity.DiscussionChangesRequested, entity.DiscussionRejected, entity.DiscussionPublished, entity.DiscussionLiked, entity.DiscussionCommented, entity.DiscussionReplied, entity.UserFollowed, entity.PrecheckFailed,
+	case entity.DiscussionApproved, entity.DiscussionChangesRequested, entity.DiscussionRejected, entity.DiscussionPublished, entity.DiscussionLiked, entity.DiscussionCommented, entity.DiscussionReplied, entity.PremiumGranted, entity.PremiumExpiring, entity.PremiumExpired, entity.UserFollowed, entity.PrecheckFailed,
 		entity.ModerationApproved,
 		entity.ModerationChangesRequested,
 		entity.ModerationRejected,

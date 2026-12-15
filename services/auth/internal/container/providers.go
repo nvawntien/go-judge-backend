@@ -53,7 +53,7 @@ var InfrastructureProviderSet = wire.NewSet(
 
 var OutboundProviderSet = wire.NewSet(
 	postgres.NewUserRepository,
-	postgres.NewMembershipRepository,
+	postgres.ProvideMembershipRepository,
 	postgres.NewKPISourceReader,
 	wire.Bind(new(outbound.KPISourceReader), new(*postgres.KPISourceReader)),
 	ProvideSourceReport,
@@ -133,7 +133,7 @@ var InboundProviderSet = wire.NewSet(
 
 func ProvideRouter(a *handler.AuthHandler, u *handler.UserHandler, admin *handler.AdminHandler, m gin.HandlerFunc, log *zap.Logger, metrics *metrics.Registry, membership *membershiphandler.Handler, follow *userhandler.FollowHandler) *http.Router {
 	r := http.NewRouterWithMembership(a, u, admin, m, log, metrics, membership)
-	if schema.AuthRuntimeVersion() == 5 {
+	if schema.AuthRuntimeVersion() >= 5 {
 		r.RegisterFollow(follow)
 	}
 	return r
