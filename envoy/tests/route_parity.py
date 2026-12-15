@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Independent route oracle: read original KrakenD declarations from Git, not routes.json."""
 import json
+import runpy
 from pathlib import Path
 import re
 import subprocess
@@ -10,6 +11,28 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 # Reviewed pre-migration commit. CI fetch-depth:0 keeps the immutable oracle available.
 BASE = 'ba946c92a897f6c8e04e0c5e9bac43c819d3e41c'
+
+
+class RankingRoutes(unittest.TestCase):
+    def test_rankings_require_explicit_selection(self):
+        build = runpy.run_path(str(ROOT / "envoy/generate.py"))["build"]
+        for enabled in (False, True):
+            config = build(learning=True, contest=True, membership=True, rankings=enabled)
+            chain = config["static_resources"]["listeners"][0]["filter_chains"][0]
+            hcm = chain["filters"][0]["typed_config"]
+            routes = {r.get("name"): r for r in hcm["route_config"]["virtual_hosts"][0]["routes"]}
+            practice = routes["GET /api/v1/me/problem-leaderboard"]
+            query = practice["metadata"]["filter_metadata"]["envoy.filters.http.lua"]["query"]
+            self.assertEqual("order" in query, enabled)
+            for scope in ("", "me/"):
+                for metric in ("elo", "xp", "solved"):
+                    name = f"GET /api/v1/{scope}leaderboards/{metric}"
+                    self.assertEqual(name in routes, enabled)
+                    if enabled:
+                        route = routes[name]
+                        self.assertEqual(route["route"]["cluster"],
+                                         "contest-service" if metric == "elo" else "learning-service")
+                        self.assertEqual("envoy.filters.http.jwt_authn" in route.get("typed_per_filter_config", {}), bool(scope))
 
 
 class LegacyRouteParity(unittest.TestCase):

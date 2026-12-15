@@ -1,0 +1,249 @@
+openapi: 3.1.0
+info:
+  title: Global and Problem leaderboards
+  version: 1.1.0
+x-contract-change: NON-BREAKING
+paths:
+  /api/v1/me/problem-leaderboard:
+    get:
+      operationId: readProblemLeaderboard
+      description: Requires full current practice access. Returns the best measured acceptance per solver ordered by the chosen metric, the other metric and submission ID within one dataset version, test count and SHA-256. The optional comparison uses all other solvers in the language, including those beyond the top twenty.
+      parameters:
+        - {in: query, name: problem_id, required: true, schema: {type: integer, minimum: 1}}
+        - {in: query, name: language, required: true, schema: {type: string, enum: [CPP, GO, PYTHON, JAVA]}}
+        - {in: query, name: order, schema: {type: string, enum: [runtime, memory], default: runtime}}
+        - {in: query, name: submission_id, schema: {type: integer, minimum: 1}, description: Own measured acceptance only}
+      security:
+        - gatewayTLS: []
+          accessCookie: []
+        - gatewayTLS: []
+          bearer: []
+      responses:
+        '200':
+          description: Ranked results and optional comparison
+          headers:
+            Cache-Control:
+              schema: {type: string, const: 'private, no-store'}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, data]
+                properties:
+                  status: {type: string}
+                  code: {type: integer}
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        maxItems: 20
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [rank, execution_time_ms, memory_used_kb]
+                          properties:
+                            rank: {type: integer, minimum: 1, maximum: 20}
+                            username: {type: string, description: Omitted if the current public identity cannot be confirmed}
+                            execution_time_ms: {type: integer, minimum: 0}
+                            memory_used_kb: {type: integer, minimum: 0}
+                      comparison:
+                        type: object
+                        additionalProperties: false
+                        required: [peers, runtime_beaten, memory_beaten]
+                        properties:
+                          peers: {type: integer, minimum: 0}
+                          runtime_beaten: {type: integer, minimum: 0}
+                          memory_beaten: {type: integer, minimum: 0}
+        '400':
+          description: Invalid language or identifier
+        '404':
+          description: Unavailable problem or comparison
+        '401':
+          description: Authentication required
+        '403':
+          description: Access denied
+        '503':
+          description: Owner temporarily unavailable
+  /api/v1/leaderboards/elo:
+    get:
+      operationId: readPublicEloLeaderboard
+      security: []
+      parameters:
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 500, default: 1}}
+      responses:
+        '200':
+          description: Current public ranks without viewer information
+          headers:
+            Cache-Control:
+              schema: {type: string, const: 'private, no-store'}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankPage'
+        '400':
+          description: Invalid page or query
+        '503':
+          description: Owner or identity lookup unavailable
+  /api/v1/me/leaderboards/elo:
+    get:
+      operationId: readMyEloLeaderboard
+      security:
+        - gatewayTLS: []
+          accessCookie: []
+        - gatewayTLS: []
+          bearer: []
+      parameters:
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 500, default: 1}}
+      responses:
+        '200':
+          description: Current public ranks and optional viewer rank
+          headers:
+            Cache-Control:
+              schema: {type: string, const: 'private, no-store'}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankPage'
+        '400':
+          description: Invalid page or query
+        '503':
+          description: Owner or identity lookup unavailable
+        '401':
+          description: Missing or invalid session
+        '403':
+          description: Forbidden
+  /api/v1/leaderboards/xp:
+    get:
+      operationId: readPublicXpLeaderboard
+      security: []
+      parameters:
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 500, default: 1}}
+      responses:
+        '200':
+          description: Current public ranks without viewer information
+          headers:
+            Cache-Control:
+              schema: {type: string, const: 'private, no-store'}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankPage'
+        '400':
+          description: Invalid page or query
+        '503':
+          description: Owner or identity lookup unavailable
+  /api/v1/me/leaderboards/xp:
+    get:
+      operationId: readMyXpLeaderboard
+      security:
+        - gatewayTLS: []
+          accessCookie: []
+        - gatewayTLS: []
+          bearer: []
+      parameters:
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 500, default: 1}}
+      responses:
+        '200':
+          description: Current public ranks and optional viewer rank
+          headers:
+            Cache-Control:
+              schema: {type: string, const: 'private, no-store'}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankPage'
+        '400':
+          description: Invalid page or query
+        '503':
+          description: Owner or identity lookup unavailable
+        '401':
+          description: Missing or invalid session
+        '403':
+          description: Forbidden
+  /api/v1/leaderboards/solved:
+    get:
+      operationId: readPublicSolvedLeaderboard
+      security: []
+      parameters:
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 500, default: 1}}
+      responses:
+        '200':
+          description: Current public ranks without viewer information
+          headers:
+            Cache-Control:
+              schema: {type: string, const: 'private, no-store'}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankPage'
+        '400':
+          description: Invalid page or query
+        '503':
+          description: Owner or identity lookup unavailable
+  /api/v1/me/leaderboards/solved:
+    get:
+      operationId: readMySolvedLeaderboard
+      security:
+        - gatewayTLS: []
+          accessCookie: []
+        - gatewayTLS: []
+          bearer: []
+      parameters:
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 500, default: 1}}
+      responses:
+        '200':
+          description: Current public ranks and optional viewer rank
+          headers:
+            Cache-Control:
+              schema: {type: string, const: 'private, no-store'}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankPage'
+        '400':
+          description: Invalid page or query
+        '503':
+          description: Owner or identity lookup unavailable
+        '401':
+          description: Missing or invalid session
+        '403':
+          description: Forbidden
+components:
+  schemas:
+    Place:
+      type: object
+      additionalProperties: false
+      required: [rank, username, score]
+      properties:
+        rank: {type: integer, minimum: 1}
+        username: {type: string, minLength: 1}
+        score: {type: integer}
+    RankPage:
+      type: object
+      additionalProperties: false
+      required: [status, code, msg, data]
+      properties:
+        status: {const: success}
+        code: {const: 20000}
+        msg: {type: string}
+        data:
+          type: object
+          additionalProperties: false
+          required: [page, total, items]
+          properties:
+            page: {type: integer, minimum: 1, maximum: 500}
+            total: {type: integer, minimum: 0, maximum: 10000}
+            items:
+              type: array
+              maxItems: 20
+              items:
+                $ref: '#/components/schemas/Place'
+            mine:
+              $ref: '#/components/schemas/Place'
+  securitySchemes:
+    gatewayTLS: {type: mutualTLS}
+    accessCookie: {type: apiKey, in: cookie, name: access_token}
+    bearer: {type: http, scheme: bearer}

@@ -1,6 +1,7 @@
 package dto
 
 type BoardQuery struct {
+	Order        string `form:"order" binding:"omitempty,oneof=runtime memory"`
 	ProblemID    int64  `form:"problem_id" binding:"required,gt=0"`
 	Language     string `form:"language" binding:"required"`
 	SubmissionID *int64 `form:"submission_id" binding:"omitempty,gt=0"`
