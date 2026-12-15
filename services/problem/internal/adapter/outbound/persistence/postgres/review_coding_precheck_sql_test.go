@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"go-judge-system/pkg/judge"
 	"go-judge-system/services/problem/internal/application/usecase/community"
 	d "go-judge-system/services/problem/internal/domain/reviewlifecycle"
 )
@@ -57,6 +58,33 @@ func TestCodingPrecheckPostgres(t *testing.T) {
 			}
 			if out, err := submit.Submit(ctx, actor, cmd); err != nil || out.ID != f.review {
 				t.Fatal("submit", err)
+			}
+			type claimResult struct {
+				ok  bool
+				err error
+			}
+			responses := make(chan claimResult, 6)
+			for range 6 {
+				go func() {
+					work, err := store.ClaimReference(ctx)
+					if work != nil && (work.Binding.AttemptID != attemptID || work.Binding.ReviewID != f.review || work.ObjectKey != "private/"+f.dataset || !work.Binding.MatchesSource(work.Source)) {
+						err = errors.New("claim did not match admission")
+					}
+					responses <- claimResult{work != nil, err}
+				}()
+			}
+			claims := 0
+			for range 6 {
+				r := <-responses
+				if r.err != nil {
+					t.Fatal("reference claim", r.err)
+				}
+				if r.ok {
+					claims++
+				}
+			}
+			if claims != 1 {
+				t.Fatal("execution claim count", claims)
 			}
 			retry := community.NewCodingSubmission(admissions, nil, nil, quizAdmissionPolicy, 5*time.Second, nil)
 			if out, err := retry.Submit(ctx, actor, cmd); err != nil || out.ID != f.review {
@@ -167,5 +195,68 @@ func TestCodingAdmissionRejectsStalePostgres(t *testing.T) {
     AND NOT EXISTS (SELECT FROM review_publication_facts WHERE review_id=$1)`, f.review, cmd.CommandID).Scan(&clean); err != nil || !clean {
 			t.Fatal("invalid draft left a write", err)
 		}
+	}
+}
+
+func TestReferenceSealPostgres(t *testing.T) {
+	db := reviewPublicationSQLDatabase(t)
+	ctx := context.Background()
+	s, err := NewCodingAdmissions(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	store, err := NewCodingCompletions(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	api := community.ReferenceExecution{Store: store}
+	attempt := uuid.NewString()
+	f := seedLookupWithAttempt(t, db, "problem", attempt)
+	actor := community.Actor{ID: f.author, Role: rbac.RoleUser}
+	cmd := community.CodingSubmissionInput{CommandID: uuid.NewString(), RequestID: uuid.NewString(), AdmissionID: uuid.NewString(), ReviewID: f.review, ContentID: f.content, RevisionID: f.revision}
+	var now time.Time
+	if err = db.QueryRow("SELECT clock_timestamp()").Scan(&now); err != nil {
+		t.Fatal(err)
+	}
+	obs := quizObservationFixture{at: now.Add(-time.Second)}
+	u := community.NewCodingSubmission(s, obs, obs, quizAdmissionPolicy, 5*time.Second, func() time.Time { return now })
+	if _, err = u.Submit(ctx, actor, cmd); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = store.ClaimedReference(ctx, attempt); !errors.Is(err, d.ErrConflict) {
+		t.Fatal("unclaimed", err)
+	}
+	ref, err := store.ClaimReference(ctx)
+	if err != nil || ref == nil {
+		t.Fatal("claim", err)
+	}
+	if duplicate, err := store.ClaimReference(ctx); err != nil || duplicate != nil {
+		t.Fatal("second claim", err)
+	}
+	result := judge.ReferenceOutcome{AttemptID: attempt, BindingSHA256: ref.Digest, Status: "ACCEPTED", Cases: []string{"ACCEPTED"}}
+	if confirmed, err := api.Confirm(ctx, result); err != nil || confirmed {
+		t.Fatal("phantom seal", err)
+	}
+	stale := result
+	stale.BindingSHA256 = strings.Repeat("c", 64)
+	if err = api.Seal(ctx, stale); !errors.Is(err, d.ErrConflict) {
+		t.Fatal("foreign binding", err)
+	}
+	for range 2 {
+		if err = api.Seal(ctx, result); err != nil {
+			t.Fatal("seal", err)
+		}
+		if ok, err := api.Confirm(ctx, result); err != nil || !ok {
+			t.Fatal("resolve", err)
+		}
+	}
+	conflict := result
+	conflict.Status = "COMPILATION_ERROR"
+	conflict.Cases = nil
+	if err = api.Seal(ctx, conflict); !errors.Is(err, d.ErrConflict) {
+		t.Fatal("changed verdict", err)
+	}
+	if ok, err := api.Confirm(ctx, conflict); ok || !errors.Is(err, d.ErrConflict) {
+		t.Fatal("conflicting replay", err)
 	}
 }

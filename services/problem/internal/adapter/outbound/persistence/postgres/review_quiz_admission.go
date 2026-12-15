@@ -270,6 +270,11 @@ func (in admissionIDs) persist(ctx context.Context, tx *sql.Tx, unit outbound.Re
 	if n, err := res.RowsAffected(); err != nil || n != 1 {
 		return reviewlifecycle.ErrConflict
 	}
+	if current.Binding.Kind == reviewlifecycle.Problem {
+		if err = dispatchReference(ctx, tx, in.CommandID, current, submitted); err != nil {
+			return err
+		}
+	}
 	if err = unit.Reserve(ctx, current.Binding); err != nil {
 		return err
 	}

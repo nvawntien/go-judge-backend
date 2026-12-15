@@ -52,3 +52,8 @@ Problem SHALL require trusted, complete Judge evidence for the admitted referenc
 #### Scenario: Verified reference
 - **WHEN** every testcase is accepted in the bound reference execution
 - **THEN** that result qualifies for the owning precheck transaction without exposing source, input or output
+
+#### Scenario: Interrupted reference execution
+- **WHEN** execution or its completion response becomes uncertain
+- **THEN** the original attempt must not execute again
+- **AND** only a matching durable completion permits recovery, with no practice credit or delivery of hidden inputs

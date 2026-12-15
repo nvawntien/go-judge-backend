@@ -76,6 +76,9 @@ const codingPrecheckSQL = `SELECT p.id::text,j.origin,coalesce(j.originating_req
  AND r.id=$3 AND r.revision_id=$4 AND ds.id=$5 AND sol.id=$6 AND ds.checksum=$7 AND ds.test_count=$8
  AND sol.source_sha256=$9 AND encode(sha256(convert_to(sol.source,'UTF8')),'hex')=sol.source_sha256
  AND pr.metadata->>'reference_attempt_id'=$10 AND pr.metadata->>'dataset_version'=$11::int::text
+ AND EXISTS (SELECT FROM public.review_reference_dispatches j
+  JOIN public.review_reference_claims k USING(attempt_id)
+  WHERE j.review_id=r.id AND j.attempt_id::text=$10 AND j.deadline>clock_timestamp())
  AND p.deleted_at IS NULL AND p.is_hidden FOR UPDATE OF r,p NOWAIT`
 
 func (s *CodingCompletions) CommitCodingCompletion(ctx context.Context, in community.CodingCheck, evidence community.CodingPrecheckEvidence) (d.Outcome, error) {
@@ -115,7 +118,9 @@ func writeCodingCompletion(ctx context.Context, tx *sql.Tx, w *ReviewPublication
 	}
 	err = tx.QueryRowContext(ctx, `INSERT INTO public.review_prechecks
  (id,attempt_id,review_id,content_id,revision_id,outcome,dataset_id,reference_solution_revision_id,authority_receipt,completed_at)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,clock_timestamp()) ON CONFLICT DO NOTHING RETURNING completed_at`,
+ SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,t.at FROM (SELECT clock_timestamp() AS at) t
+ WHERE t.at<(SELECT deadline FROM public.review_reference_dispatches WHERE attempt_id=$2)
+ ON CONFLICT DO NOTHING RETURNING completed_at`,
 		in.PrecheckID, a.AttemptID, b.ReviewID, b.ContentID, b.RevisionID, item.Outcome, b.DatasetID, b.ReferenceSolutionRevisionID, receipt).Scan(&item.OccurredAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return d.ErrConflict

@@ -14,6 +14,7 @@ import (
 	grpcin "go-judge-system/workers/judge/internal/adapter/inbound/grpc"
 	kafkain "go-judge-system/workers/judge/internal/adapter/inbound/kafka"
 	"go-judge-system/workers/judge/internal/adapter/outbound/execute"
+	"go-judge-system/workers/judge/internal/adapter/outbound/testcase"
 
 	"github.com/IBM/sarama"
 	"go.uber.org/zap"
@@ -21,6 +22,7 @@ import (
 )
 
 type App struct {
+	OfficialLoader  *testcase.OfficialLoader
 	Metrics         *metrics.Server
 	Config          *config.Config
 	JobConsumer     *kafkain.JudgeJobConsumer
@@ -39,6 +41,7 @@ type appCloseHooks struct {
 }
 
 func NewApp(
+	officialLoader *testcase.OfficialLoader,
 	cfg *config.Config,
 	jobConsumer *kafkain.JudgeJobConsumer,
 	grpcServer *grpcin.Server,
@@ -49,6 +52,7 @@ func NewApp(
 	sandboxExecutor *execute.GoJudgeClient, metricsServer *metrics.Server,
 ) *App {
 	return &App{
+		OfficialLoader:  officialLoader,
 		Metrics:         metricsServer,
 		Config:          cfg,
 		JobConsumer:     jobConsumer,
@@ -71,6 +75,11 @@ func (a *App) Run() error {
 
 	consumerCtx, consumerCancel := context.WithCancel(context.Background())
 	defer consumerCancel()
+	stopReferences, err := a.startReferences(consumerCtx)
+	if err != nil {
+		return err
+	}
+	defer stopReferences()
 
 	consumerErrCh := make(chan error, 1)
 	go func() {

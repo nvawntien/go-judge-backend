@@ -22,6 +22,7 @@ import (
 	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/outbox"
 	privategrpc "go-judge-system/services/problem/internal/adapter/outbound/grpc"
+	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/container"
 
 	"github.com/IBM/sarama"
@@ -50,13 +51,14 @@ type moderationBinding struct {
 }
 
 type problemServer struct {
+	storage  outbound.TestCaseStorage
 	app      *container.App
 	primary  *gorm.DB
 	registry *metrics.Registry
 }
 
-func newProblemServer(app *container.App, primary *gorm.DB, registry *metrics.Registry) *problemServer {
-	return &problemServer{app: app, primary: primary, registry: registry}
+func newProblemServer(app *container.App, primary *gorm.DB, registry *metrics.Registry, storage outbound.TestCaseStorage) *problemServer {
+	return &problemServer{storage: storage, app: app, primary: primary, registry: registry}
 }
 
 func main() {
@@ -180,7 +182,7 @@ func runServer(loadModeration func(*config.Config) (*moderationBinding, error), 
 		return err
 	}
 
-	closePractice, err := server.app.ConfigureLearning(server.primary)
+	closePractice, err := server.app.ConfigureLearning(server.primary, server.storage)
 	if err != nil {
 		return err
 	}

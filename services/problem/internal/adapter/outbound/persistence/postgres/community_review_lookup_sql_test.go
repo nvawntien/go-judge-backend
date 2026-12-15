@@ -114,12 +114,12 @@ func seedLookupWithAttempt(t *testing.T, db *sql.DB, kind, attempt string) commu
 		}
 		exec(`INSERT INTO public.review_contents(id,kind,problem_id,author_id,track) VALUES($1,'problem',$2,$3,'dsa')`, f.content, f.problem, f.author)
 		exec(`INSERT INTO public.content_revisions(id,content_id,kind,revision_number) VALUES($1,$2,'problem',1)`, f.revision, f.content)
-		exec(`INSERT INTO public.problem_testcase_revisions(id,problem_id,object_key,checksum,test_count,policy_version) VALUES($1,$2,$3,$4,1,'fixture')`, f.dataset, f.problem, "private/"+f.dataset, strings.Repeat("a", 64))
+		exec(`INSERT INTO public.problem_testcase_revisions(id,problem_id,object_key,checksum,test_count,policy_version) VALUES($1,$2,$3,$4,1,'reference-v1')`, f.dataset, f.problem, "private/"+f.dataset, strings.Repeat("a", 64))
 		if attempt == "" {
 			exec(`INSERT INTO public.reference_solution_revisions(id,content_id,problem_id,language,source,source_sha256,policy_version) VALUES($1,$2,$3,'go','Synthetic private source',$4,'fixture')`, f.reference, f.content, f.problem, strings.Repeat("b", 64))
 			exec(`INSERT INTO public.problem_review_revisions(revision_id,content_id,problem_id,statement,metadata,dataset_id,reference_solution_revision_id) VALUES($1,$2,$3,'Synthetic private statement','{}'::jsonb,$4,$5)`, f.revision, f.content, f.problem, f.dataset, f.reference)
 		} else {
-			exec(`INSERT INTO public.reference_solution_revisions(id,content_id,problem_id,language,source,source_sha256,policy_version) VALUES($1,$2,$3,'go','Synthetic private source',encode(sha256(convert_to('Synthetic private source','UTF8')),'hex'),'fixture')`, f.reference, f.content, f.problem)
+			exec(`INSERT INTO public.reference_solution_revisions(id,content_id,problem_id,language,source,source_sha256,policy_version) VALUES($1,$2,$3,'go','Synthetic private source',encode(sha256(convert_to('Synthetic private source','UTF8')),'hex'),'reference-v1')`, f.reference, f.content, f.problem)
 			exec(`INSERT INTO public.problem_review_revisions(revision_id,content_id,problem_id,statement,metadata,dataset_id,reference_solution_revision_id) VALUES($1,$2,$3,'Synthetic private statement',jsonb_build_object('reference_attempt_id',$6::text,'dataset_version',1),$4,$5)`, f.revision, f.content, f.problem, f.dataset, f.reference, attempt)
 		}
 	}
