@@ -1,5 +1,6 @@
 'use client';
 
+import { LearningAssistant } from './LearningAssistant';
 import { SkillTree } from './SkillTree';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -39,12 +40,15 @@ export function LearningJourney({ id, nodeId }: View) {
       {loading ? (
         <p role="status">Loading session…</p>
       ) : (
-        <LearningView
-          key={JSON.stringify([user?.id, user?.role, id, nodeId])}
-          user={user}
-          id={id}
-          nodeId={nodeId}
-        />
+        <div style={{ display: 'grid', gap: 20 }}>
+          {user && !id && <LearningAssistant key={`${user.id}:${user.role}`} />}
+          <LearningView
+            key={JSON.stringify([user?.id, user?.role, id, nodeId])}
+            user={user}
+            id={id}
+            nodeId={nodeId}
+          />
+        </div>
       )}
     </AppShell>
   );

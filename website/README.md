@@ -147,6 +147,14 @@ rows store `1000` (milliseconds). `formatTimeLimit()` reads values ≥ 50 as mil
 Envoy owns CORS, JWT verification and explicit API routing. See
 [`envoy/README.md`](../envoy/README.md) for generation, verification and rollback.
 
+## Learning assistant
+
+The Library question panel is off by default. Set `NEXT_PUBLIC_AI_ENABLED=true` at
+build time only where Envoy serves `/api/v1/assistant/ask`, which exists only when the
+gateway is generated with `--ai`. Only the exact value `true` enables it, and the Dockerfile
+forwards the build argument. Questions are whitespace-normalized and must be 3 to 500
+characters (Unicode code points).
+
 ## Notification inbox and realtime
 
 The historical review disclosure is off by default. Set `NEXT_PUBLIC_NOTIFICATION_REVIEW_DETAILS=true` at build time only for an approved Community profile with the authenticated decision route. Each expansion fetches current authorized feedback.
