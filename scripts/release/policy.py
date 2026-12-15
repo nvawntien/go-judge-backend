@@ -33,7 +33,7 @@ V8_VERSIONS = dict(V7_VERSIONS, auth=5, notification=7, contest=3)
 V9_VERSIONS = dict(V8_VERSIONS, notification=8, discussion=1)
 V10_VERSIONS = dict(V9_VERSIONS, problem=14)
 V11_VERSIONS = dict(V10_VERSIONS, problem=15)
-V12_VERSIONS = dict(V11_VERSIONS, auth=6, notification=9)
+V12_VERSIONS = dict(V11_VERSIONS, auth=7, notification=9)
 OBSERVABILITY = {"alloy", "victorialogs", "prometheus", "grafana"}
 OBSERVABILITY_FILES = {
     "alloy": {"config.alloy"},

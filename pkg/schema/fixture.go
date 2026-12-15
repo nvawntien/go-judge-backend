@@ -15,7 +15,7 @@ func VerifyFixture(ctx context.Context, db *sql.DB, owner string) error {
 	case "auth", "auth-follow", "auth-notices", "auth-before-history":
 		version = AuthVersion
 		if owner == "auth-notices" {
-			version = 6
+			version = 7
 		}
 		if owner == "auth-follow" {
 			version = 5

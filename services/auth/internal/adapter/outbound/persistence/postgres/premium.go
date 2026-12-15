@@ -26,7 +26,7 @@ func accountRegistry(enabled bool) (*outbox.Registry, error) {
 	for _, kind := range []string{changeType, noticeType, verifiedType} {
 		maps = append(maps, outbox.Mapping{KeyFormat: outbox.UUIDKey, Producer: "auth", Kind: "user", Type: kind, Source: followSource, Destination: followTopic, Lane: accountLane, Cohort: accountLane, ValidateData: func(raw json.RawMessage) error { return validatePremium(kind, raw) }})
 	}
-	return outbox.NewRegistry("auth-account-v2", maps)
+	return outbox.NewRegistry("auth-account-v3", maps)
 }
 func validatePremium(kind string, raw json.RawMessage) error {
 	var d map[string]string

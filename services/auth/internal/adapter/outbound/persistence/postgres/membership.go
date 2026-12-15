@@ -28,7 +28,7 @@ func NewMembershipRepository(db *gorm.DB) outbound.MembershipRepository {
 
 func ProvideMembershipRepository(db *gorm.DB) (outbound.MembershipRepository, error) {
 	repo := NewMembershipRepository(db).(*membershipRepository)
-	if schema.AuthRuntimeVersion() == 6 {
+	if schema.AuthRuntimeVersion() == 7 {
 		store, err := newFollowStore(db)
 		if err != nil {
 			return nil, err

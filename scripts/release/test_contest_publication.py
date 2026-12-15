@@ -178,7 +178,7 @@ class ContestPublication(unittest.TestCase):
             self.assertEqual("NEXT_PUBLIC_ADMIN_DASHBOARD=true" in plan["website"]["extra_args"], profile == 12)
             self.assertEqual("/api/v1/admin/kpi/auth" in gateway, profile == 12)
             if profile == 12:
-                self.assertEqual(versions, dict(policy.V11_VERSIONS, auth=6, notification=9))
+                self.assertEqual(versions, dict(policy.V11_VERSIONS, auth=7, notification=9))
                 with self.assertRaises(policy.Refused):
                     policy.envelope(payload, policy.ARTIFACT_V11)
                 return

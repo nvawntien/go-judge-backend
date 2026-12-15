@@ -11,6 +11,11 @@ func TestAccountMappings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	upgrade, err := os.ReadFile("../../../../../migrations-notices/00007_verification_source.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	migration = append(migration, upgrade...)
 	for _, on := range []bool{false, true} {
 		r, err := accountRegistry(on)
 		if err != nil {

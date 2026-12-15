@@ -51,7 +51,7 @@ func TestPremiumTermsPostgres(t *testing.T) {
 	check(sqlDB.QueryRowContext(ctx, `SELECT EXISTS(
  SELECT FROM outbox_streams s JOIN outbox_facts f USING(producer,kind,aggregate_key)
  JOIN outbox_publications p ON p.fact_id=f.id
- WHERE f.id='prior' AND s.mapping_version='auth-account-v2' AND s.next_sequence=1
+ WHERE f.id='prior' AND s.mapping_version='auth-account-v3' AND s.next_sequence=1
  AND f.mapping_version='auth-follow-v1' AND f.sequence=1 AND p.state='PUBLISHED'
  AND p.broker_offset=1)`).Scan(&preserved))
 	if !preserved {

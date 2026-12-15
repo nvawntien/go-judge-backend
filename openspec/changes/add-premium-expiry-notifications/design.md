@@ -15,4 +15,4 @@ The community preferences response adds an optional premium boolean at schema 9.
 
 ## Release v12
 
-Require the v12 reader before selection. Keep staging selection held. Use the existing migration fences. Drain Auth publications and stop Auth writers before switching the account mapping. Upgrade Notification from 8 to 9 before starting Auth 6 producers. Keep Inbox and Realtime enabled and physical email disabled. Verify the Notification consumer after the Auth authority is ready. Forward recovery must retain both upgraded schemas and the new mapping.
+Require the v12 reader before selection. Keep staging selection held. Use the existing migration fences. Drain Auth publications and stop Auth writers before switching the account mapping. Upgrade Notification from 8 to 9 before starting Auth 7 producers. Auth 6 remains an intermediate fenced schema, retaining the previously exercised Premium mapping without rewriting any publication. Keep Inbox and Realtime enabled and physical email disabled. Verify the Notification consumer after the Auth authority is ready. Forward recovery must retain both upgraded schemas and the new mapping.

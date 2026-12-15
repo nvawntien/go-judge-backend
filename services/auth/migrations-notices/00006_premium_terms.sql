@@ -13,9 +13,9 @@ BEGIN
 END $$;
 -- +goose StatementEnd
 INSERT INTO public.outbox_registry_versions(version,fingerprint)
-VALUES ('auth-account-v2','ac4ae30f8cf9eef443ae344e09f14bf5f5aef38ba98c52e0f04a525f49f95f01');
+VALUES ('auth-account-v2','c5f2de99b36cd0eb7da3adee8a3aa057c9f4d0bcc7a0e2e7ededae2a834afd8b');
 UPDATE public.outbox_streams SET mapping_version='auth-account-v2',
- mapping_fingerprint='ac4ae30f8cf9eef443ae344e09f14bf5f5aef38ba98c52e0f04a525f49f95f01';
+ mapping_fingerprint='c5f2de99b36cd0eb7da3adee8a3aa057c9f4d0bcc7a0e2e7ededae2a834afd8b';
 
 CREATE TABLE public.premium_terms(
  user_id uuid PRIMARY KEY REFERENCES public.users(id),

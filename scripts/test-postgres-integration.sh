@@ -71,6 +71,7 @@ run_suite() {
         extra=(-v "$PWD/services/auth/migrations-social/00005_follow.sql:/migrations/auth/00005_follow.sql:ro")
         if [[ "$suite" == TestPremiumTermsPostgres ]]; then
             extra+=(-v "$PWD/services/auth/migrations-notices/00006_premium_terms.sql:/migrations/auth/00006_premium_terms.sql:ro")
+            extra+=(-v "$PWD/services/auth/migrations-notices/00007_verification_source.sql:/migrations/auth/00007_verification_source.sql:ro")
         fi
     fi
     if [[ "$suite" == TestPracticeJudgedPostgres ]]; then
@@ -235,7 +236,7 @@ PYREPORT
             return 1
         fi
         if [[ "$suite" == TestPremiumTermsPostgres ]]; then
-            grep -q "forward-only premium terms" "$state/guarded-down.log"
+            grep -q "forward-only verification history" "$state/guarded-down.log"
         elif [[ "$suite" == TestFollowPostgres ]]; then
             grep -q 'Follow history requires forward recovery' "$state/guarded-down.log"
         else

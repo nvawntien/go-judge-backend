@@ -6,7 +6,7 @@ func AuthRuntimeVersion() int {
 	switch os.Getenv("AUTH_PREMIUM_NOTICES") {
 	case "true":
 		if os.Getenv("AUTH_FOLLOW_ENABLED") == "true" {
-			return 6
+			return 7
 		}
 		return -1
 	case "", "false":

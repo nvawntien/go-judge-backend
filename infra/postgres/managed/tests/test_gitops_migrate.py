@@ -488,8 +488,8 @@ class ScopedCoordinator(unittest.TestCase):
     def test_notices_scoped_upgrade_and_retry(self):
         self.reference_fixture()
         self.operation["contract_version"] = 12
-        self.package_fixture(dict(problem=15, auth=6, notification=9))
-        for owner, version in (("notification", 8), ("auth", 5)):
+        self.package_fixture(dict(problem=15, auth=7, notification=9))
+        for owner, version in (("notification", 8), ("auth", 5), ("auth", 6)):
             self.versions[owner] = version
             self.events.clear()
             self.invoke((owner,))

@@ -314,10 +314,12 @@ def reconcile(
                 expected = dict(baseline, problem=15)
             if profile == 12:
                 baseline = expected
-                expected = dict(baseline, auth=6, notification=9)
+                expected = dict(baseline, auth=7, notification=9)
             if (not scoped or set(sessions) not in ({"auth"}, {"notification"}, {"contest"}, {"discussion"}, {"problem", "submission", "learning"})
                     or targets != {k: expected[k] for k in sessions}
-                    or any(before[k] not in (baseline[k], expected[k]) for k in sessions)
+                    or any(before[k] not in (baseline[k], expected[k])
+                           and not (profile == 12 and k == "auth" and before[k] == 6)
+                           for k in sessions)
                     or (practice and practice_status() != "ready")):
                 raise GateError("Invalid scoped Community or coding reference migration baseline")
         if profile == 8:
