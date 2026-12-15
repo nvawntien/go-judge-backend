@@ -47,14 +47,13 @@ Kafka runs in single-node KRaft mode. `infra/kafka/kafka-init.sh` explicitly cre
 
 ### Problem content-track migration
 
-Problem and Auth expected schema versions are independently 2; Submission remains
-at 1. Problem migration `00002_add_content_tracks.sql` adds nonnull text
-`track` with omission default `dsa`, backfills existing/soft-deleted records without
-changing their content, and installs `problems_track_supported` plus temporary
-`problems_track_dsa_only`. Runtime DDL remains prohibited. Application classification
-is immutable; repository updates never rewrite track. Down migration refuses any
-non-DSA record before dropping the column. M1-13's future Submission schema advance
-must be reconciled independently; never overwrite another owning version.
+Problem migration 2 backfills `dsa` and adds supported-track and DSA-only
+constraints. Managed v5 retains those constraints with Problem 10 and Submission 3.
+The opt-in Premium fixture adds Problem 11 and 12 and Submission 4 from each
+owner’s `migrations-premium` directory. They preserve supported values, prevent
+author or track reassignment and protect historical null Submission classifications.
+The Submission outbox mapping must already be compatible before this step.
+Recovery is forward-only. Runtime processes verify exact versions without DDL.
 
 ### Auth membership migration
 
@@ -73,12 +72,9 @@ compares the current request clock with the signed expiry, and refresh obtains t
 current expiry from the account it already loads. Problem premium containment
 remains active until the complete owning access matrix passes.
 
-Redis submission metadata moves from v1 to v2, with required exact track and all
-existing fields. v1 is not a compatibility fallback. Problem stores no entitlement;
-Submission adds no track column or history filtering in M1-03. Zero premium storage
-and admission plus immutable classification contain secondary data. An incompatible
-import/restore violates the release prerequisite: stop and escalate, never relabel
-premium as DSA, delete history, or silently permit disclosure.
+The Redis v2 submission metadata requires a valid track. No v1 fallback is
+permitted. Problem stores no entitlement. A restore that cannot prove the original
+track and compatible reader versions must stop before serving requests.
 
 ## Diagnostic and telemetry persistence (M0-14)
 

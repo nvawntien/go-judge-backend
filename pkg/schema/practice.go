@@ -2,18 +2,28 @@ package schema
 
 import "os"
 
-// The practice profile is selected before connecting. Never infer a profile
-// from the observed ledger or accept a range of versions during cutover.
-func ProblemRuntimeVersion() int {
-	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
-		return 10
+// Select before connecting. Premium storage requires the authenticated
+// practice profile. Invalid configurations must never match a Goose ledger.
+func practiceVersion(base, learning, premium int) int {
+	practice := os.Getenv("LEARNING_PRACTICE_TLS_DIR") != ""
+	switch os.Getenv("PREMIUM_PRACTICE_ENABLED") {
+	case "", "false":
+		if practice {
+			return learning
+		}
+		return base
+	case "true":
+		if practice {
+			return premium
+		}
 	}
-	return ProblemVersion
+	return -1
+}
+
+func ProblemRuntimeVersion() int {
+	return practiceVersion(ProblemVersion, 10, 12)
 }
 
 func SubmissionRuntimeVersion() int {
-	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
-		return 3
-	}
-	return SubmissionVersion
+	return practiceVersion(SubmissionVersion, 3, 4)
 }

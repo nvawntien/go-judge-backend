@@ -86,27 +86,20 @@ All services load `/app/config/config.yaml` with Viper and environment overrides
 
 Compose defines the complete local development stack, dependencies, health checks, profiles and ports. Managed S2/S3 delivery also has versioned Kustomize templates in `infra/kubernetes/` and protected host/release lifecycle machinery in `infra/azure/lifecycle/` and `scripts/release/`. Their existence does not establish installation or live acceptance. M0-14 adds the private observability baseline through those existing controls; see [baseline operations](../architecture/reliability-observability.md) and its actual evidence boundaries.
 
-## Content-track containment (M1-03)
+## Content classification and access
 
-Shared `pkg/contenttrack` identifiers accept exactly `dsa` and `beyond-leetcode`;
-classification is independent of entitlement. Problem owns mandatory persisted
-track. Existing records are DSA; the permanent supported-track CHECK and temporary
-DSA-only CHECK prevent runtime premium storage until a reviewed M1-04 migration.
-The CHECK guards classification, not author intent in an ignored old-binary input.
+Problem owns the immutable `dsa` or `beyond-leetcode` classification. Auth owns
+membership and issues the verified expiry. The shared `pkg/contenttrack` decision
+requires an unexpired User membership or a supported staff role for full Premium
+access. It never replaces visibility, ownership, moderation or Contest checks.
+Role-independent metadata may be cached. Entitlement decisions must be made for
+the current caller on each request.
 
-Catalog eligibility and optional track filtering apply before counts/pagination.
-Public and User paths cannot expose premium content. Authorized staff can inspect
-supported premium **disposable fixtures** only; all runtime premium authoring,
-mutation and Run/Submit admission is denied even to staff. Unknown/reserved tracks
-have no staff bypass. There are no teasers or entitlement claims/TrackAccess here.
-
-Problem's submission metadata cache uses mandatory validated track in Redis v2;
-every hit/load rechecks actor/visibility and denies premium admission for all roles.
-GetProblem response field 6 is additive; strict Submission consumers refuse an old
-server's missing field and must start after upgraded Problem servers. Submission
-also guards admission before any Judge execution or durable transaction. History,
-SSE, rejudge and aggregates retain existing DSA rules under the DSA-only invariant.
-[Cutover and handoff](../../openspec/changes/add-content-tracks/design.md)
+The v5 storage profile still limits Problem and Submission practice to DSA.
+The isolated Premium profile requires authenticated Practice History, compatible
+readers and both owning schema advances. Problem must serve verified track
+metadata before strict Submission consumers start. An old reader cannot safely
+replace an upgraded reader after Premium content exists.
 
 ## Standalone Contest runtime
 

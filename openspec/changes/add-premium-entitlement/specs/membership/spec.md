@@ -150,3 +150,14 @@ Learning SHALL require each practice reference to belong to the same track as th
 - **WHEN** a Moderator or Admin creates a Beyond LeetCode Problem or attaches its package
 - **THEN** the same hidden-first, immutable classification, publication prerequisites, locking and package validation rules apply as for a DSA Problem
 - **AND** a learner membership never grants privileged Premium authoring, package mutation or access to official files
+
+#### Scenario: A retained submission is rejudged after a track cutover
+- **WHEN** the owner records another outcome for an existing submission
+- **THEN** the owning database preserves the original practice track, including a legacy absent classification
+- **AND** Problem and Quiz updates cannot change the original track or transfer author ownership
+- **AND** Contest remains DSA-only
+
+#### Scenario: NON-BREAKING catalog track filter through Envoy
+- **WHEN** a caller lists Problems through the public, own or admin GET catalog
+- **THEN** Envoy passes the optional `track` parameter including repeated values to Problem for validation
+- **AND** all other query, identity and authorization rules remain unchanged

@@ -47,7 +47,12 @@ class LegacyRouteParity(unittest.TestCase):
                     self.assertEqual(route['route']['cluster'], backend['host'][0].split('://')[1].split(':')[0])
                     self.assertEqual(route['route']['timeout'], endpoint.get('timeout', '3s'))
                     meta = route['metadata']['filter_metadata']['envoy.filters.http.lua']
-                    self.assertEqual(meta['query'], endpoint.get('input_query_strings', []))
+                    expected_query = endpoint.get('input_query_strings', [])
+                    if endpoint['method'] == 'GET' and pattern in (
+                        '/api/v1/problems', '/api/v1/my/problems', '/api/v1/admin/problems'
+                    ):
+                        expected_query = [*expected_query, 'track']
+                    self.assertEqual(meta['query'], expected_query)
                     self.assertEqual(meta.get('input_headers', ['*']), endpoint.get('input_headers', ['*']))
                     protected = 'auth/validator' in endpoint.get('extra_config', {})
                     filters = route.get('typed_per_filter_config', {})

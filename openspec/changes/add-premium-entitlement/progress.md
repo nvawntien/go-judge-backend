@@ -35,3 +35,17 @@ The combined Learning and Contest gateway now selects the existing Membership ro
 ### Verified credential propagation and Learning access
 
 The earlier gateway handoff is integrated. The local Learning profile exercised Auth cookies through Envoy with private Learning endpoints. The synthetic scenario in scripts/learning-membership.py verifies guest and free teaser boundaries, forged headers, staff and paid reads, denied reading mutations, refreshed grants and revocations, idempotent checkout, replay after revoke and logout-all. The signed claim, middleware, TrackAccess, Auth issuance and Learning use-case tests cover malformed claims and exact expiry. The website suppresses inaccessible recommendations while preserving progress. Problem, Quiz, Submission and managed acceptance remain open.
+
+### Premium practice on local owner databases
+
+Use a fresh worktree with `scripts/learning-local.sh prepare-premium`, then
+`scripts/learning-local.sh start`. The separate Compose project serves Envoy on
+loopback 8280 and MailHog on 8225. Start the website on loopback 3200 with
+`NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8280`. Run `python3 scripts/learning-seed.py`,
+`python3 scripts/premium-practice.py` and `node scripts/learning-browser.cjs premium`
+with Playwright available. The local Quiz uses synthetic eligibility evidence.
+The learner uses actual checkout, protected reads, practice, Judge and Quiz
+events. Chromium verified both credits and persisted progress. API checks cover
+spoofed headers, duplicate answers and post-refresh revocation. The explicit
+`PREMIUM_PRACTICE_ENABLED=true` profile selects versions 12 and 4 only with
+Practice History TLS. Managed v5 retains versions 10 and 3.

@@ -3,10 +3,25 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 d=environment/.learning
+project=learning
+web_port=3100
+if [[ ${1:-} == prepare-premium || -e $d/migrations/submission/00004_practice_tracks.sql ]]; then
+  project=learning-premium
+  web_port=3200
+fi
 mkdir -p "$d"
 chmod 700 "$d"
-if [[ ${1:-} == prepare ]]; then
-  if [[ -n $(docker ps -q --filter label=com.docker.compose.project=learning) ]]; then
+if [[ ${1:-} == prepare || ${1:-} == prepare-premium ]]; then
+  if [[ $1 == prepare-premium && -e $d/owner.env && ! -e $d/migrations/submission/00004_practice_tracks.sql ]]; then
+    echo "Use a fresh worktree for the Premium fixture." >&2
+    exit 1
+  fi
+  # Never switch an existing disposable project back to older owner schemas.
+  if [[ $1 == prepare && -e $d/migrations/submission/00004_practice_tracks.sql ]]; then
+    echo "Use prepare-premium for this workspace." >&2
+    exit 1
+  fi
+  if [[ -n $(docker ps -q --filter label=com.docker.compose.project="$project") ]]; then
     echo "Stop the local Learning project before changing its fixture identities." >&2
     exit 1
   fi
@@ -18,7 +33,7 @@ if [[ ${1:-} == prepare ]]; then
     for name in JWT_ACCESS_SECRET JWT_REFRESH_SECRET SSE_TICKET_SECRET; do
       sed -i "s/^$name=.*/$name=$(openssl rand -hex 32)/" "$d/service.env"
     done
-    sed -i 's@http://localhost:3000@http://127.0.0.1:3100@g' "$d/service.env"
+    sed -i "s@http://localhost:3000@http://127.0.0.1:$web_port@g" "$d/service.env"
     echo "ASTRA_LEARNING_DB_PASSWORD=$(openssl rand -hex 24)" > "$d/owner.env"
     echo "RUNTIME_PASSWORD=$(openssl rand -hex 24)" >> "$d/owner.env"
   fi
@@ -82,6 +97,11 @@ SQL
       cp services/"$service"/migrations-learning/*.sql "$d/migrations/$service/"
     fi
   done
+  if [[ $1 == prepare-premium ]]; then
+    for service in problem submission; do
+      cp services/"$service"/migrations-premium/*.sql "$d/migrations/$service/"
+    done
+  fi
   cp infra/postgres/migrate.sh "$d/migrate.sh"
   echo 'migrate learning "$ASTRA_LEARNING_DB_PASSWORD"' >> "$d/migrate.sh"
   cp infra/kafka/kafka-init.sh "$d/topics.sh"
@@ -91,23 +111,26 @@ for topic in astracode.submission.events astracode.problem.events astracode.lear
 done
 SH
   python3 envoy/generate.py --learning --membership --output-dir "$d"
-  sed -i 's@http://localhost:3000@http://127.0.0.1:3100@g' "$d/envoy.yaml"
-  python3 - "$d" <<'PY'
+  sed -i "s@http://localhost:3000@http://127.0.0.1:$web_port@g" "$d/envoy.yaml"
+  python3 - "$d" "$1" <<'PY'
 import sys,yaml
 base=yaml.safe_load(open('docker-compose.yml'))
 services=base['services']
 for service in services.values():
     service.pop('container_name',None)
     service.pop('ports',None)
-services['envoy']['ports']=['127.0.0.1:8180:8080']
-services['mailhog']['ports']=['127.0.0.1:8125:8025']
+if sys.argv[2] == 'prepare-premium':
+    for name in ('problem-service', 'submission-service'):
+        services[name].setdefault('environment', {})['PREMIUM_PRACTICE_ENABLED'] = 'true'
+services['envoy']['ports']=['127.0.0.1:8280:8080' if sys.argv[2] == 'prepare-premium' else '127.0.0.1:8180:8080']
+services['mailhog']['ports']=['127.0.0.1:8225:8025' if sys.argv[2] == 'prepare-premium' else '127.0.0.1:8125:8025']
 with open(sys.argv[1]+'/base.yml','w') as out:
     yaml.safe_dump(base,out)
 PY
   exit
 fi
 export POSTGRES_ENV_FILE="./$d/postgres.env" REDIS_ENV_FILE="./$d/redis.env" SERVICE_ENV_FILE="./$d/service.env" GATEWAY_JWK_FILE="./$d/jwk.json"
-compose=(docker compose --project-directory "$PWD" -p learning --profile worker --profile dev -f "$d/base.yml" -f environment/learning.compose.yml)
+compose=(docker compose --project-directory "$PWD" -p "$project" --profile worker --profile dev -f "$d/base.yml" -f environment/learning.compose.yml)
 if [[ ${1:-} == start ]]; then
   "${compose[@]}" up -d --wait postgres redis kafka minio mailhog
   "${compose[@]}" run --rm --no-deps migrate

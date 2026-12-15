@@ -66,24 +66,24 @@ An admin rejudge route creates a new attempt ID and resets the mutable Submissio
 
 ## Track-aware catalog and admission
 
-Catalog list/count share caller eligibility, author, supported track, difficulty,
-literal title/slug search, tag and visibility predicates. Creation time descending
-with identity descending breaks ties. Public content is Published DSA only;
-privileged User premium reads report not found before ownership-specific errors.
-Staff inspection never supplies learner Run/Submit authority.
+Envoy retains the optional `track` filter on public, own and admin catalogs.
+Problem validates duplicate or unsupported values before pagination. The default
+public list serves published DSA. Explicit Beyond LeetCode queries project only
+ID, track, slug, title and difficulty. Tag filtering cannot reveal Premium tag
+membership. Personal Problem and Quiz reads require a verified session and
+recheck current visibility and entitlement. Answers stay private until evaluation.
 
-Creation omission defaults to DSA; explicit null/empty/malformed/reserved track is
-invalid. Mutation loads the row under the existing lock, validates classification,
-checks authorization/ownership/visibility and denies premium before comparing track.
-Only an eligible DSA mutation can conflict (409) on reclassification; it commits no
-partial fields/tags. Premium mutations uniformly fail (403), including for staff.
+Omission on creation selects DSA. Only staff may manage Premium Problem drafts
+and testcase packages. A locked update checks the stored classification,
+ownership and permissions before revealing a conflict with an immutable track.
+Quiz submission checks eligibility and entitlement against the bound revision.
 
-GetProblem caches role-independent metadata in `problem:submission:v2:` and validates
-track on every read; incomplete/corrupt entries reload canonical state. Unknown
-stored classification and all premium admission fail closed. A strict consumer maps
-missing/unknown response track to unavailable (503), supported premium to not found
-(404), before Run execution or Submission/Attempt/Outbox writes. Existing session
-cutoffs/verified role claims remain authoritative; refresh behavior is unchanged.
+GetProblem caches role-independent metadata in `problem:submission:v2:`.
+Problem rechecks the caller after cache hits and loads. Submission rejects
+missing or unknown track evidence and rechecks access before Run or Submit.
+A signed expiry is evaluated at read time. Revocation propagates through the
+existing refresh and access-token lifetime rules. History and stream tickets
+use the original submission classification.
 
 ## Diagnostic correlation and telemetry (M0-14)
 
