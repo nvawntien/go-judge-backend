@@ -31,17 +31,13 @@ import (
 	userproblemusecase "go-judge-system/services/problem/internal/application/usecase/user/problem"
 	usertagusecase "go-judge-system/services/problem/internal/application/usecase/user/tag"
 	workertestcaseusecase "go-judge-system/services/problem/internal/application/usecase/worker/testcase"
-	"os"
 
 	"github.com/google/wire"
 	"gorm.io/gorm"
 )
 
 func ProvideDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
-	version := schema.ProblemVersion
-	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
-		version = 10
-	}
+	version := schema.ProblemRuntimeVersion()
 	return database.ConnectServiceDatabase(cfg, "problem", version)
 }
 
