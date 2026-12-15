@@ -17,11 +17,18 @@ type healthResponse struct {
 	SchemaVersion int    `json:"schema_version"`
 }
 
-func Health(c *gin.Context) {
-	c.JSON(http.StatusOK, healthResponse{Status: "ok", SchemaVersion: 2})
+func Health(focus bool) gin.HandlerFunc {
+	version := 2
+	if focus {
+		version = 3
+	}
+	return func(c *gin.Context) {
+		c.JSON(http.StatusOK, healthResponse{Status: "ok", SchemaVersion: version})
+	}
 }
 
 type ContestResponse struct {
+	TabSwitchRule    bool         `json:"tab_switch_rule,omitempty"`
 	ID               string       `json:"contest_id"`
 	Title            string       `json:"title"`
 	StartsAt         string       `json:"starts_at"`
@@ -44,6 +51,7 @@ func ContestView(v application.ContestView, admin, protected bool) ContestRespon
 		ids = append(ids, strconv.FormatInt(id, 10))
 	}
 	return ContestResponse{
+		TabSwitchRule:    v.Metadata.TabSwitchRule,
 		ID:               v.ID,
 		Title:            v.Metadata.Title,
 		StartsAt:         v.Schedule.StartsAt.UTC().Format(time.RFC3339Nano),

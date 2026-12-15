@@ -6,6 +6,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { EmptyState, ErrorState } from '@/components/ui';
 import { contestApi, isContestId } from './api';
 import type { ContestStandings } from './types';
+import { SwitchWarnings, useSwitchQueue } from './Focus';
 import { contestError } from './presentation';
 
 export function ContestResults({ id }: { id: string }) {
@@ -93,10 +94,17 @@ export function ContestResults({ id }: { id: string }) {
     };
   }, [id, retry, user]);
 
-  if (!isContestId(id))
-    return <ErrorState title="Invalid contest" detail="Choose a contest from the catalog." />;
   const visible = result?.id === id ? result : null;
   const data = visible?.data;
+  const participant = !!(
+    user &&
+    data?.tab_switch_rule &&
+    !data.finalized &&
+    data.rows.some((row) => row.user_id === user.id)
+  );
+  const switches = useSwitchQueue(id, user?.id, participant);
+  if (!isContestId(id))
+    return <ErrorState title="Invalid contest" detail="Choose a contest from the catalog." />;
   return (
     <section className="ac-panel" style={{ padding: 20, minWidth: 0 }}>
       <div
@@ -117,6 +125,7 @@ export function ContestResults({ id }: { id: string }) {
           Refresh standings
         </button>
       </div>
+      {participant && <SwitchWarnings {...switches} />}
       {visible?.error && (
         <ErrorState
           title="Standings unavailable"
@@ -128,6 +137,7 @@ export function ContestResults({ id }: { id: string }) {
         !visible?.error && <p role="status">Loading standings…</p>
       ) : (
         <>
+          {participant && <SwitchWarnings {...switches} />}
           {visible?.error && (
             <p>
               {data.finalized

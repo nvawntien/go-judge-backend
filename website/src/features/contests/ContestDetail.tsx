@@ -6,6 +6,8 @@ import { useAuth } from '@/components/AuthProvider';
 import { ErrorState } from '@/components/ui';
 import { contestApi, isContestId } from './api';
 import type { Contest, ContestRegistration } from './types';
+import { roleAtLeast } from '@/components/admin/roles';
+import { SwitchWarnings, FlagReview, useSwitchQueue } from './Focus';
 import { Countdown } from './Countdown';
 import { contestDate, contestError, contestStateLabel } from './presentation';
 
@@ -80,11 +82,17 @@ export function ContestDetail({ id }: { id: string }) {
   }, [authLoading, id, registrationRetry, user]);
 
   const refresh = useCallback(() => setRevision((n) => n + 1), []);
-  if (!isContestId(id))
-    return <ErrorState title="Invalid contest" detail="Choose a contest from the catalog." />;
+
   const visible = result?.id === id && result.owner === user ? result : null;
   const action = registration?.id === id && registration.owner === user ? registration : null;
   const contest = visible?.data;
+  const switches = useSwitchQueue(
+    id,
+    user?.id,
+    Boolean(contest?.tab_switch_rule && contest.state === 'running' && action?.data?.registered),
+  );
+  if (!isContestId(id))
+    return <ErrorState title="Invalid contest" detail="Choose a contest from the catalog." />;
 
   const register = async () => {
     if (
@@ -143,6 +151,20 @@ export function ContestDetail({ id }: { id: string }) {
           minutes
         </dd>
       </dl>
+      {contest.tab_switch_rule && (
+        <>
+          <p>
+            Leaving this contest tab, including minimizing it, may count as a switch. The first two
+            switches give warnings. The third flags your participation for moderator review and
+            excludes this result from rating. You can still finish. This deterrent can miss switches
+            or flag innocent ones.
+          </p>
+          {registered && contest.state === 'running' && user && <SwitchWarnings {...switches} />}
+          {contest.state === 'finished' && user && roleAtLeast(user.role, 'moderator') && (
+            <FlagReview key={id + user.id} id={id} />
+          )}
+        </>
+      )}
       <Countdown contest={contest} onBoundary={refresh} />
       {authLoading ? (
         <p role="status">Checking your account…</p>

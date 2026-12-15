@@ -3,6 +3,7 @@ export type ContestState =
 
 /** Owner-controlled public contract in PR116; identities never pass through Number. */
 export interface Contest {
+  tab_switch_rule?: boolean;
   contest_id: string;
   title: string;
   starts_at: string;
@@ -40,6 +41,7 @@ export interface ContestStanding {
 }
 
 export interface ContestStandings {
+  tab_switch_rule?: boolean;
   contest_id: string;
   schedule_revision: string;
   standings_revision: string;

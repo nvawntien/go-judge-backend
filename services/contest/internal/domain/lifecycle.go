@@ -3,6 +3,7 @@ package domain
 import "time"
 
 type Metadata struct {
+	TabSwitchRule          bool   `json:",omitempty"`
 	RatingReleaseID        string `json:",omitempty"`
 	Title                  string
 	CreatorID              string

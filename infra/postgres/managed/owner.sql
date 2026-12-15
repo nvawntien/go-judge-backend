@@ -304,6 +304,9 @@ BEGIN
     IF runtime='contest_runtime' THEN
         REVOKE ALL ON ALL TABLES IN SCHEMA public FROM contest_runtime;
         GRANT SELECT ON ALL TABLES IN SCHEMA public TO contest_runtime;
+        IF to_regclass('public.contest_tab_switches') IS NOT NULL THEN
+            GRANT INSERT ON public.contest_tab_switches TO contest_runtime;
+        END IF;
         GRANT INSERT ON public.contests, public.contest_schedules, public.contest_registrations,
             public.contest_reminders, public.contest_reminder_slots, public.contest_reminder_attempts,
             public.contest_reminder_decisions, public.contest_reminder_outcomes,
@@ -404,6 +407,25 @@ BEGIN
             GRANT SELECT,UPDATE(last_position) ON public.submission_practice_cursor TO submission_runtime;
         ELSIF rel.relname='goose_db_version_id_seq' THEN
             CONTINUE;
+        ELSIF runtime='auth_runtime' AND rel.relname IN (
+            'user_follows','outbox_registry_versions','outbox_streams','outbox_facts',
+            'outbox_publications','outbox_recovery_actions'
+        ) THEN
+            EXECUTE format('REVOKE ALL ON %s FROM auth_runtime, PUBLIC',rel.obj);
+            IF rel.relname='user_follows' THEN
+                GRANT SELECT,INSERT,DELETE ON public.user_follows TO auth_runtime;
+            ELSIF rel.relname<>'outbox_recovery_actions' THEN
+                EXECUTE format('GRANT SELECT,INSERT ON %s TO auth_runtime',rel.obj);
+                IF rel.relname='outbox_registry_versions' THEN
+                    GRANT UPDATE(fingerprint) ON public.outbox_registry_versions TO auth_runtime;
+                ELSIF rel.relname='outbox_streams' THEN
+                    GRANT UPDATE(next_sequence) ON public.outbox_streams TO auth_runtime;
+                ELSIF rel.relname='outbox_publications' THEN
+                    GRANT UPDATE(state,generation,token,owner,expires_at,next_attempt_at,dispatch_generation,
+                        outcome_generation,dispatch_count,retry_steps,failed_send_count,uncertain_count,
+                        disposition,reason,partition,broker_offset,published_at) ON public.outbox_publications TO auth_runtime;
+                END IF;
+            END IF;
         ELSIF runtime='auth_runtime' AND rel.relname IN (
             'auth_account_state_coverage','auth_account_state_heads','auth_account_state_facts','auth_rating_account_snapshots'
         ) THEN

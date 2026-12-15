@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AstraCode Contest owning HTTP contract",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Contest management, registration, standings and rating reads. Profile reads require Auth visibility. Same application transaction/migration/security semantics. Business availability uses owning primary time; schedules contain four genuine DSA problems and last90minutes. Protected operations require gateway-verified JWT plus trusted peer and session revocation; X-User-* input is never a public credential. Send cookie OR Bearer, never both. Ten-second request budget and32768byte strict mutation JSON bounds remain. BREAKING owner-authorized panic-only correction: old custom recovery emitted50001/HTTP400, shared recovery now50000/HTTP500; other statuses unchanged."
   },
   "paths": {
@@ -819,6 +819,229 @@
           }
         ]
       }
+    },
+    "/api/v1/contests/{contest_id}/tab-switches": {
+      "post": {
+        "operationId": "reportContestTabSwitch",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private, no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "success"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "const": 20000
+                    },
+                    "msg": {
+                      "type": "string",
+                      "const": ""
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3
+                        },
+                        "flagged": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "count",
+                        "flagged"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "description": "Outside the allowed phase",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "description": "Schema 3 only. Registered caller during the active window. Retry with the same event ID.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "event_id"
+                ],
+                "properties": {
+                  "event_id": {
+                    "$ref": "#/components/schemas/UUID"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/contests/{contest_id}/tab-switches": {
+      "get": {
+        "operationId": "reviewContestTabSwitches",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private, no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "success"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "const": 20003
+                    },
+                    "msg": {
+                      "type": "string",
+                      "const": ""
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "user_ids": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/UUID"
+                          },
+                          "uniqueItems": true
+                        }
+                      },
+                      "required": [
+                        "user_ids"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "description": "Outside the allowed phase",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "description": "Schema 3 only. Moderator or admin only after finalization."
+      }
     }
   },
   "components": {
@@ -931,6 +1154,10 @@
           },
           "capabilities": {
             "$ref": "#/components/schemas/Capabilities"
+          },
+          "tab_switch_rule": {
+            "type": "boolean",
+            "description": "Only true for rounds created under the tab-switch policy."
           }
         },
         "required": [
@@ -1157,6 +1384,10 @@
             "items": {
               "$ref": "#/components/schemas/Standing"
             }
+          },
+          "tab_switch_rule": {
+            "type": "boolean",
+            "description": "Active only for covered rounds while running."
           }
         },
         "required": [
@@ -1248,7 +1479,10 @@
           },
           "schema_version": {
             "type": "integer",
-            "const": 2
+            "enum": [
+              2,
+              3
+            ]
           }
         },
         "required": [

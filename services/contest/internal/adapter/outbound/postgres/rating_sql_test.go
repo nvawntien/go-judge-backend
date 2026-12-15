@@ -96,6 +96,7 @@ func seedRatingContestPolicy(t *testing.T, ctx context.Context, store *Store, co
 		metadata := domain.Metadata{Title: "Historical rating fixture", CreatorID: sqlIDPrefix + "90", Draft: schedule, CreatedAt: now.Add(-4 * time.Hour)}
 		if releasePolicy {
 			if len(releases) > 0 {
+				metadata.TabSwitchRule = releases[0].TabSwitches
 				metadata.RatingReleaseID = releases[0].Binding(metadata.CreatedAt)
 			}
 			metadata.DisqualificationPolicy = &domain.DisqualificationDeclaration{Policy: domain.UnsupportedDisqualificationPolicy, RecordedAt: metadata.CreatedAt}

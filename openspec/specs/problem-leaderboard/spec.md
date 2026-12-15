@@ -1,4 +1,9 @@
-## ADDED Requirements
+# problem-leaderboard Specification
+
+## Purpose
+Compare measured accepted practice solutions within one language and problem.
+
+## Requirements
 
 ### Requirement: Verified performance rankings
 Submission SHALL publish a language-specific top twenty of measured, currently accepted practice solutions to callers with full access. It SHALL expose only usernames confirmed public by Auth.

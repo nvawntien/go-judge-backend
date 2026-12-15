@@ -15,7 +15,8 @@ FORMATS_V4 = FORMATS_V3 + ['application/vnd.astracode.release.v4+json']
 FORMATS_V5 = FORMATS_V4 + ['application/vnd.astracode.release.v5+json']
 FORMATS_V6 = FORMATS_V5 + ['application/vnd.astracode.release.v6+json']
 FORMATS_V7 = FORMATS_V6 + ['application/vnd.astracode.release.v7+json']
-PACKAGE_FORMATS = {1: FORMATS, 2: FORMATS_V3, 3: FORMATS_V4, 4: FORMATS_V5, 5: FORMATS_V6, 6: FORMATS_V7}
+FORMATS_V8 = FORMATS_V7 + ['application/vnd.astracode.release.v8+json']
+PACKAGE_FORMATS = {1: FORMATS, 2: FORMATS_V3, 3: FORMATS_V4, 4: FORMATS_V5, 5: FORMATS_V6, 6: FORMATS_V7, 7: FORMATS_V8}
 APP_MODULES = '''activation activation_client activation_record app_rollout attempt_secret authority bootstrap_fixture configuration drain_work edge_lease host_services kube_rollout local_rpc migration_job node_state permits redis_acl release_catalog runtime_secrets smoke reader_capabilities reader_package reader_install telemetry_storage telemetry_runtime telemetry_retire operator_access observer_proxy'''.split()
 NODE_MODULES = '''node_agent node_state permits configuration telemetry_storage observer_proxy reader_capabilities reader_package reader_install'''.split()
 SQL_FILES = 'bootstrap-host.py bootstrap.sql catalog.sql coordinator.py drain-login.sql fencer-login.sql owner.sql runtime-login.sql'.split()
@@ -84,6 +85,8 @@ def encode(source, read, format=2):
                 raise ValueError('v6 readers missing from package source')
             if format >= 6 and not any(isinstance(n, ast.FunctionDef) and n.name == 'require_v7' for n in tree.body):
                 raise ValueError('v7 readers missing from package source')
+            if format >= 7 and not any(isinstance(n, ast.FunctionDef) and n.name == 'require_v8' for n in tree.body):
+                raise ValueError('v8 readers missing from package source')
     if format == 1:
         for group in ('app','node'):
             unavailable = {Path(name).stem for name in inventory(2)

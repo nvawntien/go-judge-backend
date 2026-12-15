@@ -9,6 +9,11 @@ import (
 )
 
 const ExpectedSchemaVersion = 2
+const FocusSchemaVersion = 3
+
+func VerifyFocusSchema(ctx context.Context, db *sql.DB) error {
+	return schema.VerifyVersion(ctx, db, "contest_db", FocusSchemaVersion)
+}
 
 // VerifySchema only reads the official Goose ledger. Runtime installs no DDL.
 func VerifySchema(ctx context.Context, db *sql.DB) error {
