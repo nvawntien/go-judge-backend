@@ -17,7 +17,7 @@ import (
 // signed stream admission remain in their owning handlers/application services.
 func NewRouter(list *inbox.ListNotificationsHandler, count *inbox.GetUnreadCountHandler,
 	read *inbox.MarkReadHandler, ticket *realtime.TicketHandler, events http.Handler,
-	logger *zap.Logger, registry *metrics.Registry,
+	logger *zap.Logger, registry *metrics.Registry, preferences ...*inbox.PreferencesHandler,
 ) *gin.Engine {
 	router := gin.New()
 	router.RedirectTrailingSlash = false
@@ -27,6 +27,10 @@ func NewRouter(list *inbox.ListNotificationsHandler, count *inbox.GetUnreadCount
 	router.Use(rejectEncodedRealtimeSeparator)
 	router.NoRoute(handler.RoutingFallback)
 	router.GET("/api/v1/notifications", list.Handle)
+	if len(preferences) == 1 && preferences[0] != nil {
+		router.GET("/api/v1/notifications/community-preferences", preferences[0].Handle)
+		router.PATCH("/api/v1/notifications/community-preferences", preferences[0].Handle)
+	}
 	router.GET("/api/v1/notifications/unread-count", count.Handle)
 	router.PATCH("/api/v1/notifications/:notification_id/read", read.Handle)
 	router.POST("/api/v1/notifications/events/ticket", ticket.Handle)

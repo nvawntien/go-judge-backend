@@ -17,6 +17,7 @@ const articles = `WITH visible AS (
  FROM discussion_posts p JOIN discussion_reviews r ON p.id=r.post_id
  WHERE CASE $1
  WHEN 'public' THEN r.decision='approved' AND r.hidden_at IS NULL
+ WHEN 'published' THEN r.decision='approved' AND r.hidden_at IS NULL AND p.author_id<>NULLIF($2,'')::uuid
  WHEN 'queue' THEN r.decision IS NULL AND p.author_id<>NULLIF($2,'')::uuid
  WHEN 'history' THEN p.author_id=NULLIF($2,'')::uuid
  ELSE false END
@@ -31,7 +32,8 @@ SELECT v.id,v.title,v.teaser,v.premium,NOT full_access,
  CASE WHEN $1='public' THEN '' WHEN hidden_at IS NOT NULL THEN 'hidden'
  WHEN decision IS NOT NULL THEN decision WHEN reviewer_id IS NULL THEN 'pending' ELSE 'claimed' END,
  CASE WHEN $1='history' AND full_access THEN coalesce(feedback,'') ELSE '' END,
- $1='queue' AND reviewer_id IS NULL, $1='queue' AND coalesce(reviewer_id=NULLIF($2,'')::uuid,false)
+ $1='queue' AND reviewer_id IS NULL, $1='queue' AND coalesce(reviewer_id=NULLIF($2,'')::uuid,false),
+ $1='history' AND full_access AND coalesce(decision='changes_requested',false) AND NOT EXISTS(SELECT FROM discussion_posts next WHERE next.prior_id=v.id)
  FROM visible v
  WHERE ($5='' OR (full_access AND $5=ANY(tags)))
  AND ($6='' OR strpos(lower(title),lower($6))>0 OR strpos(lower(teaser),lower($6))>0
@@ -62,7 +64,7 @@ func (s *Store) Read(ctx context.Context, f port.Filter) (port.Page, error) {
 		for rows.Next() {
 			var p port.Article
 			var tags []byte
-			if rows.Scan(&p.ID, &p.Title, &p.Teaser, &p.Premium, &p.Locked, &p.AuthorID, &p.Body, &tags, &p.Likes, &p.Liked, &p.Status, &p.Feedback, &p.CanClaim, &p.CanDecide) != nil || json.Unmarshal(tags, &p.Tags) != nil {
+			if rows.Scan(&p.ID, &p.Title, &p.Teaser, &p.Premium, &p.Locked, &p.AuthorID, &p.Body, &tags, &p.Likes, &p.Liked, &p.Status, &p.Feedback, &p.CanClaim, &p.CanDecide, &p.CanRevise) != nil || json.Unmarshal(tags, &p.Tags) != nil {
 				return empty, domain.ErrUnavailable
 			}
 			if len(out.Items) == 20 {

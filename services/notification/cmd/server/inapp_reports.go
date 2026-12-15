@@ -18,7 +18,7 @@ func validateInAppReports(getenv func(string) string, version int) error {
 	switch getenv("NOTIFICATION_ENABLE_INAPP_ADMISSION") {
 	case "", "false":
 	case "true":
-		if (version != postgres.AdmissionSchemaVersion && version != postgres.SocialSchemaVersion) || getenv("NOTIFICATION_ENABLE_REMINDER_INTAKE") != "true" || getenv("NOTIFICATION_ENABLE_INAPP_REPORTS") != "true" || getenv("NOTIFICATION_ADMISSION_DATABASE_URL") == "" || getenv("NOTIFICATION_ADMISSION_CLOCK_FILE") == "" {
+		if (version != postgres.AdmissionSchemaVersion && version != postgres.SocialSchemaVersion && version != postgres.CommunitySchemaVersion) || getenv("NOTIFICATION_ENABLE_REMINDER_INTAKE") != "true" || getenv("NOTIFICATION_ENABLE_INAPP_REPORTS") != "true" || getenv("NOTIFICATION_ADMISSION_DATABASE_URL") == "" || getenv("NOTIFICATION_ADMISSION_CLOCK_FILE") == "" {
 			return errors.New("incomplete InApp admission profile")
 		}
 	default:
@@ -76,5 +76,5 @@ func enableInAppReports(ctx context.Context, app *container.App, pool *pgxpool.P
 
 func deliveryProfile(getenv func(string) string, version int) bool {
 	schema := getenv("NOTIFICATION_SCHEMA_VERSION")
-	return (version == postgres.DeliverySchemaVersion && schema == "5") || (version == postgres.AdmissionSchemaVersion && schema == "6") || (version == postgres.SocialSchemaVersion && schema == "7" && getenv("NOTIFICATION_ENABLE_FOLLOW") == "true")
+	return (version == postgres.DeliverySchemaVersion && schema == "5") || (version == postgres.AdmissionSchemaVersion && schema == "6") || (((version == postgres.SocialSchemaVersion && schema == "7") || (version == postgres.CommunitySchemaVersion && schema == "8")) && getenv("NOTIFICATION_ENABLE_FOLLOW") == "true")
 }

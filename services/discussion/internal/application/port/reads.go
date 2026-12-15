@@ -27,6 +27,7 @@ type Article struct {
 	Feedback  string   `json:"feedback,omitempty"`
 	CanClaim  bool     `json:"can_claim,omitempty"`
 	CanDecide bool     `json:"can_decide,omitempty"`
+	CanRevise bool     `json:"can_revise,omitempty"`
 }
 type Comment struct {
 	ID       string `json:"id"`

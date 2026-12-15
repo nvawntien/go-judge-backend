@@ -32,7 +32,7 @@ func TestDiscussionPostgres(t *testing.T) {
 	if os.Getenv("ASTRA_DISCUSSION_FIXTURE") != "1" {
 		t.Skip("isolated Discussion fixture only")
 	}
-	db, err := sql.Open("pgx", "postgres://discussion_test@127.0.0.1:5432/discussion_test?sslmode=disable")
+	db, err := sql.Open("pgx", "postgres://discussion_runtime@127.0.0.1:5432/discussion_test?sslmode=disable")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,6 +43,9 @@ func TestDiscussionPostgres(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	owner, err := sql.Open("pgx", "postgres://discussion_test@127.0.0.1:5432/discussion_test?sslmode=disable")
+	check(err)
+	defer owner.Close()
 	store, err := postgres.New(db)
 	check(err)
 	app := application.Commands{Store: store, Now: time.Now}
@@ -99,10 +102,10 @@ func TestDiscussionPostgres(t *testing.T) {
 	run(reviewer, application.Command{Action: "claim", PostID: post})
 	cmd := application.Command{Action: "decide", ID: uuid.NewString(), PostID: post, Decision: moderation.Decision{ID: uuid.NewString(), Type: "approved"}}
 	// Inject failure on the second publication and ensure that the decision and the first publication roll back.
-	_, err = db.Exec("ALTER TABLE outbox_publications ADD CONSTRAINT fail_publication CHECK(full_type<>'astracode.discussion.published.v1')")
+	_, err = owner.Exec("ALTER TABLE outbox_publications ADD CONSTRAINT fail_publication CHECK(full_type<>'astracode.discussion.published.v1')")
 	check(err)
 	deny(reviewer, cmd, domain.ErrUnavailable)
-	_, err = db.Exec("ALTER TABLE outbox_publications DROP CONSTRAINT fail_publication")
+	_, err = owner.Exec("ALTER TABLE outbox_publications DROP CONSTRAINT fail_publication")
 	check(err)
 	run(reviewer, cmd)
 	run(reviewer, cmd)
@@ -171,5 +174,28 @@ func TestDiscussionPostgres(t *testing.T) {
 	check(db.QueryRow("SELECT count(*),count(*) filter(where convert_from(payload,'UTF8') LIKE '%Private%') FROM outbox_publications").Scan(&count, &leaks))
 	if count != 5 || leaks != 0 {
 		t.Fatalf("publications %d leaks %d", count, leaks)
+	}
+
+	submit.ID = uuid.NewString()
+	original := run(author, submit).PostID
+	run(reviewer, application.Command{Action: "claim", PostID: original})
+	feedback := "Include complexity"
+	run(reviewer, application.Command{Action: "decide", PostID: original, Decision: moderation.Decision{ID: uuid.NewString(), Type: "changes_requested", Comment: &feedback}})
+	history := port.Query{Scope: "history"}
+	previous := read(author, history).Items[0]
+	if previous.ID != original || !previous.CanRevise || previous.Feedback != feedback {
+		t.Fatal("missing revision option")
+	}
+	submit.PostID = original
+	submit.ID = uuid.NewString()
+	submit.Draft.Body += " O(1)"
+	revised := run(author, submit).PostID
+	if revised == original {
+		t.Fatal("overwrote prior revision")
+	}
+	for _, item := range read(author, history).Items {
+		if item.CanRevise {
+			t.Fatal("revision option retained after resubmission")
+		}
 	}
 }

@@ -13,13 +13,20 @@ import (
 
 type RankingDirectory struct {
 	pb.UnimplementedRankingDirectoryServer
-	Reader user.RankingDirectory
+	Reader    user.RankingDirectory
+	Followers *FollowerDirectory
 }
 
 func (d *RankingDirectory) ContestHandles(ctx context.Context, q *pb.RankingCandidates) (*pb.RankingHandles, error) {
 	return d.read(ctx, q)
 }
 func (d *RankingDirectory) LearningHandles(ctx context.Context, q *pb.RankingCandidates) (*pb.RankingHandles, error) {
+	return d.read(ctx, q)
+}
+func (d *RankingDirectory) DiscussionHandles(ctx context.Context, q *pb.RankingCandidates) (*pb.RankingHandles, error) {
+	if len(q.GetUserIds()) > 21 {
+		return nil, status.Error(codes.InvalidArgument, "invalid candidates")
+	}
 	return d.read(ctx, q)
 }
 func (d *RankingDirectory) read(ctx context.Context, q *pb.RankingCandidates) (*pb.RankingHandles, error) {

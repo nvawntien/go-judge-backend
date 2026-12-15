@@ -17,6 +17,7 @@ import (
 )
 
 const FollowTopic = "astracode.auth.events"
+const DiscussionTopic = "astracode.discussion.events"
 const ModerationTopic = "astracode.problem.events"
 const ModerationGroupID = "notification-moderation-v1"
 
@@ -105,6 +106,9 @@ func RunModerationGroup(ctx context.Context, group sarama.ConsumerGroup, consume
 		return domain.ErrUnavailable
 	}
 	topics := []string{ModerationTopic}
+	if consumer.audience != nil {
+		topics = append(topics, DiscussionTopic)
+	}
 	if consumer.follow {
 		topics = append(topics, FollowTopic)
 	}

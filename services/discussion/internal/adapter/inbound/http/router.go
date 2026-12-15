@@ -23,6 +23,7 @@ func NewRouter(h handler.Handler, verified gin.HandlerFunc) *gin.Engine {
 	staff := r.Group("/api/v1/moderation/discussion", verified)
 	staff.GET("/queue", h.Read("queue", true))
 	staff.GET("/reports", h.Read("reports", true))
+	staff.GET("/published", h.Read("published", true))
 	staff.POST("/posts/:post_id/claim", h.Write("claim"))
 	staff.POST("/posts/:post_id/decisions", h.Write("decide"))
 	staff.POST("/posts/:post_id/hide", h.Write("hide"))

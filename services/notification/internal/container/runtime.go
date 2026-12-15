@@ -56,13 +56,17 @@ func NewRuntime(ctx context.Context, address, gatewayURI, origin string, pool *p
 	}
 	inbox := inboxapp.NewService(postgres.NewInboxStore(pool), revocations, clock)
 	ticketService := realtimeapp.NewTicketService(tickets, clock, revocations)
+	var preferences *inboxhttp.PreferencesHandler
+	if version == postgres.CommunitySchemaVersion {
+		preferences = &inboxhttp.PreferencesHandler{Service: inboxapp.Preferences{Inbox: inbox, Store: postgres.NewInboxStore(pool)}, Resolve: ingress}
+	}
 	router := notificationhttp.NewRouter(
 		inboxhttp.NewListNotificationsHandler(inbox, ingress),
 		inboxhttp.NewGetUnreadCountHandler(inbox, ingress),
 		inboxhttp.NewMarkReadHandler(inbox, ingress),
 		realtimehttp.NewTicketHandler(ticketService, ingress),
 		realtimehttp.NewStreamHandler(ticketService, realtimeapp.NewSnapshotService(reader, clock, revocations),
-			hub, clock, revocations, origin), logger, registry)
+			hub, clock, revocations, origin), logger, registry, preferences)
 	run, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})
 	go func() { defer close(done); _ = hub.Run(run) }()

@@ -19,8 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	RankingDirectory_ContestHandles_FullMethodName  = "/auth.v1.RankingDirectory/ContestHandles"
-	RankingDirectory_LearningHandles_FullMethodName = "/auth.v1.RankingDirectory/LearningHandles"
+	RankingDirectory_ContestHandles_FullMethodName    = "/auth.v1.RankingDirectory/ContestHandles"
+	RankingDirectory_LearningHandles_FullMethodName   = "/auth.v1.RankingDirectory/LearningHandles"
+	RankingDirectory_DiscussionHandles_FullMethodName = "/auth.v1.RankingDirectory/DiscussionHandles"
 )
 
 // RankingDirectoryClient is the client API for RankingDirectory service.
@@ -31,6 +32,7 @@ const (
 type RankingDirectoryClient interface {
 	ContestHandles(ctx context.Context, in *RankingCandidates, opts ...grpc.CallOption) (*RankingHandles, error)
 	LearningHandles(ctx context.Context, in *RankingCandidates, opts ...grpc.CallOption) (*RankingHandles, error)
+	DiscussionHandles(ctx context.Context, in *RankingCandidates, opts ...grpc.CallOption) (*RankingHandles, error)
 }
 
 type rankingDirectoryClient struct {
@@ -61,6 +63,16 @@ func (c *rankingDirectoryClient) LearningHandles(ctx context.Context, in *Rankin
 	return out, nil
 }
 
+func (c *rankingDirectoryClient) DiscussionHandles(ctx context.Context, in *RankingCandidates, opts ...grpc.CallOption) (*RankingHandles, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RankingHandles)
+	err := c.cc.Invoke(ctx, RankingDirectory_DiscussionHandles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // RankingDirectoryServer is the server API for RankingDirectory service.
 // All implementations must embed UnimplementedRankingDirectoryServer
 // for forward compatibility.
@@ -69,6 +81,7 @@ func (c *rankingDirectoryClient) LearningHandles(ctx context.Context, in *Rankin
 type RankingDirectoryServer interface {
 	ContestHandles(context.Context, *RankingCandidates) (*RankingHandles, error)
 	LearningHandles(context.Context, *RankingCandidates) (*RankingHandles, error)
+	DiscussionHandles(context.Context, *RankingCandidates) (*RankingHandles, error)
 	mustEmbedUnimplementedRankingDirectoryServer()
 }
 
@@ -84,6 +97,9 @@ func (UnimplementedRankingDirectoryServer) ContestHandles(context.Context, *Rank
 }
 func (UnimplementedRankingDirectoryServer) LearningHandles(context.Context, *RankingCandidates) (*RankingHandles, error) {
 	return nil, status.Error(codes.Unimplemented, "method LearningHandles not implemented")
+}
+func (UnimplementedRankingDirectoryServer) DiscussionHandles(context.Context, *RankingCandidates) (*RankingHandles, error) {
+	return nil, status.Error(codes.Unimplemented, "method DiscussionHandles not implemented")
 }
 func (UnimplementedRankingDirectoryServer) mustEmbedUnimplementedRankingDirectoryServer() {}
 func (UnimplementedRankingDirectoryServer) testEmbeddedByValue()                          {}
@@ -142,6 +158,24 @@ func _RankingDirectory_LearningHandles_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RankingDirectory_DiscussionHandles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RankingCandidates)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RankingDirectoryServer).DiscussionHandles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RankingDirectory_DiscussionHandles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RankingDirectoryServer).DiscussionHandles(ctx, req.(*RankingCandidates))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // RankingDirectory_ServiceDesc is the grpc.ServiceDesc for RankingDirectory service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -156,6 +190,10 @@ var RankingDirectory_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "LearningHandles",
 			Handler:    _RankingDirectory_LearningHandles_Handler,
+		},
+		{
+			MethodName: "DiscussionHandles",
+			Handler:    _RankingDirectory_DiscussionHandles_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -14,17 +14,19 @@ import (
 
 // ModerationConsumer handles one ordered stream of broker records per claim.
 type ModerationConsumer struct {
-	follow  bool
-	decoder *base.Decoder
-	effects outbound.EffectUnitOfWork
-	clock   outbound.Clock
+	audience outbound.Audience
+	follow   bool
+	decoder  *base.Decoder
+	effects  outbound.EffectUnitOfWork
+	clock    outbound.Clock
 }
 
 func NewModerationConsumer(decoder *base.Decoder, effects outbound.EffectUnitOfWork, clock outbound.Clock) *ModerationConsumer {
 	return &ModerationConsumer{decoder: decoder, effects: effects, clock: clock}
 }
 
-func (c *ModerationConsumer) IncludeFollow() { c.follow = true }
+func (c *ModerationConsumer) IncludeFollow()                        { c.follow = true }
+func (c *ModerationConsumer) IncludeDiscussion(a outbound.Audience) { c.audience = a }
 
 // moderationSession is the part of a Sarama session used by the claim.
 type moderationSession interface {
@@ -96,6 +98,15 @@ func (c *ModerationConsumer) persist(ctx context.Context, record base.Record) er
 		SeenAt:   c.clock.Now().UTC(),
 	}
 	if decoded.Fact != nil {
+		if c.audience != nil && record.Topic == DiscussionTopic && decoded.Fact.Source == social.DiscussionSource {
+			plan, err := social.PlanDiscussion(ctx, c.audience, *decoded.Fact, decoded.Data)
+			if err != nil {
+				return err
+			}
+			disposition.Category = "completed"
+			_, err = c.effects.ApplyFactOnce(ctx, *decoded.Fact, plan, disposition)
+			return err
+		}
 		if c.follow && record.Topic == FollowTopic && decoded.Fact.Type == social.FollowType {
 			effect, valid := social.Follow(*decoded.Fact, decoded.Data)
 			if !valid {

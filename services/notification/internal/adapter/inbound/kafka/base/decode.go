@@ -48,6 +48,13 @@ func (denyLoader) Load(string) (any, error) {
 	return nil, errors.New("external event schema loading prohibited")
 }
 func NewDecoder(assets fs.FS) (*Decoder, error) {
+	return newDecoder(assets, false)
+}
+
+// NewCommunityDecoder selects the Discussion extension only on a configured consumer.
+func NewCommunityDecoder(assets fs.FS) (*Decoder, error) { return newDecoder(assets, true) }
+
+func newDecoder(assets fs.FS, discussion bool) (*Decoder, error) {
 	raw, err := fs.ReadFile(assets, "registry.json")
 	if err != nil {
 		return nil, err
@@ -94,6 +101,32 @@ func NewDecoder(assets fs.FS) (*Decoder, error) {
 	}
 	if len(cohorts) != 7 || !cohorts["user-follow"] || d.registry.Events["astracode.auth.user-followed.v1"].OrderingCohort != "user-follow" {
 		return nil, errors.New("unexpected semantic cohorts")
+	}
+	if discussion {
+		if d.registry.Producers == nil {
+			return nil, errors.New("missing producers")
+		}
+		d.registry.Producers["discussion"] = producer{Source: "astracode/discussion-service", Topic: "astracode.discussion.events"}
+		for _, shape := range []string{"post", "comment"} {
+			path := "discussion/" + shape + ".schema.json"
+			schema, fields, e := compile(path)
+			if e != nil {
+				return nil, fmt.Errorf("compile %s: %w", path, e)
+			}
+			kinds := []string{"approved", "changes-requested", "rejected", "published", "liked"}
+			if shape == "comment" {
+				kinds = []string{"commented", "replied"}
+			}
+			for _, kind := range kinds {
+				typ := "astracode.discussion." + kind + ".v1"
+				if _, ok := d.registry.Events[typ]; ok {
+					return nil, errors.New("duplicate discussion event")
+				}
+				d.registry.Events[typ] = route{Schema: path, Producer: "discussion", SubjectField: "post_id", OrderingCohort: "discussion"}
+				d.schemas[typ] = schema
+				d.properties[typ] = fields
+			}
+		}
 	}
 	return d, nil
 }
@@ -186,7 +219,7 @@ func (d *Decoder) Decode(r Record) Result {
 		}
 	}
 	out.Category = "unselected"
-	if typ != "astracode.auth.user-followed.v1" && typ != "astracode.problem.pre-check-completed.v1" && typ != "astracode.problem.moderation-decided.v1" && typ != "astracode.contest.starting-soon.v1" {
+	if route.Producer != "discussion" && typ != "astracode.auth.user-followed.v1" && typ != "astracode.problem.pre-check-completed.v1" && typ != "astracode.problem.moderation-decided.v1" && typ != "astracode.contest.starting-soon.v1" {
 		return out
 	}
 	known := map[string]any{}

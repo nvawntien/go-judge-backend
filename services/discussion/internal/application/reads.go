@@ -28,7 +28,7 @@ func (h Reads) Read(ctx context.Context, a domain.Actor, q port.Query) (port.Pag
 	}
 	staff := false
 	switch q.Scope {
-	case "queue", "reports":
+	case "queue", "reports", "published":
 		if !a.Staff() {
 			return empty, domain.ErrDenied
 		}

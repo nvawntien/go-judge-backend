@@ -16,7 +16,12 @@ const source = "astracode/discussion-service"
 const topic = "astracode.discussion.events"
 const lane = "discussion"
 
-func eventType(kind string) string { return "astracode.discussion." + kind + ".v1" }
+func eventType(kind string) string {
+	if kind == "changes_requested" {
+		kind = "changes-requested"
+	}
+	return "astracode.discussion." + kind + ".v1"
+}
 func New(db *sql.DB) (*Store, error) {
 	var mappings []outbox.Mapping
 	for _, kind := range []string{"approved", "changes_requested", "rejected", "published", "liked", "commented", "replied"} {
@@ -35,7 +40,7 @@ func New(db *sql.DB) (*Store, error) {
 			return nil
 		}})
 	}
-	reg, err := outbox.NewRegistry("discussion-v1", mappings)
+	reg, err := outbox.NewRegistry("discussion-v2", mappings)
 	if err != nil {
 		return nil, err
 	}
