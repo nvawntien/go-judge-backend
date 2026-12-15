@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"go-judge-system/services/notification/internal/application/usecase/social"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -39,6 +40,17 @@ type moderationEffectWriter struct {
 }
 
 func (w moderationEffectWriter) WriteSQL(ctx context.Context, tx pgx.Tx, effect entity.Effect) error {
+	if effect.Kind == entity.UserFollowed {
+		if w.fact.Type != social.FollowType || w.fact.Source != social.Source || effect.RecipientID.String() != w.fact.Subject || effect.Channel != string(entity.InApp) || effect.Reference != (entity.Reference{}) {
+			return domain.ErrConflict
+		}
+		_, err := tx.Exec(ctx, `INSERT INTO inbox_items(id,recipient_id,kind,effect_key,occurred_at,created_at,source,event_id,fact_recipient,effect_kind)
+ VALUES($1,$2,'user_followed',$3,$4,$5,$6,$7,$2,'in_app')`, effect.TargetID, effect.RecipientID, effect.LogicalKey, w.fact.OccurredAt, w.createdAt, w.fact.Source, w.fact.ID)
+		if err != nil {
+			return domain.ErrUnavailable
+		}
+		return incrementInbox(ctx, tx, effect.RecipientID.String())
+	}
 	ref := effect.Reference
 	if effect.Channel != string(entity.InApp) || ref.Subject != w.fact.Subject {
 		return domain.ErrConflict
@@ -67,6 +79,9 @@ func (w moderationEffectWriter) WriteSQL(ctx context.Context, tx pgx.Tx, effect 
 		return domain.ErrUnavailable
 	}
 
+	return incrementInbox(ctx, tx, recipient)
+}
+func incrementInbox(ctx context.Context, tx pgx.Tx, recipient string) error {
 	// The Foundation Store already holds the recipient row lock in this transaction.
 	const increment = `UPDATE recipient_state SET version = version + 1 WHERE recipient_id = $1`
 	tag, err := tx.Exec(ctx, increment, recipient)

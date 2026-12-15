@@ -6,6 +6,7 @@ import { useAuth, type NotificationCredentialSource } from '@/components/AuthPro
 import { ProfileRatings } from '@/features/contests/ratings/RatingViews';
 import { isContestId } from '@/features/contests/api';
 import { AppShell } from '@/components/AppShell';
+import { Connections } from '@/components/profile/Connections';
 import {
   ProfileActivity,
   ProfileHero,
@@ -180,6 +181,7 @@ function PublicProfileSession({
           }
         />
 
+        <Connections username={profile.username} />
         {isContestId(profile.id) ? (
           <ProfileRatings key={profile.id} userId={profile.id} />
         ) : (

@@ -176,6 +176,7 @@ export function InboxView({
 }
 
 const categoryIcons = {
+  user_followed: Icon.Bell,
   moderation_approved: CheckIcon,
   moderation_changes_requested: AdminIcon.Problems,
   moderation_rejected: AdminIcon.X,

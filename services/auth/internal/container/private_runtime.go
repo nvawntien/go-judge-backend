@@ -325,7 +325,7 @@ const directoryWritablePrimarySQL = `SELECT NOT pg_is_in_recovery()
  AND current_setting('transaction_read_only') = 'off'`
 
 func verifyDirectoryDatabase(ctx context.Context, db *sql.DB, publicUser, emailRole, reviewRole string) error {
-	if schema.VerifyVersion(ctx, db, "auth_db", schema.AuthVersion) != nil {
+	if schema.VerifyVersion(ctx, db, "auth_db", schema.AuthRuntimeVersion()) != nil {
 		return errPrivateRuntime
 	}
 	var writable bool
@@ -342,7 +342,7 @@ func verifyDirectoryDatabase(ctx context.Context, db *sql.DB, publicUser, emailR
 // Review is a separate non-owning reader: effective inherited grants count too.
 // No mailbox SELECT, writes, owner/elevated membership or database/schema CREATE.
 func verifyReviewDatabase(ctx context.Context, db *sql.DB, publicUser, emailRole string) error {
-	if schema.VerifyVersion(ctx, db, "auth_db", schema.AuthVersion) != nil {
+	if schema.VerifyVersion(ctx, db, "auth_db", schema.AuthRuntimeVersion()) != nil {
 		return errPrivateRuntime
 	}
 	var safe bool
@@ -395,7 +395,7 @@ const reviewGrantsQuery = `SELECT
  AND has_sequence_privilege(current_user,c.oid,'SELECT,USAGE,UPDATE'))`
 
 func verifyPrivateDatabase(ctx context.Context, db *sql.DB, publicUser string) error {
-	if err := schema.VerifyVersion(ctx, db, "auth_db", schema.AuthVersion); err != nil {
+	if err := schema.VerifyVersion(ctx, db, "auth_db", schema.AuthRuntimeVersion()); err != nil {
 		return errPrivateRuntime
 	}
 	var user string

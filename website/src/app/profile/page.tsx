@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { Connections } from '@/components/profile/Connections';
 import { useAuth } from '@/components/AuthProvider';
 import { ActivitySummary } from '@/features/learning/ActivitySummary';
 import { ProfileRatings } from '@/features/contests/ratings/RatingViews';
@@ -71,6 +72,7 @@ export default function ProfilePage() {
     <AppShell maxWidth={1240}>
       <div className="ac-profile-page ac-profile-own">
         <ProfileHero profile={user} actions={<OwnProfileActions />} />
+        <Connections username={user.username} />
         <ActivitySummary key={user.id} />
         <ProfileRatings key={`rating-${user.id}`} userId={user.id} />
 

@@ -56,7 +56,7 @@ func NewDecoder(assets fs.FS) (*Decoder, error) {
 	if err = json.Unmarshal(raw, &d.registry); err != nil {
 		return nil, err
 	}
-	if d.registry.MaxValueBytes != 65536 || len(d.registry.Events) != 14 {
+	if d.registry.MaxValueBytes != 65536 || len(d.registry.Events) != 15 {
 		return nil, errors.New("unexpected accepted event inventory")
 	}
 	c := js.NewCompiler()
@@ -92,7 +92,7 @@ func NewDecoder(assets fs.FS) (*Decoder, error) {
 		d.properties[typ] = p
 		cohorts[r.OrderingCohort] = true
 	}
-	if len(cohorts) != 6 {
+	if len(cohorts) != 7 || !cohorts["user-follow"] || d.registry.Events["astracode.auth.user-followed.v1"].OrderingCohort != "user-follow" {
 		return nil, errors.New("unexpected semantic cohorts")
 	}
 	return d, nil
@@ -186,7 +186,7 @@ func (d *Decoder) Decode(r Record) Result {
 		}
 	}
 	out.Category = "unselected"
-	if typ != "astracode.problem.pre-check-completed.v1" && typ != "astracode.problem.moderation-decided.v1" && typ != "astracode.contest.starting-soon.v1" {
+	if typ != "astracode.auth.user-followed.v1" && typ != "astracode.problem.pre-check-completed.v1" && typ != "astracode.problem.moderation-decided.v1" && typ != "astracode.contest.starting-soon.v1" {
 		return out
 	}
 	known := map[string]any{}

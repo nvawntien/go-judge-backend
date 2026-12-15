@@ -332,3 +332,26 @@ func assertCounts(t *testing.T, tx *testkit.MemoryTransactions, facts, effects, 
 		t.Fatalf("facts/effects/dispositions = %d/%d/%d, want %d/%d/%d", f, e, d, facts, effects, dispositions)
 	}
 }
+
+func TestFollowClaimReplayAndPrivacy(t *testing.T) {
+	record := testkit.EventRecord(t, "user-followed")
+	tx := testkit.NewTransactions()
+	for generation := int32(1); generation <= 2; generation++ {
+		consumer := newConsumer(t, &transactions{
+			EffectUnitOfWork: tx,
+			apply: func(ctx context.Context, fact entity.Fact, effects []entity.Effect, d entity.Disposition) (entity.CommitResult, error) {
+				if len(effects) != 1 || effects[0].Kind != entity.UserFollowed || effects[0].Reference != (entity.Reference{}) || effects[0].RecipientID.String() != record.Key || effects[0].Channel != "in_app" {
+					t.Fatal("unexpected social effect")
+				}
+				return tx.ApplyFactOnce(ctx, fact, effects, d)
+			},
+		})
+		consumer.IncludeFollow()
+		session := newSession(context.Background(), generation)
+		if err := consume(consumer, session, record); err != nil {
+			t.Fatal(err)
+		}
+		assertMarks(t, session, record.Position, record.Offset+1)
+		assertCounts(t, tx, 1, 1, 1)
+	}
+}

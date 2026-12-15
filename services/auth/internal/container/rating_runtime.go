@@ -25,7 +25,7 @@ func ServeRatingAccounts(cfg config.DatabaseConfig) (func(), error) {
 	if cfg.Password == "" || caller == "" {
 		return nil, errors.New("rating account configuration incomplete")
 	}
-	db, err := database.ConnectServiceDatabase(cfg, "auth", schema.AuthVersion)
+	db, err := database.ConnectServiceDatabase(cfg, "auth", schema.AuthRuntimeVersion())
 	if err != nil {
 		return nil, err
 	}

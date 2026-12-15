@@ -28,7 +28,7 @@ image=astracode-migrations:integration
 run_suite() {
     local suite=$1 owner database password port variable state
     case "$suite" in
-        TestMembershipPostgresFlow|TestKPISourcePostgresCounts|TestReviewAccountObservationPostgres)
+        TestFollowPostgres|TestMembershipPostgresFlow|TestKPISourcePostgresCounts|TestReviewAccountObservationPostgres)
             owner=auth database=auth_membership_test password=membership_fixture
             variable=ASTRACODE_MEMBERSHIP_TEST_PGPORT ;;
         TestProblemMutationPostgresConcurrency|TestTestcaseMutationPostgresConcurrency|TestContentTrackPostgresAccessMatrix)
@@ -67,24 +67,27 @@ run_suite() {
     port=${BASH_REMATCH[1]}
     "${docker_cmd[@]}" exec "$fixture" createdb -U postgres "$database"
     local -a migrate=(up) extra=()
+    if [[ "$suite" == TestFollowPostgres ]]; then
+        extra=(-v "$PWD/services/auth/migrations-social/00005_follow.sql:/migrations/auth/00005_follow.sql:ro")
+    fi
     if [[ "$suite" == TestPracticeJudgedPostgres ]]; then
         extra=(-v "$PWD/services/submission/migrations-learning/00003_practice.sql:/migrations/submission/00003_practice.sql:ro")
     fi
     if [[ "$suite" == TestAuthAccountStateHistoryPostgres ]]; then migrate=(up-to 3); fi
     if [[ "$owner" == auth ]]; then
         PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
-            --entrypoint goose "$image" -dir /migrations/auth postgres \
+            "${extra[@]}" --entrypoint goose "$image" -dir /migrations/auth postgres \
             "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" up-to 1 >"$state/legacy-migration.log" 2>&1
         "${docker_cmd[@]}" exec "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" -c \
             "INSERT INTO users(id,username,email,password,role,is_active,is_suspended) VALUES ('00000000-0000-4000-8000-000000000001','legacy-fixture','legacy@example.invalid','fixture-hash','user',true,false)" >/dev/null
         # Exercise the v2 guard before the forward-only history migration.
         PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
-            --entrypoint goose "$image" -dir /migrations/auth postgres \
+            "${extra[@]}" --entrypoint goose "$image" -dir /migrations/auth postgres \
             "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" up-to 2 >"$state/membership.log" 2>&1
         "${docker_cmd[@]}" exec "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" -c \
             "UPDATE users SET premium_until=now() WHERE username='legacy-fixture' AND premium_until IS NULL" | grep -qx 'UPDATE 1'
         if PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
-            --entrypoint goose "$image" -dir /migrations/auth postgres \
+            "${extra[@]}" --entrypoint goose "$image" -dir /migrations/auth postgres \
             "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" down-to 1 >"$state/membership-down.log" 2>&1; then
             echo "Membership downgrade unexpectedly reached schema 1." >&2
             return 1
@@ -109,7 +112,7 @@ END $$;
 DELETE FROM users WHERE id='00000000-0000-4000-8000-000000000001';
 SQL
         PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
-            --entrypoint goose "$image" -dir /migrations/auth postgres \
+            "${extra[@]}" --entrypoint goose "$image" -dir /migrations/auth postgres \
             "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" "${migrate[@]}" >"$state/repeat-migration.log" 2>&1
     fi
     "${docker_cmd[@]}" exec -i "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" \
@@ -137,7 +140,7 @@ SQL
         fi
         # Enroll the observed legacy users in one owning Goose transaction.
         PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
-            --entrypoint goose "$image" -dir /migrations/auth postgres \
+            "${extra[@]}" --entrypoint goose "$image" -dir /migrations/auth postgres \
             "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" up | tee -a "$state/migration.log"
         "${docker_cmd[@]}" exec -i "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" \
             < services/auth/testdata/account_state_history/grants.sql >"$state/history-grants.log" 2>&1
@@ -196,12 +199,16 @@ PYREPORT
     fi
     if [[ "$owner" == auth ]]; then
         if PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
-            --entrypoint goose "$image" -dir /migrations/auth postgres \
+            "${extra[@]}" --entrypoint goose "$image" -dir /migrations/auth postgres \
             "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" down-to 1 >"$state/guarded-down.log" 2>&1; then
             echo "Membership downgrade unexpectedly reached schema 1." >&2
             return 1
         fi
-        grep -q 'account history is retained; use an approved forward fix' "$state/guarded-down.log"
+        if [[ "$suite" == TestFollowPostgres ]]; then
+            grep -q 'Follow history requires forward recovery' "$state/guarded-down.log"
+        else
+            grep -q 'account history is retained; use an approved forward fix' "$state/guarded-down.log"
+        fi
         echo "Membership existing-account preservation, repeat up and guarded down passed."
     fi
     "${docker_cmd[@]}" stop "$fixture" >/dev/null
@@ -212,6 +219,7 @@ PYREPORT
 if (( $# > 0 )); then
     for suite in "$@"; do run_suite "$suite"; done
 else
+    run_suite TestFollowPostgres
     run_suite TestMembershipPostgresFlow
     run_suite TestProblemMutationPostgresConcurrency
     run_suite TestTestcaseMutationPostgresConcurrency

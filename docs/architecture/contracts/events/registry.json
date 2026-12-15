@@ -151,6 +151,14 @@
         "quiz"
       ],
       "orderingCohort": "content-review"
+    },
+    "astracode.auth.user-followed.v1": {
+      "schema": "astracode.auth.user-followed.v1.json",
+      "producer": "auth",
+      "subjectField": "user_id",
+      "correlation": "by-origin",
+      "aggregateKind": "user",
+      "orderingCohort": "user-follow"
     }
   }
 }

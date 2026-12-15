@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astracode:event:astracode.auth.user-followed.v1",
+  "title": "astracode.auth.user-followed.v1",
+  "description": "A new directed follow committed. The recipient is user_id.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "follower_id"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "follower_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "additionalProperties": true
+}

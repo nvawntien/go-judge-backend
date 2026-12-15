@@ -16,6 +16,9 @@ import (
 // EnableModeration transfers group ownership to the existing application lifecycle.
 // No Email, Directory, Digest or Reminder dependency is constructed here.
 func (a *App) EnableModeration(ctx, startupContext context.Context, pool *pgxpool.Pool, assets fs.FS, group sarama.ConsumerGroup) error {
+	return a.EnableInboxEvents(ctx, startupContext, pool, assets, group, false)
+}
+func (a *App) EnableInboxEvents(ctx, startupContext context.Context, pool *pgxpool.Pool, assets fs.FS, group sarama.ConsumerGroup, follow bool) error {
 	if a == nil || !a.Config.Inbox || !a.Config.Realtime || a.workerDone != nil || pool == nil || assets == nil || group == nil {
 		if group != nil {
 			go func() { _ = group.Close() }()
@@ -40,6 +43,9 @@ func (a *App) EnableModeration(ctx, startupContext context.Context, pool *pgxpoo
 		return domain.ErrUnavailable
 	}
 	consumer := kafka.NewModerationConsumer(decoder, postgres.NewModerationStore(pool), wallClock{})
+	if follow {
+		consumer.IncludeFollow()
+	}
 	run, cancel := context.WithCancel(ctx)
 	previousStop := a.stop
 	a.stop = func() {

@@ -274,6 +274,10 @@ function validateNotification(raw: unknown): Notification {
   const ref = raw.reference;
 
   switch (raw.kind) {
+    case 'user_followed':
+      if (Object.keys(ref).length || reasonCategory !== undefined)
+        throw contractError('Unexpected follow details');
+      return { ...base, kind: 'user_followed', reference: {} };
     case 'moderation_approved':
     case 'moderation_changes_requested':
     case 'moderation_rejected': {

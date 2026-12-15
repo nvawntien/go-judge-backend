@@ -1,0 +1,77 @@
+openapi: 3.1.0
+info:
+  title: Profile connections
+  version: 1.0.0
+x-contract-change: NON-BREAKING
+security:
+  - bearer: []
+  - session: []
+paths:
+  /api/v1/me/following/{username}:
+    parameters:
+      - $ref: '#/components/parameters/username'
+    get:
+      operationId: readMyFollowState
+      responses:
+        '200': {$ref: '#/components/responses/edge'}
+        '401': {description: Sign in required}
+        '404': {description: Self or unavailable profile}
+    put:
+      operationId: follow
+      responses:
+        '200': {$ref: '#/components/responses/edge'}
+        '401': {description: Sign in required}
+        '404': {description: Self or unavailable profile}
+    delete:
+      operationId: unfollow
+      responses:
+        '200': {$ref: '#/components/responses/edge'}
+        '401': {description: Sign in required}
+        '404': {description: Self or unavailable profile}
+  /api/v1/users/{username}/connections:
+    get:
+      operationId: listConnections
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/username'
+        - {name: direction, in: query, required: true, schema: {enum: [followers, following]}}
+        - {name: after, in: query, schema: {type: string, maxLength: 100}}
+      responses:
+        '200':
+          description: Public handles in byte order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [usernames]
+                    additionalProperties: false
+                    properties:
+                      usernames: {type: array, maxItems: 20, items: {type: string}}
+                      next: {type: string}
+        '400': {description: Invalid direction or cursor}
+        '404': {description: Unavailable profile}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+    session: {type: apiKey, in: cookie, name: access_token}
+  parameters:
+    username: {in: path, name: username, required: true, schema: {type: string, minLength: 1, maxLength: 100}}
+  responses:
+    edge:
+      description: Current viewer state
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                additionalProperties: false
+                required: [following]
+                properties:
+                  following: {type: boolean}

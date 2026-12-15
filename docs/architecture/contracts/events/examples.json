@@ -658,5 +658,28 @@
         "expires_at": "2026-12-06T02:00:00Z"
       }
     }
+  },
+  {
+    "name": "user-followed",
+    "context": {
+      "origin": "request",
+      "originatingRequestId": "fa9b767f-be10-48e4-9640-000000001211"
+    },
+    "topic": "astracode.auth.events",
+    "key": "fa9b767f-be10-48e4-9640-000000000065",
+    "event": {
+      "specversion": "1.0",
+      "id": "fa9b767f-be10-48e4-9640-000000001210",
+      "source": "astracode/auth-service",
+      "type": "astracode.auth.user-followed.v1",
+      "subject": "fa9b767f-be10-48e4-9640-000000000065",
+      "time": "2026-12-03T03:00:00Z",
+      "datacontenttype": "application/json",
+      "correlationid": "fa9b767f-be10-48e4-9640-000000001211",
+      "data": {
+        "user_id": "fa9b767f-be10-48e4-9640-000000000065",
+        "follower_id": "fa9b767f-be10-48e4-9640-000000001212"
+      }
+    }
   }
 ]
