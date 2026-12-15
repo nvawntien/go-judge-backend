@@ -29,6 +29,7 @@ import (
 	"go-judge-system/services/auth/internal/adapter/outbound/security"
 	minio2 "go-judge-system/services/auth/internal/adapter/outbound/storage/minio"
 	"go-judge-system/services/auth/internal/application/usecase/admin"
+	"go-judge-system/services/auth/internal/application/usecase/analytics"
 	"go-judge-system/services/auth/internal/application/usecase/auth"
 	"go-judge-system/services/auth/internal/application/usecase/membership"
 	"go-judge-system/services/auth/internal/application/usecase/user"
@@ -110,7 +111,14 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	assignRoleHandler := admin2.NewAssignRoleHandler(assignRoleUseCase)
 	adminUsersUseCase := admin.NewAdminUsersUseCase(userRepository, logoutAllIATStore)
 	adminUsersHandler := admin2.NewAdminUsersHandler(adminUsersUseCase)
-	adminHandler := handler.NewAdminHandler(assignRoleHandler, adminUsersHandler)
+	kpiSourceReader, err := postgres.NewKPISourceReader(db)
+	if err != nil {
+		return nil, err
+	}
+	sourceReport := container.ProvideSourceReport(kpiSourceReader)
+	dashboard := analytics.NewDashboard(sourceReport)
+	dashboardHandler := admin2.NewDashboardHandler(dashboard)
+	adminHandler := handler.NewAdminHandler(assignRoleHandler, adminUsersHandler, dashboardHandler)
 	handlerFunc := middleware.NewAuthMiddleware(logoutAllIATStore)
 	registry := metrics.Provide(loggerConfig)
 	membershipRepository := postgres.NewMembershipRepository(db)

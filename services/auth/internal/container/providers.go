@@ -26,7 +26,9 @@ import (
 	"go-judge-system/services/auth/internal/adapter/outbound/persistence/postgres"
 	"go-judge-system/services/auth/internal/adapter/outbound/security"
 	miniostorage "go-judge-system/services/auth/internal/adapter/outbound/storage/minio"
+	"go-judge-system/services/auth/internal/application/port/outbound"
 	adminusecase "go-judge-system/services/auth/internal/application/usecase/admin"
+	"go-judge-system/services/auth/internal/application/usecase/analytics"
 	authusecase "go-judge-system/services/auth/internal/application/usecase/auth"
 	membershipusecase "go-judge-system/services/auth/internal/application/usecase/membership"
 	userusecase "go-judge-system/services/auth/internal/application/usecase/user"
@@ -52,6 +54,11 @@ var InfrastructureProviderSet = wire.NewSet(
 var OutboundProviderSet = wire.NewSet(
 	postgres.NewUserRepository,
 	postgres.NewMembershipRepository,
+	postgres.NewKPISourceReader,
+	wire.Bind(new(outbound.KPISourceReader), new(*postgres.KPISourceReader)),
+	ProvideSourceReport,
+	analytics.NewDashboard,
+	adminhandler.NewDashboardHandler,
 	postgres.NewFollowStore,
 	redis.NewTokenRepository,
 	redis.NewAuthAbuseLimiter,
@@ -130,4 +137,8 @@ func ProvideRouter(a *handler.AuthHandler, u *handler.UserHandler, admin *handle
 		r.RegisterFollow(follow)
 	}
 	return r
+}
+
+func ProvideSourceReport(source outbound.KPISourceReader) *analytics.SourceReport {
+	return analytics.NewSourceReport(source, nil)
 }
