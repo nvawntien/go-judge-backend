@@ -372,6 +372,12 @@ BEGIN
           public.review_prechecks,public.review_decisions,public.review_reservations,public.review_commands,
           public.review_publication_facts,public.outbox_registry_versions,public.outbox_streams,
           public.outbox_facts,public.outbox_publications TO problem_runtime;
+        IF to_regclass('public.review_reference_dispatches') IS NOT NULL THEN
+            -- Schema 14. The existing SELECT grant covers these append-only tables.
+            GRANT INSERT ON public.problem_testcase_revisions,public.reference_solution_revisions,
+                public.problem_review_revisions,public.review_reference_dispatches,
+                public.review_reference_claims TO problem_runtime;
+        END IF;
         GRANT UPDATE(is_hidden) ON public.quizzes TO problem_runtime;
         GRANT UPDATE(draft_revision_id,public_revision_id,current_review_id) ON public.review_contents TO problem_runtime;
         GRANT UPDATE(state,successful_precheck_id,claimed_by,claimed_at) ON public.content_reviews TO problem_runtime;

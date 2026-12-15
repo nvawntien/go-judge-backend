@@ -36,6 +36,21 @@ export type InspectedQuiz = {
   explanation: string;
 };
 
+export type InspectedInterview = Pick<
+  InspectedQuiz,
+  'reviewId' | 'revisionId' | 'credential' | 'canClaim' | 'canDecide'
+> & {
+  title: string;
+  statement: string;
+  input_format: string;
+  output_format: string;
+  difficulty: string;
+  track: string;
+  companies: string[];
+  time_limit: number;
+  memory_limit: number;
+};
+
 export function QuizReviewPanel({
   review,
   onCommitted,
@@ -43,7 +58,7 @@ export function QuizReviewPanel({
   onConflict,
   inspectionCurrent = true,
 }: {
-  review: InspectedQuiz;
+  review: InspectedQuiz | InspectedInterview;
   onCommitted: (action: QuizModerationCommand['action']) => void;
   onDenied: () => void;
   onConflict?: () => void;
@@ -85,7 +100,7 @@ function Review({
   inspectionCurrent,
   credentials,
 }: {
-  review: InspectedQuiz;
+  review: InspectedQuiz | InspectedInterview;
   onCommitted: (action: QuizModerationCommand['action']) => void;
   onDenied: () => void;
   onConflict?: () => void;
@@ -210,25 +225,47 @@ function Review({
       style={{ overflowWrap: 'anywhere' }}
     >
       <h2 id={heading} ref={headingRef} tabIndex={-1}>
-        Submitted Quiz
+        {'statement' in review ? review.title : 'Submitted Quiz'}
       </h2>
-      <p>
-        {review.reviewState} · {review.claimState}
-      </p>
-      <p>
-        Revision <code>{review.revisionId}</code>
-      </p>
-      <p style={{ whiteSpace: 'pre-wrap' }}>{review.question}</p>
-      <ol>
-        {review.options.map((option, i) => (
-          <li key={i} style={{ whiteSpace: 'pre-wrap' }}>
-            {option}
-            {i + 1 === review.correctOption && <strong> — Correct answer</strong>}
-          </li>
-        ))}
-      </ol>
-      <h3>Explanation</h3>
-      <p style={{ whiteSpace: 'pre-wrap' }}>{review.explanation}</p>
+      {'statement' in review ? (
+        <>
+          <p>
+            {review.track} · {review.difficulty} · {review.companies.join(', ')}
+          </p>
+          <p>
+            Revision <code>{review.revisionId}</code> · Reference passed
+          </p>
+          <p>
+            Time limit {review.time_limit} s · Memory limit {review.memory_limit} MB
+          </p>
+          <p style={{ whiteSpace: 'pre-wrap' }}>{review.statement}</p>
+          <h3>Input</h3>
+          <p style={{ whiteSpace: 'pre-wrap' }}>{review.input_format}</p>
+          <h3>Output</h3>
+          <p style={{ whiteSpace: 'pre-wrap' }}>{review.output_format}</p>
+          {!review.canClaim && !review.canDecide && <p>Claimed by another reviewer.</p>}
+        </>
+      ) : (
+        <>
+          <p>
+            {review.reviewState} · {review.claimState}
+          </p>
+          <p>
+            Revision <code>{review.revisionId}</code>
+          </p>
+          <p style={{ whiteSpace: 'pre-wrap' }}>{review.question}</p>
+          <ol>
+            {review.options.map((option, i) => (
+              <li key={i} style={{ whiteSpace: 'pre-wrap' }}>
+                {option}
+                {i + 1 === review.correctOption && <strong> — Correct answer</strong>}
+              </li>
+            ))}
+          </ol>
+          <h3>Explanation</h3>
+          <p style={{ whiteSpace: 'pre-wrap' }}>{review.explanation}</p>
+        </>
+      )}
       {message && <p role="alert">{message}</p>}
       {pending && <p role="status">Submitting moderation command…</p>}
       {committed === 'claim' && <p role="status">Claim confirmed.</p>}

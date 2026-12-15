@@ -1,7 +1,7 @@
 ## 1. Topic content
 - [x] 1.1 Supply four original pilot lessons, quizzes and deterministic exercises with boundary and reference tests.
 - [x] 1.2 Publish through owners and verify personalized access, locked views and lasting credit on each path.
-- [ ] 1.3 Integrate attributed company-tagged exercises with eligibility, review and approved publication.
+- [x] 1.3 Integrate attributed company-tagged exercises with eligibility, review and approved publication.
 
 ## 2. Imports and verification
 - [x] 2.1 Verify pinned source metadata, attribution, format compatibility and testcase digests for DSA and systems content.

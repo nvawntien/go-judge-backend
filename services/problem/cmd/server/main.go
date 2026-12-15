@@ -21,7 +21,9 @@ import (
 	pkglogger "go-judge-system/pkg/logger"
 	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/outbox"
+	"go-judge-system/pkg/schema"
 	privategrpc "go-judge-system/services/problem/internal/adapter/outbound/grpc"
+	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/container"
 
 	"github.com/IBM/sarama"
@@ -50,13 +52,14 @@ type moderationBinding struct {
 }
 
 type problemServer struct {
+	storage  outbound.TestCaseStorage
 	app      *container.App
 	primary  *gorm.DB
 	registry *metrics.Registry
 }
 
-func newProblemServer(app *container.App, primary *gorm.DB, registry *metrics.Registry) *problemServer {
-	return &problemServer{app: app, primary: primary, registry: registry}
+func newProblemServer(app *container.App, primary *gorm.DB, registry *metrics.Registry, storage outbound.TestCaseStorage) *problemServer {
+	return &problemServer{storage: storage, app: app, primary: primary, registry: registry}
 }
 
 func main() {
@@ -180,7 +183,7 @@ func runServer(loadModeration func(*config.Config) (*moderationBinding, error), 
 		return err
 	}
 
-	closePractice, err := server.app.ConfigureLearning(server.primary)
+	closePractice, err := server.app.ConfigureLearning(server.primary, server.storage)
 	if err != nil {
 		return err
 	}
@@ -194,6 +197,9 @@ func runServer(loadModeration func(*config.Config) (*moderationBinding, error), 
 
 func (s *problemServer) run(ctx context.Context, moderation *moderationBinding, configure func(*sarama.Config, config.KafkaConfig) error) (err error) {
 	if moderation == nil {
+		if schema.ProblemRuntimeVersion() == 14 {
+			return errors.New("coding reference requires authenticated moderation")
+		}
 		return s.app.RunContext(ctx)
 	}
 
@@ -284,6 +290,15 @@ func (s *problemServer) run(ctx context.Context, moderation *moderationBinding, 
 	}
 	if err := s.app.Router.RegisterQuizAuthoringRoutes(authoring); err != nil {
 		return err
+	}
+	if schema.ProblemRuntimeVersion() == 14 {
+		coding, err := container.ProvideCodingHandler(s.primary, s.storage, accounts, solves)
+		if err != nil {
+			return err
+		}
+		if err = s.app.Router.RegisterCodingRoutes(coding); err != nil {
+			return err
+		}
 	}
 	if err := s.app.RegisterCommunityProducer(producer); err != nil {
 		return err

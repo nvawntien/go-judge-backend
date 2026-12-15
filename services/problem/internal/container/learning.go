@@ -2,6 +2,9 @@ package container
 
 import (
 	"errors"
+	privatein "go-judge-system/services/problem/internal/adapter/inbound/grpc"
+	"go-judge-system/services/problem/internal/application/port/outbound"
+	"go-judge-system/services/problem/internal/application/usecase/community"
 	"os"
 	"time"
 
@@ -15,7 +18,7 @@ import (
 )
 
 // ConfigureLearning is called once before the HTTP and relay loops start.
-func (a *App) ConfigureLearning(primary *gorm.DB) (func(), error) {
+func (a *App) ConfigureLearning(primary *gorm.DB, storage outbound.TestCaseStorage) (func(), error) {
 	dir := os.Getenv("LEARNING_PRACTICE_TLS_DIR")
 	if dir == "" {
 		return func() {}, nil
@@ -40,11 +43,23 @@ func (a *App) ConfigureLearning(primary *gorm.DB) (func(), error) {
 	}
 	var catalog quiz.Reader = q
 	var grades quiz.ReservationGrades
-	if schema.ProblemRuntimeVersion() == 13 {
+	if schema.ProblemRuntimeVersion() >= 13 {
 		catalog = postgres.NewGradedQuizReader(q)
 		grades = postgres.NewReservationGrades(db)
 	}
-	stop, err := practicehistory.ServeProblem(os.Getenv("LEARNING_HISTORY_LISTEN"), dir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), q.ReadQualifiedQuizFacts, quiz.PracticeCatalog(postgres.NewSubmissionProblemRepository(primary), catalog, grades), quiz.SolvedTags(postgres.NewSolvedTags(primary)))
+	serve := practicehistory.ServeProblem
+	if schema.ProblemRuntimeVersion() == 14 {
+		store, err := postgres.NewCodingCompletions(db)
+		if err != nil || storage == nil {
+			closeSender()
+			return nil, errors.New("reference storage unavailable")
+		}
+		handler := privatein.ReferenceServer{UseCase: community.ReferenceExecution{Store: store, Downloads: storage}}
+		serve = func(addr, dir, identity string, read practicehistory.ReadPage, check practicehistory.Check, tags practicehistory.ReadTags) (func(), error) {
+			return practicehistory.ServeReferences(addr, dir, identity, read, check, tags, os.Getenv("REFERENCE_JUDGE_URI"), handler)
+		}
+	}
+	stop, err := serve(os.Getenv("LEARNING_HISTORY_LISTEN"), dir, os.Getenv("LEARNING_HISTORY_CALLER_URI"), q.ReadQualifiedQuizFacts, quiz.PracticeCatalog(postgres.NewSubmissionProblemRepository(primary), catalog, grades), quiz.SolvedTags(postgres.NewSolvedTags(primary)))
 	if err != nil {
 		closeSender()
 		return nil, err

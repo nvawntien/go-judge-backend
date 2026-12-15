@@ -17,7 +17,8 @@ FORMATS_V6 = FORMATS_V5 + ['application/vnd.astracode.release.v6+json']
 FORMATS_V7 = FORMATS_V6 + ['application/vnd.astracode.release.v7+json']
 FORMATS_V8 = FORMATS_V7 + ['application/vnd.astracode.release.v8+json']
 FORMATS_V9 = FORMATS_V8 + ['application/vnd.astracode.release.v9+json']
-PACKAGE_FORMATS = {1: FORMATS, 2: FORMATS_V3, 3: FORMATS_V4, 4: FORMATS_V5, 5: FORMATS_V6, 6: FORMATS_V7, 7: FORMATS_V8, 8: FORMATS_V9}
+FORMATS_V10 = FORMATS_V9 + ['application/vnd.astracode.release.v10+json']
+PACKAGE_FORMATS = {1: FORMATS, 2: FORMATS_V3, 3: FORMATS_V4, 4: FORMATS_V5, 5: FORMATS_V6, 6: FORMATS_V7, 7: FORMATS_V8, 8: FORMATS_V9, 9: FORMATS_V10}
 APP_MODULES = '''activation activation_client activation_record app_rollout attempt_secret authority bootstrap_fixture configuration drain_work edge_lease host_services kube_rollout local_rpc migration_job node_state permits redis_acl release_catalog runtime_secrets smoke reader_capabilities reader_package reader_install telemetry_storage telemetry_runtime telemetry_retire operator_access observer_proxy'''.split()
 NODE_MODULES = '''node_agent node_state permits configuration telemetry_storage observer_proxy reader_capabilities reader_package reader_install'''.split()
 SQL_FILES = 'bootstrap-host.py bootstrap.sql catalog.sql coordinator.py drain-login.sql fencer-login.sql owner.sql runtime-login.sql'.split()
@@ -90,6 +91,8 @@ def encode(source, read, format=2):
                 raise ValueError('v8 readers missing from package source')
             if format >= 8 and not any(isinstance(n, ast.FunctionDef) and n.name == 'require_v9' for n in tree.body):
                 raise ValueError('v9 readers missing from package source')
+            if format >= 9 and not any(isinstance(n, ast.FunctionDef) and n.name == 'require_v10' for n in tree.body):
+                raise ValueError('v10 readers missing from package source')
     if format == 1:
         for group in ('app','node'):
             unavailable = {Path(name).stem for name in inventory(2)

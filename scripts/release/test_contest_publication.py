@@ -107,6 +107,9 @@ class ContestPublication(unittest.TestCase):
     def test_social_publication(self):
         self.check_practice_publication(8, policy.V8_VERSIONS)
 
+    def test_reference_publication_and_hold(self):
+        self.check_practice_publication(10, policy.V10_VERSIONS)
+
     def test_community_publication_and_hold(self):
         self.check_practice_publication(9, policy.V9_VERSIONS)
 
@@ -124,11 +127,13 @@ class ContestPublication(unittest.TestCase):
                 directories = ["migrations", "migrations-learning"]
                 if profile >= 8 and owner in ("auth", "contest", "notification"):
                     directories.append("migrations-focus" if owner == "contest" else "migrations-social")
-                if profile in (7, 8, 9) and owner in ("problem", "learning"):
+                if profile in (7, 8, 9, 10) and owner in ("problem", "learning"):
                     directories.append("migrations-gamification")
-                if profile in (6, 7, 8, 9) and owner in ("problem", "submission"):
+                if profile in (6, 7, 8, 9, 10) and owner in ("problem", "submission"):
                     directories.append("migrations-premium")
-                if profile == 9 and owner == "notification":
+                if profile == 10 and owner == "problem":
+                    directories.append("migrations-reference")
+                if profile in (9, 10) and owner == "notification":
                     directories.append("migrations-community")
                 for directory in directories:
                     for path in (source / directory).glob("*.sql"):
@@ -156,8 +161,15 @@ class ContestPublication(unittest.TestCase):
             for audience in ("", "me/"):
                 for metric in ("elo", "xp", "solved"):
                     self.assertEqual(f"/api/v1/{audience}leaderboards/{metric}" in gateway, profile >= 8)
-            self.assertEqual("discussion-service" in gateway, profile == 9)
+            self.assertEqual("discussion-service" in gateway, profile >= 9)
+            self.assertEqual("/api/v1/moderation/interview-reviews" in gateway, profile == 10)
             self.assertNotIn("discussion-service", payload["environments"]["s3"]["workloads"])
+            if profile == 10:
+                self.assertEqual(versions, dict(policy.V9_VERSIONS, problem=14))
+                self.assertIn("NEXT_PUBLIC_CODING_REFERENCE=true", plan["website"]["extra_args"])
+                with self.assertRaises(policy.Refused):
+                    policy.envelope(payload, policy.ARTIFACT_V9)
+                return
             if profile == 9:
                 self.assertEqual(versions, dict(policy.V8_VERSIONS, notification=8, discussion=1))
                 self.assertIn("discussion-service", payload["images"])

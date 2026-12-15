@@ -8,6 +8,7 @@ import {
   decideQuizReview,
   sendQuizModerationCommand,
 } from '@/features/quizzes/moderation/commands';
+import { decodeInterviewPage } from '@/features/quizzes/moderation/reads';
 import { deferred, renderReact } from './helpers/react-dom';
 
 const auth = vi.hoisted(() => ({
@@ -189,4 +190,49 @@ it('rejects a mismatched submitted revision and private content in terminal rece
     state: 'decided',
     decisionId: row.quiz_id,
   });
+});
+
+it('binds a verified interview revision to a staff credential and its exact retry', async () => {
+  const row = {
+    review_id: reviewId,
+    revision_id: revisionId,
+    title: 'Interview task',
+    statement: 'Private <img src=x>',
+    input_format: 'n',
+    output_format: 'n + 1',
+    track: 'dsa',
+    difficulty: 'easy',
+    companies: ['Example'],
+    time_limit: 1,
+    memory_limit: 128,
+    can_claim: true,
+    can_decide: false,
+    source: 'secret reference',
+  };
+  const decode = (items: unknown[], next = '') => decodeInterviewPage({ items, next }, auth.token!);
+  expect(() => decode([row, row])).toThrow();
+  expect(() => decode([{ ...row, can_decide: true }])).toThrow();
+  expect(() => decode([row], revisionId)).toThrow();
+  const review = decode([row]).items[0]!;
+  expect(review).not.toHaveProperty('source');
+  const onCommitted = vi.fn();
+  const element = () => createElement(QuizReviewPanel, { review, onCommitted, onDenied: vi.fn() });
+  request
+    .mockRejectedValueOnce(new ApiError('Unknown', 503, 50300))
+    .mockResolvedValueOnce({ review_id: reviewId });
+  const view = await renderReact(element());
+  try {
+    expect(view.container.textContent).toContain('Private <img src=x>');
+    expect(view.container.querySelector('img')).toBeNull();
+    expect(view.container.textContent).not.toContain('secret reference');
+    await act(async () => button(view.container, 'Claim review')!.click());
+    await act(async () => button(view.container, 'Retry same command')!.click());
+    expect(request.mock.calls[0]?.[1]?.body).toEqual(request.mock.calls[1]?.[1]?.body);
+    expect(onCommitted).toHaveBeenCalledExactlyOnceWith('claim');
+    auth.token = {};
+    await view.rerender(element());
+    expect(view.container.textContent).not.toContain('Private');
+  } finally {
+    await view.unmount();
+  }
 });

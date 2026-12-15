@@ -32,3 +32,19 @@ func ProvideQuizAuthoringHandler(db *gorm.DB, accounts outbound.ReviewAccountAut
 	submission := community.NewQuizSubmission(admissions, accounts, solves, policy, lifetime, time.Now)
 	return review.NewQuizAuthoringHandler(community.NewQuizAuthoring(drafts, submission, admissions, postgres.NewCommunityReviewLookup(primary))), nil
 }
+
+func ProvideCodingHandler(db *gorm.DB, storage outbound.TestCaseStorage, accounts outbound.ReviewAccountAuthority, solves outbound.ReviewSolveAuthority) (*review.CodingHandler, error) {
+	hasher, ok := storage.(community.PackageDigest)
+	if db == nil || !ok || accounts == nil || solves == nil {
+		return nil, reviewlifecycle.ErrUnavailable
+	}
+	primary, err := db.DB()
+	if err != nil {
+		return nil, reviewlifecycle.ErrUnavailable
+	}
+	store, err := postgres.NewCodingAdmissions(primary)
+	if err != nil {
+		return nil, err
+	}
+	return &review.CodingHandler{Reader: store, Service: community.CodingAuthoring{Drafts: store, Packages: hasher, Accounts: accounts, Solves: solves, Now: time.Now}}, nil
+}

@@ -117,6 +117,8 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | POST | `/api/v1/admin/users/{user_id}/membership` | auth-service | Required | Admin | None | 3s | Default off; S2 Membership profile |
 | DELETE | `/api/v1/admin/users/{user_id}/membership` | auth-service | Required | Admin | None | 3s | Default off; S2 Membership profile |
 | PUT | `/api/v1/quizzes/{quiz_id}/draft` | problem-service | Required | Authenticated; current Quiz author | None | 3s | Default off; S2 Quiz moderation profile |
+| GET | `/api/v1/moderation/interview-reviews` | problem-service | Required | Moderator or Admin excluding own exercises | after | 5s | Only submitted revisions with a verified reference. |
+| POST | `/api/v1/admin/problems/{problem_id}/reviews` | problem-service | Required | Eligible authenticated current author of a hidden company exercise | None | 15s | Default off. Requires authenticated reference execution and moderation. |
 | POST | `/api/v1/quizzes/{quiz_id}/reviews` | problem-service | Required | Authenticated; current Quiz author and eligible contributor | None | 3s | Default off; S2 Quiz moderation profile |
 | GET | `/api/v1/content-reviews` | problem-service | Required | Moderator/Admin; current moderation access | * | 3s | Default off; S2 Quiz moderation profile |
 | GET | `/api/v1/content-reviews/{review_id}` | problem-service | Required | Moderator/Admin; current moderation access | * | 3s | Default off; S2 Quiz moderation profile |
