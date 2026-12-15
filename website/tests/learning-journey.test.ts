@@ -494,10 +494,34 @@ it('lays out branches in author order and explains an incomplete merge', async (
     }),
   );
   expect(view.container.querySelectorAll('svg[data-journey-connectors] path')).toHaveLength(4);
-  expect(view.container.querySelector('a[data-next="true"]')?.textContent).toContain('In progress');
-  expect(view.container.querySelector('a[href$="/merge"]')).toBeNull();
-  await act(async () => view!.container.querySelector('button')!.click());
+  expect(view.container.querySelector('button[data-next="true"]')?.textContent).toContain(
+    'In progress',
+  );
+  // Nodes never link directly; actions live in the node detail and only for unlocked skills.
+  expect(view.container.querySelector('a[href*="/nodes/"]')).toBeNull();
+  const node = (id: string) =>
+    view!.container.querySelector<HTMLButtonElement>(`[data-journey-node="${id}"]`)!;
+  await act(async () => node('merge').click());
+  expect(node('merge').getAttribute('aria-expanded')).toBe('true');
+  expect(view.container.querySelector('[role="dialog"]')?.getAttribute('id')).toBe(
+    node('merge').getAttribute('aria-controls'),
+  );
   expect(view.container.querySelector('[role="status"]')?.textContent).toContain(
     'Complete Branch B to unlock',
   );
+  expect(view.container.querySelector('a[href$="/merge"]')).toBeNull();
+  await act(async () => node('b').click());
+  expect(node('merge').getAttribute('aria-expanded')).toBe('false');
+  expect(view.container.querySelector('a[href="/library/dsa-start/nodes/b"]')?.textContent).toBe(
+    'Continue',
+  );
+  await act(async () => node('root').click());
+  expect(view.container.querySelector('a[href="/library/dsa-start/nodes/root"]')?.textContent).toBe(
+    'Review',
+  );
+  await act(async () => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  });
+  expect(view.container.querySelector('[role="dialog"]')).toBeNull();
+  expect(document.activeElement).toBe(node('root'));
 });

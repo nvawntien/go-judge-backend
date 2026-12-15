@@ -8,7 +8,7 @@
 .lane {
   position: relative;
   width: 100%;
-  max-width: 560px;
+  max-width: 600px;
   margin-inline: auto;
   visibility: hidden;
 }
@@ -99,7 +99,7 @@
   place-items: center;
   border: 2px solid var(--accent-mid);
   border-radius: 50%;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
   box-shadow: 0 3px 0 var(--border2);
   color: var(--accent-fg);
   transition:
@@ -255,38 +255,181 @@
   color: var(--text2);
 }
 
-/* ---- locked-skill explanation (live region) ---- */
+/* ---- skill detail: contextual popover on desktop, bottom sheet on mobile ---- */
+
+.node[data-open] .face {
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 3px 0 var(--border2);
+}
 
 .popover {
   position: absolute;
-  z-index: 5;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.popover[data-open] {
-  width: 264px;
-  height: auto;
-  padding: 12px 14px;
-  overflow: visible;
-  border: 1px solid var(--border);
+  z-index: 6;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border2);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
-  clip-path: none;
+  transform-origin: top center;
   animation: acPopIn var(--dur-pop) var(--ease-out);
 }
 
-.reason {
+.popHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.popType {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-fg);
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 18px;
+}
+
+.popover[data-state='Completed'] .popType {
+  color: var(--success);
+}
+
+.popover[data-state='Locked'] .popType {
+  color: var(--text2);
+}
+
+.popClose {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  margin: -6px -6px -6px 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease;
+}
+
+.popClose:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.popTitle {
   margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+
+.checklist {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   color: var(--text2);
   font-size: 13px;
   line-height: 20px;
 }
 
-.reason strong {
+.checklist li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+}
+
+.checklist li[data-ok] {
   color: var(--text);
-  font-weight: 600;
+}
+
+.checklist li[data-ok] > svg {
+  color: var(--success);
+}
+
+.checklist small {
+  grid-column: 2;
+  color: var(--text3);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.popMeta {
+  margin: 0;
+  color: var(--text3);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.popAction {
+  width: 100%;
+  min-height: 40px;
+}
+
+.reason {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.reason > svg {
+  margin-top: 2px;
+}
+
+@media (max-width: 639.98px) {
+  .popover {
+    position: fixed;
+    z-index: 60;
+    inset: auto 0 0 0 !important;
+    width: auto !important;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    animation: acSheetUp var(--dur-drawer) var(--ease-out);
+  }
+
+  .popover::before {
+    justify-self: center;
+    width: 36px;
+    height: 4px;
+    margin: -8px 0 0;
+    border-radius: 2px;
+    background: var(--border2);
+    content: '';
+  }
+
+  .popAction {
+    min-height: 48px;
+  }
+}
+
+@keyframes acSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover,
+  .edge[data-replay],
+  .disc[data-fresh] .face,
+  .disc[data-reveal] {
+    animation: none;
+  }
 }

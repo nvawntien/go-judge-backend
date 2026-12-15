@@ -16,6 +16,7 @@ import {
 } from './api';
 import {
   Breadcrumb,
+  HeaderStats,
   LoadingPane,
   NextStep,
   ReadingView,
@@ -42,6 +43,7 @@ export function LearningJourney({ id, nodeId }: View) {
         <PageHeading
           title="Astra Journey"
           subtitle="Follow a roadmap skill by skill — reading, practice and quizzes in one path."
+          actions={user && !loading ? <HeaderStats userId={user.id} /> : undefined}
         />
       )}
       {loading ? (

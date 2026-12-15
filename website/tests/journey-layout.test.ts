@@ -75,10 +75,13 @@ it('routes an edge that skips a level through the lane edge', () => {
 });
 
 it('stops the edge into the current node above its Start/Continue bubble', () => {
-  const plain = layoutJourney(rows, 560, false).edges.find((edge) => edge.to === 'merge')!;
-  const current = layoutJourney(rows, 560, false, 'merge').edges.find(
-    (edge) => edge.to === 'merge',
-  )!;
-  const endY = (d: string) => Number(d.trim().split(' ').at(-1));
-  expect(endY(current.d)).toBeLessThan(endY(plain.d));
+  const gap = (current?: string) => {
+    const layout = layoutJourney(rows, 560, false, current);
+    const edge = layout.edges.find((item) => item.to === 'merge')!;
+    const node = layout.nodes.find((item) => item.id === 'merge')!;
+    const endY = Number(edge.d.trim().split(' ').at(-1));
+    return node.y - node.size / 2 - endY;
+  };
+  // The current node's row also moves down to make room, so compare clearance, not absolute Y.
+  expect(gap('merge')).toBeGreaterThanOrEqual(gap() + 30);
 });

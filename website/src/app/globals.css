@@ -786,16 +786,16 @@ p {
 .ac-problem-panel-content { padding: 14px 22px 28px; }
 .ac-problem-statement-header { margin: -14px -22px 12px; padding: 8px 22px; }
 .ac-statement-section-heading {
-  margin: 22px 0 9px;
+  margin: 24px 0 8px;
   color: var(--text);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: -0.01em;
-  line-height: 1.3;
+  line-height: 22px;
 }
-.ac-statement-paragraph { max-width: 70ch; margin: 0 0 13px; font-size: 13.5px; line-height: 1.65; }
-.ac-rich-text-heading { max-width: 70ch; margin: 18px 0 8px; color: var(--text); font-size: 13px; font-weight: 650; line-height: 1.4; }
-.ac-problem-constraints { max-width: 70ch; margin: 0 0 20px; padding-left: 20px; font-size: 12px; line-height: 1.85; color: var(--text2); }
+.ac-statement-paragraph { max-width: 72ch; margin: 0 0 14px; font-size: 15px; line-height: 24px; }
+.ac-rich-text-heading { max-width: 72ch; margin: 20px 0 8px; color: var(--text); font-size: 14px; font-weight: 600; line-height: 20px; }
+.ac-problem-constraints { max-width: 72ch; margin: 0 0 20px; padding-left: 20px; font-size: 13px; line-height: 22px; color: var(--text2); }
 .ac-problem-constraints li { margin-bottom: 2px; }
 .ac-problem-examples { margin: 0 0 18px; }
 .ac-problem-example { padding: 14px 0; border-bottom: 1px solid var(--border); }

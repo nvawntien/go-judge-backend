@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '@/components/ui';
-import type { NodeSummary, Roadmap } from './api';
+import type { LearningNode, NodeSummary, Roadmap } from './api';
 import { layoutJourney, type JourneyNodeLayout } from './journeyLayout';
 import styles from './Journey.module.css';
 
@@ -31,7 +31,18 @@ export function levels(nodes: Skill[]) {
   return rows;
 }
 
-const MAX_LANE = 560;
+/** Display state of a skill, read 1:1 from the roadmap payload. Nothing is unlocked client-side. */
+export type SkillStatus = 'Completed' | 'In progress' | 'Available' | 'Locked';
+export function skillStatus(node: NodeSummary, access: Roadmap['access']): SkillStatus {
+  if (node.complete) return 'Completed';
+  if (node.locked || !node.eligible || access !== 'full') return 'Locked';
+  return node.reading_done || node.solved_practice ? 'In progress' : 'Available';
+}
+
+export const skillHref = (roadmapId: string, nodeId: string) =>
+  `/library/${encodeURIComponent(roadmapId)}/nodes/${encodeURIComponent(nodeId)}`;
+
+const MAX_LANE = 600;
 const COMPACT_BELOW = 480;
 
 function readSeen(roadmapId: string): string[] | null {
@@ -52,6 +63,11 @@ function writeSeen(roadmapId: string, ids: string[]) {
   }
 }
 
+function activity(node: NodeSummary) {
+  if (!node.total_practice) return 'Reading';
+  return `Reading + ${node.total_practice} practice`;
+}
+
 export function SkillTree(
   props: { roadmap: Roadmap } | { draft: Skill[]; onSelect: (index: number) => void },
 ) {
@@ -59,6 +75,8 @@ export function SkillTree(
   const roadmap = 'roadmap' in props ? props.roadmap : null;
   const skills = 'draft' in props ? props.draft : props.roadmap.nodes;
   const rows = useMemo(() => levels(skills), [skills]);
+  const popoverId = useId();
+  const returnFocus = useRef<string>('');
 
   const [laneEl, setLaneEl] = useState<HTMLDivElement | null>(null);
   const [lane, setLane] = useState(MAX_LANE);
@@ -99,13 +117,17 @@ export function SkillTree(
 
   useEffect(() => {
     if (!selected) return;
+    const close = (restore: boolean) => {
+      if (restore) returnFocus.current = selected;
+      setSelected('');
+    };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSelected('');
+      if (event.key === 'Escape') close(true);
     };
     const onPointer = (event: PointerEvent) => {
       const target = event.target as Element | null;
       if (target?.closest('[data-journey-node], [data-journey-popover]')) return;
-      setSelected('');
+      close(false);
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);
@@ -114,6 +136,15 @@ export function SkillTree(
       document.removeEventListener('pointerdown', onPointer);
     };
   }, [selected]);
+
+  // Escape returns focus to the node that opened the detail.
+  useEffect(() => {
+    if (selected || !returnFocus.current || !laneEl) return;
+    const id = returnFocus.current;
+    returnFocus.current = '';
+    // Learning IDs are restricted to [A-Za-z0-9_-] by the API parser, so they are selector-safe.
+    laneEl.querySelector<HTMLElement>(`[data-journey-node="${id}"]`)?.focus();
+  }, [selected, laneEl]);
 
   if (!rows)
     return (
@@ -126,16 +157,18 @@ export function SkillTree(
 
   const compact = lane < COMPACT_BELOW;
   const layout = layoutJourney(rows, lane, compact, roadmap?.next?.id);
-  const states = new Map(roadmap?.nodes.map((n) => [n.id, n]));
+  const states = new Map<string, LearningNode>(roadmap?.nodes.map((n) => [n.id, n]));
   const byId = new Map(skills.map((n) => [n.id, n]));
-  const active = skills.find((n) => n.id === selected);
   const title = (id: string) => byId.get(id)?.title || id;
-  const remaining = active?.prerequisites.filter((id) => !states.get(id)?.complete) ?? [];
   const activeLayout = layout.nodes.find((node) => node.id === selected);
-  const popoverLeft = activeLayout ? Math.max(0, Math.min(lane - 264, activeLayout.x - 132)) : 0;
-  const popoverTop = activeLayout
-    ? activeLayout.y + activeLayout.size / 2 + (activeLayout.side === 'below' ? 64 : 14)
+  const popoverWidth = Math.min(300, lane - 8);
+  const popoverLeft = activeLayout
+    ? Math.max(0, Math.min(lane - popoverWidth, activeLayout.x - popoverWidth / 2))
     : 0;
+  const popoverTop = activeLayout
+    ? activeLayout.y + activeLayout.size / 2 + (activeLayout.side === 'below' ? 60 : 14)
+    : 0;
+  const extra = activeLayout ? Math.max(0, popoverTop + 260 - layout.height) : 0;
 
   return (
     <section aria-label={roadmap ? 'Skill tree' : 'Roadmap preview'} className={styles.tree}>
@@ -143,7 +176,7 @@ export function SkillTree(
         className={styles.lane}
         ref={setLaneEl}
         data-measured={measured || undefined}
-        style={{ height: layout.height }}
+        style={{ height: layout.height + extra }}
       >
         <svg
           data-journey-connectors
@@ -173,16 +206,8 @@ export function SkillTree(
           {layout.nodes.map((pos) => {
             const n = byId.get(pos.id)!;
             const state = states.get(n.id);
-            const locked = state && (state.locked || !state.eligible || roadmap?.access !== 'full');
-            const status = !state
-              ? 'Preview'
-              : state.complete
-                ? 'Completed'
-                : locked
-                  ? 'Locked'
-                  : state.reading_done || state.solved_practice
-                    ? 'In progress'
-                    : 'Available';
+            const status: SkillStatus | 'Preview' =
+              state && roadmap ? skillStatus(state, roadmap.access) : 'Preview';
             const recommended = roadmap?.next?.id === n.id;
             const progress =
               state && status === 'In progress'
@@ -215,104 +240,197 @@ export function SkillTree(
                 ? 'Continue'
                 : 'Start'
               : null;
-            const content = (
-              <>
-                <span
-                  className={styles.disc}
-                  data-state={status}
-                  data-next={recommended}
-                  data-final={pos.final || undefined}
-                  data-progress={progress !== null || undefined}
-                  data-fresh={(status === 'Completed' && fresh.has(n.id)) || undefined}
-                  data-reveal={(recommended && fresh.size > 0) || undefined}
-                  style={
-                    progress !== null
-                      ? ({ '--p': `${progress}%` } as React.CSSProperties)
-                      : undefined
-                  }
-                >
-                  <span className={styles.face}>
-                    <NodeIcon pos={pos} status={status} practice={state?.total_practice ?? 0} />
-                  </span>
-                </span>
-                {bubble && (
-                  <span className={styles.bubble} aria-hidden="true">
-                    {bubble}
-                  </span>
-                )}
-                <span
-                  className={styles.label}
-                  data-side={pos.side}
-                  style={{ maxWidth: labelWidth(pos, lane) }}
-                >
-                  <strong className={styles.title}>{n.title || n.id}</strong>
-                  <small className={styles.meta}>
-                    {status} · {detail}
-                  </small>
-                  <span className="ac-visually-hidden">{requires}</span>
-                </span>
-              </>
-            );
-            const attrs = {
-              className: styles.node,
-              'data-journey-node': true,
-              'data-state': status,
-              'data-next': recommended,
-              title: requires,
-            };
+            const open = selected === n.id;
             return (
               <li
                 className={styles.item}
                 key={n.id}
                 style={{ left: pos.x, top: pos.y, width: pos.size, height: pos.size }}
               >
-                {roadmap && !locked ? (
-                  <Link
-                    {...attrs}
-                    href={`/library/${encodeURIComponent(roadmap.id)}/nodes/${encodeURIComponent(n.id)}`}
+                <button
+                  type="button"
+                  className={styles.node}
+                  data-journey-node={n.id}
+                  data-state={status}
+                  data-next={recommended}
+                  data-open={open || undefined}
+                  aria-expanded={roadmap ? open : undefined}
+                  aria-controls={roadmap && open ? popoverId : undefined}
+                  title={requires}
+                  onClick={() =>
+                    'onSelect' in props
+                      ? props.onSelect(skills.indexOf(n))
+                      : setSelected(open ? '' : n.id)
+                  }
+                >
+                  <span
+                    className={styles.disc}
+                    data-state={status}
+                    data-next={recommended}
+                    data-final={pos.final || undefined}
+                    data-progress={progress !== null || undefined}
+                    data-fresh={(status === 'Completed' && fresh.has(n.id)) || undefined}
+                    data-reveal={(recommended && fresh.size > 0) || undefined}
+                    style={progress !== null ? ({ '--p': `${progress}%` } as CSSProperties) : undefined}
                   >
-                    {content}
-                  </Link>
-                ) : (
-                  <button
-                    {...attrs}
-                    type="button"
-                    aria-expanded={roadmap ? selected === n.id : undefined}
-                    onClick={() =>
-                      'onSelect' in props
-                        ? props.onSelect(skills.indexOf(n))
-                        : setSelected(selected === n.id ? '' : n.id)
-                    }
+                    <span className={styles.face}>
+                      <NodeIcon pos={pos} status={status} node={state} />
+                    </span>
+                  </span>
+                  {bubble && (
+                    <span className={styles.bubble} aria-hidden="true">
+                      {bubble}
+                    </span>
+                  )}
+                  <span
+                    className={styles.label}
+                    data-side={pos.side}
+                    style={{ maxWidth: labelWidth(pos, lane) }}
                   >
-                    {content}
-                  </button>
-                )}
+                    <strong className={styles.title}>{n.title || n.id}</strong>
+                    <small className={styles.meta}>
+                      {status} · {detail}
+                    </small>
+                    <span className="ac-visually-hidden">{requires}</span>
+                  </span>
+                </button>
               </li>
             );
           })}
         </ol>
 
-        <div
-          role="status"
-          aria-live="polite"
-          className={styles.popover}
-          data-journey-popover
-          data-open={active ? true : undefined}
-          style={active ? { left: popoverLeft, top: popoverTop } : undefined}
-        >
-          {active && (
-            <p className={styles.reason}>
-              <strong>{active.title}</strong> ·{' '}
-              {roadmap?.access !== 'full'
-                ? 'Membership required.'
-                : remaining.length
-                  ? 'Complete ' + remaining.map(title).join(', ') + ' to unlock this skill.'
-                  : 'This skill is currently unavailable.'}
-            </p>
-          )}
-        </div>
+        {roadmap && activeLayout && (
+          <SkillDetail
+            id={popoverId}
+            roadmap={roadmap}
+            node={states.get(activeLayout.id)!}
+            final={activeLayout.final}
+            title={title}
+            style={{ left: popoverLeft, top: popoverTop, width: popoverWidth }}
+            onClose={() => {
+              returnFocus.current = activeLayout.id;
+              setSelected('');
+            }}
+          />
+        )}
       </div>
     </section>
+  );
+}
+
+function SkillDetail({
+  id,
+  roadmap,
+  node,
+  final,
+  title,
+  style,
+  onClose,
+}: {
+  id: string;
+  roadmap: Roadmap;
+  node: LearningNode;
+  final: boolean;
+  title: (id: string) => string;
+  style: CSSProperties;
+  onClose: () => void;
+}) {
+  const status = skillStatus(node, roadmap.access);
+  const headingId = `${id}-title`;
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    panel.current?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  }, [node.id]);
+  const remaining = node.prerequisites.filter(
+    (p) => !roadmap.nodes.find((n) => n.id === p)?.complete,
+  );
+  const quizzes = node.content?.practice.filter((p) => p.kind === 'quiz').length ?? 0;
+  const problems = node.content ? node.content.practice.length - quizzes : 0;
+  const action =
+    status === 'Locked'
+      ? null
+      : status === 'Completed'
+        ? 'Review'
+        : status === 'In progress'
+          ? 'Continue'
+          : 'Start';
+  return (
+    <div
+      ref={panel}
+      id={id}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={headingId}
+      className={styles.popover}
+      data-journey-popover
+      data-state={status}
+      style={style}
+    >
+      <div className={styles.popHead}>
+        <span className={styles.popType}>
+          {final ? <Icon.Trophy size={14} /> : node.total_practice ? <Icon.Code size={14} /> : <Icon.BookOpen size={14} />}
+          {final ? 'Final skill · ' : ''}
+          {activity(node)}
+        </span>
+        <button type="button" className={styles.popClose} onClick={onClose} aria-label="Close skill details">
+          <Icon.X size={16} />
+        </button>
+      </div>
+      <h3 id={headingId} className={styles.popTitle}>
+        {node.title || node.id}
+      </h3>
+      <ul className={styles.checklist} aria-label="Skill requirements">
+        <li data-ok={node.reading_done || undefined}>
+          {node.reading_done ? <Icon.Check size={14} /> : <Icon.BookOpen size={14} />}
+          {node.reading_done ? 'Reading done' : 'Reading not done'}
+        </li>
+        {node.total_practice > 0 && (
+          <li data-ok={node.solved_practice >= node.total_practice || undefined}>
+            {node.solved_practice >= node.total_practice ? <Icon.Check size={14} /> : <Icon.Code size={14} />}
+            <span className="ac-tabular">
+              Practice {node.solved_practice} / {node.total_practice} solved
+            </span>
+            {(problems > 0 || quizzes > 0) && (
+              <small>
+                {[problems && `${problems} problem${problems === 1 ? '' : 's'}`, quizzes && `${quizzes} quiz${quizzes === 1 ? '' : 'zes'}`]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </small>
+            )}
+          </li>
+        )}
+      </ul>
+      {status === 'Locked' ? (
+        <p className={styles.reason} role="status">
+          <Icon.Lock size={14} />
+          <span>
+            {roadmap.access !== 'full' ? (
+              <>
+                Membership required. <Link href="/membership">View membership</Link>
+              </>
+            ) : remaining.length ? (
+              'Complete ' + remaining.map(title).join(', ') + ' to unlock this skill.'
+            ) : (
+              'This skill is currently unavailable.'
+            )}
+          </span>
+        </p>
+      ) : (
+        <>
+          {node.prerequisites.length > 0 && (
+            <p className={styles.popMeta}>Builds on {node.prerequisites.map(title).join(', ')}</p>
+          )}
+          <Link
+            className={`ac-button ${action === 'Review' ? 'ac-button-secondary' : 'ac-button-primary'} ${styles.popAction}`}
+            href={skillHref(roadmap.id, node.id)}
+          >
+            {action}
+            {action !== 'Review' && <Icon.ArrowRight size={16} />}
+          </Link>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -326,15 +444,15 @@ function labelWidth(pos: JourneyNodeLayout, lane: number) {
 function NodeIcon({
   pos,
   status,
-  practice,
+  node,
 }: {
   pos: JourneyNodeLayout;
   status: string;
-  practice: number;
+  node?: NodeSummary;
 }) {
-  const size = pos.final ? 28 : pos.size < 56 ? 20 : 24;
-  if (status === 'Locked') return <Icon.Lock size={size} />;
-  if (pos.final) return <Icon.Trophy size={size} />;
+  const size = pos.final ? 30 : pos.size < 56 ? 20 : 24;
+  if (status === 'Locked') return <Icon.Lock size={size - 2} />;
   if (status === 'Completed') return <Icon.Check size={size} />;
-  return practice > 0 ? <Icon.Code size={size} /> : <Icon.BookOpen size={size} />;
+  if (pos.final) return <Icon.Trophy size={size} />;
+  return node?.total_practice ? <Icon.Code size={size} /> : <Icon.BookOpen size={size} />;
 }

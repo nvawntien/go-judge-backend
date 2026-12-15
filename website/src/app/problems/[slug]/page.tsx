@@ -529,11 +529,11 @@ export default function WorkspacePage() {
         flexDirection: 'column',
       }}
     >
-      <Header />
+      <Header variant="focus" />
 
       <main
         style={{
-          height: 'calc(100vh - 57px)',
+          height: 'calc(100dvh - var(--focus-header-height))',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',

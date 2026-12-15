@@ -7,7 +7,8 @@ import { EmptyState, Icon } from '@/components/ui';
 import { problemApi } from '@/lib/api';
 import type { Me } from '@/lib/types';
 import type { LearningNode, NodeSummary, Roadmap } from './api';
-import { SkillTree, levels } from './SkillTree';
+import { SkillTree, levels, skillStatus } from './SkillTree';
+import { useAchievements } from './useAchievements';
 import styles from './JourneyViews.module.css';
 
 /* Presentation for Astra Journey. Every state shown here is read from the roadmap payload;
@@ -23,14 +24,6 @@ const TRACKS: { track: Roadmap['track']; label: string }[] = [
 ];
 const trackLabel = (track: Roadmap['track']) =>
   TRACKS.find((item) => item.track === track)?.label ?? track;
-
-type Status = 'Completed' | 'Locked' | 'In progress' | 'Available';
-
-function skillStatus(node: NodeSummary, access: Roadmap['access']): Status {
-  if (node.complete) return 'Completed';
-  if (node.locked || !node.eligible || access !== 'full') return 'Locked';
-  return node.reading_done || node.solved_practice ? 'In progress' : 'Available';
-}
 
 /** Nodes in the same level order the path uses (falls back to authored order if levels are invalid). */
 function orderedNodes(roadmap: Roadmap): LearningNode[] {
@@ -65,14 +58,14 @@ function Mini({ roadmap }: { roadmap: Roadmap }) {
   const rows = levels(roadmap.nodes);
   if (!rows || rows.length === 0) return null;
   const tallest = Math.max(...rows.map((row) => row.length));
-  const gx = 22;
-  const gy = 16;
-  const width = (rows.length - 1) * gx + 12;
-  const height = (tallest - 1) * gy + 12;
+  const gx = Math.max(12, Math.min(30, 150 / Math.max(1, rows.length - 1)));
+  const gy = 22;
+  const width = (rows.length - 1) * gx + 16;
+  const height = (tallest - 1) * gy + 16;
   const point = new Map<string, { x: number; y: number }>();
   rows.forEach((row, col) =>
     row.forEach((node, i) =>
-      point.set(node.id, { x: 6 + col * gx, y: height / 2 + (i - (row.length - 1) / 2) * gy }),
+      point.set(node.id, { x: 8 + col * gx, y: height / 2 + (i - (row.length - 1) / 2) * gy }),
     ),
   );
   return (
@@ -100,7 +93,7 @@ function Mini({ roadmap }: { roadmap: Roadmap }) {
             key={node.id}
             cx={p.x}
             cy={p.y}
-            r={4.5}
+            r={rows.length > 8 ? 4.5 : 6}
             data-state={roadmap.next?.id === node.id ? 'Current' : status}
           />
         );
@@ -148,13 +141,21 @@ export function SkillMap({ items }: { items: Roadmap[] }) {
 
 function RoadmapRow({ item }: { item: Roadmap }) {
   const finished = item.total > 0 && item.completed === item.total;
+  const pct = item.total > 0 ? Math.round((item.completed / item.total) * 100) : 0;
   return (
-    <article className={styles.row}>
-      <Ring value={item.completed} total={item.total} />
+    <article className={styles.row} data-access={item.access}>
+      <div className={styles.map} aria-hidden="true">
+        <Mini roadmap={item} />
+      </div>
       <div className={styles.rowMain}>
         <h3 className={styles.rowTitle}>
           <Link href={roadmapHref(item.id)}>{item.title}</Link>
           {item.followed && <span className={styles.chip}>Following</span>}
+          {item.access !== 'full' && (
+            <span className={styles.chip} data-kind="premium">
+              <Icon.Gem size={12} /> Premium
+            </span>
+          )}
         </h3>
         <p className={styles.rowMeta}>
           <span className="ac-tabular">
@@ -163,7 +164,6 @@ function RoadmapRow({ item }: { item: Roadmap }) {
           {' · '}
           <span className="ac-tabular">{practiceCount(item)} practice activities</span>
         </p>
-        <Mini roadmap={item} />
         {item.access !== 'full' && (
           <p className={styles.notice}>
             <Icon.Lock size={14} /> Membership required for full access.{' '}
@@ -172,6 +172,12 @@ function RoadmapRow({ item }: { item: Roadmap }) {
         )}
       </div>
       <div className={styles.rowAction}>
+        {item.total > 0 && (
+          <span className={styles.rowPct}>
+            <Ring value={item.completed} total={item.total} size={40} />
+            <span className="ac-tabular">{pct}%</span>
+          </span>
+        )}
         {item.next && (
           <Link className="ac-button ac-button-primary" href={nodeHref(item.id, item.next.id)}>
             Continue: {item.next.title}
@@ -184,6 +190,60 @@ function RoadmapRow({ item }: { item: Roadmap }) {
         )}
       </div>
     </article>
+  );
+}
+
+/* -------------------------------------------------- learner achievements */
+
+/** Authoritative XP, level and streak (learner achievements contract). Never derived here. */
+export function HeaderStats({ userId }: { userId: string }) {
+  return (
+    <div className={styles.headStats}>
+      <LearnerStats key={userId} />
+    </div>
+  );
+}
+
+export function LearnerStats({ variant = 'card' }: { variant?: 'card' | 'inline' }) {
+  const state = useAchievements(true);
+  if (state.status === 'idle') return null;
+  if (state.status === 'error')
+    return (
+      <p className={styles.statsError} role="status">
+        XP and streak are unavailable right now.
+      </p>
+    );
+  const data = state.status === 'ready' ? state.data : null;
+  const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
+  return (
+    <dl
+      className={styles.stats}
+      data-variant={variant}
+      aria-label="Learning achievements"
+      aria-busy={!data || undefined}
+    >
+      <div>
+        <dt>Level</dt>
+        <dd className="ac-tabular">{data ? data.level : '—'}</dd>
+      </div>
+      <div>
+        <dt>
+          <Icon.Zap size={14} /> XP
+        </dt>
+        <dd className="ac-tabular">{data ? data.xp.toLocaleString() : '—'}</dd>
+      </div>
+      <div data-streak={data && data.current_streak > 0 ? true : undefined}>
+        <dt>
+          <Icon.Flame size={14} /> Streak
+        </dt>
+        <dd className="ac-tabular">
+          {data ? days(data.current_streak) : '—'}
+          {data && data.longest_streak > 0 && (
+            <small>Best {days(data.longest_streak)}</small>
+          )}
+        </dd>
+      </div>
+    </dl>
   );
 }
 
@@ -260,30 +320,54 @@ export function RoadmapView({
 }) {
   const next = roadmap.next;
   const finished = roadmap.total > 0 && roadmap.completed === roadmap.total;
+  const pct = roadmap.total > 0 ? Math.round((roadmap.completed / roadmap.total) * 100) : 0;
   return (
     <div className={styles.roadmap}>
-      <header className={styles.banner}>
-        <span className="ac-eyebrow">{trackLabel(roadmap.track)}</span>
-        <h2 className={styles.bannerTitle}>{roadmap.title}</h2>
-        <div className={styles.bannerProgress}>
-          <progress
-            aria-label="Roadmap progress"
-            className={styles.bar}
-            value={roadmap.completed}
-            max={roadmap.total || 1}
-          />
-          <span className="ac-tabular">
-            {roadmap.completed} of {roadmap.total} skills complete
-          </span>
-        </div>
-      </header>
-
       <div className={styles.cols}>
         <div className={styles.path}>
+      <header className={styles.unit}>
+        <div className={styles.unitCopy}>
+          <span className={styles.unitEyebrow}>{trackLabel(roadmap.track)}</span>
+          <h2 className={styles.unitTitle}>{roadmap.title}</h2>
+          <div className={styles.bannerProgress}>
+            <progress
+              aria-label="Roadmap progress"
+              className={styles.bar}
+              value={roadmap.completed}
+              max={roadmap.total || 1}
+            />
+            <span className="ac-tabular">
+              {roadmap.completed} of {roadmap.total} skills complete
+              <span className={styles.pct}> · {pct}%</span>
+            </span>
+          </div>
+        </div>
+        {next ? (
+          <Link className={`ac-button ac-button-primary ${styles.unitAction}`} href={nodeHref(roadmap.id, next.id)}>
+            <span className={styles.actionLong}>
+              {next.reading_done || next.solved_practice ? 'Continue' : 'Start'}: {next.title}
+            </span>
+            <span className={styles.actionShort} aria-hidden="true">
+              {next.reading_done || next.solved_practice ? 'Continue' : 'Start'}
+            </span>
+            <Icon.ArrowRight size={16} />
+          </Link>
+        ) : finished ? (
+          <span className={styles.done}>
+            <Icon.Check size={16} /> All skills complete
+          </span>
+        ) : null}
+      </header>
           <SkillTree roadmap={roadmap} />
         </div>
 
         <aside className={styles.rail} aria-label="Journey summary">
+          {user && (
+            <section className={styles.card}>
+              <h3 className={styles.cardTitle}>Your momentum</h3>
+              <LearnerStats key={user.id} />
+            </section>
+          )}
           <section className={styles.card}>
             <div className={styles.cardHead}>
               <Ring value={roadmap.completed} total={roadmap.total} size={48} />
@@ -303,25 +387,12 @@ export function RoadmapView({
             />
           </section>
 
-          <section className={`${styles.card} ${styles.upNext}`}>
-            <h3 className={styles.cardTitle}>Up next</h3>
-            {next ? (
-              <>
-                <p className={styles.cardText}>
-                  {next.total_practice > 0
-                    ? `Reading + ${next.total_practice} practice ${next.total_practice === 1 ? 'activity' : 'activities'}`
-                    : 'Reading'}
-                </p>
-                <Link className="ac-button ac-button-primary" href={nodeHref(roadmap.id, next.id)}>
-                  Continue: {next.title}
-                </Link>
-              </>
-            ) : finished ? (
-              <p className={styles.cardText}>All skills complete.</p>
-            ) : (
+          {!next && !finished && (
+            <section className={styles.card}>
+              <h3 className={styles.cardTitle}>Up next</h3>
               <p className={styles.cardText}>No skill is available to start right now.</p>
-            )}
-          </section>
+            </section>
+          )}
 
           {roadmap.access !== 'full' && (
             <section className={`${styles.card} ${styles.notice}`}>
@@ -338,14 +409,6 @@ export function RoadmapView({
           </section>
         </aside>
       </div>
-
-      {next && (
-        <div className={styles.dock}>
-          <Link className="ac-button ac-button-primary" href={nodeHref(roadmap.id, next.id)}>
-            Continue: {next.title}
-          </Link>
-        </div>
-      )}
     </div>
   );
 }
@@ -712,15 +775,50 @@ function Strip({ roadmap }: { roadmap: Roadmap }) {
 export function NextStep({ items }: { items: Roadmap[] }) {
   if (items.length === 0) {
     return (
-      <EmptyState
-        title="No followed roadmaps"
-        description="Follow a roadmap in the Library to continue here."
-        action={
-          <Link className="ac-button ac-button-secondary" href="/library">
-            Browse Library
-          </Link>
-        }
-      />
+      <section className={styles.onboard} aria-labelledby="onboard-title">
+        <div>
+          <span className="ac-eyebrow">Astra Journey</span>
+          <h3 id="onboard-title" className={styles.heroTitle}>
+            No followed roadmaps yet
+          </h3>
+          <p className={styles.cardText}>Three ways to begin. Your progress appears here as you go.</p>
+        </div>
+        <ol className={styles.steps}>
+          <li>
+            <Link href="/library">
+              <span className={styles.stepIcon} aria-hidden="true">
+                <Icon.Route size={18} />
+              </span>
+              <span>
+                <strong>Follow a roadmap</strong>
+                <small>Pick a skill path in the Library</small>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/problems">
+              <span className={styles.stepIcon} aria-hidden="true">
+                <Icon.Code size={18} />
+              </span>
+              <span>
+                <strong>Solve a first problem</strong>
+                <small>Run tests, then submit to the judge</small>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/contests">
+              <span className={styles.stepIcon} aria-hidden="true">
+                <Icon.Trophy size={18} />
+              </span>
+              <span>
+                <strong>Join a contest</strong>
+                <small>Register for an upcoming round</small>
+              </span>
+            </Link>
+          </li>
+        </ol>
+      </section>
     );
   }
   const primary = items.find((item) => item.next) ?? items[0];
@@ -729,44 +827,56 @@ export function NextStep({ items }: { items: Roadmap[] }) {
   return (
     <div className={styles.nextStep}>
       <article className={styles.hero}>
-        <span className="ac-eyebrow">Astra Journey · {primary.title}</span>
-        {primary.next ? (
-          <h3 className={styles.heroTitle}>
-            <Link href={nodeHref(primary.id, primary.next.id)}>Continue: {primary.next.title}</Link>
-          </h3>
-        ) : (
-          <h3 className={styles.heroTitle}>{finished ? 'All skills complete' : primary.title}</h3>
-        )}
-        <div className={styles.bannerProgress}>
-          <progress
-            aria-label="Roadmap progress"
-            className={styles.bar}
-            value={primary.completed}
-            max={primary.total || 1}
-          />
-          <span className="ac-tabular">
-            {primary.completed} of {primary.total} skills
-          </span>
-        </div>
-        <Strip roadmap={primary} />
-        {primary.access !== 'full' && (
-          <p className={styles.notice}>
-            <Icon.Lock size={14} /> Membership required for full access.{' '}
-            <Link href="/membership">View membership</Link>
-          </p>
-        )}
-        <div className={styles.heroActions}>
-          {primary.next && (
-            <Link
-              className="ac-button ac-button-primary"
-              href={nodeHref(primary.id, primary.next.id)}
-            >
-              Continue learning <Icon.ArrowRight size={16} />
-            </Link>
+        <div className={styles.heroCopy}>
+          <span className="ac-eyebrow">Continue your journey · {primary.title}</span>
+          {primary.next ? (
+            <h3 className={styles.heroTitle}>
+              <Link href={nodeHref(primary.id, primary.next.id)}>{primary.next.title}</Link>
+            </h3>
+          ) : (
+            <h3 className={styles.heroTitle}>{finished ? 'All skills complete' : primary.title}</h3>
           )}
-          <Link className="ac-button ac-button-secondary" href={roadmapHref(primary.id)}>
-            View journey
-          </Link>
+          {primary.next && (
+            <p className={styles.cardText}>
+              {primary.next.total_practice > 0
+                ? `Reading + ${primary.next.total_practice} practice`
+                : 'Reading'}
+              {primary.next.reading_done ? ' · reading done' : ''}
+            </p>
+          )}
+          {primary.access !== 'full' && (
+            <p className={styles.notice}>
+              <Icon.Lock size={14} /> Membership required for full access.{' '}
+              <Link href="/membership">View membership</Link>
+            </p>
+          )}
+          <div className={styles.heroActions}>
+            {primary.next && (
+              <Link
+                className="ac-button ac-button-primary"
+                href={nodeHref(primary.id, primary.next.id)}
+              >
+                Continue learning <Icon.ArrowRight size={16} />
+              </Link>
+            )}
+            <Link className="ac-button ac-button-secondary" href={roadmapHref(primary.id)}>
+              View journey
+            </Link>
+          </div>
+        </div>
+        <div className={styles.heroPath}>
+          <Strip roadmap={primary} />
+          <div className={styles.bannerProgress}>
+            <progress
+              aria-label="Roadmap progress"
+              className={styles.bar}
+              value={primary.completed}
+              max={primary.total || 1}
+            />
+            <span className="ac-tabular">
+              {primary.completed} of {primary.total} skills
+            </span>
+          </div>
         </div>
       </article>
       {others.length > 0 && (
