@@ -1,4 +1,9 @@
-## ADDED Requirements
+# profile-activity Specification
+
+## Purpose
+Show learners their verified practice and contest activity without exposing restricted content.
+
+## Requirements
 
 ### Requirement: Own activity breakdown
 Learning SHALL show the authenticated actor's first problem awards by difficulty and distinct successful problems, correct quizzes and judged contests per UTC day for the last 365 days.
