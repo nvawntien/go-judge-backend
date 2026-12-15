@@ -68,7 +68,8 @@ func TestContentTrackPostgresAccessMatrix(t *testing.T) {
 		} else {
 			// Only this disposable matrix admits premium and unknown tracks.
 			// Seed catalog rows directly, outside the DSA-only review lifecycle.
-			requireMutation(t, db.Create(&postgres.ProblemDAO{
+			// The track matrix predates Problem 15 and has no component columns.
+			requireMutation(t, db.Omit("JudgeMode", "StarterCode", "ForbidIncludes").Create(&postgres.ProblemDAO{
 				Track: track, Title: p.Title, TitleSlug: p.TitleSlug, Description: p.Description,
 				InputFormat: p.InputFormat, OutputFormat: p.OutputFormat, Difficulty: "hard",
 				TimeLimit: p.TimeLimit, MemoryLimit: p.MemoryLimit, AuthorID: trackOwner,
