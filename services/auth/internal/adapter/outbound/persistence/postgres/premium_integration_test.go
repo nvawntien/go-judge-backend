@@ -45,6 +45,16 @@ func TestPremiumTermsPostgres(t *testing.T) {
 		}
 	}
 	check(schema.VerifyFixture(ctx, sqlDB, "auth-notices"))
+	var preserved bool
+	check(sqlDB.QueryRowContext(ctx, `SELECT EXISTS(
+ SELECT FROM outbox_streams s JOIN outbox_facts f USING(producer,kind,aggregate_key)
+ JOIN outbox_publications p ON p.fact_id=f.id
+ WHERE f.id='prior' AND s.mapping_version='auth-account-v2' AND s.next_sequence=1
+ AND f.mapping_version='auth-follow-v1' AND f.sequence=1 AND p.state='PUBLISHED'
+ AND p.broker_offset=1)`).Scan(&preserved))
+	if !preserved {
+		t.Fatal("retained Follow sequence or publication changed")
+	}
 	t.Setenv("AUTH_FOLLOW_ENABLED", "true")
 	t.Setenv("AUTH_PREMIUM_NOTICES", "true")
 	repo, err := ProvideMembershipRepository(db)
@@ -80,7 +90,7 @@ func TestPremiumTermsPostgres(t *testing.T) {
 	count := func(n int) {
 		t.Helper()
 		var total int
-		check(sqlDB.QueryRowContext(ctx, "SELECT count(*) FROM outbox_publications").Scan(&total))
+		check(sqlDB.QueryRowContext(ctx, "SELECT count(*) FROM outbox_publications WHERE id <> 'prior'").Scan(&total))
 		if total != n {
 			t.Fatalf("got %d publications want %d", total, n)
 		}

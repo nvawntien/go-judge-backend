@@ -99,6 +99,33 @@ run_suite() {
         "${docker_cmd[@]}" exec "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" -c \
             "UPDATE users SET premium_until=NULL WHERE username='legacy-fixture'" >/dev/null
     fi
+    if [[ "$suite" == TestPremiumTermsPostgres ]]; then
+        # Exercise the real Goose boundary with a retained Follow publication.
+        upgrade_auth() {
+            PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
+                "${extra[@]}" --entrypoint goose "$image" -dir /migrations/auth postgres \
+                "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" up-to "$1"
+        }
+        upgrade_auth 5
+        "${docker_cmd[@]}" exec -i "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" <<'SQL'
+INSERT INTO outbox_registry_versions VALUES
+ ('auth-follow-v1','8aeb101f0621d8da4d38ef7905502f933dc755cec658e27103d6bd9c6810c927');
+INSERT INTO outbox_streams
+ SELECT 'auth','user',id::text,version,fingerprint,1 FROM outbox_registry_versions CROSS JOIN users WHERE username='legacy-fixture';
+INSERT INTO outbox_facts
+ SELECT 'prior','prior',producer,kind,aggregate_key,'astracode/auth-service','2026-01-01T00:00:00Z',1,mapping_version,mapping_fingerprint FROM outbox_streams;
+INSERT INTO outbox_publications(id,fact_id,full_type,destination,message_key,lane,payload)
+ SELECT 'prior','prior','astracode.auth.user-followed.v1','astracode.auth.events',aggregate_key,'user-follow','{}' FROM outbox_streams;
+SQL
+        if upgrade_auth 6 >"$state/undrained.log" 2>&1; then
+            echo "Auth upgraded before Follow drain" >&2
+            return 1
+        fi
+        grep -q 'ERROR: drain and verify Auth follow registry' "$state/undrained.log" || { tail -3 "$state/undrained.log"; return 1; }
+        "${docker_cmd[@]}" exec "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" -c \
+            "UPDATE outbox_publications SET state='PUBLISHED', dispatch_generation=0, outcome_generation=0,
+             partition=0, broker_offset=1, published_at=now() WHERE id='prior' AND state='PENDING'" | grep -qx 'UPDATE 1'
+    fi
     PGPASSWORD="$POSTGRES_PASSWORD" "${docker_cmd[@]}" run --rm --network "container:$fixture" -e PGPASSWORD \
         "${extra[@]}" --entrypoint goose "$image" -dir "/migrations/$owner" postgres \
         "host=127.0.0.1 user=postgres dbname=$database sslmode=disable" "${migrate[@]}" 2>&1 |
