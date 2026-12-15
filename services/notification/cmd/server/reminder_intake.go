@@ -11,7 +11,7 @@ func validateReminderIntakeSelection(getenv func(string) string, version int) er
 	case "", "false":
 		return nil
 	case "true":
-		if (version == postgres.DeliverySchemaVersion || version == postgres.AdmissionSchemaVersion || version == postgres.SocialSchemaVersion) && getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" && getenv("KAFKA_TLS_ENABLED") == "true" {
+		if (version == postgres.DeliverySchemaVersion || version == postgres.AdmissionSchemaVersion || (version == postgres.SocialSchemaVersion || version == postgres.CommunitySchemaVersion)) && getenv("NOTIFICATION_ENABLE_FEATURES") == "inbox,realtime" && getenv("KAFKA_TLS_ENABLED") == "true" {
 			return nil
 		}
 	}

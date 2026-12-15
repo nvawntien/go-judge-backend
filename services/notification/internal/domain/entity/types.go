@@ -10,6 +10,13 @@ import (
 type Kind string
 
 const (
+	DiscussionApproved         Kind = "discussion_approved"
+	DiscussionChangesRequested Kind = "discussion_changes_requested"
+	DiscussionRejected         Kind = "discussion_rejected"
+	DiscussionPublished        Kind = "discussion_published"
+	DiscussionLiked            Kind = "discussion_liked"
+	DiscussionCommented        Kind = "discussion_commented"
+	DiscussionReplied          Kind = "discussion_replied"
 	UserFollowed               Kind = "user_followed"
 	PrecheckFailed             Kind = "precheck_failed"
 	ModerationApproved         Kind = "moderation_approved"

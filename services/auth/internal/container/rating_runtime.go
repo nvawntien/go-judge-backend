@@ -17,6 +17,14 @@ import (
 func ServeRatingAccounts(cfg config.DatabaseConfig, directory *in.RankingDirectory) (func(), error) {
 	addr := os.Getenv("AUTH_RATING_LISTEN")
 	learning := os.Getenv("AUTH_RANKING_LEARNING_URI")
+	discussion := os.Getenv("AUTH_DISCUSSION_URI")
+	notification := os.Getenv("AUTH_PUBLICATION_NOTIFICATION_URI")
+	if notification != "" && (addr == "" || directory == nil || directory.Followers == nil || notification == learning || notification == discussion || notification == os.Getenv("AUTH_RATING_CONTEST_URI") || schema.AuthRuntimeVersion() != 5) {
+		return nil, errors.New("invalid publication identity")
+	}
+	if discussion != "" && (addr == "" || directory == nil || discussion == learning || discussion == os.Getenv("AUTH_RATING_CONTEST_URI")) {
+		return nil, errors.New("invalid discussion identity")
+	}
 	if learning != "" && (addr == "" || directory == nil || learning == os.Getenv("AUTH_RATING_CONTEST_URI")) {
 		return nil, errors.New("invalid ranking directory identities")
 	}
@@ -48,12 +56,21 @@ func ServeRatingAccounts(cfg config.DatabaseConfig, directory *in.RankingDirecto
 		return nil, err
 	}
 	acl := map[string]string{pb.RatingAccounts_Visible_FullMethodName: caller, pb.RatingAccounts_Snapshot_FullMethodName: caller}
+	if notification != "" {
+		acl[pb.FollowerDirectory_Audience_FullMethodName] = notification
+	}
 	if learning != "" {
 		acl[pb.RankingDirectory_ContestHandles_FullMethodName] = caller
 		acl[pb.RankingDirectory_LearningHandles_FullMethodName] = learning
 	}
+	if discussion != "" {
+		acl[pb.RankingDirectory_DiscussionHandles_FullMethodName] = discussion
+	}
 	stop, err := shared.ServeWorkload(addr, os.Getenv("AUTH_STATEMENT_TLS_DIR"), acl, func(reg grpc.ServiceRegistrar) {
-		if learning != "" {
+		if notification != "" {
+			pb.RegisterFollowerDirectoryServer(reg, directory.Followers)
+		}
+		if learning != "" || discussion != "" {
 			pb.RegisterRankingDirectoryServer(reg, directory)
 		}
 		pb.RegisterRatingAccountsServer(reg, &in.RatingAccounts{Visibility: user.NewAccountVisibility(current), History: user.NewRatingAccountSnapshots(snapshots)})

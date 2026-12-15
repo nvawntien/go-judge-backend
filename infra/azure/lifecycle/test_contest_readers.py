@@ -168,6 +168,21 @@ class ContestReaders(unittest.TestCase):
                 reader_capabilities.require_v8(root=root, role=role)
                 reader_capabilities.require_v6(root=root, role=role)
 
+                with self.assertRaises(RecoveryRequired):
+                    reader_capabilities.require_v9(root=root, role=role)
+                community = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=8)
+                reader_install.install(community, package.sha(community), SOURCE, role,
+                                       root=root, observe=lambda _: None)
+                reader_capabilities.require_v9(root=root, role=role)
+                reader_capabilities.require_v8(root=root, role=role)
+
+    def test_community_requires_new_reader(self):
+        def old_reader(path):
+            data = (ROOT / path).read_bytes()
+            return data.replace(b'def require_v9(', b'def unsupported(')
+        with self.assertRaisesRegex(ValueError, 'v9 readers missing'):
+            package.encode(SOURCE, old_reader, format=8)
+
     def test_activity_requires_new_reader(self):
         def old_reader(path):
             data = (ROOT / path).read_bytes()

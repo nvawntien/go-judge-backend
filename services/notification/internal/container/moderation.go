@@ -2,6 +2,7 @@ package container
 
 import (
 	"context"
+	"go-judge-system/services/notification/internal/application/port/outbound"
 	"io/fs"
 	"time"
 
@@ -19,6 +20,9 @@ func (a *App) EnableModeration(ctx, startupContext context.Context, pool *pgxpoo
 	return a.EnableInboxEvents(ctx, startupContext, pool, assets, group, false)
 }
 func (a *App) EnableInboxEvents(ctx, startupContext context.Context, pool *pgxpool.Pool, assets fs.FS, group sarama.ConsumerGroup, follow bool) error {
+	return a.EnableCommunityEvents(ctx, startupContext, pool, assets, group, follow, false, nil)
+}
+func (a *App) EnableCommunityEvents(ctx, startupContext context.Context, pool *pgxpool.Pool, assets fs.FS, group sarama.ConsumerGroup, follow, community bool, audience outbound.Audience) error {
 	if a == nil || !a.Config.Inbox || !a.Config.Realtime || a.workerDone != nil || pool == nil || assets == nil || group == nil {
 		if group != nil {
 			go func() { _ = group.Close() }()
@@ -31,7 +35,19 @@ func (a *App) EnableInboxEvents(ctx, startupContext context.Context, pool *pgxpo
 		go func() { _ = group.Close() }()
 		return domain.ErrUnavailable
 	}
-	decoder, err := base.NewDecoder(assets)
+	decode := base.NewDecoder
+	store := postgres.NewModerationStore(pool)
+	if community {
+		store = postgres.NewCommunityStore(pool)
+	}
+	if audience != nil {
+		if !community || !follow {
+			go func() { _ = group.Close() }()
+			return domain.ErrUnavailable
+		}
+		decode = base.NewCommunityDecoder
+	}
+	decoder, err := decode(assets)
 	if err != nil {
 		go func() { _ = group.Close() }()
 		return domain.ErrUnavailable
@@ -42,7 +58,10 @@ func (a *App) EnableInboxEvents(ctx, startupContext context.Context, pool *pgxpo
 		go func() { _ = group.Close() }()
 		return domain.ErrUnavailable
 	}
-	consumer := kafka.NewModerationConsumer(decoder, postgres.NewModerationStore(pool), wallClock{})
+	consumer := kafka.NewModerationConsumer(decoder, store, wallClock{})
+	if audience != nil {
+		consumer.IncludeDiscussion(audience)
+	}
 	if follow {
 		consumer.IncludeFollow()
 	}

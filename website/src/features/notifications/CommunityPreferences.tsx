@@ -1,0 +1,97 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import type { NotificationCredentialSource } from '@/components/AuthProvider';
+import { apiRequest, CredentialScopeInvalidation } from '@/lib/api';
+
+const labels = {
+  followers: 'New followers',
+  discussions: 'Likes, comments and replies',
+  publications: 'Posts from authors I follow',
+};
+type Preferences = Record<keyof typeof labels, boolean>;
+const keys = Object.keys(labels) as (keyof Preferences)[];
+const path = '/api/v1/notifications/community-preferences';
+
+export function CommunityPreferences({
+  credentials,
+  token,
+}: {
+  credentials: NotificationCredentialSource;
+  token: object;
+}) {
+  const [prefs, set] = useState<Preferences>();
+  const [busy, wait] = useState(false);
+  const [message, report] = useState('');
+  const request = useRef<CredentialScopeInvalidation | null>(null);
+  useEffect(() => {
+    set(undefined);
+    report('');
+    wait(false);
+    return () => {
+      request.current?.invalidate();
+      request.current = null;
+    };
+  }, [token]);
+  async function load(next?: Preferences) {
+    if (request.current || !credentials.isCurrent(token)) return;
+    const guard = new CredentialScopeInvalidation();
+    request.current = guard;
+    const current = () => !guard.signal.aborted && credentials.isCurrent(token);
+    wait(true);
+    report('');
+    try {
+      const result = await apiRequest<Preferences>(path, {
+        method: next ? 'PATCH' : 'GET',
+        body: next,
+        noRetry: true,
+        credentialScope: current,
+        credentialInvalidation: guard,
+      });
+      if (!current()) return;
+      if (!keys.every((k) => typeof result[k] === 'boolean')) throw Error();
+      set(result);
+      report(next ? 'Preferences saved.' : '');
+    } catch {
+      if (current()) {
+        set(undefined);
+        report('Preferences unavailable. Reload to check current settings.');
+      }
+    } finally {
+      if (request.current === guard) {
+        request.current = null;
+        if (current()) wait(false);
+      }
+    }
+  }
+  return (
+    <details>
+      <summary>Community notifications</summary>
+      <p>Choose what appears in your Inbox. Review decisions remain enabled.</p>
+      {prefs ? (
+        <fieldset disabled={busy}>
+          {keys.map((k) => (
+            <label style={{ display: 'block' }} key={k}>
+              <input
+                type="checkbox"
+                checked={prefs[k]}
+                onChange={(e) => {
+                  report('');
+                  set({ ...prefs, [k]: e.target.checked });
+                }}
+              />{' '}
+              {labels[k]}
+            </label>
+          ))}
+          <button className="ac-button" onClick={() => void load(prefs)}>
+            Save preferences
+          </button>
+        </fieldset>
+      ) : (
+        <button disabled={busy} className="ac-button" onClick={() => void load()}>
+          Load preferences
+        </button>
+      )}
+      {message && <p role="status">{message}</p>}
+    </details>
+  );
+}

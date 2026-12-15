@@ -9,8 +9,9 @@ import tempfile
 
 import yaml
 
-from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS, V6_VERSIONS, V7_VERSIONS, V8_VERSIONS
+from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS, V6_VERSIONS, V7_VERSIONS, V8_VERSIONS, V9_VERSIONS
 
+COMMUNITY_GATEWAY_SHA256 = "9d4690c9bca940254af0185a93d8938ee4ea298b00e9fa0ab24c924152da911d"
 SOCIAL_GATEWAY_SHA256 = "c24588984012e86e99f07dc297bc79b8bda1afe470a7292347698d69e11c1876"
 LEARNING_GATEWAY_SHA256 = "2e73a090aac748fc8e1dd42a5ff95b872413c33b336d2b4e17113ffb41340875"
 
@@ -26,7 +27,7 @@ def publication_inputs(package, root=ROOT, profile=4):
     import build
     import release_profile as profiles
 
-    versions = {4: VERSIONS, 5: V5_VERSIONS, 6: V6_VERSIONS, 7: V7_VERSIONS, 8: V8_VERSIONS}[profile]
+    versions = {4: VERSIONS, 5: V5_VERSIONS, 6: V6_VERSIONS, 7: V7_VERSIONS, 8: V8_VERSIONS, 9: V9_VERSIONS}[profile]
     if tuple(versions) != profiles.owners(profile) or (package / "release.version").read_text() != f"{profile}\n":
         raise ValueError("expected the selected migration inventory")
     files = {}
@@ -34,15 +35,17 @@ def publication_inputs(package, root=ROOT, profile=4):
     for owner, version in versions.items():
         directory = root / "services" / owner / "migrations"
         sql = list(directory.glob("*.sql"))
-        if profile in (5, 6, 7, 8) and owner in ("learning","submission","problem"):
+        if profile in (5, 6, 7, 8, 9) and owner in ("learning","submission","problem"):
             sql.extend((directory.parent / "migrations-learning").glob("*.sql"))
-        if profile in (7, 8) and owner in ("problem", "learning"):
+        if profile in (7, 8, 9) and owner in ("problem", "learning"):
             sql.extend((directory.parent / "migrations-gamification").glob("*.sql"))
-        if profile in (6, 7, 8) and owner in ("problem", "submission"):
+        if profile in (6, 7, 8, 9) and owner in ("problem", "submission"):
             sql.extend((directory.parent / "migrations-premium").glob("*.sql"))
-        if profile == 8 and owner in ("auth", "notification", "contest"):
+        if profile in (8, 9) and owner in ("auth", "notification", "contest"):
             extension = "migrations-focus" if owner == "contest" else "migrations-social"
             sql.extend((directory.parent / extension).glob("*.sql"))
+        if profile == 9 and owner == "notification":
+            sql.extend((directory.parent / "migrations-community").glob("*.sql"))
         if owner == "notification":
             sql.append(directory / "admission/00006_inapp_admission.sql")
         if len(sql) != version or (package / (owner + ".version")).read_text() != f"{version}\n":
@@ -72,8 +75,10 @@ def build_plan(root, defaults, profile=4):
 
     dockerfiles = dict(defaults)
     dockerfiles["contest-service"] = (".", "services/contest/Dockerfile")
-    if profile in (5, 6, 7, 8):
+    if profile in (5, 6, 7, 8, 9):
         dockerfiles["learning-service"] = (".", "services/learning/Dockerfile")
+    if profile == 9:
+        dockerfiles["discussion-service"] = (".", "services/discussion/Dockerfile")
     if set(dockerfiles) != profiles.applications(profile) | {"migrate", "grafana"}:
         raise ValueError("publisher build inventory differs")
     images = {}
@@ -82,7 +87,7 @@ def build_plan(root, defaults, profile=4):
         if not path.is_file() or path.is_symlink() or "contestdemo" in path.read_text():
             raise ValueError("unexpected build source for " + name)
         args = quiz.website_args("canonical", name, True)
-        if profile == 8 and name == "website":
+        if profile in (8, 9) and name == "website":
             args += ["--build-arg", "NEXT_PUBLIC_FOLLOW_ENABLED=true"]
         if name == "migrate":
             args = ["--build-arg", f"RELEASE_PROFILE={profile}"]
@@ -92,17 +97,18 @@ def build_plan(root, defaults, profile=4):
     return images
 
 
-def render(root=ROOT, *, configured=None, source=None, learning=False, premium=False, activity=False, social=False):
+def render(root=ROOT, *, configured=None, source=None, learning=False, premium=False, activity=False, social=False, community=False):
     parent = (configured or root) / "infra/kubernetes"
     with tempfile.TemporaryDirectory(dir=parent, prefix=".contest-render-") as tmp:
         candidate = Path(tmp)
         subprocess.run([sys.executable, str(root / "envoy/generate.py"), "--contest",
                         "--notifications", "--membership", "--quiz-moderation",
                         *(["--social", "--contest-focus", "--rankings"] if social else []),
+                        *(["--discussion"] if community else []),
                         *(["--learning"] if learning else []), "--output-dir", tmp], check=True)
         if source:
             path = candidate / "envoy.prod.yaml"
-            if hashlib.sha256(path.read_bytes()).hexdigest() != (SOCIAL_GATEWAY_SHA256 if social else LEARNING_GATEWAY_SHA256 if learning else GATEWAY_SHA256):
+            if hashlib.sha256(path.read_bytes()).hexdigest() != (COMMUNITY_GATEWAY_SHA256 if community else SOCIAL_GATEWAY_SHA256 if social else LEARNING_GATEWAY_SHA256 if learning else GATEWAY_SHA256):
                 raise ValueError("unreviewed Contest gateway")
             gateway = path.read_text().replace("environment: unknown", "environment: s2")
             path.write_text(gateway.replace("version: unknown", "version: sha-" + source))
@@ -136,10 +142,14 @@ configMapGenerator:
             if not activity:
                 raise ValueError("Social requires Activity")
             manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/social\nconfigMapGenerator:"))
+        if community:
+            if not social:
+                raise ValueError("Community requires Social")
+            manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/community\nconfigMapGenerator:"))
         output = subprocess.check_output(["kustomize", "build", tmp], text=True)
         docs = {(o["kind"], o["metadata"]["name"]): o for o in yaml.safe_load_all(output)}
         for name in ("auth-service", "problem-service", "submission-service", "judge-worker",
-                     "kafka-init", "notification-service", "contest-service", *(["learning-service", "envoy"] if learning else [])):
+                     "kafka-init", "notification-service", "contest-service", *(["learning-service", "envoy"] if learning else []), *(["discussion-service"] if community else [])):
             kind = "Job" if name == "kafka-init" else "Deployment"
             spec = docs[kind, name]["spec"]["template"]["spec"]
             if name in ("problem-service", "submission-service"):
@@ -162,7 +172,7 @@ configMapGenerator:
                                      "AUTH_FOLLOW_ENABLED": "true", "KAFKA_TLS_ENABLED": "true",
                                      "KAFKA_BROKERS": "kafka.astracode-app.svc:9092",
                                      "KAFKA_TLS_SERVER_NAME": "kafka.astracode-app.svc"},
-                    "notification-service": {"NOTIFICATION_ENABLE_FOLLOW": "true", "NOTIFICATION_SCHEMA_VERSION": "7",
+                    "notification-service": {"NOTIFICATION_ENABLE_FOLLOW": "true", "NOTIFICATION_SCHEMA_VERSION": "8" if community else "7",
                                              "NOTIFICATION_ENABLE_MODERATION": "true", "KAFKA_TLS_ENABLED": "true",
                                              "NOTIFICATION_ENABLE_FEATURES": "inbox,realtime"},
                     "contest-service": {"CONTEST_F22_POLICY": "contest-tab-switch-v1", "CONTEST_GLOBAL_RANKING": "true"},
@@ -173,6 +183,20 @@ configMapGenerator:
                         raise ValueError("unexpected Social configuration for " + name)
             if spec != docs["PodTemplate", "approved-" + name]["template"]["spec"]:
                 raise ValueError("admission template differs for " + name)
+        if community:
+            discussion = docs["Deployment", "discussion-service"]["spec"]
+            if discussion["replicas"] != 0:
+                raise ValueError("Discussion publication cannot activate a workload")
+            for service, fields in {
+                "discussion-service": {"DISCUSSION_GATEWAY_URI": "spiffe://astracode/s2/discussion-gateway",
+                                       "KAFKA_TLS_ENABLED": "true", "DISCUSSION_AUTH_ADDRESS": "auth-service.astracode-app.svc:9098"},
+                "auth-service": {"AUTH_DISCUSSION_URI": "spiffe://astracode/s2/discussion"},
+                "notification-service": {"NOTIFICATION_ENABLE_DISCUSSION": "true", "NOTIFICATION_AUDIENCE_ADDRESS": "auth-service.astracode-app.svc:9098"},
+            }.items():
+                env = docs["Deployment",service]["spec"]["template"]["spec"]["containers"][0]["env"]
+                for key, value in fields.items():
+                    if [v.get("value") for v in env if v["name"] == key] != [value]:
+                        raise ValueError("unexpected Community configuration for " + service)
         auth_bindings = [n for (k, n), obj in docs.items() if k == "Deployment"
                          for volume in obj["spec"]["template"]["spec"].get("volumes", [])
                          if volume.get("secret", {}).get("secretName") == "kafka-auth-tls"]

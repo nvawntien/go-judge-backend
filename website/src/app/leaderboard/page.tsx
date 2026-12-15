@@ -15,7 +15,7 @@ export default function LeaderboardPage() {
   const token = useSyncExternalStore(credentials.subscribe, credentials.capture, () => null);
   const [view, setView] = useState<{ metric: Metric; page: number }>({ metric: 'elo', page: 1 });
   return (
-    <main className="ac-profile-page">
+    <div className="ac-profile-page">
       <h1>Leaderboard</h1>
       <div role="group" aria-label="Ranking metric">
         {(Object.keys(labels) as Metric[]).map((metric) => (
@@ -44,7 +44,7 @@ export default function LeaderboardPage() {
           go={(page) => setView({ ...view, page })}
         />
       )}
-    </main>
+    </div>
   );
 }
 

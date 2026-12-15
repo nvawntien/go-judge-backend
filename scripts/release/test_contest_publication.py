@@ -107,11 +107,14 @@ class ContestPublication(unittest.TestCase):
     def test_social_publication(self):
         self.check_practice_publication(8, policy.V8_VERSIONS)
 
+    def test_community_publication_and_hold(self):
+        self.check_practice_publication(9, policy.V9_VERSIONS)
+
     def check_practice_publication(self, profile, versions):
         with tempfile.TemporaryDirectory() as tmp:
             package = shutil.copytree(self.package, Path(tmp) / "package")
             (package / "release.version").write_text(f"{profile}\n")
-            for owner in versions if profile == 8 else ("learning", "problem", "submission"):
+            for owner in versions if profile >= 8 else ("learning", "problem", "submission"):
                 version = versions[owner]
                 (package / owner).mkdir(exist_ok=True)
                 (package / (owner + ".version")).write_text(f"{version}\n")
@@ -119,12 +122,14 @@ class ContestPublication(unittest.TestCase):
                     (package / f"{owner}.{i}.catalog").write_text("a" * 64 + "\n")
                 source = build.ROOT / "services" / owner
                 directories = ["migrations", "migrations-learning"]
-                if profile == 8 and owner in ("auth", "contest", "notification"):
+                if profile >= 8 and owner in ("auth", "contest", "notification"):
                     directories.append("migrations-focus" if owner == "contest" else "migrations-social")
-                if profile in (7, 8) and owner in ("problem", "learning"):
+                if profile in (7, 8, 9) and owner in ("problem", "learning"):
                     directories.append("migrations-gamification")
-                if profile in (6, 7, 8) and owner in ("problem", "submission"):
+                if profile in (6, 7, 8, 9) and owner in ("problem", "submission"):
                     directories.append("migrations-premium")
+                if profile == 9 and owner == "notification":
+                    directories.append("migrations-community")
                 for directory in directories:
                     for path in (source / directory).glob("*.sql"):
                         shutil.copyfile(path, package / owner / path.name)
@@ -138,7 +143,7 @@ class ContestPublication(unittest.TestCase):
                                     dict(source=self.sha, base="develop", pull_request=1), self.sha, images, package)
             payload = policy.verify_record(record, self.sha)
             self.assertEqual(payload["versions"], versions)
-            self.assertEqual(set(payload["images"]), build.profiles.images(5))
+            self.assertEqual(set(payload["images"]), build.profiles.images(profile))
             self.assertIn("learning-service", payload["environments"]["s2"]["files"]["envoy"]["envoy.yaml"])
             self.assertNotIn("learning-service", payload["environments"]["s3"]["workloads"])
             with self.assertRaises(policy.Refused):
@@ -146,11 +151,19 @@ class ContestPublication(unittest.TestCase):
             with patch.object(gitops, "latest_source", return_value=self.sha):
                 self.assertFalse(gitops.select(Path(tmp), record, self.sha))
 
-            self.assertEqual("NEXT_PUBLIC_FOLLOW_ENABLED=true" in plan["website"]["extra_args"], profile == 8)
+            self.assertEqual("NEXT_PUBLIC_FOLLOW_ENABLED=true" in plan["website"]["extra_args"], profile >= 8)
             gateway = payload["environments"]["s2"]["files"]["envoy"]["envoy.yaml"]
             for audience in ("", "me/"):
                 for metric in ("elo", "xp", "solved"):
-                    self.assertEqual(f"/api/v1/{audience}leaderboards/{metric}" in gateway, profile == 8)
+                    self.assertEqual(f"/api/v1/{audience}leaderboards/{metric}" in gateway, profile >= 8)
+            self.assertEqual("discussion-service" in gateway, profile == 9)
+            self.assertNotIn("discussion-service", payload["environments"]["s3"]["workloads"])
+            if profile == 9:
+                self.assertEqual(versions, dict(policy.V8_VERSIONS, notification=8, discussion=1))
+                self.assertIn("discussion-service", payload["images"])
+                with self.assertRaises(policy.Refused):
+                    policy.envelope(payload, policy.ARTIFACT_V8)
+                return
             if profile == 8:
                 self.assertEqual(versions, dict(policy.V7_VERSIONS, auth=5, notification=7, contest=3))
                 with self.assertRaises(policy.Refused):

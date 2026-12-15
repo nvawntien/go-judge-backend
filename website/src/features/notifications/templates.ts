@@ -14,6 +14,44 @@ export interface NotificationTemplateContent {
 /** Render only fields explicitly approved by the notification REST contract. */
 export function getNotificationTemplate(notification: Notification): NotificationTemplateContent {
   switch (notification.kind) {
+    case 'discussion_approved':
+      return {
+        title: 'Post approved',
+        description: 'Your post has been approved.',
+        href: '/discuss',
+      };
+    case 'discussion_changes_requested':
+      return {
+        title: 'Revision requested',
+        description: 'Read the feedback in My posts.',
+        href: '/discuss',
+      };
+    case 'discussion_rejected':
+      return {
+        title: 'Post rejected',
+        description: 'See My posts for the review decision.',
+        href: '/discuss',
+      };
+    case 'discussion_published':
+      return {
+        title: 'New post',
+        description: 'An author you follow published a post.',
+        href: '/discuss',
+      };
+    case 'discussion_liked':
+      return { title: 'New like', description: 'Someone liked your post.', href: '/discuss' };
+    case 'discussion_commented':
+      return {
+        title: 'New comment',
+        description: 'Someone commented on your post.',
+        href: '/discuss',
+      };
+    case 'discussion_replied':
+      return {
+        title: 'New reply',
+        description: 'Someone replied to your comment.',
+        href: '/discuss',
+      };
     case 'user_followed':
       return {
         title: 'New follower',

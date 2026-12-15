@@ -8,6 +8,7 @@ use (
 	./services/contest
 	./services/notification
 	./services/learning
+	./services/discussion
 	./tools/benchmark/judge
 	./workers/judge
 )

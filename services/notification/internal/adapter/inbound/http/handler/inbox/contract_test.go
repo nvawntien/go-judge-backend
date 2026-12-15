@@ -152,6 +152,13 @@ func TestInboxFrozenRESTConformance(t *testing.T) {
 					ref  entity.Reference
 				}{
 					{entity.UserFollowed, entity.Reference{}},
+					{entity.DiscussionApproved, entity.Reference{}},
+					{entity.DiscussionChangesRequested, entity.Reference{}},
+					{entity.DiscussionRejected, entity.Reference{}},
+					{entity.DiscussionPublished, entity.Reference{}},
+					{entity.DiscussionLiked, entity.Reference{}},
+					{entity.DiscussionCommented, entity.Reference{}},
+					{entity.DiscussionReplied, entity.Reference{}},
 					{entity.PrecheckFailed, entity.Reference{ContentKind: "problem", Subject: "7", ReviewID: uuid.New()}},
 					{entity.ModerationApproved, entity.Reference{ContentKind: "quiz", Subject: uuid.NewString(), ReviewID: uuid.New(), DecisionID: uuid.New()}},
 					{entity.ModerationChangesRequested, entity.Reference{ContentKind: "problem", Subject: "42", ReviewID: uuid.New(), DecisionID: uuid.New()}},

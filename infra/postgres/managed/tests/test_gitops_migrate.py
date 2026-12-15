@@ -475,6 +475,30 @@ class ScopedCoordinator(unittest.TestCase):
         self.operation["contract_version"] = 8
         self.package_fixture(dict(auth=5, notification=7, contest=3))
 
+    def community_fixture(self):
+        self.social_fixture()
+        self.operation["contract_version"] = 9
+        self.package_fixture(dict(notification=8, discussion=1))
+
+    def test_community_scoped_upgrade_and_retry(self):
+        self.community_fixture()
+        for owner in ("notification", "discussion"):
+            self.versions[owner] -= 1
+            self.invoke((owner,))
+            self.assertIn(("quiesce", (owner,)), self.events)
+            self.assertIn(("goose", (owner,)), self.events)
+            self.events.clear()
+            self.invoke((owner,))
+            self.assertFalse(any(e[0] == "goose" for e in self.events))
+
+    def test_community_refuses_older_or_combined_targets(self):
+        self.community_fixture()
+        self.versions.update(notification=6, discussion=0)
+        for owners in (("notification",), ("notification", "discussion")):
+            with self.assertRaises(GateError):
+                self.invoke(owners)
+        self.assertFalse(any(e[0] in ("goose", "quiesce") for e in self.events))
+
     def test_social_scoped_upgrade_and_retry(self):
         self.social_fixture()
         for owner in ("auth", "notification", "contest"):

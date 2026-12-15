@@ -23,7 +23,7 @@ type InboxPageDTO struct {
 	UnreadCount int64             `json:"unread_count"`
 }
 
-// NotificationDTO matches the OpenAPI r2 Notification schema.
+// NotificationDTO matches the OpenAPI r3 Notification schema.
 type NotificationDTO struct {
 	ID             string  `json:"id"`
 	Kind           string  `json:"kind"`
@@ -141,9 +141,9 @@ func projectNotification(item entity.Item) (NotificationDTO, error) {
 	}
 
 	switch item.Kind {
-	case entity.UserFollowed:
+	case entity.DiscussionApproved, entity.DiscussionChangesRequested, entity.DiscussionRejected, entity.DiscussionPublished, entity.DiscussionLiked, entity.DiscussionCommented, entity.DiscussionReplied, entity.UserFollowed:
 		if item.Reference != (entity.Reference{}) {
-			return NotificationDTO{}, errors.New("invalid follow reference")
+			return NotificationDTO{}, errors.New("invalid social reference")
 		}
 		dto.Reference = struct{}{}
 	case entity.ModerationApproved, entity.ModerationChangesRequested, entity.ModerationRejected:

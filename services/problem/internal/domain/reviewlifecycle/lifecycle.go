@@ -1,19 +1,21 @@
 package reviewlifecycle
 
+import "go-judge-system/pkg/moderation"
+
 // Kind and State match the proposed owning lifecycle, independently of public
 // visibility. No enum value by itself proves authority or queue membership.
 type Kind string
-type State string
+type State = moderation.State
 
 const (
-	Problem        Kind  = "problem"
-	Quiz           Kind  = "quiz"
-	Precheck       State = "precheck"
-	PrecheckFailed State = "precheck_failed"
-	Pending        State = "pending"
-	Claimed        State = "claimed"
-	Decided        State = "decided"
-	Superseded     State = "superseded"
+	Problem        Kind = "problem"
+	Quiz           Kind = "quiz"
+	Precheck            = moderation.Precheck
+	PrecheckFailed      = moderation.PrecheckFailed
+	Pending             = moderation.Pending
+	Claimed             = moderation.Claimed
+	Decided             = moderation.Decided
+	Superseded          = moderation.Superseded
 )
 
 // FrozenBinding pins a review to exact immutable inputs. It is not trusted
@@ -104,15 +106,7 @@ func Reserve(authorID string, binding FrozenBinding, existing []Reservation) ([]
 // Transition checks only state topology; successful Pending/claim/decision writes
 // additionally require accepted external evidence, actor authorization and the
 // complete owning transaction. In particular a timeout is never precheck_failed.
-func Transition(from, to State) error {
-	allowed := (from == Precheck && (to == Pending || to == PrecheckFailed || to == Superseded)) ||
-		(from == Pending && (to == Claimed || to == Superseded)) ||
-		(from == Claimed && (to == Pending || to == Decided || to == Superseded))
-	if !allowed {
-		return ErrConflict
-	}
-	return nil
-}
+func Transition(from, to State) error { return moderation.Transition(from, to) }
 
 func liveState(state State) bool { return state == Precheck || state == Pending || state == Claimed }
 func validState(state State) bool {

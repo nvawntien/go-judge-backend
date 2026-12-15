@@ -117,10 +117,11 @@ const file_auth_v1_rankings_proto_rawDesc = "" +
 	"\x11RankingCandidates\x12\x19\n" +
 	"\buser_ids\x18\x01 \x03(\tR\auserIds\"D\n" +
 	"\x0eRankingHandles\x122\n" +
-	"\avisible\x18\x01 \x03(\v2\x18.auth.v1.VisibleIdentityR\avisible2\xa1\x01\n" +
+	"\avisible\x18\x01 \x03(\v2\x18.auth.v1.VisibleIdentityR\avisible2\xeb\x01\n" +
 	"\x10RankingDirectory\x12E\n" +
 	"\x0eContestHandles\x12\x1a.auth.v1.RankingCandidates\x1a\x17.auth.v1.RankingHandles\x12F\n" +
-	"\x0fLearningHandles\x12\x1a.auth.v1.RankingCandidates\x1a\x17.auth.v1.RankingHandlesB'Z%go-judge-system/pkg/pb/auth/v1;authv1b\x06proto3"
+	"\x0fLearningHandles\x12\x1a.auth.v1.RankingCandidates\x1a\x17.auth.v1.RankingHandles\x12H\n" +
+	"\x11DiscussionHandles\x12\x1a.auth.v1.RankingCandidates\x1a\x17.auth.v1.RankingHandlesB'Z%go-judge-system/pkg/pb/auth/v1;authv1b\x06proto3"
 
 var (
 	file_auth_v1_rankings_proto_rawDescOnce sync.Once
@@ -144,10 +145,12 @@ var file_auth_v1_rankings_proto_depIdxs = []int32{
 	2, // 0: auth.v1.RankingHandles.visible:type_name -> auth.v1.VisibleIdentity
 	0, // 1: auth.v1.RankingDirectory.ContestHandles:input_type -> auth.v1.RankingCandidates
 	0, // 2: auth.v1.RankingDirectory.LearningHandles:input_type -> auth.v1.RankingCandidates
-	1, // 3: auth.v1.RankingDirectory.ContestHandles:output_type -> auth.v1.RankingHandles
-	1, // 4: auth.v1.RankingDirectory.LearningHandles:output_type -> auth.v1.RankingHandles
-	3, // [3:5] is the sub-list for method output_type
-	1, // [1:3] is the sub-list for method input_type
+	0, // 3: auth.v1.RankingDirectory.DiscussionHandles:input_type -> auth.v1.RankingCandidates
+	1, // 4: auth.v1.RankingDirectory.ContestHandles:output_type -> auth.v1.RankingHandles
+	1, // 5: auth.v1.RankingDirectory.LearningHandles:output_type -> auth.v1.RankingHandles
+	1, // 6: auth.v1.RankingDirectory.DiscussionHandles:output_type -> auth.v1.RankingHandles
+	4, // [4:7] is the sub-list for method output_type
+	1, // [1:4] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name

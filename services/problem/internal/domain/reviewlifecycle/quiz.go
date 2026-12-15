@@ -4,6 +4,7 @@ package reviewlifecycle
 
 import (
 	"errors"
+	"go-judge-system/pkg/moderation"
 	"strings"
 	"unicode/utf8"
 
@@ -15,8 +16,8 @@ const QuizValidatorRevision = "quiz-v1"
 
 var (
 	ErrUnavailable = errors.New("review lifecycle unavailable")
-	ErrInvalid     = errors.New("invalid review lifecycle value")
-	ErrConflict    = errors.New("review lifecycle conflict")
+	ErrInvalid     = moderation.ErrInvalid
+	ErrConflict    = moderation.ErrConflict
 	ErrLimit       = errors.New("review reservation limit")
 )
 
