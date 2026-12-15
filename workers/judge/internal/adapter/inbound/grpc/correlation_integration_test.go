@@ -49,7 +49,12 @@ func TestRunCodeCorrelationPeer(t *testing.T) {
 	}
 	go server.server.Serve(listener)
 	defer server.Stop()
-	if err := os.WriteFile(filepath.Join(directory, "address"), []byte(listener.Addr().String()), 0600); err != nil {
+	// Publish readiness atomically so the polling peer never sees an empty file.
+	pending := filepath.Join(directory, "address.pending")
+	if err := os.WriteFile(pending, []byte(listener.Addr().String()), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(pending, filepath.Join(directory, "address")); err != nil {
 		t.Fatal(err)
 	}
 	cutoff := time.After(40 * time.Second)
