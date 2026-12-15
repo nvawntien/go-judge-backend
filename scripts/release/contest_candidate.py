@@ -11,11 +11,11 @@ import yaml
 
 from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS
 
-LEARNING_GATEWAY_SHA256 = "29d33ac48eb6db21427d221c092d51624bea154d645ea17bad652ad9b585d137"
+LEARNING_GATEWAY_SHA256 = "8997f49f44abcad60486095b91f16acb122e69e054f9083102d7006959b0b5c2"
 
 ROOT = Path(__file__).resolve().parents[2]
 # Generated with Contest, notifications, membership and Quiz moderation.
-GATEWAY_SHA256 = "21c9a4d1f84edda2465005fe257ef45042145eb4fc5df864f204d3ff5dd375a6"
+GATEWAY_SHA256 = "e36ada8cb455f8a5100d5f9eca6c2eddf018011b4f884fbda59b9cbbb2351536"
 
 
 def publication_inputs(package, root=ROOT, profile=4):
