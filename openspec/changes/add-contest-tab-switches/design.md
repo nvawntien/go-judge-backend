@@ -9,3 +9,5 @@ Read the same history under the Contest lock after finalization. Rating filters 
 NON-BREAKING optional Contest gateway routes. POST /api/v1/contests/{contest_id}/tab-switches accepts event_id and returns count and flagged for the caller. GET /api/v1/moderation/contests/{contest_id}/tab-switches returns flagged user IDs to moderators or administrators after finalization. Add tab_switch_rule to the contest detail and standings for covered rounds. Roll out readers before enabling covered creation. Permanent records require forward recovery.
 
 The page queues up to three hidden transitions per account and contest in memory. Foreground credentials retire on blur. Send only on return with a current credential and reuse each event UUID on retry. Closing the page or returning after the deadline can leave transitions unreported. The server never accepts a backdated client timestamp.
+
+Managed selection uses the v8 release described in add-follow. Contest 3 requires the existing schema 2 prefix and adds only SELECT and INSERT for the runtime on switch evidence. No prior participation is reclassified.

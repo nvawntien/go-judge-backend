@@ -104,11 +104,14 @@ class ContestPublication(unittest.TestCase):
     def test_premium_inventory_and_held_selection(self):
         self.check_practice_publication(6, policy.V6_VERSIONS)
 
+    def test_social_publication(self):
+        self.check_practice_publication(8, policy.V8_VERSIONS)
+
     def check_practice_publication(self, profile, versions):
         with tempfile.TemporaryDirectory() as tmp:
             package = shutil.copytree(self.package, Path(tmp) / "package")
             (package / "release.version").write_text(f"{profile}\n")
-            for owner in ("learning", "problem", "submission"):
+            for owner in versions if profile == 8 else ("learning", "problem", "submission"):
                 version = versions[owner]
                 (package / owner).mkdir(exist_ok=True)
                 (package / (owner + ".version")).write_text(f"{version}\n")
@@ -116,9 +119,11 @@ class ContestPublication(unittest.TestCase):
                     (package / f"{owner}.{i}.catalog").write_text("a" * 64 + "\n")
                 source = build.ROOT / "services" / owner
                 directories = ["migrations", "migrations-learning"]
-                if profile == 7 and owner != "submission":
+                if profile == 8 and owner in ("auth", "contest", "notification"):
+                    directories.append("migrations-focus" if owner == "contest" else "migrations-social")
+                if profile in (7, 8) and owner in ("problem", "learning"):
                     directories.append("migrations-gamification")
-                if profile in (6, 7) and owner != "learning":
+                if profile in (6, 7, 8) and owner in ("problem", "submission"):
                     directories.append("migrations-premium")
                 for directory in directories:
                     for path in (source / directory).glob("*.sql"):
@@ -141,6 +146,12 @@ class ContestPublication(unittest.TestCase):
             with patch.object(gitops, "latest_source", return_value=self.sha):
                 self.assertFalse(gitops.select(Path(tmp), record, self.sha))
 
+            self.assertEqual("NEXT_PUBLIC_FOLLOW_ENABLED=true" in plan["website"]["extra_args"], profile == 8)
+            if profile == 8:
+                self.assertEqual(versions, dict(policy.V7_VERSIONS, auth=5, notification=7, contest=3))
+                with self.assertRaises(policy.Refused):
+                    policy.envelope(payload, policy.ARTIFACT_V7)
+                return
             if profile == 7:
                 self.assertEqual(versions, dict(policy.V6_VERSIONS, problem=13, learning=3))
                 with self.assertRaises(policy.Refused):
