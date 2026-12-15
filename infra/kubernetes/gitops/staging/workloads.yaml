@@ -1026,7 +1026,7 @@ data:
     \              log_format:\n                json_format:\n                  timestamp:\
     \ '%START_TIME(%Y-%m-%dT%H:%M:%S.%9fZ)%'\n                  level: error\n   \
     \               service: envoy\n                  environment: s2\n          \
-    \        version: sha-471e2aa56abd4c5e2811ab036b711488b85758b5\n             \
+    \        version: sha-aa6af2f74cfaaa7b99f8c28dcf35834cfaf5fd36\n             \
     \     event: http.request.completed\n                  message: HTTP request completed\n\
     \                  http_route: '%ROUTE_NAME%'\n                  http_status:\
     \ '%RESPONSE_CODE%'\n                  response_bytes: '%BYTES_SENT%'\n      \
@@ -1039,7 +1039,7 @@ data:
     \              log_format:\n                json_format:\n                  timestamp:\
     \ '%START_TIME(%Y-%m-%dT%H:%M:%S.%9fZ)%'\n                  level: warn\n    \
     \              service: envoy\n                  environment: s2\n           \
-    \       version: sha-471e2aa56abd4c5e2811ab036b711488b85758b5\n              \
+    \       version: sha-aa6af2f74cfaaa7b99f8c28dcf35834cfaf5fd36\n              \
     \    event: http.request.completed\n                  message: HTTP request completed\n\
     \                  http_route: '%ROUTE_NAME%'\n                  http_status:\
     \ '%RESPONSE_CODE%'\n                  response_bytes: '%BYTES_SENT%'\n      \
@@ -1060,7 +1060,7 @@ data:
     \              log_format:\n                json_format:\n                  timestamp:\
     \ '%START_TIME(%Y-%m-%dT%H:%M:%S.%9fZ)%'\n                  level: info\n    \
     \              service: envoy\n                  environment: s2\n           \
-    \       version: sha-471e2aa56abd4c5e2811ab036b711488b85758b5\n              \
+    \       version: sha-aa6af2f74cfaaa7b99f8c28dcf35834cfaf5fd36\n              \
     \    event: http.request.completed\n                  message: HTTP request completed\n\
     \                  http_route: '%ROUTE_NAME%'\n                  http_status:\
     \ '%RESPONSE_CODE%'\n                  response_bytes: '%BYTES_SENT%'\n      \
@@ -2809,6 +2809,175 @@ data:
     \             safe_regex:\n                                        regex: '[0-9]+'\n\
     \                            principals:\n                            - any: true\n\
     \                  envoy.filters.http.cors: *id001\n              - name: GET\
+    \ /api/v1/leaderboards/elo\n                match:\n                  path: /api/v1/leaderboards/elo\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: GET\n                route:\n\
+    \                  cluster: contest-service\n                  timeout: 5s\n \
+    \               metadata:\n                  filter_metadata:\n              \
+    \      envoy.filters.http.lua:\n                      query:\n               \
+    \       - page\n                typed_per_filter_config:\n                  envoy.filters.http.cors:\
+    \ *id001\n              - name: GET /api/v1/me/leaderboards/elo\n            \
+    \    match:\n                  path: /api/v1/me/leaderboards/elo\n           \
+    \       headers:\n                  - name: :method\n                    string_match:\n\
+    \                      exact: GET\n                route:\n                  cluster:\
+    \ contest-service\n                  timeout: 5s\n                metadata:\n\
+    \                  filter_metadata:\n                    envoy.filters.http.lua:\n\
+    \                      query:\n                      - page\n                \
+    \      protected: true\n                typed_per_filter_config:\n           \
+    \       envoy.filters.http.jwt_authn:\n                    '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
+    \                    rbac:\n                      rules:\n                   \
+    \     action: ALLOW\n                        policies:\n                     \
+    \     edge_contract:\n                            permissions:\n             \
+    \               - and_rules:\n                                rules:\n       \
+    \                         - metadata:\n                                    filter:\
+    \ astracode.edge\n                                    path:\n                \
+    \                    - key: sanitized\n                                    value:\n\
+    \                                      bool_match: true\n                    \
+    \            - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: sub\n        \
+    \                            value:\n                                      string_match:\n\
+    \                                        safe_regex:\n                       \
+    \                   regex: '[^\\x00-\\x1f\\x7f]+'\n                          \
+    \      - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: username\n   \
+    \                                 value:\n                                   \
+    \   string_match:\n                                        safe_regex:\n     \
+    \                                     regex: '[^\\x00-\\x1f\\x7f]+'\n        \
+    \                        - metadata:\n                                    filter:\
+    \ envoy.filters.http.jwt_authn\n                                    path:\n  \
+    \                                  - key: verified\n                         \
+    \           - key: role\n                                    value:\n        \
+    \                              string_match:\n                               \
+    \         safe_regex:\n                                          regex: user|moderator|admin\n\
+    \                                - metadata:\n                               \
+    \     filter: envoy.filters.http.jwt_authn\n                                 \
+    \   path:\n                                    - key: verified\n             \
+    \                       - key: iat\n                                    value:\n\
+    \                                      double_match:\n                       \
+    \                 range:\n                                          start: 0\n\
+    \                                          end: 9007199254740992\n           \
+    \                     - header:\n                                    name: x-token-iat\n\
+    \                                    string_match:\n                         \
+    \             safe_regex:\n                                        regex: '[0-9]+'\n\
+    \                            principals:\n                            - any: true\n\
+    \                  envoy.filters.http.cors: *id001\n              - name: GET\
+    \ /api/v1/leaderboards/xp\n                match:\n                  path: /api/v1/leaderboards/xp\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: GET\n                route:\n\
+    \                  cluster: learning-service\n                  timeout: 5s\n\
+    \                metadata:\n                  filter_metadata:\n             \
+    \       envoy.filters.http.lua:\n                      query:\n              \
+    \        - page\n                typed_per_filter_config:\n                  envoy.filters.http.cors:\
+    \ *id001\n              - name: GET /api/v1/me/leaderboards/xp\n             \
+    \   match:\n                  path: /api/v1/me/leaderboards/xp\n             \
+    \     headers:\n                  - name: :method\n                    string_match:\n\
+    \                      exact: GET\n                route:\n                  cluster:\
+    \ learning-service\n                  timeout: 5s\n                metadata:\n\
+    \                  filter_metadata:\n                    envoy.filters.http.lua:\n\
+    \                      query:\n                      - page\n                \
+    \      protected: true\n                typed_per_filter_config:\n           \
+    \       envoy.filters.http.jwt_authn:\n                    '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
+    \                    rbac:\n                      rules:\n                   \
+    \     action: ALLOW\n                        policies:\n                     \
+    \     edge_contract:\n                            permissions:\n             \
+    \               - and_rules:\n                                rules:\n       \
+    \                         - metadata:\n                                    filter:\
+    \ astracode.edge\n                                    path:\n                \
+    \                    - key: sanitized\n                                    value:\n\
+    \                                      bool_match: true\n                    \
+    \            - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: sub\n        \
+    \                            value:\n                                      string_match:\n\
+    \                                        safe_regex:\n                       \
+    \                   regex: '[^\\x00-\\x1f\\x7f]+'\n                          \
+    \      - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: username\n   \
+    \                                 value:\n                                   \
+    \   string_match:\n                                        safe_regex:\n     \
+    \                                     regex: '[^\\x00-\\x1f\\x7f]+'\n        \
+    \                        - metadata:\n                                    filter:\
+    \ envoy.filters.http.jwt_authn\n                                    path:\n  \
+    \                                  - key: verified\n                         \
+    \           - key: role\n                                    value:\n        \
+    \                              string_match:\n                               \
+    \         safe_regex:\n                                          regex: user|moderator|admin\n\
+    \                                - metadata:\n                               \
+    \     filter: envoy.filters.http.jwt_authn\n                                 \
+    \   path:\n                                    - key: verified\n             \
+    \                       - key: iat\n                                    value:\n\
+    \                                      double_match:\n                       \
+    \                 range:\n                                          start: 0\n\
+    \                                          end: 9007199254740992\n           \
+    \                     - header:\n                                    name: x-token-iat\n\
+    \                                    string_match:\n                         \
+    \             safe_regex:\n                                        regex: '[0-9]+'\n\
+    \                            principals:\n                            - any: true\n\
+    \                  envoy.filters.http.cors: *id001\n              - name: GET\
+    \ /api/v1/leaderboards/solved\n                match:\n                  path:\
+    \ /api/v1/leaderboards/solved\n                  headers:\n                  -\
+    \ name: :method\n                    string_match:\n                      exact:\
+    \ GET\n                route:\n                  cluster: learning-service\n \
+    \                 timeout: 5s\n                metadata:\n                  filter_metadata:\n\
+    \                    envoy.filters.http.lua:\n                      query:\n \
+    \                     - page\n                typed_per_filter_config:\n     \
+    \             envoy.filters.http.cors: *id001\n              - name: GET /api/v1/me/leaderboards/solved\n\
+    \                match:\n                  path: /api/v1/me/leaderboards/solved\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: GET\n                route:\n\
+    \                  cluster: learning-service\n                  timeout: 5s\n\
+    \                metadata:\n                  filter_metadata:\n             \
+    \       envoy.filters.http.lua:\n                      query:\n              \
+    \        - page\n                      protected: true\n                typed_per_filter_config:\n\
+    \                  envoy.filters.http.jwt_authn:\n                    '@type':\
+    \ type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
+    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
+    \                    rbac:\n                      rules:\n                   \
+    \     action: ALLOW\n                        policies:\n                     \
+    \     edge_contract:\n                            permissions:\n             \
+    \               - and_rules:\n                                rules:\n       \
+    \                         - metadata:\n                                    filter:\
+    \ astracode.edge\n                                    path:\n                \
+    \                    - key: sanitized\n                                    value:\n\
+    \                                      bool_match: true\n                    \
+    \            - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: sub\n        \
+    \                            value:\n                                      string_match:\n\
+    \                                        safe_regex:\n                       \
+    \                   regex: '[^\\x00-\\x1f\\x7f]+'\n                          \
+    \      - metadata:\n                                    filter: envoy.filters.http.jwt_authn\n\
+    \                                    path:\n                                 \
+    \   - key: verified\n                                    - key: username\n   \
+    \                                 value:\n                                   \
+    \   string_match:\n                                        safe_regex:\n     \
+    \                                     regex: '[^\\x00-\\x1f\\x7f]+'\n        \
+    \                        - metadata:\n                                    filter:\
+    \ envoy.filters.http.jwt_authn\n                                    path:\n  \
+    \                                  - key: verified\n                         \
+    \           - key: role\n                                    value:\n        \
+    \                              string_match:\n                               \
+    \         safe_regex:\n                                          regex: user|moderator|admin\n\
+    \                                - metadata:\n                               \
+    \     filter: envoy.filters.http.jwt_authn\n                                 \
+    \   path:\n                                    - key: verified\n             \
+    \                       - key: iat\n                                    value:\n\
+    \                                      double_match:\n                       \
+    \                 range:\n                                          start: 0\n\
+    \                                          end: 9007199254740992\n           \
+    \                     - header:\n                                    name: x-token-iat\n\
+    \                                    string_match:\n                         \
+    \             safe_regex:\n                                        regex: '[0-9]+'\n\
+    \                            principals:\n                            - any: true\n\
+    \                  envoy.filters.http.cors: *id001\n              - name: GET\
     \ /api/v1/me/problem-leaderboard\n                match:\n                  path:\
     \ /api/v1/me/problem-leaderboard\n                  headers:\n               \
     \   - name: :method\n                    string_match:\n                     \
@@ -2816,9 +2985,9 @@ data:
     \                  timeout: 5s\n                metadata:\n                  filter_metadata:\n\
     \                    envoy.filters.http.lua:\n                      query:\n \
     \                     - problem_id\n                      - language\n       \
-    \               - submission_id\n                      protected: true\n     \
-    \           typed_per_filter_config:\n                  envoy.filters.http.jwt_authn:\n\
-    \                    '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
+    \               - submission_id\n                      - order\n             \
+    \         protected: true\n                typed_per_filter_config:\n        \
+    \          envoy.filters.http.jwt_authn:\n                    '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig\n\
     \                    requirement_name: access_token\n                  envoy.filters.http.rbac:\n\
     \                    '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute\n\
     \                    rbac:\n                      rules:\n                   \
@@ -5256,551 +5425,584 @@ data:
     \                 path: /api/v1/auth/register\n                  headers:\n  \
     \                - name: :method\n                    string_match:\n        \
     \              exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_110\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_116\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/auth/email/verify\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_111\n                typed_per_filter_config:\n      \
+    \            name: edge_117\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           path: /api/v1/auth/email/resend-verification\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_112\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_118\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/auth/password/forgot\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_113\n                typed_per_filter_config:\n      \
+    \            name: edge_119\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           path: /api/v1/auth/verify-forgot-password\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_114\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_120\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/auth/password/reset\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_115\n                typed_per_filter_config:\n      \
+    \            name: edge_121\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           path: /api/v1/auth/login\n                  headers:\n           \
     \       - name: :method\n                    string_match:\n                 \
     \     exact: OPTIONS\n                route:\n                  cluster: auth-service\n\
-    \                  timeout: 3s\n                name: edge_116\n             \
+    \                  timeout: 3s\n                name: edge_122\n             \
     \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  path: /api/v1/auth/refresh-token\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_117\n                typed_per_filter_config:\n      \
+    \            name: edge_123\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           path: /api/v1/auth/password/change\n                  headers:\n \
     \                 - name: :method\n                    string_match:\n       \
     \               exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_118\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_124\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/auth/logout\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_119\n                typed_per_filter_config:\n      \
+    \            name: edge_125\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           path: /api/v1/auth/logout-all\n                  headers:\n      \
     \            - name: :method\n                    string_match:\n            \
     \          exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_120\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_126\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/me\n       \
     \           headers:\n                  - name: :method\n                    string_match:\n\
     \                      exact: OPTIONS\n                route:\n              \
     \    cluster: auth-service\n                  timeout: 3s\n                name:\
-    \ edge_121\n                typed_per_filter_config:\n                  envoy.filters.http.cors:\
+    \ edge_127\n                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/me/profile\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_122\n                typed_per_filter_config:\n      \
+    \            name: edge_128\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           path: /api/v1/me/avatar\n                  headers:\n            \
     \      - name: :method\n                    string_match:\n                  \
     \    exact: OPTIONS\n                route:\n                  cluster: auth-service\n\
-    \                  timeout: 3s\n                name: edge_123\n             \
+    \                  timeout: 3s\n                name: edge_129\n             \
     \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  path: /api/v1/users/search\n      \
     \            headers:\n                  - name: :method\n                   \
     \ string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_124\n                typed_per_filter_config:\n      \
+    \            name: edge_130\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           safe_regex:\n                    regex: /api/v1/users/[^/]+/profile\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_125\n                typed_per_filter_config:\n      \
+    \            name: edge_131\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           safe_regex:\n                    regex: /api/v1/me/following/[^/]+\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_126\n                typed_per_filter_config:\n      \
+    \            name: edge_132\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           safe_regex:\n                    regex: /api/v1/users/[^/]+/connections\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_127\n                typed_per_filter_config:\n      \
+    \            name: edge_133\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           path: /api/v1/admin/users\n                  headers:\n          \
     \        - name: :method\n                    string_match:\n                \
     \      exact: OPTIONS\n                route:\n                  cluster: auth-service\n\
-    \                  timeout: 3s\n                name: edge_128\n             \
+    \                  timeout: 3s\n                name: edge_134\n             \
     \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  safe_regex:\n                    regex:\
     \ /api/v1/admin/users/[^/]+\n                  headers:\n                  - name:\
     \ :method\n                    string_match:\n                      exact: OPTIONS\n\
     \                route:\n                  cluster: auth-service\n           \
-    \       timeout: 3s\n                name: edge_129\n                typed_per_filter_config:\n\
+    \       timeout: 3s\n                name: edge_135\n                typed_per_filter_config:\n\
     \                  envoy.filters.http.cors: *id001\n              - match:\n \
     \                 safe_regex:\n                    regex: /api/v1/admin/users/[^/]+/suspension\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_130\n                typed_per_filter_config:\n      \
+    \            name: edge_136\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           safe_regex:\n                    regex: /api/v1/admin/users/[^/]+/role\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_131\n                typed_per_filter_config:\n      \
+    \            name: edge_137\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           path: /api/v1/problems\n                  headers:\n             \
     \     - name: :method\n                    string_match:\n                   \
     \   exact: OPTIONS\n                route:\n                  cluster: problem-service\n\
-    \                  timeout: 3s\n                name: edge_132\n             \
+    \                  timeout: 3s\n                name: edge_138\n             \
     \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  safe_regex:\n                    regex:\
     \ /api/v1/problems/[^/]+\n                  headers:\n                  - name:\
     \ :method\n                    string_match:\n                      exact: OPTIONS\n\
     \                route:\n                  cluster: problem-service\n        \
-    \          timeout: 3s\n                name: edge_133\n                typed_per_filter_config:\n\
+    \          timeout: 3s\n                name: edge_139\n                typed_per_filter_config:\n\
     \                  envoy.filters.http.cors: *id001\n              - match:\n \
     \                 path: /api/v1/tags\n                  headers:\n           \
     \       - name: :method\n                    string_match:\n                 \
     \     exact: OPTIONS\n                route:\n                  cluster: problem-service\n\
-    \                  timeout: 3s\n                name: edge_134\n             \
+    \                  timeout: 3s\n                name: edge_140\n             \
     \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  path: /api/v1/admin/problems\n    \
     \              headers:\n                  - name: :method\n                 \
     \   string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_135\n                typed_per_filter_config:\n   \
+    \               name: edge_141\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/admin/problems/[^/]+\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_136\n                typed_per_filter_config:\n   \
+    \               name: edge_142\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/admin/problems/[^/]+/publish\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_137\n                typed_per_filter_config:\n   \
+    \               name: edge_143\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/admin/problems/[^/]+/hidden\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_138\n                typed_per_filter_config:\n   \
+    \               name: edge_144\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/admin/problems/[^/]+/testcases\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_139\n                typed_per_filter_config:\n   \
+    \               name: edge_145\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              path: /api/v1/my/problems\n                  headers:\n       \
     \           - name: :method\n                    string_match:\n             \
     \         exact: OPTIONS\n                route:\n                  cluster: problem-service\n\
-    \                  timeout: 3s\n                name: edge_140\n             \
+    \                  timeout: 3s\n                name: edge_146\n             \
     \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  path: /api/v1/admin/tags\n        \
     \          headers:\n                  - name: :method\n                    string_match:\n\
     \                      exact: OPTIONS\n                route:\n              \
     \    cluster: problem-service\n                  timeout: 3s\n               \
-    \ name: edge_141\n                typed_per_filter_config:\n                 \
+    \ name: edge_147\n                typed_per_filter_config:\n                 \
     \ envoy.filters.http.cors: *id001\n              - match:\n                  safe_regex:\n\
     \                    regex: /api/v1/admin/tags/[^/]+\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ problem-service\n                  timeout: 3s\n                name: edge_142\n\
+    \ problem-service\n                  timeout: 3s\n                name: edge_148\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/submissions\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: submission-service\n                  timeout: 3s\n\
-    \                name: edge_143\n                typed_per_filter_config:\n  \
+    \                name: edge_149\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               path: /api/v1/submissions/run\n                  headers:\n  \
     \                - name: :method\n                    string_match:\n        \
     \              exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_144\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_150\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/submissions/[^/]+/events/ticket\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_145\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_151\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/submissions/[^/]+\n                  headers:\n      \
     \            - name: :method\n                    string_match:\n            \
     \          exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_146\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_152\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/me/submissions\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: submission-service\n                  timeout: 3s\n\
-    \                name: edge_147\n                typed_per_filter_config:\n  \
+    \                name: edge_153\n                typed_per_filter_config:\n  \
+    \                envoy.filters.http.cors: *id001\n              - match:\n   \
+    \               path: /api/v1/leaderboards/elo\n                  headers:\n \
+    \                 - name: :method\n                    string_match:\n       \
+    \               exact: OPTIONS\n                route:\n                  cluster:\
+    \ contest-service\n                  timeout: 3s\n                name: edge_154\n\
+    \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
+    \ *id001\n              - match:\n                  path: /api/v1/me/leaderboards/elo\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: contest-service\n                  timeout: 3s\n \
+    \               name: edge_155\n                typed_per_filter_config:\n   \
+    \               envoy.filters.http.cors: *id001\n              - match:\n    \
+    \              path: /api/v1/leaderboards/xp\n                  headers:\n   \
+    \               - name: :method\n                    string_match:\n         \
+    \             exact: OPTIONS\n                route:\n                  cluster:\
+    \ learning-service\n                  timeout: 3s\n                name: edge_156\n\
+    \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
+    \ *id001\n              - match:\n                  path: /api/v1/me/leaderboards/xp\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: learning-service\n                  timeout: 3s\n\
+    \                name: edge_157\n                typed_per_filter_config:\n  \
+    \                envoy.filters.http.cors: *id001\n              - match:\n   \
+    \               path: /api/v1/leaderboards/solved\n                  headers:\n\
+    \                  - name: :method\n                    string_match:\n      \
+    \                exact: OPTIONS\n                route:\n                  cluster:\
+    \ learning-service\n                  timeout: 3s\n                name: edge_158\n\
+    \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
+    \ *id001\n              - match:\n                  path: /api/v1/me/leaderboards/solved\n\
+    \                  headers:\n                  - name: :method\n             \
+    \       string_match:\n                      exact: OPTIONS\n                route:\n\
+    \                  cluster: learning-service\n                  timeout: 3s\n\
+    \                name: edge_159\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               path: /api/v1/me/problem-leaderboard\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_148\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_160\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/me/profile-stats\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: submission-service\n                  timeout: 3s\n\
-    \                name: edge_149\n                typed_per_filter_config:\n  \
+    \                name: edge_161\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               path: /api/v1/admin/submissions\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_150\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_162\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/admin/submissions/[^/]+\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_151\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_163\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/admin/submissions/[^/]+/rejudge\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_152\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_164\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/problems/id/[^/]+/submissions\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_153\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_165\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/users/[^/]+/profile\\-stats\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ submission-service\n                  timeout: 3s\n                name: edge_154\n\
+    \ submission-service\n                  timeout: 3s\n                name: edge_166\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/notifications\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: notification-service\n                  timeout: 3s\n\
-    \                name: edge_155\n                typed_per_filter_config:\n  \
+    \                name: edge_167\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               path: /api/v1/notifications/unread-count\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ notification-service\n                  timeout: 3s\n                name: edge_156\n\
+    \ notification-service\n                  timeout: 3s\n                name: edge_168\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/notifications/[^/]+/read\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ notification-service\n                  timeout: 3s\n                name: edge_157\n\
+    \ notification-service\n                  timeout: 3s\n                name: edge_169\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/notifications/events/ticket\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: notification-service\n                  timeout: 3s\n\
-    \                name: edge_158\n                typed_per_filter_config:\n  \
+    \                name: edge_170\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               path: /events/notifications\n                  headers:\n    \
     \              - name: :method\n                    string_match:\n          \
     \            exact: OPTIONS\n                route:\n                  cluster:\
-    \ notification-service\n                  timeout: 3s\n                name: edge_159\n\
+    \ notification-service\n                  timeout: 3s\n                name: edge_171\n\
     \              - match:\n                  path: /api/v1/me/membership\n     \
     \             headers:\n                  - name: :method\n                  \
     \  string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: auth-service\n                  timeout: 3s\n    \
-    \            name: edge_160\n                typed_per_filter_config:\n      \
+    \            name: edge_172\n                typed_per_filter_config:\n      \
     \            envoy.filters.http.cors: *id001\n              - match:\n       \
     \           path: /api/v1/me/membership/checkout\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_161\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_173\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/admin/users/[^/]+/membership\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ auth-service\n                  timeout: 3s\n                name: edge_162\n\
+    \ auth-service\n                  timeout: 3s\n                name: edge_174\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/quizzes/[^/]+/draft\n                  headers:\n    \
     \              - name: :method\n                    string_match:\n          \
     \            exact: OPTIONS\n                route:\n                  cluster:\
-    \ problem-service\n                  timeout: 3s\n                name: edge_163\n\
+    \ problem-service\n                  timeout: 3s\n                name: edge_175\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/quizzes/[^/]+/reviews\n                  headers:\n  \
     \                - name: :method\n                    string_match:\n        \
     \              exact: OPTIONS\n                route:\n                  cluster:\
-    \ problem-service\n                  timeout: 3s\n                name: edge_164\n\
+    \ problem-service\n                  timeout: 3s\n                name: edge_176\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/content-reviews\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_165\n                typed_per_filter_config:\n   \
+    \               name: edge_177\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_166\n                typed_per_filter_config:\n   \
+    \               name: edge_178\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+/claim\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_167\n                typed_per_filter_config:\n   \
+    \               name: edge_179\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+/decisions\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_168\n                typed_per_filter_config:\n   \
+    \               name: edge_180\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/content\\-reviews/[^/]+/decisions/[^/]+\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_169\n                typed_per_filter_config:\n   \
+    \               name: edge_181\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              path: /api/v1/contests\n                  headers:\n          \
     \        - name: :method\n                    string_match:\n                \
     \      exact: OPTIONS\n                route:\n                  cluster: contest-service\n\
-    \                  timeout: 3s\n                name: edge_170\n             \
+    \                  timeout: 3s\n                name: edge_182\n             \
     \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  safe_regex:\n                    regex:\
     \ /api/v1/contests/[^/]+\n                  headers:\n                  - name:\
     \ :method\n                    string_match:\n                      exact: OPTIONS\n\
     \                route:\n                  cluster: contest-service\n        \
-    \          timeout: 3s\n                name: edge_171\n                typed_per_filter_config:\n\
+    \          timeout: 3s\n                name: edge_183\n                typed_per_filter_config:\n\
     \                  envoy.filters.http.cors: *id001\n              - match:\n \
     \                 safe_regex:\n                    regex: /api/v1/contests/[^/]+/standings\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: contest-service\n                  timeout: 3s\n \
-    \               name: edge_172\n                typed_per_filter_config:\n   \
+    \               name: edge_184\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/contests/[^/]+/registration\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: contest-service\n                  timeout: 3s\n \
-    \               name: edge_173\n                typed_per_filter_config:\n   \
+    \               name: edge_185\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/contests/[^/]+/registrations\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: contest-service\n                  timeout: 3s\n \
-    \               name: edge_174\n                typed_per_filter_config:\n   \
+    \               name: edge_186\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              safe_regex:\n                    regex: /api/v1/moderation/contests/[^/]+/tab\\\
     -switches\n                  headers:\n                  - name: :method\n   \
     \                 string_match:\n                      exact: OPTIONS\n      \
     \          route:\n                  cluster: contest-service\n              \
-    \    timeout: 3s\n                name: edge_175\n                typed_per_filter_config:\n\
+    \    timeout: 3s\n                name: edge_187\n                typed_per_filter_config:\n\
     \                  envoy.filters.http.cors: *id001\n              - match:\n \
     \                 safe_regex:\n                    regex: /api/v1/contests/[^/]+/tab\\\
     -switches\n                  headers:\n                  - name: :method\n   \
     \                 string_match:\n                      exact: OPTIONS\n      \
     \          route:\n                  cluster: contest-service\n              \
-    \    timeout: 3s\n                name: edge_176\n                typed_per_filter_config:\n\
+    \    timeout: 3s\n                name: edge_188\n                typed_per_filter_config:\n\
     \                  envoy.filters.http.cors: *id001\n              - match:\n \
     \                 path: /api/v1/admin/contests\n                  headers:\n \
     \                 - name: :method\n                    string_match:\n       \
     \               exact: OPTIONS\n                route:\n                  cluster:\
-    \ contest-service\n                  timeout: 3s\n                name: edge_177\n\
+    \ contest-service\n                  timeout: 3s\n                name: edge_189\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/admin/contests/[^/]+\n                  headers:\n   \
     \               - name: :method\n                    string_match:\n         \
     \             exact: OPTIONS\n                route:\n                  cluster:\
-    \ contest-service\n                  timeout: 3s\n                name: edge_178\n\
+    \ contest-service\n                  timeout: 3s\n                name: edge_190\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/admin/contests/[^/]+/schedule\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ contest-service\n                  timeout: 3s\n                name: edge_179\n\
+    \ contest-service\n                  timeout: 3s\n                name: edge_191\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/admin/contests/[^/]+/corrections\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ contest-service\n                  timeout: 3s\n                name: edge_180\n\
+    \ contest-service\n                  timeout: 3s\n                name: edge_192\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/contests/[^/]+/ratings\n                  headers:\n \
     \                 - name: :method\n                    string_match:\n       \
     \               exact: OPTIONS\n                route:\n                  cluster:\
-    \ contest-service\n                  timeout: 3s\n                name: edge_181\n\
+    \ contest-service\n                  timeout: 3s\n                name: edge_193\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/contest\\-ratings/users/[^/]+\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ contest-service\n                  timeout: 3s\n                name: edge_182\n\
+    \ contest-service\n                  timeout: 3s\n                name: edge_194\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/contest\\-ratings/users/[^/]+/history\n              \
     \    headers:\n                  - name: :method\n                    string_match:\n\
     \                      exact: OPTIONS\n                route:\n              \
     \    cluster: contest-service\n                  timeout: 3s\n               \
-    \ name: edge_183\n                typed_per_filter_config:\n                 \
+    \ name: edge_195\n                typed_per_filter_config:\n                 \
     \ envoy.filters.http.cors: *id001\n              - match:\n                  safe_regex:\n\
     \                    regex: /api/v1/contests/[^/]+/problems/[^/]+/statement\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_184\n                typed_per_filter_config:\n   \
+    \               name: edge_196\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              path: /api/v1/learning/roadmaps\n                  headers:\n \
     \                 - name: :method\n                    string_match:\n       \
     \               exact: OPTIONS\n                route:\n                  cluster:\
-    \ learning-service\n                  timeout: 3s\n                name: edge_185\n\
+    \ learning-service\n                  timeout: 3s\n                name: edge_197\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/learning/roadmaps/[^/]+\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ learning-service\n                  timeout: 3s\n                name: edge_186\n\
+    \ learning-service\n                  timeout: 3s\n                name: edge_198\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/learning/roadmaps/[^/]+/nodes/[^/]+\n                \
     \  headers:\n                  - name: :method\n                    string_match:\n\
     \                      exact: OPTIONS\n                route:\n              \
     \    cluster: learning-service\n                  timeout: 3s\n              \
-    \  name: edge_187\n                typed_per_filter_config:\n                \
+    \  name: edge_199\n                typed_per_filter_config:\n                \
     \  envoy.filters.http.cors: *id001\n              - match:\n                 \
     \ path: /api/v1/me/learning/roadmaps\n                  headers:\n           \
     \       - name: :method\n                    string_match:\n                 \
     \     exact: OPTIONS\n                route:\n                  cluster: learning-service\n\
-    \                  timeout: 3s\n                name: edge_188\n             \
+    \                  timeout: 3s\n                name: edge_200\n             \
     \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  safe_regex:\n                    regex:\
     \ /api/v1/me/learning/roadmaps/[^/]+\n                  headers:\n           \
     \       - name: :method\n                    string_match:\n                 \
     \     exact: OPTIONS\n                route:\n                  cluster: learning-service\n\
-    \                  timeout: 3s\n                name: edge_189\n             \
+    \                  timeout: 3s\n                name: edge_201\n             \
     \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  safe_regex:\n                    regex:\
     \ /api/v1/me/learning/roadmaps/[^/]+/nodes/[^/]+\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ learning-service\n                  timeout: 3s\n                name: edge_190\n\
+    \ learning-service\n                  timeout: 3s\n                name: edge_202\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/me/learning/continue\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: learning-service\n                  timeout: 3s\n\
-    \                name: edge_191\n                typed_per_filter_config:\n  \
+    \                name: edge_203\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               path: /api/v1/me/learning/achievements\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ learning-service\n                  timeout: 3s\n                name: edge_192\n\
+    \ learning-service\n                  timeout: 3s\n                name: edge_204\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/me/learning/profile-activity\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: learning-service\n                  timeout: 3s\n\
-    \                name: edge_193\n                typed_per_filter_config:\n  \
+    \                name: edge_205\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               safe_regex:\n                    regex: /api/v1/me/learning/roadmaps/[^/]+/follow\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: learning-service\n                  timeout: 3s\n\
-    \                name: edge_194\n                typed_per_filter_config:\n  \
+    \                name: edge_206\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               safe_regex:\n                    regex: /api/v1/me/learning/roadmaps/[^/]+/nodes/[^/]+/reading\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: learning-service\n                  timeout: 3s\n\
-    \                name: edge_195\n                typed_per_filter_config:\n  \
+    \                name: edge_207\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               path: /api/v1/admin/learning/templates\n                  headers:\n\
     \                  - name: :method\n                    string_match:\n      \
     \                exact: OPTIONS\n                route:\n                  cluster:\
-    \ learning-service\n                  timeout: 3s\n                name: edge_196\n\
+    \ learning-service\n                  timeout: 3s\n                name: edge_208\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  path: /api/v1/admin/learning/roadmaps\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: learning-service\n                  timeout: 3s\n\
-    \                name: edge_197\n                typed_per_filter_config:\n  \
+    \                name: edge_209\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               safe_regex:\n                    regex: /api/v1/admin/learning/roadmaps/[^/]+\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: learning-service\n                  timeout: 3s\n\
-    \                name: edge_198\n                typed_per_filter_config:\n  \
+    \                name: edge_210\n                typed_per_filter_config:\n  \
     \                envoy.filters.http.cors: *id001\n              - match:\n   \
     \               path: /api/v1/me/problems\n                  headers:\n      \
     \            - name: :method\n                    string_match:\n            \
     \          exact: OPTIONS\n                route:\n                  cluster:\
-    \ problem-service\n                  timeout: 3s\n                name: edge_199\n\
+    \ problem-service\n                  timeout: 3s\n                name: edge_211\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/me/problems/[^/]+\n                  headers:\n      \
     \            - name: :method\n                    string_match:\n            \
     \          exact: OPTIONS\n                route:\n                  cluster:\
-    \ problem-service\n                  timeout: 3s\n                name: edge_200\n\
+    \ problem-service\n                  timeout: 3s\n                name: edge_212\n\
     \                typed_per_filter_config:\n                  envoy.filters.http.cors:\
     \ *id001\n              - match:\n                  safe_regex:\n            \
     \        regex: /api/v1/me/quizzes/[^/]+\n                  headers:\n       \
     \           - name: :method\n                    string_match:\n             \
     \         exact: OPTIONS\n                route:\n                  cluster: problem-service\n\
-    \                  timeout: 3s\n                name: edge_201\n             \
+    \                  timeout: 3s\n                name: edge_213\n             \
     \   typed_per_filter_config:\n                  envoy.filters.http.cors: *id001\n\
     \              - match:\n                  safe_regex:\n                    regex:\
     \ /api/v1/quizzes/[^/]+\n                  headers:\n                  - name:\
     \ :method\n                    string_match:\n                      exact: OPTIONS\n\
     \                route:\n                  cluster: problem-service\n        \
-    \          timeout: 3s\n                name: edge_202\n                typed_per_filter_config:\n\
+    \          timeout: 3s\n                name: edge_214\n                typed_per_filter_config:\n\
     \                  envoy.filters.http.cors: *id001\n              - match:\n \
     \                 safe_regex:\n                    regex: /api/v1/quizzes/[^/]+/answers\n\
     \                  headers:\n                  - name: :method\n             \
     \       string_match:\n                      exact: OPTIONS\n                route:\n\
     \                  cluster: problem-service\n                  timeout: 3s\n \
-    \               name: edge_203\n                typed_per_filter_config:\n   \
+    \               name: edge_215\n                typed_per_filter_config:\n   \
     \               envoy.filters.http.cors: *id001\n              - match:\n    \
     \              prefix: /api/\n                direct_response:\n             \
-    \     status: 404\n                name: edge_204\n              - match:\n  \
+    \     status: 404\n                name: edge_216\n              - match:\n  \
     \                prefix: /events/\n                direct_response:\n        \
-    \          status: 404\n                name: edge_205\n              - match:\n\
+    \          status: 404\n                name: edge_217\n              - match:\n\
     \                  prefix: /avatars/\n                route:\n               \
-    \   cluster: minio\n                  timeout: 30s\n                name: edge_206\n\
+    \   cluster: minio\n                  timeout: 30s\n                name: edge_218\n\
     \              - match:\n                  prefix: /\n                route:\n\
     \                  cluster: website\n                  timeout: 45s\n        \
-    \        name: edge_207\n          http_filters:\n          - name: envoy.filters.http.header_mutation\n\
+    \        name: edge_219\n          http_filters:\n          - name: envoy.filters.http.header_mutation\n\
     \            typed_config:\n              '@type': type.googleapis.com/envoy.extensions.filters.http.header_mutation.v3.HeaderMutation\n\
     \              mutations:\n                request_mutations:\n              \
     \  - remove: x-user-id\n                - remove: x-role\n                - remove:\
@@ -5920,7 +6122,7 @@ metadata:
     argocd.argoproj.io/sync-wave: '-5'
   labels:
     astracode.io/environment: s2
-  name: envoy-config-7dkd5m9chm
+  name: envoy-config-4c64c5k5b8
   namespace: astracode-app
 ---
 apiVersion: v1
@@ -6541,9 +6743,9 @@ metadata:
 ---
 apiVersion: v1
 data:
-  bundle: sha256:665aa4d1f29a5b2ea21c20ba9d9d52741bfca9fe4126566b1f16f7f42ad9c7cf
+  bundle: sha256:61cb719cc682d9b176cea528dd280d26ccc4472d201d14339f85d8ffeca67525
   release_format: application/vnd.astracode.release.v8+json
-  source: 471e2aa56abd4c5e2811ab036b711488b85758b5
+  source: aa6af2f74cfaaa7b99f8c28dcf35834cfaf5fd36
 immutable: true
 kind: ConfigMap
 metadata:
@@ -6552,7 +6754,7 @@ metadata:
     argocd.argoproj.io/sync-wave: '-5'
   labels:
     astracode.io/environment: s2
-  name: native-release-mkbfd996d6
+  name: native-release-tfgbmf828m
   namespace: astracode-app
 ---
 apiVersion: v1
@@ -7442,7 +7644,7 @@ spec:
             secretKeyRef:
               key: filesystem-bytes
               name: telemetry-storage-identity
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
         name: verify-retained-storage
         resources:
           limits:
@@ -7615,10 +7817,12 @@ spec:
           value: /run/astra/kafka/tls.key
         - name: KAFKA_TLS_SERVER_NAME
           value: kafka.astracode-app.svc
+        - name: AUTH_RANKING_LEARNING_URI
+          value: spiffe://astracode/s2/learning
         envFrom:
         - secretRef:
             name: auth-service-runtime
-        image: ghcr.io/nvawntien/astracode/auth-service@sha256:c89dad730546ffa3c8566dcf21177b685b85a32a608f8885654e3390dd89c288
+        image: ghcr.io/nvawntien/astracode/auth-service@sha256:560fcee56d8e1579532460f5cdc6670979aeb8f59fab1fb7ceb96b269361de2e
         livenessProbe:
           failureThreshold: 3
           periodSeconds: 20
@@ -7824,10 +8028,12 @@ spec:
           value: /run/astra/kafka/tls.key
         - name: KAFKA_TLS_SERVER_NAME
           value: kafka.astracode-app.svc
+        - name: CONTEST_GLOBAL_RANKING
+          value: 'true'
         envFrom:
         - secretRef:
             name: contest-service-runtime
-        image: ghcr.io/nvawntien/astracode/contest-service@sha256:c2c8b0de8f9ee9046dab010fb23c24b883d43716fa9a65e4e254985e90971924
+        image: ghcr.io/nvawntien/astracode/contest-service@sha256:a80ac8f67c4a174badb2092b5c352af00d94ac68da8200feafc6e6882349ad1f
         livenessProbe:
           failureThreshold: 3
           httpGet:
@@ -8030,7 +8236,7 @@ spec:
           defaultMode: 288
           secretName: notification-gateway-tls
       - configMap:
-          name: envoy-config-7dkd5m9chm
+          name: envoy-config-4c64c5k5b8
         name: config
       - name: jwk
         secret:
@@ -8093,7 +8299,7 @@ spec:
             secretKeyRef:
               key: GF_SECURITY_ADMIN_PASSWORD
               name: grafana-runtime
-        image: ghcr.io/nvawntien/astracode/grafana@sha256:73675a8ac773e32c8d19d076cce573858285e4a449b64ef0d4c5b9c6c6610edd
+        image: ghcr.io/nvawntien/astracode/grafana@sha256:3a275e061656e641e2a2d67c00f11b58bc305cde5f8d5f556ae7d0bcd2fe5d34
         name: grafana
         ports:
         - containerPort: 3000
@@ -8185,7 +8391,7 @@ spec:
             secretKeyRef:
               key: filesystem-bytes
               name: telemetry-storage-identity
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
         name: verify-retained-storage
         resources:
           limits:
@@ -8221,7 +8427,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
-        image: ghcr.io/nvawntien/astracode/grafana@sha256:73675a8ac773e32c8d19d076cce573858285e4a449b64ef0d4c5b9c6c6610edd
+        image: ghcr.io/nvawntien/astracode/grafana@sha256:3a275e061656e641e2a2d67c00f11b58bc305cde5f8d5f556ae7d0bcd2fe5d34
         name: grafana-plugin
         resources:
           limits:
@@ -8479,10 +8685,12 @@ spec:
           value: /run/astra/kafka/tls.key
         - name: KAFKA_TLS_SERVER_NAME
           value: kafka.astracode-app.svc
+        - name: LEARNING_RANKING_AUTH_ADDRESS
+          value: auth-service.astracode-app.svc:9098
         envFrom:
         - secretRef:
             name: learning-service-runtime
-        image: ghcr.io/nvawntien/astracode/learning-service@sha256:2c733a4e0c848a7a11373fb976bb8d4bfa3e28de82ff060d7c9b4909f6164a3b
+        image: ghcr.io/nvawntien/astracode/learning-service@sha256:fa69286d4a4cde225ce4c912475f28f900a35fcdbe374a216a7e802b6adba951
         livenessProbe:
           exec:
             command:
@@ -8870,7 +9078,7 @@ spec:
         envFrom:
         - secretRef:
             name: problem-service-runtime
-        image: ghcr.io/nvawntien/astracode/problem-service@sha256:f8823a056484df07c22d16127c794008cda4747edaca6c91ab9aa796c80c594f
+        image: ghcr.io/nvawntien/astracode/problem-service@sha256:589f1c46f00e0dc6a7c41526903d82ce32b772e63b83900c94ffc8c0c41646c1
         livenessProbe:
           failureThreshold: 3
           periodSeconds: 20
@@ -9074,7 +9282,7 @@ spec:
             secretKeyRef:
               key: filesystem-bytes
               name: telemetry-storage-identity
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
         name: verify-retained-storage
         resources:
           limits:
@@ -9334,7 +9542,7 @@ spec:
         envFrom:
         - secretRef:
             name: submission-service-runtime
-        image: ghcr.io/nvawntien/astracode/submission-service@sha256:87e097aebb09565bbddcff730a098cca0a3490c66b4c23aa85bee083d7af6408
+        image: ghcr.io/nvawntien/astracode/submission-service@sha256:1130c9347d8d9d6ba0fe4abe815a3db9eecc37580cc44367a915741e86db1839
         livenessProbe:
           failureThreshold: 3
           periodSeconds: 20
@@ -9546,7 +9754,7 @@ spec:
             secretKeyRef:
               key: filesystem-bytes
               name: telemetry-storage-identity
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
         name: verify-retained-storage
         resources:
           limits:
@@ -9634,7 +9842,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
-        image: ghcr.io/nvawntien/astracode/website@sha256:1018965636077bc483b9dac8684a3ec38b550c6dfd56793fa2e1aa695544a159
+        image: ghcr.io/nvawntien/astracode/website@sha256:d1bfb12e1292980035bf668629f975235e6cb2722c62b642a4524d576dac6576
         livenessProbe:
           failureThreshold: 3
           periodSeconds: 20
@@ -9742,7 +9950,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
-        image: ghcr.io/nvawntien/astracode/judge-worker@sha256:9c452eb00695b5d601dc0fd194f02e08eed1def453bfb2ef2ebdda8eef1ecefe
+        image: ghcr.io/nvawntien/astracode/judge-worker@sha256:f9ff5cb1162144e37945f1eb8d8bfff143ed127074c85f76c2e2af2e6ee9097f
         livenessProbe:
           failureThreshold: 3
           periodSeconds: 20
@@ -10801,17 +11009,17 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: source
-              name: native-release-mkbfd996d6
+              name: native-release-tfgbmf828m
         - name: PYTHONDONTWRITEBYTECODE
           value: '1'
         - name: ASTRA_RELEASE_FORMAT
           valueFrom:
             configMapKeyRef:
               key: release_format
-              name: native-release-mkbfd996d6
+              name: native-release-tfgbmf828m
         - name: ASTRA_MIGRATION_SCOPE
           value: core
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
         name: migrate
         resources:
           limits:
@@ -11935,6 +12143,46 @@ spec:
   podSelector:
     matchLabels:
       app.kubernetes.io/name: problem-service
+  policyTypes:
+  - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: learning-ranking-auth-egress
+  namespace: astracode-app
+spec:
+  egress:
+  - ports:
+    - port: 9098
+      protocol: TCP
+    to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: auth-service
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: learning-service
+  policyTypes:
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: learning-ranking-auth-ingress
+  namespace: astracode-app
+spec:
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: learning-service
+    ports:
+    - port: 9098
+      protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: auth-service
   policyTypes:
   - Ingress
 ---
@@ -13234,7 +13482,7 @@ template:
           secretKeyRef:
             key: filesystem-bytes
             name: telemetry-storage-identity
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
       name: verify-retained-storage
       resources:
         limits:
@@ -13400,10 +13648,12 @@ template:
         value: /run/astra/kafka/tls.key
       - name: KAFKA_TLS_SERVER_NAME
         value: kafka.astracode-app.svc
+      - name: AUTH_RANKING_LEARNING_URI
+        value: spiffe://astracode/s2/learning
       envFrom:
       - secretRef:
           name: auth-service-runtime
-      image: ghcr.io/nvawntien/astracode/auth-service@sha256:c89dad730546ffa3c8566dcf21177b685b85a32a608f8885654e3390dd89c288
+      image: ghcr.io/nvawntien/astracode/auth-service@sha256:560fcee56d8e1579532460f5cdc6670979aeb8f59fab1fb7ceb96b269361de2e
       livenessProbe:
         failureThreshold: 3
         periodSeconds: 20
@@ -13601,10 +13851,12 @@ template:
         value: /run/astra/kafka/tls.key
       - name: KAFKA_TLS_SERVER_NAME
         value: kafka.astracode-app.svc
+      - name: CONTEST_GLOBAL_RANKING
+        value: 'true'
       envFrom:
       - secretRef:
           name: contest-service-runtime
-      image: ghcr.io/nvawntien/astracode/contest-service@sha256:c2c8b0de8f9ee9046dab010fb23c24b883d43716fa9a65e4e254985e90971924
+      image: ghcr.io/nvawntien/astracode/contest-service@sha256:a80ac8f67c4a174badb2092b5c352af00d94ac68da8200feafc6e6882349ad1f
       livenessProbe:
         failureThreshold: 3
         httpGet:
@@ -13800,7 +14052,7 @@ template:
         defaultMode: 288
         secretName: notification-gateway-tls
     - configMap:
-        name: envoy-config-7dkd5m9chm
+        name: envoy-config-4c64c5k5b8
       name: config
     - name: jwk
       secret:
@@ -13858,7 +14110,7 @@ template:
           secretKeyRef:
             key: GF_SECURITY_ADMIN_PASSWORD
             name: grafana-runtime
-      image: ghcr.io/nvawntien/astracode/grafana@sha256:73675a8ac773e32c8d19d076cce573858285e4a449b64ef0d4c5b9c6c6610edd
+      image: ghcr.io/nvawntien/astracode/grafana@sha256:3a275e061656e641e2a2d67c00f11b58bc305cde5f8d5f556ae7d0bcd2fe5d34
       name: grafana
       ports:
       - containerPort: 3000
@@ -13950,7 +14202,7 @@ template:
           secretKeyRef:
             key: filesystem-bytes
             name: telemetry-storage-identity
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
       name: verify-retained-storage
       resources:
         limits:
@@ -13986,7 +14238,7 @@ template:
         valueFrom:
           fieldRef:
             fieldPath: metadata.uid
-      image: ghcr.io/nvawntien/astracode/grafana@sha256:73675a8ac773e32c8d19d076cce573858285e4a449b64ef0d4c5b9c6c6610edd
+      image: ghcr.io/nvawntien/astracode/grafana@sha256:3a275e061656e641e2a2d67c00f11b58bc305cde5f8d5f556ae7d0bcd2fe5d34
       name: grafana-plugin
       resources:
         limits:
@@ -14321,10 +14573,12 @@ template:
         value: /run/astra/kafka/tls.key
       - name: KAFKA_TLS_SERVER_NAME
         value: kafka.astracode-app.svc
+      - name: LEARNING_RANKING_AUTH_ADDRESS
+        value: auth-service.astracode-app.svc:9098
       envFrom:
       - secretRef:
           name: learning-service-runtime
-      image: ghcr.io/nvawntien/astracode/learning-service@sha256:2c733a4e0c848a7a11373fb976bb8d4bfa3e28de82ff060d7c9b4909f6164a3b
+      image: ghcr.io/nvawntien/astracode/learning-service@sha256:fa69286d4a4cde225ce4c912475f28f900a35fcdbe374a216a7e802b6adba951
       livenessProbe:
         exec:
           command:
@@ -14447,17 +14701,17 @@ template:
         valueFrom:
           configMapKeyRef:
             key: source
-            name: native-release-mkbfd996d6
+            name: native-release-tfgbmf828m
       - name: PYTHONDONTWRITEBYTECODE
         value: '1'
       - name: ASTRA_RELEASE_FORMAT
         valueFrom:
           configMapKeyRef:
             key: release_format
-            name: native-release-mkbfd996d6
+            name: native-release-tfgbmf828m
       - name: ASTRA_MIGRATION_SCOPE
         value: core
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
       name: migrate
       resources:
         limits:
@@ -14819,7 +15073,7 @@ template:
       envFrom:
       - secretRef:
           name: problem-service-runtime
-      image: ghcr.io/nvawntien/astracode/problem-service@sha256:f8823a056484df07c22d16127c794008cda4747edaca6c91ab9aa796c80c594f
+      image: ghcr.io/nvawntien/astracode/problem-service@sha256:589f1c46f00e0dc6a7c41526903d82ce32b772e63b83900c94ffc8c0c41646c1
       livenessProbe:
         failureThreshold: 3
         periodSeconds: 20
@@ -15018,7 +15272,7 @@ template:
           secretKeyRef:
             key: filesystem-bytes
             name: telemetry-storage-identity
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
       name: verify-retained-storage
       resources:
         limits:
@@ -15264,7 +15518,7 @@ template:
       envFrom:
       - secretRef:
           name: submission-service-runtime
-      image: ghcr.io/nvawntien/astracode/submission-service@sha256:87e097aebb09565bbddcff730a098cca0a3490c66b4c23aa85bee083d7af6408
+      image: ghcr.io/nvawntien/astracode/submission-service@sha256:1130c9347d8d9d6ba0fe4abe815a3db9eecc37580cc44367a915741e86db1839
       livenessProbe:
         failureThreshold: 3
         periodSeconds: 20
@@ -15471,7 +15725,7 @@ template:
           secretKeyRef:
             key: filesystem-bytes
             name: telemetry-storage-identity
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
       name: verify-retained-storage
       resources:
         limits:
@@ -15552,7 +15806,7 @@ template:
         valueFrom:
           fieldRef:
             fieldPath: metadata.uid
-      image: ghcr.io/nvawntien/astracode/website@sha256:1018965636077bc483b9dac8684a3ec38b550c6dfd56793fa2e1aa695544a159
+      image: ghcr.io/nvawntien/astracode/website@sha256:d1bfb12e1292980035bf668629f975235e6cb2722c62b642a4524d576dac6576
       livenessProbe:
         failureThreshold: 3
         periodSeconds: 20
@@ -15653,7 +15907,7 @@ template:
         valueFrom:
           fieldRef:
             fieldPath: metadata.uid
-      image: ghcr.io/nvawntien/astracode/judge-worker@sha256:9c452eb00695b5d601dc0fd194f02e08eed1def453bfb2ef2ebdda8eef1ecefe
+      image: ghcr.io/nvawntien/astracode/judge-worker@sha256:f9ff5cb1162144e37945f1eb8d8bfff143ed127074c85f76c2e2af2e6ee9097f
       livenessProbe:
         failureThreshold: 3
         periodSeconds: 20
@@ -15856,17 +16110,17 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: source
-              name: native-release-mkbfd996d6
+              name: native-release-tfgbmf828m
         - name: PYTHONDONTWRITEBYTECODE
           value: '1'
         - name: ASTRA_RELEASE_FORMAT
           valueFrom:
             configMapKeyRef:
               key: release_format
-              name: native-release-mkbfd996d6
+              name: native-release-tfgbmf828m
         - name: ASTRA_MIGRATION_SCOPE
           value: contest
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
         name: migrate
         resources:
           limits:
@@ -15984,17 +16238,17 @@ template:
         valueFrom:
           configMapKeyRef:
             key: source
-            name: native-release-mkbfd996d6
+            name: native-release-tfgbmf828m
       - name: PYTHONDONTWRITEBYTECODE
         value: '1'
       - name: ASTRA_RELEASE_FORMAT
         valueFrom:
           configMapKeyRef:
             key: release_format
-            name: native-release-mkbfd996d6
+            name: native-release-tfgbmf828m
       - name: ASTRA_MIGRATION_SCOPE
         value: contest
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
       name: migrate
       resources:
         limits:
@@ -16304,17 +16558,17 @@ spec:
           valueFrom:
             configMapKeyRef:
               key: source
-              name: native-release-mkbfd996d6
+              name: native-release-tfgbmf828m
         - name: PYTHONDONTWRITEBYTECODE
           value: '1'
         - name: ASTRA_RELEASE_FORMAT
           valueFrom:
             configMapKeyRef:
               key: release_format
-              name: native-release-mkbfd996d6
+              name: native-release-tfgbmf828m
         - name: ASTRA_MIGRATION_SCOPE
           value: learning
-        image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+        image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
         name: migrate
         resources:
           limits:
@@ -16432,17 +16686,17 @@ template:
         valueFrom:
           configMapKeyRef:
             key: source
-            name: native-release-mkbfd996d6
+            name: native-release-tfgbmf828m
       - name: PYTHONDONTWRITEBYTECODE
         value: '1'
       - name: ASTRA_RELEASE_FORMAT
         valueFrom:
           configMapKeyRef:
             key: release_format
-            name: native-release-mkbfd996d6
+            name: native-release-tfgbmf828m
       - name: ASTRA_MIGRATION_SCOPE
         value: learning
-      image: ghcr.io/nvawntien/astracode/migrate@sha256:ca69c4c6973a532c12e3972c51c779c2b1a6e3dbddc445f9444045d3b0bb1f22
+      image: ghcr.io/nvawntien/astracode/migrate@sha256:ef1a65eb03458bea5c4df4acc1779190d5e51b1e33522d746b42a098ab749a60
       name: migrate
       resources:
         limits:
