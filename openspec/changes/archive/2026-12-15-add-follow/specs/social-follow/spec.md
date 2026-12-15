@@ -1,3 +1,6 @@
+## Purpose
+Connect learners through public profiles and notify each recipient once when an active account follows them.
+
 ## ADDED Requirements
 
 ### Requirement: Directed connections
