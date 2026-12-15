@@ -33,10 +33,10 @@ func newRouterWithLogger(svc inbound.LearningUseCase, private gin.HandlerFunc, n
 
 // NewRouterWithHandlers accepts explicitly composed handler groups for Wire.
 func NewRouterWithHandlers(user *userhandler.Handler, admin *adminhandler.Handler, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) *gin.Engine {
-	return NewActivityRouter(user, admin, nil, private, log, registry)
+	return NewActivityRouter(user, admin, nil, nil, private, log, registry)
 }
 
-func NewActivityRouter(user *userhandler.Handler, admin *adminhandler.Handler, awards *userhandler.Achievements, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) *gin.Engine {
+func NewActivityRouter(user *userhandler.Handler, admin *adminhandler.Handler, awards *userhandler.Achievements, profile *userhandler.ProfileActivity, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) *gin.Engine {
 	if user == nil || admin == nil || private == nil || log == nil {
 		panic("learning HTTP requires handlers, verified private middleware and logger")
 	}
@@ -53,6 +53,9 @@ func NewActivityRouter(user *userhandler.Handler, admin *adminhandler.Handler, a
 	me.GET("/roadmaps", user.PersonalCatalog)
 	me.GET("/roadmaps/:id", user.PersonalRoadmap)
 	me.GET("/roadmaps/:id/nodes/:node", user.PersonalNode)
+	if profile != nil {
+		me.GET("/profile-activity", profile.Read)
+	}
 	if awards != nil {
 		me.GET("/achievements", awards.Read)
 	}

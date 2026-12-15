@@ -23,7 +23,7 @@ func TestAchievementsArePrivateAndActorBound(t *testing.T) {
 	const path = "/api/v1/me/learning/achievements"
 	for _, claims := range []auth.Claims{{}, user("learner")} {
 		probe := new(actorProbe)
-		r := NewActivityRouter(userhandler.NewHandler(svc, time.Now), adminhandler.NewHandler(svc, time.Now), userhandler.NewAchievements(probe), verified(claims), zap.NewNop(), nil)
+		r := NewActivityRouter(userhandler.NewHandler(svc, time.Now), adminhandler.NewHandler(svc, time.Now), userhandler.NewAchievements(probe), nil, verified(claims), zap.NewNop(), nil)
 		w := send(r, "GET", path+"?user_id=spoof", "")
 		if probe.actor != claims.UserID {
 			t.Fatal("unverified actor")

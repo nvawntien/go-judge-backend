@@ -37,5 +37,6 @@ var ActivityProviderSet = wire.NewSet(
 	postgres.NewActivityLedger,
 	learningusecase.NewAchievementReader,
 	userhandler.NewAchievements,
+	postgres.NewProfileSnapshot, learningusecase.NewProfileReader, userhandler.NewProfileActivity,
 	learninghttp.NewActivityRouter,
 )
