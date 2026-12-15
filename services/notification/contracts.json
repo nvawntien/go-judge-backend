@@ -1,8 +1,8 @@
 {
   "status": "Foundation implementation candidate; Gate 2 not yet reviewed",
-  "rest_revision": "notification-rest-r1",
-  "rest_sha256": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340",
-  "rest_source": "git:a354bac37ce7df7d97c6add5e12407d38d73b90a:openspec/changes/integrate-notifications-core/contracts/notification.openapi.yaml",
+  "rest_revision": "notification-rest-r2",
+  "rest_sha256": "87aae5d84856a9ec43476b0b4af4205b7373014c62fb8bbb59499fb90d2caf5a",
+  "rest_source": "git:094190788809c7714a67cee107876a80e9a9f09b:openspec/changes/integrate-notifications-core/contracts/notification.openapi.yaml",
   "interfaces": {
     "services/notification/internal/application/port/outbound/ports.go": "55fc3996169d5b2dfea24b337c8580ed0f50331c106f316e82fb57f93fa0cd64",
     "services/notification/internal/domain/entity/types.go": "5a9cbb6d5bbc103a4876872e6a712423ebb434ca6bbfafd48bed7cf6dce3b38d",

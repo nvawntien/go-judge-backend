@@ -2024,6 +2024,48 @@
         "NTF-RT02",
         "NTF-RT03"
       ]
+    },
+    "follow-rest-review": {
+      "subject_sha": "094190788809c7714a67cee107876a80e9a9f09b",
+      "reference": "https://github.com/nvawntien/astracode/commit/094190788809c7714a67cee107876a80e9a9f09b",
+      "verified_by": "Codex recording independent reviewer verdict under owner-authorized campaign",
+      "verified_at": "2026-12-15T05:46:04Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "approved",
+      "author": "Codex campaign implementer",
+      "reviewer": "Codex review_inbox",
+      "scope": "F-12 closed Inbox reader transition. Independent review of five operations and core DTO, 84 schema comparisons passed. No managed activation.",
+      "synthetic": false,
+      "kind": "contract_review",
+      "artifact_sha256": "87aae5d84856a9ec43476b0b4af4205b7373014c62fb8bbb59499fb90d2caf5a",
+      "operation_ids": [
+        "listMyNotifications",
+        "getMyNotificationUnreadCount",
+        "markMyNotificationRead",
+        "issueMyNotificationStreamTicket",
+        "streamMyNotificationChanges"
+      ],
+      "contributors": [
+        "A: Inbox/UI",
+        "C: Realtime",
+        "Central contract owner"
+      ]
+    },
+    "follow-native-review": {
+      "subject_sha": "094190788809c7714a67cee107876a80e9a9f09b",
+      "reference": "https://github.com/nvawntien/astracode/commit/094190788809c7714a67cee107876a80e9a9f09b",
+      "verified_by": "Codex recording independent reviewer verdict under owner-authorized campaign",
+      "verified_at": "2026-12-15T05:46:04Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "approved",
+      "author": "Codex campaign implementer",
+      "reviewer": "Codex review_inbox",
+      "scope": "F-12 closed Inbox reader transition. Independent review of five operations and core DTO, 84 schema comparisons passed. No managed activation.",
+      "synthetic": false,
+      "kind": "native_review",
+      "artifact_hashes": {
+        "@notification-rest": "87aae5d84856a9ec43476b0b4af4205b7373014c62fb8bbb59499fb90d2caf5a"
+      }
     }
   },
   "adrs": {

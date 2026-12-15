@@ -15,13 +15,13 @@
       "artifacts": [
         "@notification-rest"
       ],
-      "review": "Foundation-only Gate 1 approved at a354bac; unchanged self-owned REST r1 only; concrete Go implementation still awaits Gate 2",
+      "review": "REST r2, Inbox Follow DTO only. Other operations unchanged. Historical Foundation remains pinned to r1.",
       "scope": "self-owned Actor/REST/DTO/testkit; no external native client import",
       "state": "approved",
-      "review_evidence": "foundation-core-native-review",
+      "review_evidence": "follow-native-review",
       "generation_evidence": null,
       "approved_hashes": {
-        "@notification-rest": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340"
+        "@notification-rest": "87aae5d84856a9ec43476b0b4af4205b7373014c62fb8bbb59499fb90d2caf5a"
       }
     },
     {
