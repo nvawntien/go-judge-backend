@@ -96,29 +96,38 @@ class ContestPublication(unittest.TestCase):
                 self.assertTrue(peer["podSelector"]["matchLabels"])
 
     def test_learning_inventory_and_held_selection(self):
+        self.check_practice_publication(5, policy.V5_VERSIONS)
+
+    def test_premium_inventory_and_held_selection(self):
+        self.check_practice_publication(6, policy.V6_VERSIONS)
+
+    def check_practice_publication(self, profile, versions):
         with tempfile.TemporaryDirectory() as tmp:
             package = shutil.copytree(self.package, Path(tmp) / "package")
-            (package / "release.version").write_text("5\n")
+            (package / "release.version").write_text(f"{profile}\n")
             for owner in ("learning", "problem", "submission"):
-                version = policy.V5_VERSIONS[owner]
+                version = versions[owner]
                 (package / owner).mkdir(exist_ok=True)
                 (package / (owner + ".version")).write_text(f"{version}\n")
                 for i in range(version + 1):
                     (package / f"{owner}.{i}.catalog").write_text("a" * 64 + "\n")
                 source = build.ROOT / "services" / owner
-                for directory in ("migrations", "migrations-learning"):
+                directories = ["migrations", "migrations-learning"]
+                if profile == 6 and owner != "learning":
+                    directories.append("migrations-premium")
+                for directory in directories:
                     for path in (source / directory).glob("*.sql"):
                         shutil.copyfile(path, package / owner / path.name)
             (package / "sha256sums").write_text("".join(
                 f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(package)}\n"
                 for p in sorted(package.glob("*/*.sql"))))
-            plan = contest_candidate.build_plan(build.ROOT, build.DOCKERFILES, 5)
-            self.assertEqual(plan["migrate"]["extra_args"], ["--build-arg", "RELEASE_PROFILE=5"])
+            plan = contest_candidate.build_plan(build.ROOT, build.DOCKERFILES, profile)
+            self.assertEqual(plan["migrate"]["extra_args"], ["--build-arg", f"RELEASE_PROFILE={profile}"])
             images = {name: "ghcr.io/fixture/" + name + "@" + policy.digest(name.encode()) for name in plan}
-            record = build.assemble(build.ROOT, "canonical", dict(self.ci, contract_version=5),
+            record = build.assemble(build.ROOT, "canonical", dict(self.ci, contract_version=profile),
                                     dict(source=self.sha, base="develop", pull_request=1), self.sha, images, package)
             payload = policy.verify_record(record, self.sha)
-            self.assertEqual(payload["versions"], policy.V5_VERSIONS)
+            self.assertEqual(payload["versions"], versions)
             self.assertEqual(set(payload["images"]), build.profiles.images(5))
             self.assertIn("learning-service", payload["environments"]["s2"]["files"]["envoy"]["envoy.yaml"])
             self.assertNotIn("learning-service", payload["environments"]["s3"]["workloads"])
@@ -127,6 +136,11 @@ class ContestPublication(unittest.TestCase):
             with patch.object(gitops, "latest_source", return_value=self.sha):
                 self.assertFalse(gitops.select(Path(tmp), record, self.sha))
 
+            if profile == 6:
+                self.assertEqual(versions, dict(policy.V5_VERSIONS, problem=12, submission=4))
+                with self.assertRaises(policy.Refused):
+                    policy.envelope(payload, policy.ARTIFACT_V5)
+                return
             # A future profile cannot silently extend a verified v5 bundle.
             candidate = build.ROOT / "services/submission/migrations-premium/00004_practice_tracks.sql"
             shutil.copyfile(candidate, package / "submission" / candidate.name)

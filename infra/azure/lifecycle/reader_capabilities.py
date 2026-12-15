@@ -21,20 +21,27 @@ def require_v2(path=None, *, root=Path('/'), role='app'):
 
 def require_v3(path=None, *, root=Path('/'), role='app'):
     value=require_v2(path,root=root,role=role)
-    if value['format'] not in (2,3,4) or 'application/vnd.astracode.release.v3+json' not in value['formats']:
+    if value['format'] not in (2,3,4,5) or 'application/vnd.astracode.release.v3+json' not in value['formats']:
         raise RecoveryRequired('verified V3 host readers required before V3 selection')
     return value
 
 
 def require_v4(path=None, *, root=Path('/'), role='app'):
     value = require_v3(path, root=root, role=role)
-    if value['format'] not in (3,4) or 'application/vnd.astracode.release.v4+json' not in value['formats']:
+    if value['format'] not in (3,4,5) or 'application/vnd.astracode.release.v4+json' not in value['formats']:
         raise RecoveryRequired('verified format3 host readers required before V4 selection')
     return value
 
 
 def require_v5(path=None, *, root=Path('/'), role='app'):
     value = require_v4(path, root=root, role=role)
-    if value['format'] != 4 or 'application/vnd.astracode.release.v5+json' not in value['formats']:
+    if value['format'] not in (4,5) or 'application/vnd.astracode.release.v5+json' not in value['formats']:
         raise RecoveryRequired('verified format4 host readers required before V5 selection')
+    return value
+
+
+def require_v6(path=None, *, root=Path('/'), role='app'):
+    value = require_v5(path, root=root, role=role)
+    if value['format'] != 5 or 'application/vnd.astracode.release.v6+json' not in value['formats']:
+        raise RecoveryRequired('verified format5 host readers required before V6 selection')
     return value

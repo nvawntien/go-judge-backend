@@ -25,7 +25,7 @@ def encode():
 
 class ContestReaders(unittest.TestCase):
     def test_versioned_migration_paths(self):
-        for version in range(1, 6):
+        for version in range(1, 7):
             owners = profiles.owners(version)
             sql = {owner + "/00001_initial.sql": "" for owner in owners}
             files = {owner + suffix: "" for owner in owners
@@ -35,7 +35,7 @@ class ContestReaders(unittest.TestCase):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as root:
                 unpack_migrations(release, root)
                 self.assertEqual((Path(root) / "contest").exists(), version >= 4)
-                self.assertEqual((Path(root) / "learning").exists(), version == 5)
+                self.assertEqual((Path(root) / "learning").exists(), version >= 5)
             for path in ("../00001_initial.sql", "contest/../00001_initial.sql",
                          ("contest" if version < 4 else "unknown") + "/00002_extra.sql"):
                 bad = copy.deepcopy(release)
@@ -147,6 +147,23 @@ class ContestReaders(unittest.TestCase):
                                        root=root, observe=lambda _: None)
                 reader_capabilities.require_v4(root=root, role=role)
                 reader_capabilities.require_v5(root=root, role=role)
+                with self.assertRaises(RecoveryRequired):
+                    reader_capabilities.require_v6(root=root, role=role)
+                premium = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=5)
+                reader_install.install(premium, package.sha(premium), SOURCE, role,
+                                       root=root, observe=lambda _: None)
+                reader_capabilities.require_v6(root=root, role=role)
+
+    def test_premium_requires_new_capabilities_without_more_files(self):
+        raw = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=5)
+        manifest, files = package.decode(raw, package.sha(raw), SOURCE)
+        self.assertEqual(manifest["formats"], package.FORMATS_V6)
+        self.assertEqual(set(files), set(package.inventory(4)))
+        def old_reader(path):
+            data = (ROOT / path).read_bytes()
+            return data.replace(b'def require_v6(', b'def unsupported(')
+        with self.assertRaisesRegex(ValueError, 'v6 readers missing'):
+            package.encode(SOURCE, old_reader, format=5)
 
     def test_v4_exact_inventory(self):
         raw = encode()

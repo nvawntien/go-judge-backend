@@ -181,7 +181,7 @@ def install(raw, expected, source, role, *, root=Path('/'), observe=quiescent, c
 def main():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest='action', required=True)
-    p = commands.add_parser('build'); p.add_argument('--format', type=int, choices=(1,2,3,4), default=2, help='reader package format (default 2, 3 for Contest v4, 4 for Learning v5)'); p.add_argument('--repo', type=Path, required=True); p.add_argument('--source', required=True); p.add_argument('--output', type=Path, required=True)
+    p = commands.add_parser('build'); p.add_argument('--format', type=int, choices=(1,2,3,4,5), default=2, help='reader package format (default 2, 3 for Contest v4, 4 for Learning v5, 5 for Premium v6)'); p.add_argument('--repo', type=Path, required=True); p.add_argument('--source', required=True); p.add_argument('--output', type=Path, required=True)
     p = commands.add_parser('install'); p.add_argument('--package', type=Path, required=True); p.add_argument('--sha256', required=True); p.add_argument('--source', required=True); p.add_argument('--role', choices=SERVICES, required=True)
     p = commands.add_parser('verify'); p.add_argument('--role', choices=SERVICES, required=True)
     args = parser.parse_args()

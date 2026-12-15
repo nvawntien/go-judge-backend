@@ -9,7 +9,7 @@ import tempfile
 
 import yaml
 
-from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS
+from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS, V6_VERSIONS
 
 LEARNING_GATEWAY_SHA256 = "8997f49f44abcad60486095b91f16acb122e69e054f9083102d7006959b0b5c2"
 
@@ -25,7 +25,7 @@ def publication_inputs(package, root=ROOT, profile=4):
     import build
     import release_profile as profiles
 
-    versions = V5_VERSIONS if profile == 5 else VERSIONS
+    versions = {4: VERSIONS, 5: V5_VERSIONS, 6: V6_VERSIONS}[profile]
     if tuple(versions) != profiles.owners(profile) or (package / "release.version").read_text() != f"{profile}\n":
         raise ValueError("expected the selected migration inventory")
     files = {}
@@ -33,8 +33,10 @@ def publication_inputs(package, root=ROOT, profile=4):
     for owner, version in versions.items():
         directory = root / "services" / owner / "migrations"
         sql = list(directory.glob("*.sql"))
-        if profile == 5 and owner in ("learning","submission","problem"):
+        if profile in (5, 6) and owner in ("learning","submission","problem"):
             sql.extend((directory.parent / "migrations-learning").glob("*.sql"))
+        if profile == 6 and owner in ("problem", "submission"):
+            sql.extend((directory.parent / "migrations-premium").glob("*.sql"))
         if owner == "notification":
             sql.append(directory / "admission/00006_inapp_admission.sql")
         if len(sql) != version or (package / (owner + ".version")).read_text() != f"{version}\n":
@@ -64,7 +66,7 @@ def build_plan(root, defaults, profile=4):
 
     dockerfiles = dict(defaults)
     dockerfiles["contest-service"] = (".", "services/contest/Dockerfile")
-    if profile == 5:
+    if profile in (5, 6):
         dockerfiles["learning-service"] = (".", "services/learning/Dockerfile")
     if set(dockerfiles) != profiles.applications(profile) | {"migrate", "grafana"}:
         raise ValueError("publisher build inventory differs")
@@ -82,7 +84,7 @@ def build_plan(root, defaults, profile=4):
     return images
 
 
-def render(root=ROOT, *, configured=None, source=None, learning=False):
+def render(root=ROOT, *, configured=None, source=None, learning=False, premium=False):
     parent = (configured or root) / "infra/kubernetes"
     with tempfile.TemporaryDirectory(dir=parent, prefix=".contest-render-") as tmp:
         candidate = Path(tmp)
@@ -113,12 +115,21 @@ configMapGenerator:
         if learning:
             manifest = candidate / "kustomization.yaml"
             manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/learning\nconfigMapGenerator:"))
+        if premium:
+            if not learning:
+                raise ValueError("Premium requires Learning")
+            manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/premium-practice\nconfigMapGenerator:"))
         output = subprocess.check_output(["kustomize", "build", tmp], text=True)
         docs = {(o["kind"], o["metadata"]["name"]): o for o in yaml.safe_load_all(output)}
         for name in ("auth-service", "problem-service", "submission-service", "judge-worker",
                      "kafka-init", "notification-service", "contest-service", *(["learning-service", "envoy"] if learning else [])):
             kind = "Job" if name == "kafka-init" else "Deployment"
             spec = docs[kind, name]["spec"]["template"]["spec"]
+            if name in ("problem-service", "submission-service"):
+                flags = [e.get("value") for e in spec["containers"][0]["env"]
+                         if e["name"] == "PREMIUM_PRACTICE_ENABLED"]
+                if flags != (["true"] if premium else []):
+                    raise ValueError("unexpected Premium storage selection")
             if spec != docs["PodTemplate", "approved-" + name]["template"]["spec"]:
                 raise ValueError("admission template differs for " + name)
         if learning and docs["Deployment", "learning-service"]["spec"]["replicas"] != 0:

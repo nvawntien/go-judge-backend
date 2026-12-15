@@ -161,3 +161,9 @@ Learning SHALL require each practice reference to belong to the same track as th
 - **WHEN** a caller lists Problems through the public, own or admin GET catalog
 - **THEN** Envoy passes the optional `track` parameter including repeated values to Problem for validation
 - **AND** all other query, identity and authorization rules remain unchanged
+
+#### Scenario: Managed Premium storage upgrade
+- **WHEN** a managed operator selects Premium storage
+- **THEN** the release SHALL bind the current verified v5 Practice History baseline to the exact new owner targets before any Premium write
+- **AND** migration SHALL require authenticated quiescence, drained verdicts, compatible mappings and forward recovery
+- **AND** supported older releases SHALL retain their original immutable inventories
