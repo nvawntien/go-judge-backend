@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"go-judge-system/pkg/auth"
+	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/pkg/response"
 	"go-judge-system/services/problem/internal/application/usecase/community"
@@ -113,17 +114,21 @@ func (h *QuizAuthoringHandler) SaveDraft(c *gin.Context) {
 		return
 	}
 	var body struct {
-		ContentID          string   `json:"content_id"`
-		RevisionID         string   `json:"revision_id"`
-		RevisionNumber     string   `json:"revision_number"`
-		ExpectedRevisionID string   `json:"expected_revision_id"`
-		Question           string   `json:"question"`
-		Options            []string `json:"options"`
-		CorrectOption      int      `json:"correct_option"`
-		Explanation        string   `json:"explanation"`
+		Track              *contenttrack.Track `json:"track"`
+		ContentID          string              `json:"content_id"`
+		RevisionID         string              `json:"revision_id"`
+		RevisionNumber     string              `json:"revision_number"`
+		ExpectedRevisionID string              `json:"expected_revision_id"`
+		Question           string              `json:"question"`
+		Options            []string            `json:"options"`
+		CorrectOption      int                 `json:"correct_option"`
+		Explanation        string              `json:"explanation"`
 	}
-	err := quizAuthoringBody(c.Request.Body, &body, "content_id", "revision_id", "revision_number", "expected_revision_id", "question", "options", "correct_option", "explanation")
+	err := quizAuthoringBody(c.Request.Body, &body, "track", "content_id", "revision_id", "revision_number", "expected_revision_id", "question", "options", "correct_option", "explanation")
 	number, numberErr := strconv.ParseInt(body.RevisionNumber, 10, 64)
+	if err == nil && body.Track != nil && !body.Track.Valid() {
+		err = reviewlifecycle.ErrInvalid
+	}
 	if err == nil && (numberErr != nil || number <= 0 || strconv.FormatInt(number, 10) != body.RevisionNumber) {
 		err = reviewlifecycle.ErrInvalid
 	}
@@ -137,7 +142,7 @@ func (h *QuizAuthoringHandler) SaveDraft(c *gin.Context) {
 		quizAuthoringFailure(c, err)
 		return
 	}
-	in := community.QuizDraftInput{QuizID: c.Param("quiz_id"), ContentID: body.ContentID, RevisionID: body.RevisionID, ExpectedRevisionID: body.ExpectedRevisionID, RevisionNumber: number, Question: body.Question, Options: body.Options, CorrectOption: body.CorrectOption, Explanation: body.Explanation}
+	in := community.QuizDraftInput{Track: body.Track, QuizID: c.Param("quiz_id"), ContentID: body.ContentID, RevisionID: body.RevisionID, ExpectedRevisionID: body.ExpectedRevisionID, RevisionNumber: number, Question: body.Question, Options: body.Options, CorrectOption: body.CorrectOption, Explanation: body.Explanation}
 	result, err := h.service.SaveDraft(c.Request.Context(), actor, in)
 	if c.Request.Context().Err() != nil || (err == nil && (result.QuizID != in.QuizID || result.RevisionID != in.RevisionID)) {
 		err = reviewlifecycle.ErrCommitUncertain

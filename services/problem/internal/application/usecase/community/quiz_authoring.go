@@ -2,6 +2,8 @@ package community
 
 import (
 	"context"
+	"go-judge-system/pkg/contenttrack"
+	"time"
 
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/domain"
@@ -9,6 +11,7 @@ import (
 )
 
 type QuizDraftInput struct {
+	Track                                             *contenttrack.Track
 	QuizID, ContentID, RevisionID, ExpectedRevisionID string
 	RevisionNumber                                    int64
 	Question, Explanation                             string
@@ -47,14 +50,30 @@ func (u *QuizAuthoring) SaveDraft(ctx context.Context, actor Actor, in QuizDraft
 	if !validID(in.QuizID) || (in.ExpectedRevisionID != "" && !validID(in.ExpectedRevisionID)) {
 		return QuizDraftResult{}, reviewlifecycle.ErrInvalid
 	}
-	revision, err := reviewlifecycle.NewQuizRevision(in.RevisionID, in.ContentID, in.RevisionNumber, "dsa", in.Question, in.Options, in.CorrectOption, in.Explanation)
+	track := contenttrack.DSA
+	if in.Track != nil {
+		track = *in.Track
+	}
+	if !track.Valid() {
+		return QuizDraftResult{}, reviewlifecycle.ErrInvalid
+	}
+	authorize := func() error {
+		if contenttrack.TrackAccess(track, actor.Role, actor.PremiumUntil, time.Now()) != contenttrack.Full {
+			return domain.ErrPermissionDenied
+		}
+		return nil
+	}
+	if err := authorize(); err != nil {
+		return QuizDraftResult{}, err
+	}
+	revision, err := reviewlifecycle.NewQuizRevision(in.RevisionID, in.ContentID, in.RevisionNumber, string(track), in.Question, in.Options, in.CorrectOption, in.Explanation)
 	if err != nil {
 		return QuizDraftResult{}, err
 	}
 	if u == nil || u.drafts == nil {
 		return QuizDraftResult{}, reviewlifecycle.ErrUnavailable
 	}
-	if err = u.drafts.Save(ctx, actor.ID, in.QuizID, in.ExpectedRevisionID, revision); err != nil {
+	if err = u.drafts.SaveAuthorized(ctx, actor.ID, in.QuizID, in.ExpectedRevisionID, revision, authorize); err != nil {
 		return QuizDraftResult{}, operationError(ctx, err)
 	}
 	if ctx.Err() != nil {
@@ -92,7 +111,7 @@ func (u *QuizAuthoring) SubmitReview(ctx context.Context, actor Actor, in QuizSu
 	if review.Binding.Validate() != nil || review.Binding.ReviewID != in.ReviewID || !validID(review.AuthorID) {
 		return reviewlifecycle.Outcome{}, reviewlifecycle.ErrUnavailable
 	}
-	if review.AuthorID != actor.ID {
+	if review.AuthorID != actor.ID || contenttrack.TrackAccess(review.Track, actor.Role, actor.PremiumUntil, time.Now()) != contenttrack.Full {
 		return reviewlifecycle.Outcome{}, domain.ErrPermissionDenied
 	}
 	if review.Subject != in.QuizID || review.Binding.Kind != reviewlifecycle.Quiz || review.Binding.RevisionID != in.RevisionID {

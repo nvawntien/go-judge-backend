@@ -9,5 +9,5 @@ import (
 // browser ownership claims. Empty expectedRevision creates revision one.
 // A successful save is only a draft, without admission or publication.
 type QuizDraftStore interface {
-	Save(ctx context.Context, verifiedAuthorID, quizID, expectedRevision string, revision reviewlifecycle.QuizRevision) error
+	SaveAuthorized(ctx context.Context, verifiedAuthorID, quizID, expectedRevision string, revision reviewlifecycle.QuizRevision, authorize func() error) error
 }

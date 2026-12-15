@@ -15,7 +15,7 @@ remains required. These handlers do not create a second JWT authentication path.
 All responses, including auth denial, use Cache-Control:no-store. Existing session
 store failure50004/HTTP500 is preserved. Bodies are one valid UTF8 JSON object,
 at most131072 bytes including whitespace. Duplicate/unknown/null fields and
-trailing values are rejected. Track is server-owned DSA, never request input.
+trailing values are rejected. The draft accepts an optional immutable `track` (NON-BREAKING). Omission defaults to `dsa`. The only other value is `beyond-leetcode`, requiring verified Premium or staff access under the owning locks. Submit derives the track from the persisted draft and rejects a track field.
 All UUIDs below are canonical lowercase nonzero; keep them stable on retries.
 
 Success is HTTP200 with existing status/code20000/data envelope and reference-only

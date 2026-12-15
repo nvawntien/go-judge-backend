@@ -26,3 +26,4 @@
 - [x] 6.1 Carry verified expiry to Problem and enforce admission after lookup on both sides. Test mixed versions, warm caches, visibility, staff and expiry without denied side effects.
 - [ ] 6.2 Serve protected Problem and Quiz details and safe public projections. Verify direct API and browser behavior across roles.
 - [ ] 6.3 Verify secondary access, immutable practice classification and credit before removing the owning DSA-only storage restrictions.
+- [ ] 6.4 NON-BREAKING Quiz draft track selection. Verify DSA compatibility, explicit Premium access at write time, immutable revision binding, claim and decision integrity, and authorized delivery of practice credit.

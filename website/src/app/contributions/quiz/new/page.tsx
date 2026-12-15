@@ -51,6 +51,7 @@ function QuizForm({
         return;
       }
       draft.current = firstQuizDraft({
+        track: fields.get('track') === 'beyond-leetcode' ? 'beyond-leetcode' : 'dsa',
         question,
         explanation,
         options,
@@ -104,7 +105,7 @@ function QuizForm({
   return (
     <>
       <PageHeading
-        title="New DSA Quiz"
+        title="New Quiz"
         subtitle="Write four answers, identify the correct one, then save and submit for review."
       />
       {denied ? (
@@ -130,6 +131,13 @@ function QuizForm({
             }}
           >
             <legend>Quiz content</legend>
+            <label>
+              Track
+              <select className="ac-input" name="track" defaultValue="dsa">
+                <option value="dsa">DSA</option>
+                <option value="beyond-leetcode">Beyond LeetCode (Premium)</option>
+              </select>
+            </label>
             <label>
               Question{' '}
               <textarea

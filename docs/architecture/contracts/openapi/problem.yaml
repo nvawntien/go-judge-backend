@@ -1358,9 +1358,9 @@ paths:
     put:
       operationId: saveCommunityQuizDraft
       x-default-registration: false
-      description: 'Save an immutable DSA Quiz draft through the owning writer. No admission or publication.
+      description: 'Save an immutable Quiz draft through the owning writer. No admission or publication.
         Current author, anchor, expected revision, replay payload and writable state are checked under
-        owning locks. Verified User/Moderator/Admin session required; actor and DSA track are server-owned.
+        owning locks. Verified User/Moderator/Admin session required; the server checks entitlement and immutable track binding.
         All responses use Cache-Control: no-store. Strict UTF8 JSON object, at most 131072 raw bytes,
         rejects duplicate/unknown/null fields and trailing values. Retain exact command/revision IDs
         and payload after uncertain failure; no automatic mutation replay. Examples are schema fixtures,
@@ -2852,6 +2852,11 @@ components:
           type: string
           pattern: ^[1-9][0-9]{0,18}$
           description: Canonical positive decimal int64 string; runtime also rejects values above 9223372036854775807.
+        track:
+          type: string
+          enum: [dsa, beyond-leetcode]
+          default: dsa
+          description: Immutable draft classification. Premium requires active membership or staff.
         expected_revision_id:
           oneOf:
           - $ref: '#/components/schemas/CommunityQuizUUID'
