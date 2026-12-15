@@ -31,3 +31,24 @@ func TestCommunityPracticeVersionAndGrants(t *testing.T) {
 		db.Close()
 	}
 }
+
+func TestReferenceGrantGate(t *testing.T) {
+	t.Setenv("LEARNING_PRACTICE_TLS_DIR", "tls")
+	for _, flag := range []string{"PREMIUM_PRACTICE_ENABLED", "QUIZ_DIFFICULTY_ENABLED", "CODING_REFERENCE_ENABLED"} {
+		t.Setenv(flag, "true")
+	}
+	for _, valid := range []bool{true, false} {
+		db, m, err := sqlmock.New()
+		if err != nil {
+			t.Fatal(err)
+		}
+		m.ExpectQuery("SELECT current_database").WillReturnRows(sqlmock.NewRows([]string{"db", "version", "applied"}).AddRow("problem_db", 14, true))
+		m.ExpectQuery("WITH required_trigger").WillReturnRows(sqlmock.NewRows([]string{"valid"}).AddRow(true))
+		m.ExpectQuery("WITH evidence").WillReturnRows(sqlmock.NewRows([]string{"valid"}).AddRow(valid))
+		err = VerifyCommunityRuntimeSchema(t.Context(), db)
+		if (err == nil) != valid || m.ExpectationsWereMet() != nil {
+			t.Fatalf("reference catalog %t: %v", valid, err)
+		}
+		db.Close()
+	}
+}

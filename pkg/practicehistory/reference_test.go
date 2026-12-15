@@ -39,6 +39,12 @@ func (emptyReferences) Confirm(context.Context, *pb.ReferenceVerdict) (*pb.Refer
 }
 
 func TestReferenceMethodsRequireDedicatedJudge(t *testing.T) {
+	for _, prefix := range []string{"spiffe://test.local/", "spiffe://astracode/s2/"} {
+		t.Run(prefix, func(t *testing.T) { verifyReferenceMethods(t, prefix) })
+	}
+}
+
+func verifyReferenceMethods(t *testing.T, host string) {
 	caKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
 		t.Fatal(err)
@@ -48,7 +54,6 @@ func TestReferenceMethodsRequireDedicatedJudge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const host = "spiffe://test.local/"
 	issue := func(name string, n int64) string {
 		dir := t.TempDir()
 		write := func(file, kind string, raw []byte) {
@@ -89,6 +94,12 @@ func TestReferenceMethodsRequireDedicatedJudge(t *testing.T) {
 	read := func(context.Context, int64, int) ([]Row, error) { return nil, nil }
 	check := func(context.Context, string, string, contenttrack.Track, string) (bool, string, error) {
 		return false, "", nil
+	}
+	for _, invalid := range []string{host + "learning", host + "judge?", host + "judge#fragment", host + "%6audge", "spiffe://astracode/judge", "spiffe://test.local/s2/judge"} {
+		if stop, err := ServeReferences(addr, server, host+"learning", read, check, nil, invalid, emptyReferences{}); err == nil {
+			stop()
+			t.Fatalf("accepted invalid Judge identity %q", invalid)
+		}
 	}
 	stop, err := ServeReferences(addr, server, host+"learning", read, check, nil, host+"judge", emptyReferences{})
 	if err != nil {

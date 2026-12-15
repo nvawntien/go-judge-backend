@@ -2,13 +2,24 @@
 
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AdminPageHeader, AdminApiError, AdminLoadingState, adminCard } from '@/components/admin/AdminStates';
+import {
+  AdminPageHeader,
+  AdminApiError,
+  AdminLoadingState,
+  adminCard,
+} from '@/components/admin/AdminStates';
 import { DateText, BooleanPill } from '@/components/admin/AdminData';
 import { AdminProblemForm } from '@/components/admin/AdminProblemForm';
 import { TestcaseManager } from '@/components/admin/TestcaseManager';
+import { useAuth } from '@/components/AuthProvider';
+import { InterviewReview } from '@/components/contributions/InterviewReview';
 import { useToast } from '@/components/ToastProvider';
 import { ApiError, NetworkError, adminProblemApi } from '@/lib/api';
-import type { AdminProblemDetail, CreateAdminProblemRequest, UpdateAdminProblemRequest } from '@/lib/types';
+import type {
+  AdminProblemDetail,
+  CreateAdminProblemRequest,
+  UpdateAdminProblemRequest,
+} from '@/lib/types';
 
 function errorMessage(err: unknown) {
   if (err instanceof NetworkError) return 'Cannot reach the API gateway.';
@@ -17,6 +28,7 @@ function errorMessage(err: unknown) {
 }
 
 export default function AdminProblemDetailPage() {
+  const { user } = useAuth();
   const params = useParams<{ id: string }>();
   const problemId = useMemo(() => Number(params.id), [params.id]);
   const { showToast } = useToast();
@@ -55,10 +67,25 @@ export default function AdminProblemDetailPage() {
   };
 
   if (loading) return <AdminLoadingState title="Loading problem detail" />;
-  if (error) return <AdminApiError title="Could not load problem" error={error} onRetry={() => load()} />;
-  if (!problem) return <AdminApiError title="Problem not found" error="The admin detail API did not return a problem." onRetry={() => load()} />;
+  if (error)
+    return <AdminApiError title="Could not load problem" error={error} onRetry={() => load()} />;
+  if (!problem)
+    return (
+      <AdminApiError
+        title="Problem not found"
+        error="The admin detail API did not return a problem."
+        onRetry={() => load()}
+      />
+    );
 
-  if (problem.track !== 'dsa' && problem.track !== 'beyond-leetcode') return <AdminApiError title="Problem unavailable" error="Unsupported problem classification." onRetry={() => load()} />;
+  if (problem.track !== 'dsa' && problem.track !== 'beyond-leetcode')
+    return (
+      <AdminApiError
+        title="Problem unavailable"
+        error="Unsupported problem classification."
+        onRetry={() => load()}
+      />
+    );
 
   return (
     <>
@@ -73,7 +100,9 @@ export default function AdminProblemDetailPage() {
       <section style={{ ...adminCard, padding: 16, marginBottom: 14, display: 'grid', gap: 10 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
           <BooleanPill value={!problem.is_hidden} trueLabel="Published" falseLabel="Hidden" />
-          <span style={{ color: 'var(--text2)', fontSize: 12 }}>Author {problem.author_id || '-'}</span>
+          <span style={{ color: 'var(--text2)', fontSize: 12 }}>
+            Author {problem.author_id || '-'}
+          </span>
         </div>
       </section>
       <TestcaseManager
@@ -88,6 +117,14 @@ export default function AdminProblemDetailPage() {
           setProblem(await adminProblemApi.get(problemId));
         }}
       />
+      {process.env.NEXT_PUBLIC_CODING_REFERENCE === 'true' &&
+        problem.is_hidden &&
+        user?.id &&
+        user.id === problem.author_id &&
+        problem.testcase.has_testcase &&
+        problem.tags.some((tag) => tag.slug.startsWith('company-')) && (
+          <InterviewReview key={problemId} problemId={problemId} />
+        )}
       <AdminProblemForm allowPremium mode="edit" problem={problem} onSubmit={updateProblem} />
     </>
   );
