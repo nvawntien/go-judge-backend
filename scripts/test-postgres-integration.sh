@@ -71,6 +71,7 @@ run_suite() {
         extra=(-v "$PWD/services/auth/migrations-social/00005_follow.sql:/migrations/auth/00005_follow.sql:ro")
         if [[ "$suite" == TestPremiumTermsPostgres ]]; then
             extra+=(-v "$PWD/services/auth/migrations-notices/00006_premium_terms.sql:/migrations/auth/00006_premium_terms.sql:ro")
+            extra+=(-v "$PWD/services/auth/migrations-signup/00008_signup.sql:/migrations/auth/00008_signup.sql:ro")
             extra+=(-v "$PWD/services/auth/migrations-notices/00007_verification_source.sql:/migrations/auth/00007_verification_source.sql:ro")
         fi
     fi

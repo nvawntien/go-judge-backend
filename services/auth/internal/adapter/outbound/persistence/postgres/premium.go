@@ -7,12 +7,14 @@ import (
 	"github.com/google/uuid"
 	"go-judge-system/pkg/outbox"
 	"go-judge-system/pkg/requestctx"
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/auth/internal/application/port/outbound"
 	"go-judge-system/services/auth/internal/domain/entity"
 	"gorm.io/gorm"
 	"time"
 )
 
+const registeredType = "astracode.auth.user-registered.v1"
 const verifiedType = "astracode.auth.user-verified.v1"
 const changeType = "astracode.auth.entitlement-changed.v1"
 const noticeType = "astracode.auth.premium-notice.v1"
@@ -23,10 +25,16 @@ func accountRegistry(enabled bool) (*outbox.Registry, error) {
 	if !enabled {
 		return outbox.NewRegistry("auth-follow-v1", maps)
 	}
-	for _, kind := range []string{changeType, noticeType, verifiedType} {
+	version := "auth-account-v3"
+	kinds := []string{changeType, noticeType, verifiedType}
+	if schema.AuthRuntimeVersion() == 8 {
+		version = "auth-account-v4"
+		kinds = append(kinds, registeredType)
+	}
+	for _, kind := range kinds {
 		maps = append(maps, outbox.Mapping{KeyFormat: outbox.UUIDKey, Producer: "auth", Kind: "user", Type: kind, Source: followSource, Destination: followTopic, Lane: accountLane, Cohort: accountLane, ValidateData: func(raw json.RawMessage) error { return validatePremium(kind, raw) }})
 	}
-	return outbox.NewRegistry("auth-account-v3", maps)
+	return outbox.NewRegistry(version, maps)
 }
 func validatePremium(kind string, raw json.RawMessage) error {
 	var d map[string]string
@@ -37,7 +45,7 @@ func validatePremium(kind string, raw json.RawMessage) error {
 	if !valid(d["user_id"]) {
 		return outbox.ErrInvalid
 	}
-	if kind == verifiedType && len(d) == 1 {
+	if (kind == registeredType || kind == verifiedType) && len(d) == 1 {
 		return nil
 	}
 	if kind == changeType && d["change"] == "revoked" && len(d) == 2 {

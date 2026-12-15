@@ -142,6 +142,8 @@ class ContestPublication(unittest.TestCase):
                     directories.append("migrations-premium")
                 if profile >= 12 and owner in ("auth", "notification"):
                     directories.append("migrations-notices")
+                if profile == 13 and owner == "auth":
+                    directories.append("migrations-signup")
                 if profile >= 11 and owner == "problem":
                     directories.append("migrations-template")
                 if profile >= 10 and owner == "problem":
@@ -183,7 +185,7 @@ class ContestPublication(unittest.TestCase):
             self.assertEqual("NEXT_PUBLIC_ACTIVITY_REPORT=true" in plan["website"]["extra_args"], profile == 13)
             self.assertEqual("/api/v1/admin/kpi/activity" in gateway, profile == 13)
             if profile == 13:
-                self.assertEqual(versions, dict(policy.V12_VERSIONS, analytics=1))
+                self.assertEqual(versions, dict(policy.V12_VERSIONS, auth=8, analytics=1))
                 with self.assertRaises(policy.Refused):
                     policy.envelope(payload, policy.ARTIFACT_V12)
                 return

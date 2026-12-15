@@ -47,6 +47,8 @@ def publication_inputs(package, root=ROOT, profile=4):
         if profile in (8, 9, 10, 11, 12, 13) and owner in ("auth", "notification", "contest"):
             extension = "migrations-focus" if owner == "contest" else "migrations-social"
             sql.extend((directory.parent / extension).glob("*.sql"))
+        if profile == 13 and owner == "auth":
+            sql.extend((directory.parent / "migrations-signup").glob("*.sql"))
         if profile in (12, 13) and owner in ("auth", "notification"):
             sql.extend((directory.parent / "migrations-notices").glob("*.sql"))
         if profile in (11, 12, 13) and owner == "problem":
@@ -191,6 +193,9 @@ configMapGenerator:
             kind = "Job" if name == "kafka-init" else "Deployment"
             spec = docs[kind, name]["spec"]["template"]["spec"]
             if name == "auth-service":
+                flags = [e.get("value") for e in spec["containers"][0]["env"] if e["name"] == "AUTH_SIGNUP_EVENTS"]
+                if flags != (["true"] if analytics else []):
+                    raise ValueError("unexpected signup event configuration")
                 flags = [e.get("value") for e in spec["containers"][0]["env"] if e["name"] == "AUTH_PREMIUM_NOTICES"]
                 if flags != (["true"] if dashboard else []):
                     raise ValueError("unexpected Auth notices configuration")

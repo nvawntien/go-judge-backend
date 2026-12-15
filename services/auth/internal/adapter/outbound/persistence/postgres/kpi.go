@@ -53,7 +53,7 @@ func (r *KPISourceReader) ReadKPICounts(ctx context.Context, interval analytics.
 	if result.Error != nil || result.RowsAffected != 1 || counts.AccountsCreated < 0 || counts.FirstQualifyingMockCheckouts < 0 {
 		return analytics.Counts{}, analytics.ErrUnavailable
 	}
-	if schema.AuthRuntimeVersion() == 7 {
+	if schema.AuthRuntimeVersion() >= 7 {
 		observed := &analytics.ObservedVerifications{Weeks: []analytics.VerificationWeek{}}
 		// Bucket first recorded verifications by Monday UTC. A redelivery or
 		// reverification in a later week cannot create a second registration.

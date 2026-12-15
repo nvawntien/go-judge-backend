@@ -29,6 +29,7 @@ COPY services/auth/migrations-notices/*.sql /candidate/notices/auth/
 COPY services/notification/migrations-notices/*.sql /candidate/notices/notification/
 COPY services/problem/migrations-template/*.sql /candidate/template/
 COPY services/problem/migrations-reference/*.sql /candidate/reference/
+COPY services/auth/migrations-signup/*.sql /candidate/signup/
 COPY services/analytics/migrations/*.sql /candidate/analytics/
 COPY services/discussion/migrations/*.sql /candidate/discussion/
 COPY services/notification/migrations-community/*.sql /candidate/community/
@@ -49,7 +50,7 @@ RUN set -eu; owners="auth problem submission notification"; \
     if [ "$RELEASE_PROFILE" -ge 12 ]; then cp /candidate/notices/auth/*.sql auth/; cp /candidate/notices/notification/*.sql notification/; fi; \
     if [ "$RELEASE_PROFILE" -ge 11 ]; then cp /candidate/template/*.sql problem/; fi; \
     if [ "$RELEASE_PROFILE" -ge 10 ]; then cp /candidate/reference/*.sql problem/; fi; \
-    if [ "$RELEASE_PROFILE" = 13 ]; then cp -R /candidate/analytics .; owners="$owners analytics"; fi; \
+    if [ "$RELEASE_PROFILE" = 13 ]; then cp /candidate/signup/*.sql auth/; cp -R /candidate/analytics .; owners="$owners analytics"; fi; \
     if [ "$RELEASE_PROFILE" -ge 9 ]; then cp -R /candidate/discussion .; cp /candidate/community/*.sql notification/; owners="$owners discussion"; fi; \
     if [ "$RELEASE_PROFILE" -ge 8 ]; then for owner in auth notification contest; do cp /candidate/social/$owner/*.sql "$owner/"; done; fi; \
     if [ "$RELEASE_PROFILE" -ge 7 ]; then cp /candidate/activity/problem/*.sql problem/; cp /candidate/activity/learning/*.sql learning/; fi; \

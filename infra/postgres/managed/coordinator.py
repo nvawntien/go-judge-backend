@@ -321,9 +321,11 @@ def reconcile(
                 groups.append({"analytics"})
                 baseline["analytics"] = 0
                 expected["analytics"] = 1
+                expected["auth"] = 8
             if (not scoped or set(sessions) not in groups
                     or targets != {k: expected[k] for k in sessions}
                     or any(before[k] not in (baseline[k], expected[k])
+                           and not (profile == 13 and k == "auth" and before[k] == 7)
                            and not (profile in (12, 13) and k == "auth" and before[k] == 6)
                            for k in sessions)
                     or (practice and practice_status() != "ready")):
