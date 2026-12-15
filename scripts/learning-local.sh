@@ -126,7 +126,7 @@ for topic in astracode.submission.events astracode.problem.events astracode.lear
   kafka_topics --create --if-not-exists --topic "$topic" --partitions 1 --replication-factor 1
 done
 SH
-  python3 envoy/generate.py --learning --membership --output-dir "$d"
+  python3 envoy/generate.py --learning --membership --ai --output-dir "$d"
   sed -i "s@http://localhost:3000@http://127.0.0.1:$web_port@g" "$d/envoy.yaml"
   python3 - "$d" "$1" <<'PY'
 import sys,yaml
@@ -150,7 +150,7 @@ PY
   exit
 fi
 export POSTGRES_ENV_FILE="./$d/postgres.env" REDIS_ENV_FILE="./$d/redis.env" SERVICE_ENV_FILE="./$d/service.env" GATEWAY_JWK_FILE="./$d/jwk.json"
-compose=(docker compose --project-directory "$PWD" -p "$project" --profile worker --profile dev -f "$d/base.yml" -f environment/learning.compose.yml)
+compose=(docker compose --project-directory "$PWD" -p "$project" --profile worker --profile dev -f "$d/base.yml" -f environment/learning.compose.yml -f environment/ai.compose.yml)
 if [[ ${1:-} == start ]]; then
   "${compose[@]}" up -d --wait postgres redis kafka minio mailhog
   "${compose[@]}" run --rm --no-deps migrate
@@ -168,6 +168,6 @@ GRANT INSERT ON learning_activity_receipts,learning_active_days,learning_first_a
 GRANT UPDATE(owner,event_id) ON learning_first_awards TO learning_runtime;
 SQL
   fi
-  exec "${compose[@]}" up -d --wait envoy judge-worker
+  exec "${compose[@]}" up -d --wait envoy judge-worker ai-service
 fi
 exec "${compose[@]}" "$@"

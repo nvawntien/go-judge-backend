@@ -8,6 +8,9 @@ Membership entries are default-off. S2 renders the selected `notification-envoy.
 with `--notifications --membership --output-dir <separate-directory>`. The Membership
 profile strips caller-supplied `X-User-Premium-Until` and forwards only a valid signed
 `premium_until` string on protected routes.
+AI Learning Assistant entries are default-off; render them with `--ai --output-dir <separate-directory>`.
+The route is protected and Envoy forwards the verified access token, so the assistant calls
+Learning and Problem through the gateway as the signed-in user.
 Quiz authoring and moderation entries are default-off. To prepare the S2 profile,
 render with `--notifications --membership --quiz-moderation --output-dir <separate-directory>`.
 These four operations return `Cache-Control: no-store`, including on gateway authentication denial.
@@ -165,6 +168,7 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | GET | `/api/v1/me/quizzes/{quiz_id}` | problem-service | Required | Authenticated, published and entitled | None | 5s |  |
 | GET | `/api/v1/quizzes/{quiz_id}` | problem-service | Public | Guest projection | None | 5s |  |
 | POST | `/api/v1/quizzes/{quiz_id}/answers` | problem-service | Required | Authenticated learner | None | 5s |  |
+| POST | `/api/v1/assistant/ask` | ai-service | Required | Authenticated session; learner-scoped retrieval | None | 30s |  |
 
 Additional edge routes: GET `/envoy-health` returns 200; GET
 `/events/submissions/{submission_id}` goes to Submission with timeout 0 and idle

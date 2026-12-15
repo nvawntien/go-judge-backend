@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: AI Learning Assistant
+  version: 1.0.0
+x-contract-change: NON-BREAKING
+security:
+  - bearer: []
+  - session: []
+paths:
+  /api/v1/assistant/ask:
+    post:
+      operationId: askAssistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [question]
+              properties:
+                question: {type: string, minLength: 3, maxLength: 500}
+      responses:
+        '200':
+          description: Outcome of a single-turn question
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, data]
+                properties:
+                  status: {const: success}
+                  code: {type: integer}
+                  msg: {type: string}
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [status, answer, lessons, problems, citations, recommendations]
+                    properties:
+                      status: {enum: [answered, no_match, refused, fallback]}
+                      answer: {type: string}
+                      lessons: {type: array, items: {$ref: '#/components/schemas/lessonLink'}}
+                      problems: {type: array, items: {$ref: '#/components/schemas/problemLink'}}
+                      citations: {type: array, items: {$ref: '#/components/schemas/block'}}
+                      recommendations: {type: array, items: {$ref: '#/components/schemas/block'}}
+        '400': {description: 'Missing, unprintable, too short or too long question, or a body that is not JSON'}
+        '401': {description: Sign in required}
+        '413': {description: Request body too large}
+        '429': {description: 'Per-user per-replica rate limit or replica busy, retry after the Retry-After delay'}
+        '503': {description: 'Learning, Problem or contest content could not be read'}
+        '504': {description: The request exceeded its time budget}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+    session: {type: apiKey, in: cookie, name: access_token}
+  schemas:
+    lessonLink:
+      type: object
+      additionalProperties: false
+      required: [title, url]
+      properties:
+        title: {type: string}
+        url: {$ref: '#/components/schemas/lessonPath'}
+    problemLink:
+      type: object
+      additionalProperties: false
+      required: [title, url]
+      properties:
+        title: {type: string}
+        url: {$ref: '#/components/schemas/problemPath'}
+    lessonPath:
+      type: string
+      description: 'Same-origin path /library/{roadmapId}/nodes/{nodeId}; each ID is 1-64 characters of [A-Za-z0-9_-] starting with a letter or digit, never percent-encoded'
+      pattern: '^/library/[A-Za-z0-9][A-Za-z0-9_-]{0,63}/nodes/[A-Za-z0-9][A-Za-z0-9_-]{0,63}$'
+    problemPath:
+      type: string
+      description: 'Same-origin path /problems/{slug}; the slug is at most 128 characters of lowercase hyphen-separated [a-z0-9] words, never percent-encoded'
+      pattern: '^/problems/(?=[a-z0-9-]{1,128}$)[a-z0-9]+(?:-[a-z0-9]+)*$'
+    quizPath:
+      type: string
+      description: 'Same-origin path /quizzes/{id}; the ID is a canonical lowercase non-nil UUID'
+      pattern: '^/quizzes/(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    resourceUrl:
+      type: string
+      description: 'Absolute HTTP(S) URL with a host and no credentials, never fetched'
+      pattern: '^https?://[^/?#@\s\\]+([/?#][^\s\\]*)?$'
+    block:
+      description: 'Evidence resolved by the service. `id` is a server-assigned reference valid only within its request. `completed` is the learner progress and exists only on prerequisite blocks.'
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [id, kind, title, url]
+          properties:
+            id: {type: string, minLength: 1}
+            kind: {const: lesson}
+            title: {type: string}
+            url: {$ref: '#/components/schemas/lessonPath'}
+        - type: object
+          additionalProperties: false
+          required: [id, kind, title, url]
+          properties:
+            id: {type: string, minLength: 1}
+            kind: {const: problem}
+            title: {type: string}
+            url: {$ref: '#/components/schemas/problemPath'}
+        - type: object
+          additionalProperties: false
+          required: [id, kind, title, url]
+          properties:
+            id: {type: string, minLength: 1}
+            kind: {const: quiz}
+            title: {type: string}
+            url: {$ref: '#/components/schemas/quizPath'}
+        - type: object
+          additionalProperties: false
+          required: [id, kind, title, url]
+          properties:
+            id: {type: string, minLength: 1}
+            kind: {const: prerequisite}
+            title: {type: string}
+            url: {$ref: '#/components/schemas/lessonPath'}
+            completed: {type: boolean}
+        - type: object
+          additionalProperties: false
+          required: [id, kind, title, url]
+          properties:
+            id: {type: string, minLength: 1}
+            kind: {const: resource}
+            title: {type: string}
+            url: {$ref: '#/components/schemas/resourceUrl'}

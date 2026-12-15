@@ -1,0 +1,12 @@
+## 1. Assistant
+- [x] 1.1 Add the AI service with `GET /health` on :8087, optional model configuration and tests for each outcome, error response and rate limit.
+- [x] 1.2 Retrieve eligible lessons and problems through the gateway with the caller's credential, including linked practice problems; test inaccessible, solution and running contest cases.
+- [x] 1.3 Add the default-off Envoy route and `--ai` profile; regenerate the inventory and check the default bootstraps are unchanged.
+- [x] 1.4 Add the image build, repository verification entry and local Compose overlay.
+- [x] 1.5 Add the website ask panel with tests for its states and link validation.
+- [x] 1.6 Redact email addresses from every embedding and chat input, titles included, with handler regression tests.
+- [ ] 1.7 Verify the journey locally with a real model endpoint, and with no key to confirm the keyword fallback.
+- [ ] 1.8 Update `docs/codebase/SERVICES.md` when archiving.
+- [x] 1.9 Add read-only native Go roadmap tools that resolve request-scoped evidence blocks (lesson, problem, quiz, prerequisite with progress, validated external resource) through Learning and Problem only; test eligibility, unpublished quizzes and invalid reference URLs.
+- [x] 1.10 Require strict chat JSON `{answer, citations, recommendations}` of evidence IDs, resolve `citations` and `recommendations` in every response, and test no_match, malformed, truncated, unknown and forged IDs falling back to search.
+- [ ] 1.11 Add dedicated Go and image matrix entries for the AI service in CI.

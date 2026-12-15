@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 REQUIRED_GO="1.25.8"
-GO_MODULES=(pkg services/auth services/problem services/submission services/contest services/notification services/learning services/discussion services/analytics workers/judge)
+GO_MODULES=(pkg services/auth services/problem services/submission services/contest services/notification services/learning services/discussion services/analytics services/ai workers/judge)
 if [ "${QUICK:-0}" != "1" ]; then
   GO_MODULES+=(tools/benchmark/judge)
 fi

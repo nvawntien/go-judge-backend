@@ -1,0 +1,22 @@
+services:
+  ai-service:
+    build:
+      context: .
+      dockerfile: services/ai/Dockerfile
+    env_file:
+      - ${REDIS_ENV_FILE:-./environment/redis.env}
+    environment:
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-}
+      AI_GATEWAY_URL: http://envoy:8080
+      LOGGER_ENVIRONMENT: local
+    networks: [judge_internal]
+    depends_on:
+      redis: {condition: service_healthy}
+    restart: on-failure:5
+    healthcheck:
+      test: ["CMD", "/app/healthcheck"]
+      interval: 5s
+      retries: 12

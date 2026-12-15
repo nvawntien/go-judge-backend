@@ -106,6 +106,7 @@ func TestSerializedServiceIdentity(t *testing.T) {
 		{"notification", "notification-service", "notification-service"},
 		{"learning", "learning-service", "learning-service"},
 		{"contest", "contest-service", "contest-service"},
+		{"ai", "ai-service", "ai-service"},
 		{"arbitrary", "unlisted-service", "unknown"},
 		{"empty", "", "unknown"},
 		{"case", "Contest-Service", "unknown"},
