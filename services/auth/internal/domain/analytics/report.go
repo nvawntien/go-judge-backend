@@ -28,11 +28,20 @@ func MonthInterval(month string, now time.Time) (Interval, error) {
 	return Interval{Start: start, EndExclusive: end}, nil
 }
 
+type VerificationWeek struct {
+	WeekStart string `json:"week_start"`
+	Accounts  int64  `json:"accounts"`
+}
+type ObservedVerifications struct {
+	Weeks []VerificationWeek `json:"weeks"`
+}
+
 // Counts are observations from retained Auth records, not complete historical
 // KPI populations or an MAU-filtered conversion numerator.
 type Counts struct {
-	AccountsCreated              int64 `json:"accounts_created"`
-	FirstQualifyingMockCheckouts int64 `json:"first_qualifying_mock_checkouts"`
+	Observed                     *ObservedVerifications `json:"observed_verifications,omitempty" gorm:"-"`
+	AccountsCreated              int64                  `json:"accounts_created"`
+	FirstQualifyingMockCheckouts int64                  `json:"first_qualifying_mock_checkouts"`
 }
 
 type Unavailable struct {

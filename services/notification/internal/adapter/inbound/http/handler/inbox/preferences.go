@@ -13,6 +13,7 @@ import (
 )
 
 type PreferencesHandler struct {
+	Premium bool
 	Service usecase.Preferences
 	Resolve VerifierResolver
 }
@@ -24,7 +25,7 @@ func (h *PreferencesHandler) Handle(c *gin.Context) {
 	}
 	var next *entity.CommunityPreferences
 	if c.Request.Method == http.MethodPatch {
-		next = parsePreferences(c.Request)
+		next = parseSelectedPreferences(c.Request, h.Premium)
 		if next == nil {
 			handleError(c, response.NewAppError(response.CodeBadRequest, "invalid request", nil))
 			return
@@ -37,9 +38,16 @@ func (h *PreferencesHandler) Handle(c *gin.Context) {
 		handleError(c, err)
 		return
 	}
-	response.Success(c, response.CodeSuccess, gin.H{"followers": p.Followers, "discussions": p.Discussions, "publications": p.Publications})
+	out := gin.H{"followers": p.Followers, "discussions": p.Discussions, "publications": p.Publications}
+	if p.Premium != nil {
+		out["premium"] = *p.Premium
+	}
+	response.Success(c, response.CodeSuccess, out)
 }
 func parsePreferences(r *http.Request) *entity.CommunityPreferences {
+	return parseSelectedPreferences(r, false)
+}
+func parseSelectedPreferences(r *http.Request, premium bool) *entity.CommunityPreferences {
 	t, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil || t != "application/json" || r.Body == nil {
 		return nil
@@ -54,6 +62,10 @@ func parsePreferences(r *http.Request) *entity.CommunityPreferences {
 	}
 	p := new(entity.CommunityPreferences)
 	fields := map[string]*bool{"followers": &p.Followers, "discussions": &p.Discussions, "publications": &p.Publications}
+	if premium {
+		p.Premium = new(bool)
+		fields["premium"] = p.Premium
+	}
 	for d.More() {
 		name, err := d.Token()
 		key, ok := name.(string)
@@ -67,6 +79,10 @@ func parsePreferences(r *http.Request) *entity.CommunityPreferences {
 		}
 		*fields[key] = b
 		delete(fields, key)
+	}
+	if fields["premium"] != nil {
+		p.Premium = nil
+		delete(fields, "premium")
 	}
 	if tok, err := d.Token(); len(fields) != 0 || err != nil || tok != json.Delim('}') {
 		return nil

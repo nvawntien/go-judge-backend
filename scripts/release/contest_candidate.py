@@ -9,8 +9,9 @@ import tempfile
 
 import yaml
 
-from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS, V6_VERSIONS, V7_VERSIONS, V8_VERSIONS, V9_VERSIONS, V10_VERSIONS, V11_VERSIONS
+from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS, V6_VERSIONS, V7_VERSIONS, V8_VERSIONS, V9_VERSIONS, V10_VERSIONS, V11_VERSIONS, V12_VERSIONS
 
+DASHBOARD_GATEWAY_SHA256 = "d87bc6efe3325da21e13781bea9ba6bd512c290121ba32c53de71c01877e5c81"
 REFERENCE_GATEWAY_SHA256 = "9a7e87364665b04d590a0333b7d82f8085b6655c6f39d5ab0fe05e377922ac2f"
 COMMUNITY_GATEWAY_SHA256 = "9d4690c9bca940254af0185a93d8938ee4ea298b00e9fa0ab24c924152da911d"
 SOCIAL_GATEWAY_SHA256 = "c24588984012e86e99f07dc297bc79b8bda1afe470a7292347698d69e11c1876"
@@ -28,7 +29,7 @@ def publication_inputs(package, root=ROOT, profile=4):
     import build
     import release_profile as profiles
 
-    versions = {4: VERSIONS, 5: V5_VERSIONS, 6: V6_VERSIONS, 7: V7_VERSIONS, 8: V8_VERSIONS, 9: V9_VERSIONS, 10: V10_VERSIONS, 11: V11_VERSIONS}[profile]
+    versions = {4: VERSIONS, 5: V5_VERSIONS, 6: V6_VERSIONS, 7: V7_VERSIONS, 8: V8_VERSIONS, 9: V9_VERSIONS, 10: V10_VERSIONS, 11: V11_VERSIONS, 12: V12_VERSIONS}[profile]
     if tuple(versions) != profiles.owners(profile) or (package / "release.version").read_text() != f"{profile}\n":
         raise ValueError("expected the selected migration inventory")
     files = {}
@@ -36,20 +37,22 @@ def publication_inputs(package, root=ROOT, profile=4):
     for owner, version in versions.items():
         directory = root / "services" / owner / "migrations"
         sql = list(directory.glob("*.sql"))
-        if profile in (5, 6, 7, 8, 9, 10, 11) and owner in ("learning","submission","problem"):
+        if profile in (5, 6, 7, 8, 9, 10, 11, 12) and owner in ("learning","submission","problem"):
             sql.extend((directory.parent / "migrations-learning").glob("*.sql"))
-        if profile in (7, 8, 9, 10, 11) and owner in ("problem", "learning"):
+        if profile in (7, 8, 9, 10, 11, 12) and owner in ("problem", "learning"):
             sql.extend((directory.parent / "migrations-gamification").glob("*.sql"))
-        if profile in (6, 7, 8, 9, 10, 11) and owner in ("problem", "submission"):
+        if profile in (6, 7, 8, 9, 10, 11, 12) and owner in ("problem", "submission"):
             sql.extend((directory.parent / "migrations-premium").glob("*.sql"))
-        if profile in (8, 9, 10, 11) and owner in ("auth", "notification", "contest"):
+        if profile in (8, 9, 10, 11, 12) and owner in ("auth", "notification", "contest"):
             extension = "migrations-focus" if owner == "contest" else "migrations-social"
             sql.extend((directory.parent / extension).glob("*.sql"))
-        if profile == 11 and owner == "problem":
+        if profile == 12 and owner in ("auth", "notification"):
+            sql.extend((directory.parent / "migrations-notices").glob("*.sql"))
+        if profile in (11, 12) and owner == "problem":
             sql.extend((directory.parent / "migrations-template").glob("*.sql"))
-        if profile in (10, 11) and owner == "problem":
+        if profile in (10, 11, 12) and owner == "problem":
             sql.extend((directory.parent / "migrations-reference").glob("*.sql"))
-        if profile in (9, 10, 11) and owner == "notification":
+        if profile in (9, 10, 11, 12) and owner == "notification":
             sql.extend((directory.parent / "migrations-community").glob("*.sql"))
         if owner == "notification":
             sql.append(directory / "admission/00006_inapp_admission.sql")
@@ -80,9 +83,9 @@ def build_plan(root, defaults, profile=4):
 
     dockerfiles = dict(defaults)
     dockerfiles["contest-service"] = (".", "services/contest/Dockerfile")
-    if profile in (5, 6, 7, 8, 9, 10, 11):
+    if profile in (5, 6, 7, 8, 9, 10, 11, 12):
         dockerfiles["learning-service"] = (".", "services/learning/Dockerfile")
-    if profile in (9, 10, 11):
+    if profile in (9, 10, 11, 12):
         dockerfiles["discussion-service"] = (".", "services/discussion/Dockerfile")
     if set(dockerfiles) != profiles.applications(profile) | {"migrate", "grafana"}:
         raise ValueError("publisher build inventory differs")
@@ -92,11 +95,13 @@ def build_plan(root, defaults, profile=4):
         if not path.is_file() or path.is_symlink() or "contestdemo" in path.read_text():
             raise ValueError("unexpected build source for " + name)
         args = quiz.website_args("canonical", name, True)
-        if profile in (8, 9, 10, 11) and name == "website":
+        if profile in (8, 9, 10, 11, 12) and name == "website":
             args += ["--build-arg", "NEXT_PUBLIC_FOLLOW_ENABLED=true"]
-        if profile == 11 and name == "website":
+        if profile == 12 and name == "website":
+            args += ["--build-arg", "NEXT_PUBLIC_ADMIN_DASHBOARD=true"]
+        if profile in (11, 12) and name == "website":
             args += ["--build-arg", "NEXT_PUBLIC_CPP_TEMPLATE=true"]
-        if profile in (10, 11) and name == "website":
+        if profile in (10, 11, 12) and name == "website":
             args += ["--build-arg", "NEXT_PUBLIC_CODING_REFERENCE=true"]
         if name == "migrate":
             args = ["--build-arg", f"RELEASE_PROFILE={profile}"]
@@ -106,7 +111,9 @@ def build_plan(root, defaults, profile=4):
     return images
 
 
-def render(root=ROOT, *, configured=None, source=None, learning=False, premium=False, activity=False, social=False, community=False, reference=False, templates=False):
+def render(root=ROOT, *, configured=None, source=None, learning=False, premium=False, activity=False, social=False, community=False, reference=False, templates=False, dashboard=False):
+    if dashboard and not templates:
+        raise ValueError("Dashboard requires template profile")
     if templates and not reference:
         raise ValueError("Templates require reference profile")
     if reference and not community:
@@ -117,12 +124,13 @@ def render(root=ROOT, *, configured=None, source=None, learning=False, premium=F
         subprocess.run([sys.executable, str(root / "envoy/generate.py"), "--contest",
                         "--notifications", "--membership", "--quiz-moderation",
                         *(["--social", "--contest-focus", "--rankings"] if social else []),
+                        *(["--dashboard"] if dashboard else []),
                         *(["--coding-reference"] if reference else []),
                         *(["--discussion"] if community else []),
                         *(["--learning"] if learning else []), "--output-dir", tmp], check=True)
         if source:
             path = candidate / "envoy.prod.yaml"
-            if hashlib.sha256(path.read_bytes()).hexdigest() != (REFERENCE_GATEWAY_SHA256 if reference else COMMUNITY_GATEWAY_SHA256 if community else SOCIAL_GATEWAY_SHA256 if social else LEARNING_GATEWAY_SHA256 if learning else GATEWAY_SHA256):
+            if hashlib.sha256(path.read_bytes()).hexdigest() != (DASHBOARD_GATEWAY_SHA256 if dashboard else REFERENCE_GATEWAY_SHA256 if reference else COMMUNITY_GATEWAY_SHA256 if community else SOCIAL_GATEWAY_SHA256 if social else LEARNING_GATEWAY_SHA256 if learning else GATEWAY_SHA256):
                 raise ValueError("unreviewed Contest gateway")
             gateway = path.read_text().replace("environment: unknown", "environment: s2")
             path.write_text(gateway.replace("version: unknown", "version: sha-" + source))
@@ -160,6 +168,8 @@ configMapGenerator:
             if not social:
                 raise ValueError("Community requires Social")
             manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/community\nconfigMapGenerator:"))
+        if dashboard:
+            manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/premium-notices\nconfigMapGenerator:"))
         if templates:
             manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/cpp-template\nconfigMapGenerator:"))
         if reference:
@@ -170,6 +180,10 @@ configMapGenerator:
                      "kafka-init", "notification-service", "contest-service", *(["learning-service", "envoy"] if learning else []), *(["discussion-service"] if community else [])):
             kind = "Job" if name == "kafka-init" else "Deployment"
             spec = docs[kind, name]["spec"]["template"]["spec"]
+            if name == "auth-service":
+                flags = [e.get("value") for e in spec["containers"][0]["env"] if e["name"] == "AUTH_PREMIUM_NOTICES"]
+                if flags != (["true"] if dashboard else []):
+                    raise ValueError("unexpected Auth notices configuration")
             if name in ("problem-service", "submission-service"):
                 flags = [e.get("value") for e in spec["containers"][0]["env"]
                          if e["name"] == "PREMIUM_PRACTICE_ENABLED"]
@@ -213,7 +227,7 @@ configMapGenerator:
                                      "AUTH_FOLLOW_ENABLED": "true", "KAFKA_TLS_ENABLED": "true",
                                      "KAFKA_BROKERS": "kafka.astracode-app.svc:9092",
                                      "KAFKA_TLS_SERVER_NAME": "kafka.astracode-app.svc"},
-                    "notification-service": {"NOTIFICATION_ENABLE_FOLLOW": "true", "NOTIFICATION_SCHEMA_VERSION": "8" if community else "7",
+                    "notification-service": {"NOTIFICATION_ENABLE_FOLLOW": "true", "NOTIFICATION_SCHEMA_VERSION": "9" if dashboard else "8" if community else "7",
                                              "NOTIFICATION_ENABLE_MODERATION": "true", "KAFKA_TLS_ENABLED": "true",
                                              "NOTIFICATION_ENABLE_FEATURES": "inbox,realtime"},
                     "contest-service": {"CONTEST_F22_POLICY": "contest-tab-switch-v1", "CONTEST_GLOBAL_RANKING": "true"},

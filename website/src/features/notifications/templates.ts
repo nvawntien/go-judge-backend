@@ -52,6 +52,24 @@ export function getNotificationTemplate(notification: Notification): Notificatio
         description: 'Someone replied to your comment.',
         href: '/discuss',
       };
+    case 'premium_granted':
+      return {
+        title: 'Premium activated',
+        description: 'Your Premium term has started or was renewed.',
+        href: '/membership',
+      };
+    case 'premium_expiring':
+      return {
+        title: 'Premium expires soon',
+        description: 'Check your membership for the current expiration date.',
+        href: '/membership',
+      };
+    case 'premium_expired':
+      return {
+        title: 'Premium term ended',
+        description: 'Visit Membership to review your access.',
+        href: '/membership',
+      };
     case 'user_followed':
       return {
         title: 'New follower',

@@ -229,11 +229,14 @@ func ProvideCreateSubmissionUseCase(
 }
 
 func ProvideAdminHandler(
+	metrics *adminhandler.DashboardHandler,
 	listSubmissions *adminhandler.ListSubmissionsHandler,
 	getSubmissionDetail *adminhandler.GetSubmissionDetailHandler,
 	rejudgeSubmission *adminhandler.RejudgeSubmissionHandler,
 ) *handler.AdminHandler {
-	return handler.NewAdminHandler(listSubmissions, getSubmissionDetail, rejudgeSubmission)
+	h := handler.NewAdminHandler(listSubmissions, getSubmissionDetail, rejudgeSubmission)
+	h.Dashboard = metrics
+	return h
 }
 
 func ProvideDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
@@ -323,6 +326,7 @@ var UseCaseProviderSet = wire.NewSet(
 
 var InboundProviderSet = wire.NewSet(
 	adminhandler.NewListSubmissionsHandler,
+	postgres.NewDashboardReader, adminusecase.NewDashboard, adminhandler.NewDashboardHandler,
 	adminhandler.NewGetSubmissionDetailHandler,
 	adminhandler.NewRejudgeSubmissionHandler,
 	userhandler.NewCreateSubmissionHandler,

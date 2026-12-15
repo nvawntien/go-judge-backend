@@ -2,7 +2,9 @@ package postgres
 
 import (
 	"context"
+	"database/sql"
 	"errors"
+	"go-judge-system/pkg/schema"
 	"time"
 
 	"go-judge-system/pkg/response"
@@ -15,10 +17,25 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-type membershipRepository struct{ db *gorm.DB }
+type membershipRepository struct {
+	db      *gorm.DB
+	changes *followStore
+}
 
 func NewMembershipRepository(db *gorm.DB) outbound.MembershipRepository {
 	return &membershipRepository{db: db.Session(&gorm.Session{Logger: logger.Default.LogMode(logger.Silent)})}
+}
+
+func ProvideMembershipRepository(db *gorm.DB) (outbound.MembershipRepository, error) {
+	repo := NewMembershipRepository(db).(*membershipRepository)
+	if schema.AuthRuntimeVersion() == 7 {
+		store, err := newFollowStore(db)
+		if err != nil {
+			return nil, err
+		}
+		repo.changes = store
+	}
+	return repo, nil
 }
 
 func (r *membershipRepository) GetUser(ctx context.Context, id string) (*entity.User, error) {
@@ -41,7 +58,7 @@ func (r *membershipRepository) WithLockedUser(ctx context.Context, id string, fn
 			}
 			return err
 		}
-		return fn(toUserEntity(&user), &membershipWriter{tx: tx})
+		return fn(toUserEntity(&user), &membershipWriter{tx: tx, changes: r.changes})
 	})
 	var sqlState interface{ SQLState() string }
 	if errors.As(err, &sqlState) && sqlState.SQLState() == "23505" {
@@ -63,7 +80,10 @@ type membershipAuditDAO struct {
 
 func (membershipAuditDAO) TableName() string { return "membership_audit" }
 
-type membershipWriter struct{ tx *gorm.DB }
+type membershipWriter struct {
+	tx      *gorm.DB
+	changes *followStore
+}
 
 func (w *membershipWriter) FindAudit(ctx context.Context, actorID, requestID string) (*entity.MembershipAudit, error) {
 	var audit membershipAuditDAO
@@ -92,9 +112,17 @@ func (w *membershipWriter) SetPremium(ctx context.Context, user *entity.User) er
 }
 
 func (w *membershipWriter) AppendAudit(ctx context.Context, audit *entity.MembershipAudit) error {
-	return w.tx.WithContext(ctx).Create(&membershipAuditDAO{ID: audit.ID, RequestID: audit.RequestID,
+	err := w.tx.WithContext(ctx).Create(&membershipAuditDAO{ID: audit.ID, RequestID: audit.RequestID,
 		ActorID: audit.ActorID, UserID: audit.UserID, Action: audit.Action,
 		PreviousPremiumUntil: audit.PreviousPremiumUntil, PremiumUntil: audit.PremiumUntil, CreatedAt: audit.CreatedAt}).Error
+	if err != nil || w.changes == nil {
+		return err
+	}
+	tx, ok := w.tx.Statement.ConnPool.(*sql.Tx)
+	if !ok {
+		return errors.New("membership transaction unavailable")
+	}
+	return w.changes.term(ctx, tx, audit)
 }
 
 func (r *membershipRepository) RecentCheckouts(ctx context.Context, id string, limit int) ([]entity.MembershipAudit, error) {

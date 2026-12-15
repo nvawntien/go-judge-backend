@@ -51,6 +51,9 @@ function notification(
     case 'discussion_liked':
     case 'discussion_commented':
     case 'discussion_replied':
+    case 'premium_granted':
+    case 'premium_expiring':
+    case 'premium_expired':
     case 'user_followed':
       return { ...base, kind, reference: {} };
     case 'moderation_approved':
@@ -637,6 +640,9 @@ it('allows an identity-free follower notice and rejects unexpected reference dat
 });
 
 it.each([
+  'premium_granted',
+  'premium_expiring',
+  'premium_expired',
   'discussion_approved',
   'discussion_changes_requested',
   'discussion_rejected',

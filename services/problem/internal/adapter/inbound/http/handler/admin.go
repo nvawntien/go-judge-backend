@@ -1,12 +1,14 @@
 package handler
 
 import (
+	adminmetrics "go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin"
 	"go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/problem"
 	"go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/tag"
 	"go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/testcase"
 )
 
 type AdminHandler struct {
+	Dashboard *adminmetrics.DashboardHandler
 	// Problem management
 	CreateProblem  *problem.CreateProblemHandler
 	ListProblems   *problem.ListProblemsHandler
@@ -27,6 +29,7 @@ type AdminHandler struct {
 }
 
 func NewAdminHandler(
+	dashboard *adminmetrics.DashboardHandler,
 	// Problem management
 	createProblem *problem.CreateProblemHandler,
 	listProblems *problem.ListProblemsHandler,
@@ -46,6 +49,7 @@ func NewAdminHandler(
 	deleteTestCase *testcase.DeleteTestCaseHandler,
 ) *AdminHandler {
 	return &AdminHandler{
+		Dashboard: dashboard,
 		// Problem management
 		CreateProblem:  createProblem,
 		ListProblems:   listProblems,

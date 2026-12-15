@@ -120,6 +120,9 @@ func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	submissionEventHub := stream.NewSubmissionEventHub()
 	submissionEventsHandler := user2.NewSubmissionEventsHandler(submissionStreamSnapshotRepository, submissionStreamTicketService, submissionEventHub, sseConfig, zapLogger)
 	userHandler := handler.NewUserHandler(leaderboardHandler, createSubmissionHandler, runCodeHandler, getSubmissionHandler, listMySubmissionsHandler, getMyProfileStatsHandler, getPublicProfileStatsHandler, issueSubmissionStreamTicketHandler, submissionEventsHandler)
+	dashboardReader := postgres.NewDashboardReader(db)
+	dashboard := admin.NewDashboard(dashboardReader)
+	dashboardHandler := admin2.NewDashboardHandler(dashboard)
 	listAdminSubmissionsUseCase := admin.NewListAdminSubmissionsUseCase(submissionRepository)
 	listSubmissionsHandler := admin2.NewListSubmissionsHandler(listAdminSubmissionsUseCase)
 	submissionResultRepository := postgres.NewSubmissionResultRepository(db)
@@ -127,7 +130,7 @@ func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	getSubmissionDetailHandler := admin2.NewGetSubmissionDetailHandler(getAdminSubmissionDetailUseCase)
 	rejudgeAdminSubmissionUseCase := admin.NewRejudgeAdminSubmissionUseCase(submissionRepository, submissionAttemptRepository, transactionManager, judgePublisher, attemptIDGenerator, problemReader, zapLogger)
 	rejudgeSubmissionHandler := admin2.NewRejudgeSubmissionHandler(rejudgeAdminSubmissionUseCase)
-	adminHandler := container.ProvideAdminHandler(listSubmissionsHandler, getSubmissionDetailHandler, rejudgeSubmissionHandler)
+	adminHandler := container.ProvideAdminHandler(dashboardHandler, listSubmissionsHandler, getSubmissionDetailHandler, rejudgeSubmissionHandler)
 	jwtConfig := cfg.JWT
 	logoutAllIATStore := auth.NewRedisLogoutAllIATStore(client, jwtConfig)
 	handlerFunc := middleware.NewAuthMiddleware(logoutAllIATStore)

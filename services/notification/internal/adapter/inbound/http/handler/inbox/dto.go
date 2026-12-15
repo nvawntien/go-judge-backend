@@ -141,7 +141,7 @@ func projectNotification(item entity.Item) (NotificationDTO, error) {
 	}
 
 	switch item.Kind {
-	case entity.DiscussionApproved, entity.DiscussionChangesRequested, entity.DiscussionRejected, entity.DiscussionPublished, entity.DiscussionLiked, entity.DiscussionCommented, entity.DiscussionReplied, entity.UserFollowed:
+	case entity.DiscussionApproved, entity.DiscussionChangesRequested, entity.DiscussionRejected, entity.DiscussionPublished, entity.DiscussionLiked, entity.DiscussionCommented, entity.DiscussionReplied, entity.PremiumGranted, entity.PremiumExpiring, entity.PremiumExpired, entity.UserFollowed:
 		if item.Reference != (entity.Reference{}) {
 			return NotificationDTO{}, errors.New("invalid social reference")
 		}

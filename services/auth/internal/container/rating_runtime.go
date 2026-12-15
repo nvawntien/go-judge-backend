@@ -19,7 +19,7 @@ func ServeRatingAccounts(cfg config.DatabaseConfig, directory *in.RankingDirecto
 	learning := os.Getenv("AUTH_RANKING_LEARNING_URI")
 	discussion := os.Getenv("AUTH_DISCUSSION_URI")
 	notification := os.Getenv("AUTH_PUBLICATION_NOTIFICATION_URI")
-	if notification != "" && (addr == "" || directory == nil || directory.Followers == nil || notification == learning || notification == discussion || notification == os.Getenv("AUTH_RATING_CONTEST_URI") || schema.AuthRuntimeVersion() != 5) {
+	if notification != "" && (addr == "" || directory == nil || directory.Followers == nil || notification == learning || notification == discussion || notification == os.Getenv("AUTH_RATING_CONTEST_URI") || schema.AuthRuntimeVersion() < 5) {
 		return nil, errors.New("invalid publication identity")
 	}
 	if discussion != "" && (addr == "" || directory == nil || discussion == learning || discussion == os.Getenv("AUTH_RATING_CONTEST_URI")) {
@@ -58,6 +58,13 @@ func ServeRatingAccounts(cfg config.DatabaseConfig, directory *in.RankingDirecto
 	acl := map[string]string{pb.RatingAccounts_Visible_FullMethodName: caller, pb.RatingAccounts_Snapshot_FullMethodName: caller}
 	if notification != "" {
 		acl[pb.FollowerDirectory_Audience_FullMethodName] = notification
+		if schema.AuthRuntimeVersion() == 7 {
+			if directory.Premium == nil {
+				pool.Close()
+				return nil, errors.New("premium authority unavailable")
+			}
+			acl[pb.PremiumAuthority_Check_FullMethodName] = notification
+		}
 	}
 	if learning != "" {
 		acl[pb.RankingDirectory_ContestHandles_FullMethodName] = caller
@@ -69,6 +76,9 @@ func ServeRatingAccounts(cfg config.DatabaseConfig, directory *in.RankingDirecto
 	stop, err := shared.ServeWorkload(addr, os.Getenv("AUTH_STATEMENT_TLS_DIR"), acl, func(reg grpc.ServiceRegistrar) {
 		if notification != "" {
 			pb.RegisterFollowerDirectoryServer(reg, directory.Followers)
+			if schema.AuthRuntimeVersion() == 7 {
+				pb.RegisterPremiumAuthorityServer(reg, directory.Premium)
+			}
 		}
 		if learning != "" || discussion != "" {
 			pb.RegisterRankingDirectoryServer(reg, directory)

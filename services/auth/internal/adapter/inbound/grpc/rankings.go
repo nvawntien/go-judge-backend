@@ -15,6 +15,7 @@ type RankingDirectory struct {
 	pb.UnimplementedRankingDirectoryServer
 	Reader    user.RankingDirectory
 	Followers *FollowerDirectory
+	Premium   *PremiumAuthority
 }
 
 func (d *RankingDirectory) ContestHandles(ctx context.Context, q *pb.RankingCandidates) (*pb.RankingHandles, error) {

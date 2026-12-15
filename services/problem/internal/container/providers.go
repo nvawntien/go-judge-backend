@@ -16,6 +16,7 @@ import (
 	grpctestcasehandler "go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/worker/testcase"
 	"go-judge-system/services/problem/internal/adapter/inbound/http"
 	"go-judge-system/services/problem/internal/adapter/inbound/http/handler"
+	adminmetrics "go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin"
 	adminproblemhandler "go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/problem"
 	admintaghandler "go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/tag"
 	admintestcasehandler "go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/testcase"
@@ -24,6 +25,7 @@ import (
 	submissionproblemcache "go-judge-system/services/problem/internal/adapter/outbound/cache"
 	"go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres"
 	testcasestorage "go-judge-system/services/problem/internal/adapter/outbound/storage/minio"
+	adminreports "go-judge-system/services/problem/internal/application/usecase/admin"
 	adminproblemusecase "go-judge-system/services/problem/internal/application/usecase/admin/problem"
 	admintagusecase "go-judge-system/services/problem/internal/application/usecase/admin/tag"
 	admintestcaseusecase "go-judge-system/services/problem/internal/application/usecase/admin/testcase"
@@ -116,6 +118,7 @@ var InboundProviderSet = wire.NewSet(
 	usertaghandler.NewListTagsHandler,
 
 	handler.NewAdminHandler,
+	postgres.NewDashboardReader, adminreports.NewDashboard, adminmetrics.NewDashboardHandler,
 	handler.NewUserHandler,
 	http.NewRouterWithMetrics,
 

@@ -54,6 +54,21 @@ func (w moderationEffectWriter) WriteSQL(ctx context.Context, tx pgx.Tx, effect 
 		}
 		return incrementInbox(ctx, tx, effect.RecipientID.String())
 	}
+	if effect.Kind == entity.PremiumGranted || effect.Kind == entity.PremiumExpiring || effect.Kind == entity.PremiumExpired {
+		want := social.PremiumType
+		if effect.Kind == entity.PremiumGranted {
+			want = social.EntitlementType
+		}
+		if !w.community || w.fact.Type != want || w.fact.Source != social.Source || effect.RecipientID.String() != w.fact.Subject || effect.Channel != string(entity.InApp) || effect.Reference != (entity.Reference{}) {
+			return domain.ErrConflict
+		}
+		_, err := tx.Exec(ctx, `INSERT INTO inbox_items(id,recipient_id,kind,effect_key,occurred_at,created_at,source,event_id,fact_recipient,effect_kind)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$2,'in_app')`, effect.TargetID, effect.RecipientID, effect.Kind, effect.LogicalKey, w.fact.OccurredAt, w.createdAt, w.fact.Source, w.fact.ID)
+		if err != nil {
+			return domain.ErrUnavailable
+		}
+		return incrementInbox(ctx, tx, effect.RecipientID.String())
+	}
 	if effect.Kind == entity.UserFollowed {
 		if w.fact.Type != social.FollowType || w.fact.Source != social.Source || effect.RecipientID.String() != w.fact.Subject || effect.Channel != string(entity.InApp) || effect.Reference != (entity.Reference{}) {
 			return domain.ErrConflict

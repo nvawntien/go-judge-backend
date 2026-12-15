@@ -1,0 +1,15 @@
+syntax = "proto3";
+package auth.v1;
+option go_package = "go-judge-system/pkg/pb/auth/v1;authv1";
+
+// Notification only. An event is not proof that its term is still current.
+service PremiumAuthority {
+  rpc Check(PremiumCheck) returns (PremiumDecision);
+}
+message PremiumCheck {
+  string user_id = 1;
+  string term_id = 2;
+  string notice = 3;
+  int64 expires_unix_micros = 4;
+}
+message PremiumDecision { bool allowed = 1; }

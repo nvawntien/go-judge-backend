@@ -159,6 +159,14 @@
       "correlation": "by-origin",
       "aggregateKind": "user",
       "orderingCohort": "user-follow"
+    },
+    "astracode.auth.premium-notice.v1": {
+      "schema": "astracode.auth.premium-notice.v1.json",
+      "producer": "auth",
+      "subjectField": "user_id",
+      "correlation": "by-origin",
+      "aggregateKind": "user",
+      "orderingCohort": "account-lifecycle"
     }
   }
 }
