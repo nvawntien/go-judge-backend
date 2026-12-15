@@ -296,13 +296,20 @@ def reconcile(
             before[owner] = conn.inspect(prefixes[owner])
             conn.verify_files(by_owner[owner], before[owner])
         profile = profiles.version(operation)
-        practice = profile in (5, 6) and "submission" in sessions
+        practice = profile in (5, 6, 7) and "submission" in sessions
         def practice_status():
             status = sessions["submission"].query("SELECT astra_control.practice_status()")
             if status not in ("ready", "legacy", "busy"):
                 raise GateError("incompatible or undrained retained verdict registry")
             return status
 
+        if profile == 7 and practice:
+            if (not scoped or set(sessions) != {"problem", "submission", "learning"}
+                    or before["problem"] not in (12, 13) or before["submission"] != 4
+                    or before["learning"] not in (2, 3)
+                    or targets != {"problem": 13, "submission": 4, "learning": 3}
+                    or practice_status() == "legacy"):
+                raise GateError("Activity requires the scoped v6 Premium baseline")
         if profile == 6 and practice:
             if (not scoped or set(sessions) != {"problem", "submission", "learning"}
                     or before["problem"] not in (10, 11, 12) or before["submission"] not in (3, 4)
@@ -351,7 +358,7 @@ def reconcile(
             assert_lease()
             before_migrate(changed, dict(before), dict(targets))
             assert_lease()
-        if practice and practice_status() not in (("ready",) if profile == 6 else ("ready", "legacy")):
+        if practice and practice_status() not in (("ready",) if profile in (6, 7) else ("ready", "legacy")):
             raise GateError("drain attempts, jobs and verdicts before migration")
         passwords = {}
         prepared = []

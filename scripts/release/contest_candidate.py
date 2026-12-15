@@ -9,7 +9,7 @@ import tempfile
 
 import yaml
 
-from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS, V6_VERSIONS
+from policy import V4_VERSIONS as VERSIONS, V5_VERSIONS, V6_VERSIONS, V7_VERSIONS
 
 LEARNING_GATEWAY_SHA256 = "06a6f1e95e39e10a1d8004e0c8e46df9be460ee583b0187ea49fc7cc6044a3b0"
 
@@ -25,7 +25,7 @@ def publication_inputs(package, root=ROOT, profile=4):
     import build
     import release_profile as profiles
 
-    versions = {4: VERSIONS, 5: V5_VERSIONS, 6: V6_VERSIONS}[profile]
+    versions = {4: VERSIONS, 5: V5_VERSIONS, 6: V6_VERSIONS, 7: V7_VERSIONS}[profile]
     if tuple(versions) != profiles.owners(profile) or (package / "release.version").read_text() != f"{profile}\n":
         raise ValueError("expected the selected migration inventory")
     files = {}
@@ -33,9 +33,11 @@ def publication_inputs(package, root=ROOT, profile=4):
     for owner, version in versions.items():
         directory = root / "services" / owner / "migrations"
         sql = list(directory.glob("*.sql"))
-        if profile in (5, 6) and owner in ("learning","submission","problem"):
+        if profile in (5, 6, 7) and owner in ("learning","submission","problem"):
             sql.extend((directory.parent / "migrations-learning").glob("*.sql"))
-        if profile == 6 and owner in ("problem", "submission"):
+        if profile == 7 and owner in ("problem", "learning"):
+            sql.extend((directory.parent / "migrations-gamification").glob("*.sql"))
+        if profile in (6, 7) and owner in ("problem", "submission"):
             sql.extend((directory.parent / "migrations-premium").glob("*.sql"))
         if owner == "notification":
             sql.append(directory / "admission/00006_inapp_admission.sql")
@@ -66,7 +68,7 @@ def build_plan(root, defaults, profile=4):
 
     dockerfiles = dict(defaults)
     dockerfiles["contest-service"] = (".", "services/contest/Dockerfile")
-    if profile in (5, 6):
+    if profile in (5, 6, 7):
         dockerfiles["learning-service"] = (".", "services/learning/Dockerfile")
     if set(dockerfiles) != profiles.applications(profile) | {"migrate", "grafana"}:
         raise ValueError("publisher build inventory differs")
@@ -84,7 +86,7 @@ def build_plan(root, defaults, profile=4):
     return images
 
 
-def render(root=ROOT, *, configured=None, source=None, learning=False, premium=False):
+def render(root=ROOT, *, configured=None, source=None, learning=False, premium=False, activity=False):
     parent = (configured or root) / "infra/kubernetes"
     with tempfile.TemporaryDirectory(dir=parent, prefix=".contest-render-") as tmp:
         candidate = Path(tmp)
@@ -119,6 +121,10 @@ configMapGenerator:
             if not learning:
                 raise ValueError("Premium requires Learning")
             manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/premium-practice\nconfigMapGenerator:"))
+        if activity:
+            if not premium:
+                raise ValueError("Activity requires Premium")
+            manifest.write_text(manifest.read_text().replace("configMapGenerator:", "- ../components/learning-activity\nconfigMapGenerator:"))
         output = subprocess.check_output(["kustomize", "build", tmp], text=True)
         docs = {(o["kind"], o["metadata"]["name"]): o for o in yaml.safe_load_all(output)}
         for name in ("auth-service", "problem-service", "submission-service", "judge-worker",
@@ -130,6 +136,14 @@ configMapGenerator:
                          if e["name"] == "PREMIUM_PRACTICE_ENABLED"]
                 if flags != (["true"] if premium else []):
                     raise ValueError("unexpected Premium storage selection")
+            if learning and name in ("problem-service", "submission-service", "learning-service"):
+                key = {"problem-service": "QUIZ_DIFFICULTY_ENABLED",
+                       "submission-service": "LEARNING_CONTEST_ACTIVITY_ENABLED",
+                       "learning-service": "LEARNING_SCHEMA_VERSION"}[name]
+                flags = [e.get("value") for e in spec["containers"][0]["env"] if e["name"] == key]
+                expected = ["3" if activity else "2"] if name == "learning-service" else (["true"] if activity else [])
+                if flags != expected:
+                    raise ValueError("unexpected activity profile")
             if spec != docs["PodTemplate", "approved-" + name]["template"]["spec"]:
                 raise ValueError("admission template differs for " + name)
         if learning and docs["Deployment", "learning-service"]["spec"]["replicas"] != 0:

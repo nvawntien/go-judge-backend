@@ -25,16 +25,19 @@ COPY services/notification/migrations/admission/00006_inapp_admission.sql /candi
 COPY services/learning/migrations/*.sql services/learning/migrations-learning/*.sql /candidate/learning/
 COPY services/problem/migrations-learning/00010_practice.sql /candidate/problem/
 COPY services/submission/migrations-learning/00003_practice.sql /candidate/submission/
+COPY services/problem/migrations-gamification/*.sql /candidate/activity/problem/
+COPY services/learning/migrations-gamification/*.sql /candidate/activity/learning/
 COPY services/problem/migrations-premium/*.sql /candidate/premium/problem/
 COPY services/submission/migrations-premium/*.sql /candidate/premium/submission/
 WORKDIR /migrations
 RUN set -eu; owners="auth problem submission notification"; \
-    case "$RELEASE_PROFILE" in 3) ;; 4|5|6) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
-    if [ "$RELEASE_PROFILE" = 5 ] || [ "$RELEASE_PROFILE" = 6 ]; then \
+    case "$RELEASE_PROFILE" in 3) ;; 4|5|6|7) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
+    if [ "$RELEASE_PROFILE" -ge 5 ]; then \
       cp -R /candidate/learning .; cp /candidate/problem/*.sql problem/; cp /candidate/submission/*.sql submission/; \
       if [ "$RELEASE_PROFILE" = 5 ]; then test -x /usr/local/bin/practice-upgrade; fi; owners="$owners learning"; \
     fi; \
-    if [ "$RELEASE_PROFILE" = 6 ]; then cp /candidate/premium/problem/*.sql problem/; cp /candidate/premium/submission/*.sql submission/; fi; \
+    if [ "$RELEASE_PROFILE" = 7 ]; then cp /candidate/activity/problem/*.sql problem/; cp /candidate/activity/learning/*.sql learning/; fi; \
+    if [ "$RELEASE_PROFILE" -ge 6 ]; then cp /candidate/premium/problem/*.sql problem/; cp /candidate/premium/submission/*.sql submission/; fi; \
     sha256sum */*.sql > sha256sums; \
     printf '%s\n' "$RELEASE_PROFILE" > release.version; for service in $owners; do \
       count=0; for file in "$service"/*.sql; do \

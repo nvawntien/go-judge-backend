@@ -98,6 +98,9 @@ class ContestPublication(unittest.TestCase):
     def test_learning_inventory_and_held_selection(self):
         self.check_practice_publication(5, policy.V5_VERSIONS)
 
+    def test_activity_inventory_and_held_selection(self):
+        self.check_practice_publication(7, policy.V7_VERSIONS)
+
     def test_premium_inventory_and_held_selection(self):
         self.check_practice_publication(6, policy.V6_VERSIONS)
 
@@ -113,7 +116,9 @@ class ContestPublication(unittest.TestCase):
                     (package / f"{owner}.{i}.catalog").write_text("a" * 64 + "\n")
                 source = build.ROOT / "services" / owner
                 directories = ["migrations", "migrations-learning"]
-                if profile == 6 and owner != "learning":
+                if profile == 7 and owner != "submission":
+                    directories.append("migrations-gamification")
+                if profile in (6, 7) and owner != "learning":
                     directories.append("migrations-premium")
                 for directory in directories:
                     for path in (source / directory).glob("*.sql"):
@@ -136,6 +141,11 @@ class ContestPublication(unittest.TestCase):
             with patch.object(gitops, "latest_source", return_value=self.sha):
                 self.assertFalse(gitops.select(Path(tmp), record, self.sha))
 
+            if profile == 7:
+                self.assertEqual(versions, dict(policy.V6_VERSIONS, problem=13, learning=3))
+                with self.assertRaises(policy.Refused):
+                    policy.envelope(payload, policy.ARTIFACT_V6)
+                return
             if profile == 6:
                 self.assertEqual(versions, dict(policy.V5_VERSIONS, problem=12, submission=4))
                 with self.assertRaises(policy.Refused):
