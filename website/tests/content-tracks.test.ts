@@ -7,6 +7,12 @@ import type { AdminProblemDetail as Detail, ContentTrack } from '../src/lib/type
 import { renderReact } from './helpers/react-dom';
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), get: vi.fn(), toast: vi.fn() }));
+vi.mock('@/components/AuthProvider', () => ({
+  useAuth: () => ({
+    user: { id: 'synthetic-author', role: 'moderator' },
+    notificationCredentials: { subscribe: () => () => {}, capture: () => null },
+  }),
+}));
 vi.mock('next/navigation', () => ({ useParams: () => ({ id: '42' }) }));
 vi.mock('next/link', () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) =>
@@ -22,6 +28,7 @@ vi.mock('@/lib/api', async (original) => ({
 let mounted: Awaited<ReturnType<typeof renderReact>> | undefined;
 beforeEach(() => vi.clearAllMocks());
 afterEach(async () => {
+  vi.unstubAllEnvs();
   await mounted?.unmount();
   mounted = undefined;
 });
@@ -100,4 +107,21 @@ it('DSA staff detail preserves editing and package controls', async () => {
   expect(mounted.container.querySelector('form')).not.toBeNull();
   expect(mounted.container.querySelector('input[type="file"]')).not.toBeNull();
   expect(mounted.container.textContent).toContain('Track: DSA (fixed)');
+});
+
+it.each([
+  ['own hidden exercise', true, true, true, true, true],
+  ['another author', false, true, true, true, false],
+  ['already published', true, false, true, true, false],
+  ['missing testcase', true, true, false, true, false],
+  ['missing company', true, true, true, false, false],
+] as const)('interview submission control for %s', async (_, own, hidden, cases, company, visible) => {
+  vi.stubEnv('NEXT_PUBLIC_CODING_REFERENCE', 'true');
+  const problem = fixture(hidden);
+  if (!own) problem.author_id = 'another-author';
+  if (!cases) problem.testcase = { has_testcase: false, test_count: 0 };
+  if (company) problem.tags = [{ id: 7, slug: 'company-example', name: 'Example' }];
+  mocks.get.mockResolvedValue(problem);
+  mounted = await renderReact(createElement(AdminProblemDetail));
+  expect(mounted.container.textContent?.includes('Submit interview exercise')).toBe(visible);
 });
