@@ -6,11 +6,15 @@ Compare measured accepted practice solutions within one language and problem.
 ## Requirements
 
 ### Requirement: Verified performance rankings
-Submission SHALL publish a language-specific top twenty of measured, currently accepted practice solutions to callers with full access. It SHALL expose only usernames confirmed public by Auth.
+Submission SHALL publish up to twenty measured current accepted practice results within one language, track, testcase version, count and dataset digest to callers with full access. Only Auth-confirmed public usernames may appear. Each solver contributes one result selected by runtime by default or memory when requested, then the other metric and ascending submission ID.
+
+#### Scenario: Different conditions
+- **WHEN** a user inspects a measured acceptance on an older dataset
+- **THEN** only other solvers in its exact dataset and language count toward the comparison
 
 #### Scenario: Multiple solutions
-- **WHEN** a learner solves a problem repeatedly in two languages
-- **THEN** each ranking contains only their fastest qualifying solution in its own language
+- **WHEN** a solver has a faster result and another result using less memory
+- **THEN** the default board displays the faster result and memory order displays the lower-memory result
 
 #### Scenario: Private or unavailable data
 - **WHEN** a caller lacks content access or requests another learner's comparison

@@ -115,13 +115,16 @@ it.each([
   ['already published', true, false, true, true, false],
   ['missing testcase', true, true, false, true, false],
   ['missing company', true, true, true, false, false],
-] as const)('interview submission control for %s', async (_, own, hidden, cases, company, visible) => {
-  vi.stubEnv('NEXT_PUBLIC_CODING_REFERENCE', 'true');
-  const problem = fixture(hidden);
-  if (!own) problem.author_id = 'another-author';
-  if (!cases) problem.testcase = { has_testcase: false, test_count: 0 };
-  if (company) problem.tags = [{ id: 7, slug: 'company-example', name: 'Example' }];
-  mocks.get.mockResolvedValue(problem);
-  mounted = await renderReact(createElement(AdminProblemDetail));
-  expect(mounted.container.textContent?.includes('Submit interview exercise')).toBe(visible);
-});
+] as const)(
+  'interview submission control for %s',
+  async (_, own, hidden, cases, company, visible) => {
+    vi.stubEnv('NEXT_PUBLIC_CODING_REFERENCE', 'true');
+    const problem = fixture(hidden);
+    if (!own) problem.author_id = 'another-author';
+    if (!cases) problem.testcase = { has_testcase: false, test_count: 0 };
+    if (company) problem.tags = [{ id: 7, slug: 'company-example', name: 'Example' }];
+    mocks.get.mockResolvedValue(problem);
+    mounted = await renderReact(createElement(AdminProblemDetail));
+    expect(mounted.container.textContent?.includes('Submit interview exercise')).toBe(visible);
+  },
+);
