@@ -40,9 +40,12 @@ COPY services/problem/migrations-gamification/*.sql /candidate/activity/problem/
 COPY services/learning/migrations-gamification/*.sql /candidate/activity/learning/
 COPY services/problem/migrations-premium/*.sql /candidate/premium/problem/
 COPY services/submission/migrations-premium/*.sql /candidate/premium/submission/
+COPY services/notification/migrations-premium-mail/00010_premium_mail.sql /candidate/design/notification/
+COPY services/notification/migrations-design/*.sql /candidate/design/notification/
+COPY services/learning/migrations-design/*.sql /candidate/design/learning/
 WORKDIR /migrations
 RUN set -eu; owners="auth problem submission notification"; \
-    case "$RELEASE_PROFILE" in 3) ;; 4|5|6|7|8|9|10|11|12|13) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
+    case "$RELEASE_PROFILE" in 3) ;; 4|5|6|7|8|9|10|11|12|13|14) cp -R /candidate/contest .; cp /candidate/00006_inapp_admission.sql notification/; owners="$owners contest" ;; *) exit 1 ;; esac; \
     if [ "$RELEASE_PROFILE" -ge 5 ]; then \
       cp -R /candidate/learning .; cp /candidate/problem/*.sql problem/; cp /candidate/submission/*.sql submission/; \
       if [ "$RELEASE_PROFILE" = 5 ]; then test -x /usr/local/bin/practice-upgrade; fi; owners="$owners learning"; \
@@ -50,7 +53,8 @@ RUN set -eu; owners="auth problem submission notification"; \
     if [ "$RELEASE_PROFILE" -ge 12 ]; then cp /candidate/notices/auth/*.sql auth/; cp /candidate/notices/notification/*.sql notification/; fi; \
     if [ "$RELEASE_PROFILE" -ge 11 ]; then cp /candidate/template/*.sql problem/; fi; \
     if [ "$RELEASE_PROFILE" -ge 10 ]; then cp /candidate/reference/*.sql problem/; fi; \
-    if [ "$RELEASE_PROFILE" = 13 ]; then cp /candidate/signup/*.sql auth/; cp -R /candidate/analytics .; owners="$owners analytics"; fi; \
+    if [ "$RELEASE_PROFILE" = 14 ]; then cp /candidate/design/learning/*.sql learning/; cp /candidate/design/notification/*.sql notification/; fi; \
+    if [ "$RELEASE_PROFILE" -ge 13 ]; then cp /candidate/signup/*.sql auth/; cp -R /candidate/analytics .; owners="$owners analytics"; fi; \
     if [ "$RELEASE_PROFILE" -ge 9 ]; then cp -R /candidate/discussion .; cp /candidate/community/*.sql notification/; owners="$owners discussion"; fi; \
     if [ "$RELEASE_PROFILE" -ge 8 ]; then for owner in auth notification contest; do cp /candidate/social/$owner/*.sql "$owner/"; done; fi; \
     if [ "$RELEASE_PROFILE" -ge 7 ]; then cp /candidate/activity/problem/*.sql problem/; cp /candidate/activity/learning/*.sql learning/; fi; \

@@ -48,9 +48,10 @@ review where the rules permit. A review grants no operational authority.
 
 During the owner-authorized accelerated AstraCode feature campaign, exact-head
 technical self-review may satisfy the independent technical review requirement
-for campaign PRs into `develop`. This covers delivery of the 20 features in
-scope, their integration and archival, and this policy clarification. F-18 and
-F-19 remain outside the campaign. The exception ends with the campaign.
+for campaign PRs into `develop`. The owner extended this exception to F-18
+System Design, including its S2 integration, in addition to the original 20
+features, their integration and archival. F-19 remains outside the campaign.
+The exception ends with the campaign.
 
 Inspect the full diff against the intended base using Gate 2, including
 authorization, privacy, concurrency, idempotency, contract and migration

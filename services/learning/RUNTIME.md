@@ -218,8 +218,9 @@ offsets and passes it to the Notification consumer in an isolated PostgreSQL
 fixture. It checks deduplication and malformed input without activating mail.
 
 For managed rollout, update Analytics and the web readers first. Notification
-requires schema 11 over 9 with the design migration, omitting the local-only
-synthetic mail step. Give the existing Notification group read access to
+requires schema 11 over 9. The managed package retains the existing step
+10 table for contiguous Goose history. No runtime grants are assigned on
+premium_mail and its synthetic-only worker stays off. Give the existing Notification group read access to
 astracode.learning.events before enabling this consumer. Confirm group
 readiness before Learning writes new facts. Learning 4 adds the design
 migration after activity. Its runtime requires SELECT and INSERT on

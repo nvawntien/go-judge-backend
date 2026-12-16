@@ -72,7 +72,7 @@ docker --context default cp "$work/community.test" "$fixture:/tmp/community.test
 docker --context default exec -u postgres -e ASTRA_COMMUNITY_FIXTURE=1 "$fixture" /tmp/community.test -test.run '^TestCommunityPostgres$' -test.v
 
 # Upgrade the retained Inbox in place, keeping synthetic SMTP disabled.
-cp services/notification/migrations-notices/*.sql services/notification/migrations-design/*.sql "$work/migrations/"
+cp services/notification/migrations-notices/*.sql services/notification/migrations-premium-mail/00010_premium_mail.sql services/notification/migrations-design/*.sql "$work/migrations/"
 docker --context default run --rm --network "container:$fixture" --entrypoint goose \
  -v "$work/migrations:/sql:ro" "$image" -dir /sql postgres "host=127.0.0.1 user=notification_owner dbname=notification_db sslmode=disable" up
 docker --context default exec "$fixture" psql -U postgres -d notification_db -v ON_ERROR_STOP=1 -c "GRANT UPDATE(premium_enabled) ON recipient_state TO notification_runtime;"
