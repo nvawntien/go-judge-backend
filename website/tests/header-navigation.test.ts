@@ -390,15 +390,20 @@ describe('Horizontal Header & Navbar UI refinement', () => {
       window.removeEventListener('astracode:library-track', onTrack);
     }
 
-    // Reopen via keyboard ArrowDown and dismiss via Escape restoring focus to trigger.
+    // Reopen via keyboard ArrowDown and dismiss via Escape restoring focus to trigger without delayed rAF theft.
     await act(async () => {
       triggers[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     });
     expect(learnPanel.hidden).toBe(false);
+    expect(document.activeElement).toBe(learnPanel.querySelector('a[href="/library"]'));
     await act(async () => {
       learnPanel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
     expect(learnPanel.hidden).toBe(true);
+    expect(document.activeElement).toBe(triggers[0]);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    });
     expect(document.activeElement).toBe(triggers[0]);
 
     // Admin on learner page does not get learner-only Contributions link, but gets Admin Console in Account menu.
