@@ -48,3 +48,10 @@ class BaseApply(unittest.TestCase):
         changes[2]["change"]["after"]["role_definition_id"] = "unknown"
         with self.assertRaises(ValueError):
             app.check(plan, "sub", grant)
+
+    def test_apply_does_not_upload_a_missing_plan(self):
+        from pathlib import Path
+        workflow = Path(__file__).resolve().parents[3] / ".github/workflows/s1-state.yml"
+        lines = workflow.read_text().splitlines()
+        upload, = [i for i, line in enumerate(lines) if "uses: actions/upload-artifact@" in line]
+        self.assertEqual(lines[upload - 1].strip(), "if: inputs.plan_base")
