@@ -26,10 +26,10 @@ def observed(vm_id):
 
 
 def vm_pair(slot, subscription):
-    if slot not in {"s2", "s3"} or not re.fullmatch(
+    if slot not in {"s1", "s2", "s3"} or not re.fullmatch(
         r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", subscription
     ):
-        raise ValueError("exact S2/S3 subscription required")
+        raise ValueError("exact S1/S2/S3 subscription required")
     group = f"astra-{slot}"
     return {
         role: f"/subscriptions/{subscription}/resourceGroups/{group}/providers/Microsoft.Compute/virtualMachines/{group}-{role}"
@@ -97,7 +97,7 @@ def run(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--slot", choices=("s2", "s3"), required=True)
+    parser.add_argument("--slot", choices=("s1", "s2", "s3"), required=True)
     parser.add_argument("--subscription", required=True)
     parser.add_argument("--observe", action="store_true")
     parser.add_argument("--reconcile-creation", action="store_true")

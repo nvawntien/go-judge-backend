@@ -500,6 +500,29 @@ class ScopedCoordinator(unittest.TestCase):
             self.invoke(owners)
             self.assertFalse(any(e[0] == "goose" for e in self.events))
 
+    def test_bootstrap_requires_exact_empty_s1_inventory(self):
+        self.reference_fixture()
+        self.operation.update(contract_version=14, action="bootstrap", slot="s1")
+        self.package_fixture(dict(problem=15, auth=8, notification=11, analytics=1, learning=4))
+        owners = tuple(self.targets)
+        self.versions = dict.fromkeys(owners, 0)
+        with self.assertRaises(GateError):
+            self.invoke(("notification",))
+        self.operation["slot"] = "s2"
+        with self.assertRaises(GateError):
+            self.invoke(owners)
+        self.operation["slot"] = "s1"
+        self.versions["auth"] = 1
+        with self.assertRaises(GateError):
+            self.invoke(owners)
+        self.versions["auth"] = 0
+        self.assertFalse(any(e[0] == "goose" for e in self.events))
+        self.practice_states = iter(["ready"])
+        self.invoke(owners)
+        self.assertEqual(self.versions, self.targets)
+        with self.assertRaises(GateError):
+            self.invoke(owners)
+
     def test_design_refuses_legacy_and_synthetic_heads(self):
         self.reference_fixture()
         self.operation["contract_version"] = 14

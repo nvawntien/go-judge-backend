@@ -1,0 +1,6 @@
+[Unit]
+Description=Notify the attended operator of a failed S1 maintenance check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/notify-send --urgency=critical "AstraCode S1" "Failed unit %i. Check the operator journal immediately."

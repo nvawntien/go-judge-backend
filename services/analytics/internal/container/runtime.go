@@ -8,7 +8,6 @@ import (
 	"log"
 	"net"
 	"net/http"
-	"net/url"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -30,11 +29,20 @@ const schemaVersion = 1
 
 var errConfig = errors.New("analytics configuration unavailable")
 
+func validGateway(gateway string) bool {
+	switch gateway {
+	case "spiffe://astracode.local/analytics-gateway",
+		"spiffe://astracode/s2/analytics-gateway",
+		"spiffe://astracode/s1/analytics-gateway":
+		return true
+	}
+	return false
+}
+
 func Run(ctx context.Context, get func(string) string) error {
 	gin.SetMode(gin.ReleaseMode)
 	gateway := get("ANALYTICS_GATEWAY_URI")
-	uri, err := url.Parse(gateway)
-	if err != nil || uri.Scheme != "spiffe" || uri.Host == "" || uri.Path == "" || gateway != "spiffe://astracode.local/analytics-gateway" && gateway != "spiffe://astracode/s2/analytics-gateway" {
+	if !validGateway(gateway) {
 		return errConfig
 	}
 	conf, err := pgx.ParseConfig(get("ANALYTICS_DATABASE_URL"))

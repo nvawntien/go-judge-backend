@@ -1,39 +1,24 @@
-name: Check promotion eligibility without deployment
-
+name: Prepare staging-tested GitOps release
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Semantic tag with an owner-reviewed canonical bundle mapping on main
+        description: Stable semantic version
         type: string
         required: true
-
-      staging_run:
-        description: Successful protected S2 delivery run for the mapped release
+      acceptance:
+        description: Exact S2 acceptance JSON without personal data or credentials
         type: string
         required: true
-
 permissions:
   contents: read
-
+  actions: read
+concurrency:
+  group: production-promotion
+  cancel-in-progress: false
 jobs:
-  request:
-    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
-    runs-on: ubuntu-24.04
-    outputs:
-      payload: ${{ steps.frozen.outputs.payload }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - id: frozen
-        env:
-          TAG: ${{ inputs.tag }}
-          STAGING_RUN: ${{ inputs.staging_run }}
-        run: python3 scripts/release/promotion.py prepare
   eligibility:
-    needs: request
-    if: vars.M013_DELIVERY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    if: github.repository == 'nvawntien/astracode' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     runs-on: ubuntu-24.04
     environment: promotion-eligibility
     permissions:
@@ -41,20 +26,29 @@ jobs:
       actions: read
       id-token: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
         with:
           client-id: ${{ vars.ELIGIBILITY_READER_CLIENT_ID }}
           tenant-id: ${{ vars.S4_TENANT_ID }}
           allow-no-subscriptions: true
-      - name: Evaluate the frozen request against protected S2 evidence
+      - run: python3 -m pip install PyYAML==6.0.3
+      - name: Verify approved staged revision and render the same artifacts for S1
         env:
-          FROZEN_REQUEST: ${{ needs.request.outputs.payload }}
+          TAG: ${{ inputs.tag }}
+          ACCEPTANCE: ${{ inputs.acceptance }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STAGING_REVIEWER_IDS: ${{ vars.STAGING_REVIEWER_IDS }}
           PROMOTION_REVIEWER_IDS: ${{ vars.PROMOTION_REVIEWER_IDS }}
           RELEASE_RECORDS_ACCOUNT: ${{ vars.RELEASE_RECORDS_ACCOUNT }}
           CONTEST_WINDOWS: ${{ vars.CONTEST_WINDOWS }}
-        run: python3 scripts/release/promotion.py evaluate
+        run: python3 scripts/release/promote_gitops.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: production-${{ github.run_id }}
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 2
