@@ -14,6 +14,7 @@ chmod 444 "$work/crt"
 src=$work/managed
 install -d -m 0755 "$src" "$src/tests"
 install -m 0644 infra/postgres/managed/{first-install,coordinator,bootstrap-host}.py infra/postgres/managed/*.sql "$src/"
+install -m 0644 services/auth/ops/first-admin.{py,sql} "$src/tests/"
 install -m 0644 infra/postgres/managed/tests/fresh-production.py "$src/tests/"
 # File descriptors carry only an ephemeral test server key into isolated tmpfs.
 docker run --rm -i --network none --add-host postgres.astracode-app.svc:127.0.0.1 \

@@ -39,7 +39,7 @@ python3 scripts/release/staging-evidence.py "$SELECTION" /private/observations.j
 - Initialize only the approved new disk and UUID. Verify retained mounts, host firewall, App and tainted Judge placement, service DNS and private transport. Use independent production key material, per-workload grants, Entra registry access where applicable, private GHCR pull credentials, Redis users, Kafka literal ACLs, private buckets, JWT, OAuth callback and exact public origin. Never copy S2 credentials or data. Inspect the production projection and the complete set of Secret references before admitting pods.
 - Install the reviewed `infra/kubernetes/argocd-production/control-plane` on the independently identified S1 cluster. Bind operator credentials out of band and use authenticated private TLS access. Run the cluster check above without `--main` before registering `infra/kubernetes/argocd-production/applications`. Reject any staging app, reused UID, legacy deployer or competing reconciler. Logical app and Judge namespaces exist only in that distinct cluster.
 - Bring up storage and dependencies from approved platform configuration with all product admission closed. On a pristine writable primary use the protected bootstrap services and private credential directory with `bootstrap-host.py --contract-version 14`, expected system identifier and distinct generated login files. Reject existing databases or repeated login provisioning. Capture a verified pre-install backup before Goose. Override the legacy image entry point with `python3 -B /platform/first-install.py` for this isolated provisioning operation only. Provide private writable tmpfs at `/tmp`, set `PGSERVICEFILE=/run/astra/control/pg_service.conf` to the protected fencer services, and mount the same PostgreSQL CA read-only at `/etc/astracode/postgres-ca.crt` and `/run/astra/pg-ca/ca.crt`. Supply the independently verified identifier at `/run/astra/control/system_id` and read-only `/run/astra/provision/s1-first-install.json`. This operation binds slot s1, action bootstrap, contract_version 14, UUID id, deadline within 600 seconds, system_id, verified recovery_point, receipt migration_files and identical target_versions and rollback_versions from the selected package. Remove this mount before any ordinary Sync. Keep SQL credentials off the command line. Confirm all ledgers including Notification 10 and 11, least-privilege logins and absence of fences.
-- Initialize an approved administrator through the Auth owner only. A first-admin procedure is still required. Disable launch until that access has been verified. Use staff authoring to publish approved catalog tags, reviewed problems with verified testcases and Judge references, quizzes, readings, roadmap and Design exercises. Verify fixed-duration simulated membership. The separate 52-node DSA package at 387e052a is a local preview with draft quizzes. Require publication approval, real practice bindings and reviewed content before any import. Exclude all learner history, demo users and synthetic fixtures.
+- Initialize an approved administrator through the Auth owner only. Use the closed first-administrator procedure below. Disable launch until that access has been verified. Use staff authoring to publish approved catalog tags, reviewed problems with verified testcases and Judge references, quizzes, readings, roadmap and Design exercises. Verify fixed-duration simulated membership. The separate 52-node DSA package at 387e052a is a local preview with draft quizzes. Require publication approval, real practice bindings and reviewed content before any import. Exclude all learner history, demo users and synthetic fixtures.
 
 ## Recovery and monitoring
 
@@ -67,6 +67,43 @@ python3 -B scripts/release/s1_preflight.py verify "${inputs[@]}" --expected-plan
 Use a full Git selection SHA and a `sha256:` prefix for both digest arguments. Rehearsal permits a held candidate so that database recovery can be tested before the final content exists. It checks every migration file inside the digest-selected image, runs clean, interrupted and partially completed installations in isolated containers and exercises encrypted file recovery. Verify rejects missing acceptance, unmatched content application source and outstanding moderation. Any changed input requires a new plan. The result is an offline compatibility check only. The protected eligibility workflow must authenticate the release again. Never send private content or this report as workflow input.
 
 On the offline recovery operator, use a fresh private destination on encrypted storage. Pin the ciphertext SHA-256 from the independent backup record as 64 lowercase hex digits. Run `python3 -B infra/azure/recovery/restore.py "$CIPHERTEXT" "$SHA256" "$NEW_DIRECTORY"`. The recovery key stays with the operator. Check the verified subdirectory with matching PostgreSQL tools, review ownership before mounting, and keep services and outbound effects isolated. On failure quarantine the destination, preserve the source and use a new empty path for the next attempt. A restored directory does not prove application recovery.
+
+### First administrator on a closed installation
+
+Use only after separate authorization of the account and independent review.
+Keep public ingress closed. Verify the cluster UID, primary system identifier,
+TLS peer, release, recovery point and all ledgers against the approved S1 record.
+The Auth owner must supervise. No SQL here grants operator privileges. Never
+package the provisioning connection, approval or credentials in the release.
+
+1. Admit only the intended owner on private HTTPS. Register through Auth, verify
+   mailbox ownership through the approved Auth channel and wait for the signup
+   and verification publications. Stop if mail is unavailable. Never set an
+   activation flag or create a synthetic production identity.
+2. Close private writes and drain Auth. Pin the exact verified account UUID,
+   SHA-256 of the stored UTF-8 email and the exact UTC update timestamp with
+   the account owner. Check no migration or other registration is in flight.
+3. The protected provisioning operator supplies a single-use, read-only
+   `/run/astra/provision/first-admin.json` on tmpfs with mode 0400 and one JSON
+   string per approved value. Validate the protected input as data before
+   mounting it. Allow only `slot` (s1), `operation` (first-admin), `system_id`
+   (decimal), `account_id` (canonical UUID), `email_sha256` (lowercase hex),
+   `observed_at` and `expires_at` (UTC ISO timestamps ending in Z, expiry within five
+   minutes). Keep statement logging and query traces free of personal data.
+   Use the existing protected Auth bootstrap connection with verified TLS
+   and no psql startup files. From the reviewed checkout run once.
+
+   ```sh
+   python3 -IB services/auth/ops/first-admin.py
+   ```
+
+4. Remove the approval and provisioning access even on failure. Require exit
+   zero and `auth-first-admin-committed`. Independently read back the approved
+   account and role. After any interruption reconcile before another decision.
+   Never automatically retry or promote another account. Restore private Auth,
+   revoke old sessions, sign in afresh through the gateway and verify the admin
+   user list plus denial for an ordinary user before public admission.
+   A database rehearsal alone does not establish authenticated admin access.
 
 ### Operational checklist
 
