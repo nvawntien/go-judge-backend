@@ -62,7 +62,7 @@ def expanded_source(root):
     return marker.is_file() and "../observability" in yaml.safe_load(base.read_text())["resources"]
 
 
-def render_bound(root, overlay, slot, sha, *, moderation=False, contest=False, learning=False, premium=False, activity=False, social=False, community=False, reference=False, templates=False, dashboard=False, analytics=False):
+def render_bound(root, overlay, slot, sha, *, moderation=False, contest=False, learning=False, premium=False, activity=False, social=False, community=False, reference=False, templates=False, dashboard=False, analytics=False, design=False):
     if not expanded_source(root):
         return output("kustomize", "build", "infra/kubernetes/overlays/" + overlay, cwd=root)
     with tempfile.TemporaryDirectory(prefix="astra-render-") as temporary:
@@ -105,7 +105,7 @@ def render_bound(root, overlay, slot, sha, *, moderation=False, contest=False, l
         if contest:
             if not moderation:
                 raise Refused("Contest requires the approved S2 Quiz profile")
-            return contest_candidate.render(root, configured=destination, source=sha, learning=learning, premium=premium, activity=activity, social=social, community=community, reference=reference, templates=templates, dashboard=dashboard, analytics=analytics).strip()
+            return contest_candidate.render(root, configured=destination, source=sha, learning=learning, premium=premium, activity=activity, social=social, community=community, reference=reference, templates=templates, dashboard=dashboard, analytics=analytics, design=design).strip()
         return output("kustomize", "build", "infra/kubernetes/overlays/" + overlay, cwd=destination)
 
 
@@ -211,11 +211,11 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
     expanded = expanded_source(root)
     profile = profiles.version(ci)
     contest = (root / "services/contest/go.mod").is_file()
-    if contest != (profile in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13)) or (contest and not (expanded and moderation)):
-        raise Refused("Contest requires V4, V5, V6, V7, V8, V9, V10, V11, V12 or V13 canonical CI and the reviewed Quiz profile")
-    if (root/"services/notification/go.mod").exists() and (profile not in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13) or not expanded):
+    if contest != (profile in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)) or (contest and not (expanded and moderation)):
+        raise Refused("Contest requires V4, V5, V6, V7, V8, V9, V10, V11, V12, V13 or V14 canonical CI and the reviewed Quiz profile")
+    if (root/"services/notification/go.mod").exists() and (profile not in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14) or not expanded):
         raise Refused("Notification source requires matching CI and monitoring")
-    if profile in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13) and not (root/"services/notification/go.mod").exists():
+    if profile in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14) and not (root/"services/notification/go.mod").exists():
         raise Refused("missing owning Notification source")
     grafana_context = None
     if expanded and not retained:
@@ -318,7 +318,7 @@ def assemble(root, kind, ci, merge, sha, images, package):
     profile = profiles.version(ci)
     if profile >= 3 and not expanded_source(root):
         raise Refused("monitoring source required")
-    with_contest = profile in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
+    with_contest = profile in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)
     if with_contest and (kind != "canonical" or not quiz.selected(root)):
         raise Refused("Contest requires canonical S2 Quiz source")
     inputs = contest_candidate.publication_inputs(package, root, profile) if with_contest else None
@@ -328,7 +328,7 @@ def assemble(root, kind, ci, merge, sha, images, package):
     controlled = APPLICATIONS | {"envoy", "migrate"} | (OBSERVABILITY if expanded else set())
     for overlay, slot in (("testing", "s3"), ("staging", "s2")):
         moderation = kind == "canonical" and slot == "s2" and quiz.selected(root)
-        rendered = render_bound(root, overlay, slot, sha, moderation=moderation, contest=with_contest and slot == "s2", learning=profile in (5, 6, 7, 8, 9, 10, 11, 12, 13) and slot == "s2", premium=profile in (6, 7, 8, 9, 10, 11, 12, 13) and slot == "s2", activity=profile in (7, 8, 9, 10, 11, 12, 13) and slot == "s2", social=profile in (8, 9, 10, 11, 12, 13) and slot == "s2", community=profile in (9, 10, 11, 12, 13) and slot == "s2", reference=profile in (10, 11, 12, 13) and slot == "s2", templates=profile in (11, 12, 13) and slot == "s2", dashboard=profile in (12, 13) and slot == "s2", analytics=profile == 13 and slot == "s2")
+        rendered = render_bound(root, overlay, slot, sha, moderation=moderation, contest=with_contest and slot == "s2", learning=profile in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14) and slot == "s2", premium=profile in (6, 7, 8, 9, 10, 11, 12, 13, 14) and slot == "s2", activity=profile in (7, 8, 9, 10, 11, 12, 13, 14) and slot == "s2", social=profile in (8, 9, 10, 11, 12, 13, 14) and slot == "s2", community=profile in (9, 10, 11, 12, 13, 14) and slot == "s2", reference=profile in (10, 11, 12, 13, 14) and slot == "s2", templates=profile in (11, 12, 13, 14) and slot == "s2", dashboard=profile in (12, 13, 14) and slot == "s2", analytics=profile in (13, 14) and slot == "s2", design=profile == 14 and slot == "s2")
         objects = list(yaml.safe_load_all(rendered))
         configs = {
             o["metadata"]["name"]: o for o in objects if o["kind"] == "ConfigMap"

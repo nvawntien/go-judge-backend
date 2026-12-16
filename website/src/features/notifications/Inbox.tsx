@@ -176,24 +176,53 @@ export function InboxView({
 }
 
 const categoryIcons = {
-  premium_granted: Icon.Bell,
+  premium_granted: CheckIcon,
   premium_expiring: Icon.Bell,
-  premium_expired: Icon.Bell,
-  user_followed: Icon.Bell,
-  discussion_approved: Icon.Bell,
-  discussion_changes_requested: Icon.Bell,
-  discussion_rejected: Icon.Bell,
-  discussion_published: Icon.Bell,
-  discussion_liked: Icon.Bell,
-  discussion_commented: Icon.Bell,
-  discussion_replied: Icon.Bell,
+  premium_expired: AdminIcon.X,
+  design_graded: CheckIcon,
+  user_followed: AdminIcon.Users,
+  discussion_approved: CheckIcon,
+  discussion_changes_requested: AdminIcon.Problems,
+  discussion_rejected: AdminIcon.X,
+  discussion_published: ChatIcon,
+  discussion_liked: ChatIcon,
+  discussion_commented: ChatIcon,
+  discussion_replied: ChatIcon,
   moderation_approved: CheckIcon,
   moderation_changes_requested: AdminIcon.Problems,
   moderation_rejected: AdminIcon.X,
   precheck_failed: AdminIcon.Rejudge,
   moderator_digest: AdminIcon.Submissions,
-  contest_starting_soon: Icon.Bell,
+  contest_starting_soon: TrophyIcon,
 } satisfies Record<Notification['kind'], ComponentType<{ size?: number }>>;
+
+function ChatIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function TrophyIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 function CheckIcon({ size = 16 }: { size?: number }) {
   return (
@@ -262,7 +291,17 @@ function NotificationItem({
           </time>
           {href && (
             <Link href={href} prefetch={false} onNavigate={onDismiss}>
-              {notification.kind === 'contest_starting_soon' ? 'View contest' : 'View contribution'}
+              {notification.kind === 'contest_starting_soon'
+                ? 'View contest'
+                : notification.kind === 'design_graded'
+                  ? 'Open studio'
+                  : notification.kind.startsWith('premium_')
+                    ? 'View membership'
+                    : notification.kind === 'user_followed'
+                      ? 'View profile'
+                      : notification.kind.startsWith('discussion_')
+                        ? 'Open discussion'
+                        : 'View contribution'}
             </Link>
           )}
         </div>

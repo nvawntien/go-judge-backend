@@ -17,6 +17,7 @@ const (
 	DiscussionLiked            Kind = "discussion_liked"
 	DiscussionCommented        Kind = "discussion_commented"
 	DiscussionReplied          Kind = "discussion_replied"
+	DesignGraded               Kind = "design_graded"
 	UserFollowed               Kind = "user_followed"
 	PremiumGranted             Kind = "premium_granted"
 	PremiumExpiring            Kind = "premium_expiring"
@@ -63,6 +64,7 @@ type Fact struct {
 	OccurredAt    time.Time
 }
 type Effect struct {
+	PremiumMail           PremiumMail
 	RecipientID, TargetID uuid.UUID
 	Channel               string
 	Kind                  Kind

@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	notificationmail "go-judge-system/services/notification/internal/adapter/outbound/mail"
+	"go-judge-system/services/notification/internal/application/port/outbound"
 	"go-judge-system/services/notification/internal/container"
 )
 
@@ -45,4 +46,21 @@ func enableEmail(ctx context.Context, app *container.App, pool *pgxpool.Pool, ge
 	return app.EnableEmail(ctx, pool, smtp, authTarget, authTLS, contestTarget, contestTLS, func(error) {
 		log.Print("Notification Email work did not complete")
 	})
+}
+
+func enableSyntheticMail(ctx context.Context, app *container.App, pool *pgxpool.Pool, authority outbound.PremiumAuthority, getenv func(string) string) error {
+	cfg, err := notificationmail.LoadConfig(getenv)
+	if err != nil {
+		return err
+	}
+	identity, err := tls.LoadX509KeyPair(getenv("NOTIFICATION_EMAIL_TLS_CERT_FILE"), getenv("NOTIFICATION_EMAIL_TLS_KEY_FILE"))
+	if err != nil {
+		return err
+	}
+	target := getenv("NOTIFICATION_EMAIL_AUTH_TARGET")
+	authTLS, err := privateAuthorityTLS(target, getenv("NOTIFICATION_EMAIL_AUTH_CA_FILE"), identity)
+	if err != nil {
+		return err
+	}
+	return app.EnableSyntheticPremium(ctx, pool, authority, cfg, target, authTLS)
 }

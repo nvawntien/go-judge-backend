@@ -14,7 +14,9 @@ locals {
   node_ingress = {
     app = concat(local.peer_rules.app, [
       { name = "Kubernetes-API", protocol = "Tcp", port = "6443", prefixes = [local.node_ips.judge] },
-      ], var.target.slot != "S2" && length(var.network.tester_ipv4) == 0 ? [] : [
+      ], var.target.slot == "S1" ? (var.network.production_https ? [
+        { name = "Production-HTTPS", protocol = "Tcp", port = "443", prefixes = ["0.0.0.0/0"] },
+      ] : []) : var.target.slot != "S2" && length(var.network.tester_ipv4) == 0 ? [] : [
       { name = "Tester-HTTPS", protocol = "Tcp", port = "443", prefixes = var.target.slot == "S2" ? ["0.0.0.0/0"] : sort(tolist(var.network.tester_ipv4)) },
     ])
     judge = local.peer_rules.judge

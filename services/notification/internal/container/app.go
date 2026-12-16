@@ -8,6 +8,8 @@ import (
 
 // App owns the HTTP listener and, for the minimum runtime, the version polling hub.
 type App struct {
+	design         bool
+	syntheticMail  bool
 	serving        <-chan struct{}
 	Config         Config
 	Server         *http.Server

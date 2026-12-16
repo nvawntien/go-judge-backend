@@ -166,7 +166,7 @@ func (t *transaction) MarkSolved(userID string, item domain.Item) error {
 // PublishedRoadmaps returns a bounded, ordered page in the same transaction as
 // personal progress. The application strips private sections from catalog output.
 func (t *transaction) PublishedRoadmaps(after string, track contenttrack.Track, limit int) ([]domain.Roadmap, error) {
-	if limit < 1 || limit > 51 || (track != "" && !track.Valid()) {
+	if limit < 1 || limit > 51 || (track != "" && !domain.LearningTrack(track)) {
 		return nil, domain.ErrInvalid
 	}
 	rows, err := t.tx.QueryContext(t.ctx, `SELECT id,title,owner_id,track,published,nodes FROM public.learning_roadmaps WHERE published AND id COLLATE "C">$1 AND ($2='' OR track=$2) ORDER BY id COLLATE "C" LIMIT $3`, after, track, limit)

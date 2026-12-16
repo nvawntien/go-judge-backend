@@ -109,13 +109,13 @@ DROP FUNCTION IF EXISTS public.review_digest_fixture_abort();`
 	if !ok {
 		t.Fatal("fixture source location unavailable")
 	}
-	candidatePath := filepath.Join(filepath.Dir(file), "../../../../../../../openspec/changes/add-community-submission-lifecycle/contracts/00003_review_digest.sql")
-	candidate, err := os.ReadFile(candidatePath)
+	migrationPath := filepath.Join(filepath.Dir(file), "../../../../../migrations/00003_review_digest.sql")
+	candidate, err := os.ReadFile(migrationPath)
 	if err != nil {
-		t.Fatal("candidate SQL unavailable")
+		t.Fatal("owning SQL unavailable")
 	}
 	if _, err := db.ExecContext(ctx, string(candidate)); err != nil {
-		t.Fatalf("candidate fixture schema failed: %v", err)
+		t.Fatalf("owning fixture schema failed: %v", err)
 	}
 	if _, err := db.ExecContext(ctx, `CREATE TABLE public.review_digest_fixture_clock (
  singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), seconds bigint NOT NULL, nanos integer NOT NULL);

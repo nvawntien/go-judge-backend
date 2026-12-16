@@ -39,6 +39,9 @@ func (a *App) EnableCommunityEvents(ctx, startupContext context.Context, pool *p
 	store := postgres.NewModerationStore(pool)
 	if community {
 		store = postgres.NewCommunityStore(pool)
+		if a.syntheticMail {
+			store = postgres.NewPremiumMailCommunityStore(pool)
+		}
 	}
 	if audience != nil {
 		if !community || !follow {
@@ -46,6 +49,9 @@ func (a *App) EnableCommunityEvents(ctx, startupContext context.Context, pool *p
 			return domain.ErrUnavailable
 		}
 		decode = base.NewCommunityDecoder
+	}
+	if a.design {
+		decode = base.NewDesignDecoder
 	}
 	decoder, err := decode(assets)
 	if err != nil {
@@ -59,6 +65,9 @@ func (a *App) EnableCommunityEvents(ctx, startupContext context.Context, pool *p
 		return domain.ErrUnavailable
 	}
 	consumer := kafka.NewModerationConsumer(decoder, store, wallClock{})
+	if a.design {
+		consumer.IncludeDesign()
+	}
 	if audience != nil {
 		consumer.IncludeDiscussion(audience)
 		if premium != nil {

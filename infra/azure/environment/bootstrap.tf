@@ -148,11 +148,16 @@ locals {
             }), "0644",
           ]
           }) : {
-          path        = path
-          owner       = "root:root"
-          content     = file[0]
+          path  = path
+          owner = "root:root"
+          content = var.target.slot == "S1" && path == "/etc/systemd/system/astra-k3s.service" ? replace(
+            file[0], " astra-poller.service", ""
+          ) : file[0]
           permissions = file[1]
-        }
+          } if var.target.slot != "S1" || !contains([
+            "/etc/systemd/system/astra-poller.service",
+            "/var/lib/rancher/k3s/server/manifests/astra-tester-lease-endpoint.yaml",
+        ], path)
       ]
       runcmd = [["/usr/local/libexec/astra/install-k3s"]]
     },

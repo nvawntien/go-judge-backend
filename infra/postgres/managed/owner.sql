@@ -317,6 +317,10 @@ BEGIN
                 public.learning_first_awards TO learning_runtime;
             GRANT UPDATE(owner,event_id) ON public.learning_first_awards TO learning_runtime;
         END IF;
+        IF to_regclass('public.design_challenges') IS NOT NULL THEN
+            GRANT SELECT,INSERT,UPDATE(brief,status,reviewer_id,reason) ON public.design_challenges TO learning_runtime;
+            GRANT SELECT,INSERT,UPDATE(reviewer_id,grade,score,graded_at) ON public.design_answers TO learning_runtime;
+        END IF;
         GRANT INSERT,UPDATE ON public.learning_roadmaps,public.learning_progress TO learning_runtime;
         GRANT INSERT ON public.learning_solved_items TO learning_runtime;
         GRANT INSERT ON public.learning_node_completions,public.learning_practice_event_receipts,

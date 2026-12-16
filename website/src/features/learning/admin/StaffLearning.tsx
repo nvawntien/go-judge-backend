@@ -477,6 +477,7 @@ function StaffSession({
               >
                 <option value="dsa">DSA</option>
                 <option value="beyond-leetcode">Beyond LeetCode</option>
+                <option value="system-design">System Design</option>
               </select>
             </label>
           </section>

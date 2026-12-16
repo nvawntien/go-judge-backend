@@ -48,13 +48,14 @@ func (denyLoader) Load(string) (any, error) {
 	return nil, errors.New("external event schema loading prohibited")
 }
 func NewDecoder(assets fs.FS) (*Decoder, error) {
-	return newDecoder(assets, false)
+	return newDecoder(assets, false, false)
 }
 
 // NewCommunityDecoder selects the Discussion extension only on a configured consumer.
-func NewCommunityDecoder(assets fs.FS) (*Decoder, error) { return newDecoder(assets, true) }
+func NewCommunityDecoder(assets fs.FS) (*Decoder, error) { return newDecoder(assets, true, false) }
 
-func newDecoder(assets fs.FS, discussion bool) (*Decoder, error) {
+func NewDesignDecoder(assets fs.FS) (*Decoder, error) { return newDecoder(assets, true, true) }
+func newDecoder(assets fs.FS, discussion, design bool) (*Decoder, error) {
 	raw, err := fs.ReadFile(assets, "registry.json")
 	if err != nil {
 		return nil, err
@@ -127,6 +128,17 @@ func newDecoder(assets fs.FS, discussion bool) (*Decoder, error) {
 				d.properties[typ] = fields
 			}
 		}
+	}
+	if design {
+		const typ = "astracode.learning.design-graded.v1"
+		const path = "design/graded.schema.json"
+		schema, fields, e := compile(path)
+		if e != nil {
+			return nil, e
+		}
+		d.registry.Events[typ] = route{Schema: path, Producer: "learning", SubjectField: "user_id", OrderingCohort: "design-grade"}
+		d.schemas[typ] = schema
+		d.properties[typ] = fields
 	}
 	return d, nil
 }
@@ -219,7 +231,7 @@ func (d *Decoder) Decode(r Record) Result {
 		}
 	}
 	out.Category = "unselected"
-	if route.Producer != "discussion" && typ != "astracode.auth.entitlement-changed.v1" && typ != "astracode.auth.premium-notice.v1" && typ != "astracode.auth.user-followed.v1" && typ != "astracode.problem.pre-check-completed.v1" && typ != "astracode.problem.moderation-decided.v1" && typ != "astracode.contest.starting-soon.v1" {
+	if typ != "astracode.learning.design-graded.v1" && route.Producer != "discussion" && typ != "astracode.auth.entitlement-changed.v1" && typ != "astracode.auth.premium-notice.v1" && typ != "astracode.auth.user-followed.v1" && typ != "astracode.problem.pre-check-completed.v1" && typ != "astracode.problem.moderation-decided.v1" && typ != "astracode.contest.starting-soon.v1" {
 		return out
 	}
 	known := map[string]any{}

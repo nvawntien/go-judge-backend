@@ -9,13 +9,16 @@ fi
 if [[ -e $d/migrations/learning/00003_activity.sql ]]; then
   project=learning-activity
 fi
+if [[ -e $d/migrations/learning/00004_design.sql ]]; then
+  project=learning-design
+fi
 quiz=0
 args=()
 if [[ ${1:-} == premium ]]; then
-  [[ $project == learning-premium ]]
+  [[ $project == learning-premium || $project == learning-design ]]
   quiz=1
 elif [[ ${1:-} == pilot ]]; then
-  [[ $project == learning-premium ]]
+  [[ $project == learning-premium || $project == learning-design ]]
   args=(-i)
   quiz=pilot
 fi

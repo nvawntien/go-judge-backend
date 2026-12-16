@@ -59,7 +59,7 @@ func NewRuntime(ctx context.Context, address, gatewayURI, origin string, pool *p
 	var preferences *inboxhttp.PreferencesHandler
 	if postgres.SupportsCommunity(version) {
 		store := postgres.NewInboxStore(pool)
-		store.Premium = version == postgres.PremiumSchemaVersion
+		store.Premium = postgres.SupportsPremium(version)
 		preferences = &inboxhttp.PreferencesHandler{Premium: store.Premium, Service: inboxapp.Preferences{Inbox: inbox, Store: store}, Resolve: ingress}
 	}
 	router := notificationhttp.NewRouter(
@@ -72,7 +72,7 @@ func NewRuntime(ctx context.Context, address, gatewayURI, origin string, pool *p
 	run, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})
 	go func() { defer close(done); _ = hub.Run(run) }()
-	app := &App{Config: Config{Inbox: true, Realtime: true, ListenAddress: address, ShutdownTimeout: 5 * time.Second},
+	app := &App{design: version == postgres.DesignSchemaVersion, Config: Config{Inbox: true, Realtime: true, ListenAddress: address, ShutdownTimeout: 5 * time.Second},
 		Server: &http.Server{Addr: address, Handler: runtimeHTTPHandler(router, pool.Ping), TLSConfig: transport.Clone(), ReadHeaderTimeout: 5 * time.Second,
 			ReadTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}, stop: cancel, done: done}
 	app.holdWorkers(ctx)

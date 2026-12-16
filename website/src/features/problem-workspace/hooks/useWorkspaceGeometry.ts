@@ -12,7 +12,7 @@ import {
 
 type DragDirection = 'h' | 'v';
 
-const SPLIT = { initial: 52, min: 30, max: 68, step: 2 };
+const SPLIT = { initial: 42, min: 30, max: 68, step: 2 };
 const BOTTOM = { initial: 235, min: 120, max: 520, step: 20 };
 
 interface Geometry {

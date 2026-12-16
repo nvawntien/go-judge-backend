@@ -1,0 +1,65 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+- target:
+    kind: Deployment
+    name: notification-service
+    namespace: astracode-app
+  patch: |
+    - op: test
+      path: /spec/template/spec/containers/0/name
+      value: notification-service
+    - op: test
+      path: /spec/template/spec/containers/0/env/0/name
+      value: NOTIFICATION_SCHEMA_VERSION
+    - op: test
+      path: /spec/template/spec/containers/0/env/0/value
+      value: '9'
+    - op: replace
+      path: /spec/template/spec/containers/0/env/0/value
+      value: '11'
+- target:
+    kind: PodTemplate
+    name: approved-notification-service
+    namespace: astracode-app
+  patch: |
+    - op: test
+      path: /template/spec/containers/0/name
+      value: notification-service
+    - op: test
+      path: /template/spec/containers/0/env/0/name
+      value: NOTIFICATION_SCHEMA_VERSION
+    - op: test
+      path: /template/spec/containers/0/env/0/value
+      value: '9'
+    - op: replace
+      path: /template/spec/containers/0/env/0/value
+      value: '11'
+- target:
+    kind: Deployment
+    name: learning-service
+    namespace: astracode-app
+  patch: |
+    - op: test
+      path: /spec/template/spec/containers/0/env/2/name
+      value: LEARNING_SCHEMA_VERSION
+    - op: test
+      path: /spec/template/spec/containers/0/env/2/value
+      value: "3"
+    - op: replace
+      path: /spec/template/spec/containers/0/env/2/value
+      value: "4"
+- target:
+    kind: PodTemplate
+    name: approved-learning-service
+    namespace: astracode-app
+  patch: |
+    - op: test
+      path: /template/spec/containers/0/env/2/name
+      value: LEARNING_SCHEMA_VERSION
+    - op: test
+      path: /template/spec/containers/0/env/2/value
+      value: "3"
+    - op: replace
+      path: /template/spec/containers/0/env/2/value
+      value: "4"

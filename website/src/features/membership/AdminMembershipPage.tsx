@@ -96,7 +96,11 @@ function TargetMembership({ target }: { target: string }) {
           >
             Grant 30 days
           </button>
-          <button type="button" className="ac-button" onClick={() => setAction('revoke')}>
+          <button
+            type="button"
+            className="ac-button ac-button-danger"
+            onClick={() => setAction('revoke')}
+          >
             Revoke membership
           </button>
         </Card>

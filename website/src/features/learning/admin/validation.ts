@@ -5,13 +5,13 @@ export interface DefinitionNode {
   title: string;
   prerequisites: string[];
   reading: string;
-  practice: { kind: 'problem' | 'quiz'; id: string }[];
+  practice: { kind: 'problem' | 'quiz' | 'design'; id: string }[];
   resources: { title: string; url: string }[];
 }
 export interface RoadmapDefinition {
   id: string;
   title: string;
-  track: 'dsa' | 'beyond-leetcode';
+  track: 'dsa' | 'beyond-leetcode' | 'system-design';
   published: boolean;
   nodes: DefinitionNode[];
 }
@@ -44,7 +44,14 @@ export function validationError(d: RoadmapDefinition): string | null {
       return `Duplicate prerequisite in ${n.id}.`;
     if (n.prerequisites.some((p) => p === n.id)) return `Node ${n.id} cannot depend on itself.`;
     if (n.prerequisites.some((p) => !nodes.has(p))) return `Unknown prerequisite in ${n.id}.`;
-    if (n.practice.some((p) => !['problem', 'quiz'].includes(p.kind) || !p.id.trim()))
+    if (
+      n.practice.some(
+        (p) =>
+          !(d.track === 'system-design' ? ['design', 'quiz'] : ['problem', 'quiz']).includes(
+            p.kind,
+          ) || !p.id.trim(),
+      )
+    )
       return `Enter an exact Problem or Quiz reference for ${n.id}.`;
     if (new Set(n.practice.map((p) => JSON.stringify([p.kind, p.id]))).size !== n.practice.length)
       return `Duplicate practice reference in ${n.id}.`;
@@ -76,7 +83,10 @@ export function definitionDTO(raw: unknown): RoadmapDefinition {
   const str = (v: unknown): string => (typeof v === 'string' ? v : fail());
   const arr = <T>(v: unknown, f: (r: unknown) => T): T[] => (Array.isArray(v) ? v.map(f) : fail());
   const d = obj(raw);
-  if ((d.track !== 'dsa' && d.track !== 'beyond-leetcode') || typeof d.published !== 'boolean')
+  if (
+    (d.track !== 'dsa' && d.track !== 'beyond-leetcode' && d.track !== 'system-design') ||
+    typeof d.published !== 'boolean'
+  )
     return fail();
   const result: RoadmapDefinition = {
     id: str(d.id),
@@ -92,7 +102,8 @@ export function definitionDTO(raw: unknown): RoadmapDefinition {
         prerequisites: arr(n.prerequisites, str),
         practice: arr(n.practice, (p) => {
           const item = obj(p);
-          if (item.kind !== 'problem' && item.kind !== 'quiz') return fail();
+          if (item.kind !== 'problem' && item.kind !== 'quiz' && item.kind !== 'design')
+            return fail();
           return { kind: item.kind, id: str(item.id) };
         }),
         resources: arr(n.resources, (r) => {

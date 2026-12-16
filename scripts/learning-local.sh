@@ -20,6 +20,17 @@ if [[ ${1:-} == prepare-activity || -e $d/migrations/learning/00003_activity.sql
     exit 1
   fi
 fi
+design=0
+if [[ ${LEARNING_DESIGN_LOCAL:-0} == 1 || -e $d/migrations/learning/00004_design.sql ]]; then
+  [[ $project == learning-activity ]] || { echo "Use prepare-activity in a fresh design workspace." >&2; exit 1; }
+  if [[ -e $d/owner.env && ! -e $d/migrations/learning/00004_design.sql ]]; then
+    echo "Refusing to reuse a different fixture." >&2; exit 1
+  fi
+  project=learning-design
+  schema=4
+  web_port=4100
+  design=1
+fi
 mkdir -p "$d"
 chmod 700 "$d"
 if [[ ${1:-} == prepare || ${1:-} == prepare-premium || ${1:-} == prepare-activity ]]; then
@@ -126,9 +137,14 @@ for topic in astracode.submission.events astracode.problem.events astracode.lear
   kafka_topics --create --if-not-exists --topic "$topic" --partitions 1 --replication-factor 1
 done
 SH
-  python3 envoy/generate.py --learning --membership --ai --output-dir "$d"
+  extra=()
+  if [[ $design == 1 ]]; then
+    cp services/learning/migrations-design/*.sql "$d/migrations/learning/"
+    extra+=(--system-design)
+  fi
+  python3 envoy/generate.py "${extra[@]}" --learning --membership --ai --output-dir "$d"
   sed -i "s@http://localhost:3000@http://127.0.0.1:$web_port@g" "$d/envoy.yaml"
-  python3 - "$d" "$1" <<'PY'
+  python3 - "$d" "$1" "$design" <<'PY'
 import sys,yaml
 base=yaml.safe_load(open('docker-compose.yml'))
 services=base['services']
@@ -142,6 +158,7 @@ if sys.argv[2] == 'prepare-activity':
     services['problem-service']['environment']['QUIZ_DIFFICULTY_ENABLED'] = 'true'
     services['submission-service']['environment']['LEARNING_CONTEST_ACTIVITY_ENABLED'] = 'true'
 offset = {'prepare': 0, 'prepare-premium': 100, 'prepare-activity': 200}[sys.argv[2]]
+if sys.argv[3]=='1': offset=1000
 services['envoy']['ports']=[f'127.0.0.1:{8180+offset}:8080']
 services['mailhog']['ports']=[f'127.0.0.1:{8125+offset}:8025']
 with open(sys.argv[1]+'/base.yml','w') as out:
@@ -162,11 +179,18 @@ GRANT INSERT ON learning_practice_event_receipts,learning_node_completions TO le
 GRANT INSERT(roadmap_id,node_id),UPDATE(retired) ON learning_node_identities TO learning_runtime;
 GRANT INSERT,UPDATE ON outbox_registry_versions,outbox_streams,outbox_facts,outbox_publications,outbox_recovery_actions TO learning_runtime;
 SQL
-  if [[ $schema == 3 ]]; then
+  if [[ $schema -ge 3 ]]; then
     "${compose[@]}" exec -T postgres sh -ec 'exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d learning_db' <<'SQL'
 GRANT INSERT ON learning_activity_receipts,learning_active_days,learning_first_awards TO learning_runtime;
 GRANT UPDATE(owner,event_id) ON learning_first_awards TO learning_runtime;
 SQL
+  fi
+  if [[ $design == 1 ]]; then
+    "${compose[@]}" exec -T postgres sh -ec 'exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d learning_db' <<'SQL'
+GRANT INSERT, UPDATE(brief,status,reviewer_id,reason) ON design_challenges TO learning_runtime;
+GRANT INSERT, UPDATE(reviewer_id,grade,score,graded_at) ON design_answers TO learning_runtime;
+SQL
+    exec "${compose[@]}" up -d --wait envoy ai-service
   fi
   exec "${compose[@]}" up -d --wait envoy judge-worker ai-service
 fi
