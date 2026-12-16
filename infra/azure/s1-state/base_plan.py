@@ -8,7 +8,7 @@ import tempfile
 import uuid
 from zipfile import ZipFile
 
-from verify import assertion, backend, require
+from verify import assertion, backend, require, state_identity
 
 SOURCE = "da54e2b73839fe5c85492600f1519b64c7c3b474"
 INPUTS = "9d5ac5a735f46cc00c5eba30a7e1dced641a59c348e85adfcc7843afa2784faa"
@@ -20,10 +20,7 @@ def digest(raw):
 
 
 def state_id(record):
-    lineage, serial = record["lineage"], record["serial"]
-    require(str(uuid.UUID(lineage)) == lineage and uuid.UUID(lineage).int != 0)
-    require(type(serial) is int and serial >= 0 and record["version"] == 4)
-    return lineage, serial
+    return state_identity(json.dumps(record), first=False)
 
 
 def validate(raw, tenant, sub, target):
