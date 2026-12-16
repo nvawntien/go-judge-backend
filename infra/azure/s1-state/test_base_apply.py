@@ -27,6 +27,19 @@ class BaseApply(unittest.TestCase):
             with self.assertRaises(ValueError):
                 app.unpack(json.dumps(data), pin, t)
 
+    def test_attended_only(self):
+        now = datetime.now(timezone.utc)
+        sha = app.digest(b"fixture")
+        grant = dict(operation="create", resume=True, attended="local-emergency-s1-pair",
+                     startup_approval_ref="owner-private-s1-initial-pair",
+                     expires_at=(now + timedelta(minutes=20)).isoformat(), plan_sha256=sha)
+        data = dict(source=app.SOURCE, binary=base64.b64encode(b"fixture").decode(), approval=grant)
+        self.assertEqual(app.unpack(json.dumps(data), sha, now)[1], grant)
+        for bad in (dict(attended=""), dict(operation="replace"), dict(resume=False),
+                    dict(startup_approval_ref="other"), dict(refresh_only=True), dict(untaint="x")):
+            with self.assertRaises(ValueError):
+                app.unpack(json.dumps(data | dict(approval=grant | bad)), sha, now)
+
     def test_scope(self):
         names = ["azurerm_resource_group.workload", "azurerm_resource_group.operations",
                  "azurerm_role_definition.emergency", "azurerm_role_assignment.emergency"]
@@ -53,6 +66,24 @@ class BaseApply(unittest.TestCase):
         changes[2]["change"]["after"]["role_definition_id"] = "unknown"
         with self.assertRaises(ValueError):
             app.check(plan, "sub", grant)
+
+        changes[2]["change"]["after"]["role_definition_id"] = role
+        for r in changes:
+            r["change"]["actions"] = ["no-op"]
+        changes[-1].update(address="terraform_data.compute_admission",
+                           change=dict(actions=["update"], before=dict(input=False), after=dict(input=True)))
+        for name in ["azurerm_virtual_machine_data_disk_attachment.app[0]"] + [
+                f'azurerm_{kind}.node["{role}"]' for role in ("app", "judge")
+                for kind in ("linux_virtual_machine", "dev_test_global_vm_shutdown_schedule")]:
+            changes.append(dict(address=name, mode="managed", change=dict(actions=["create"], after={})))
+        variables["compute"]["value"]["enabled"] = True
+        pair = grant | dict(operation="create")
+        self.assertEqual(len(app.check(plan, "sub", pair)), 33)
+        with self.assertRaises(ValueError):
+            app.check(plan, "sub", grant)
+        changes[-1]["change"]["actions"] = ["delete", "create"]
+        with self.assertRaises(ValueError):
+            app.check(plan, "sub", pair)
 
     def test_apply_does_not_upload_a_missing_plan(self):
         from pathlib import Path
