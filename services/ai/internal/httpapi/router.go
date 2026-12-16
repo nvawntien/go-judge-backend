@@ -10,6 +10,7 @@ import (
 	"go-judge-system/pkg/auth"
 	pkgmiddleware "go-judge-system/pkg/middleware"
 	"go-judge-system/services/ai/internal/assistant"
+	"go-judge-system/services/ai/internal/telemetry"
 	"go.uber.org/zap"
 )
 
@@ -25,8 +26,9 @@ func NewRouter(asker Asker, revocations auth.LogoutAllIATStore, limiter *assista
 	r.Use(pkgmiddleware.UnifiedLogger(log))
 	r.Use(pkgmiddleware.Recovery(log))
 	r.GET("/health", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"status": "ok"}) })
+	r.GET("/metrics", gin.WrapH(telemetry.Handler()))
 	h := &handler{asker: asker, limiter: limiter, inflight: make(chan struct{}, maxInflight)}
-	r.POST("/api/v1/assistant/ask", pkgmiddleware.NewAuthMiddleware(revocations), h.ask)
+	r.POST("/api/v1/assistant/ask", observeAsk, pkgmiddleware.NewAuthMiddleware(revocations), h.ask)
 	return r
 }
 

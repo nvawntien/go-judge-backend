@@ -11,6 +11,8 @@ import (
 	"math"
 	"net/http"
 	"time"
+
+	"go-judge-system/services/ai/internal/telemetry"
 )
 
 const (
@@ -42,7 +44,7 @@ func NewClient(baseURL, apiKey, embeddingModel, chatModel string) *Client {
 	}
 }
 
-func (c *Client) post(ctx context.Context, path string, timeout time.Duration, limit int64, body, out any) error {
+func (c *Client) post(ctx context.Context, path string, timeout time.Duration, limit int64, body, out any) (err error) {
 	payload, err := json.Marshal(body)
 	if err != nil {
 		return err
@@ -56,6 +58,15 @@ func (c *Client) post(ctx context.Context, path string, timeout time.Duration, l
 	req.Header.Set("Authorization", "Bearer "+c.apiKey)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
+	start := time.Now()
+	var usage struct {
+		Usage struct {
+			Cost *float64 `json:"cost"`
+		} `json:"usage"`
+	}
+	defer func() {
+		telemetry.Provider(providerOperation(path), err, time.Since(start), usage.Usage.Cost)
+	}()
 	res, err := c.http.Do(req)
 	if err != nil {
 		return errors.New(errPrefix + "request failed")
@@ -69,10 +80,26 @@ func (c *Client) post(ctx context.Context, path string, timeout time.Duration, l
 	if err != nil || int64(len(raw)) > limit {
 		return errors.New(errPrefix + "unreadable response")
 	}
+	if json.Unmarshal(raw, &usage) != nil {
+		usage.Usage.Cost = nil
+	}
 	if err := json.Unmarshal(raw, out); err != nil {
 		return errors.New(errPrefix + "malformed response")
 	}
 	return nil
+}
+
+func providerOperation(path string) string {
+	switch path {
+	case "/embeddings":
+		return "embeddings"
+	case "/chat/completions":
+		return "chat"
+	case "/decisions":
+		return "decisions"
+	default:
+		return ""
+	}
 }
 
 // embed returns one vector per input, in order, validated for shape.

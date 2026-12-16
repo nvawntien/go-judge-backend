@@ -79,6 +79,7 @@ func (h *handler) ask(c *gin.Context) {
 	result, err := h.asker.Ask(ctx, cred, question)
 	switch {
 	case err == nil:
+		c.Set(askOutcomeKey, string(result.Status))
 		response.Success(c, response.CodeSuccess, result)
 	case errors.Is(err, assistant.ErrUnauthorized):
 		response.HandleError(c, response.NewAppError(response.CodeUnauthorized, "authentication required", err))
