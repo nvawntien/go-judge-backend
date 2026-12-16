@@ -1,3 +1,7 @@
+## Purpose
+
+Enable Premium learners to practice system design with private diagrams and receive feedback and XP from independent human reviewers. Require staff review before publishing contributed challenges.
+
 ## ADDED Requirements
 
 ### Requirement: Premium design challenges
