@@ -151,6 +151,8 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | GET | `/api/v1/me/learning/roadmaps` | learning-service | Required | Authenticated; own learner projection | track, after, limit | 5s |  |
 | GET | `/api/v1/me/learning/roadmaps/{id}` | learning-service | Required | Authenticated; own learner projection | None | 5s |  |
 | GET | `/api/v1/me/learning/roadmaps/{id}/nodes/{node}` | learning-service | Required | Authenticated; own learner projection | None | 5s |  |
+| GET | `/api/v1/me/learning/designs` | learning-service | Required | Verified Premium or staff, role and ownership checked by Learning | view, after | 5s |  |
+| POST | `/api/v1/me/learning/designs` | learning-service | Required | Verified Premium or staff, role and ownership checked by Learning | None | 5s |  |
 | GET | `/api/v1/me/learning/continue` | learning-service | Required | Authenticated; own Continue Learning | None | 5s |  |
 | GET | `/api/v1/me/learning/achievements` | learning-service | Required | Authenticated; own XP, level and streaks | None | 5s |  |
 | GET | `/api/v1/me/learning/profile-activity` | learning-service | Required | Authenticated; own learning days and solved topics | None | 5s |  |

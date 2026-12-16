@@ -42,7 +42,7 @@ export function LearningJourney({ id, nodeId }: View) {
       {!id && (
         <PageHeading
           title="Astra Journey"
-          subtitle="Follow a roadmap skill by skill — reading, practice and quizzes in one path."
+          subtitle="Follow a roadmap skill by skill — reading, coding practice, quizzes and system design in one path."
           actions={user && !loading ? <HeaderStats userId={user.id} /> : undefined}
         />
       )}
@@ -175,7 +175,7 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
   if (user && !token) return <p role="status">Checking current session…</p>;
   const signInHref = `/login?next=${encodeURIComponent(id && nodeId ? nodeHref(id, nodeId) : id ? roadmapHref(id) : '/library')}`;
   return (
-    <div style={{ display: 'grid', gap: continuing ? 0 : 8, overflowWrap: 'anywhere' }}>
+    <div style={{ display: 'grid', gap: continuing ? 0 : 12, overflowWrap: 'anywhere' }}>
       {!continuing && !!id && !nodeId && (
         <Breadcrumb>
           <Link href="/library">Library</Link>
@@ -198,13 +198,26 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
         </Breadcrumb>
       )}
       {!id && !continuing && (
-        <TrackFilter
-          value={track}
-          onChange={(value) => {
-            setTrack(value);
-            setCursors(['']);
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
           }}
-        />
+        >
+          <TrackFilter
+            value={track}
+            onChange={(value) => {
+              setTrack(value);
+              setCursors(['']);
+            }}
+          />
+          <Link href="/system-design" className="ac-button ac-button-secondary ac-button-sm">
+            <Icon.Gem size={13} /> System Design Studio · Whiteboard and feedback
+          </Link>
+        </div>
       )}
       {message && <ErrorState title="Learning unavailable" detail={message} onRetry={reload} />}
       {!data && !message && <LoadingPane label="Loading learning…" />}

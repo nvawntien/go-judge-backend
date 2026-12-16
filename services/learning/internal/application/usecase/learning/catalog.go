@@ -18,7 +18,7 @@ func (s *service) Catalog(ctx context.Context, a domain.Actor, track contenttrac
 	if !a.Valid() {
 		return dto.CatalogPage{}, domain.ErrForbidden
 	}
-	if (track != "" && !track.Valid()) || limit < 1 || limit > 50 {
+	if track == domain.SystemDesign && !s.design || (track != "" && !domain.LearningTrack(track)) || limit < 1 || limit > 50 {
 		return dto.CatalogPage{}, domain.ErrInvalid
 	}
 	var page dto.CatalogPage
@@ -33,8 +33,8 @@ func (s *service) Catalog(ctx context.Context, a domain.Actor, track contenttrac
 			page.NextCursor = rows[len(rows)-1].ID
 		}
 		for _, r := range rows {
-			access := contenttrack.TrackAccess(r.Track, a.Role, a.PremiumUntil, now())
-			if !r.Published || access == contenttrack.Denied {
+			access := domain.LearningAccess(r.Track, a, now())
+			if r.Track == domain.SystemDesign && !s.design || !r.Published || access == contenttrack.Denied {
 				return domain.ErrNotFound
 			}
 			if err := r.Validate(); err != nil {
@@ -74,6 +74,9 @@ func (s *service) ReadDefinition(ctx context.Context, a domain.Actor, id string)
 		r, err := tx.Roadmap(id)
 		if err != nil {
 			return err
+		}
+		if r.Track == domain.SystemDesign && !s.design {
+			return domain.ErrNotFound
 		}
 		if a.Role != rbac.RoleAdmin && r.OwnerID != a.UserID {
 			return domain.ErrForbidden

@@ -26,6 +26,7 @@ export const nodeHref = (id: string, node: string) =>
 
 const TRACKS: { track: Roadmap['track']; label: string }[] = [
   { track: 'dsa', label: 'Data Structures & Algorithms' },
+  { track: 'system-design', label: 'System Design' },
   { track: 'beyond-leetcode', label: 'Beyond LeetCode' },
 ];
 const trackLabel = (track: Roadmap['track']) =>
@@ -201,7 +202,7 @@ function RoadmapRow({
             <Link href={roadmapHref(item.id)}>{item.title}</Link>
           )}
           {item.followed && <span className={styles.chip}>Following</span>}
-          {item.access === 'full' ? (
+          {item.track === 'dsa' && item.access === 'full' ? (
             <span className={styles.chip}>Free</span>
           ) : (
             <span className={styles.chip} data-kind="premium">
@@ -745,6 +746,7 @@ export function PracticeLinks({
     const found = new Map<string, { slug: string; title: string }>();
     async function resolve() {
       for (let page = 1; wanted.size > 0 && !controller.signal.aborted; page++) {
+        if (track === 'system-design') break;
         const result = await problemApi.list({ page, limit: 50, track }, controller.signal);
         for (const problem of result.items) {
           if (problem.track === track && wanted.delete(String(problem.id)))
@@ -769,6 +771,17 @@ export function PracticeLinks({
   return (
     <ul className={styles.practice}>
       {items.map((item) => {
+        if (item.kind === 'design')
+          return (
+            <li key={'design:' + item.id}>
+              <span className={styles.practiceIcon} aria-hidden="true">
+                <Icon.Route size={18} />
+              </span>
+              <Link href={'/system-design?challenge=' + encodeURIComponent(item.id)}>
+                Open whiteboard
+              </Link>
+            </li>
+          );
         const problem = links?.get(item.id);
         const quiz = item.kind === 'quiz';
         const href = quiz
@@ -1411,6 +1424,7 @@ export function TrackFilter({
         <option value="">All tracks</option>
         <option value="dsa">DSA</option>
         <option value="beyond-leetcode">Beyond LeetCode</option>
+        <option value="system-design">System Design</option>
       </select>
     </label>
   );

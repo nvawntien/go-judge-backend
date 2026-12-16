@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/learning/internal/application/dto"
 	"go-judge-system/services/learning/internal/application/port/inbound"
@@ -12,6 +13,7 @@ import (
 )
 
 type service struct {
+	design  bool
 	store   outbound.LearningRepository
 	catalog outbound.PracticeCatalog
 }
@@ -23,7 +25,17 @@ func NewInteractiveService(store outbound.LearningRepository, catalog outbound.P
 	return &service{store: store, catalog: catalog}, nil
 }
 
+func NewDesignService(store outbound.LearningRepository, catalog outbound.PracticeCatalog) (inbound.LearningUseCase, error) {
+	if catalog == nil {
+		return nil, errors.New("design practice catalog required")
+	}
+	return &service{store: store, catalog: catalog, design: true}, nil
+}
+
 func (s *service) validateItems(ctx context.Context, roadmap domain.Roadmap) error {
+	if roadmap.Track == domain.SystemDesign && !s.design {
+		return domain.ErrInvalid
+	}
 	if s.catalog == nil { // Schema 1 is the legacy reading-only runtime.
 		return nil
 	}
@@ -33,7 +45,14 @@ func (s *service) validateItems(ctx context.Context, roadmap domain.Roadmap) err
 			if seen[item] {
 				continue
 			}
-			ok, err := s.catalog.Available(ctx, item, roadmap.Track)
+			track := roadmap.Track
+			if track == domain.SystemDesign {
+				if item.Kind == domain.Design {
+					continue
+				}
+				track = contenttrack.BeyondLeetcode
+			}
+			ok, err := s.catalog.Available(ctx, item, track)
 			if err != nil {
 				return err
 			}

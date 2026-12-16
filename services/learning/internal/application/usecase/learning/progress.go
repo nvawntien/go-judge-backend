@@ -21,7 +21,7 @@ func (s *service) Follow(ctx context.Context, a domain.Actor, id string, follow 
 	return s.store.Transact(ctx, func(tx outbound.LearningTx) error {
 		// Unfollow remains possible after hiding/expiry; it reads no content.
 		if follow {
-			if _, _, err := accessible(tx, a, id, now); err != nil {
+			if _, _, err := s.accessible(tx, a, id, now); err != nil {
 				return err
 			}
 		}
@@ -39,7 +39,7 @@ func (s *service) MarkReading(ctx context.Context, a domain.Actor, roadmapID, no
 		return domain.ErrForbidden
 	}
 	return s.store.Transact(ctx, func(tx outbound.LearningTx) error {
-		r, access, err := accessible(tx, a, roadmapID, now)
+		r, access, err := s.accessible(tx, a, roadmapID, now)
 		if err != nil {
 			return err
 		}
@@ -89,7 +89,7 @@ func (s *service) Continue(ctx context.Context, a domain.Actor, now func() time.
 				continue
 			}
 			previous = id
-			v, err := read(tx, a, id, now)
+			v, err := s.read(tx, a, id, now)
 			if errors.Is(err, domain.ErrNotFound) {
 				continue
 			}

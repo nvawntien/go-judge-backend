@@ -70,6 +70,12 @@ export function getNotificationTemplate(notification: Notification): Notificatio
         description: 'Visit Membership to review your access.',
         href: '/membership',
       };
+    case 'design_graded':
+      return {
+        title: 'System design reviewed',
+        description: 'Open the studio to see your feedback.',
+        href: '/system-design',
+      };
     case 'user_followed':
       return {
         title: 'New follower',

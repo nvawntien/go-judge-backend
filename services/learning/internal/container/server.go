@@ -89,12 +89,16 @@ func NewServer(ctx context.Context, cfg Config, db *sql.DB, revocations auth.Log
 	switch cfg.ExpectedSchemaVersion {
 	case 1:
 		handler = initializeHTTP(db, private, log, registry)
-	case 3:
+	case 3, 4:
 		tags, ok := cfg.Catalog.(outbound.ProfileTags)
 		if !ok {
 			return nil, errors.New("activity requires profile catalog")
 		}
-		handler, err = initializeActivityHTTP(db, cfg.Catalog, tags, private, log, registry)
+		initHTTP := initializeActivityHTTP
+		if cfg.ExpectedSchemaVersion == 4 {
+			initHTTP = initializeDesignHTTP
+		}
+		handler, err = initHTTP(db, cfg.Catalog, tags, private, log, registry)
 		if err != nil {
 			return nil, err
 		}
@@ -106,8 +110,17 @@ func NewServer(ctx context.Context, cfg Config, db *sql.DB, revocations auth.Log
 	default:
 		return nil, errors.New("unsupported Learning schema")
 	}
+	if cfg.ExpectedSchemaVersion == 4 {
+		studio, err := initializeStudio(db)
+		if err != nil {
+			return nil, err
+		}
+		group := handler.Group("/api/v1/me/learning", private, common.RequireClaims(false))
+		group.GET("/designs", studio.Browse)
+		group.POST("/designs", studio.Execute)
+	}
 	if cfg.Directory != nil {
-		if cfg.ExpectedSchemaVersion != 3 {
+		if cfg.ExpectedSchemaVersion < 3 {
 			return nil, errors.New("activity required")
 		}
 		board := rankings.Board{Source: postgres.Scores{DB: db}, Directory: cfg.Directory}

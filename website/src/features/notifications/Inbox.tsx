@@ -179,6 +179,7 @@ const categoryIcons = {
   premium_granted: CheckIcon,
   premium_expiring: Icon.Bell,
   premium_expired: AdminIcon.X,
+  design_graded: CheckIcon,
   user_followed: AdminIcon.Users,
   discussion_approved: CheckIcon,
   discussion_changes_requested: AdminIcon.Problems,
@@ -290,7 +291,17 @@ function NotificationItem({
           </time>
           {href && (
             <Link href={href} prefetch={false} onNavigate={onDismiss}>
-              {notification.kind === 'contest_starting_soon' ? 'View contest' : 'View contribution'}
+              {notification.kind === 'contest_starting_soon'
+                ? 'View contest'
+                : notification.kind === 'design_graded'
+                  ? 'Open studio'
+                  : notification.kind.startsWith('premium_')
+                    ? 'View membership'
+                    : notification.kind === 'user_followed'
+                      ? 'View profile'
+                      : notification.kind.startsWith('discussion_')
+                        ? 'Open discussion'
+                        : 'View contribution'}
             </Link>
           )}
         </div>

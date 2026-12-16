@@ -149,6 +149,7 @@
 
 .category[data-kind='moderation_approved'],
 .category[data-kind='discussion_approved'],
+.category[data-kind='design_graded'],
 .category[data-kind='premium_granted'] {
   background: var(--success-bg);
   color: var(--success);

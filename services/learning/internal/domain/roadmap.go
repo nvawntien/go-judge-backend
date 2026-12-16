@@ -55,7 +55,7 @@ type Roadmap struct {
 // the stable recommendation order; a topological order is not required of authors.
 func (r Roadmap) Validate() error {
 	invalid := func(why string) error { return fmt.Errorf("%w: %s", ErrInvalid, why) }
-	if !validRoadmapIdentifier(r.ID) || !nonempty(r.Title) || !nonempty(r.OwnerID) || !r.Track.Valid() || len(r.Nodes) == 0 {
+	if !validRoadmapIdentifier(r.ID) || !nonempty(r.Title) || !nonempty(r.OwnerID) || !LearningTrack(r.Track) || len(r.Nodes) == 0 {
 		return invalid("identity, track or nodes")
 	}
 	nodes := make(map[string]Node, len(r.Nodes))
@@ -69,7 +69,11 @@ func (r Roadmap) Validate() error {
 		nodes[n.ID] = n
 		items := map[Item]bool{}
 		for _, item := range n.Practice {
-			if !item.Valid() || items[item] {
+			valid := item.Valid()
+			if r.Track == SystemDesign {
+				valid = (item.Kind == Quiz && valid) || (item.Kind == Design && canonicalActivityID(item.ID))
+			}
+			if !valid || items[item] {
 				return invalid("invalid or duplicate practice item")
 			}
 			items[item] = true
