@@ -1,0 +1,225 @@
+/* Focused assessment experience — ASTRA Editorial Technical Elegance */
+
+.card {
+  display: grid;
+  gap: 20px;
+  max-width: 720px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trackChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 560;
+}
+
+.question {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 24px);
+  font-weight: 620;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  margin-bottom: 10px;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 560;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 22px;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) ease,
+    background-color var(--dur-hover) ease;
+}
+
+.option:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-soft);
+}
+
+.option[data-selected='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.option[data-correct='true'] {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.option[data-wrong='true'] {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+
+.fieldset:disabled .option {
+  cursor: default;
+}
+
+.radio {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  accent-color: var(--accent);
+}
+
+.keycap {
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  place-items: center;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  color: var(--text2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.option[data-selected='true'] .keycap {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.option[data-correct='true'] .keycap {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--surface);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.signInHint {
+  margin: 0;
+  color: var(--text2);
+  font-size: 13.5px;
+}
+
+.alert {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--error);
+  border-radius: var(--radius-md);
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.resultBox {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+}
+
+.resultBox[data-correct='true'] {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  background: var(--success-bg);
+}
+
+.resultBox[data-correct='false'] {
+  border-color: color-mix(in srgb, var(--error) 45%, var(--border));
+  background: var(--error-bg);
+}
+
+.resultHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 620;
+}
+
+.resultBox[data-correct='true'] .resultHeading {
+  color: var(--success);
+}
+
+.resultBox[data-correct='false'] .resultHeading {
+  color: var(--error);
+}
+
+.resultAnswer {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 560;
+}
+
+.explanation {
+  margin: 4px 0 0;
+  color: var(--text2);
+  font-size: 14.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.statusPane {
+  max-width: 720px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text2);
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 20px 16px;
+  }
+}

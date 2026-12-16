@@ -1,0 +1,307 @@
+/* Experience B — Full Skill Map (complete topological DAG overview of all skills & prerequisite edges). */
+
+.wrapper {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.searchWrap {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 170px;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: var(--text3);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.searchInput {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px 0 32px;
+}
+
+.unitSelect {
+  height: 36px;
+  max-width: 240px;
+  padding: 0 10px;
+}
+
+.zoomGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.zoomPct {
+  min-width: 46px;
+  text-align: center;
+  color: var(--text2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.metaBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 0 4px;
+  color: var(--text2);
+  font-size: 12.5px;
+}
+
+.viewport {
+  position: relative;
+  overflow: auto;
+  max-height: min(74vh, 760px);
+  min-height: 420px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text3) 18%, transparent) 1px, transparent 0) 0 0 / 18px 18px,
+    var(--surface-soft);
+}
+
+.canvasSizer {
+  position: relative;
+  overflow: hidden;
+}
+
+.canvas {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 180ms var(--ease-out);
+}
+
+.stageHeaders {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.stageLabel {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--border2);
+  stroke-width: 1.75;
+  stroke-dasharray: 3 5;
+  opacity: 0.72;
+  transition: opacity var(--dur-hover) ease, stroke var(--dur-hover) ease, stroke-width var(--dur-hover) ease;
+}
+
+.edge[data-done] {
+  stroke: color-mix(in srgb, var(--success) 68%, var(--border2));
+  stroke-dasharray: none;
+  opacity: 0.88;
+}
+
+.edge[data-dim] {
+  opacity: 0.16;
+}
+
+.edge[data-active] {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.nodes {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nodeWrap {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 7px 10px;
+  border: 1.5px solid var(--border2);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  box-shadow: var(--shadow);
+  transition:
+    border-color var(--dur-hover) ease,
+    background-color var(--dur-hover) ease,
+    transform var(--dur-press) var(--ease-out),
+    opacity var(--dur-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--accent-mid);
+    transform: translateY(-1px);
+  }
+}
+
+.card:active {
+  transform: scale(0.98);
+}
+
+.card[data-state='Completed'] {
+  border-color: color-mix(in srgb, var(--success) 55%, var(--border));
+  background: color-mix(in srgb, var(--success-bg) 52%, var(--surface));
+}
+
+.card[data-state='Available'],
+.card[data-state='In progress'] {
+  border-color: var(--accent-mid);
+}
+
+.card[data-state='Locked'] {
+  border-color: var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  box-shadow: none;
+}
+
+.card[data-next='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 75%, var(--surface));
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.card[data-selected='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft2);
+}
+
+.card[data-unit-highlight='true'] {
+  border-color: var(--accent);
+}
+
+.card[data-dim='true'] {
+  opacity: 0.28;
+}
+
+.badge {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.card[data-state='Completed'] .badge {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.card[data-next='true'] .badge {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.cardCopy {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.cardTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 15px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.cardMeta {
+  overflow: hidden;
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detailDock {
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 640px) {
+  .zoomGroup {
+    margin-left: 0;
+  }
+  .unitSelect {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas,
+  .card,
+  .edge {
+    transition: none;
+  }
+}

@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
+import { Icon } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { quizApi, type QuizAnswer, type QuizClient, type QuizDetail, type QuizResult } from './api';
+import styles from './QuizPractice.module.css';
 
 type Props = { quizId: string; client?: QuizClient };
 
@@ -13,7 +15,12 @@ export function QuizPractice({ quizId, client = quizApi }: Props) {
   const { user, loading } = useAuth();
   // AuthProvider retires the old identity while login/logout reconciles cookies.
   // Unmount that practice state immediately, including same-account sign-in.
-  if (loading) return <p role="status">Checking account…</p>;
+  if (loading)
+    return (
+      <p role="status" className={styles.statusPane}>
+        Checking account…
+      </p>
+    );
   const accountId = user?.id || 'guest';
   return (
     <PracticeSession
@@ -24,6 +31,8 @@ export function QuizPractice({ quizId, client = quizApi }: Props) {
     />
   );
 }
+
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 function PracticeSession({ quizId, client, signedIn }: Required<Props> & { signedIn: boolean }) {
   const [detail, setDetail] = useState<QuizDetail | null>(null);
@@ -100,48 +109,108 @@ function PracticeSession({ quizId, client, signedIn }: Required<Props> & { signe
     }
   }
 
-  if (loading) return <p role="status">Loading quiz…</p>;
-  if (!detail) return <p role="alert">{error}</p>;
+  if (loading)
+    return (
+      <p role="status" className={styles.statusPane}>
+        Loading quiz…
+      </p>
+    );
+  if (!detail)
+    return (
+      <p role="alert" className={styles.alert}>
+        {error}
+      </p>
+    );
 
   return (
-    <section aria-label="Quiz practice">
-      <h1>{detail.question}</h1>
-      <fieldset disabled={!signedIn || submitting || attempt !== null || result !== null}>
-        <legend>Choose one answer</legend>
-        {detail.options.map((text, index) => (
-          <label key={index} style={{ display: 'block', marginBlock: '0.75rem' }}>
-            <input
-              type="radio"
-              name={`quiz-${quizId}`}
-              value={index + 1}
-              checked={selection === index + 1}
-              onChange={() => setSelection(index + 1)}
-            />{' '}
-            {text}
-          </label>
-        ))}
+    <section aria-label="Quiz practice" className={styles.card}>
+      <div className={styles.metaRow}>
+        <span className={styles.trackChip}>
+          <Icon.ListChecks size={14} />
+          {detail.track === 'dsa' ? 'DSA Assessment' : 'Beyond LeetCode Assessment'}
+        </span>
+        <span className="ac-tabular" style={{ fontSize: 12, color: 'var(--text3)' }}>
+          Single-choice check · {detail.options.length} options
+        </span>
+      </div>
+
+      <h1 className={styles.question}>{detail.question}</h1>
+
+      <fieldset
+        className={styles.fieldset}
+        disabled={!signedIn || submitting || attempt !== null || result !== null}
+      >
+        <legend className={styles.legend}>Choose one answer</legend>
+        {detail.options.map((text, index) => {
+          const optNum = index + 1;
+          const isSelected = selection === optNum;
+          const isCorrect = result ? result.correct_option === optNum : false;
+          const isWrong = result ? isSelected && !result.correct : false;
+          return (
+            <label
+              key={index}
+              className={styles.option}
+              data-selected={isSelected || undefined}
+              data-correct={isCorrect || undefined}
+              data-wrong={isWrong || undefined}
+            >
+              <input
+                type="radio"
+                className={styles.radio}
+                name={`quiz-${quizId}`}
+                value={optNum}
+                checked={isSelected}
+                onChange={() => setSelection(optNum)}
+              />
+              <span className={styles.keycap} aria-hidden="true">
+                {LETTERS[index] ?? optNum}
+              </span>
+              <span>{text}</span>
+            </label>
+          );
+        })}
       </fieldset>
-      {!result && (
-        <button
-          type="button"
-          disabled={!signedIn || selection === null || submitting}
-          onClick={submit}
-        >
-          {submitting ? 'Checking answer…' : attempt ? 'Retry answer' : 'Submit answer'}
-        </button>
-      )}
-      {!signedIn && (
-        <p>
-          <Link href={`/login?next=${encodeURIComponent(`/quizzes/${quizId}`)}`}>Sign in</Link> to
-          answer this quiz.
+
+      <div className={styles.actions}>
+        {!result && (
+          <button
+            type="button"
+            className="ac-button ac-button-primary"
+            disabled={!signedIn || selection === null || submitting}
+            onClick={submit}
+          >
+            {submitting ? 'Checking answer…' : attempt ? 'Retry answer' : 'Submit answer'}
+          </button>
+        )}
+        {!signedIn && (
+          <p className={styles.signInHint}>
+            <Link href={`/login?next=${encodeURIComponent(`/quizzes/${quizId}`)}`}>Sign in</Link> to
+            answer this quiz.
+          </p>
+        )}
+      </div>
+
+      {error && (
+        <p role="alert" className={styles.alert}>
+          {error}
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
+
       {result && (
-        <section aria-label="Answer result" role="status">
-          <h2>{result.correct ? 'Correct' : 'Incorrect'}</h2>
-          <p>Correct answer: {detail.options[result.correct_option - 1]}</p>
-          <p style={{ whiteSpace: 'pre-wrap' }}>{result.explanation}</p>
+        <section
+          aria-label="Answer result"
+          role="status"
+          className={styles.resultBox}
+          data-correct={result.correct}
+        >
+          <h2 className={styles.resultHeading}>
+            {result.correct ? <Icon.Check size={18} /> : <Icon.Alert size={18} />}
+            {result.correct ? 'Correct' : 'Incorrect'}
+          </h2>
+          <p className={styles.resultAnswer}>
+            Correct answer: {detail.options[result.correct_option - 1]}
+          </p>
+          <p className={styles.explanation}>{result.explanation}</p>
         </section>
       )}
     </section>

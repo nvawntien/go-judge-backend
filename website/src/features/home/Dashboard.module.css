@@ -1,0 +1,306 @@
+/* Overview (signed-in dashboard). Hierarchy: next action → opportunities → supporting data. */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 24px;
+}
+
+.date {
+  margin: 0 0 4px;
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 620;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+
+.headStats {
+  width: min(100%, 400px);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.primary {
+  margin-bottom: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  align-items: start;
+  gap: 24px;
+}
+
+.main,
+.side {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 12px;
+}
+
+.panelHead h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.panelHead a {
+  font-size: 13px;
+}
+
+.loading {
+  display: grid;
+  gap: 8px;
+  padding: 0 20px 20px;
+}
+
+.quiet {
+  margin: 0;
+  padding: 4px 20px 20px;
+  color: var(--text2);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.subRow {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 20px;
+  color: var(--text);
+  transition: background-color var(--dur-hover) ease;
+}
+
+.subRow:hover {
+  background: var(--surface2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.verdict {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.subMain {
+  display: grid;
+  min-width: 0;
+}
+
+.subMain strong,
+.subMain small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subMain strong {
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 20px;
+}
+
+.subMain small,
+.subRow time {
+  color: var(--text2);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.subRow time {
+  white-space: nowrap;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+
+.figures > div {
+  display: grid;
+  gap: 2px;
+  padding: 14px 20px 18px;
+  border-right: 1px solid var(--border);
+}
+
+.figures > div:last-child {
+  border-right: 0;
+}
+
+.figures dt {
+  color: var(--text2);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.figures dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+}
+
+.contest {
+  display: grid;
+  gap: 2px;
+  padding: 12px 20px;
+  color: var(--text);
+  transition: background-color var(--dur-hover) ease;
+}
+
+.contest:hover {
+  background: var(--surface2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.contest strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contest small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text2);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.contestState {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--info);
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 18px;
+}
+
+.contestState[data-state='running'] {
+  color: var(--success);
+}
+
+.shortcuts {
+  display: grid;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.shortcut {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color var(--dur-hover) ease;
+}
+
+.shortcut:hover {
+  background: var(--surface2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.shortcut > svg {
+  color: var(--text3);
+}
+
+.shortcutIcon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  color: var(--text2);
+}
+
+@media (max-width: 1023.98px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .figures > div:nth-child(2) {
+    border-right: 0;
+  }
+
+  .figures > div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .subRow {
+    padding-inline: 16px;
+  }
+}

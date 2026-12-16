@@ -318,10 +318,10 @@ afterEach(async () => {
 });
 
 describe('workspace geometry and session persistence', () => {
-  it('starts at 52/48 and 235px, with the Tests panel open', async () => {
+  it('starts at 42/58 and 235px, with the Tests panel open', async () => {
     await mount();
-    expect(problemPane()?.style.width).toBe('52%');
-    expect(editorPane()?.style.width).toBe('48%');
+    expect(problemPane()?.style.width).toBe('42%');
+    expect(editorPane()?.style.width).toBe('58%');
     expect(bottomPanel().style.height).toBe('235px');
     expect(bottomPanel().style.maxHeight).toBe('60%');
     expectSelected('Tests (1)');
@@ -352,7 +352,7 @@ describe('workspace geometry and session persistence', () => {
     sessionStorage.setItem('astra-split', split);
     sessionStorage.setItem('astra-bottom', bottom);
     await mount();
-    expect(problemPane()?.style.width).toBe('52%');
+    expect(problemPane()?.style.width).toBe('42%');
     expect(bottomPanel().style.height).toBe('235px');
   });
 
@@ -404,7 +404,7 @@ describe('workspace geometry and session persistence', () => {
     await move(0, -1000);
     expect(bottomPanel().style.height).toBe('520px');
     await release();
-    expect(problemPane()?.style.width).toBe('52%');
+    expect(problemPane()?.style.width).toBe('42%');
     expect(sessionStorage.getItem('astra-bottom')).toBe('520');
   });
 
@@ -441,13 +441,13 @@ describe('workspace geometry and session persistence', () => {
       await release();
       await reset(mode);
       expect(mode === 'h' ? problemPane()?.style.width : bottomPanel().style.height).toBe(
-        mode === 'h' ? '52%' : '235px',
+        mode === 'h' ? '42%' : '235px',
       );
-      expect(sessionStorage.getItem('astra-split')).toBe(mode === 'h' ? '52' : '60');
+      expect(sessionStorage.getItem('astra-split')).toBe(mode === 'h' ? '42' : '60');
       expect(sessionStorage.getItem('astra-bottom')).toBe(mode === 'v' ? '235' : '333');
       await view!.unmount();
       await mount();
-      expect(problemPane()?.style.width).toBe(mode === 'h' ? '52%' : '60%');
+      expect(problemPane()?.style.width).toBe(mode === 'h' ? '42%' : '60%');
       expect(bottomPanel().style.height).toBe(mode === 'v' ? '235px' : '333px');
     },
   );
@@ -481,7 +481,7 @@ describe('workspace geometry and session persistence', () => {
       return write.call(this, key, value);
     });
     await mount();
-    expect(problemPane()?.style.width).toBe('52%');
+    expect(problemPane()?.style.width).toBe('42%');
     await start('h');
     await move(700);
     await release();
@@ -544,7 +544,7 @@ describe('workspace geometry drag correctness', () => {
     });
     expect(bottomPanel().style.height).toBe('350px');
     expect(sessionStorage.getItem('astra-bottom')).toBe('350');
-    expect(sessionStorage.getItem('astra-split')).toBe('52');
+    expect(sessionStorage.getItem('astra-split')).toBe('42');
   });
 
   it.each([
@@ -618,7 +618,7 @@ describe('workspace geometry drag correctness', () => {
     expect(writes()).toEqual([
       ['astra-split', '60'],
       ['astra-bottom', '235'],
-      ['astra-split', '52'],
+      ['astra-split', '42'],
     ]);
     await view!.unmount();
     expect(writes()).toHaveLength(3);
@@ -643,21 +643,21 @@ describe('workspace geometry drag correctness', () => {
         );
         window.dispatchEvent(new MouseEvent('mouseup'));
       });
-      expect(problemPane()?.style.width).toBe(mode === 'h' ? '52%' : '60%');
+      expect(problemPane()?.style.width).toBe(mode === 'h' ? '42%' : '60%');
       expect(bottomPanel().style.height).toBe(mode === 'v' ? '235px' : '333px');
-      expect(sessionStorage.getItem('astra-split')).toBe(mode === 'h' ? '52' : '60');
+      expect(sessionStorage.getItem('astra-split')).toBe(mode === 'h' ? '42' : '60');
       expect(sessionStorage.getItem('astra-bottom')).toBe(mode === 'v' ? '235' : '333');
       expect(
         write.mock.calls.filter(([key]) => key === 'astra-split' || key === 'astra-bottom'),
-      ).toEqual([mode === 'h' ? ['astra-split', '52'] : ['astra-bottom', '235']]);
+      ).toEqual([mode === 'h' ? ['astra-split', '42'] : ['astra-bottom', '235']]);
       expect(document.body.style.userSelect).toBe('all');
       // A new drag must retain the reset value in the independent dimension.
       await start(mode === 'h' ? 'v' : 'h');
       await move(700, 450);
       await release();
-      expect(problemPane()?.style.width).toBe(mode === 'h' ? '52%' : '60%');
+      expect(problemPane()?.style.width).toBe(mode === 'h' ? '42%' : '60%');
       expect(bottomPanel().style.height).toBe(mode === 'v' ? '235px' : '350px');
-      expect(sessionStorage.getItem('astra-split')).toBe(mode === 'h' ? '52' : '60');
+      expect(sessionStorage.getItem('astra-split')).toBe(mode === 'h' ? '42' : '60');
       expect(sessionStorage.getItem('astra-bottom')).toBe(mode === 'v' ? '235' : '350');
     },
   );
@@ -681,7 +681,7 @@ describe('workspace geometry drag correctness', () => {
       await start(mode);
       await reset(mode);
       await release();
-      expect(problemPane()?.style.width).toBe(mode === 'h' ? '52%' : '60%');
+      expect(problemPane()?.style.width).toBe(mode === 'h' ? '42%' : '60%');
       expect(bottomPanel().style.height).toBe(mode === 'v' ? '235px' : '333px');
       expect(document.body.style.userSelect).toBe('');
     },
@@ -703,23 +703,23 @@ describe('workspace geometry drag correctness', () => {
         window.dispatchEvent(new Event('blur'));
       });
       expect(document.body.style.userSelect).toBe('all');
-      expect(problemPane()?.style.width).toBe(mode === 'h' ? '60%' : '52%');
+      expect(problemPane()?.style.width).toBe(mode === 'h' ? '60%' : '42%');
       expect(bottomPanel().style.height).toBe(mode === 'v' ? '350px' : '235px');
       expect(writes()).toEqual([
-        ['astra-split', mode === 'h' ? '60' : '52'],
+        ['astra-split', mode === 'h' ? '60' : '42'],
         ['astra-bottom', mode === 'v' ? '350' : '235'],
       ]);
       await move(400, 600, 0);
       await release();
       await act(async () => window.dispatchEvent(new Event('blur')));
-      expect(problemPane()?.style.width).toBe(mode === 'h' ? '60%' : '52%');
+      expect(problemPane()?.style.width).toBe(mode === 'h' ? '60%' : '42%');
       expect(bottomPanel().style.height).toBe(mode === 'v' ? '350px' : '235px');
       expect(writes()).toHaveLength(2);
       await start(mode);
       await move(600, 500);
       await release();
       expect(document.body.style.userSelect).toBe('all');
-      expect(sessionStorage.getItem('astra-split')).toBe(mode === 'h' ? '50' : '52');
+      expect(sessionStorage.getItem('astra-split')).toBe(mode === 'h' ? '50' : '42');
       expect(sessionStorage.getItem('astra-bottom')).toBe(mode === 'v' ? '300' : '235');
       await view!.unmount();
       expect(writes()).toHaveLength(4);
@@ -735,7 +735,7 @@ describe('workspace geometry drag correctness', () => {
     expect(sessionStorage.getItem('astra-split')).toBeNull();
     expect(sessionStorage.getItem('astra-bottom')).toBeNull();
     expect(write).not.toHaveBeenCalled();
-    expect(problemPane()?.style.width).toBe('52%');
+    expect(problemPane()?.style.width).toBe('42%');
   });
 
   it('ends drag and restores selection on blur even when persistence fails', async () => {
@@ -766,8 +766,8 @@ describe('workspace responsive and display state', () => {
     async (width) => {
       await mount(width);
       if (width >= 1020) {
-        expect(problemPane()?.style.width).toBe('52%');
-        expect(editorPane()?.style.width).toBe('48%');
+        expect(problemPane()?.style.width).toBe('42%');
+        expect(editorPane()?.style.width).toBe('58%');
         expect(findButton('Full-width editor')).toBeDefined();
         expect(view!.container.querySelector('[aria-label="Workspace views"]')).toBeNull();
       } else {
@@ -790,8 +790,8 @@ describe('workspace responsive and display state', () => {
     await click('Code');
     await act(async () => observed.editor!.onChange('// edited layout draft'));
     await resize(1280);
-    expect(problemPane()?.style.width).toBe('52%');
-    expect(editorPane()?.style.width).toBe('48%');
+    expect(problemPane()?.style.width).toBe('42%');
+    expect(editorPane()?.style.width).toBe('58%');
     await resize(900);
     expectSelected('Code');
     expect(editorPane()?.style.width).toBe('100%');
@@ -866,7 +866,7 @@ describe('workspace responsive and display state', () => {
     await click('Problem');
     expect(problemPane()).toBeDefined();
     await resize(1020);
-    expect(problemPane()?.style.width).toBe('52%');
+    expect(problemPane()?.style.width).toBe('42%');
   });
 
   it('collapses to 39px and reopens the retained height; selecting any bottom tab opens it', async () => {
@@ -1004,15 +1004,15 @@ describe('workspace keyboard resize accessibility', () => {
       const increase = mode === 'h' ? 'ArrowRight' : 'ArrowUp';
       const decrease = mode === 'h' ? 'ArrowLeft' : 'ArrowDown';
       expect((await press(mode, increase)).defaultPrevented).toBe(true);
-      expectResizeValue(mode, mode === 'h' ? 54 : 255);
+      expectResizeValue(mode, mode === 'h' ? 44 : 255);
       expect((await press(mode, decrease)).defaultPrevented).toBe(true);
-      expectResizeValue(mode, mode === 'h' ? 52 : 235);
+      expectResizeValue(mode, mode === 'h' ? 42 : 235);
       await press(mode, decrease);
-      expectResizeValue(mode, mode === 'h' ? 50 : 215);
-      expect(problemPane()?.style.width).toBe(mode === 'h' ? '50%' : '52%');
+      expectResizeValue(mode, mode === 'h' ? 40 : 215);
+      expect(problemPane()?.style.width).toBe(mode === 'h' ? '40%' : '42%');
       expect(bottomPanel().style.height).toBe(mode === 'v' ? '215px' : '235px');
       expect(sessionStorage.getItem(mode === 'h' ? 'astra-split' : 'astra-bottom')).toBe(
-        mode === 'h' ? '50' : '215',
+        mode === 'h' ? '40' : '215',
       );
       expect(sessionStorage.getItem(mode === 'h' ? 'astra-bottom' : 'astra-split')).toBeNull();
       expect(document.body.style.userSelect).toBe('text');
@@ -1063,7 +1063,7 @@ describe('workspace keyboard resize accessibility', () => {
             .defaultPrevented,
         ).toBe(false);
       }
-      expectResizeValue('h', 52);
+      expectResizeValue('h', 42);
       expectResizeValue('v', 235);
       expect(write).not.toHaveBeenCalled();
     },
@@ -1085,7 +1085,7 @@ describe('workspace keyboard resize accessibility', () => {
     expectResizeValue('v', 350);
     await reset('h');
     await reset('v');
-    expectResizeValue('h', 52);
+    expectResizeValue('h', 42);
     expectResizeValue('v', 235);
   });
 
@@ -1104,9 +1104,9 @@ describe('workspace keyboard resize accessibility', () => {
           expect(event.defaultPrevented).toBe(true);
         }
       });
-      expectResizeValue(mode, mode === 'h' ? 54 : 255);
+      expectResizeValue(mode, mode === 'h' ? 44 : 255);
       expect(sessionStorage.getItem(mode === 'h' ? 'astra-split' : 'astra-bottom')).toBe(
-        mode === 'h' ? '54' : '255',
+        mode === 'h' ? '44' : '255',
       );
     },
   );
@@ -1117,9 +1117,9 @@ describe('workspace keyboard resize accessibility', () => {
     await press('v', 'ArrowUp');
     await view!.unmount();
     await mount();
-    expect(problemPane()?.style.width).toBe('54%');
+    expect(problemPane()?.style.width).toBe('44%');
     expect(bottomPanel().style.height).toBe('255px');
-    expectResizeValue('h', 54);
+    expectResizeValue('h', 44);
     expectResizeValue('v', 255);
   });
 
@@ -1179,11 +1179,11 @@ describe('workspace keyboard resize accessibility', () => {
     await press('h', 'End');
     await press('v', 'End');
     await reset('h');
-    expectResizeValue('h', 52);
+    expectResizeValue('h', 42);
     expectResizeValue('v', 520);
     await reset('v');
     expectResizeValue('v', 235);
-    expect(sessionStorage.getItem('astra-split')).toBe('52');
+    expect(sessionStorage.getItem('astra-split')).toBe('42');
     expect(sessionStorage.getItem('astra-bottom')).toBe('235');
   });
 
@@ -1204,7 +1204,7 @@ describe('workspace keyboard resize accessibility', () => {
       expect((await press(mode, mode === 'h' ? 'ArrowRight' : 'ArrowUp')).defaultPrevented).toBe(
         true,
       );
-      expectResizeValue(mode, mode === 'h' ? 54 : 255);
+      expectResizeValue(mode, mode === 'h' ? 44 : 255);
       expect(document.body.style.userSelect).toBe('');
     },
   );
@@ -1235,7 +1235,7 @@ describe('workspace keyboard resize accessibility', () => {
       const page = createElement(WorkspacePage);
       await view!.rerender(strict ? createElement(StrictMode, null, page) : page);
       await press('h', 'ArrowRight');
-      expectResizeValue('h', 56);
+      expectResizeValue('h', 46);
       for (const type of ['mousemove', 'mouseup', 'blur', 'resize'])
         expect(listeners.active(type).size).toBe(1);
       await start('v');
@@ -1278,7 +1278,7 @@ describe('workspace keyboard resize accessibility', () => {
       ),
     );
     expect(submissionApi.create).toHaveBeenCalledTimes(1);
-    expectResizeValue('h', 52);
+    expectResizeValue('h', 42);
     expectResizeValue('v', 235);
   });
 });
@@ -1341,7 +1341,7 @@ describe('workspace layout coordination with feature actions', () => {
         expect(problemPane()).toBeUndefined();
         expect(editorPane()?.style.width).toBe('100%');
       } else {
-        expect(problemPane()?.style.width).toBe('52%');
+        expect(problemPane()?.style.width).toBe('42%');
       }
       expect(observed.editor?.value).toBe(sourceCode);
       expect(observed.push).not.toHaveBeenCalled();
@@ -1430,8 +1430,8 @@ describe('workspace resize lifecycle and existing limitations', () => {
     await start('h');
     await act(async () => window.dispatchEvent(new Event('blur')));
     await move(700, 450, 0);
-    expect(problemPane()?.style.width).toBe('52%');
-    expect(sessionStorage.getItem('astra-split')).toBe('52');
+    expect(problemPane()?.style.width).toBe('42%');
+    expect(sessionStorage.getItem('astra-split')).toBe('42');
     expect(document.body.style.userSelect).toBe('');
     await release();
     expect(document.body.style.userSelect).toBe('');
@@ -1444,13 +1444,13 @@ describe('workspace resize lifecycle and existing limitations', () => {
       element.focus();
       expect(document.activeElement).toBe(element);
       expect(element.tabIndex).toBe(0);
-      expectResizeValue(mode, mode === 'h' ? 52 : 235);
+      expectResizeValue(mode, mode === 'h' ? 42 : 235);
       expect((await press(mode, mode === 'h' ? 'ArrowRight' : 'ArrowUp')).defaultPrevented).toBe(
         true,
       );
-      expectResizeValue(mode, mode === 'h' ? 54 : 255);
+      expectResizeValue(mode, mode === 'h' ? 44 : 255);
     }
-    expect(problemPane()?.style.width).toBe('54%');
+    expect(problemPane()?.style.width).toBe('44%');
     expect(bottomPanel().style.height).toBe('255px');
     expect(submissionApi.run).not.toHaveBeenCalled();
     expect(submissionApi.create).not.toHaveBeenCalled();

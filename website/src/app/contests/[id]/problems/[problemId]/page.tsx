@@ -7,7 +7,7 @@ export default async function ContestProblemPage({
 }) {
   const { id, problemId } = await params;
   return (
-    <AppShell maxWidth={1440}>
+    <AppShell layout="focus" maxWidth={1440}>
       <ContestWorkspace contestId={id} problemId={problemId} />
     </AppShell>
   );

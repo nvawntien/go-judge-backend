@@ -2,6 +2,7 @@ import Markdown from 'react-markdown';
 import { common, createLowlight } from 'lowlight';
 import type { RootContent } from 'hast';
 import type { ReactNode } from 'react';
+import styles from './Discussion.module.css';
 
 const languages = createLowlight(common);
 function tokens(nodes: RootContent[]): ReactNode {
@@ -10,9 +11,9 @@ function tokens(nodes: RootContent[]): ReactNode {
     if (node.type !== 'element' || node.tagName !== 'span') return null;
     const value = String(node.properties.className);
     const color = /keyword|built_in|type/.test(value)
-      ? 'var(--accent)'
+      ? 'var(--accent-fg)'
       : /string|number|literal/.test(value)
-        ? 'var(--success, #22864a)'
+        ? 'var(--success)'
         : undefined;
     return (
       <span key={index} style={{ color }}>
@@ -24,7 +25,7 @@ function tokens(nodes: RootContent[]): ReactNode {
 
 export function PostMarkdown({ body }: { body: string }) {
   return (
-    <div style={{ overflowWrap: 'anywhere' }}>
+    <div className={styles.markdown}>
       <Markdown
         skipHtml
         allowedElements={[
@@ -56,7 +57,7 @@ export function PostMarkdown({ body }: { body: string }) {
             );
           },
           pre({ children }) {
-            return <pre style={{ overflowX: 'auto', padding: 12 }}>{children}</pre>;
+            return <pre>{children}</pre>;
           },
           code({ className, children }) {
             const lang = /^language-([\w+-]+)$/.exec(className ?? '')?.[1];

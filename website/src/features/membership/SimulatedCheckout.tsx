@@ -1,4 +1,5 @@
 import type { Receipt } from './api';
+import styles from './Membership.module.css';
 
 const cards = [
   { holder: 'Demo Learner', number: '0000 0000 0000 0001', expires: '12/39', code: '000' },
@@ -14,17 +15,22 @@ export function SimulatedCheckout({
 }) {
   const card = cards[cardIndex];
   return (
-    <fieldset style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+    <fieldset className={styles.fieldset}>
       <legend>Simulated payment</legend>
-      <label>
+      <label className={styles.fieldRow}>
         Plan{' '}
-        <select aria-label="Plan">
+        <select aria-label="Plan" className="ac-select" style={{ padding: '0 10px' }}>
           <option>Premium · 30 days · No charge</option>
         </select>
       </label>
-      <label>
+      <label className={styles.fieldRow}>
         Test card{' '}
-        <select value={cardIndex} onChange={(e) => onSelect(Number(e.target.value))}>
+        <select
+          className="ac-select"
+          style={{ padding: '0 10px' }}
+          value={cardIndex}
+          onChange={(e) => onSelect(Number(e.target.value))}
+        >
           {cards.map((c, i) => (
             <option key={c.number} value={i}>
               Demo card {i + 1}
@@ -32,18 +38,22 @@ export function SimulatedCheckout({
           ))}
         </select>
       </label>
-      <p>Choose a synthetic card. These demo details stay in your browser.</p>
-      <div>
-        Cardholder name <output>{card.holder}</output>
-      </div>
-      <div>
-        Card number <output>{card.number}</output>
-      </div>
-      <div>
-        Expiration date <output>{card.expires}</output>
-      </div>
-      <div>
-        CVV <output>{card.code}</output>
+      <p className={styles.checkoutCopy}>
+        Choose a synthetic card. These demo details stay in your browser.
+      </p>
+      <div className={styles.cardPreview}>
+        <div className={styles.cardField}>
+          Cardholder name <output>{card.holder}</output>
+        </div>
+        <div className={styles.cardField}>
+          Card number <output className="ac-tabular">{card.number}</output>
+        </div>
+        <div className={styles.cardField}>
+          Expiration date <output className="ac-tabular">{card.expires}</output>
+        </div>
+        <div className={styles.cardField}>
+          CVV <output className="ac-tabular">{card.code}</output>
+        </div>
       </div>
     </fieldset>
   );
@@ -51,24 +61,26 @@ export function SimulatedCheckout({
 
 export function ReceiptHistory({ receipts }: { receipts: Receipt[] }) {
   return (
-    <section aria-label="Transaction history">
+    <section aria-label="Transaction history" className={styles.receiptSection}>
       <h2>Transaction history</h2>
-      <p>
+      <p className={styles.receiptHint}>
         {receipts.length
           ? 'Latest 50 simulated checkouts. See current membership above for access.'
           : 'No simulated checkouts yet.'}
       </p>
       {receipts.map((r) => (
-        <details key={r.id} style={{ overflowWrap: 'anywhere' }}>
-          <summary>
+        <details key={r.id} className={styles.receiptItem}>
+          <summary className="ac-tabular">
             Premium receipt · {new Date(r.created_at).toLocaleString()} · {r.id.slice(0, 8)}
           </summary>
-          <p>Simulated payment completed · No charge</p>
-          <p>Receipt {r.id}</p>
-          <p>
-            30 days added. Expiry at checkout{' '}
-            <time dateTime={r.premium_until}>{new Date(r.premium_until).toLocaleString()}</time>
-          </p>
+          <div className={styles.receiptDetails}>
+            <p>Simulated payment completed · No charge</p>
+            <p style={{ fontFamily: 'var(--font-mono)' }}>Receipt {r.id}</p>
+            <p>
+              30 days added. Expiry at checkout{' '}
+              <time dateTime={r.premium_until}>{new Date(r.premium_until).toLocaleString()}</time>
+            </p>
+          </div>
         </details>
       ))}
     </section>

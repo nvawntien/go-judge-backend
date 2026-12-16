@@ -22,15 +22,17 @@ function ConnectionsSession({ username }: { username: string }) {
   const other = user && token && user.username !== username;
   return (
     <section className="ac-profile-panel" aria-label="Connections">
-      {other && (
-        <FollowButton
-          key={JSON.stringify([username, user.id])}
-          username={username}
-          token={token}
-          onChange={() => refresh((n) => n + 1)}
-        />
-      )}
-      <ConnectionLists key={username} username={username} revision={revision} />
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+        {other && (
+          <FollowButton
+            key={JSON.stringify([username, user.id])}
+            username={username}
+            token={token}
+            onChange={() => refresh((n) => n + 1)}
+          />
+        )}
+        <ConnectionLists key={username} username={username} revision={revision} />
+      </div>
     </section>
   );
 }
@@ -93,14 +95,14 @@ function FollowButton({
 
   if (failed)
     return (
-      <button type="button" onClick={() => retry((n) => n + 1)}>
+      <button type="button" className="ac-button ac-button-secondary ac-button-sm" onClick={() => retry((n) => n + 1)}>
         Check follow status again
       </button>
     );
   return (
     <button
       type="button"
-      className="ac-profile-action-link"
+      className={state?.following ? 'ac-profile-action-link' : 'ac-profile-action-primary'}
       disabled={pending || !state}
       onClick={change}
     >
@@ -165,26 +167,43 @@ function Handles({ username, direction }: { username: string; direction: Directi
   }, [username, direction, after, attempt]);
 
   return (
-    <div aria-live="polite">
-      <ul>
-        {names.map((name) => (
-          <li key={name}>
-            <Link href={'/u/' + encodeURIComponent(name)}>{name}</Link>
-          </li>
-        ))}
-      </ul>
+    <div aria-live="polite" style={{ width: '100%', marginTop: 12 }}>
+      {names.length > 0 && (
+        <ul
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 8,
+            margin: '0 0 10px',
+            padding: 0,
+            listStyle: 'none',
+          }}
+        >
+          {names.map((name) => (
+            <li key={name}>
+              <Link
+                href={'/u/' + encodeURIComponent(name)}
+                className="ac-profile-action-link"
+                style={{ minHeight: 32, padding: '0 11px', fontFamily: 'var(--font-mono)', fontSize: 12 }}
+              >
+                @{name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {loading ? (
-        <p>Loading connections…</p>
+        <p className="ac-profile-empty-copy">Loading connections…</p>
       ) : failed ? (
-        <button type="button" onClick={() => retry((n) => n + 1)}>
+        <button type="button" className="ac-button ac-button-secondary ac-button-sm" onClick={() => retry((n) => n + 1)}>
           Retry connections
         </button>
       ) : next ? (
-        <button type="button" onClick={() => setAfter(next)}>
+        <button type="button" className="ac-button ac-button-secondary ac-button-sm" onClick={() => setAfter(next)}>
           Show more
         </button>
       ) : (
-        !names.length && <p>No visible connections yet.</p>
+        !names.length && <p className="ac-profile-empty-copy">No visible connections yet.</p>
       )}
     </div>
   );
