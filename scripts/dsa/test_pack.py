@@ -46,6 +46,17 @@ class ContentPack(unittest.TestCase):
         with self.assertRaises(ValueError):
             pack.taxonomy(api, tags, self.book, True, 77)
 
+    def test_supplemental_batch_is_pinned_and_dsa_only(self):
+        tags, existing = pack.validate()
+        for name in ("../work-range", "reserve1", "work-os-code", "unknown"):
+            with self.assertRaises(ValueError):
+                pack.supplemental(self.root, name, tags, existing)
+        folder = self.root / "work-range"
+        folder.mkdir()
+        (folder / "rows.json").write_text("[]")
+        with self.assertRaisesRegex(ValueError, "hash mismatch"):
+            pack.supplemental(self.root, folder.name, tags, existing)
+
     def test_pairs(self):
         for filenames in (["1.in"], ["1.in", "2.out"], ["../1.in", "1.out"], ["1.in", "1.out"]):
             buf = io.BytesIO()
@@ -135,3 +146,42 @@ class ContentPack(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "verified Judge receipt"):
                 pack.publish_staff(call, {key: row}, self.book, pack.reviewed_catalog(), local)
             call.assert_not_called()
+
+    def test_quiz_binding_requires_exact_learner_projection(self):
+        item = dict(question="Synthetic", options=["a","b","c","d"], track="dsa")
+        row = proposals.commands(self.book, "quiz/check", item, ["quiz_id", "revision_id"])
+        row["submitted"] = True
+        current = dict(item, **row["ids"])
+        self.assertIsNone(proposals.verified_quiz(Mock(return_value=None), row, item))
+        self.assertEqual(proposals.verified_quiz(Mock(return_value=current), row, item), current["quiz_id"])
+        for change in (dict(revision_id="other"), dict(correct_option=1), dict(track="beyond-leetcode")):
+            with self.assertRaises(ValueError):
+                proposals.verified_quiz(Mock(return_value=dict(current, **change)), row, item)
+
+    def test_transient_read_retry_never_repeats_mutation(self):
+        c = object.__new__(pack.Client)
+        c.local = True
+        c.base = "http://127.0.0.1"
+        c.session = Mock()
+        success = Mock(status_code=200)
+        success.json.return_value = {"data": "ok"}
+        with unittest.mock.patch("pack.time.sleep"):
+            c.session.request.side_effect = [Mock(status_code=502), success, Mock(status_code=503), success]
+            self.assertEqual(c.call("GET", "/test"), "ok")
+            with self.assertRaises(RuntimeError):
+                c.call("POST", "/test")
+            self.assertEqual(c.session.request.call_count, 3)
+
+    def test_bundle_is_repeatable_and_rejects_ledger_and_drift(self):
+        import bundle
+        d = self.root
+        (d / "topic.md").write_bytes(b"original")
+        files = {"topic.md": pack.digest(b"original")}
+        first = bundle.build(d, d/"one.tar", files)
+        self.assertEqual(bundle.build(d, d/"two.tar", files), first)
+        self.assertEqual(bundle.verify(d/"two.tar", first), 1)
+        for key in ("ledger.json", "local/profile.json", ".env", "../key.json", "/key.json"):
+            with self.assertRaises(ValueError):
+                bundle.build(d, d/"unsafe.tar", {key: "x"})
+        with self.assertRaises(ValueError):
+            bundle.verify(d/"two.tar", "wrong")

@@ -136,14 +136,24 @@ class Client:
                 and ((target == "local" and url.scheme == "http" and url.hostname == "127.0.0.1")
                      or (target == "staging" and url.scheme == "https" and url.netloc == "staging.astracode.app")),
                 "target mismatch")
+        self.local = target == "local"
         self.session = requests.Session()
         self.session.trust_env = False
         self.call("POST", "/auth/login", profile["login"])
 
     def call(self, method, path, body=None, expected=(200, 201), **kw):
-        time.sleep(0.5)
-        r = self.session.request(method, self.base + "/api/v1" + path, json=body, timeout=30,
-                                 allow_redirects=False, **kw)
+        # Reads may retry transient gateway errors. A mutation always runs once.
+        for attempt in range(3):
+            time.sleep((0.08 if self.local else 0.5) if not attempt else 2 ** attempt)
+            try:
+                r = self.session.request(method, self.base + "/api/v1" + path, json=body, timeout=30,
+                                         allow_redirects=False, **kw)
+            except (requests.Timeout, requests.ConnectionError):
+                if method != "GET" or attempt == 2:
+                    raise
+                continue
+            if method != "GET" or r.status_code not in (502, 503, 504):
+                break
         if r.status_code not in expected:
             raise RuntimeError(f"{method} {path} HTTP {r.status_code}")
         return r.json()["data"] if r.status_code != 404 else None
@@ -281,7 +291,36 @@ def judge(call, rows, ledger, folder, submit):
 
 
 
-def verify_local(folder, rows, tags):
+def supplemental(folder, name, tags, existing):
+    batches = json.loads((PACK / "batches.json").read_bytes())
+    require(name in batches and re.fullmatch(r"work-[a-z0-9-]+", name), "unknown or reserved batch")
+    meta = batches[name]
+    require(meta["track"] == "dsa", "DSA staff batch required")
+    path = folder / name
+    require(path.resolve() == path, "batch path drift")
+    data = (path / "rows.json").read_bytes()
+    require(digest(data) == meta["sha256"], "batch hash mismatch")
+    rows = index(json.loads(data), "key")
+    require(len(rows) == meta["count"] and 1 <= len(rows) <= 20
+            and existing.keys().isdisjoint(rows), "batch size or key collision")
+    total = 0
+    for k, row in rows.items():
+        body = row["body"]
+        require(body["track"] == "dsa" and body["difficulty"] in ("easy", "medium", "hard")
+                and re.sub("[^a-z0-9]+", "-", body["title"].lower()).strip("-") == k
+                and 2 <= len(set(row["tags"])) == len(row["tags"]) <= 5
+                and set(row["tags"]) <= tags.keys() and body["examples"] and body["constraints"]
+                and all(body[x].strip() for x in ("description", "input_format", "output_format")), k)
+        archive = (path / k / "tests.zip").read_bytes()
+        require(digest(archive) == row["tests_sha256"]
+                and digest((path / k / "solution.cpp").read_bytes()) == row["reference_sha256"],
+                "batch artifacts changed")
+        total += package(archive)
+    require(total == meta["cases"], "batch testcase count drift")
+    return rows, meta["sha256"]
+
+
+def verify_local(folder, rows, tags, artifacts=None):
     require(folder.stat().st_mode & 0o077 == 0 and not folder.is_relative_to(ROOT),
             "private local proof directory required")
     profile = json.loads((folder / "profile.json").read_text())
@@ -291,8 +330,8 @@ def verify_local(folder, rows, tags):
         require(isolated_practice(book.data["target"]), "unknown local Judge fixture")
         needed = {t: tags[t] for row in rows.values() for t in row["tags"]}
         actual = taxonomy(local.call, needed, book, False, 0)
-        drafts(local.call, rows, actual, book, folder.parent, False)
-        judge(local.call, rows, book, folder.parent, False)
+        drafts(local.call, rows, actual, book, artifacts or folder.parent, False)
+        judge(local.call, rows, book, artifacts or folder.parent, False)
         return {k: digest(row) for k, row in rows.items()
                 if book.rows["problem/"+k]["digest"] == digest(row)
                 and book.rows["tests/"+k]["digest"] == row["tests_sha256"]}
@@ -307,8 +346,9 @@ def reviewed_catalog():
     return pointers.pop()
 
 
-def publish_staff(call, rows, ledger, reviewed, local=None):
-    require(reviewed_catalog() == reviewed, "review digest mismatch")
+def publish_staff(call, rows, ledger, reviewed, local=None, batch=None):
+    expected = reviewed_catalog() if batch is None else batch
+    require(expected == reviewed, "review digest mismatch")
     for key, row in rows.items():
         require(not any(t.startswith("company-") for t in row["tags"]), "interview workflow required")
         proof = ledger.rows.get("judge/"+key, {}).get("proof")
@@ -336,12 +376,13 @@ def publish_staff(call, rows, ledger, reviewed, local=None):
 if __name__ == "__main__":
     os.umask(0o077)
     p = argparse.ArgumentParser()
-    p.add_argument("action", choices=["validate", "plan", "tags", "drafts", "judge", "publish-staff", "design", "quizzes", "roadmap-plan", "roadmap-draft", "roadmap-publish"])
+    p.add_argument("action", choices=["validate", "plan", "tags", "drafts", "judge", "publish-staff", "design", "design-plan", "quizzes", "roadmap-plan", "roadmap-draft", "roadmap-publish"])
     p.add_argument("--target", required=True, choices=["local", "staging"])
     p.add_argument("--private", type=Path, required=True)
     p.add_argument("--limit", type=int, choices=range(1, 21), default=10)
     p.add_argument("--reviewed-sha256")
     p.add_argument("--verified-local", type=Path)
+    p.add_argument("--batch")
     p.add_argument("--only", nargs="+", help="Exact exercise slugs in this batch")
     p.add_argument("--prior-sha256")
     args = p.parse_args()
@@ -350,6 +391,13 @@ if __name__ == "__main__":
     folder = args.private.resolve()
     require(not folder.is_relative_to(ROOT) and folder.stat().st_mode & 0o077 == 0, "private directory required")
     tags, problems = validate(folder.parent)
+    artifacts = folder.parent
+    batch = None
+    if args.batch:
+        require(args.action in ("plan", "drafts", "judge", "publish-staff", "validate"),
+                "batch unsupported for action")
+        problems, batch = supplemental(artifacts, args.batch, tags, problems)
+        artifacts = artifacts / args.batch
     if args.only:
         require(args.action in ("plan", "drafts", "judge", "publish-staff")
                 and len(set(args.only)) == len(args.only) <= args.limit
@@ -358,12 +406,15 @@ if __name__ == "__main__":
     if args.action in ("drafts", "judge", "publish-staff"):
         require(len(problems) <= args.limit, "use --only for a bounded batch")
     if args.action == "validate":
+        from coursework import summarize
+        require(summarize(folder.parent) == json.loads((PACK / "programs.json").read_bytes()),
+                "protected coursework drift")
         for name in ("design", "os"):
             stub = json.loads((PACK / (name + ".json")).read_bytes())
             expected = stub.pop("protected_sha256")
             require(match(protected(folder.parent, name, expected), stub), name + " metadata drift")
         for key, row in problems.items():
-            files = folder.parent / key
+            files = artifacts / key
             data = (files / "tests.zip").read_bytes()
             require(package(data) and digest(data) == row["tests_sha256"]
                     and digest((files / "solution.cpp").read_bytes()) == row["reference_sha256"],
@@ -377,28 +428,31 @@ if __name__ == "__main__":
             from edition import deliver
             deliver(call, problems, ledger, args.action, args.prior_sha256, args.reviewed_sha256)
             raise SystemExit(0)
-        if args.action in ("design", "quizzes"):
+        if args.action in ("design", "design-plan", "quizzes"):
             from proposals import design, quizzes
-            (design if args.action == "design" else quizzes)(call, ledger, folder.parent)
+            if args.action == "quizzes":
+                quizzes(call, ledger, folder.parent)
+            else:
+                design(call, ledger, folder.parent, args.limit, args.action == "design-plan")
             raise SystemExit(0)
         if args.action == "publish-staff":
-            require(args.reviewed_sha256 == reviewed_catalog(), "review mismatch")
+            require(args.reviewed_sha256 == (batch or reviewed_catalog()), "review mismatch")
             require(problems and all("problem/"+k in ledger.rows for k in problems), "missing draft")
         actual = taxonomy(call, tags, ledger, args.action == "tags", args.limit)
         if args.action != "tags":
-            drafts(call, problems, actual, ledger, folder.parent, args.action == "drafts")
+            drafts(call, problems, actual, ledger, artifacts, args.action == "drafts")
         if args.action == "judge":
-            judge(call, problems, ledger, folder.parent, True)
+            judge(call, problems, ledger, artifacts, True)
         if args.action == "publish-staff":
             pending = {k: r for k, r in problems.items() if "judge/"+k not in ledger.rows}
             require(not pending or (args.target == "staging" and args.verified_local
                                     and args.verified_local.resolve().parent == folder.parent
                                     and all(r["body"]["track"] == "dsa" for r in pending.values())),
                     "target Judge proof or isolated local DSA proof required")
-            local = verify_local(args.verified_local.resolve(), pending, tags) if pending else {}
+            local = verify_local(args.verified_local.resolve(), pending, tags, artifacts) if pending else {}
             require(local.keys() == pending.keys(), "incomplete proof")
-            judge(call, {k: r for k, r in problems.items() if k not in pending}, ledger, folder.parent, False)
+            judge(call, {k: r for k, r in problems.items() if k not in pending}, ledger, artifacts, False)
             for k, row in problems.items():
-                publish_staff(call, {k: row}, ledger, args.reviewed_sha256, local)
+                publish_staff(call, {k: row}, ledger, args.reviewed_sha256, local, batch)
                 if k in pending:
-                    judge(call, {k: row}, ledger, folder.parent, True)
+                    judge(call, {k: row}, ledger, artifacts, True)

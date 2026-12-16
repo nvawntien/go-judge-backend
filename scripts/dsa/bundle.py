@@ -1,0 +1,74 @@
+"""Build and verify a portable protected snapshot from an explicit file inventory."""
+import argparse
+import io
+import json
+import os
+import tarfile
+from pathlib import Path, PurePosixPath
+
+from pack import ROOT, digest, require
+
+
+def name_ok(name):
+    path = PurePosixPath(name)
+    return (not path.is_absolute() and str(path) == name and ".." not in path.parts
+            and not any(s.startswith(".") for s in path.parts)
+            and path.name not in {"profile.json", "ledger.json", "classified.json", "accounts.json"}
+            and path.suffix in {".py", ".cpp", ".json", ".md", ".zip", ".txt"})
+
+
+def verify(path, expected):
+    require(digest(path.read_bytes()) == expected, "outer digest mismatch")
+    with tarfile.open(path, "r:") as archive:
+        members = archive.getmembers()
+        require(members and members[0].name == "SHA256SUMS" and all(
+            m.isreg() and m.mode == 0o600 for m in members), "unexpected member")
+        checks = json.loads(archive.extractfile(members[0]).read())
+        require(checks and sorted(checks) == [m.name for m in members[1:]], "inventory mismatch")
+        for m in members[1:]:
+            require(name_ok(m.name) and digest(archive.extractfile(m).read()) == checks[m.name],
+                    "unsafe or changed member")
+        return len(checks)
+
+
+def build(folder, target, files):
+    require(not folder.is_relative_to(ROOT) and not target.is_relative_to(ROOT)
+            and all(d.stat().st_mode & 0o077 == 0 for d in (folder, target.parent)),
+            "use private directories outside the checkout")
+    require(files and all(name_ok(n) and (folder/n).resolve() == folder/n for n in files),
+            "invalid inventory")
+    tmp = target.with_suffix(".partial")
+    with tmp.open("xb") as raw:
+        os.fchmod(raw.fileno(), 0o600)
+        with tarfile.open(fileobj=raw, mode="w") as archive:
+            for name in ["SHA256SUMS"] + sorted(files):
+                if name == "SHA256SUMS":
+                    data = json.dumps(files, sort_keys=True).encode()
+                else:
+                    data = (folder/name).read_bytes()
+                    require(digest(data) == files[name], "changed input " + name)
+                info = tarfile.TarInfo(name)
+                info.size, info.mode = len(data), 0o600
+                archive.addfile(info, io.BytesIO(data))
+        raw.flush()
+        os.fsync(raw.fileno())
+    checksum = digest(tmp.read_bytes())
+    verify(tmp, checksum)
+    os.link(tmp, target)
+    tmp.unlink()
+    return checksum
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    p = argparse.ArgumentParser()
+    p.add_argument("archive", type=Path)
+    options = p.add_mutually_exclusive_group(required=True)
+    options.add_argument("--inventory", type=Path)
+    options.add_argument("--verify")
+    args = p.parse_args()
+    if args.verify:
+        print("verified files", verify(args.archive, args.verify))
+    else:
+        print(build(args.inventory.resolve().parent, args.archive.resolve(),
+                    json.loads(args.inventory.read_bytes())))

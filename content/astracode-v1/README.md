@@ -1,30 +1,35 @@
-# AstraCode content 1.0 candidate 3
+# AstraCode content 1.0 candidate 4
 
-This is a partial catalog for the application revision pinned in [manifest.json](manifest.json). Production remains on hold. The manifest hashes files as raw bytes and individual JSON records with the canonical encoding in [pack.py](../../scripts/dsa/pack.py). Content is first-party unless marked as an external link. The linked sites retain their respective rights. We distribute no copies of their exercises, lectures or datasets.
+This candidate is incomplete. Production remains on hold. The [manifest](manifest.json) hashes raw files and canonical JSON records. [Source decisions](SOURCES.md) cover adaptations and external links. [Batches](batches.json) contains aggregate counts and private definition hashes. The 48 reserved tasks are excluded from both practice totals.
 
-## Staging on 2026-12-16
+## Work queue and verified staging baseline, 2026-12-16
 
-| Inventory | Authored or selected | Validated | Judge AC | Independent review | S2 imported | S2 published |
-|---|---:|---:|---:|---|---:|---:|
-| Tags | 77 | 77 | n/a | Taxonomy reconciliation | 77 | 77 |
-| DSA exercises | 12 | 12 | 12 | 12 | 12 | 12 |
-| Operating Systems exercises | 1 | 1 | 1 | 1 | 1 | 1 |
-| DSA nodes | 52 | 52 | n/a | Source reviewed | 0 | 0 |
-| Quiz drafts | 13 | 13 structural | n/a | 3 awaiting moderation | 3 | 0 |
-| Design challenges | 1 | 1 | n/a | Source reviewed, moderation pending | 1 | 0 |
+| Inventory | Authored | S2 published | Next gate |
+|---|---:|---:|---|
+| Tags | 77 | 77 | Preserve unrelated tags |
+| DSA coding | 250 | 51 | Finish local Judge verification, then bounded staging batches |
+| Beyond coding | 80 | 1 | Eligible author and interview moderation where applicable |
+| Reserved contest packs | 12 | 0 | Keep offline |
+| DSA nodes | 52 | 0 | Confirm classified quizzes before any draft |
+| Beyond nodes | 48 | 0 | Four courses with 12 readings each |
+| System design readings | 12 | 0 | Resolve dependencies and target representation |
+| Quizzes | 200 | 0 | Three submitted, independent decisions required |
+| Design challenges | 24 | 0 | One submitted, independent decisions required |
+| Link attachments | 329 | – | 270 distinct destinations, 25 video IDs. Metadata checks do not establish playback |
 
-- [x] Check 62 unchanged seed definitions and 15 additions. Preserve unrelated tags.
-- [x] Match 13 staff catalog exercises against real Judge results locally and on staging. The reviewed full catalog SHA-256 is `ed91ceb4a069ddf360f46d2259ba7c89fa7f044f9146e86693e7477fd72b6d55`. Two draft archives were revised and rechecked after independent review. S2 passed 390 of 390 cases. Repeating the plan and receipt check found the initial ten items unchanged.
-- [x] Verify [search and filters](https://staging.astracode.app/problems), [statement navigation](https://staging.astracode.app/problems/neighbor-ticket-pairs) and guest denial for the Premium exercise in Chromium.
-- [x] Resolve thirteen DSA activities on S2 by slug. Covered nodes are contracts, growth, invariant, arrays, strings, prefix, sets, maps, ends, window, stack, unique and queue. Quiet Gallery Walk applies sliding windows to a variable-length interval. The edition assigns it to unique. Queue uses the existing FIFO component.
-- [ ] Keep the entire DSA roadmap absent on S2 until all 52 nodes have verified practice. The other 39 are unbound. No partial draft, placeholder IDs or preview routes. Existing node content and requirements are immutable even in a draft.
-- [ ] Obtain independent in-app decisions for growth, prefix, maps and The Overnight Exhibit. Confirm quiz classification with the Problem owner before credit-bearing use. The OS reading awaits approved practice. Complete the other systems topics, design path and assessments.
-- [ ] Reach 250 public DSA exercises, 80 systems exercises, 24 designs, 200 quizzes, 300 attachments and 12 separate reserved contest sets. This candidate contains 148 attachments to 106 distinct URLs including 15 YouTube lecture IDs. Metadata checks do not prove playback or captions. No new contest sets are included.
-- [ ] Verify learner progress, XP, grading and notifications on the published paths.
+- [x] Reconcile 62 existing tag definitions and 15 additions. Check 100 easy, 110 medium and 40 hard DSA definitions. Verify 378 solution and archive hashes and 12,400 testcase pairs including reserved tasks. Structural checks do not imply Judge acceptance.
+- [x] Verify 51 DSA and one OS staff exercise on S2, 1,479 cases accepted. Full primary catalog SHA-256 is `001aee5bcb343584350bcd71defacaec64404f6f0712d3aca84c2106a4f01e97`. Resolve all 52 DSA coding bindings including the existing FIFO component.
+- [x] Verify initial [search and filters](https://staging.astracode.app/problems), [statement navigation](https://staging.astracode.app/problems/neighbor-ticket-pairs) and guest denial for the Premium exercise in Chromium.
+- [ ] Confirm Learning history recovery and both applications healthy before further staging imports.
+- [ ] Reconcile every local and target Judge receipt. Keep three quiz proposals and The Overnight Exhibit pending independent moderation. Confirm quiz difficulty classification before binding. Never approve author submissions.
+- [ ] Import complete approved paths, verify guest and learner access, XP, progress, grading, notifications and staff tools. Restore the same protected archive into a clean environment and verify repeat imports.
+- [ ] Transfer to approved private durable storage and verify by digest. Keep production disabled.
 
 ## Operator handoff
 
-Keep the protected bundle outside Git in an owner-only directory. The local candidate is under `~/.local/share/astracode/content-v1/candidate-3`. Its SHA256SUMS digest is `3e88b366154e72c33747b12cf799df0cc72733f6817e9d1d7d7a4be65024a39c`. A durable protected release upload and production approval are pending. The bundle excludes target profiles, receipts and learner state. Check the digest and run `sha256sum -c SHA256SUMS` inside a private working copy. Use the packaged files directly. Run authoring generators only in a disposable separate copy.
+Keep all protected files outside the public checkout. Build in a private directory with an explicit reviewed file allowlist using `python3 -B scripts/dsa/bundle.py ARCHIVE --inventory INVENTORY`. Check the independently recorded digest with `python3 -B scripts/dsa/bundle.py ARCHIVE --verify SHA256` before extraction into a new private directory. Exclude target credentials, raw ledgers and learner data. Use packaged bytes directly. Regenerate only in a disposable copy.
+
+For supplemental DSA practice, supply `--batch NAME` from batches.json. Validate the full batch before selecting a subset. Use its exact rows SHA-256 for publication after review. Reserved and Beyond batches are rejected by this staff import path.
 
 Place each environment's own private profile.json inside a separate mode 0700 subdirectory of the working copy. It supplies target, origin and login for authorized staff. Never copy credentials or ledgers between environments. Use Python 3 with requests. From repository root, set TARGET to local or staging and PRIVATE to that profile directory.
 

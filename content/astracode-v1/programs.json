@@ -1,0 +1,3014 @@
+{
+  "programs": {
+    "os-fairness": {
+      "course": "os",
+      "prerequisites": [],
+      "sha256": "5d2a07b3048cb07c01b9e70e561714cfaa179da10029491e117c88aad6f47a97",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf",
+        "https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_CPU_Scheduling.html",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf"
+      ],
+      "status": "unbound"
+    },
+    "os-kernel": {
+      "course": "os",
+      "prerequisites": [
+        "os-fairness"
+      ],
+      "sha256": "bd52940f6c607e97cd999483582a1344848fc7c519cd5af6503840dbdd5f1b97",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf"
+      ],
+      "status": "unbound"
+    },
+    "os-threads": {
+      "course": "os",
+      "prerequisites": [
+        "os-kernel"
+      ],
+      "sha256": "4c5dc182daed9e67f5bf820381832eab0528e57b6df126f09750efca14b9528e",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-api.pdf",
+        "https://man7.org/linux/man-pages/man7/pthreads.7.html"
+      ],
+      "status": "unbound"
+    },
+    "os-lifecycle": {
+      "course": "os",
+      "prerequisites": [
+        "os-threads"
+      ],
+      "sha256": "0023ba5a81a808936ed3132132f820e6bb49305d61f3401c0ac650267d9beced",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf",
+        "https://man7.org/linux/man-pages/man2/fork.2.html",
+        "https://man7.org/linux/man-pages/man2/wait.2.html"
+      ],
+      "status": "unbound"
+    },
+    "os-sync": {
+      "course": "os",
+      "prerequisites": [
+        "os-threads"
+      ],
+      "sha256": "13b7a0932b41bb279336569b44dc6c023b5591b0b57455a76b4268d4f00f05e4",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf"
+      ],
+      "status": "unbound"
+    },
+    "os-deadlock": {
+      "course": "os",
+      "prerequisites": [
+        "os-sync",
+        "os-lifecycle"
+      ],
+      "sha256": "4e2cc0c26ecc09503e166efb4769fc740e4038d3479895dd2d7b79892589239c",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf"
+      ],
+      "status": "unbound"
+    },
+    "os-translation": {
+      "course": "os",
+      "prerequisites": [
+        "os-kernel"
+      ],
+      "sha256": "6fd22efeb207f95127cc1fc04ddaa98ba609237f0a4b1d1cc2622b798b6990f3",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
+      ],
+      "status": "unbound"
+    },
+    "os-eviction": {
+      "course": "os",
+      "prerequisites": [
+        "os-translation"
+      ],
+      "sha256": "7e3dc8ac9daf078f4cf0c3d72f528ea15d45f05886f3734b8ba1c973c062291e",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
+      ],
+      "status": "unbound"
+    },
+    "os-allocator": {
+      "course": "os",
+      "prerequisites": [
+        "os-translation"
+      ],
+      "sha256": "cbfd0a31f528d25564811a205165e9b1a6509b61fb259d175112f5976fb09e52",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-api.pdf",
+        "https://man7.org/linux/man-pages/man3/malloc.3.html"
+      ],
+      "status": "unbound"
+    },
+    "os-files": {
+      "course": "os",
+      "prerequisites": [
+        "os-allocator"
+      ],
+      "sha256": "b2eb5a872b4238c883206c4f647c5a21cdcdcdc78bf2e2cf9c3ee8c6b7279726",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf"
+      ],
+      "status": "unbound"
+    },
+    "os-buffering": {
+      "course": "os",
+      "prerequisites": [
+        "os-files",
+        "os-sync"
+      ],
+      "sha256": "0fd2c7771f32ed2d1dea3b175f6a160d95634c38c39c1b90e3a794f106c35700",
+      "resources": [
+        "https://man7.org/linux/man-pages/man2/read.2.html",
+        "https://man7.org/linux/man-pages/man2/write.2.html",
+        "https://man7.org/linux/man-pages/man7/pipe.7.html"
+      ],
+      "status": "unbound"
+    },
+    "os-pipeline": {
+      "course": "os",
+      "prerequisites": [
+        "os-buffering",
+        "os-eviction",
+        "os-deadlock"
+      ],
+      "sha256": "92dd990003525ba824270f029b07de623b0cc41d26a44bb91e6407228b10d6c4",
+      "resources": [
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf",
+        "https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf",
+        "https://man7.org/linux/man-pages/man2/fsync.2.html"
+      ],
+      "status": "unbound"
+    },
+    "net-layers": {
+      "course": "networking",
+      "prerequisites": [],
+      "sha256": "8076c44b9e75117c34a63c1d948195fd90f7d65932eea6319370629af2fc7989",
+      "resources": [
+        "https://datatracker.ietf.org/doc/html/rfc1122",
+        "https://cs144.github.io/handouts/week-3-packet-switching-a.pdf",
+        "https://datatracker.ietf.org/doc/html/rfc768"
+      ],
+      "status": "unbound"
+    },
+    "net-frames": {
+      "course": "networking",
+      "prerequisites": [
+        "net-layers"
+      ],
+      "sha256": "7fa077821ee0ced610b0def7e82c261cee43a5af081a04042530b638dd4fa8ff",
+      "resources": [
+        "https://datatracker.ietf.org/doc/html/rfc894",
+        "https://datatracker.ietf.org/doc/html/rfc826",
+        "https://datatracker.ietf.org/doc/html/rfc2464"
+      ],
+      "status": "unbound"
+    },
+    "net-addresses": {
+      "course": "networking",
+      "prerequisites": [
+        "net-layers"
+      ],
+      "sha256": "b437c0f569613eb87e3839e1ad71107f90a2f9b30e22dd8e448361d3011b8e77",
+      "resources": [
+        "https://datatracker.ietf.org/doc/html/rfc791",
+        "https://datatracker.ietf.org/doc/html/rfc1918",
+        "https://datatracker.ietf.org/doc/html/rfc8200"
+      ],
+      "status": "unbound"
+    },
+    "net-cidr": {
+      "course": "networking",
+      "prerequisites": [
+        "net-addresses"
+      ],
+      "sha256": "b96b423fad999683d4231549e0bd5b70d3d63aac73b6f2f57d172ae78878768c",
+      "resources": [
+        "https://datatracker.ietf.org/doc/html/rfc4632",
+        "https://datatracker.ietf.org/doc/html/rfc3021",
+        "https://datatracker.ietf.org/doc/html/rfc1812"
+      ],
+      "status": "unbound"
+    },
+    "net-routing": {
+      "course": "networking",
+      "prerequisites": [
+        "net-cidr",
+        "net-frames"
+      ],
+      "sha256": "fcb2073cb47f6d9a9bbb8a69fa0b168879af6f4684c0efca856067adf6b84e47",
+      "resources": [
+        "https://datatracker.ietf.org/doc/html/rfc1812",
+        "https://datatracker.ietf.org/doc/html/rfc2453",
+        "https://datatracker.ietf.org/doc/html/rfc4271"
+      ],
+      "status": "unbound"
+    },
+    "net-stream": {
+      "course": "networking",
+      "prerequisites": [
+        "net-layers"
+      ],
+      "sha256": "cd33e12a08587d1ad301a68e7dda12180c630e91e5d70975d33abf4905900c6b",
+      "resources": [
+        "https://www.rfc-editor.org/rfc/rfc9293.html",
+        "https://cs144.github.io/handouts/week-2-tcp.pdf",
+        "https://man7.org/linux/man-pages/man7/tcp.7.html"
+      ],
+      "status": "unbound"
+    },
+    "net-reliability": {
+      "course": "networking",
+      "prerequisites": [
+        "net-stream"
+      ],
+      "sha256": "26f61972e24b3ff48573ab34dceb292ad0539daf5b7e45ab1ed36e5bcf6f919f",
+      "resources": [
+        "https://cs144.github.io/handouts/week-1-reliability.pdf",
+        "https://datatracker.ietf.org/doc/html/rfc6298",
+        "https://datatracker.ietf.org/doc/html/rfc2018"
+      ],
+      "status": "unbound"
+    },
+    "net-window": {
+      "course": "networking",
+      "prerequisites": [
+        "net-reliability"
+      ],
+      "sha256": "5331ff6c83f740133b9fb64a69b03fed1c1e7a57faed3baa383510f127e74f73",
+      "resources": [
+        "https://datatracker.ietf.org/doc/html/rfc5681",
+        "https://datatracker.ietf.org/doc/html/rfc7323",
+        "https://cs144.github.io/handouts/week-4-how_congestion_control.pdf"
+      ],
+      "status": "unbound"
+    },
+    "net-dns": {
+      "course": "networking",
+      "prerequisites": [
+        "net-addresses"
+      ],
+      "sha256": "0a03e7314bb21fa257458d07bb5173f242e3d35bbc2539b56d068eb2c457dc1b",
+      "resources": [
+        "https://datatracker.ietf.org/doc/html/rfc1034",
+        "https://datatracker.ietf.org/doc/html/rfc1035",
+        "https://datatracker.ietf.org/doc/html/rfc2308"
+      ],
+      "status": "unbound"
+    },
+    "net-http": {
+      "course": "networking",
+      "prerequisites": [
+        "net-dns",
+        "net-stream"
+      ],
+      "sha256": "7b83408a28e6e3583bb00a76e3720c37a932d63bceda844ac8c6199c53d24de8",
+      "resources": [
+        "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "https://www.rfc-editor.org/rfc/rfc9112.html"
+      ],
+      "status": "unbound"
+    },
+    "net-tls": {
+      "course": "networking",
+      "prerequisites": [
+        "net-dns"
+      ],
+      "sha256": "e4711598cf1551b5ff7a7621b594c48757f41353fa2ea49fe7128e0e641685fe",
+      "resources": [
+        "https://datatracker.ietf.org/doc/html/rfc8446",
+        "https://www.rfc-editor.org/rfc/rfc9525.html",
+        "https://datatracker.ietf.org/doc/html/rfc7301"
+      ],
+      "status": "unbound"
+    },
+    "net-delivery": {
+      "course": "networking",
+      "prerequisites": [
+        "net-routing",
+        "net-window",
+        "net-http",
+        "net-tls"
+      ],
+      "sha256": "9fcbd958e42f5bc8e377aa5d5136c295111552e5a8e2a9f7035a09973ec1041a",
+      "resources": [
+        "https://www.rfc-editor.org/rfc/rfc9000.html",
+        "https://www.rfc-editor.org/rfc/rfc9113.html",
+        "https://www.rfc-editor.org/rfc/rfc9114.html"
+      ],
+      "status": "unbound"
+    },
+    "arch-bits": {
+      "course": "architecture",
+      "prerequisites": [],
+      "sha256": "d4034d976dc30fc0b11143154b9c1f19bd85fbbaec8a403b9798e49b9c8191a1",
+      "resources": [
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c1/c1s1/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c1/c1s3/",
+        "https://www.youtube.com/watch?v=pUmMZqwzZ10",
+        "https://www.nand2tetris.org/project02"
+      ],
+      "status": "unbound"
+    },
+    "arch-signed": {
+      "course": "architecture",
+      "prerequisites": [
+        "arch-bits"
+      ],
+      "sha256": "2157ddfb932bd018e25022d9103e81c60fb131cc4705d121867024a1bb60f682",
+      "resources": [
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c1/c1s1/",
+        "https://www.nand2tetris.org/project02",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c9/c9s1/",
+        "https://www.youtube.com/watch?v=R0tFDXBZvKI"
+      ],
+      "status": "unbound"
+    },
+    "arch-logic": {
+      "course": "architecture",
+      "prerequisites": [
+        "arch-bits"
+      ],
+      "sha256": "6db932d1a882899f132c7f31556c2f76f60163cf6629f664bc1fddb9b51dbe1d",
+      "resources": [
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c4/c4s1/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c4/c4s3/",
+        "https://www.youtube.com/watch?v=1eIFnKOZ-oY",
+        "https://www.nand2tetris.org/project01"
+      ],
+      "status": "unbound"
+    },
+    "arch-registers": {
+      "course": "architecture",
+      "prerequisites": [
+        "arch-logic"
+      ],
+      "sha256": "f65088dcc2082952eaa6c6a55288d00d45936f1b6b5557b292ba24e6eb10e73a",
+      "resources": [
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c5/c5s1/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c5/c5s3/",
+        "https://www.youtube.com/watch?v=z3DEmSG8kPk",
+        "https://www.nand2tetris.org/project03"
+      ],
+      "status": "unbound"
+    },
+    "arch-isa": {
+      "course": "architecture",
+      "prerequisites": [
+        "arch-signed",
+        "arch-registers"
+      ],
+      "sha256": "f47b24661691dfd0311d1e47b12832fa8c6cfc95a918b9bc8fb2b5f0fd84245e",
+      "resources": [
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c9/c9s1/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c9/c9s3/",
+        "https://www.nand2tetris.org/project04",
+        "https://www.youtube.com/watch?v=j35fYO_ASeY"
+      ],
+      "status": "unbound"
+    },
+    "arch-cpu": {
+      "course": "architecture",
+      "prerequisites": [
+        "arch-isa"
+      ],
+      "sha256": "a1cea00ecbdf72dfe2006e173e9c85a1f081a84a18ac98dffc4b12439b85613d",
+      "resources": [
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c13/c13s1/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c13/c13s3/",
+        "https://www.nand2tetris.org/project05",
+        "https://www.youtube.com/watch?v=Um6UH_PRJ4k"
+      ],
+      "status": "unbound"
+    },
+    "arch-memory": {
+      "course": "architecture",
+      "prerequisites": [
+        "arch-cpu"
+      ],
+      "sha256": "27226e46432c65cf65c3a2d238c902c3fdf1a01b82125a9d0428f4de0ce46288",
+      "resources": [
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s1/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s3/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c16/c16s1/",
+        "https://www.youtube.com/watch?v=6OKvJRyeKUQ"
+      ],
+      "status": "unbound"
+    },
+    "arch-cache": {
+      "course": "architecture",
+      "prerequisites": [
+        "arch-memory"
+      ],
+      "sha256": "6b03336609eeaa16abff1ec4569d8a0c4c10aef2336c3a8552a20f562f9f222c",
+      "resources": [
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s1/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s2/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s3/"
+      ],
+      "status": "unbound"
+    },
+    "arch-pipeline": {
+      "course": "architecture",
+      "prerequisites": [
+        "arch-cpu"
+      ],
+      "sha256": "a3448ce4a87e17b876fe22b3cf4526bb88bc5cb433c0caeac42db855d60095d6",
+      "resources": [
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c15/c15s1/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c15/c15s3/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c7/c7s1/",
+        "https://www.youtube.com/watch?v=IE9cFQ9b33U"
+      ],
+      "status": "unbound"
+    },
+    "arch-speed": {
+      "course": "architecture",
+      "prerequisites": [
+        "arch-pipeline",
+        "arch-cache"
+      ],
+      "sha256": "3a3c3733bfbaccb5896d371fdeaff0889be64675cfda377ad328cf83941de938",
+      "resources": [
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c7/c7s1/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c7/c7s3/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c8/c8s1/",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c21/c21s1/",
+        "https://www.youtube.com/watch?v=3HIV4MnLGCw"
+      ],
+      "status": "unbound"
+    },
+    "lld-abstraction": {
+      "course": "lld",
+      "prerequisites": [],
+      "sha256": "efcda266378f61c1d288afbfbbcc919c01778db6cb6e4ee63a0058246eab783a",
+      "resources": [
+        "https://web.mit.edu/6.005/www/fa16/classes/06-specifications/",
+        "https://web.mit.edu/6.005/www/fa16/classes/07-designing-specs/",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Queue.html"
+      ],
+      "status": "unbound"
+    },
+    "lld-encapsulation": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-abstraction"
+      ],
+      "sha256": "3e19341fa51793fa77fc7175bacfa9a46c7e7900cf82b01bb71f88ca0bf3a401",
+      "resources": [
+        "https://docs.oracle.com/javase/tutorial/java/concepts/object.html",
+        "https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html",
+        "https://web.mit.edu/6.005/www/fa16/classes/08-avoiding-debugging/"
+      ],
+      "status": "unbound"
+    },
+    "lld-interfaces": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-abstraction"
+      ],
+      "sha256": "f44045c0f2375e8bb65207dce866ab1f1de788ee6c1595cf2cb3f01ec4d36e23",
+      "resources": [
+        "https://docs.oracle.com/javase/tutorial/java/concepts/interface.html",
+        "https://docs.oracle.com/javase/tutorial/java/IandI/usinginterface.html",
+        "https://docs.oracle.com/javase/tutorial/java/IandI/interfaceAsType.html",
+        "https://web.mit.edu/6.005/www/fa16/classes/07-designing-specs/"
+      ],
+      "status": "unbound"
+    },
+    "lld-composition": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-encapsulation",
+        "lld-interfaces"
+      ],
+      "sha256": "5be02a7fc2b0acc0d4dac418b69a04e2ed12405a949265a5f31b4e0a410bdbc2",
+      "resources": [
+        "https://refactoring.guru/design-patterns/bridge",
+        "https://refactoring.guru/design-patterns/composite",
+        "https://docs.oracle.com/javase/tutorial/java/concepts/inheritance.html"
+      ],
+      "status": "unbound"
+    },
+    "lld-solid": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-composition"
+      ],
+      "sha256": "9f9cc98e2815b391f2841ca897239ec9b84d1dc0730c0efbed4a399e39fb4ec4",
+      "resources": [
+        "https://web.mit.edu/6.005/www/fa16/classes/07-designing-specs/",
+        "https://docs.oracle.com/javase/tutorial/java/IandI/interfaceAsType.html",
+        "https://martinfowler.com/articles/injection.html"
+      ],
+      "status": "unbound"
+    },
+    "lld-state": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-encapsulation"
+      ],
+      "sha256": "373296c2d8d2637379ca241b8d98ea94f1e228d219bcb02d9888ed1c291c9c45",
+      "resources": [
+        "https://refactoring.guru/design-patterns/state",
+        "https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html",
+        "https://www.youtube.com/watch?v=5mJd--JCwBI",
+        "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c6/c6s1/"
+      ],
+      "status": "unbound"
+    },
+    "lld-strategy": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-solid"
+      ],
+      "sha256": "248e1601be7cc36cfedf8826e3aecbc7f8094ef24da0964857d16f982877148b",
+      "resources": [
+        "https://refactoring.guru/design-patterns/strategy",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html"
+      ],
+      "status": "unbound"
+    },
+    "lld-factory": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-interfaces"
+      ],
+      "sha256": "35a6d174f64316e459f6db220f25abde80200ea88142dd73a3f2b256594a428d",
+      "resources": [
+        "https://refactoring.guru/design-patterns/factory-method",
+        "https://refactoring.guru/design-patterns/abstract-factory",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Supplier.html",
+        "https://docs.oracle.com/javase/tutorial/java/javaOO/constructors.html"
+      ],
+      "status": "unbound"
+    },
+    "lld-observer": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-interfaces",
+        "lld-state"
+      ],
+      "sha256": "d656018d05f41545e23a35ddea9a15ce9c5d7b8afc153ac0521fb4345fe49da9",
+      "resources": [
+        "https://refactoring.guru/design-patterns/observer",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EventListener.html",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/java/beans/PropertyChangeSupport.html"
+      ],
+      "status": "unbound"
+    },
+    "lld-adapter": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-interfaces"
+      ],
+      "sha256": "9e52c542e5d8826de8380ae91aa49842099b739ca79c9292f62bb8a8f7cfb944",
+      "resources": [
+        "https://refactoring.guru/design-patterns/adapter",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStreamReader.html",
+        "https://web.mit.edu/6.005/www/fa16/classes/06-specifications/"
+      ],
+      "status": "unbound"
+    },
+    "lld-decorator": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-composition"
+      ],
+      "sha256": "0a051da8190dc623a9c839d479d36bafa845a18df3fda88687bbc07fa2b272a7",
+      "resources": [
+        "https://refactoring.guru/design-patterns/decorator",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/FilterInputStream.html",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/BufferedInputStream.html"
+      ],
+      "status": "unbound"
+    },
+    "lld-command": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-state",
+        "lld-composition"
+      ],
+      "sha256": "80a79018c3f84dd40abd8be321186f688bcfd5918158679bef436b5b95b1be10",
+      "resources": [
+        "https://refactoring.guru/design-patterns/command",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executor.html",
+        "https://web.mit.edu/6.005/www/fa16/classes/22-queues/"
+      ],
+      "status": "unbound"
+    },
+    "lld-dependencies": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-factory",
+        "lld-strategy"
+      ],
+      "sha256": "1a583d86c5b412f91f68287b6fcf28ad70377c7eab1efd9b1e34df879955559d",
+      "resources": [
+        "https://martinfowler.com/articles/injection.html",
+        "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html"
+      ],
+      "status": "unbound"
+    },
+    "lld-integration": {
+      "course": "lld",
+      "prerequisites": [
+        "lld-observer",
+        "lld-adapter",
+        "lld-decorator",
+        "lld-command",
+        "lld-dependencies"
+      ],
+      "sha256": "b8d0fa9358635cfceaa819bf23a987fa7f1edfe250aa88cbbe50ce7ea95da32e",
+      "resources": [
+        "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
+        "https://web.mit.edu/6.005/www/fa16/classes/20-thread-safety/",
+        "https://refactoring.guru/design-patterns/facade",
+        "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html"
+      ],
+      "status": "unbound"
+    },
+    "sd-budget": {
+      "course": "system-design",
+      "prerequisites": [],
+      "sha256": "d8ba62c6ebe6aac98115bf3fd7fbede4608930706936c3ce1773caa03fcb6fe5",
+      "resources": [
+        "https://sre.google/sre-book/service-level-objectives/",
+        "https://sre.google/sre-book/handling-overload/"
+      ],
+      "status": "unbound"
+    },
+    "sd-http": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-budget"
+      ],
+      "sha256": "a891fec39a973de0daf6084425d48288034797fea511e1212ed29b1cf11911ae",
+      "resources": [
+        "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "https://www.rfc-editor.org/rfc/rfc9457.html"
+      ],
+      "status": "unbound"
+    },
+    "sd-routing": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-http"
+      ],
+      "sha256": "098c05753b23fa4b12667d94a34602a03dc0a2c54d863ece3dba56eae9bb5928",
+      "resources": [
+        "https://sre.google/sre-book/load-balancing-datacenter/",
+        "https://sre.google/sre-book/load-balancing-frontend/"
+      ],
+      "status": "unbound"
+    },
+    "sd-index": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-http"
+      ],
+      "sha256": "c7d3c0da714f1232dbae10acb8b906dc86e86d5e4e3b1394b548e1622ce16a7c",
+      "resources": [
+        "https://www.postgresql.org/docs/current/indexes-multicolumn.html",
+        "https://www.postgresql.org/docs/current/using-explain.html"
+      ],
+      "status": "unbound"
+    },
+    "sd-replicas": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-index"
+      ],
+      "sha256": "f4170a63f7f3871c596b353e021991c316f1171831160505f7eefedab8cb89c9",
+      "resources": [
+        "https://www.postgresql.org/docs/current/warm-standby.html",
+        "https://www.postgresql.org/docs/current/transaction-iso.html"
+      ],
+      "status": "unbound"
+    },
+    "sd-partitions": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-index"
+      ],
+      "sha256": "5096094d676340fa1f048be83234fb7b8b7b3d296de75ca55288b828e931f40a",
+      "resources": [
+        "https://www.postgresql.org/docs/current/ddl-partitioning.html",
+        "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/"
+      ],
+      "status": "unbound"
+    },
+    "sd-freshness": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-routing",
+        "sd-index"
+      ],
+      "sha256": "7e7cb1da862547bef55de014f286decffb62b78777e22330d4641c881e48a737",
+      "resources": [
+        "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "https://redis.io/docs/latest/develop/reference/eviction/"
+      ],
+      "status": "unbound"
+    },
+    "sd-delivery": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-partitions"
+      ],
+      "sha256": "3cd8dd214444d32846c7eb08cac55d4f8b9807d57d0781fde17718db38d6cb45",
+      "resources": [
+        "https://www.rabbitmq.com/docs/confirms",
+        "https://www.rabbitmq.com/docs/reliability"
+      ],
+      "status": "unbound"
+    },
+    "sd-coordination": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-replicas",
+        "sd-delivery"
+      ],
+      "sha256": "f9f56ea8e3d57f6e7c6ac67110958d310eebba70934298585635114025bad412",
+      "resources": [
+        "https://sre.google/sre-book/managing-critical-state/",
+        "https://etcd.io/docs/v3.5/learning/api_guarantees/"
+      ],
+      "status": "unbound"
+    },
+    "sd-recovery": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-coordination",
+        "sd-freshness"
+      ],
+      "sha256": "2660c49d18c18e951d58215b848351c265ea00905cb2e26b7f3a8803b9afec57",
+      "resources": [
+        "https://sre.google/sre-book/addressing-cascading-failures/",
+        "https://sre.google/sre-book/monitoring-distributed-systems/"
+      ],
+      "status": "unbound"
+    },
+    "sd-access": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-http",
+        "sd-replicas"
+      ],
+      "sha256": "dab323afe88f0c9f2913ec5ff8073cc8ec74919848455d88c817a867fad3ee1e",
+      "resources": [
+        "https://www.rfc-editor.org/rfc/rfc6973.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "status": "unbound"
+    },
+    "sd-review": {
+      "course": "system-design",
+      "prerequisites": [
+        "sd-access",
+        "sd-recovery"
+      ],
+      "sha256": "f88fab00764fbd3ebab917060839da778cc23228c0ce968e43969b1400388543",
+      "resources": [
+        "https://sre.google/sre-book/postmortem-culture/",
+        "https://sre.google/sre-book/testing-reliability/"
+      ],
+      "status": "unbound"
+    }
+  },
+  "challenges": {
+    "trailhead-alias-desk": "5923f423fca527a05bbe12ec6072d69249fcd146fe8b555a72b95d19d02e4811",
+    "fair-sample-window": "766cb5095ca7e7d2c70177549ae2c4c3332a8aee846be2441eb6ca0a11798df6",
+    "tide-tile-cache": "5589a58c43f5cca13d4a27b0715c4f28b81638b400d8e21097d687f636164c96",
+    "permit-gateway-migration": "043a3e55550cce4d865383c884d55ad088d594f366a3c1268159f1ad69c90201",
+    "library-pickup-notices": "bb2bd0110988750494a538ba7e4acdc2d0c1adcf84a8cd9fa4bf370206b1e2ed",
+    "observatory-night-runs": "89e7b125095de9eb5dc33d1136251903d1e12b295606bd3328f9c1e6a3f913f5",
+    "field-survey-vault": "64353bfe5fae8fcab16965ad6a52547bcf9d9bc10399a3ff326576fa1e6b64f0",
+    "shift-handover-rooms": "34be8b501f25db5228cdbfb12fab0bf7032978acedd1333e294943317fe6f9a3",
+    "campus-bulletin-stream": "4db3fcb3e29a0c5916f67ee2efc32e581cf7bcfb4d79ca93f6afcda923dd0736",
+    "station-name-hints": "b8b0cb76399217ac45165af017349fb0badc0335a8b3bca9f6eca4447a06b988",
+    "seed-packet-stock": "8472375a9eb4869cd368552cdb0e1c458248d044b0c2183a7db21a6b77f75ade",
+    "box-office-checkout": "8e37239d41aa0bf18026c8cbfd0e3be2681752b0de4f3cc39c5f6dbcc14ec23a",
+    "nightly-map-workers": "af2a32ca8be04073efc0839cbb03a4ed55f91b14d27780d5ce8f357ec3affcbf",
+    "market-footfall-windows": "d1078e85563cfc52f139d26d755c5d070e0d64d423bb36c6d716c43c309d5b67",
+    "gallery-derivative-factory": "c7e69f8194965b4fbe27bc9daa0ce6a6e658b247642b793e6003565abec4333c",
+    "festival-replay-network": "2927a609d83933c0d4474bf7ca55e83501445a86659e9114e686a9f99f3c2111",
+    "instrument-event-journal": "b5340f30e7d7a0c8fe1d6a7d5f28532691813ddb44a4f3659871d64606dc90b7",
+    "shared-field-notebook": "6ebeca6551820555bacc19dab255a10fa76ba79dada883149d769beb2c47bdc7",
+    "regional-settings-store": "9e8bfa03d2c3b47491cdf6003f40257245e46cde3df413e3fa8790fba104b636",
+    "research-archive-search": "4899c4838c10c4eb05afd8b3131e0573ff1469ed4b4b3a5daa3b15bbb532f381",
+    "robotics-league-table": "92205f5a525d73e32ee93febf99ae3116f0c96ecefef552143ac4d0e6b2553e1",
+    "workshop-submission-hall": "c42cf36f83dbf996372587844f4faa85a7f5e1875815f89966886c86f66d03f6",
+    "cross-region-recall-alerts": "b8b62316f1292722b7eee583ee2eb194f14520cc22708d69cafbb49f9f80a520",
+    "overnight-exhibit": "61f3de1a79a2b616a3b42be94099fbce05d24e4643f7d3f19ec30945dc937a61"
+  },
+  "quiz_counts": {
+    "dsa": 80,
+    "os": 25,
+    "networking": 25,
+    "architecture": 20,
+    "lld": 25,
+    "system-design": 25
+  },
+  "quizzes_sha256": "79c9f68fb6f70f59855894d196d764eb1fe2dc0bc2eddea0315bd12b6c68bcd5",
+  "objectives_sha256": "ea752c44764d8178c8c6eee7b8bbd8c38e3921c2ed4f326427f3dbfdb41f0638",
+  "resources": [
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "author": "OWASP",
+      "title": "Authorization Cheat Sheet",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-access"
+      ]
+    },
+    {
+      "url": "https://cs144.github.io/handouts/week-1-reliability.pdf",
+      "author": "Stanford CS144",
+      "title": "CS144 2020 Reliability from unreliability Keith & Nick",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-reliability"
+      ]
+    },
+    {
+      "url": "https://cs144.github.io/handouts/week-2-tcp.pdf",
+      "author": "Stanford CS144",
+      "title": "CS144: TCP",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-stream"
+      ]
+    },
+    {
+      "url": "https://cs144.github.io/handouts/week-3-packet-switching-a.pdf",
+      "author": "Stanford CS144",
+      "title": "CS144: An Introduction to Computer Networks Packet Switching CS144, Stanford",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-layers"
+      ]
+    },
+    {
+      "url": "https://cs144.github.io/handouts/week-4-how_congestion_control.pdf",
+      "author": "Stanford CS144",
+      "title": "How congestion control? How to ﬁnd the right window?",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-window"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc1034",
+      "author": "IETF",
+      "title": "RFC 1034 - Domain names - concepts and facilities",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-dns"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc1035",
+      "author": "IETF",
+      "title": "RFC 1035 - Domain names - implementation and specification",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-dns"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc1122",
+      "author": "IETF",
+      "title": "RFC 1122 - Requirements for Internet Hosts - Communication Layers",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-layers"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc1812",
+      "author": "IETF",
+      "title": "RFC 1812 - Requirements for IP Version 4 Routers",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-cidr",
+        "net-routing"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc1918",
+      "author": "IETF",
+      "title": "RFC 1918 - Address Allocation for Private Internets",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-addresses"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc2018",
+      "author": "IETF",
+      "title": "RFC 2018 - TCP Selective Acknowledgment Options",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-reliability"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc2308",
+      "author": "IETF",
+      "title": "RFC 2308 - Negative Caching of DNS Queries (DNS NCACHE)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-dns"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc2453",
+      "author": "IETF",
+      "title": "RFC 2453 - RIP Version 2",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-routing"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc2464",
+      "author": "IETF",
+      "title": "RFC 2464 - Transmission of IPv6 Packets over Ethernet Networks",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-frames"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc3021",
+      "author": "IETF",
+      "title": "RFC 3021 - Using 31-Bit Prefixes on IPv4 Point-to-Point Links",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-cidr"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc4271",
+      "author": "IETF",
+      "title": "RFC 4271 - A Border Gateway Protocol 4 (BGP-4)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-routing"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc4632",
+      "author": "IETF",
+      "title": "RFC 4632 - Classless Inter-domain Routing (CIDR): The Internet Address Assignment and Aggregation Plan",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-cidr"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc5681",
+      "author": "IETF",
+      "title": "RFC 5681 - TCP Congestion Control",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-window"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc6298",
+      "author": "IETF",
+      "title": "RFC 6298 - Computing TCP's Retransmission Timer",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-reliability"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc7301",
+      "author": "IETF",
+      "title": "RFC 7301 - Transport Layer Security (TLS) Application-Layer Protocol Negotiation Extension",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-tls"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc7323",
+      "author": "IETF",
+      "title": "RFC 7323 - TCP Extensions for High Performance",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-window"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc768",
+      "author": "IETF",
+      "title": "RFC 768 - User Datagram Protocol",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-layers"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc791",
+      "author": "IETF",
+      "title": "RFC 791 - Internet Protocol",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-addresses"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc8200",
+      "author": "IETF",
+      "title": "RFC 8200 - Internet Protocol, Version 6 (IPv6) Specification",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-addresses"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc826",
+      "author": "IETF",
+      "title": "RFC 826 - An Ethernet Address Resolution Protocol: Or Converting Network Protocol Addresses to 48.bit Ethernet Address for Transmission on Ethernet Hardware",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-frames"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc8446",
+      "author": "IETF",
+      "title": "RFC 8446 - The Transport Layer Security (TLS) Protocol Version 1.3",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-tls"
+      ]
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc894",
+      "author": "IETF",
+      "title": "RFC 894 - A Standard for the Transmission of IP Datagrams over Ethernet Networks",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-frames"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/BufferedInputStream.html",
+      "author": "Oracle",
+      "title": "BufferedInputStream (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-decorator"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/FilterInputStream.html",
+      "author": "Oracle",
+      "title": "FilterInputStream (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-decorator"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStreamReader.html",
+      "author": "Oracle",
+      "title": "InputStreamReader (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-adapter"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html",
+      "author": "Oracle",
+      "title": "Runnable (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-command"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html",
+      "author": "Oracle",
+      "title": "Collections (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-strategy"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html",
+      "author": "Oracle",
+      "title": "Comparator (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-strategy"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EventListener.html",
+      "author": "Oracle",
+      "title": "EventListener (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-observer"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html",
+      "author": "Oracle",
+      "title": "Map (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-integration"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Queue.html",
+      "author": "Oracle",
+      "title": "Queue (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-abstraction"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html",
+      "author": "Oracle",
+      "title": "ServiceLoader (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-dependencies"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executor.html",
+      "author": "Oracle",
+      "title": "Executor (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-command"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Supplier.html",
+      "author": "Oracle",
+      "title": "Supplier (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-factory"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/java/beans/PropertyChangeSupport.html",
+      "author": "Oracle",
+      "title": "PropertyChangeSupport (Java SE 21 & JDK 21)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-observer"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/javase/tutorial/java/IandI/interfaceAsType.html",
+      "author": "Oracle",
+      "title": "Using an Interface as a Type (The Java™ Tutorials > Learning the Java Language > Interfaces and Inheritance)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-interfaces",
+        "lld-solid"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/javase/tutorial/java/IandI/usinginterface.html",
+      "author": "Oracle",
+      "title": "Implementing an Interface (The Java™ Tutorials > Learning the Java Language > Interfaces and Inheritance)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-interfaces"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/inheritance.html",
+      "author": "Oracle",
+      "title": "What Is Inheritance? (The Java™ Tutorials > Learning the Java Language > Object-Oriented Programming Concepts)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-composition"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/interface.html",
+      "author": "Oracle",
+      "title": "What Is an Interface? (The Java™ Tutorials > Learning the Java Language > Object-Oriented Programming Concepts)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-interfaces"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/object.html",
+      "author": "Oracle",
+      "title": "What Is an Object? (The Java™ Tutorials > Learning the Java Language > Object-Oriented Programming Concepts)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-encapsulation"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html",
+      "author": "Oracle",
+      "title": "Controlling Access to Members of a Class (The Java™ Tutorials > Learning the Java Language > Classes and Objects)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-encapsulation"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/constructors.html",
+      "author": "Oracle",
+      "title": "Providing Constructors for Your Classes (The Java™ Tutorials > Learning the Java Language > Classes and Objects)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-factory"
+      ]
+    },
+    {
+      "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html",
+      "author": "Oracle",
+      "title": "Enum Types (The Java™ Tutorials > Learning the Java Language > Classes and Objects)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-state"
+      ]
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html",
+      "author": "Spring",
+      "title": "Dependency Injection :: Spring Framework",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-dependencies"
+      ]
+    },
+    {
+      "url": "https://etcd.io/docs/v3.5/learning/api_guarantees/",
+      "author": "etcd",
+      "title": "etcd API guarantees | etcd",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-coordination"
+      ]
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/fork.2.html",
+      "author": "Linux manual pages",
+      "title": "fork(2) - Linux manual page",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-lifecycle"
+      ]
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/fsync.2.html",
+      "author": "Linux manual pages",
+      "title": "fsync(2) - Linux manual page",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-pipeline"
+      ]
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/read.2.html",
+      "author": "Linux manual pages",
+      "title": "read(2) - Linux manual page",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-buffering"
+      ]
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/wait.2.html",
+      "author": "Linux manual pages",
+      "title": "wait(2) - Linux manual page",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-lifecycle"
+      ]
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/write.2.html",
+      "author": "Linux manual pages",
+      "title": "write(2) - Linux manual page",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-buffering"
+      ]
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man3/malloc.3.html",
+      "author": "Linux manual pages",
+      "title": "malloc(3) - Linux manual page",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-allocator"
+      ]
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man7/pipe.7.html",
+      "author": "Linux manual pages",
+      "title": "pipe(7) - Linux manual page",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-buffering"
+      ]
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man7/pthreads.7.html",
+      "author": "Linux manual pages",
+      "title": "pthreads(7) - Linux manual page",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-threads"
+      ]
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man7/tcp.7.html",
+      "author": "Linux manual pages",
+      "title": "tcp(7) - Linux manual page",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-stream"
+      ]
+    },
+    {
+      "url": "https://martinfowler.com/articles/injection.html",
+      "author": "Martin Fowler",
+      "title": "Inversion of Control Containers and the Dependency Injection pattern",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-solid",
+        "lld-dependencies"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c1/c1s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "1.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-bits",
+        "arch-signed"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c1/c1s3/",
+      "author": "MIT OpenCourseWare",
+      "title": "1.3 Worksheet | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-bits"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c13/c13s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "13.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-cpu"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c13/c13s3/",
+      "author": "MIT OpenCourseWare",
+      "title": "13.3 Worksheet | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-cpu"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "14.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-memory",
+        "arch-cache"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s2/",
+      "author": "MIT OpenCourseWare",
+      "title": "14.2 Topic Videos | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-cache"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s3/",
+      "author": "MIT OpenCourseWare",
+      "title": "14.3 Worksheet | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-memory",
+        "arch-cache"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c15/c15s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "15.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-pipeline"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c15/c15s3/",
+      "author": "MIT OpenCourseWare",
+      "title": "15.3 Worksheet | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-pipeline"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c16/c16s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "16.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-memory"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c21/c21s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "21.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-speed"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c4/c4s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "4.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-logic"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c4/c4s3/",
+      "author": "MIT OpenCourseWare",
+      "title": "4.3 Worksheet | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-logic"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c5/c5s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "5.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-registers"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c5/c5s3/",
+      "author": "MIT OpenCourseWare",
+      "title": "5.3 Worksheet | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-registers"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c6/c6s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "6.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-state"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c7/c7s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "7.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-pipeline",
+        "arch-speed"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c7/c7s3/",
+      "author": "MIT OpenCourseWare",
+      "title": "7.3 Worksheet | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-speed"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c8/c8s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "8.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-speed"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c9/c9s1/",
+      "author": "MIT OpenCourseWare",
+      "title": "9.1 Annotated Slides | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-signed",
+        "arch-isa"
+      ]
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c9/c9s3/",
+      "author": "MIT OpenCourseWare",
+      "title": "9.3 Worksheet | Computation Structures | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-isa"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "5 Interlude: Process API A SIDE : I NTERLUDES Interludes",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-lifecycle"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "4 The Abstraction: The Process In this chapter, we discuss",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-kernel"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "6 Mechanism: Limited Direct Execution In order to virtualize the",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-kernel"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "8 Scheduling: The Multi-Level Feedback Queue In this chapter, we’ll",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-fairness"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "7 Scheduling: Introduction By now low-level mechanisms of running processes",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-fairness"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "36 I/O Devices Before delving into the main content of",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-pipeline"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "37 Hard Disk Drives The last chapter introduced the general",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-pipeline"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "40 File System Implementation In this chapter, we introduce a",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-files"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "39 Interlude: Files and Directories Thus far we have seen",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-files"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "42 Crash Consistency: FSCK and Journaling As we’ve seen thus",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-files"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "2 Introduction to Operating Systems If you are taking an",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-kernel"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-api.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "27 Interlude: Thread API This chapter briefly covers the main",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-threads"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "32 Common Concurrency Problems Researchers have spent a great deal",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-deadlock"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "30 Condition Variables Thus far we have developed the notion",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-sync"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "26 Concurrency: An Introduction Thus far, we have seen the",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-threads"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "28 Locks From the introduction to concurrency, we saw one",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-sync",
+        "os-deadlock"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "31 Semaphores As we know now, one needs both locks",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-sync",
+        "os-deadlock"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-api.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "14 Interlude: Memory API In this interlude, we discuss the",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-allocator"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "22 Beyond Physical Memory: Policies In a virtual memory manager,",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-eviction"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "21 Beyond Physical Memory: Mechanisms Thus far, we’ve assumed that",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-eviction"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "17 Free-Space Management In this chapter, we take a small",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-allocator"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "13 The Abstraction: Address Spaces In the early days, building",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-translation"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "18 Paging: Introduction It is sometimes said that the operating",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-translation",
+        "os-eviction"
+      ]
+    },
+    {
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf",
+      "author": "Remzi and Andrea Arpaci-Dusseau",
+      "title": "19 Paging: Faster Translations (TLBs) Using paging as the core",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-translation"
+      ]
+    },
+    {
+      "url": "https://redis.io/docs/latest/develop/reference/eviction/",
+      "author": "Redis",
+      "title": "Key eviction | Docs",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-freshness"
+      ]
+    },
+    {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/",
+      "author": "Redis",
+      "title": "Redis cluster specification | Docs",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-partitions"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/abstract-factory",
+      "author": "Refactoring.Guru",
+      "title": "Abstract Factory",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-factory"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/adapter",
+      "author": "Refactoring.Guru",
+      "title": "Adapter",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-adapter"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/bridge",
+      "author": "Refactoring.Guru",
+      "title": "Bridge",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-composition"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/command",
+      "author": "Refactoring.Guru",
+      "title": "Command",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-command"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/composite",
+      "author": "Refactoring.Guru",
+      "title": "Composite",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-composition"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/decorator",
+      "author": "Refactoring.Guru",
+      "title": "Decorator",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-decorator"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/facade",
+      "author": "Refactoring.Guru",
+      "title": "Facade",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-integration"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/factory-method",
+      "author": "Refactoring.Guru",
+      "title": "Factory Method",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-factory"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/observer",
+      "author": "Refactoring.Guru",
+      "title": "Observer",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-observer"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/state",
+      "author": "Refactoring.Guru",
+      "title": "State",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-state"
+      ]
+    },
+    {
+      "url": "https://refactoring.guru/design-patterns/strategy",
+      "author": "Refactoring.Guru",
+      "title": "Strategy",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-strategy"
+      ]
+    },
+    {
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+      "author": "Google SRE",
+      "title": "Google SRE - Cascading Failures: Reducing System Outage",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-recovery"
+      ]
+    },
+    {
+      "url": "https://sre.google/sre-book/handling-overload/",
+      "author": "Google SRE",
+      "title": "Google SRE: Load Balancing with Client Side Throttling",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-budget"
+      ]
+    },
+    {
+      "url": "https://sre.google/sre-book/load-balancing-datacenter/",
+      "author": "Google SRE",
+      "title": "Google SRE - Boost Efficacy with Network Load Balancer",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-routing"
+      ]
+    },
+    {
+      "url": "https://sre.google/sre-book/load-balancing-frontend/",
+      "author": "Google SRE",
+      "title": "Google SRE- DNS Load Balancing For Traffic Distribution",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-routing"
+      ]
+    },
+    {
+      "url": "https://sre.google/sre-book/managing-critical-state/",
+      "author": "Google SRE",
+      "title": "Google SRE: Distributed Consensus algorithms and CAP Theorem",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-coordination"
+      ]
+    },
+    {
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "author": "Google SRE",
+      "title": "Google SRE: SRE Responsibilities and Management Frameworks",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-recovery"
+      ]
+    },
+    {
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "author": "Google SRE",
+      "title": "Google SRE - Blameless Postmortem for System Resilience",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-review"
+      ]
+    },
+    {
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "author": "Google SRE",
+      "title": "Google SRE - Defining slo: service level objective meaning",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-budget"
+      ]
+    },
+    {
+      "url": "https://sre.google/sre-book/testing-reliability/",
+      "author": "Google SRE",
+      "title": "Google SRE - Stress Testing: Build Confidence in System",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-review"
+      ]
+    },
+    {
+      "url": "https://web.mit.edu/6.005/www/fa16/classes/03-testing/",
+      "author": "MIT 6.005",
+      "title": "Reading 3: Testing",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-integration"
+      ]
+    },
+    {
+      "url": "https://web.mit.edu/6.005/www/fa16/classes/06-specifications/",
+      "author": "MIT 6.005",
+      "title": "Reading 6: Specifications",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-abstraction",
+        "lld-adapter"
+      ]
+    },
+    {
+      "url": "https://web.mit.edu/6.005/www/fa16/classes/07-designing-specs/",
+      "author": "MIT 6.005",
+      "title": "Reading 7: Designing Specifications",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-abstraction",
+        "lld-interfaces",
+        "lld-solid"
+      ]
+    },
+    {
+      "url": "https://web.mit.edu/6.005/www/fa16/classes/08-avoiding-debugging/",
+      "author": "MIT 6.005",
+      "title": "Reading 8: Avoiding Debugging",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-encapsulation"
+      ]
+    },
+    {
+      "url": "https://web.mit.edu/6.005/www/fa16/classes/20-thread-safety/",
+      "author": "MIT 6.005",
+      "title": "Reading 20: Thread Safety",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-integration"
+      ]
+    },
+    {
+      "url": "https://web.mit.edu/6.005/www/fa16/classes/22-queues/",
+      "author": "MIT 6.005",
+      "title": "Reading 22: Queues and Message-Passing",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-command"
+      ]
+    },
+    {
+      "url": "https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_CPU_Scheduling.html",
+      "author": "University of Illinois Chicago",
+      "title": "Operating Systems: CPU Scheduling",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "os-fairness"
+      ]
+    },
+    {
+      "url": "https://www.nand2tetris.org/project01",
+      "author": "Nand2Tetris",
+      "title": "Project 01 | nand2tetris",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-logic"
+      ]
+    },
+    {
+      "url": "https://www.nand2tetris.org/project02",
+      "author": "Nand2Tetris",
+      "title": "Project 02 | nand2tetris",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-bits",
+        "arch-signed"
+      ]
+    },
+    {
+      "url": "https://www.nand2tetris.org/project03",
+      "author": "Nand2Tetris",
+      "title": "Project 03 | nand2tetris",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-registers"
+      ]
+    },
+    {
+      "url": "https://www.nand2tetris.org/project04",
+      "author": "Nand2Tetris",
+      "title": "Project 04 | nand2tetris",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-isa"
+      ]
+    },
+    {
+      "url": "https://www.nand2tetris.org/project05",
+      "author": "Nand2Tetris",
+      "title": "Project 05 | nand2tetris",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-cpu"
+      ]
+    },
+    {
+      "url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
+      "author": "PostgreSQL Global Development Group",
+      "title": "PostgreSQL: Documentation: 19: 5.13. Table Partitioning",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-partitions"
+      ]
+    },
+    {
+      "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html",
+      "author": "PostgreSQL Global Development Group",
+      "title": "PostgreSQL: Documentation: 19: 11.3. Multicolumn Indexes",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-index"
+      ]
+    },
+    {
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+      "author": "PostgreSQL Global Development Group",
+      "title": "PostgreSQL: Documentation: 19: 13.2. Transaction Isolation",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-replicas"
+      ]
+    },
+    {
+      "url": "https://www.postgresql.org/docs/current/using-explain.html",
+      "author": "PostgreSQL Global Development Group",
+      "title": "PostgreSQL: Documentation: 19: 14.1. Using EXPLAIN",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-index"
+      ]
+    },
+    {
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html",
+      "author": "PostgreSQL Global Development Group",
+      "title": "PostgreSQL: Documentation: 19: 26.2. Log-Shipping Standby Servers",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-replicas"
+      ]
+    },
+    {
+      "url": "https://www.rabbitmq.com/docs/confirms",
+      "author": "RabbitMQ",
+      "title": "Consumer Acknowledgements and Publisher Confirms | RabbitMQ",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-delivery"
+      ]
+    },
+    {
+      "url": "https://www.rabbitmq.com/docs/reliability",
+      "author": "RabbitMQ",
+      "title": "Reliability Guide | RabbitMQ",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-delivery"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc6973.html",
+      "author": "RFC Editor",
+      "title": "RFC 6973 — Privacy Considerations for Internet Protocols",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-access"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9000.html",
+      "author": "RFC Editor",
+      "title": "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-delivery"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "author": "RFC Editor",
+      "title": "RFC 9110: HTTP Semantics",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-http",
+        "sd-http"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+      "author": "RFC Editor",
+      "title": "RFC 9111: HTTP Caching",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-http",
+        "sd-freshness"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+      "author": "RFC Editor",
+      "title": "RFC 9112: HTTP/1.1",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-http"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9113.html",
+      "author": "RFC Editor",
+      "title": "RFC 9113: HTTP/2",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-delivery"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9114.html",
+      "author": "RFC Editor",
+      "title": "RFC 9114: HTTP/3",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-delivery"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "author": "RFC Editor",
+      "title": "RFC 9293: Transmission Control Protocol (TCP)",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-stream"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9457.html",
+      "author": "RFC Editor",
+      "title": "RFC 9457: Problem Details for HTTP APIs",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "sd-http"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9525.html",
+      "author": "RFC Editor",
+      "title": "RFC 9525: Service Identity in TLS",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "reading",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "net-tls"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=1eIFnKOZ-oY",
+      "author": "MIT OpenCourseWare",
+      "title": "4.2.1 Sum of Products",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "video",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-logic"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=3HIV4MnLGCw",
+      "author": "MIT OpenCourseWare",
+      "title": "7.2.1 Latency and Throughput",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "video",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-speed"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=5mJd--JCwBI",
+      "author": "MIT OpenCourseWare",
+      "title": "6.2.1 Finite State Machines",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "video",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "lld-state"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=6OKvJRyeKUQ",
+      "author": "MIT OpenCourseWare",
+      "title": "14.2.1 Memory Technologies",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "video",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-memory"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=IE9cFQ9b33U",
+      "author": "MIT OpenCourseWare",
+      "title": "15.2.1 Improving Beta Performance",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "video",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-pipeline"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=R0tFDXBZvKI",
+      "author": "MIT OpenCourseWare",
+      "title": "1.2.1 What is Information?",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "video",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-signed"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Um6UH_PRJ4k",
+      "author": "MIT OpenCourseWare",
+      "title": "13.2.1 Building Blocks",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "video",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-cpu"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=j35fYO_ASeY",
+      "author": "MIT OpenCourseWare",
+      "title": "10.2.1 Intro to Assembly Language",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "video",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-isa"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=pUmMZqwzZ10",
+      "author": "MIT OpenCourseWare",
+      "title": "2.2.1 Concrete Encoding of Information",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "video",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-bits"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=z3DEmSG8kPk",
+      "author": "MIT OpenCourseWare",
+      "title": "5.2.1 Digital State",
+      "checked": "2026-12-16",
+      "http": 200,
+      "kind": "video",
+      "usage": "external link only",
+      "language": "en",
+      "nodes": [
+        "arch-registers"
+      ]
+    }
+  ]
+}
