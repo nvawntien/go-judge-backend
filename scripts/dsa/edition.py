@@ -2,7 +2,7 @@
 import json
 from import_local import ADMIN, PUBLIC, SOURCE, prepare
 from proposals import bind_assessments
-from pack import digest, match, require
+from pack import PACK, digest, index, match, require
 
 BINDINGS = {
     "arrays": "twin-tray-dispatch",
@@ -59,6 +59,26 @@ BINDINGS = {
 }
 
 
+def confirmed_problem(call, ledger, key, record, prefix):
+    receipt = ledger.rows["judge/" + key]["proof"]
+    for kind in ("publish/", "problem/"):
+        entry = ledger.rows[kind + key]
+        require(entry["state"] == "confirmed" and entry["digest"] == digest(record),
+                "unconfirmed problem revision")
+    current = call("GET", prefix + key)
+    pid = current["id"]
+    require(isinstance(pid, int) and pid > 0 and current["slug"] == key
+            and current["track"] == record["body"]["track"] and match(current, record["body"])
+            and ledger.rows["publish/" + key]["id"] == pid == ledger.rows["problem/"+key]["id"]
+            and receipt["dataset_checksum"].removeprefix("sha256:") == record["tests_sha256"],
+            "unverified practice " + key)
+    meta = call("GET", f"/admin/problems/{pid}/testcases")
+    require(meta["test_count"] == receipt["passed_test_count"] > 0
+            and meta["problem_id"] == pid and meta["version"] == receipt["testcase_version"] and
+            meta["id"] == ledger.rows["tests/"+key]["id"], "test package changed")
+    return pid
+
+
 def edition(call, rows, ledger):
     fifo = call("GET", "/problems/fifo-component")
     definition = prepare(json.loads(SOURCE.read_text()), fifo)
@@ -68,22 +88,8 @@ def edition(call, rows, ledger):
         if "publish/"+key not in ledger.rows:
             continue
         record = rows[key]
-        receipt = ledger.rows["judge/" + key]["proof"]
-        for kind in ("publish/", "problem/"):
-            entry = ledger.rows[kind + key]
-            require(entry["state"] == "confirmed" and entry["digest"] == digest(record),
-                    "unconfirmed problem revision")
-        current = call("GET", "/problems/" + key)
-        pid = current["id"]
-        require(isinstance(pid, int) and pid > 0 and pid not in ids and current["slug"] == key
-                and current["track"] == "dsa" and match(current, record["body"])
-                and ledger.rows["publish/" + key]["id"] == pid == ledger.rows["problem/"+key]["id"]
-                and receipt["dataset_checksum"].removeprefix("sha256:") == record["tests_sha256"],
-                "unverified practice " + key)
-        meta = call("GET", f"/admin/problems/{pid}/testcases")
-        require(meta["test_count"] == receipt["passed_test_count"] > 0
-                and meta["problem_id"] == pid and meta["version"] == receipt["testcase_version"] and
-                meta["id"] == ledger.rows["tests/"+key]["id"], "test package changed")
+        pid = confirmed_problem(call, ledger, key, record, "/problems/")
+        require(pid not in ids, "duplicate problem")
         ids.add(pid)
         nodes[node]["practice"] = [{"kind": "problem", "id": str(pid)}]
     bind_assessments(call, ledger, nodes)
@@ -91,23 +97,84 @@ def edition(call, rows, ledger):
     return definition
 
 
-def deliver(call, rows, ledger, action, prior_digest, reviewed):
-    body = edition(call, rows, ledger)
+COURSES = {
+    "os": "Operating Systems",
+    "networking": "Computer Networking",
+    "architecture": "Computer Architecture",
+    "lld": "Low-Level Design",
+    "system-design": "System Design",
+}
+
+
+def course_edition(call, rows, ledger, course):
+    from coursework import summarize
+    from proposals import design
+    folder = ledger.path.parent.parent
+    details = summarize(folder)
+    require(details == json.loads((PACK / "programs.json").read_bytes()), "course drift")
+    lessons = json.loads((folder / "courses.json").read_bytes())[course]
+    nodes = index(lessons, "id")
+    objectives = json.loads((folder / "objectives.json").read_bytes())
+    mapping = {k: v for k, v in objectives.items() if v in nodes}
+    require(len(mapping) == details["quiz_counts"][course], "quiz count mismatch")
+    is_design = course == "system-design"
+    track = "system-design" if is_design else "beyond-leetcode"
+    if is_design:
+        published = design(call, ledger, folder, dry=True)
+        for node in lessons:
+            for key in node.pop("challenge_keys"):
+                row = ledger.rows.get("design/" + key)
+                if row and row["ids"]["id"] in published:
+                    node["practice"].append(dict(kind="design", id=row["ids"]["id"]))
+        expected = len(details["challenges"])
+    else:
+        from interviews import exercises as interview_exercises
+        tags = index(json.loads((PACK / "tags.json").read_bytes()), "slug")
+        _, exercises, _ = interview_exercises(folder, course, tags)
+        if course == "os":
+            exercises["dispatch-ledger"] = rows["dispatch-ledger"]
+        require(len(exercises) == 20, "incomplete practice inventory")
+        expected = len(exercises)
+        for key, record in exercises.items():
+            node = nodes[record["node"]]
+            require(record["body"]["track"] == track, "wrong practice track")
+            if "publish/" + key not in ledger.rows:
+                continue
+            pid = confirmed_problem(call, ledger, key, record, "/me/problems/")
+            node["practice"].append(dict(kind="problem", id=str(pid)))
+    bind_assessments(call, ledger, nodes, mapping)
+    body = dict(id="astracode-" + course + "-v1", title=COURSES[course],
+                track=track, published=False, nodes=lessons)
+    return body, expected, len(mapping)
+
+
+def deliver(call, rows, ledger, action, prior_digest, reviewed, course="dsa"):
+    if course == "dsa":
+        body, expected, quiz_count = edition(call, rows, ledger), 52, 52
+        source_hash = digest(SOURCE.read_bytes())
+    else:
+        body, expected, quiz_count = course_edition(call, rows, ledger, course)
+        source_hash = digest((PACK / "manifest.json").read_bytes())
+    require(len(json.dumps(body).encode()) <= 1 << 20, "oversized roadmap")
+    kind = "design" if course == "system-design" else "problem"
+    activities = [p for n in body["nodes"] for p in n["practice"]]
+    primary = [p["id"] for p in activities if p["kind"] == kind]
+    assessments = [p["id"] for p in activities if p["kind"] == "quiz"]
     path = ADMIN + "/" + body["id"]
     previous = call("GET", path, expected=(200, 404))
     token = "roadmap/" + body["id"]
     published = dict(body, published=True)
-    print("resolved", len(body["nodes"]), "nodes", sum(any(p["kind"] == "problem" for p in n["practice"]) for n in body["nodes"]),
-          "problems", sum(any(p["kind"] == "quiz" for p in n["practice"]) for n in body["nodes"]),
-          "bindings", digest(body), "previous", digest(previous))
+    print("resolved", len(body["nodes"]), "nodes", len(primary), kind, len(assessments),
+          "quizzes", digest(body), "previous", digest(previous), "source", source_hash)
     if action == "roadmap-plan":
         return
-    require(len(body["nodes"]) == 52 and all(any(p["kind"] == "problem" for p in n["practice"]) for n in body["nodes"]),
+    require(len(set(primary)) == len(primary) == expected and
+            all(any(p["kind"] == kind for p in n["practice"]) for n in body["nodes"]),
             "incomplete roadmap cannot be stored")
-    quizzes = {n["id"] for n in body["nodes"] if any(p["kind"] == "quiz" for p in n["practice"])}
-    require(quizzes == {n["id"] for n in body["nodes"]},
+    require(len(set(assessments)) == len(assessments) == quiz_count and
+            all(any(p["kind"] == "quiz" for p in n["practice"]) for n in body["nodes"]),
             "missing published and classified quizzes")
-    require(reviewed == digest(SOURCE.read_bytes()), "reviewed source required before first save")
+    require(reviewed == source_hash, "reviewed source required before first save")
     if previous == published:
         require(ledger.rows.get(token, {}).get("digest") == digest(body), "unowned publication")
     elif previous != body:
@@ -122,7 +189,7 @@ def deliver(call, rows, ledger, action, prior_digest, reviewed):
         require(call("GET", path) == body, "draft mismatch")
     if action == "roadmap-publish" and previous != published:
         require(previous == body and ledger.rows.get(token, {}).get("digest") == digest(body)
-                and reviewed == digest(SOURCE.read_bytes()), "unknown or unreviewed draft")
+                and reviewed == source_hash, "unknown or unreviewed draft")
         def publish():
             call("PUT", path, published)
             return published

@@ -376,16 +376,23 @@ def publish_staff(call, rows, ledger, reviewed, local=None, batch=None):
 if __name__ == "__main__":
     os.umask(0o077)
     p = argparse.ArgumentParser()
-    p.add_argument("action", choices=["validate", "plan", "tags", "drafts", "judge", "publish-staff", "design", "design-plan", "quizzes", "roadmap-plan", "roadmap-draft", "roadmap-publish"])
+    p.add_argument("action", choices=["validate", "interview-plan", "interview-submit", "interview-confirm", "plan", "tags", "drafts", "judge", "publish-staff", "design", "design-plan", "quizzes", "roadmap-plan", "roadmap-draft", "roadmap-publish"])
     p.add_argument("--target", required=True, choices=["local", "staging"])
     p.add_argument("--private", type=Path, required=True)
     p.add_argument("--limit", type=int, choices=range(1, 21), default=10)
     p.add_argument("--reviewed-sha256")
     p.add_argument("--verified-local", type=Path)
+    from edition import COURSES
+    p.add_argument("--course", choices=["dsa", *COURSES], default="dsa")
     p.add_argument("--batch")
     p.add_argument("--only", nargs="+", help="Exact exercise slugs in this batch")
     p.add_argument("--prior-sha256")
     args = p.parse_args()
+    if args.action.startswith("interview-"):
+        from interviews import GROUPS, run
+        require(args.course in GROUPS, "unknown interview course")
+    else:
+        require(args.course == "dsa" or args.action.startswith("roadmap-"), "unexpected course")
     from manifest import inventory
     require(json.loads((PACK / "manifest.json").read_bytes()) == inventory(), "manifest drift")
     folder = args.private.resolve()
@@ -424,9 +431,12 @@ if __name__ == "__main__":
         profile = json.loads((folder / "profile.json").read_text())
         ledger = Ledger(folder, [args.target, profile["origin"], digest(profile["login"]["identifier"])])
         call = Client(profile, args.target).call
+        if args.action.startswith("interview-"):
+            run(call, ledger, folder.parent, args.course, tags, args.action, args.limit, args.reviewed_sha256)
+            raise SystemExit(0)
         if args.action.startswith("roadmap-"):
             from edition import deliver
-            deliver(call, problems, ledger, args.action, args.prior_sha256, args.reviewed_sha256)
+            deliver(call, problems, ledger, args.action, args.prior_sha256, args.reviewed_sha256, args.course)
             raise SystemExit(0)
         if args.action in ("design", "design-plan", "quizzes"):
             from proposals import design, quizzes

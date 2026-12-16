@@ -1,0 +1,80 @@
+"""Offline check of the complete restored content candidate. Never connects to a target."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+
+from coursework import summarize
+from manifest import inventory
+from pack import PACK, ROOT, digest, index, package, require, validate
+
+
+def receipt_matches(receipts, row, cases):
+    for target in ("local", "premium-local"):
+        proof = receipts.get(target)
+        if proof and (proof["definition"], proof["dataset"], proof["source"], proof["cases"]) == (
+                digest(row), row["tests_sha256"], row["reference_sha256"], cases):
+            if proof["version"] > 0 and len(proof["attempt_sha256"]) == 64:
+                return True
+    return False
+
+
+def check(folder):
+    require(not folder.is_relative_to(ROOT) and folder.stat().st_mode & 0o077 == 0,
+            "private payload outside checkout required")
+    manifest = inventory()
+    require(manifest == json.loads((PACK / "manifest.json").read_bytes()), "manifest drift")
+    for name, checksum in manifest["files"].items():
+        require(digest((folder / name).read_bytes()) == checksum, "payload source mismatch")
+    require(summarize(folder) == json.loads((PACK / "programs.json").read_bytes()), "coursework drift")
+    tags, initial = validate(folder)
+    batches = json.loads((PACK / "batches.json").read_bytes())
+    receipts = json.loads((folder / "verification/judge.json").read_bytes())
+    seen, titles, packs = set(), set(), set()
+    totals, levels = Counter(), Counter()
+    cases = 0
+    for group, meta in [("", None), *batches.items()]:
+        base = folder / group
+        rows = initial
+        if meta:
+            raw = (base / "rows.json").read_bytes()
+            require(digest(raw) == meta["sha256"], "batch drift")
+            rows = index(json.loads(raw), "key")
+            require(len(rows) == meta["count"], "batch count")
+        if meta and meta["track"] == "reserved":
+            contests = json.loads((base / "packs.json").read_bytes())
+            require(len(contests) == 4 and all(c["duration_minutes"] == 90 and len(c["order"]) == 4
+                    for c in contests) and sorted(k for c in contests for k in c["order"]) == sorted(rows),
+                    "invalid reserve allocation")
+            packs.update(c["title"] for c in contests)
+        count = 0
+        for key, row in rows.items():
+            title = row["body"]["title"].casefold()
+            require(key not in seen and title not in titles and set(row["tags"]) <= tags.keys(),
+                    "duplicate or unclassified exercise")
+            seen.add(key)
+            titles.add(title)
+            track = meta["track"] if meta else row["body"]["track"]
+            require(track == "reserved" or track == row["body"]["track"], "wrong track")
+            totals[track] += 1
+            if track == "dsa":
+                levels[row["body"]["difficulty"]] += 1
+            archive = (base / key / "tests.zip").read_bytes()
+            size = package(archive)
+            require(digest(archive) == row["tests_sha256"]
+                    and digest((base / key / "solution.cpp").read_bytes()) == row["reference_sha256"]
+                    and receipt_matches(receipts[key], row, size), "missing or conflicting local receipt")
+            count += size
+        require(not meta or count == meta["cases"], "case count drift")
+        cases += count
+    require(seen == receipts.keys() and len(packs) == 12 and
+            totals == {"dsa": 250, "beyond-leetcode": 80, "reserved": 48}
+            and levels == {"easy": 100, "medium": 110, "hard": 40}, "inventory mismatch")
+    print("Local Judge receipts matched", len(seen), "unique exercises and", cases, "testcases")
+    print("Independent target moderation and live publication remain separate.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("payload", type=Path)
+    check(parser.parse_args().payload.resolve())

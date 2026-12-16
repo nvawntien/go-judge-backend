@@ -5,8 +5,10 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
+import release_check
+import interviews
 import edition
 import pack
 import proposals
@@ -56,6 +58,62 @@ class ContentPack(unittest.TestCase):
         (folder / "rows.json").write_text("[]")
         with self.assertRaisesRegex(ValueError, "hash mismatch"):
             pack.supplemental(self.root, folder.name, tags, existing)
+
+    def test_interview_inbox_is_only_a_pointer(self):
+        rid = "12345678-1234-4123-8123-123456789012"
+        did = "23456789-1234-4123-8123-123456789012"
+        pointer = dict(review_id=rid, decision_id=did)
+        page = dict(items=[dict(reference=pointer)], total_pages=1)
+        accepted = dict(pointer, content_kind="problem", subject="123", decision="approved")
+        for state in ("rejected", "changes_requested", "approved"):
+            api = Mock(side_effect=[page, dict(accepted, decision=state)])
+            result = list(interviews.decisions(api, {rid: 123}))
+            self.assertEqual(result, [(rid, did)] if state == "approved" else [])
+            self.assertEqual([c.args[0] for c in api.call_args_list], ["GET", "GET"])
+        api = Mock(return_value=dict(accepted, subject="124"))
+        with self.assertRaisesRegex(ValueError, "unrelated decision"):
+            list(interviews.decisions(api, {rid: 123}, {rid: did}))
+        api.assert_called_once_with("GET", f"/content-reviews/{rid}/decisions/{did}")
+
+    def test_interview_retry_keeps_command_and_never_publishes(self):
+        folder = self.root / "task"
+        folder.mkdir()
+        source = b"example"
+        (folder / "solution.cpp").write_bytes(source)
+        row = dict(reference_sha256=pack.digest(source), tests_sha256="abc")
+        self.book.rows["problem/task"] = dict(id=7, state="confirmed", digest=pack.digest(row))
+        self.book.rows["tests/task"] = dict(state="confirmed", digest="abc")
+        api = Mock(side_effect=[TimeoutError(), {"review_id": "12345678-1234-4123-8123-123456789012"}])
+        with self.assertRaises(TimeoutError):
+            interviews.submit(api, self.book, "task", row, self.root)
+        for _ in range(2):
+            interviews.submit(api, self.book, "task", row, self.root)
+        self.assertEqual(len(api.call_args_list), 2)
+        self.assertEqual(api.call_args_list[0], api.call_args_list[1])
+        self.assertEqual(api.call_args.args[:2], ("POST", "/admin/problems/7/reviews"))
+        self.assertNotIn("publish/task", self.book.rows)
+
+    def test_paid_courses_require_every_reviewed_activity(self):
+        for course in edition.COURSES:
+            kind = "design" if course == "system-design" else "problem"
+            node = dict(id="topic", practice=[dict(kind=kind, id="1"), dict(kind="quiz", id="2")])
+            body = dict(id="course", published=False, nodes=[node])
+            for counts in [(2, 1), (1, 2)]:
+                api = Mock(return_value=None)
+                with patch.object(edition, "course_edition", return_value=(body, *counts)):
+                    with self.assertRaisesRegex(ValueError, "incomplete roadmap|classified quizzes"):
+                        edition.deliver(api, {}, self.book, "roadmap-draft", pack.digest(None),
+                                        pack.digest((pack.PACK / "manifest.json").read_bytes()), course)
+                api.assert_called_once_with("GET", "/admin/learning/roadmaps/course", expected=(200, 404))
+
+    def test_portable_receipt_requires_local_exact_revision(self):
+        row = dict(tests_sha256="t", reference_sha256="s")
+        receipt = dict(definition=pack.digest(row), dataset="t", source="s", cases=3,
+                       version=1, attempt_sha256="a" * 64)
+        self.assertTrue(release_check.receipt_matches({"local": receipt}, row, 3))
+        self.assertFalse(release_check.receipt_matches({"staging": receipt}, row, 3))
+        self.assertFalse(release_check.receipt_matches({"local": receipt}, row, 4))
+        self.assertFalse(release_check.receipt_matches({"local": receipt}, dict(row, changed=True), 3))
 
     def test_pairs(self):
         for filenames in (["1.in"], ["1.in", "2.out"], ["../1.in", "1.out"], ["1.in", "1.out"]):

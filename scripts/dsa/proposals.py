@@ -30,8 +30,11 @@ def verified_quiz(call, row, definition):
     return current["quiz_id"]
 
 
-def bind_assessments(call, ledger, nodes):
-    required = set(nodes)
+def bind_assessments(call, ledger, nodes, mapping=None):
+    if mapping is None:
+        mapping = {key: key for key in nodes}
+    required = set(mapping)
+    require(set(mapping.values()) == set(nodes), "quiz mapping incomplete")
     if not any("quiz/" + k in ledger.rows for k in required):
         return
     folder = ledger.path.parent
@@ -57,7 +60,7 @@ def bind_assessments(call, ledger, nodes):
                 and matches[0]["difficulty"] in {"easy", "medium", "hard"}
                 and quiz_id not in confirmed, "conflicting classification")
         confirmed.add(quiz_id)
-        nodes[k]["practice"].append(dict(kind="quiz", id=quiz_id))
+        nodes[mapping[k]]["practice"].append(dict(kind="quiz", id=quiz_id))
 
 
 def quizzes(call, ledger, folder):
@@ -103,6 +106,7 @@ def quizzes(call, ledger, folder):
 
 
 def design(call, ledger, folder, limit=1, dry=False):
+    published = {}
     catalog = json.loads((folder / "challenges.json").read_bytes())
     expected = json.loads((PACK / "programs.json").read_bytes())["challenges"]
     require({k: digest(v) for k, v in catalog.items()} == expected, "challenge inventory drift")
@@ -124,6 +128,8 @@ def design(call, ledger, folder, limit=1, dry=False):
     def check(item, row, brief):
         require(row["digest"] == digest(brief) and item["own"] and
                 all(item[k] == v for k,v in brief.items()), "design conflict")
+        if item["status"] == "published":
+            published[item["id"]] = row["digest"]
         if not dry:
             row.update(created=True, status=item["status"])
             ledger.save()
@@ -144,7 +150,7 @@ def design(call, ledger, folder, limit=1, dry=False):
         pending.append((token, brief))
     print("existing", len(catalog)-len(pending), "missing", len(pending), "eligible", allowed, flush=True)
     if dry:
-        return
+        return published
     for token, brief in pending[:limit]:
         if not allowed:
             break

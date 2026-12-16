@@ -13,7 +13,8 @@ def name_ok(name):
     path = PurePosixPath(name)
     return (not path.is_absolute() and str(path) == name and ".." not in path.parts
             and not any(s.startswith(".") for s in path.parts)
-            and path.name not in {"profile.json", "ledger.json", "classified.json", "accounts.json"}
+            and path.name not in {"profile.json", "ledger.json", "classified.json", "accounts.json",
+                                  "decision-pointers.json"}
             and path.suffix in {".py", ".cpp", ".json", ".md", ".zip", ".txt"})
 
 

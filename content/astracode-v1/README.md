@@ -7,11 +7,11 @@ This candidate is incomplete. Production remains on hold. The [manifest](manifes
 | Inventory | Authored | S2 published | Next gate |
 |---|---:|---:|---|
 | Tags | 77 | 77 | Preserve unrelated tags |
-| DSA coding | 250 | 51 | Finish local Judge verification, then bounded staging batches |
+| DSA coding | 250 | 51 | Continue bounded staging batches after Learning recovery |
 | Beyond coding | 80 | 1 | Eligible author and interview moderation where applicable |
 | Reserved contest packs | 12 | 0 | Keep offline |
 | DSA nodes | 52 | 0 | Confirm classified quizzes before any draft |
-| Beyond nodes | 48 | 0 | Four courses with 12 readings each |
+| Beyond nodes | 48 | 0 | OS 12, Networking 12, Architecture 10, LLD 14 |
 | System design readings | 12 | 0 | Resolve dependencies and target representation |
 | Quizzes | 200 | 0 | Three submitted, independent decisions required |
 | Design challenges | 24 | 0 | One submitted, independent decisions required |
@@ -20,6 +20,7 @@ This candidate is incomplete. Production remains on hold. The [manifest](manifes
 - [x] Reconcile 62 existing tag definitions and 15 additions. Check 100 easy, 110 medium and 40 hard DSA definitions. Verify 378 solution and archive hashes and 12,400 testcase pairs including reserved tasks. Structural checks do not imply Judge acceptance.
 - [x] Verify 51 DSA and one OS staff exercise on S2, 1,479 cases accepted. Full primary catalog SHA-256 is `001aee5bcb343584350bcd71defacaec64404f6f0712d3aca84c2106a4f01e97`. Resolve all 52 DSA coding bindings including the existing FIFO component.
 - [x] Verify initial [search and filters](https://staging.astracode.app/problems), [statement navigation](https://staging.astracode.app/problems/neighbor-ticket-pairs) and guest denial for the Premium exercise in Chromium.
+- [x] Match all 378 unique exercises to local Judge receipts and 12,400 accepted testcases. Two exercises have receipts from two isolated fixtures. Count each exercise once.
 - [ ] Confirm Learning history recovery and both applications healthy before further staging imports.
 - [ ] Reconcile every local and target Judge receipt. Keep three quiz proposals and The Overnight Exhibit pending independent moderation. Confirm quiz difficulty classification before binding. Never approve author submissions.
 - [ ] Import complete approved paths, verify guest and learner access, XP, progress, grading, notifications and staff tools. Restore the same protected archive into a clean environment and verify repeat imports.
@@ -45,3 +46,14 @@ Before writes, verify TLS, health, storage, idle Judge capacity and workload lim
 For reviewed staff exercises only, publish-staff requires the exact full catalog digest via --reviewed-sha256. For new staging DSA records without prior receipts, --verified-local points to an isolated local profile under the same parent. The importer rechecks its Judge evidence, matches definitions and package hashes, publishes one exercise at a time and verifies a fresh target verdict. Local IDs never count as target receipts. On failure, stop publication and reconcile visibility through the owner API. Repeated judge reads the saved attempt when present. Preserve pending mutations for authoritative reconciliation instead of replaying ambiguous writes.
 
 Use quizzes and design for proposals only. Never promote an authoring ID to a learner activity. After full coverage, compare roadmap-plan with the reviewed definition before roadmap-draft and roadmap-publish. Preserve prior versions, attempts and progress on conflicts. Production requires separate authorization, a protected artifact transfer, target support and fresh target verification.
+
+## Restoring and continuing a candidate
+
+Run the importer from the reviewed checkout or copy the verified scripts/dsa and content/astracode-v1 trees to a separate clean runner. Keep the payload and per-target directories outside that runner. Run `python3 -B scripts/dsa/release_check.py PAYLOAD` to reconcile the restored catalog, private archives and redacted local receipts. The command never writes to a target.
+
+Use the existing pack.py commands with the selected target and private directory. First reconcile tags and verify the plan. Import staff DSA batches separately. For the 79 new systems exercises, the first-party attribution **AstraCode Originals** identifies the origin of the material. These are original interview-style exercises. No external employer or hiring event is asserted. The initial OS exercise keeps its existing staff catalog identity.
+
+1. Use `interview-plan --course os` and repeat with networking, architecture and lld. Check the batch hash and target capacity.
+2. After review, `interview-submit --course os --reviewed-sha256 HASH --limit 1` creates a hidden draft and submits its reference through Problem. Each command submits at most three exercises. A retry keeps the same review command ID. Wait for the independent moderator.
+3. Use `interview-confirm --course os` after the decision. Inbox references locate historical decisions. An operator may supply decision-pointers.json in the target directory mapping exact review IDs to decision IDs if Inbox is unavailable. Problem must confirm the decision, subject, public statement, tags and unchanged testcase version before the new target Judge run. This command cannot approve or publish.
+4. Use `roadmap-plan --course COURSE` for dsa, os, networking, architecture, lld or system-design. Paid tracks require the exact manifest hash. Design requires two published challenges per node. Paid quizzes use the Beyond entitlement. Missing practice, unclassified quizzes or unresolved moderation block saving. Use the previous and source digests from the reviewed plan with the corresponding draft and publication actions.
