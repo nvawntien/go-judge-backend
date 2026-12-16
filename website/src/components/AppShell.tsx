@@ -20,6 +20,7 @@ export function AppShell({
   layout = 'workspace',
   style,
   notificationRuntime,
+  membershipCheckEnabled,
 }: {
   children?: ReactNode;
   maxWidth?: number;
@@ -27,16 +28,17 @@ export function AppShell({
   layout?: 'classic' | 'workspace' | 'focus';
   style?: CSSProperties;
   notificationRuntime?: Omit<NotificationRuntimeProviderProps, 'children'>;
+  membershipCheckEnabled?: boolean;
 }) {
   const focus = layout === 'focus';
-  const membershipCheckEnabled = notificationRuntime === undefined;
+  const checkMembership = membershipCheckEnabled ?? notificationRuntime === undefined;
 
   return (
     <NotificationRuntimeProvider {...notificationRuntime}>
       <div className="ac-app-shell">
         <Header
           variant={focus ? 'focus' : 'classic'}
-          membershipCheckEnabled={membershipCheckEnabled}
+          membershipCheckEnabled={checkMembership}
         />
         {flush ? (
           children

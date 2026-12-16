@@ -11,12 +11,13 @@ import {
   useState,
   useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from 'react';
 import { useAuth } from './AuthProvider';
 import { useTheme } from './ThemeProvider';
 import { useToast } from './ToastProvider';
-import { API_BASE_URL, problemApi, userApi } from '@/lib/api';
+import { API_BASE_URL, CredentialScopeInvalidation, problemApi, userApi } from '@/lib/api';
 import { useDebounced, useDismissable, useViewportWidth } from '@/lib/hooks';
 import { avatarUrl, difficultyMeta, initials } from '@/lib/format';
 import type { Me, Problem, PublicUserSearchItem } from '@/lib/types';
@@ -52,7 +53,21 @@ interface NavGroup {
 }
 
 const noopSubscribe = () => () => {};
-const membershipUserCache = new Map<string, { token: object | null; membership: Membership }>();
+const membershipScopeCache = new WeakMap<
+  object,
+  { userId: string; membership: Membership }
+>();
+
+function isPlainLeftNavigationClick(event: ReactMouseEvent<HTMLAnchorElement>): boolean {
+  return (
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
 
 function isMembershipActive(membership: Membership | null, now: number): boolean {
   if (!membership?.active || !membership.premium_until) return false;
@@ -60,11 +75,22 @@ function isMembershipActive(membership: Membership | null, now: number): boolean
   return Number.isFinite(expiry) && expiry > now;
 }
 
+function readScopedCache(
+  token: object | null,
+  userId: string | undefined,
+  credentials?: {
+    isCurrent(scope: object): boolean;
+  },
+): Membership | null {
+  if (!token || !userId || !credentials || !credentials.isCurrent(token)) return null;
+  const hit = membershipScopeCache.get(token);
+  return hit && hit.userId === userId ? hit.membership : null;
+}
+
 function useActivePremiumStatus({
   userId,
   enabled,
   credentials,
-  reader,
 }: {
   userId?: string;
   enabled: boolean;
@@ -73,60 +99,79 @@ function useActivePremiumStatus({
     isCurrent(scope: object): boolean;
     subscribe(onChange: () => void): () => void;
   };
-  reader?: (signal: AbortSignal, userId: string) => Promise<Membership>;
 }): boolean {
-  const token = useSyncExternalStore(
+  const captured = useSyncExternalStore(
     credentials?.subscribe ?? noopSubscribe,
     () => credentials?.capture() ?? null,
     () => null,
   );
-  const canQuery = Boolean(userId) && enabled && (Boolean(credentials) || Boolean(reader));
+  const token =
+    enabled && userId && captured && credentials?.isCurrent(captured) ? captured : null;
   const [state, setState] = useState<{
-    userId?: string;
-    membership: Membership | null;
-  }>(() => {
-    const cached = userId ? membershipUserCache.get(userId) : undefined;
-    return { userId, membership: cached?.membership ?? null };
+    userId: string;
+    token: object;
+    membership: Membership;
+  } | null>(() => {
+    const cached = readScopedCache(token, userId, credentials);
+    return token && userId && cached ? { userId, token, membership: cached } : null;
   });
   const [now, setNow] = useState(Date.now);
 
   useEffect(() => {
-    if (!canQuery || !userId) {
-      setState({ userId: undefined, membership: null });
+    if (!enabled || !userId || !token || !credentials || !credentials.isCurrent(token)) {
+      setState(null);
       return;
     }
-    const cached = membershipUserCache.get(userId);
-    if (cached && (token === null || cached.token === token) && !reader) {
-      setState({ userId, membership: cached.membership });
+    const cached = readScopedCache(token, userId, credentials);
+    if (cached) {
+      setState({ userId, token, membership: cached });
       return;
     }
+
+    let active = true;
     const controller = new AbortController();
-    const load =
-      reader ?? ((signal: AbortSignal, actorId: string) => membershipApi.me(signal, actorId));
-    void load(controller.signal, userId).then(
+    const invalidation = new CredentialScopeInvalidation();
+    setState(null);
+
+    const isCurrent = () =>
+      active &&
+      !controller.signal.aborted &&
+      !invalidation.signal.aborted &&
+      credentials.isCurrent(token);
+
+    void membershipApi.me(controller.signal, userId, {
+      credentialScope: isCurrent,
+      credentialInvalidation: invalidation,
+    }).then(
       (membership) => {
-        if (controller.signal.aborted) return;
-        if (!reader) {
-          membershipUserCache.set(userId, { token, membership });
-        }
+        if (!isCurrent() || membership.user_id !== userId) return;
+        membershipScopeCache.set(token, { userId, membership });
         setNow(Date.now());
-        setState({ userId, membership });
+        setState({ userId, token, membership });
       },
       () => {
-        if (!controller.signal.aborted) {
-          setState({ userId, membership: null });
+        if (active && !controller.signal.aborted) {
+          setState(null);
         }
       },
     );
-    return () => controller.abort();
-  }, [canQuery, reader, token, userId]);
+
+    return () => {
+      active = false;
+      invalidation.invalidate();
+      controller.abort();
+    };
+  }, [credentials, enabled, token, userId]);
 
   const currentMembership =
+    token &&
+    userId &&
+    credentials?.isCurrent(token) &&
+    state &&
+    state.token === token &&
     state.userId === userId
       ? state.membership
-      : userId && !reader
-        ? (membershipUserCache.get(userId)?.membership ?? null)
-        : null;
+      : readScopedCache(token, userId, credentials);
 
   useEffect(() => {
     if (!currentMembership?.active || !currentMembership.premium_until) return;
@@ -147,15 +192,15 @@ function useActivePremiumStatus({
   return isMembershipActive(currentMembership, Math.max(now, Date.now()));
 }
 
+export interface HeaderProps {
+  variant?: HeaderVariant;
+  membershipCheckEnabled?: boolean;
+}
+
 export function Header({
   variant = 'classic',
   membershipCheckEnabled = true,
-  membershipReader,
-}: {
-  variant?: HeaderVariant;
-  membershipCheckEnabled?: boolean;
-  membershipReader?: (signal: AbortSignal, userId: string) => Promise<Membership>;
-} = {}) {
+}: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname() || '/';
   const auth = useAuth();
@@ -173,7 +218,6 @@ export function Header({
     userId: user?.id,
     enabled: membershipCheckEnabled,
     credentials: auth.notificationCredentials,
-    reader: membershipReader,
   });
 
   const [activeTrack, setActiveTrack] = useState('');
@@ -200,6 +244,7 @@ export function Header({
   const drawerTrigger = useRef<HTMLButtonElement>(null);
   const drawerPanel = useRef<HTMLElement>(null);
   const drawerWasOpen = useRef(false);
+  const pendingMobileSearchFocus = useRef(false);
   const navTriggerRefs = useRef<Record<NavGroupId, HTMLButtonElement | null>>({
     learn: null,
     practice: null,
@@ -240,17 +285,27 @@ export function Header({
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const searchRef = useDismissable<HTMLDivElement>(searchOpen, closeSearch);
 
-  // ⌘K / Ctrl+K focuses search, as advertised by the kbd hint.
+  // ⌘K / Ctrl+K focuses desktop search, or opens the mobile drawer and focuses mobile search.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        document.getElementById('ac-global-search')?.focus();
+        if (isMobile) {
+          closeMenus();
+          if (drawerOpen) {
+            document.getElementById('ac-global-search-mobile')?.focus();
+          } else {
+            pendingMobileSearchFocus.current = true;
+            setDrawerOpen(true);
+          }
+        } else {
+          document.getElementById('ac-global-search')?.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [closeMenus, drawerOpen, isMobile]);
 
   useEffect(() => {
     closeMenus();
@@ -264,11 +319,17 @@ export function Header({
       drawerWasOpen.current = true;
       const previousOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
-      drawerPanel.current?.querySelector<HTMLElement>('input, a[href], button')?.focus();
+      if (pendingMobileSearchFocus.current) {
+        pendingMobileSearchFocus.current = false;
+        document.getElementById('ac-global-search-mobile')?.focus();
+      } else {
+        drawerPanel.current?.querySelector<HTMLElement>('input, a[href], button')?.focus();
+      }
       return () => {
         document.body.style.overflow = previousOverflow;
       };
     }
+    pendingMobileSearchFocus.current = false;
     if (drawerWasOpen.current) {
       drawerWasOpen.current = false;
       drawerTrigger.current?.focus();
@@ -708,7 +769,8 @@ export function Header({
     }
   };
 
-  const onSelectNavHref = (href: string) => {
+  const onSelectNavHref = (event: ReactMouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!isPlainLeftNavigationClick(event)) return;
     setOpenGroup(null);
     setDrawerOpen(false);
     if (href.startsWith('/library')) {
@@ -816,7 +878,6 @@ export function Header({
                         navTriggerRefs.current[group.id] = node;
                       }}
                       aria-expanded={isOpen}
-                      aria-haspopup="true"
                       aria-controls={panelId}
                       data-active={group.active || undefined}
                       className={styles.navTrigger}
@@ -850,7 +911,7 @@ export function Header({
                           aria-current={item.current ? 'page' : undefined}
                           data-current={item.current || undefined}
                           className={styles.dropdownItem}
-                          onClick={() => onSelectNavHref(item.href)}
+                          onClick={(event) => onSelectNavHref(event, item.href)}
                         >
                           <span className={styles.dropdownIcon} aria-hidden="true">
                             {item.icon}
@@ -1100,7 +1161,7 @@ export function Header({
                       aria-current={item.current ? 'page' : undefined}
                       data-current={item.current || undefined}
                       className={styles.drawerLink}
-                      onClick={() => onSelectNavHref(item.href)}
+                      onClick={(event) => onSelectNavHref(event, item.href)}
                     >
                       <span aria-hidden="true" style={{ display: 'inline-flex', flexShrink: 0 }}>
                         {item.icon}
