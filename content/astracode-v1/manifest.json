@@ -1,10 +1,10 @@
 {
   "application": "77f2d6e49e3177837f1c15a7781ddbc8cd8168ca",
   "expected": {
-    "attachments": 329,
+    "attachments": 381,
     "course_nodes": 60,
     "design_proposals": 24,
-    "distinct_links": 270,
+    "distinct_links": 322,
     "dsa_nodes": 52,
     "problems": 52,
     "protected_batch_exercises": 326,
@@ -14,6 +14,7 @@
   "files": {
     "content/astracode-v1/batches.json": "244046be072517e0f3bd812fd52ce834114ee2cab88288db574d30e6e25a9089",
     "content/astracode-v1/design.json": "87dcc7ef46394308393c06f5c214f18e0587657ba4ae96a72b4f9a5f2425342d",
+    "content/astracode-v1/lectures.json": "b38e21fef7e05e1bd091df91d9257a8955349edef8bd1ad13b4fb57db3a90118",
     "content/astracode-v1/os.json": "23ea73a8b7ac8dc40be901dc71523923dd0097ee4dccac773d630376c9eac266",
     "content/astracode-v1/problems.json": "712b3b5852338e42450856a728616280f44b5519cf9b76b6eac3a59196a00bcc",
     "content/astracode-v1/programs.json": "414a89fabcca4d9388541624632c1616a0bd24a9398fc9d8e070789a4c7cdd11",
@@ -436,6 +437,7 @@
         "course-node/lld-interfaces",
         "link/24f5c772f1b757e083253a08b8a1f5a0c332867bb872e5079e406abfdd24ae6e",
         "link/4fddbafcfb316c20e14479d19546f127386aa015de86c9ad6ae3614e68dd469e",
+        "link/601b18ed097c770d98520c4cb69526f94de832944c871b846a542b38ea733ac0",
         "link/96919c6ad1a823c1438782d3e18b72ad02f5ccbd6dabf9cfb535c13d27dbdbcb"
       ],
       "sha256": "0e35a69f1047d25ee0287af354df9d7aebc3ddfaeb44b1052c809116f6e6b340",
@@ -449,6 +451,7 @@
         "link/51177584561f18183bd223c7b2ff511498f11a1522dcb78270fdf71b070ba381",
         "link/7c40f94df2d4ec7e177f7a7232e3ab55d2b2a234e75875bf8ef1d12566155af1",
         "link/856479f0b3427006237a3cd4c88358a6b5d299877602fcd82a4c1f2bbdf96790",
+        "link/87d5d5394e02bdf42909e6cabcb2a556b0a159bd9f8cb3897906142e7f841d6c",
         "link/b463fdebaed8f0198f5ea5cfef8725721ab78da0fff766932d2cfc6db54030be"
       ],
       "sha256": "0dde1ef2b76b675adafe493777973f7534149b761646e8bac3438b76c4c2a495",
@@ -461,7 +464,8 @@
         "course-node/lld-interfaces",
         "link/6610b65258fa6b4ebb98efff9ce7ba3ae91688e045cb4a1ec60584ed45eaec87",
         "link/670b19b1811ea3f1206425c8f2328e813d8c3aefd349eec94afe223bec90ad7f",
-        "link/b755a3f4a505bdb49d6d4ee8463a6c2ed23183d896baa37519cb1fc42069b6d8"
+        "link/b755a3f4a505bdb49d6d4ee8463a6c2ed23183d896baa37519cb1fc42069b6d8",
+        "link/be677a92b14f2fdab7a3cb13201f603cecef483eb2de2970af627cd1db852a76"
       ],
       "sha256": "be0bcb1825f64c1e73a4440020013146bcbca460d6acf9c07ed5ddcc0ab75f66",
       "track": "beyond-leetcode"
@@ -471,6 +475,7 @@
       "requires": [
         "course-node/lld-composition",
         "link/2af188e115858d65a4b591507415d94c941d7ef1d01ea5c8ff36a26c690e6c9e",
+        "link/8d1c43d8ac4f58023bbb0412d6d4f242786b398cd924c39a1ba961ce10db0850",
         "link/acd2d67622864483fa3e044f35de2ff8121229dcc91bcf8db06b5feba8e85cd9",
         "link/dec73e282512c668c267c64f658a85987fecd18a3858d4857ed9d06f6ca17fec"
       ],
@@ -507,7 +512,8 @@
         "link/960f509b11c28d3694b4be821aa4b30b4b2812b1e5086c1409ec8bbbff7fa41e",
         "link/bb0526e9122dc8b5bb9760a618dab44b1861ab924e9a66f875cc345af843c36c",
         "link/bc22ad2b9823d07cf2ed4f1cd9071423715c0f510e033eb6e13ff14cd6c4d2a4",
-        "link/d2d9fe92a385dd9a1dd3ee9dceba32cb9c0e812d26f042c3d6818e958e4152a4"
+        "link/d2d9fe92a385dd9a1dd3ee9dceba32cb9c0e812d26f042c3d6818e958e4152a4",
+        "link/e6b654d698ea59f050d8925c1b6fa983f20ffa02973f0875233aeafe2e3708a1"
       ],
       "sha256": "ee9e55cbf2d82ae4c5c51bb36d2ad316ac1492980f2337eb42f44994da331ef8",
       "track": "beyond-leetcode"
@@ -547,6 +553,7 @@
         "course-node/lld-state",
         "link/0af89499abb28b6ff715b97faf846f28b695b589ca949dfbfd847dd40b0f55bc",
         "link/14fead118f4c6d1cf33a930337f952ce0c1fd7632cdcd0eaf6f2cc3910d1911d",
+        "link/1c7e67631ca9b9a872664fc4bd04470fe3501188a6af6290e320a3fe4f73ffeb",
         "link/43867cf1e36b27089734cd5aace7fbca0974439909b903fe1496f4c51fc51b7f"
       ],
       "sha256": "0e92d51fc75c905beecd0f7ddcbe603733138bf32b9cffbc3ac517a643c4b68d",
@@ -568,6 +575,7 @@
       "requires": [
         "course-node/lld-encapsulation",
         "link/5314017a7065307807b6592582066e8a6133905553368119a808f045bc3a3245",
+        "link/5fe945ab92200d8413e43ae8f97a7fb54c325931161f1e09da692d691ab678ec",
         "link/ab0547dedeba2e172810d660142d80e595039e4121957e109ca915081fe96a60",
         "link/cafb718d7a25e47e3886e84f93f2925171434aba8137a6569a132abddd5ea8dc",
         "link/e9a8cd73bcf567f2f49378439dd97d440675f091376e460971e2ebc06e66a8b1"
@@ -581,7 +589,8 @@
         "course-node/lld-solid",
         "link/702bb526c376be00e49f2abf76c31effdbe3fc78a326dd809419439e1522e698",
         "link/d499ce8596d2d68dac7842f23ae9a6b47b6babcdeb15605f2e02d48c6ddf4307",
-        "link/de234af1a9ed45f215dd80d0947310f08e70876b3190f36c845bf746ebdc1f8e"
+        "link/de234af1a9ed45f215dd80d0947310f08e70876b3190f36c845bf746ebdc1f8e",
+        "link/eca38a64d7c781e8999115ac2051e9a6534257a6c93bf44380d3ab26bd576acc"
       ],
       "sha256": "5236cb476aafa90311c217f01be3b9a83bf50ceaa3af45fcbca110be93ed1b13",
       "track": "beyond-leetcode"
@@ -591,6 +600,7 @@
       "requires": [
         "course-node/net-layers",
         "link/0c98159f377c36c03566465163f90ef54176ca301d42d09e04bb1cb1cce46ea7",
+        "link/8da9df19ba59268057da25409afae0ebcd524f81fcccd2af9c029be22b266545",
         "link/a8b5d0bf2c5817a6153a7dd74302482191889fd164a83e2e748c29fa1375195c",
         "link/bfdf70284bfae60587c4d2fb247106e7150a22ed067734b2273f4a018cd34877"
       ],
@@ -601,6 +611,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "course-node/net-addresses",
+        "link/1de44a0c5539ec423866788d130a7c5a55899ed5543fd122d19fb6044ee845f2",
         "link/2dcaeaec7a13c4f7c5b8f66edcf37085daaa89c4d04c47ecc0baf8a64d3414da",
         "link/adb1552dfc94b2ea40029e9bd925c883304e5532889281aeac1aa98fd38800ee",
         "link/beedad131ca3dff12fb70d0c9e9c8c41ccf47ff1bbd10c590593dd4d14c96b35"
@@ -615,6 +626,7 @@
         "course-node/net-routing",
         "course-node/net-tls",
         "course-node/net-window",
+        "link/2b41b6cb4b86022af5b085da026587d971bba14b9d13f743e949c775129f41a4",
         "link/374dd5c3c99939948d1f1070c897795ee49cb1cb2ca70e534a3a722407014f67",
         "link/cbe47a4a521ee89c797f6b6528fbd471a30a0dcacda339373686d7580c822d20",
         "link/d9d82e5868bf0f37436dba6356a1ee89bccdb0298274a575c2135239c5de40bc"
@@ -628,6 +640,7 @@
         "course-node/net-addresses",
         "link/254478884e7b53c9261be722fad20cebddf0ad73434ed542442407bbcf1960d2",
         "link/29c3be107b96790f4cb79cd14b5f243d3530a4423c7e314761db0918e0a03a4f",
+        "link/82bfbce43a360ad6e4f6aa5181ae61512b6abd52d73d6719954da082e9208979",
         "link/d0ab1b9dc15c6fdcd8fe1538d2cdd1cb0752057f374c4a8c3c8a2fadffe754bc"
       ],
       "sha256": "741c728fd1252fc86f3dd21ffaf9db85b937edc0fdbd45a4a2c8a775c6e73deb",
@@ -637,6 +650,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "course-node/net-layers",
+        "link/1a1ca0b8573348d2a24eb6e3243256af65fd05fd38212c46448d653f7802308b",
         "link/815422072bd82b2f17200433bc1fdaa48252d08465decd1f6b197730eeeaf1c4",
         "link/97e4584fdbf2c41d8cf6ef99b593db71b12be9297a1702ddc63e1760b1e43264",
         "link/ea445f1d68e1ab6a49a44e940737c26186897d091c88fb7e5aef596265ec816b"
@@ -651,7 +665,8 @@
         "course-node/net-stream",
         "link/03a7ac73c8bc4697789a91a2df3d1058f9a359d93ac79600bb3032de3afea28b",
         "link/ca453e0dee6fc035d321f185451c517873426557dcb3fe286c1830064e411aa7",
-        "link/d60b309268e1f583b4ece5350e67dc9048ada3b713e6cc03e8f476d57ba69283"
+        "link/d60b309268e1f583b4ece5350e67dc9048ada3b713e6cc03e8f476d57ba69283",
+        "link/dcb81de6ca31048fddef7fc2f58eb0ec1783154e00e583cc10129afac51cbce9"
       ],
       "sha256": "3d47802d1e3cd5ad0cb011cb1649047d2898a7c817ff3c2f2f2662fd9583e9e4",
       "track": "beyond-leetcode"
@@ -661,7 +676,8 @@
       "requires": [
         "link/5ae4f561da992729c3f4aa075ea01199c379c68111eaf548fd374777f3d1a208",
         "link/5f6bbaea9f5cbd9c6489032d32b1321b31a20e55e2771cbc4e89dd51f76952f4",
-        "link/c960715632fe7c4f7e51cd47be5f7b800cc315d37f420eb814ac460a7f410983"
+        "link/c960715632fe7c4f7e51cd47be5f7b800cc315d37f420eb814ac460a7f410983",
+        "link/fcd051dfec627671326c5e49d27274a23abd1809c51f86479071d32a78e6da60"
       ],
       "sha256": "d4c47084e6d48acb9068729d67ab19aa9d112635021b178b47874654dd4a951a",
       "track": "beyond-leetcode"
@@ -671,6 +687,7 @@
       "requires": [
         "course-node/net-stream",
         "link/52401c398e0b3345d1d5e0303c7f34e7d4ac8a08e2d75dd8017095b897c43f96",
+        "link/5be617a7467bf72e2a64ed5066a761565e37beebda06908a37694eb94ae4e579",
         "link/7e6dd401fbb6937cd53cb073004ab67f77361d6bf9c4e89281e6f7a98b597923",
         "link/95f8a67406f07e641a6cd45d3bc51fe4ec76018ee206a8ca763a7bddf16168fb"
       ],
@@ -682,6 +699,7 @@
       "requires": [
         "course-node/net-cidr",
         "course-node/net-frames",
+        "link/05276a6560d910f1fcd284f0dd5ac7ec120115ded7b4f0b181e4b228fcd1f648",
         "link/b6e1d078ebc26f143dbaff66a4f9fd7299a3539c13e6358168a85bf113d0e4c6",
         "link/beedad131ca3dff12fb70d0c9e9c8c41ccf47ff1bbd10c590593dd4d14c96b35",
         "link/e4270156fde94ef089e2d7d44737da55921e9e530f54aafa15e546d24776433f"
@@ -695,7 +713,8 @@
         "course-node/net-layers",
         "link/2d5a3522fb4740e8a1ad14821333ff7b023d492bc7414b3d2e408d8eebd43f9c",
         "link/4bb46bc35233deaa39647d716bc2d15d4c8a4a5c0406e7196b3d752c452a67e9",
-        "link/87ee435ca81e9a2a4e18ba34e5f032770a3da18916c818276ab5c184e11e9ce0"
+        "link/87ee435ca81e9a2a4e18ba34e5f032770a3da18916c818276ab5c184e11e9ce0",
+        "link/aaf65887bfa54fa6474e3bb7e611c29007eb42b8eb33e53b60d78bced0fc6672"
       ],
       "sha256": "a24ce1247e4e31f43d0180d838701f775302ac14a834e0d52552b55565c1e658",
       "track": "beyond-leetcode"
@@ -717,6 +736,7 @@
         "course-node/net-reliability",
         "link/a56a4f02921fdc65434c2632546e4f25acb1cee3e1e1b6deab41950efc7dbef8",
         "link/e0cf644d9ba145a17976b5acc2cb3c66e729ce672bff55ec545529599cb3f681",
+        "link/e4c9c2821673eef7d3c32cca43e9d541d88f3bdc215bbb972d6054cf98ea161d",
         "link/e80c1b2839b7bec0649b8ed633f7eae70331ce09a28b534e4eb5fe1af15174ab"
       ],
       "sha256": "07719fd0840e8d2ef53f8120a0828fcdd3da73ea01b2dd34f10e6b344c0e5df4",
@@ -740,7 +760,8 @@
         "course-node/os-sync",
         "link/348b26d7b96b4f1a512ac35bd5787432dcb9ad96f354069f64f67a039f14eecd",
         "link/8f4c779a1dae41928db06f29a4f960ba0f1e62a427332cc77842619297781cfc",
-        "link/9b9d351ca9177b6f685ed7a4751fd11abe9fc789594acf8bf0a5b0036a2080fa"
+        "link/9b9d351ca9177b6f685ed7a4751fd11abe9fc789594acf8bf0a5b0036a2080fa",
+        "link/c7f315d6c5c86a6d823c0d3a0416d1d9e274791d781544be32234f9284251b9c"
       ],
       "sha256": "5b1ce9102b4895e6fe3bbb0da75299846929000ae66ade86a36e921645daee53",
       "track": "beyond-leetcode"
@@ -763,7 +784,8 @@
         "course-node/os-translation",
         "link/147ac94b4f4bbb435e0c239accebe1704c33d2183f23d91633e9d9f86f1e1cd6",
         "link/2a1bbb030183032c16adb1c2bf9c17010663727ef5b2fd8be09d35f65c1e0260",
-        "link/32bae27ce4c91296883becf7057575c098d425d2e7c77d9cc828a33df161859e"
+        "link/32bae27ce4c91296883becf7057575c098d425d2e7c77d9cc828a33df161859e",
+        "link/8a295a361980bcdbe739974af5877bb78ed0c08b9642b1cecb5328bc96b7714c"
       ],
       "sha256": "144506bf0f8f97c0df34d20b550ba4ec40ea8b10443c08a0b77768b4f28247e8",
       "track": "beyond-leetcode"
@@ -783,6 +805,7 @@
       "requires": [
         "course-node/os-allocator",
         "link/2c1b96be2169f15e42d7374c5136c2302e43d558fc2ad865f4b5525f317f12bf",
+        "link/8e87bd0b7883ed933e0b133800d379e1c8c7930874596c78416426fe5cb9e239",
         "link/a742a9fe01fb1592c1901bf14327c87c27357dce512ca0cc5774e1fde3a014ed",
         "link/bf3912e04ca1b5813e8f52674d387b471987a1306b55aee94ddc0cf1581eb80a"
       ],
@@ -793,6 +816,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "course-node/os-fairness",
+        "link/02d263b4da0e7a6816def1db8de0882a38b804a45978a8fc7af0fdb81bf62667",
         "link/59c5dec93512dbbdbdc930ec158860f1108448f124cbc84250422e6c1514bb98",
         "link/62cf78b1f9e0b796bc5b0711ad926904e81fdbd572091713f7def40ea0782e45",
         "link/7d525b3c286ab77ce716ea9a5fe0ea70a421df1e41a5d8cc8f26780afd5450cc"
@@ -806,7 +830,8 @@
         "course-node/os-threads",
         "link/0a16498ab6096a1db1e9de0d938a8493b3274a63d42fbcca56555874cf54e794",
         "link/6650d2492d73c989ab7c76885d9ec4bcdeb206291401f7c1ca3203e8cd9de058",
-        "link/6f5a2e836455e000d6b22ef1fbe0969763654df809733e720620a0b6cf1d25b6"
+        "link/6f5a2e836455e000d6b22ef1fbe0969763654df809733e720620a0b6cf1d25b6",
+        "link/ce861199a83934912c7c3732e64803d8533e41aa25d9d884c3777745a2307a8f"
       ],
       "sha256": "1001f284d2317324e0ec23ef178cc30c1bb67e7327a37c89d68f957600541b42",
       "track": "beyond-leetcode"
@@ -830,7 +855,8 @@
         "course-node/os-threads",
         "link/3cea19aacc28e8937a1894d679fc782eade0d6cab7069b26d9f5fedc335e1e2f",
         "link/51a9f410cddbe2435656523eb5734c361a7caee3368e17ab40dc4e3184b9eeb7",
-        "link/7e2fef5e090b62b5352aefd2012e51a62767ca1a01e38d6b8898cc218cbe4d3f"
+        "link/7e2fef5e090b62b5352aefd2012e51a62767ca1a01e38d6b8898cc218cbe4d3f",
+        "link/8d3fc08e9bf8606010e3e8082dc55bde31c5de6038429dabebf13933499a80ec"
       ],
       "sha256": "43036182e25b59db0450c7fe9639cc714920ceb8c46d9cac516e82b6620458b0",
       "track": "beyond-leetcode"
@@ -839,6 +865,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "course-node/os-kernel",
+        "link/396cb95272a7f81a78005b10614ab4ef66c1d85051eb1f5f90aca253a185dc40",
         "link/4f4933070b1fdb980b8cc7adefb175c3fc3f930a6fe08debfa02a8242fa09d3e",
         "link/8c8b6293e9c77b6af9b8e04936fdf06d8da1f211c3e2a602a4dfc598e0d87632",
         "link/ea65112e7fc8c452b4155bf85c1f5b5cc65cfd68949fb56dfea02b3cba9acefb"
@@ -852,6 +879,7 @@
         "course-node/os-kernel",
         "link/2a1bbb030183032c16adb1c2bf9c17010663727ef5b2fd8be09d35f65c1e0260",
         "link/3eb8541b158efdd489dc446556adeae44c334e099361587ed855e78e124a0a73",
+        "link/a5084a8456a42b7858d4721cd8546268cf9dc0705be9d596aeabffb34f35398e",
         "link/c6dc3d5c121b98f797792994234c1721d9736b26e92f08c5babb0d9a9e3b3cdc"
       ],
       "sha256": "4f068440e58e4c7db2515a77a43a9219f94ceb5ba8aba67fe13d0c2611dc2111",
@@ -882,6 +910,7 @@
       "requires": [
         "course-node/sd-delivery",
         "course-node/sd-replicas",
+        "link/1ecef8fe3fe18e01883625879f3fcc5f8a8446c8be6957c1b6a5face3d75481f",
         "link/b4ebfb136168eefe96fe7820171652911957e8fbfeab30e0e1a24b328517e10c",
         "link/e26f36898da15a543ef8375c2057b6d37304724875f42222af3bdb8e1ff214d9"
       ],
@@ -893,6 +922,7 @@
       "requires": [
         "course-node/sd-partitions",
         "link/3cd2aa80762d6f1b26dd75311f9ed1ac4f5bf709ec78cc61d016e88365e8948b",
+        "link/ab950f71dd578b7bd638c78fcf89dc4a8b56afe5b1b35dd7d135915485384c90",
         "link/e758e2a8d374a366dfdd0b31ebc15008ea5c471ae41b99432592c511249db7df"
       ],
       "sha256": "71050445fd21fd72436724213867244a935353fe407e51d66323ce294dbd4e03",
@@ -904,7 +934,8 @@
         "course-node/sd-index",
         "course-node/sd-routing",
         "link/03a7ac73c8bc4697789a91a2df3d1058f9a359d93ac79600bb3032de3afea28b",
-        "link/39605a674978c71b12f4fa440a5a003ee0136878ab731f74d35202bdb0020fac"
+        "link/39605a674978c71b12f4fa440a5a003ee0136878ab731f74d35202bdb0020fac",
+        "link/97ea6c13ebc665fb0a9cd5bc445beb5aaf471828d590d6dd51cc63b37a834870"
       ],
       "sha256": "df4e8d5e6ce76a54cc8823d94e45de06cef617b1aecbfb68080c35986f4914ad",
       "track": "system-design"
@@ -914,7 +945,8 @@
       "requires": [
         "course-node/sd-budget",
         "link/ca453e0dee6fc035d321f185451c517873426557dcb3fe286c1830064e411aa7",
-        "link/e3dd6867bb08e02ec4e6876f5365386d83dce9a4d311cabbd044ad41f6f31e61"
+        "link/e3dd6867bb08e02ec4e6876f5365386d83dce9a4d311cabbd044ad41f6f31e61",
+        "link/f0e0deb9c275c067c53517299c2e02730cf91b9d6299265c60caf84f5d3ce9b0"
       ],
       "sha256": "1cc62e9220af2a6af5794f88111434787856fccdf29eaf43cf9075271915e90d",
       "track": "system-design"
@@ -924,7 +956,8 @@
       "requires": [
         "course-node/sd-http",
         "link/0faf7a3699de3deb87127a6b7e66b115d475d75b3b0d51278aafe4f5542ece6b",
-        "link/7db11a4f525f6e32b3e71406c7b61dc6ccf691384d5acf6860e26683db666340"
+        "link/7db11a4f525f6e32b3e71406c7b61dc6ccf691384d5acf6860e26683db666340",
+        "link/a653e4e5f962c5e8cc3ffa49b4afbd8d72c418ca75af05951ed2f5c1c63831f7"
       ],
       "sha256": "c2ad4790fc0e327cce61c9a4cff772373fe03f54e8326aeb379d95fb11c61540",
       "track": "system-design"
@@ -945,7 +978,8 @@
         "course-node/sd-coordination",
         "course-node/sd-freshness",
         "link/476e9921c56e8d47a6432f4436621114f26da3bf84c0b3efefc4e2a2b647cd7f",
-        "link/9f60e5ebb239025a95c0f682c433b03ef3b76533a139f1626fcd83b42f05565d"
+        "link/9f60e5ebb239025a95c0f682c433b03ef3b76533a139f1626fcd83b42f05565d",
+        "link/c69f4c7610871572612b892eeb98c66c7fb0d20ff0236949a9ca21004bf9b701"
       ],
       "sha256": "52ebd36023898bb68c852bfecba481576109ece3c438cccb173396f1770ccd86",
       "track": "system-design"
@@ -955,7 +989,8 @@
       "requires": [
         "course-node/sd-index",
         "link/b8f36f4e41fcadca1b888fb1b84b621d34723778a8f2b69c207544b569e84139",
-        "link/e472b6237b6187e60164b061b235d32992f034d35e1eb63aa2c026c6d50acad8"
+        "link/e472b6237b6187e60164b061b235d32992f034d35e1eb63aa2c026c6d50acad8",
+        "link/f0ab286c9d6a7a1fd040ec84f5c969808cc6ae0178e9bbdd063963b71b785772"
       ],
       "sha256": "6e71943e144c6e04eaaa6e4b50ee69ead79203cc5baeeccf61a450810147ba31",
       "track": "system-design"
@@ -966,6 +1001,7 @@
         "course-node/sd-access",
         "course-node/sd-recovery",
         "link/429722ee16d3c50d5cf3d405732ad019b497d1d5df70a495cbf08c43d566466c",
+        "link/6032054baa92130c20dc3cf1878e86ff56a2374b71c804fc05fdca0a422a9617",
         "link/c83402de2168714932cabea13846cb770509a71c8d880d5f2e0a4de71d633ccf"
       ],
       "sha256": "f16cdaa97cdc87c5b8c8dd256c01dedd883024cf5dc013a9b78b06a77d7e473a",
@@ -976,7 +1012,8 @@
       "requires": [
         "course-node/sd-http",
         "link/15856bafb5dc958b6b5f03a97595791422cfdca7fdafc88c05b88a647682bfa4",
-        "link/dc240d1814c059e98a0fdfeb6c97f2ec630d5a81d5ab3d69fa70da1810273e5e"
+        "link/dc240d1814c059e98a0fdfeb6c97f2ec630d5a81d5ab3d69fa70da1810273e5e",
+        "link/f6b94e79e63ce9a9dfdf7b8dd7a8b4bc105fbade0eef1cfb892ab71c65b01d91"
       ],
       "sha256": "08c2e09912fda02fea9c1b351f2b292a9734e13d7ce56279f5f0ebd9a8300701",
       "track": "system-design"
@@ -987,10 +1024,22 @@
       "sha256": "be8158dc957372bde56444776c14d0f01dba64f8bea0880c863f325b8475bc5f",
       "track": "system-design"
     },
+    "link/02487a8a9db5e51d4c45dc27adf72b0f204c552ba5df30c8fc48abdfc490a481": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "7596225be6afaf674ff6e6d2f6a2b042eabbe533904b8dd394c78d4165b21459",
+      "track": "shared"
+    },
     "link/0277dcc7dfd3a3f3a2286ba0fb7db538d6ade52b6b925006fa5583fcc2d26994": {
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "48b8b29e1f575545bd768eec9a457fb3eb42996e4672c93789c59493485285b8",
+      "track": "shared"
+    },
+    "link/02d263b4da0e7a6816def1db8de0882a38b804a45978a8fc7af0fdb81bf62667": {
+      "provenance": "David Morejon (link only)",
+      "requires": [],
+      "sha256": "bd6f33713ddf42634dc1b1e5ccddf4f2426b84385e995803bc0a910c4d7d57e8",
       "track": "shared"
     },
     "link/03a7ac73c8bc4697789a91a2df3d1058f9a359d93ac79600bb3032de3afea28b": {
@@ -999,10 +1048,22 @@
       "sha256": "f53f93743ff5523fa19d5a9ec82ab68b63522f63d5249b48297b0357f660f3e3",
       "track": "shared"
     },
+    "link/04beb2e68d8d320c6b8aac208077b99e3bb191837ae0a91537d650082b5763b5": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "ce05e9f5ad631c2a7ea1cfd47e7392322af4949b50f75a4e4ecb5a683300cf9d",
+      "track": "shared"
+    },
     "link/0519f96dd2e20709a662e65ccc422f16196f99bdc7f04c7f018ca541177e15ca": {
       "provenance": "Remzi and Andrea Arpaci-Dusseau (link only)",
       "requires": [],
       "sha256": "beb76b83c0fc58ef0b42d9fc96fe59d339a07d3ef3d562a5ec6b7d64253f5ab1",
+      "track": "shared"
+    },
+    "link/05276a6560d910f1fcd284f0dd5ac7ec120115ded7b4f0b181e4b228fcd1f648": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "063fad5aaa1d745b238f59144f991212de323b7ad05a9bc6f8e7789b82006a9a",
       "track": "shared"
     },
     "link/064b7ad3dc71beb0a040c2e83ea66b72cd7b63b4e15a330dddec1afe50c731ed": {
@@ -1033,6 +1094,12 @@
       "provenance": "Remzi and Andrea Arpaci-Dusseau (link only)",
       "requires": [],
       "sha256": "b6edb3c791a929a5781ce708e76c9a779cf9c37970b9b1b0666f1d9c9903c44d",
+      "track": "shared"
+    },
+    "link/0aca57f288f22d9a881843ca096b061d83e8a9a55cc9118ad3706504570f8e8b": {
+      "provenance": "WilliamFiset (link only)",
+      "requires": [],
+      "sha256": "42aacfc24963328aeb8b148209c4308f604b52f1d9a21f067e110246451a840e",
       "track": "shared"
     },
     "link/0af89499abb28b6ff715b97faf846f28b695b589ca949dfbfd847dd40b0f55bc": {
@@ -1125,10 +1192,28 @@
       "sha256": "8c52c2d5e2eed5e90d0ad7db6675a03ffd12af5d2188e61859129bdec69f9206",
       "track": "shared"
     },
+    "link/1a1ca0b8573348d2a24eb6e3243256af65fd05fd38212c46448d653f7802308b": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "4e3d99ac72542353ba5b6308a509792bd252d194b9d2125a6eeed03688c62bad",
+      "track": "shared"
+    },
     "link/1a5cfbf1948fc034f19e91c07c348e620f28d127bb78fe0703e0aaaae0905f6b": {
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "b3fd3252081ad200218306095b058c175f372617487f359c4cf9b7d8273bdff1",
+      "track": "shared"
+    },
+    "link/1c7e67631ca9b9a872664fc4bd04470fe3501188a6af6290e320a3fe4f73ffeb": {
+      "provenance": "Christopher Okhravi (link only)",
+      "requires": [],
+      "sha256": "00509ed30a6aee09ec37feda4a55ac9f62ae8dddf08764fc1a904ca6342a6d54",
+      "track": "shared"
+    },
+    "link/1de44a0c5539ec423866788d130a7c5a55899ed5543fd122d19fb6044ee845f2": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "68c933d79a00bd8867c18bb5709b59e85a68cc33a8ead4c00d21091a618841c9",
       "track": "shared"
     },
     "link/1dee1ad899bc8ecf4e9beef8517c5a67f4348fe4d9355d3aaa7f7f913e69ef7d": {
@@ -1153,6 +1238,12 @@
       "provenance": "CSES (link only)",
       "requires": [],
       "sha256": "d41b559ac4286ece3bcc694987948000a8b3fd29447e9335f7da6dd26c685208",
+      "track": "shared"
+    },
+    "link/1ecef8fe3fe18e01883625879f3fcc5f8a8446c8be6957c1b6a5face3d75481f": {
+      "provenance": "Martin Kleppmann (link only)",
+      "requires": [],
+      "sha256": "8134b56e469c4aeb7af5ea3cea6fa506c0c9de92cd0bdfb16b8a297924ee2b25",
       "track": "shared"
     },
     "link/2037ccd3ef28bda3f8af8cefc55bf4b0afe215e0524e4e78c10539f3c4212ff1": {
@@ -1221,10 +1312,22 @@
       "sha256": "420e0dc8baa09aa7d67102d9cbbb2893b1f3b6572aae8291213ca6ef6cebdaf6",
       "track": "shared"
     },
+    "link/2b41b6cb4b86022af5b085da026587d971bba14b9d13f743e949c775129f41a4": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "87ae70953ea9c828bf162779f2c7f69eb82d97d2e644c386d9138d296bb765a0",
+      "track": "shared"
+    },
     "link/2b7513c8eb2afa67423e60d0e680bfdc536dbb18090758ed66d2fc0c7386fe13": {
       "provenance": "Algorithms for Competitive Programming (link only)",
       "requires": [],
       "sha256": "09de46b253d94522945574106d00c37b7bc231b1be3c15b53f6b4fa0b8f93f7e",
+      "track": "shared"
+    },
+    "link/2baa9e07846831a4d2d75d06421fab0b5e4610a1f07b5240281c240979372777": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "4d6b4d2ada33931f0d834d7ce847d5f642cde0b8578d1cde1ce4c171cf940220",
       "track": "shared"
     },
     "link/2c1b96be2169f15e42d7374c5136c2302e43d558fc2ad865f4b5525f317f12bf": {
@@ -1305,10 +1408,22 @@
       "sha256": "f2ef51ff7bbf1b769a50e91b6f11eaf9a652711fc13091c6b363d5b7be1cba60",
       "track": "shared"
     },
+    "link/396cb95272a7f81a78005b10614ab4ef66c1d85051eb1f5f90aca253a185dc40": {
+      "provenance": "David Morejon (link only)",
+      "requires": [],
+      "sha256": "66305739f593dc017cdfb2e8a8b140d144113fc306282fc04e8d9ac3ff2aaef3",
+      "track": "shared"
+    },
     "link/3a6039ba1c0a41899904438440dc60a504310256df26cd22334a127716b51e34": {
       "provenance": "USACO Guide (link only)",
       "requires": [],
       "sha256": "d44ae05877947b33d4ebdda2250a9e4b8104bdba83039820d556905c72f28e41",
+      "track": "shared"
+    },
+    "link/3b5e80f4c2af5fe5b0e5261c42ba7aaed51064612f6d361a2a826b6a3059a3b6": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "f5ef7a07b6eb6f0e865d139d068dd8d9d79b1b45f8d7cfb3b5f435ccc37870ba",
       "track": "shared"
     },
     "link/3cd2aa80762d6f1b26dd75311f9ed1ac4f5bf709ec78cc61d016e88365e8948b": {
@@ -1353,6 +1468,12 @@
       "sha256": "b8ccc9f61b25febe98d77ce0624bbb020c3e9d8b7c15ed1acfdab1a99d9ad943",
       "track": "shared"
     },
+    "link/41870dd5786a2ef97bb9e1b4e8f70837e25ff63672e587d609352dbceb3a89fa": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "84312100bbc500205a5eb07f3e0d49d1eb73417f8ade1354045d8d359d750507",
+      "track": "shared"
+    },
     "link/429722ee16d3c50d5cf3d405732ad019b497d1d5df70a495cbf08c43d566466c": {
       "provenance": "Google SRE (link only)",
       "requires": [],
@@ -1369,6 +1490,18 @@
       "provenance": "CSES (link only)",
       "requires": [],
       "sha256": "747b85e56b479a5e9a02574008675f55247571db084cee7f3f4788eb8f846bd7",
+      "track": "shared"
+    },
+    "link/44dce76eab9dbab638bc58f7efe1fb810677b14ee531ab1bb6f32c879362b4f8": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "6e0b74bfaeb2494df4c3bc93cdc3cdb78bc5803cfbdb5bb36491940236f4ae06",
+      "track": "shared"
+    },
+    "link/46a2d074b4b6c82ba0d2a2ba58c850d3346f3653dbe86e70849c24697652db29": {
+      "provenance": "WilliamFiset (link only)",
+      "requires": [],
+      "sha256": "4b7c05839aecb1b32f86e75b7ed0e3b1f4648292b547315f746006f4d3436959",
       "track": "shared"
     },
     "link/471477dcc0fdc427987b5101039470191a237da724810da6cda8fdd2f6d2bb53": {
@@ -1527,6 +1660,12 @@
       "sha256": "5cd6e5ef0b82a3f828033beb26505d58cf58335d81cfed2a4638a8f4655da930",
       "track": "shared"
     },
+    "link/5be617a7467bf72e2a64ed5066a761565e37beebda06908a37694eb94ae4e579": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "427ae53fa6810f4d6f3b94d38f7d5618c4bafe23d62ba3337d3e1ae6af059887",
+      "track": "shared"
+    },
     "link/5cdd3920ff4bbe466d621a5afa3b300b9b06d0a55c7d9f5f4043da457f496329": {
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
@@ -1543,6 +1682,24 @@
       "provenance": "IETF (link only)",
       "requires": [],
       "sha256": "7acf22a4ad315ac6d82363bc3cd6823e88068a6081bbb63a43d2a3dcdb467c46",
+      "track": "shared"
+    },
+    "link/5fe945ab92200d8413e43ae8f97a7fb54c325931161f1e09da692d691ab678ec": {
+      "provenance": "Christopher Okhravi (link only)",
+      "requires": [],
+      "sha256": "8b7d1a4f3fd181aba7a2bc035a15913aa862e27a89c85b312c42719881230abd",
+      "track": "shared"
+    },
+    "link/601b18ed097c770d98520c4cb69526f94de832944c871b846a542b38ea733ac0": {
+      "provenance": "Christopher Okhravi (link only)",
+      "requires": [],
+      "sha256": "801b77963a6ee59ac9695b602e3c8040c78bbfd51fb8dc6cd613ea4dff2ffb05",
+      "track": "shared"
+    },
+    "link/6032054baa92130c20dc3cf1878e86ff56a2374b71c804fc05fdca0a422a9617": {
+      "provenance": "Martin Kleppmann (link only)",
+      "requires": [],
+      "sha256": "998ee1a4e0cd13b3b6d4acb4adf94470c3e12d4aaac738982710ee9396d9db3a",
       "track": "shared"
     },
     "link/628d3cbefac0dcf0e348cf6b025a1e26a70f97c6cc9a4e7be95991a4a3136eb0": {
@@ -1621,6 +1778,12 @@
       "provenance": "Princeton University (link only)",
       "requires": [],
       "sha256": "571568169565a73d0dc30ad3c12888d5ad2fc9046fe107f8e248e2a84c5dbb00",
+      "track": "shared"
+    },
+    "link/6d3ee172ea5579d8d3c6c3cc807af9b2f8bbb05e8c8a14382428bf56bb5b1e6c": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "32a13071e39ec25c0110eb1f294cdeac0bcb6214ccb36a82798a0e4855bfc85c",
       "track": "shared"
     },
     "link/6e466db7e45fa874d5258087fb3535091cf0040fe2a920a244844491ebfd6802": {
@@ -1779,6 +1942,12 @@
       "sha256": "add02ebc5e0a749b09d0a0c3bd97c81edce48eda262ce13fc4e5bd289ab5713d",
       "track": "shared"
     },
+    "link/82bfbce43a360ad6e4f6aa5181ae61512b6abd52d73d6719954da082e9208979": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "f4f157191b5d567cc3d2facbc1416d36ab5581ae920668119fde01388b90a88e",
+      "track": "shared"
+    },
     "link/831d27e4200d3fc4c816dabd8711e9b098aaae1f9b19cc70581d1e6821be6f74": {
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
@@ -1815,6 +1984,12 @@
       "sha256": "ece27e8af8b023cdad11915dfd458c89e3706be9efcc0b114e2236902bb4ca40",
       "track": "shared"
     },
+    "link/87d5d5394e02bdf42909e6cabcb2a556b0a159bd9f8cb3897906142e7f841d6c": {
+      "provenance": "Christopher Okhravi (link only)",
+      "requires": [],
+      "sha256": "d49c3e89c482bedfc1ee146e3308c470189c3c713b8174859e8d82dbc6efdf59",
+      "track": "shared"
+    },
     "link/87ee435ca81e9a2a4e18ba34e5f032770a3da18916c818276ab5c184e11e9ce0": {
       "provenance": "RFC Editor (link only)",
       "requires": [],
@@ -1825,6 +2000,12 @@
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "a4456f8f4293af4796ecd344c0ce839040fcca1c4cfb93881729eaf5ffbb0300",
+      "track": "shared"
+    },
+    "link/8a295a361980bcdbe739974af5877bb78ed0c08b9642b1cecb5328bc96b7714c": {
+      "provenance": "David Morejon (link only)",
+      "requires": [],
+      "sha256": "96cb803c6b55d70bc6354643051ec05c3feab7492372a8330777b8e1bb2c7080",
       "track": "shared"
     },
     "link/8c718397fccff664f571680565881acd9c1d817dc5366dbddadd908b0542ec0c": {
@@ -1845,16 +2026,40 @@
       "sha256": "7fc5a2b3cdb33a09dbac2c1abe9d671c25657f1295bf18ccb2ae8c929e02cd55",
       "track": "shared"
     },
+    "link/8d1c43d8ac4f58023bbb0412d6d4f242786b398cd924c39a1ba961ce10db0850": {
+      "provenance": "Christopher Okhravi (link only)",
+      "requires": [],
+      "sha256": "2e8902d37c021b3039ecb1a436f26f60454259cab274e5b41df3a70f02ec0aef",
+      "track": "shared"
+    },
     "link/8d38680d03a9c39dafb983909c7e60319a5214182f8d8b4e66974b6ede66ec05": {
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "4e732d1815bb2203a75d19441d87593c5dd48833a503d5f88af526fd7278e820",
       "track": "shared"
     },
+    "link/8d3fc08e9bf8606010e3e8082dc55bde31c5de6038429dabebf13933499a80ec": {
+      "provenance": "David Morejon (link only)",
+      "requires": [],
+      "sha256": "4a1c8e06421952d1b9bdd3e3e82359259d9879484fa6e32e4d6b3983dda92333",
+      "track": "shared"
+    },
+    "link/8da9df19ba59268057da25409afae0ebcd524f81fcccd2af9c029be22b266545": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "3de7a78bd409bcb7c1c6af35063131f8b604874ed5a2822d656fe3e2aa53d312",
+      "track": "shared"
+    },
     "link/8e171fe264e1b6c2c1847de675810e833237aaa3334533d3db311fb8ed67c699": {
       "provenance": "MIT 6.005 (link only)",
       "requires": [],
       "sha256": "cce03b0eeac0b7a9e8286effcdfda90cdab39c8fc71ad45e9ec94760a595e0e2",
+      "track": "shared"
+    },
+    "link/8e87bd0b7883ed933e0b133800d379e1c8c7930874596c78416426fe5cb9e239": {
+      "provenance": "David Morejon (link only)",
+      "requires": [],
+      "sha256": "7f37efd7bfe7c010c7ddb656e663ae5906cc7345a53dad6c7d436774d172ef14",
       "track": "shared"
     },
     "link/8f4c779a1dae41928db06f29a4f960ba0f1e62a427332cc77842619297781cfc": {
@@ -1923,6 +2128,12 @@
       "sha256": "71fa785a045b3fa74f37de2f4fe9887d70e77e892ed8a66636d6ecd7c8062515",
       "track": "shared"
     },
+    "link/97ea6c13ebc665fb0a9cd5bc445beb5aaf471828d590d6dd51cc63b37a834870": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "2f2c1654411bb26dc74930645f08fdc2eb3180bb4d0f98d0f9b47c6c032a52e2",
+      "track": "shared"
+    },
     "link/99a99c9604a4cba58bc5013d998dfb7d5d2543d76cd844b30e61941229879fe9": {
       "provenance": "Algorithms for Competitive Programming (link only)",
       "requires": [],
@@ -1977,6 +2188,12 @@
       "sha256": "945926db484e1ff28881f47f5dedc94fc5d7b35a1f630196aa96ec16cf8c514c",
       "track": "shared"
     },
+    "link/a5084a8456a42b7858d4721cd8546268cf9dc0705be9d596aeabffb34f35398e": {
+      "provenance": "David Morejon (link only)",
+      "requires": [],
+      "sha256": "9edeaa8811c8142d3688d1c3d5b98340348ecb90fe1c4ca9d04449119070c933",
+      "track": "shared"
+    },
     "link/a51b001123781ac3944b1ed5bb95eebd97972ee2a1cb3c4195aba0884993de1b": {
       "provenance": "CSES (link only)",
       "requires": [],
@@ -1987,6 +2204,12 @@
       "provenance": "IETF (link only)",
       "requires": [],
       "sha256": "a5a3240beab6e0188ef129df4952210c6b5a009f25d9c9fe908f21bea6854b26",
+      "track": "shared"
+    },
+    "link/a653e4e5f962c5e8cc3ffa49b4afbd8d72c418ca75af05951ed2f5c1c63831f7": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "cbd1a31398532fe8abaeb70ab20e592f1d1d839e4d16ff716479934a80210550",
       "track": "shared"
     },
     "link/a71a42f971a8f99f2ffe1b566e394bbe291e73ae6b75e3c6ff7b7d25f1b97b92": {
@@ -2043,10 +2266,22 @@
       "sha256": "d9c7b69f9934984a9d79e950029eb161b8d608df8c755b6466eb0a93093a108c",
       "track": "shared"
     },
+    "link/aaf65887bfa54fa6474e3bb7e611c29007eb42b8eb33e53b60d78bced0fc6672": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "1fa06fa4f6a0d5942cd46d479243788a6c1bd1f9340a9a0689e67e4b078b5389",
+      "track": "shared"
+    },
     "link/ab0547dedeba2e172810d660142d80e595039e4121957e109ca915081fe96a60": {
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "61450fc33df644f6952e6da57c3716c5974d652eb58fe6ef2166411bbc768a95",
+      "track": "shared"
+    },
+    "link/ab950f71dd578b7bd638c78fcf89dc4a8b56afe5b1b35dd7d135915485384c90": {
+      "provenance": "Martin Kleppmann (link only)",
+      "requires": [],
+      "sha256": "e3abbbd06d72115a2c68a8e9e893e2a14a22fd4fe5cf85694026c4e8d1ad9208",
       "track": "shared"
     },
     "link/acd2d67622864483fa3e044f35de2ff8121229dcc91bcf8db06b5feba8e85cd9": {
@@ -2181,6 +2416,12 @@
       "sha256": "d68e6756deabbef076a689c4bce30d4f89f2008c1238f47181103f6a6027f6e0",
       "track": "shared"
     },
+    "link/be677a92b14f2fdab7a3cb13201f603cecef483eb2de2970af627cd1db852a76": {
+      "provenance": "Christopher Okhravi (link only)",
+      "requires": [],
+      "sha256": "c1659a1bb15fd7d56e9a1b5d2a8c39698845f084f60dfd5aaac4dd19f0ce1955",
+      "track": "shared"
+    },
     "link/beedad131ca3dff12fb70d0c9e9c8c41ccf47ff1bbd10c590593dd4d14c96b35": {
       "provenance": "IETF (link only)",
       "requires": [],
@@ -2217,6 +2458,12 @@
       "sha256": "301b5ba75297d18bb36f5762de719415d98a63164922e83cb1308bb5a3a71297",
       "track": "shared"
     },
+    "link/c69f4c7610871572612b892eeb98c66c7fb0d20ff0236949a9ca21004bf9b701": {
+      "provenance": "Martin Kleppmann (link only)",
+      "requires": [],
+      "sha256": "d080f2c92e28404b6df76234139085d063aa44c10a27bc22749c25b624326a9d",
+      "track": "shared"
+    },
     "link/c6dc3d5c121b98f797792994234c1721d9736b26e92f08c5babb0d9a9e3b3cdc": {
       "provenance": "Remzi and Andrea Arpaci-Dusseau (link only)",
       "requires": [],
@@ -2235,10 +2482,22 @@
       "sha256": "c35271c92e410f9e7508d8782bfef0bf7607c7cb3837861dfeda97bde887b241",
       "track": "shared"
     },
+    "link/c7f315d6c5c86a6d823c0d3a0416d1d9e274791d781544be32234f9284251b9c": {
+      "provenance": "David Morejon (link only)",
+      "requires": [],
+      "sha256": "04bcfaa9713257a76687cef16c8c825984fd90a78f19354bc0123e0c214f0509",
+      "track": "shared"
+    },
     "link/c83402de2168714932cabea13846cb770509a71c8d880d5f2e0a4de71d633ccf": {
       "provenance": "Google SRE (link only)",
       "requires": [],
       "sha256": "fb98de6bb7ec7608cf2ff54d107f346b9245abdcdc7a7c430ca198081dfb5131",
+      "track": "shared"
+    },
+    "link/c95e501c659bbcce14efada17361bac118c2f7090ebfd2dfcea4fd73e10dad38": {
+      "provenance": "WilliamFiset (link only)",
+      "requires": [],
+      "sha256": "75de39dc1de21fd877fa71d3a4a7e6878a5efedfa877d412bef76adb9352842c",
       "track": "shared"
     },
     "link/c960715632fe7c4f7e51cd47be5f7b800cc315d37f420eb814ac460a7f410983": {
@@ -2265,10 +2524,22 @@
       "sha256": "2911c2ea7f7f89b5abd2ea3ae7b6ecd3b55ff113ab0a232d430c516ff5c9ff13",
       "track": "shared"
     },
+    "link/ce861199a83934912c7c3732e64803d8533e41aa25d9d884c3777745a2307a8f": {
+      "provenance": "David Morejon (link only)",
+      "requires": [],
+      "sha256": "66615942e22e64bfa9350ac62960d62767c06510ae126c3133a02208c37ff596",
+      "track": "shared"
+    },
     "link/cebf6e04e4df3790f635b3613457a8b3df952a3b1ec00a162babdf6aca6195a0": {
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "9c43e62bcf1e02c1575dc0cbc3537e0758d02146817cf4fb2566df6f9984bb76",
+      "track": "shared"
+    },
+    "link/cfd479c376bc0bac3f77fda9b48b4e70e89f41fd3296dc0e4fb267e003672326": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "298157af544379b915f4092367c42d5344f3d20633e5efe351dfc4e4620334c5",
       "track": "shared"
     },
     "link/cfe1c8203b6fc34a4bb3008a55e3e06efd04576266c5dd352c04a2b752b59f36": {
@@ -2281,6 +2552,12 @@
       "provenance": "IETF (link only)",
       "requires": [],
       "sha256": "1562541460be20f83b78c3fa27f4702780247fe8b9468b2e9c3539818ae88f43",
+      "track": "shared"
+    },
+    "link/d13bd3764ff8fdb47cbea999ce2f13f52b90b48524f856c556c11c7b140cbff8": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "01a47466ad31192b92eeb9e6c930f4e30d193a61424a18782ab21ff685744919",
       "track": "shared"
     },
     "link/d2d9fe92a385dd9a1dd3ee9dceba32cb9c0e812d26f042c3d6818e958e4152a4": {
@@ -2325,6 +2602,12 @@
       "sha256": "8e8fb28d632b837b2c74d498abb90974c10f23ad20feee20a844c36a356edcb1",
       "track": "shared"
     },
+    "link/d7cd4856bab572b1f98e75de5f8b968adbd4377a8cba69c392aa53053f0bb416": {
+      "provenance": "WilliamFiset (link only)",
+      "requires": [],
+      "sha256": "8033dbc87d979f5eb0609b41d18b55e32e9657734b83de98bb8e9644b272b967",
+      "track": "shared"
+    },
     "link/d8729c76b68040b65a0a3f1f604f4c5fb7fbe4b7f36d46b3dd2cb42621b8b032": {
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
@@ -2343,10 +2626,22 @@
       "sha256": "2d28e6750802c92af3b9ceb48b9812a03fa3cb4950efd9300f684d7563a7c793",
       "track": "shared"
     },
+    "link/dbcacce5426e04b8be1ac9d24aa87774704ebd00364abcd6b7e12f3b16c3a5bb": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "5793026dcd2d747c6eaa913b04358c13caa7e65c88740975cd11f3f382486a36",
+      "track": "shared"
+    },
     "link/dc240d1814c059e98a0fdfeb6c97f2ec630d5a81d5ab3d69fa70da1810273e5e": {
       "provenance": "Google SRE (link only)",
       "requires": [],
       "sha256": "7464e7ba66134c8ff097630cdca80686220a4928e6f0117887223009908755e6",
+      "track": "shared"
+    },
+    "link/dcb81de6ca31048fddef7fc2f58eb0ec1783154e00e583cc10129afac51cbce9": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "880fe53dfa14270b9f2a1ce8459fa9b105a56494efc0bb341b5c1eda780d938e",
       "track": "shared"
     },
     "link/dcc7332fd7eb7ce92cc880f5a692b2efc0ea56f29149be69cc45ca7203810161": {
@@ -2433,10 +2728,22 @@
       "sha256": "9b198b202be514fb4619a4f17c46070c5c5e5c0e8ad2ee980aa9e0edbab429de",
       "track": "shared"
     },
+    "link/e4c9c2821673eef7d3c32cca43e9d541d88f3bdc215bbb972d6054cf98ea161d": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "a58eb8394134c53a7fb9366a26f7dcc4b810e2e7fe37502600e39389a1871633",
+      "track": "shared"
+    },
     "link/e59a2a6a1cbc7ed44267b8380c2e23f67cda607e5d56843a6a69190b398b3994": {
       "provenance": "IETF (link only)",
       "requires": [],
       "sha256": "8d880be4f3df559f45a3dfe3e8b765c401bb0b888215e097c70e2a6ac285c685",
+      "track": "shared"
+    },
+    "link/e6b654d698ea59f050d8925c1b6fa983f20ffa02973f0875233aeafe2e3708a1": {
+      "provenance": "Christopher Okhravi (link only)",
+      "requires": [],
+      "sha256": "1435ae395fff0c19ac0019badb1c3d3e9912547a5a4089e7b4b0ccbe31ec6f14",
       "track": "shared"
     },
     "link/e6e325dd3d001958bf08ed7c4a489132beb7671beac35217984a09ec24132bb3": {
@@ -2455,6 +2762,12 @@
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "8fba0506fcd34857ed95776ec037d06d47ff5d6e18296c12ff975c3936be29d1",
+      "track": "shared"
+    },
+    "link/e78c9f4056aa436bbf1cd314c5d0e3e481c94a0eff7dfbbdac55664afd011ef5": {
+      "provenance": "WilliamFiset (link only)",
+      "requires": [],
+      "sha256": "eafa12513d5144a173b297db482543d808db53cbe0dc2ae1e5e58c8c68de87e9",
       "track": "shared"
     },
     "link/e7a92cfbd37756e9854697810ddedb1cbf5f57f2014fb822d932f586e8d8b064": {
@@ -2529,6 +2842,12 @@
       "sha256": "920779cc245bdef6f5a5d171d537cc67ffa6bfd8b5940ea48d082c5708599174",
       "track": "shared"
     },
+    "link/eca38a64d7c781e8999115ac2051e9a6534257a6c93bf44380d3ab26bd576acc": {
+      "provenance": "Christopher Okhravi (link only)",
+      "requires": [],
+      "sha256": "f856ac402e95a14c7b9890ed329ef10347413f7c0d9bda44e2ab282059dca528",
+      "track": "shared"
+    },
     "link/ee63698e7184f0c5689faa11f7e55048c323ecf5fc6bb4bcb40c94eb53d3a290": {
       "provenance": "Princeton University (link only)",
       "requires": [],
@@ -2553,6 +2872,24 @@
       "sha256": "2042f235e953fe4d766f8714c7f54f34920615672e813c1420fd69ca15a9e087",
       "track": "shared"
     },
+    "link/f0ab286c9d6a7a1fd040ec84f5c969808cc6ae0178e9bbdd063963b71b785772": {
+      "provenance": "Martin Kleppmann (link only)",
+      "requires": [],
+      "sha256": "7c659c9cf721bf2d89744c31d34bebeb5a329fbd6995cf728497ff7df7ae140d",
+      "track": "shared"
+    },
+    "link/f0e0deb9c275c067c53517299c2e02730cf91b9d6299265c60caf84f5d3ce9b0": {
+      "provenance": "Martin Kleppmann (link only)",
+      "requires": [],
+      "sha256": "75d7dc45d366de5afabcc64c9ae2506e2fca3eed401e6ae86f069472ef061f59",
+      "track": "shared"
+    },
+    "link/f1b202de0ed291c019afcaa2eb48e5687cf080fc5c9af87b36966fa10f034c97": {
+      "provenance": "Abdul Bari (link only)",
+      "requires": [],
+      "sha256": "0fcd0b32f9a86c8ec631360c3fb80f89f4d30bb7f7e4f9d2a4edf058ac2a7dd6",
+      "track": "shared"
+    },
     "link/f328013380b5e136c25946c50fefb97608e4639baec87efb4323e15fb53fb4dd": {
       "provenance": "Oracle (link only)",
       "requires": [],
@@ -2569,6 +2906,12 @@
       "provenance": "Linux manual pages (link only)",
       "requires": [],
       "sha256": "89d3574c34d8e0ee0b6484e720aca98bfcd95914ed3e1c24b1c21498ce7c1557",
+      "track": "shared"
+    },
+    "link/f6b94e79e63ce9a9dfdf7b8dd7a8b4bc105fbade0eef1cfb892ab71c65b01d91": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "18b853608a4112a5f1afedb34dab64aa532b3f30a9e8251af2cd66c680b40fb7",
       "track": "shared"
     },
     "link/f7e036ae7925f2fc964a1f2887cfe7afe7a7b445693ae6243de03999f576fce5": {
@@ -2599,6 +2942,12 @@
       "provenance": "CSES (link only)",
       "requires": [],
       "sha256": "38d7b084318972ba8d31332a59637398153e69f9a20b7646ab62feb3d36bdf52",
+      "track": "shared"
+    },
+    "link/fcd051dfec627671326c5e49d27274a23abd1809c51f86479071d32a78e6da60": {
+      "provenance": "JimKurose (link only)",
+      "requires": [],
+      "sha256": "c3b3d635006f4571171541a225119dfaaa362c269d1812b5448ebc2ed2ef675d",
       "track": "shared"
     },
     "link/fec6225168b285ef1c016cf61dc7adc53a3bf75ac963c6b9d5c42336669118e0": {
@@ -2661,6 +3010,7 @@
     "node/binary": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/44dce76eab9dbab638bc58f7efe1fb810677b14ee531ab1bb6f32c879362b4f8",
         "link/94eb8e12300a480975fbab90eed2e5bbfef1ba9e5fb8640a607c1a7b726c6a22",
         "link/c7265a893231cf270fdc0ec9a1e7336002c3e64f2249cd90cb7a7ea0693be404",
         "node/sort",
@@ -2685,6 +3035,7 @@
     "node/calls": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/04beb2e68d8d320c6b8aac208077b99e3bb191837ae0a91537d650082b5763b5",
         "link/064b7ad3dc71beb0a040c2e83ea66b72cd7b63b4e15a330dddec1afe50c731ed",
         "link/668e65fb813868f9941bdde496172d19b4637231c7990394b9964e467dc1a637",
         "node/growth",
@@ -2727,6 +3078,7 @@
       "requires": [
         "link/064b7ad3dc71beb0a040c2e83ea66b72cd7b63b4e15a330dddec1afe50c731ed",
         "link/9a0d27d7586b7d61a0bda80a24009fe3ef28ecd81ea1a0016aa58ef86592a520",
+        "link/f1b202de0ed291c019afcaa2eb48e5687cf080fc5c9af87b36966fa10f034c97",
         "node/calls",
         "problem/odd-crew-signals"
       ],
@@ -2806,6 +3158,7 @@
         "link/7ad87dfad29604d3fa98cc97e71e2997c854d05e90beb0169bfb63e1476956af",
         "link/9f06536f03cf7e8d62eac8d6c90fd24df61dac358193a7dc1cc0a66d90c14eaf",
         "link/b552c9bba709c67217c9025851f60b99cf24f760ac9c33f1692eff243feba47e",
+        "link/d7cd4856bab572b1f98e75de5f8b968adbd4377a8cba69c392aa53053f0bb416",
         "node/graphs",
         "node/tree",
         "problem/shared-radio-reach"
@@ -2829,6 +3182,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "link/32412b7e8825e9f91c09b8776971f87da169bb4893282b50f091b7b14bf6f6ca",
+        "link/46a2d074b4b6c82ba0d2a2ba58c850d3346f3653dbe86e70849c24697652db29",
         "link/ea37378e4bdc8574e75b690b9ff757231f8e343cf551180ab4d3e470f9f4cb4a",
         "node/binary",
         "node/prefix",
@@ -2854,6 +3208,7 @@
     "node/greedy": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/2baa9e07846831a4d2d75d06421fab0b5e4610a1f07b5240281c240979372777",
         "link/50a6aa1938b0e5e07704672519fd16333ff258fa849b302cf6527a240d70c54e",
         "link/a89999c8db1841e4fc3dd6e2afb94891e62e368ff661ebbc50bb3dae084c3dd0",
         "node/invariant",
@@ -2879,6 +3234,7 @@
       "requires": [
         "link/7ee92ed52b71e8a3ff0ff451811320ead78fc27af23749fc43defc81b5da4b42",
         "link/93203cdb0a5e296f17c53b661d739fee83236ddc12a75d5a3f645a83e9888917",
+        "link/d13bd3764ff8fdb47cbea999ce2f13f52b90b48524f856c556c11c7b140cbff8",
         "node/contracts",
         "problem/folding-the-signal"
       ],
@@ -2914,6 +3270,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "link/3a6039ba1c0a41899904438440dc60a504310256df26cd22334a127716b51e34",
+        "link/3b5e80f4c2af5fe5b0e5261c42ba7aaed51064612f6d361a2a826b6a3059a3b6",
         "link/7777db80a4043e12717615a5a50b2f40cb74eea6197644a64a38de2b02d7424a",
         "node/bfs",
         "node/dfs",
@@ -2925,6 +3282,7 @@
     "node/kmp": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/6d3ee172ea5579d8d3c6c3cc807af9b2f8bbb05e8c8a14382428bf56bb5b1e6c",
         "link/8c718397fccff664f571680565881acd9c1d817dc5366dbddadd908b0542ec0c",
         "link/99a99c9604a4cba58bc5013d998dfb7d5d2543d76cd844b30e61941229879fe9",
         "link/c2021b485316a439fb8223e4bd8231c20928c92edcd8228c55070a88d5d53624",
@@ -2980,6 +3338,7 @@
     "node/lists": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/0aca57f288f22d9a881843ca096b061d83e8a9a55cc9118ad3706504570f8e8b",
         "link/7cc0d8de8a7f74018d6fbf07fe990787cf91585352c9f2e98fbeb9adb55d5da3",
         "link/99adb91b699b83077de6f7b7b0acb28ece11aef50e7237ea1502441f343cff53",
         "node/invariant",
@@ -3019,6 +3378,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "link/0ba0e0b561e8c63dfe0dbce9a948e622efe97550eab82eeb385140835343acef",
+        "link/dbcacce5426e04b8be1ac9d24aa87774704ebd00364abcd6b7e12f3b16c3a5bb",
         "link/ee63698e7184f0c5689faa11f7e55048c323ecf5fc6bb4bcb40c94eb53d3a290",
         "node/calls",
         "node/ends",
@@ -3044,6 +3404,7 @@
     "node/mst": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/41870dd5786a2ef97bb9e1b4e8f70837e25ff63672e587d609352dbceb3a89fa",
         "link/a3238e7c7cc61ccc56f717a37ced75ea5926bc9d8b29e3add8073220469edde2",
         "link/b589247065dcb380054cdba3816c0e8727daeb03d1873e8eb3810f52d2538457",
         "link/c7a7d62abbf362a90f4b86703080a7e3b8d1341d2219b6ccff80c9fd2d0ea5e2",
@@ -3068,6 +3429,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "link/6a44b316348dd7ff6f4b0b36d8d56b019672b772c3d14a1ea62b896d5407dc4a",
+        "link/cfd479c376bc0bac3f77fda9b48b4e70e89f41fd3296dc0e4fb267e003672326",
         "link/faf989e1f2c59a689430a0e438510d2e6a5d7274a2ef988bacd1b20168ca6ff4",
         "node/calls",
         "node/sort",
@@ -3091,6 +3453,7 @@
     "node/prune": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/02487a8a9db5e51d4c45dc27adf72b0f204c552ba5df30c8fc48abdfc490a481",
         "link/064b7ad3dc71beb0a040c2e83ea66b72cd7b63b4e15a330dddec1afe50c731ed",
         "link/a33aac354b5aa2d0e148a3105d24cad0a044a8be95c52cb93e7a654f29f53e68",
         "node/choices",
@@ -3105,6 +3468,7 @@
       "requires": [
         "link/72a630a99b5ea4413231e5f081986b784a692d9aadc7f239073e68e80cc4175b",
         "link/99adb91b699b83077de6f7b7b0acb28ece11aef50e7237ea1502441f343cff53",
+        "link/e78c9f4056aa436bbf1cd314c5d0e3e481c94a0eff7dfbbdac55664afd011ef5",
         "node/arrays",
         "node/lists",
         "problem/fifo-component"
@@ -3169,6 +3533,7 @@
       "requires": [
         "link/54be07685b48197730910adeb257555e681c00041443b5be73104da12a909047",
         "link/99adb91b699b83077de6f7b7b0acb28ece11aef50e7237ea1502441f343cff53",
+        "link/c95e501c659bbcce14efada17361bac118c2f7090ebfd2dfcea4fd73e10dad38",
         "node/lists",
         "node/strings",
         "problem/unmatched-lab-visits"
@@ -4241,5 +4606,5 @@
   "publication": "held for incomplete coverage and independent moderation",
   "review": "See README for per-batch results. Check target ledger before promotion.",
   "validation": "structural",
-  "version": "1.0-candidate.4"
+  "version": "1.0-candidate.5"
 }

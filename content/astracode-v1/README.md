@@ -1,4 +1,4 @@
-# AstraCode content 1.0 candidate 4
+# AstraCode content 1.0 candidate 5
 
 This candidate is incomplete. Production remains on hold. The [manifest](manifest.json) hashes raw files and canonical JSON records. [Source decisions](SOURCES.md) cover adaptations and external links. [Batches](batches.json) contains aggregate counts and private definition hashes. The 48 reserved tasks are excluded from both practice totals.
 
@@ -15,7 +15,7 @@ This candidate is incomplete. Production remains on hold. The [manifest](manifes
 | System design readings | 12 | 0 | Resolve dependencies and target representation |
 | Quizzes | 200 | 0 | Three submitted, independent decisions required |
 | Design challenges | 24 | 0 | One submitted, independent decisions required |
-| Link attachments | 329 | – | 270 distinct destinations, 25 video IDs. Metadata checks do not establish playback |
+| Link attachments | 381 | – | 322 distinct destinations, 77 video IDs. Metadata checks do not establish playback |
 
 - [x] Reconcile 62 existing tag definitions and 15 additions. Check 100 easy, 110 medium and 40 hard DSA definitions. Verify 378 solution and archive hashes and 12,400 testcase pairs including reserved tasks. Structural checks do not imply Judge acceptance.
 - [x] Verify 51 DSA and one OS staff exercise on S2, 1,479 cases accepted. Full primary catalog SHA-256 is `001aee5bcb343584350bcd71defacaec64404f6f0712d3aca84c2106a4f01e97`. Resolve all 52 DSA coding bindings including the existing FIFO component.
@@ -24,7 +24,8 @@ This candidate is incomplete. Production remains on hold. The [manifest](manifes
 - [ ] Confirm Learning history recovery and both applications healthy before further staging imports.
 - [ ] Reconcile every local and target Judge receipt. Keep three quiz proposals and The Overnight Exhibit pending independent moderation. Confirm quiz difficulty classification before binding. Never approve author submissions.
 - [ ] Import complete approved paths, verify guest and learner access, XP, progress, grading, notifications and staff tools. Restore the same protected archive into a clean environment and verify repeat imports.
-- [ ] Transfer to approved private durable storage and verify by digest. Keep production disabled.
+- [x] Upload candidate 4 to the owner-only private release repository and recover its 1,268 files. Verified SHA-256 `53b82c49cddc5da6dc8c7cdacb39e69c7a5bcd6bbe3c024d8194f0e787da68ea`.
+- [ ] Transfer the final approved edition and verify recovery again. Keep production disabled.
 
 ## Operator handoff
 
@@ -56,4 +57,4 @@ Use the existing pack.py commands with the selected target and private directory
 1. Use `interview-plan --course os` and repeat with networking, architecture and lld. Check the batch hash and target capacity.
 2. After review, `interview-submit --course os --reviewed-sha256 HASH --limit 1` creates a hidden draft and submits its reference through Problem. Each command submits at most three exercises. A retry keeps the same review command ID. Wait for the independent moderator.
 3. Use `interview-confirm --course os` after the decision. Inbox references locate historical decisions. An operator may supply decision-pointers.json in the target directory mapping exact review IDs to decision IDs if Inbox is unavailable. Problem must confirm the decision, subject, public statement, tags and unchanged testcase version before the new target Judge run. This command cannot approve or publish.
-4. Use `roadmap-plan --course COURSE` for dsa, os, networking, architecture, lld or system-design. DSA requires all 80 classified quizzes across its 52 nodes. Paid tracks require the exact manifest hash. Design requires two published challenges per node. Paid quizzes use the Beyond entitlement. Missing practice, unclassified quizzes or unresolved moderation block saving. Use the previous and source digests from the reviewed plan with the corresponding draft and publication actions.
+4. Use `roadmap-plan --course COURSE` for dsa, os, networking, architecture, lld or system-design. DSA requires all 80 classified quizzes across its 52 nodes. All courses require the exact manifest hash because the importer adds reviewed lecture links to the original node resources. Design requires two published challenges per node. Paid quizzes use the Beyond entitlement. Missing practice, unclassified quizzes or unresolved moderation block saving. Use the previous and source digests from the reviewed plan with the corresponding draft and publication actions.

@@ -146,6 +146,19 @@ class ContentPack(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pack.Client(dict(origin=url, target="staging"), "staging")
 
+    def test_lecture_attachment_preserves_graph_and_blocks_duplicates(self):
+        roadmap = json.loads(pack.SOURCE.read_bytes())
+        before = copy.deepcopy(roadmap)
+        edition.attach_lectures(roadmap)
+        additions = 0
+        for prior, node in zip(before["nodes"], roadmap["nodes"], strict=True):
+            n = len(prior["resources"])
+            additions += len(node["resources"]) - n
+            self.assertEqual(dict(node, resources=node["resources"][:n]), prior)
+        self.assertEqual(additions, 16)
+        with self.assertRaisesRegex(ValueError, "duplicate lecture"):
+            edition.attach_lectures(roadmap)
+
     def test_resource_coverage(self):
         resources = pack.index(json.loads((pack.PACK/"resources.json").read_bytes()), "url")
         nodes = json.loads(pack.SOURCE.read_bytes())["nodes"]

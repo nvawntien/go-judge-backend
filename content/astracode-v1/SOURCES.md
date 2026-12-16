@@ -1,4 +1,4 @@
-# Source decisions for candidate 4
+# Source decisions for candidate 5
 
 Treat each protected exercise as a separate work. Its batch digest binds the selected definitions, archive and reference hashes. Keep the per-item provenance, notices and complete licenses with each adapted batch. The staff catalog, explanations, implementations and new oracle cases are authored for AstraCode except where recorded. No blanket rights are inferred from public access.
 
@@ -10,3 +10,5 @@ Treat each protected exercise as a separate work. Its batch digest binds the sel
 | [CP-Algorithms](https://cp-algorithms.com/), [Princeton](https://algs4.cs.princeton.edu/), [MIT OCW](https://ocw.mit.edu/), [Stanford](https://cs144.github.io/), [OSTEP](https://pages.cs.wisc.edu/~remzi/OSTEP/), [Nand2Tetris](https://www.nand2tetris.org/) | Explanations, worked algorithms, systems labs and lectures complement the original practice material. Lab tooling and platform-specific tests do not transfer directly. | Link only. Do not copy videos, textbooks, quizzes, third-party code or diagrams. Consult the individual attachment metadata in resources.json and programs.json for destinations, authors and checks. |
 
 Keep URLs separate from redistributed artifacts. A successful HTTP or video metadata check establishes reachability at check time only. Recheck changed destinations before release. New sources require a pinned revision, named rights holder, redistribution decision and review of the particular files used.
+
+The [lecture supplement](lectures.json) binds exact video IDs to individual nodes without changing the underlying graph or stored preview. Selections were checked against [MIT operating systems](https://pdos.csail.mit.edu/6.828/2020/schedule.html), [Kurose and Ross](https://gaia.cs.umass.edu/kurose_ross/online_lectures.htm), [Cambridge distributed systems](https://www.cl.cam.ac.uk/teaching/2021/ConcDisSys/materials.html), [Christopher Okhravi](https://www.youtube.com/playlist?list=PLrhzvIcii6GNjpARdnO4ueTUAVR9eMBpc), [William Fiset](https://www.youtube.com/playlist?list=PLDV1Zeh2NRsB6SWUrDFW2RmDotAfPbeHu) and [Abdul Bari](https://www.youtube.com/playlist?list=PLDN4rrl48XKpZkf03iYFl-O29szjTrs_O). For video records, author identifies the channel returned by YouTube oEmbed. It can differ from the lecturer. Only metadata and links are included.

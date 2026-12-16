@@ -1,6 +1,7 @@
 """Deterministic inventory of the candidate. Publication is target-specific."""
 import argparse
 import json
+import re
 from urllib.parse import urlsplit
 
 from edition import BINDINGS
@@ -64,6 +65,17 @@ def inventory():
             attached.add((key, url))
             deps.append("link/" + digest(url))
         add("course-node/" + key, track, node, deps)
+    for lecture in json.loads((PACK / "lectures.json").read_bytes()):
+        key, url = lecture["node"], lecture["url"]
+        parent = ("course-node/" if key in programs["programs"] else "node/") + key
+        require(parent in records and (key, url) not in attached
+                and re.fullmatch(r"https://www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}", url)
+                and lecture["usage"] == "external link only" and lecture["http"] == 200
+                and lecture["checked"] and lecture["title"] and lecture["author"], "invalid lecture")
+        attached.add((key, url))
+        dep = "link/" + digest(url)
+        add(dep, "shared", lecture, origin=lecture["author"] + " (link only)")
+        records[parent]["requires"] = sorted(records[parent]["requires"] + [dep])
     for key, sha in programs["challenges"].items():
         add("brief/" + key, "system-design", dict(protected_sha256=sha))
     batches = json.loads((PACK / "batches.json").read_bytes())
@@ -73,8 +85,8 @@ def inventory():
     for row in records.values():
         require(set(row["requires"]) <= records.keys(), "missing prerequisite")
     files = [SOURCE, SOURCE.with_name("preview.json")] + [
-        PACK / (name + ".json") for name in ("tags", "problems", "design", "resources", "os", "programs", "batches")]
-    return dict(version="1.0-candidate.4", application="77f2d6e49e3177837f1c15a7781ddbc8cd8168ca",
+        PACK / (name + ".json") for name in ("tags", "problems", "design", "resources", "os", "programs", "batches", "lectures")]
+    return dict(version="1.0-candidate.5", application="77f2d6e49e3177837f1c15a7781ddbc8cd8168ca",
                 validation="structural", publication="held for incomplete coverage and independent moderation",
                 review="See README for per-batch results. Check target ledger before promotion.",
                 expected=dict(protected_batch_exercises=sum(b["count"] for b in batches.values()),

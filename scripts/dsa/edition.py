@@ -154,13 +154,23 @@ def course_edition(call, rows, ledger, course):
     return body, expected, len(mapping)
 
 
+def attach_lectures(body):
+    nodes = index(body["nodes"], "id")
+    for lecture in json.loads((PACK / "lectures.json").read_bytes()):
+        if lecture["node"] not in nodes:
+            continue
+        resources = nodes[lecture["node"]]["resources"]
+        require(lecture["url"] not in {r["url"] for r in resources}, "duplicate lecture")
+        resources.append(dict(title=lecture["title"], url=lecture["url"]))
+
+
 def deliver(call, rows, ledger, action, prior_digest, reviewed, course="dsa"):
     if course == "dsa":
         body, expected, quiz_count = edition(call, rows, ledger), 52, 80
-        source_hash = digest(SOURCE.read_bytes())
     else:
         body, expected, quiz_count = course_edition(call, rows, ledger, course)
-        source_hash = digest((PACK / "manifest.json").read_bytes())
+    attach_lectures(body)
+    source_hash = digest((PACK / "manifest.json").read_bytes())
     require(len(json.dumps(body).encode()) <= 1 << 20, "oversized roadmap")
     kind = "design" if course == "system-design" else "problem"
     activities = [p for n in body["nodes"] for p in n["practice"]]
