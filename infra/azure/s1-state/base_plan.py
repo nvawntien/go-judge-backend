@@ -81,7 +81,7 @@ def checked(result):
                       b"already exists", b"timeout", b"InvalidResourceReference", b"Error acquiring"):
             if label in result.stderr or label in result.stdout:
                 print("Operation diagnostic", label.decode(), flush=True)
-        raise ValueError("Operation failed")
+        raise subprocess.CalledProcessError(result.returncode, "protected operation")
     return result.stdout
 
 
