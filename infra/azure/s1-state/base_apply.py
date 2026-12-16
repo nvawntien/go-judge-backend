@@ -1,4 +1,4 @@
-"""One reviewed S1 foundation. No VM, activation or automatic retry."""
+"""Closed S1 foundation or attended initial pair. No activation or automatic retry."""
 import base64
 from datetime import datetime, timezone
 import json
@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import uuid
 
-from base_plan import ZONE, retained, verify_refresh, checked, resume_inventory, SOURCE, digest, initialize, inventory, require, run, state_id
+from base_plan import ZONE, pair_inventory, retained, verify_refresh, checked, resume_inventory, SOURCE, digest, initialize, inventory, require, run, state_id
 
 
 def unpack(raw, expected, now):
@@ -16,19 +16,31 @@ def unpack(raw, expected, now):
     plan = base64.b64decode(data["binary"], validate=True)
     approval = data["approval"]
     require(digest(plan) == expected == approval["plan_sha256"])
-    require(data["source"] == SOURCE and approval["operation"] == "maintenance")
+    require(data["source"] == SOURCE)
+    if approval["operation"] == "create":
+        require(approval.get("attended") == "local-emergency-s1-pair" and approval.get("resume") is True)
+        require(approval.get("startup_approval_ref") == "owner-private-s1-initial-pair")
+        require("refresh_only" not in approval and "untaint" not in approval)
+    else:
+        require(approval["operation"] == "maintenance")
     require(0 < (datetime.fromisoformat(approval["expires_at"]) - now).total_seconds() <= 3600)
     return plan, approval
 
 
 def check(plan, target, approval):
-    addresses = resume_inventory(plan, target) if approval.get("resume") else inventory(plan)
-    require(len(addresses) == 28 and plan["complete"] and plan["applyable"] and not plan["errored"])
+    pair = approval.get("operation") == "create"
+    if pair:
+        pair_inventory(plan)
+        addresses = [r["address"] for r in plan["resource_changes"] if r["mode"] == "managed"]
+        require(not any(r["change"].get("importing") for r in plan["resource_changes"]))
+    else:
+        addresses = resume_inventory(plan, target) if approval.get("resume") else inventory(plan)
+    require(len(set(addresses)) == (33 if pair else 28) and plan["complete"] and plan["applyable"] and not plan["errored"])
     require(plan["variables"]["target"]["value"]["slot"] == "S1")
     require(plan["variables"]["target"]["value"]["subscription_id"] == target)
     network = plan["variables"]["network"]["value"]
     require(not network["production_https"] and not network["smtp_submission"] and not network["tester_ipv4"])
-    require(not plan["variables"]["compute"]["value"]["enabled"])
+    require(plan["variables"]["compute"]["value"]["enabled"] is pair)
     require(plan["planned_values"]["outputs"]["plan_target"]["value"] == approval["target"])
     changes = {r["address"]: r["change"]["after"] for r in plan["resource_changes"]}
     role = str(uuid.uuid5(uuid.NAMESPACE_URL, f"/subscriptions/{target}/astracode/s1/emergency-deallocate"))
@@ -78,6 +90,35 @@ guard["check_s1_lineage"](root, saved, approval)
     print("S1 state reconciled without Azure resource writes")
 
 
+def apply_pair(root, runner, saved, receipt):
+    # The attended workstation owns emergency.py on failure or lost confirmation.
+    # Keep the separate emergency principal off the hosted runner.
+    checked(subprocess.run([runner / "guard/bin/python", "-IB", "-c", """
+from datetime import datetime, timezone
+import json, pathlib, runpy, subprocess, sys
+root = pathlib.Path.cwd()
+guard = runpy.run_path(str(root / "reviewed-apply.py"))
+saved = pathlib.Path(sys.argv[1])
+approval = json.loads(pathlib.Path(sys.argv[2]).read_text())
+plan = json.loads(subprocess.check_output(["terraform", "show", "-json", saved]))
+target = approval["target"]
+guard["check_azure_compute"](plan, approval, target)
+deadline = guard["expires_at"](approval["expires_at"])
+budget = (deadline - datetime.now(timezone.utc)).total_seconds() - 120
+guard["require"](budget > 0, "insufficient verification window")
+process = subprocess.Popen(["terraform", "apply", "-input=false", "-lock-timeout=0s", saved],
+                           start_new_session=True, stdin=subprocess.DEVNULL)
+try:
+    guard["require"](process.wait(timeout=budget) == 0, "pair apply failed")
+finally:
+    guard["stop_apply"](process)
+guard["check_azure_vms"](plan, target, set(), require_off=False)
+guard["check_azure_schedules"](plan, target)
+guard["check_survivors_off"](plan)
+guard["require"](datetime.now(timezone.utc) < deadline, "deadline passed")
+""", saved, receipt], cwd=root, capture_output=True))
+
+
 def main():
     os.umask(0o077)
     raw = os.environ.pop("BASE_AUTHORIZATION") + os.environ.pop("BASE_REMAINDER", "")
@@ -99,7 +140,7 @@ def main():
     os.environ["PATH"] = str(runner) + os.pathsep + os.environ["PATH"]
     with tempfile.TemporaryDirectory(dir="/dev/shm") as temp:
         private = Path(temp)
-        before = initialize(private, root, tf, tenant, client, sub, target, provider)
+        before = initialize(private, root, tf, tenant, client, sub, target, provider, pair=approval["operation"] == "create")
         require(state_id(before) == (approval["state_lineage"], approval["state_serial"]))
         saved, receipt = private / "base.plan", private / "authorization.json"
         saved.write_bytes(plan)
@@ -112,8 +153,12 @@ def main():
         command = [runner / "guard/bin/python", "-IB", root / "reviewed-apply.py", saved, receipt]
         print("Verifying live lineage, backend and provider", flush=True)
         run(*command, "--check", cwd=root)
-        print("Starting reviewed S1 base apply", flush=True)
-        checked(subprocess.run(command, cwd=root, capture_output=True))
+        if approval["operation"] == "create":
+            print("Starting attended S1 pair apply", flush=True)
+            apply_pair(root, runner, saved, receipt)
+        else:
+            print("Starting reviewed S1 base apply", flush=True)
+            checked(subprocess.run(command, cwd=root, capture_output=True))
         after = json.loads(run(tf, "state", "pull", cwd=root))
         require(after["lineage"] == before["lineage"] and after["serial"] > before["serial"])
         require(sorted(run(tf, "state", "list", cwd=root).decode().splitlines()) ==
