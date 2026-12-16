@@ -391,20 +391,33 @@ describe('Horizontal Header & Navbar UI refinement', () => {
     }
 
     // Reopen via keyboard ArrowDown and dismiss via Escape restoring focus to trigger without delayed rAF theft.
-    await act(async () => {
-      triggers[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    });
-    expect(learnPanel.hidden).toBe(false);
-    expect(document.activeElement).toBe(learnPanel.querySelector('a[href="/library"]'));
-    await act(async () => {
-      learnPanel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    });
-    expect(learnPanel.hidden).toBe(true);
-    expect(document.activeElement).toBe(triggers[0]);
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 25));
-    });
-    expect(document.activeElement).toBe(triggers[0]);
+    const queuedFrames: FrameRequestCallback[] = [];
+    const rafSpy = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb: FrameRequestCallback) => {
+        queuedFrames.push(cb);
+        return queuedFrames.length;
+      });
+    try {
+      await act(async () => {
+        triggers[0].dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
+        );
+      });
+      expect(learnPanel.hidden).toBe(false);
+      expect(document.activeElement).toBe(learnPanel.querySelector('a[href="/library"]'));
+      await act(async () => {
+        learnPanel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      });
+      expect(learnPanel.hidden).toBe(true);
+      expect(document.activeElement).toBe(triggers[0]);
+      await act(async () => {
+        for (const cb of queuedFrames.splice(0)) cb(16.67);
+      });
+      expect(document.activeElement).toBe(triggers[0]);
+    } finally {
+      rafSpy.mockRestore();
+    }
 
     // Admin on learner page does not get learner-only Contributions link, but gets Admin Console in Account menu.
     const communityPanel = view.container.querySelector<HTMLDivElement>('#ac-nav-group-community')!;
