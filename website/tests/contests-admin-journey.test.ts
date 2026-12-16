@@ -93,7 +93,13 @@ beforeEach(() => {
   navigation.id = id;
   navigation.push.mockReset();
   vi.spyOn(crypto, 'randomUUID').mockReturnValue(id);
-  fetchMock = vi.fn<typeof fetch>(async () => response(draft));
+  fetchMock = vi.fn<typeof fetch>(async (target, init) => {
+    const url = path(target);
+    if (url.pathname === '/api/v1/admin/contests' && (!init?.method || init.method === 'GET')) {
+      return response({ items: [draft], total: 1, page: 1, page_size: 20 });
+    }
+    return response(draft);
+  });
   vi.stubGlobal('fetch', fetchMock);
 });
 afterEach(async () => {
@@ -103,13 +109,15 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-it('makes administration discoverable only to admins and opens an existing draft by exact ID', async () => {
+it('makes administration discoverable only to admins, lists private drafts, and opens an existing draft by exact ID', async () => {
   const entry = ADMIN_NAV_ITEMS.find((item) => item.href === '/admin/contests');
   expect(entry?.minRole).toBe('admin');
   expect(adminPageTitle('/admin/contests/new')).toBe('New contest');
   expect(adminPageTitle(`/admin/contests/${id}`)).toBe('Contest management');
   view = await renderReact(createElement(Home));
   expect(view.container.querySelector('a[href="/admin/contests/new"]')).not.toBeNull();
+  expect(view.container.textContent).toContain('Private round');
+  expect(view.container.querySelector(`a[href="/admin/contests/${id}"]`)).not.toBeNull();
   await fill('Contest ID', '../private');
   await click('Open contest');
   expect(view.container.textContent).toContain('Enter a valid contest ID');
@@ -121,14 +129,18 @@ it('makes administration discoverable only to admins and opens an existing draft
   await fill('Contest ID', id);
   await click('Open contest');
   expect(navigation.push).toHaveBeenCalledExactlyOnceWith(`/admin/contests/${id}`);
-  expect(fetchMock).not.toHaveBeenCalled();
+  expect(
+    fetchMock.mock.calls.every(([target]) => path(target).pathname === '/api/v1/admin/contests'),
+  ).toBe(true);
 });
 
 it.each([null, { ...admin, role: 'user' }, { ...admin, role: 'moderator' }])(
   'does no private work for a non-admin actor',
   async (user) => {
     auth.user = user as Me | null;
-    view = await renderReact(createElement(NewContest));
+    view = await renderReact(createElement(Home));
+    expect(view.container.textContent).toContain('403 Forbidden');
+    await view.rerender(createElement(NewContest));
     expect(view.container.textContent).toContain('403 Forbidden');
     await view.rerender(createElement(Manage));
     expect(view.container.textContent).toContain('403 Forbidden');

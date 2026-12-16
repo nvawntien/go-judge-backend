@@ -18,28 +18,47 @@ export type AdminNavItem = {
 export const ADMIN_CONSOLE_MIN_ROLE: Role = 'moderator';
 
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  { label: 'Overview', href: '/admin', icon: <AdminIcon.Dashboard />, minRole: 'moderator', readiness: 'partial', section: 'Overview' },
-  ...(process.env.NEXT_PUBLIC_ADMIN_DASHBOARD === 'true' ? [{ label: 'Business metrics', href: '/admin/dashboard', icon: <AdminIcon.Users />, minRole: 'admin', readiness: 'available', section: 'Overview' } satisfies AdminNavItem] : []),
+  { label: 'Overview', href: '/admin', icon: <AdminIcon.Dashboard />, minRole: 'moderator', readiness: 'available', section: 'Overview' },
+  ...(process.env.NEXT_PUBLIC_ADMIN_DASHBOARD === 'true'
+    ? [
+        {
+          label: 'Business metrics',
+          href: '/admin/dashboard',
+          icon: <AdminIcon.Metrics />,
+          minRole: 'admin',
+          readiness: 'available',
+          section: 'Overview',
+        } satisfies AdminNavItem,
+      ]
+    : []),
   { label: 'Problems', href: '/admin/problems', icon: <AdminIcon.Problems />, minRole: 'moderator', readiness: 'available', section: 'Authoring & Review' },
-  { label: 'Contests', href: '/admin/contests', icon: <AdminIcon.Problems />, minRole: 'admin', readiness: 'partial', section: 'Authoring & Review' },
-  ...(process.env.NEXT_PUBLIC_CODING_REFERENCE === 'true' ? [{
-    label: 'Interview reviews', href: '/admin/interview-reviews', icon: <AdminIcon.Problems />,
-    minRole: 'moderator', readiness: 'available', section: 'Authoring & Review',
-  } satisfies AdminNavItem] : []),
-  { label: 'Quiz reviews', href: '/admin/quiz-reviews', icon: <AdminIcon.Submissions />, minRole: 'moderator', readiness: 'partial', section: 'Authoring & Review' },
-  { label: 'Learning', href: '/admin/learning', icon: <AdminIcon.Problems />, minRole: 'moderator', readiness: 'partial', section: 'Authoring & Review' },
+  { label: 'Contests', href: '/admin/contests', icon: <AdminIcon.Contests />, minRole: 'admin', readiness: 'available', section: 'Authoring & Review' },
+  ...(process.env.NEXT_PUBLIC_CODING_REFERENCE === 'true'
+    ? [
+        {
+          label: 'Interview reviews',
+          href: '/admin/interview-reviews',
+          icon: <AdminIcon.Interview />,
+          minRole: 'moderator',
+          readiness: 'available',
+          section: 'Authoring & Review',
+        } satisfies AdminNavItem,
+      ]
+    : []),
+  { label: 'Quiz reviews', href: '/admin/quiz-reviews', icon: <AdminIcon.Quizzes />, minRole: 'moderator', readiness: 'available', section: 'Authoring & Review' },
+  { label: 'Learning', href: '/admin/learning', icon: <AdminIcon.Learning />, minRole: 'moderator', readiness: 'available', section: 'Authoring & Review' },
   { label: 'Tags', href: '/admin/tags', icon: <AdminIcon.Tags />, minRole: 'moderator', readiness: 'available', section: 'Authoring & Review' },
-  { label: 'Discussion', href: '/admin/discussion', icon: <AdminIcon.Submissions />, minRole: 'moderator', readiness: 'available', section: 'Operations' },
+  { label: 'Discussion', href: '/admin/discussion', icon: <AdminIcon.Discussion />, minRole: 'moderator', readiness: 'available', section: 'Operations' },
   {
     label: 'Submissions',
     href: '/admin/submissions',
     icon: <AdminIcon.Submissions />,
     minRole: 'moderator',
-    readiness: 'partial',
+    readiness: 'available',
     section: 'Operations',
   },
   { label: 'Users', href: '/admin/users', icon: <AdminIcon.Users />, minRole: 'admin', readiness: 'available', section: 'Operations' },
-  { label: 'Membership', href: '/admin/membership', icon: <AdminIcon.Users />, minRole: 'admin', readiness: 'available', section: 'Operations' },
+  { label: 'Membership', href: '/admin/membership', icon: <AdminIcon.Membership />, minRole: 'admin', readiness: 'available', section: 'Operations' },
 ];
 
 export function isAdminRouteActive(pathname: string, href: string) {

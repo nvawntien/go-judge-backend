@@ -1,3 +1,5 @@
+import { AdminIcon } from '@/components/admin/AdminIcons';
+import { StatusBadge } from '@/components/primitives';
 import styles from './AdminDashboard.module.css';
 
 type Period = {
@@ -64,25 +66,46 @@ function rate(n: number, total: number) {
     : 'Unavailable · no eligible accounts observed';
 }
 
+function pct(n: number, total: number) {
+  return total > 0 ? Math.min(100, (100 * n) / total) : 0;
+}
+
 function Cohorts({ report }: { report: ActivityReport }) {
   const c = report.cohorts;
+  const items = [
+    {
+      label: 'First retained Premium grant among monthly active users',
+      value: rate(c.converted, report.monthly_active),
+      width: pct(c.converted, report.monthly_active),
+      barClass: styles.barFillWarn,
+    },
+    {
+      label: 'Signups active on UTC day seven',
+      value: rate(c.returned, c.d7_eligible),
+      width: pct(c.returned, c.d7_eligible),
+      barClass: styles.barFillInfo,
+    },
+    {
+      label: 'Signups completing a Learning node in the first 168 hours',
+      value: rate(c.progressed, c.week_eligible),
+      width: pct(c.progressed, c.week_eligible),
+      barClass: styles.barFillSuccess,
+    },
+  ];
   return (
     <>
       <h3 className={styles.subHeading}>Observed conversion and signup cohorts</h3>
-      <dl className={styles.metricsList}>
-        <div className={styles.metricItem}>
-          <dt>First retained Premium grant among monthly active users</dt>
-          <dd>{rate(c.converted, report.monthly_active)}</dd>
-        </div>
-        <div className={styles.metricItem}>
-          <dt>Signups active on UTC day seven</dt>
-          <dd>{rate(c.returned, c.d7_eligible)}</dd>
-        </div>
-        <div className={styles.metricItem}>
-          <dt>Signups completing a Learning node in the first 168 hours</dt>
-          <dd>{rate(c.progressed, c.week_eligible)}</dd>
-        </div>
-      </dl>
+      <div className={styles.cohortGrid}>
+        {items.map((item) => (
+          <div key={item.label} className={styles.cohortCard}>
+            <span className={styles.cohortTitle}>{item.label}</span>
+            <strong className={styles.cohortValue}>{item.value}</strong>
+            <div className={styles.barTrack} aria-hidden="true">
+              <div className={item.barClass} style={{ width: `${item.width}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
       <p className={styles.note}>
         Includes simulated purchases and admin grants. Renewals are excluded. Only completed
         observation windows for this month’s signups count. Retained events may omit earlier
@@ -95,7 +118,19 @@ function Cohorts({ report }: { report: ActivityReport }) {
 export function ActivityCard({ data }: { data?: ActivityReport | null }) {
   return (
     <section className={`${styles.card} ${styles.cardFull}`}>
-      <h2 className={styles.cardTitle}>Observed activity</h2>
+      <div className={styles.cardHeader}>
+        <div className={styles.cardTitleGroup}>
+          <span className={styles.cardIcon} style={{ background: 'var(--accent-soft)', color: 'var(--accent-fg)' }}>
+            <AdminIcon.Metrics size={17} />
+          </span>
+          <div>
+            <h2 className={styles.cardTitle}>Observed activity</h2>
+            <p className={styles.cardSubtitle}>Cohort retention, daily practice intensity, and weekly contest participation</p>
+          </div>
+        </div>
+        {data && <StatusBadge tone="brand">{data.monthly_active} MAU</StatusBadge>}
+      </div>
+
       {data && <Cohorts report={data} />}
       {data === undefined ? (
         <p className={styles.note}>Loading activity…</p>

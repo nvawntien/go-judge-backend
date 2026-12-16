@@ -90,6 +90,7 @@
   text-align: inherit;
   text-decoration: none;
   cursor: pointer;
+  scroll-margin-top: calc(var(--header-height, 60px) + 28px);
 }
 
 .node:hover {

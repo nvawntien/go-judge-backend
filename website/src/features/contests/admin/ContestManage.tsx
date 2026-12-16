@@ -1,20 +1,39 @@
 'use client';
 
 import Link from 'next/link';
-import { PracticeRelease } from './PracticeRelease';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
+import { AdminIcon } from '@/components/admin/AdminIcons';
 import {
   AdminForbiddenState,
   AdminLoadingState,
   AdminPageHeader,
+  adminCard,
 } from '@/components/admin/AdminStates';
+import { CopyableId, StatusBadge, type StatusTone } from '@/components/primitives';
 import { ErrorState } from '@/components/ui';
 import type { Me } from '@/lib/types';
 import { isContestId } from '../api';
 import type { Contest } from '../types';
 import { contestDate, contestError, contestStateLabel } from '../presentation';
 import { adminContestApi, contestTitle, createContestInput } from './api';
+import { PracticeRelease } from './PracticeRelease';
+
+function stateTone(state: Contest['state']): StatusTone {
+  switch (state) {
+    case 'draft':
+      return 'neutral';
+    case 'scheduling':
+      return 'warning';
+    case 'upcoming':
+      return 'info';
+    case 'running':
+    case 'reconciling':
+      return 'brand';
+    case 'finished':
+      return 'success';
+  }
+}
 
 export function ContestManage({ id }: { id: string }) {
   const { user, loading } = useAuth();
@@ -117,11 +136,13 @@ function ManageDraft({ id, user }: { id: string; user: Me }) {
   return (
     <>
       <AdminPageHeader
+        eyebrow="Competition Operations"
         title="Contest management"
-        description="Review the private draft and request its authoritative schedule."
+        description="Inspect round metadata, update draft scheduling, and promote confirmed rounds to Astra Arena."
+        icon={<AdminIcon.Contests size={19} />}
         actions={
           <Link className="ac-button ac-button-secondary" href="/admin/contests">
-            Manage contests
+            ← Manage contests
           </Link>
         }
       />
@@ -134,130 +155,217 @@ function ManageDraft({ id, user }: { id: string; user: Me }) {
       ) : !data ? (
         <AdminLoadingState title="Loading contest draft" />
       ) : (
-        <section className="ac-panel" style={{ padding: 'clamp(16px, 4vw, 28px)' }}>
-          <h2 style={{ overflowWrap: 'anywhere' }}>{data.title}</h2>
-          <p role="status">
-            {contestStateLabel(data.state)}
-            {data.state === 'scheduling' ? ' — confirmation is still pending.' : ''}
-          </p>
-          <dl
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'auto minmax(0, 1fr)',
-              gap: '12px 20px',
-            }}
-          >
-            <dt>Contest ID</dt>
-            <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{data.contest_id}</dd>
-            <dt>Revision</dt>
-            <dd style={{ margin: 0 }}>{data.schedule_revision}</dd>
-            <dt>Starts</dt>
-            <dd style={{ margin: 0 }}>
-              <time dateTime={data.starts_at}>{contestDate(data.starts_at)}</time>
-            </dd>
-            <dt>Ends</dt>
-            <dd style={{ margin: 0 }}>
-              <time dateTime={data.ends_at}>{contestDate(data.ends_at)}</time>
-            </dd>
-          </dl>
-          <p style={{ overflowWrap: 'anywhere' }}>
-            DSA problems: {data.problem_ids.map((id) => `#${id}`).join(', ')}
-          </p>
-          {editable && (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                void update('rename');
-              }}
+        <div style={{ display: 'grid', gap: 16 }}>
+          <section style={{ ...adminCard, padding: 22, display: 'grid', gap: 18 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, paddingBottom: 14, borderBottom: '1px solid var(--border)' }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <h2 style={{ margin: 0, fontSize: 20, fontWeight: 720, overflowWrap: 'anywhere' }}>
+                    {data.title}
+                  </h2>
+                  <StatusBadge tone={stateTone(data.state)} dot>
+                    {contestStateLabel(data.state)}
+                  </StatusBadge>
+                </div>
+                <p role="status" style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--text2)' }}>
+                  {contestStateLabel(data.state)}
+                  {data.state === 'scheduling' ? ' — confirmation is still pending.' : ''}
+                  {!confirmed && data.state !== 'scheduling'
+                    ? ' — This draft is not a confirmed public round yet.'
+                    : ''}
+                </p>
+              </div>
+              <CopyableId value={data.contest_id} prefix="UUID" chars={8} />
+            </div>
+
+            <dl
               style={{
-                display: 'flex',
-                alignItems: 'end',
-                flexWrap: 'wrap',
-                gap: 16,
-                marginTop: 24,
+                margin: 0,
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
+                gap: 12,
               }}
             >
-              <label style={{ flex: '1 1 260px' }}>
-                Title
-                <input
-                  className="ac-input"
-                  value={title}
-                  disabled={pending !== null}
-                  onChange={(event) => setTitle(event.target.value)}
-                  style={{ display: 'block', width: '100%', marginTop: 8 }}
-                />
-              </label>
-              {data.state === 'draft' && (
-                <label>
-                  New start (local time, optional)
+              <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--surface2)', border: '1px solid var(--border)' }}>
+                <dt style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text3)', marginBottom: 4 }}>Contest ID</dt>
+                <dd style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: 12, overflowWrap: 'anywhere' }}>
+                  {data.contest_id}
+                </dd>
+              </div>
+              <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--surface2)', border: '1px solid var(--border)' }}>
+                <dt style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text3)', marginBottom: 4 }}>Schedule revision</dt>
+                <dd style={{ margin: 0, fontSize: 15, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                  {data.schedule_revision}
+                </dd>
+              </div>
+              <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--surface2)', border: '1px solid var(--border)' }}>
+                <dt style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text3)', marginBottom: 4 }}>Starts</dt>
+                <dd style={{ margin: 0, fontSize: 13.5, fontWeight: 640 }}>
+                  <time dateTime={data.starts_at}>{contestDate(data.starts_at)}</time>
+                </dd>
+              </div>
+              <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--surface2)', border: '1px solid var(--border)' }}>
+                <dt style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text3)', marginBottom: 4 }}>Ends</dt>
+                <dd style={{ margin: 0, fontSize: 13.5, fontWeight: 640 }}>
+                  <time dateTime={data.ends_at}>{contestDate(data.ends_at)}</time>
+                </dd>
+              </div>
+            </dl>
+
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text3)', marginBottom: 8 }}>
+                DSA problems ({data.problem_ids.length})
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {data.problem_ids.map((pid, idx) => (
+                  <Link
+                    key={pid}
+                    href={`/admin/problems/${pid}`}
+                    className="ac-hover-surface2"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '6px 10px',
+                      borderRadius: 7,
+                      background: 'var(--surface2)',
+                      border: '1px solid var(--border)',
+                      color: 'var(--text)',
+                      textDecoration: 'none',
+                      fontSize: 12.5,
+                      fontWeight: 600,
+                    }}
+                  >
+                    <span style={{ color: 'var(--accent-fg)', fontWeight: 700 }}>
+                      {String.fromCharCode(65 + idx)}
+                    </span>
+                    <span style={{ fontFamily: 'var(--font-mono)' }}>#{pid}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {editable && (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void update('rename');
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  flexWrap: 'wrap',
+                  gap: 12,
+                  padding: 14,
+                  borderRadius: 10,
+                  background: 'var(--surface2)',
+                  border: '1px solid var(--border)',
+                }}
+              >
+                <label style={{ flex: '1 1 260px', fontSize: 12.5, fontWeight: 600, color: 'var(--text2)' }}>
+                  Title
                   <input
-                    type="datetime-local"
                     className="ac-input"
-                    value={start}
+                    value={title}
                     disabled={pending !== null}
-                    onChange={(event) => setStart(event.target.value)}
+                    onChange={(event) => setTitle(event.target.value)}
+                    style={{ display: 'block', width: '100%', marginTop: 6 }}
                   />
                 </label>
+                {data.state === 'draft' && (
+                  <label style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text2)' }}>
+                    New start (local time, optional)
+                    <input
+                      type="datetime-local"
+                      className="ac-input"
+                      value={start}
+                      disabled={pending !== null}
+                      onChange={(event) => setStart(event.target.value)}
+                      style={{ display: 'block', marginTop: 6 }}
+                    />
+                  </label>
+                )}
+                <button
+                  type="submit"
+                  className="ac-button ac-button-secondary"
+                  disabled={pending !== null}
+                  style={{ minHeight: 38 }}
+                >
+                  {pending === 'rename' ? 'Saving…' : start ? 'Save draft' : 'Save title'}
+                </button>
+              </form>
+            )}
+
+            {actionError && (
+              <p
+                role="alert"
+                style={{
+                  margin: 0,
+                  padding: '10px 14px',
+                  borderRadius: 8,
+                  background: 'var(--error-bg)',
+                  border: '1px solid rgba(239, 68, 68, 0.32)',
+                  color: 'var(--error)',
+                  fontSize: 13,
+                  fontWeight: 600,
+                }}
+              >
+                {actionError}
+              </p>
+            )}
+
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: 12,
+                paddingTop: 12,
+                borderTop: '1px solid var(--border)',
+              }}
+            >
+              {!confirmed && (
+                <button
+                  type="button"
+                  className="ac-button ac-button-primary"
+                  disabled={pending !== null || !!start || title !== data.title}
+                  onClick={() => void update('schedule')}
+                >
+                  {pending === 'schedule' ? 'Confirming…' : 'Confirm schedule'}
+                </button>
+              )}
+              {confirmed && (
+                <Link className="ac-button ac-button-primary" href={`/contests/${id}`}>
+                  View public contest
+                </Link>
               )}
               <button
-                type="submit"
+                type="button"
                 className="ac-button ac-button-secondary"
                 disabled={pending !== null}
+                onClick={() => setRefresh((n) => n + 1)}
               >
-                {pending === 'rename' ? 'Saving…' : start ? 'Save draft' : 'Save title'}
+                Reload draft
               </button>
-            </form>
-          )}
+            </div>
+          </section>
+
           {data.state === 'finished' && (
-            <section>
-              <h3>Practice release</h3>
-              <p>
-                Publishing makes a problem available in the public practice catalog. Review each
-                selection before publishing.
-              </p>
-              {data.problem_ids.map((id) => (
-                <PracticeRelease key={id} id={id} />
-              ))}
+            <section style={{ ...adminCard, padding: 22, display: 'grid', gap: 12 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Practice release</h3>
+                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text2)' }}>
+                  Publishing makes a contest problem available in the public practice catalog. Review each selection before publishing.
+                </p>
+              </div>
+              <div style={{ display: 'grid', gap: 10 }}>
+                {data.problem_ids.map((pid) => (
+                  <PracticeRelease key={pid} id={pid} />
+                ))}
+              </div>
             </section>
           )}
-          {actionError && <p role="alert">{actionError}</p>}
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: 16,
-              marginTop: 24,
-            }}
-          >
-            {!confirmed && (
-              <button
-                type="button"
-                className="ac-button ac-button-primary"
-                disabled={pending !== null || !!start || title !== data.title}
-                onClick={() => void update('schedule')}
-              >
-                {pending === 'schedule' ? 'Confirming…' : 'Confirm schedule'}
-              </button>
-            )}
-            {confirmed && (
-              <Link className="ac-button ac-button-primary" href={`/contests/${id}`}>
-                View public contest
-              </Link>
-            )}
-            <button
-              type="button"
-              className="ac-button ac-button-secondary"
-              disabled={pending !== null}
-              onClick={() => setRefresh((n) => n + 1)}
-            >
-              Reload draft
-            </button>
-          </div>
-          {!confirmed && (
-            <p style={{ color: 'var(--text2)' }}>This draft is not a confirmed public round yet.</p>
-          )}
-        </section>
+        </div>
       )}
     </>
   );

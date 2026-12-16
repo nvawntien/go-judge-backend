@@ -1,21 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { Avatar } from '@/components/primitives';
 import { Logo, Wordmark, buttonStyles } from '@/components/ui';
 import type { Me } from '@/lib/types';
 import { AdminIcon } from './AdminIcons';
 import type { AdminNavItem } from './AdminNavigation';
 import { isAdminRouteActive } from './AdminNavigation';
 import { roleAtLeast, roleLabel } from './roles';
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
-}
 
 export function AdminSidebar({
   items,
@@ -190,24 +182,7 @@ export function AdminSidebar({
             justifyContent: collapsed ? 'center' : 'flex-start',
           }}
         >
-          <span
-            aria-hidden="true"
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: '50%',
-              background: 'var(--accent-soft2)',
-              color: 'var(--accent-fg)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 11,
-              fontWeight: 700,
-              flexShrink: 0,
-            }}
-          >
-            {initials(user.full_name || user.username)}
-          </span>
+          <Avatar src={user.avatar_url} name={user.full_name || user.username} size={32} />
           {!collapsed && (
             <span style={{ minWidth: 0, flex: 1 }}>
               <span style={{ display: 'block', fontSize: 12.5, fontWeight: 650, overflow: 'hidden', textOverflow: 'ellipsis' }}>

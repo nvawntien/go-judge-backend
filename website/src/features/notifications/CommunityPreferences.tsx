@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import type { NotificationCredentialSource } from '@/components/AuthProvider';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useAuth, type NotificationCredentialSource } from '@/components/AuthProvider';
+import { Icon } from '@/components/ui';
 import { apiRequest, CredentialScopeInvalidation } from '@/lib/api';
 import styles from '@/features/discussion/Discussion.module.css';
 
@@ -18,9 +19,38 @@ const path = '/api/v1/notifications/community-preferences';
 export function CommunityPreferences({
   credentials,
   token,
+  compact = false,
+}: {
+  credentials?: NotificationCredentialSource;
+  token?: object | null;
+  compact?: boolean;
+}) {
+  const auth = useAuth();
+  const resolvedCredentials = credentials ?? auth.notificationCredentials;
+  const subscribedToken = useSyncExternalStore(
+    resolvedCredentials.subscribe,
+    resolvedCredentials.capture,
+    () => null,
+  );
+  const activeToken = token !== undefined ? token : subscribedToken;
+  if (!activeToken) return null;
+  return (
+    <ScopedCommunityPreferences
+      credentials={resolvedCredentials}
+      token={activeToken}
+      compact={compact}
+    />
+  );
+}
+
+function ScopedCommunityPreferences({
+  credentials,
+  token,
+  compact = false,
 }: {
   credentials: NotificationCredentialSource;
   token: object;
+  compact?: boolean;
 }) {
   const [prefs, set] = useState<Preferences>();
   const [busy, wait] = useState(false);
@@ -72,9 +102,12 @@ export function CommunityPreferences({
     }
   }
   return (
-    <details className={styles.prefsDetails}>
-      <summary className={styles.prefsSummary}>Community notifications</summary>
-      <div className={styles.prefsBody}>
+    <details className={compact ? styles.prefsCompact : styles.prefsDetails}>
+      <summary className={compact ? styles.prefsCompactSummary : styles.prefsSummary}>
+        <Icon.Bell size={14} />
+        <span>{compact ? 'Preferences' : 'Community notifications'}</span>
+      </summary>
+      <div className={compact ? styles.prefsCompactPopover : styles.prefsBody}>
         <p style={{ margin: 0 }}>
           Choose what appears in your Inbox. Review decisions remain enabled.
         </p>

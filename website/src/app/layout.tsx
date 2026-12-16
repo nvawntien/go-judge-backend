@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { IBM_Plex_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/components/AuthProvider';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { ToastProvider } from '@/components/ToastProvider';
 
-// Inter covers Latin, Latin Extended and Vietnamese (diacritics render without fallback).
-const inter = Inter({
+// IBM Plex Sans provides crisp technical neo-grotesque UI proportions akin to LeetCode's
+// dense engineering typography, with full Latin, Latin Extended and Vietnamese coverage.
+const plexSans = IBM_Plex_Sans({
   subsets: ['latin', 'latin-ext', 'vietnamese'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
 });
@@ -20,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: 'AstraCode',
-  description: 'Practice algorithms, review judge verdicts, and track your progress.',
+  description: 'Practice algorithms, master system design, compete in rated contests, and track your engineering growth.',
 };
 
 export const viewport: Viewport = {
@@ -35,7 +37,7 @@ const THEME_BOOT = `try{var t=localStorage.getItem('astra-theme');if(t==='light'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+      <body className={`${plexSans.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <ThemeProvider>
           <ToastProvider>

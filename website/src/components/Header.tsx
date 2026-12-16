@@ -17,11 +17,11 @@ import {
 import { useAuth } from './AuthProvider';
 import { useTheme } from './ThemeProvider';
 import { useToast } from './ToastProvider';
-import { API_BASE_URL, CredentialScopeInvalidation, problemApi, userApi } from '@/lib/api';
+import { CredentialScopeInvalidation, problemApi, userApi } from '@/lib/api';
 import { useDebounced, useDismissable, useViewportWidth } from '@/lib/hooks';
-import { avatarUrl, difficultyMeta, initials } from '@/lib/format';
+import { difficultyMeta } from '@/lib/format';
 import type { Me, Problem, PublicUserSearchItem } from '@/lib/types';
-import { Icon, Logo, Wordmark, buttonStyles } from './ui';
+import { Avatar, Icon, Logo, Wordmark, buttonStyles } from './ui';
 import { ADMIN_CONSOLE_MIN_ROLE } from './admin/AdminNavigation';
 import { isContributionsWorkspaceUser, roleAtLeast, roleLabel } from './admin/roles';
 import { membershipApi, type Membership } from '@/features/membership/api';
@@ -1060,17 +1060,6 @@ export function Header({
 
                     <Link
                       role="menuitem"
-                      href="/"
-                      data-current={pathname === '/' || undefined}
-                      onClick={() => setMenu(null)}
-                      className={styles.accountItem}
-                    >
-                      <Icon.Home size={15} />
-                      <span>Dashboard</span>
-                    </Link>
-
-                    <Link
-                      role="menuitem"
                       href="/profile"
                       data-current={
                         pathname === '/profile' || pathname === `/u/${user.username}` || undefined
@@ -1238,16 +1227,6 @@ export function Header({
                 {user && (
                   <>
                     <Link
-                      href="/"
-                      aria-current={pathname === '/' ? 'page' : undefined}
-                      data-current={pathname === '/' || undefined}
-                      className={styles.drawerLink}
-                      onClick={() => setDrawerOpen(false)}
-                    >
-                      <Icon.Home size={16} />
-                      <span>Dashboard</span>
-                    </Link>
-                    <Link
                       href="/profile"
                       aria-current={pathname === '/profile' ? 'page' : undefined}
                       data-current={pathname === '/profile' || undefined}
@@ -1317,50 +1296,15 @@ export function Header({
 }
 
 function AccountAvatar({ user, size }: { user: Me; size: number }) {
-  const source = avatarUrl(user.avatar_url, API_BASE_URL);
-  const displayName = user.full_name || user.username;
-
   return (
-    <span
-      aria-hidden="true"
-      style={{
-        position: 'relative',
-        width: size,
-        height: size,
-        flex: `0 0 ${size}px`,
-        overflow: 'hidden',
-        borderRadius: '50%',
-        background: 'var(--accent-soft2)',
-        color: 'var(--accent-fg)',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: Math.max(11, Math.round(size * 0.38)),
-        fontWeight: 650,
-      }}
-    >
-      {initials(displayName)}
-      {source && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={source}
-          alt=""
-          width={size}
-          height={size}
-          onError={(event) => {
-            event.currentTarget.style.display = 'none';
-          }}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            background: 'var(--surface)',
-          }}
-        />
-      )}
-    </span>
+    <Avatar
+      src={user.avatar_url}
+      name={user.full_name}
+      username={user.username}
+      size={size}
+      ring="subtle"
+      alt=""
+    />
   );
 }
 
@@ -1456,7 +1400,6 @@ function UserSearch({
           ) : (
             results.map((result, index) => {
               const foundUser = result.kind === 'user' ? result.user : null;
-              const avatar = foundUser ? avatarUrl(foundUser.avatar_url, API_BASE_URL) : null;
               const selected = index === activeIndex;
               const startsGroup = index === 0 || results[index - 1].kind !== result.kind;
               return (
@@ -1490,23 +1433,14 @@ function UserSearch({
                       </>
                     ) : (
                       <>
-                        {avatar ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={avatar}
-                            alt=""
-                            width={30}
-                            height={30}
-                            className="ac-search-avatar"
-                          />
-                        ) : (
-                          <span
-                            aria-hidden="true"
-                            className="ac-search-avatar ac-search-avatar-fallback"
-                          >
-                            {initials(foundUser?.full_name || foundUser?.username)}
-                          </span>
-                        )}
+                        <Avatar
+                          src={foundUser?.avatar_url}
+                          name={foundUser?.full_name}
+                          username={foundUser?.username}
+                          size={30}
+                          ring="subtle"
+                          alt=""
+                        />
                         <span style={{ minWidth: 0 }}>
                           <span className="ac-search-result-title ac-search-result-handle">
                             @{foundUser?.username}

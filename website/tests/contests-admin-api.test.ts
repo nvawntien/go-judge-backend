@@ -107,6 +107,23 @@ describe('Contest administrator contract', () => {
     await expect(contestApi.detail(id, options.signal)).rejects.toThrow();
   });
 
+  it('lists private drafts and confirmed rounds through the admin contest list contract', async () => {
+    request.mockResolvedValueOnce({
+      items: [draft],
+      total: 1,
+      page: 1,
+      page_size: 20,
+    });
+    const listed = await adminContestApi.list(1, options);
+    expect(listed.items).toHaveLength(1);
+    expect(listed.items[0].state).toBe('draft');
+    expect(listed.items[0].problem_ids[3]).toBe(max);
+    expect(request).toHaveBeenCalledWith('/api/v1/admin/contests', {
+      query: { page: 1, page_size: 20 },
+      ...options,
+    });
+  });
+
   it('rejects mismatched private identities and invalid revisions before unsafe dispatch', async () => {
     request.mockResolvedValue({ ...draft, contest_id: '22222222-2222-4222-8222-222222222222' });
     await expect(adminContestApi.get(id, options)).rejects.toThrow();

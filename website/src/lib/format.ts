@@ -311,6 +311,15 @@ export function greeting(date = new Date()): string {
   return 'Good evening';
 }
 
+export function ratingTier(rating: number): string {
+  if (rating >= 2200) return 'Grandmaster';
+  if (rating >= 1900) return 'Master';
+  if (rating >= 1700) return 'Expert';
+  if (rating >= 1500) return 'Specialist';
+  if (rating >= 1300) return 'Competitor';
+  return 'Contender';
+}
+
 /** Resolve an avatar URL that may be returned as a bare object key. */
 export function avatarUrl(raw: string | null | undefined, base: string): string | null {
   if (!raw) return null;
