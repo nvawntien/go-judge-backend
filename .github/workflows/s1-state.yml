@@ -78,6 +78,7 @@ jobs:
           TARGET_SUBSCRIPTION: ${{ vars.S1_SUBSCRIPTION_ID }}
           READER_CLIENT: ${{ vars.S1_PLAN_CLIENT_ID }}
           BASE_AUTHORIZATION: ${{ secrets.S1_BASE_AUTHORIZATION }}
+          BASE_REMAINDER: ${{ secrets.S1_BASE_REMAINDER }}
           BASE_DIGEST: ${{ inputs.apply_base_sha256 }}
         run: python3 -B infra/azure/s1-state/base_apply.py
       - name: Plan through the separate S1 Reader

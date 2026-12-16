@@ -80,7 +80,8 @@ guard["check_s1_lineage"](root, saved, approval)
 
 def main():
     os.umask(0o077)
-    plan, approval = unpack(os.environ.pop("BASE_AUTHORIZATION"), os.environ.pop("BASE_DIGEST"),
+    raw = os.environ.pop("BASE_AUTHORIZATION") + os.environ.pop("BASE_REMAINDER", "")
+    plan, approval = unpack(raw, os.environ.pop("BASE_DIGEST"),
                             datetime.now(timezone.utc))
     require(not any(key.startswith(("TF_", "ARM_", "AZURE_CONFIG_DIR")) for key in os.environ))
     client, tenant, sub, target, reader = [str(uuid.UUID(os.environ[key])) for key in
