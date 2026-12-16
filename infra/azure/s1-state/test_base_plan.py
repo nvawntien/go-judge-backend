@@ -109,3 +109,21 @@ class PairPlan(unittest.TestCase):
             rows[3]["change"]["actions"] = actions
             with self.assertRaises(ValueError):
                 plan.resume_inventory(data, "sub")
+
+    def test_partial_state_requires_owning_terraform_anchor(self):
+        expected = dict(slot="S1", subscription_id="sub", tenant_id="tenant", location="koreacentral",
+                        storage_prefix="astras1", state_container="s1-tfstate")
+        attrs = {k: dict(value=expected.copy()) for k in ("input", "output")}
+        instance = dict(attributes=attrs)
+        anchor = dict(mode="managed", type="terraform_data", name="target", instances=[instance])
+        data = dict(outputs={}, resources=[anchor])
+        plan.retained_target(data, "sub", "tenant", False)
+        with self.assertRaises(KeyError):
+            plan.retained_target(data, "sub", "tenant", True)
+        for bad in (dict(resources=[]), dict(resources=[anchor, anchor]),
+                    dict(outputs=dict(plan_target=dict(value=dict(slot="S2"))))):
+            with self.assertRaises(ValueError):
+                plan.retained_target(data | bad, "sub", "tenant", False)
+        attrs["output"]["value"]["subscription_id"] = "other"
+        with self.assertRaises(ValueError):
+            plan.retained_target(data, "sub", "tenant", False)

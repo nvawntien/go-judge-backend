@@ -133,6 +133,24 @@ def pair_inventory(plan):
     return sorted(created)
 
 
+def retained_target(before, target, tenant, pair):
+    # Terraform may persist managed instances before evaluating root outputs.
+    expected = dict(slot="S1", subscription_id=target, tenant_id=tenant, location="koreacentral",
+                    storage_prefix="astras1", state_container="s1-tfstate")
+    rows = before["resources"]
+    anchor, = [r for r in rows if r.get("mode") == "managed" and not r.get("module")
+               and r["type"] == "terraform_data" and r["name"] == "target"]
+    instance, = anchor["instances"]
+    require(not instance.get("status") and not instance.get("deposed"))
+    for key in ("input", "output"):
+        require(instance["attributes"][key]["value"] == expected)
+    if pair or "plan_target" in before["outputs"]:
+        require(before["outputs"]["plan_target"]["value"] == dict(
+            slot="S1", subscription_id=target, tenant_id=tenant, resource_group="astra-s1",
+            state_container="s1-tfstate", state_key="terraform.tfstate"))
+    require(not any(r["type"] == "azurerm_linux_virtual_machine" and r["instances"] for r in rows))
+
+
 def initialize(private, root, tf, tenant, client, sub, target, reader, pair=False):
     os.environ.update(AZURE_CONFIG_DIR=str(private / "az"), AZURE_CORE_COLLECT_TELEMETRY="false",
                       AZURE_LOGGING_ENABLE_LOG_FILE="false")
@@ -152,15 +170,16 @@ sys.exit(get_default_cli().invoke(["login", "--service-principal", "--username",
     expected = {"astra-s1-plan-identity"}
     if pair or "astra-s1" in groups:
         expected.update(["astra-s1", "astra-s1-ops"])
+    print("Checking S1 group inventory", len(groups), flush=True)
     require(groups - {"NetworkWatcherRG"} == expected)
     config = backend(tenant, client, sub)
     run(tf, "init", "-input=false", "-lockfile=readonly",
         *[f"-backend-config={k}={v}" for k, v in config.items()], cwd=root)
+    print("Pulling S1 state", flush=True)
     before = json.loads(run(tf, "state", "pull", cwd=root))
     if pair or "astra-s1" in groups:
-        require(before["outputs"]["plan_target"]["value"]["subscription_id"] == target)
-        require(before["outputs"]["plan_target"]["value"]["slot"] == "S1")
-        require(not any(r["type"] == "azurerm_linux_virtual_machine" for r in before["resources"]))
+        print("Checking S1 anchor, root output present", "plan_target" in before["outputs"], flush=True)
+        retained_target(before, target, tenant, pair)
     else:
         require(not before["resources"] and not before["outputs"])
     return before
@@ -205,8 +224,9 @@ def main():
         plan = json.loads(run(tf, "show", "-json", saved, cwd=root))
         if resume:
             for row in plan["resource_changes"]:
-                if row["change"]["actions"] != ["no-op"]:
+                if row["change"]["actions"] != ["no-op"] or row["change"].get("importing"):
                     print("Change", row["type"], row["change"]["actions"], flush=True)
+            print("Drift count", len(plan.get("resource_drift", [])), flush=True)
             resume_inventory(plan, target)
             resources = [r for r in plan["resource_changes"] if r["change"]["actions"] == ["create"]]
         else:
