@@ -39,7 +39,7 @@ The assistant SHALL return `citations` and `recommendations` arrays on every suc
 
 #### Scenario: Read-only sources
 - **WHEN** evidence is gathered
-- **THEN** only read-only roadmap tools over the Learning and Problem APIs are used, with no arbitrary fetching, database access or MCP server
+- **THEN** only read-only roadmap tools over the Learning and Problem APIs are used, with no arbitrary fetching, access to other services’ databases or MCP server
 
 #### Scenario: Evidence blocks
 - **WHEN** an answer is supported by eligible content
@@ -135,3 +135,29 @@ The assistant SHALL NOT send identity or credentials to the model, SHALL redact 
 #### Scenario: Email in a question, title or excerpt
 - **WHEN** the question, a lesson or problem title, or an excerpt contains an email address
 - **THEN** the address is replaced before any provider request is sent
+
+### Requirement: Authorized vector reuse
+The assistant SHALL reuse persisted document vectors only for the current embedding configuration and the learner's currently eligible content. It SHALL keep learner questions, query vectors, identities, source text and drafts out of the vector store.
+
+#### Scenario: Changed or withdrawn content
+- **WHEN** a reading changes or the learner loses access after a previous request
+- **THEN** the old vector cannot supply a match for the changed or withdrawn reading
+
+#### Scenario: Restart
+- **WHEN** the service restarts with the same database and authorized document inputs
+- **THEN** it can rank those documents without paying to embed them again
+
+#### Scenario: Vector database unavailable
+- **WHEN** vector retrieval fails after intent screening
+- **THEN** the assistant ranks only authorized content by keyword overlap
+
+### Requirement: Private operational and evaluation results
+The assistant SHALL expose aggregate metrics privately and support repeatable evaluation against labeled public cases. Reports and metric labels SHALL exclude learner content and credentials.
+
+#### Scenario: Offline evaluation
+- **WHEN** the offline checks run without a provider key
+- **THEN** they do not send any provider requests and distinguish offline results from live model scores
+
+#### Scenario: Budget exhausted
+- **WHEN** a paid evaluation cannot admit another call within its configured allowance
+- **THEN** it stops without initiating that call and does not report the incomplete run as a pass

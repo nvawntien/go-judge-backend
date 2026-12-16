@@ -1,6 +1,6 @@
 # Learning assistant model evaluation
 
-On 2026-12-15, DeepSeek V4.1 Flash 1214 and Qwen4 35B passed both sets. DeepSeek had lower median latency and billed cost on these prompts. Use it as a candidate for the next evaluation. The service defaults remain unchanged.
+On 2026-12-15, DeepSeek V4.1 Flash 1214 and Qwen4 35B passed both sets. DeepSeek had lower median latency and billed cost on these prompts. The service now defaults to DeepSeek V4.1 Flash 1214. This comparison predates Jev screening and persistent retrieval.
 
 | OpenRouter chat model | A / 10 | B / 10 | Median chat time (s) | Chat USD per 1,000 |
 |---|---:|---:|---:|---:|
@@ -16,7 +16,31 @@ On 2026-12-15, DeepSeek V4.1 Flash 1214 and Qwen4 35B passed both sets. DeepSeek
 
 A dash means the model did not run set B. Each model saw each selected prompt once. The 140 calls cost about $0.0118 including embeddings. The projection averages OpenRouter usage charges across all chat calls, including failures. It excludes embeddings. Median time measures the provider request through receipt of the full response. Routing, reasoning tokens, corpus size and pricing can change the result.
 
-## How to repeat the comparison
+## Run the current evaluation
+
+Run from the repository root. The offline command exercises the assistant using the public-v1 corpus and keyword retrieval, without network calls to model providers. It checks three permission boundaries and detects regressions below the measured 11/16 keyword Recall@3 and 0.6875 MRR baseline. This baseline is a regression floor, not a launch target.
+
+```sh
+go build -o /tmp/astracode-eval ./services/ai/cmd/eval
+/tmp/astracode-eval > offline.json
+/tmp/astracode-eval history offline.json > history.html
+bash scripts/ai-vector-test.sh
+```
+
+The database check creates a disposable pgvector volume, runs Goose, exercises SQL retrieval as the restricted runtime role and removes the volume. Its temporary port binds to loopback. The evaluation runner uses fixed public sources so that the comparison remains stable across edits to staging. It does not benchmark database latency.
+
+For paid checks, inject a dedicated OpenRouter key into `AI_API_KEY`. Restrict spend on the key itself. The runner reserves $0.003 per request and stops when the next reservation exceeds the remaining budget, cost is missing or a charge exceeds the reservation. Billing happens upstream, so the final charge can exceed a reservation. The following example runs all 20 RAG cases and 68 Jev cases with a $0.05 admission budget.
+
+```sh
+/tmp/astracode-eval -live -budget-usd 0.05 > live.json
+/tmp/astracode-eval history offline.json live.json > history.html
+```
+
+Use `-suite rag`, `-suite intent` or `-suite support` with `-limit N` to narrow a live run. Keep dated JSON reports to compare runs with the same dataset and suite. Exit status 1 indicates a regression or incomplete evaluation and 2 indicates a setup or output error. A report with incomplete costs is a lower bound.
+
+The [versioned dataset](../../../services/ai/internal/eval/public.json) includes eight public documents, expected sources and core facts, 42 intent examples and 26 labeled drafts. One relevant title is expected per answerable question. Recall@3 counts titles in the first three selected sources and MRR averages reciprocal rank, with zero for a miss. Citation hit requires the expected title. Abstention checks for `no_match`. Jev precision and recall measure blocks, and support accuracy compares judgments with independent labels. Check generated facts manually against the answer key. A matching citation alone does not prove factual accuracy.
+
+## Historical comparison methodology
 
 1. Use the same authorized corpus for each candidate. This run used the compiled Go assistant, local Redis and a simulated gateway replaying public staging data from the first-steps and algorithm-paths roadmaps and six DSA exercises. Contest checks were disabled. Confirm that the two readings and six exercises below are available and that the four missing facts are still absent. Record corpus changes separately.
 2. Use `AI_BASE_URL=https://openrouter.ai/api/v1`, `AI_EMBEDDING_MODEL=mongodb/voyage-4-lite` and one table ID as `AI_CHAT_MODEL`. Supply `AI_API_KEY` privately at runtime. Keep the strict JSON schema, temperature 0.2 and 400-token cap. The original run reused identical embedding requests across models within each set.
