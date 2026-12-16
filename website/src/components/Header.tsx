@@ -100,6 +100,19 @@ function useActivePremiumStatus({
     subscribe(onChange: () => void): () => void;
   };
 }): boolean {
+  const unmountController = useRef<AbortController | null>(null);
+  if (!unmountController.current) {
+    unmountController.current = new AbortController();
+  }
+  useEffect(() => {
+    if (unmountController.current?.signal.aborted) {
+      unmountController.current = new AbortController();
+    }
+    return () => {
+      unmountController.current?.abort();
+    };
+  }, []);
+
   const captured = useSyncExternalStore(
     credentials?.subscribe ?? noopSubscribe,
     () => credentials?.capture() ?? null,
@@ -129,37 +142,38 @@ function useActivePremiumStatus({
     }
 
     let active = true;
-    const controller = new AbortController();
+    const callerSignal = unmountController.current?.signal;
     const invalidation = new CredentialScopeInvalidation();
     setState(null);
 
     const isCurrent = () =>
       active &&
-      !controller.signal.aborted &&
+      !callerSignal?.aborted &&
       !invalidation.signal.aborted &&
       credentials.isCurrent(token);
 
-    void membershipApi.me(controller.signal, userId, {
-      credentialScope: isCurrent,
-      credentialInvalidation: invalidation,
-    }).then(
-      (membership) => {
-        if (!isCurrent() || membership.user_id !== userId) return;
-        membershipScopeCache.set(token, { userId, membership });
-        setNow(Date.now());
-        setState({ userId, token, membership });
-      },
-      () => {
-        if (active && !controller.signal.aborted) {
-          setState(null);
-        }
-      },
-    );
+    void membershipApi
+      .me(callerSignal, userId, {
+        credentialScope: isCurrent,
+        credentialInvalidation: invalidation,
+      })
+      .then(
+        (membership) => {
+          if (!isCurrent() || membership.user_id !== userId) return;
+          membershipScopeCache.set(token, { userId, membership });
+          setNow(Date.now());
+          setState({ userId, token, membership });
+        },
+        () => {
+          if (active && !callerSignal?.aborted) {
+            setState(null);
+          }
+        },
+      );
 
     return () => {
       active = false;
       invalidation.invalidate();
-      controller.abort();
     };
   }, [credentials, enabled, token, userId]);
 
