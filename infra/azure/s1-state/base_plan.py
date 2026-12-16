@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from verify import assertion, backend, require, state_identity
 
-SOURCE = "da54e2b73839fe5c85492600f1519b64c7c3b474"
+SOURCE = "7b34242caf604fae1fab2de2b52901e75a93b452"
 INPUTS = "9d5ac5a735f46cc00c5eba30a7e1dced641a59c348e85adfcc7843afa2784faa"
 RECIPIENT = "5101ffcdfcc2ee8b688b0a59be2563d34955758b8a9f1d6faddec4707d57cc82"
 
@@ -60,6 +60,31 @@ def encrypt(saved, recipient, output):
         "-keyopt", "rsa_oaep_md:sha256")
 
 
+def initialize(private, root, tf, tenant, client, sub, target, reader):
+    os.environ.update(AZURE_CONFIG_DIR=str(private / "az"), AZURE_CORE_COLLECT_TELEMETRY="false",
+                      AZURE_LOGGING_ENABLE_LOG_FILE="false")
+    # Pass the assertion through stdin, never as a process argument.
+    run("/opt/az/bin/python3", "-IB", "-c", """
+import sys, json
+from azure.cli.core import get_default_cli
+reader, tenant, jwt = json.load(sys.stdin)
+sys.exit(get_default_cli().invoke(["login", "--service-principal", "--username", reader,
+    "--tenant", tenant, "--federated-token", jwt, "--output", "none"]))
+""", data=json.dumps([reader, tenant, assertion()]).encode())
+    run("az", "account", "set", "--subscription", target)
+    account = json.loads(run("az", "account", "show", "-o", "json"))
+    require(account["id"] == target and account["tenantId"] == tenant and account["state"] == "Enabled"
+            and account["user"]["type"] == "servicePrincipal" and account["user"]["name"].lower() == reader)
+    require(json.loads(run("az", "group", "list", "--query", "[].name", "-o", "json"))
+            == ["astra-s1-plan-identity"])
+    config = backend(tenant, client, sub)
+    run(tf, "init", "-input=false", "-lockfile=readonly",
+        *[f"-backend-config={k}={v}" for k, v in config.items()], cwd=root)
+    before = json.loads(run(tf, "state", "pull", cwd=root))
+    require(not before["resources"] and not before["outputs"])
+    return before
+
+
 def main():
     os.umask(0o077)
     raw = os.environ.pop("BASE_INPUTS").encode()
@@ -76,27 +101,7 @@ def main():
     tf = runner / "terraform"
     with tempfile.TemporaryDirectory(dir="/dev/shm") as temp:
         private = Path(temp)
-        os.environ.update(AZURE_CONFIG_DIR=str(private / "az"), AZURE_CORE_COLLECT_TELEMETRY="false",
-                          AZURE_LOGGING_ENABLE_LOG_FILE="false")
-        # Pass the assertion through stdin, never as a process argument.
-        run("/opt/az/bin/python3", "-IB", "-c", """
-import sys, json
-from azure.cli.core import get_default_cli
-reader, tenant, jwt = json.load(sys.stdin)
-sys.exit(get_default_cli().invoke(["login", "--service-principal", "--username", reader,
-    "--tenant", tenant, "--federated-token", jwt, "--output", "none"]))
-""", data=json.dumps([reader, tenant, assertion()]).encode())
-        run("az", "account", "set", "--subscription", target)
-        account = json.loads(run("az", "account", "show", "-o", "json"))
-        require(account["id"] == target and account["tenantId"] == tenant and account["state"] == "Enabled"
-                and account["user"]["type"] == "servicePrincipal" and account["user"]["name"].lower() == reader)
-        require(json.loads(run("az", "group", "list", "--query", "[].name", "-o", "json"))
-                == ["astra-s1-plan-identity"])
-        config = backend(tenant, client, sub)
-        run(tf, "init", "-input=false", "-lockfile=readonly",
-            *[f"-backend-config={k}={v}" for k, v in config.items()], cwd=root)
-        before = json.loads(run(tf, "state", "pull", cwd=root))
-        require(not before["resources"] and not before["outputs"])
+        before = initialize(private, root, tf, tenant, client, sub, target, reader)
         identity = state_id(before)
         inputs, saved, cert = private / "base.tfvars.json", private / "base.plan", private / "recipient.pem"
         inputs.write_bytes(raw)

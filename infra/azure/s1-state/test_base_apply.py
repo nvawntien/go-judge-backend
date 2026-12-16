@@ -1,0 +1,57 @@
+import base64
+from datetime import datetime, timezone, timedelta
+import json
+import unittest
+import uuid
+
+import base_apply as app
+
+
+class BaseApply(unittest.TestCase):
+    def test_exact_binary_source_and_deadline(self):
+        now = datetime.now(timezone.utc)
+        sha = app.digest(b"fixture")
+        grant = dict(operation="maintenance", expires_at=(now + timedelta(minutes=45)).isoformat(),
+                     plan_sha256=sha)
+        data = dict(source=app.SOURCE, binary=base64.b64encode(b"fixture").decode(), approval=grant)
+        self.assertEqual(app.unpack(json.dumps(data), sha, now), (b"fixture", grant))
+        for bad in (dict(source="other"), dict(binary="AAAA"), dict(approval=grant | dict(operation="create"))):
+            with self.assertRaises(ValueError):
+                app.unpack(json.dumps(data | bad), sha, now)
+        for pin, t in [("bad", now), (sha, now + timedelta(hours=1)), (sha, now - timedelta(hours=1))]:
+            with self.assertRaises(ValueError):
+                app.unpack(json.dumps(data), pin, t)
+
+    def test_scope(self):
+        names = ["azurerm_resource_group.workload", "azurerm_resource_group.operations",
+                 "azurerm_role_definition.emergency", "azurerm_role_assignment.emergency"]
+        names.extend("example." + str(i) for i in range(24))
+        changes = [dict(address=n, mode="managed", type=n.split(".")[0],
+                        change=dict(actions=["create"], after={})) for n in names]
+        role = str(uuid.uuid5(uuid.NAMESPACE_URL, "/subscriptions/sub/astracode/s1/emergency-deallocate"))
+        changes[2]["change"]["after"]["role_definition_id"] = role
+        changes[3]["change"]["after"]["principal_id"] = "stop"
+        network = dict(production_https=False, smtp_submission=False, tester_ipv4=[])
+        variables = dict(target=dict(value=dict(slot="S1", subscription_id="sub")),
+                         network=dict(value=network), compute=dict(value=dict(enabled=False)))
+        plan = dict(terraform_version="1.13.5", resource_changes=changes, complete=True, applyable=True,
+                    errored=False, variables=variables, planned_values=dict(outputs=dict(plan_target=dict(value={}))))
+        grant = dict(emergency_id="stop", target={})
+        self.assertEqual(app.check(plan, "sub", grant), sorted(names))
+        for bad in ("production_https", "smtp_submission", "tester_ipv4"):
+            network[bad] = True
+            with self.assertRaises(ValueError):
+                app.check(plan, "sub", grant)
+            network[bad] = False
+        with self.assertRaises(ValueError):
+            app.check(plan, "sub", grant | dict(emergency_id="other"))
+        changes[2]["change"]["after"]["role_definition_id"] = "unknown"
+        with self.assertRaises(ValueError):
+            app.check(plan, "sub", grant)
+
+    def test_apply_does_not_upload_a_missing_plan(self):
+        from pathlib import Path
+        workflow = Path(__file__).resolve().parents[3] / ".github/workflows/s1-state.yml"
+        lines = workflow.read_text().splitlines()
+        upload, = [i for i, line in enumerate(lines) if "uses: actions/upload-artifact@" in line]
+        self.assertEqual(lines[upload - 1].strip(), "if: inputs.plan_base")
