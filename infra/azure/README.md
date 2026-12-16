@@ -451,7 +451,13 @@ Supply a private target with slot `S1`, prefix beginning with `astras1`, its own
 tenant and subscription, and `state_container = "s1-tfstate"`. Supply the
 independently checked four-slot `approved_subscription_ids` map. Bind the
 AzureRM backend explicitly to S4, `astras4state/s1-tfstate/terraform.tfstate`,
-Entra CLI auth and the default workspace. Keep native locking. Do not migrate,
+the dedicated protected state OIDC federation and the default workspace.
+Set backend `client_id` from `STATE_CLIENT`, `use_oidc=true`, `use_cli=false`
+and `use_azuread_auth=true` as in the protected S1 state verification job.
+Keep the AzureRM provider on a separate federated service principal signed
+in to the isolated Azure CLI context for S1. Unset all `ARM_*` overrides.
+The Reader is only for planning. An apply identity needs separate approval.
+Keep native locking. Do not migrate,
 copy, force-unlock or rebind an existing state.
 
 Use `operations.approved = "s1-continuous"`, dedicated emergency identity and
@@ -479,5 +485,9 @@ Application releases use GitOps independently of this provisioning procedure.
 For S1 only, run the reviewed-plan entry point with Python packages
 `protobuf==6.33.5` and `msgpack==1.1.2`. It compares the embedded Terraform
 1.13.5 plan backend to the initialized Entra backend and checks the default
-workspace. Include `s4_subscription_id` in the private approval and backend
-configuration. A different account, container, key or state store fails closed.
+workspace. Include `s4_subscription_id` in the private approval and bind it
+as the backend subscription. Pin `state_client_id`, `provider_client_id`,
+`state_lineage` and integer `state_serial` from independently verified identity
+and protected state readback in the approval. Compare the saved plan snapshot
+and live state again in the protected context, including for `--check`.
+Never print the full state. If either value changes, stop and replan. A different account, container, key or state store fails closed.
