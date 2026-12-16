@@ -131,12 +131,16 @@ def main():
           first=os.environ["FIRST_INSTALL"] == "true")
 
 
+def backend(tenant, client, sub):
+    return dict(use_cli="false", use_oidc="true", use_azuread_auth="true",
+                storage_account_name="astras4state", container_name="s1-tfstate",
+                key="terraform.tfstate", tenant_id=tenant, client_id=client, subscription_id=sub)
+
+
 def read_backend(tenant, client, sub):
     with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as tmp:
         Path(tmp, "main.tf").write_text('terraform {\n required_version = "= 1.13.5"\n backend "azurerm" {}\n}\n')
-        config = dict(use_cli="false", use_oidc="true", use_azuread_auth="true",
-                      storage_account_name="astras4state", container_name="s1-tfstate",
-                      key="terraform.tfstate", tenant_id=tenant, client_id=client, subscription_id=sub)
+        config = backend(tenant, client, sub)
         binary = str(Path(os.environ["RUNNER_TEMP"],"terraform"))
         for args in (["init","-input=false", *[f"-backend-config={k}={v}" for k,v in config.items()]],
                      ["state","pull"]):
