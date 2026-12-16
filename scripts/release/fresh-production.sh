@@ -9,7 +9,12 @@ image=$(jq -er '.images.migrate' "${1:-infra/kubernetes/gitops/staging/release.j
 openssl req -new -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=postgres.astracode-app.svc \
   -addext subjectAltName=DNS:postgres.astracode-app.svc -keyout "$work/key" -out "$work/crt" 2>/dev/null
 chmod 444 "$work/crt"
-src=$PWD/infra/postgres/managed
+# A restrictive checkout umask must not prevent uid 70 from reading the
+# rehearsal sources. Keep the outer directory private and mount only code.
+src=$work/managed
+install -d -m 0755 "$src" "$src/tests"
+install -m 0644 infra/postgres/managed/{first-install,coordinator,bootstrap-host}.py infra/postgres/managed/*.sql "$src/"
+install -m 0644 infra/postgres/managed/tests/fresh-production.py "$src/tests/"
 # File descriptors carry only an ephemeral test server key into isolated tmpfs.
 docker run --rm -i --network none --add-host postgres.astracode-app.svc:127.0.0.1 \
  -e TEST_INTERRUPTION="${TEST_INTERRUPTION:-0}" --user 70:70 --read-only --cap-drop ALL --security-opt no-new-privileges \

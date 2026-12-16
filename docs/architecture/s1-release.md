@@ -49,3 +49,34 @@ A single App node is a failure domain. Keep admission closed on partial migratio
 - On the approved backup operator only, stage the scripts in `infra/azure/recovery` under the user library path specified in the unit. Set the four referenced environment values in the private EnvironmentFile. Pin the independently verified GPG encryption subkey. Keep decryption off the source. The user timer expects a fresh set within one hour before 02:00 UTC. Check the firewall, role and disk space before enabling. The failure unit requires an attended desktop. Monitor missed timers independently and alert if no verified backup within 24 hours. Keep original versions and 30-day deletion retention. Do not automate deletion without a retention decision.
 - Restore a downloaded ciphertext verified against its independently retained SHA-256 into a new offline destination. Check archive paths before extraction, then SHA256SUMS, pg_verifybackup, application schema compatibility, object versions, offsets and idempotency. Isolate all outbound effects. Prove restart and registry outage behaviour before declaring recovery targets. Only local encrypted fixtures and database-only restoration have been exercised. RPO and RTO remain unmeasured on S1.
 - Verify domain ownership before issuing TLS. Use an approved ACME renewal binding and monitor the public certificate independently. Stage the workload expiry timer on the protected App only after approval with the verified snapshot, Python YAML and cryptography dependencies. Route nonzero results to operational alerts. BLOCKED requires public certificate evidence from the issuer inventory for non-PEM stores. Renew before the 12-hour threshold with the approved issuer, same role and SANs. Verify trust, private connectivity and a controlled restart, then retire superseded leaves. Never mount a CA signing key in a pod. Unattended issuance and public DNS changes need separate authorization.
+
+## Paired application and content preflight
+
+Run in a reviewed checkout with current origin/develop, a separately authenticated canonical receipt, and an independently pinned private content archive. Keep the report and its inputs outside the checkout. The preflight reads the content inventory without executing archived code. The content owner must separately verify the importer, provenance, protected payload recovery and independent decisions.
+
+```bash
+umask 077
+inputs=("$VERSION" "$SELECTION" "$RECEIPT" "$PACK" "$ARTIFACT_SHA256")
+# For a final pair, append --acceptance "$ACCEPTANCE" before creating the plan.
+python3 -B scripts/release/s1_preflight.py plan "${inputs[@]}" > "$PRIVATE/plan.json"
+# Review the report and pin its digest independently before the next steps.
+python3 -B scripts/release/s1_preflight.py rehearse "${inputs[@]}" --expected-plan "$PIN"
+python3 -B scripts/release/s1_preflight.py verify "${inputs[@]}" --expected-plan "$PIN"
+```
+
+Use a full Git selection SHA and a `sha256:` prefix for both digest arguments. Rehearsal permits a held candidate so that database recovery can be tested before the final content exists. It checks every migration file inside the digest-selected image, runs clean, interrupted and partially completed installations in isolated containers and exercises encrypted file recovery. Verify rejects missing acceptance, unmatched content application source and outstanding moderation. Any changed input requires a new plan. The result is an offline compatibility check only. The protected eligibility workflow must authenticate the release again. Never send private content or this report as workflow input.
+
+On the offline recovery operator, use a fresh private destination on encrypted storage. Pin the ciphertext SHA-256 from the independent backup record as 64 lowercase hex digits. Run `python3 -B infra/azure/recovery/restore.py "$CIPHERTEXT" "$SHA256" "$NEW_DIRECTORY"`. The recovery key stays with the operator. Check the verified subdirectory with matching PostgreSQL tools, review ownership before mounting, and keep services and outbound effects isolated. On failure quarantine the destination, preserve the source and use a new empty path for the next attempt. A restored directory does not prove application recovery.
+
+### Operational checklist
+
+- [ ] P1. Confirm protected backend readback, lineage, lease and cross-slot denials. Verify the separately approved S1 Reader grant before planning.
+- [ ] P2. Review the live Terraform plan, cost, state lineage and exact digest before any paid apply.
+- [ ] P3. Verify independent cluster UID, storage, placement and both manual Argo applications.
+- [ ] P4. Prove live owner bootstrap, dependency ACLs, schema ledgers and first administrator access through Auth.
+- [ ] P5. Verify independent secrets, private entry, certificate ownership, domain controls and closed public admission.
+- [ ] P6. Restore a real monitored consistency set in isolation, measure recovery, verify services and alert routing.
+- [ ] P7. Verify final canonical receipt, acceptance and both live snapshots before the existing protected release PR.
+- [ ] P8. Verify the final content pair, independently reviewed target importer and authenticated target readback.
+- [ ] P9. Rehearse private journeys and repeat content import with no duplicated data or learner side effects.
+- [ ] P10. Present the exact pair and recovery point. Wait for explicit launch authorization before promotion or public cutover.
