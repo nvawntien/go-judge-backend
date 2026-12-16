@@ -28,5 +28,27 @@ spec:
   - group: rbac.authorization.k8s.io
     kind: ClusterRoleBinding
   namespaceResourceWhitelist:
-  - group: '*'
-    kind: '*'
+  - group: ''
+    kind: ConfigMap
+  - group: ''
+    kind: PersistentVolumeClaim
+  - group: ''
+    kind: PodTemplate
+  - group: ''
+    kind: Secret
+  - group: ''
+    kind: Service
+  - group: ''
+    kind: ServiceAccount
+  - group: 'apps'
+    kind: Deployment
+  - group: 'batch'
+    kind: Job
+  - group: 'networking.k8s.io'
+    kind: NetworkPolicy
+  - group: 'rbac.authorization.k8s.io'
+    kind: Role
+  - group: 'rbac.authorization.k8s.io'
+    kind: RoleBinding
+  - group: 'traefik.io'
+    kind: IngressRoute

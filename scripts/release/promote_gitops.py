@@ -37,6 +37,41 @@ def check_lineage(source, selection, observed, head):
         "show", source + ":infra/postgres/managed/coordinator.py"), "staged migration reader lacks S1")
 
 
+def publication_attempt(ci, source):
+    original = int(ci["attempt"])
+    url = f"{BASE}/actions/runs/{ci['run']}"
+    latest = github(url)
+    current = latest["run_attempt"]
+
+    def verify(run, number):
+        require(run["repository"]["full_name"] == run["head_repository"]["full_name"] == REPO
+                and str(run["id"]) == ci["run"] and run["head_sha"] == source
+                and run["head_branch"] == "develop" and run["event"] == "push"
+                and run["run_attempt"] == number
+                and run["path"] == ".github/workflows/publish-canonical.yml", "untrusted publication")
+
+    verify(latest, current)
+    require(current >= original and latest["conclusion"] == "success", "publication failed")
+    if current != original:
+        verify(github(f"{url}/attempts/{original}"), original)
+        # A later green attempt is evidence only if it actually adopted the
+        # immutable receipt. Skipped jobs or another publish do not qualify.
+        for number in (original, current):
+            result = github(f"{url}/attempts/{number}/jobs?per_page=100")
+            jobs = [job for job in result["jobs"] if job["name"] == "candidate / Publish verified revision"]
+            require(result["total_count"] == len(result["jobs"]) and len(jobs) == 1,
+                    "missing or ambiguous publication job")
+            steps = {s["name"]: s["conclusion"] for s in jobs[0]["steps"]}
+            publish = steps.get("Publish OCI bundle then conditionally write the canonical receipt")
+            if number == original:
+                require(publish in ("success", "failure"), "original receipt write not established")
+            else:
+                require(jobs[0]["conclusion"] == "success" and publish == "skipped"
+                        and steps.get("Adopt a verified existing receipt or resolve merge provenance") == "success",
+                        "verified receipt adoption required")
+    return current
+
+
 def prepare():
     env = os.environ
     tag = env["TAG"]
@@ -62,16 +97,15 @@ def prepare():
     selected = json.loads(snapshots["release.json"])
     source = selected["source"]
     require(SHA.fullmatch(source), "invalid application source")
+    require(git("rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}").decode().strip() == source,
+            "release tag must identify the exact staged source")
     check_lineage(source, selection, observed, head)
+    require(b"/first-install.py" in git("show", source + ":infra/postgres/managed/Dockerfile"),
+            "staged migration image lacks protected initial installer")
     records = Blob(env["RELEASE_RECORDS_ACCOUNT"], "canonical-releases", azure_token)
     record = json.loads(records.read(source + ".json"))
     payload = verify_selection(record, selected)
-    publication = github(f"{BASE}/actions/runs/{payload['ci']['run']}")
-    require(publication["repository"]["full_name"] == publication["head_repository"]["full_name"] == REPO
-            and publication["head_sha"] == source and publication["conclusion"] == "success"
-            and publication["head_branch"] == "develop" and publication["event"] == "push"
-            and publication["run_attempt"] == int(payload["ci"]["attempt"])
-            and publication["path"] == ".github/workflows/publish-canonical.yml", "publication failed")
+    attempt = publication_attempt(payload["ci"], source)
     artifacts = render(snapshots, selected)
     artifacts["release.json"] = snapshots["release.json"]
     artifacts["promotion.json"] = canonical(dict(
@@ -79,6 +113,7 @@ def prepare():
         receipt=digest(canonical(record)), migrations=digest(canonical(payload["migration_package"])),
         selection=selection, observed=observed, acceptance=digest(canonical(evidence)),
         verified_at=evidence["verified_at"], publication=payload["ci"]["run"],
+        receipt_attempt=payload["ci"]["attempt"], verified_attempt=attempt,
         desired={k: digest(v) for k, v in artifacts.items()}))
     output = Path("candidate")
     output.mkdir()

@@ -9,6 +9,7 @@ import unittest
 import yaml
 
 from policy import Refused, digest
+from cluster_check import destination, runtime
 from production import ACCEPTANCE, FILES, SNAPSHOT, render, validate_evidence, verify_workloads
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,6 +39,60 @@ class Production(unittest.TestCase):
             with self.assertRaises(Refused):
                 verify_workloads(self.docs, bad)
 
+    def test_unreviewed_surfaces_are_rejected(self):
+        for kind in ["StatefulSet", "CronJob", "Pod", "Ingress", "IngressRoute", "Job"]:
+            data = dict(self.input)
+            data[FILES[0]] += ("\n---\napiVersion: apps/v1\nkind: "+kind+
+                               "\nmetadata: {name: extra}\nspec: {image: 'unreviewed:latest'}\n").encode()
+            with self.subTest(kind=kind), self.assertRaises(Refused):
+                render(data, self.release)
+
+    def test_detached_hook(self):
+        for name in FILES:
+            for old in (self.release["bundle"], "key: release_format"):
+                bad = dict(self.input)
+                bad[name] = bad[name].replace(old.encode(), b"key: changed" if old.startswith("key:") else b"changed", 1)
+                with self.subTest(name=name, old=old), self.assertRaises(Refused):
+                    render(bad, self.release)
+
+    def test_wrong_destination_or_missing_taint(self):
+        nodes = [dict(metadata=dict(labels={"astracode.io/node-role":role}),
+                      status=dict(addresses=[dict(type="InternalIP",address=ip)],
+                                  conditions=[dict(type="Ready",status="True")]),
+                      spec=dict(taints=[dict(key="astracode.io/node-role",value="judge",effect="NoSchedule")]))
+                 for role,ip in (("app","10.71.0.4"),("judge","10.71.0.36"))]
+        apps = []
+        def kube(ns, kind):
+            return dict(items=nodes if kind == "nodes" else apps)
+        destination(kube)
+        apps.append(dict(metadata=dict(name="astracode-staging")))
+        with self.assertRaises(Refused):
+            destination(kube)
+        apps.clear()
+        nodes[0]["status"]["addresses"][0]["address"] = "10.72.0.4"
+        with self.assertRaises(Refused):
+            destination(kube)
+        nodes[0]["status"]["addresses"][0]["address"] = "10.71.0.4"
+        nodes[1]["spec"]["taints"].clear()
+        with self.assertRaises(Refused):
+            destination(kube)
+
+    def test_live_identity(self):
+        pods = {}
+        for obj in self.docs:
+            if obj["kind"] != "Deployment":
+                continue
+            spec = obj["spec"]["template"]["spec"]
+            statuses = [dict(name=c["name"], ready=True, imageID=c["image"]) for c in spec["containers"]]
+            pods.setdefault(obj["metadata"]["namespace"], []).append(dict(metadata={}, spec=spec,
+                status=dict(phase="Running", containerStatuses=statuses)))
+        def kube(ns, kind):
+            return dict(items=pods[ns])
+        self.assertEqual(len(runtime(kube,self.release)),20)
+        pods["astracode-judge"][0]["status"]["containerStatuses"][0]["imageID"]="different"
+        with self.assertRaises(Refused):
+            runtime(kube,self.release)
+
     def test_argo_manual(self):
         folder = ROOT/'infra/kubernetes/argocd-production/applications'
         apps = list(yaml.safe_load_all(subprocess.check_output(['kustomize','build',folder])))
@@ -48,6 +103,7 @@ class Production(unittest.TestCase):
             spec=app['spec']
             self.assertEqual(spec['project'], 'astracode-production')
             self.assertNotIn('automated', spec['syncPolicy'])
+            self.assertIs(spec['syncPolicy']['retry']['refresh'], False)
             self.assertEqual(spec['source']['targetRevision'], 'main')
             self.assertEqual(spec['source']['path'], str(SNAPSHOT/'production'))
             self.assertEqual(spec['destination']['server'], 'https://kubernetes.default.svc')

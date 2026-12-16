@@ -67,7 +67,7 @@ RUN set -eu; owners="auth problem submission notification"; \
       done; printf '%s\n' "$count" > "$service.version"; \
     done
 COPY infra/postgres/managed/catalog.sql infra/postgres/managed/notification-catalog.sql infra/postgres/managed/package-prefixes.sh /platform/
-COPY infra/postgres/managed/coordinator.py infra/postgres/managed/gitops-migrate.py /platform/
+COPY infra/postgres/managed/coordinator.py infra/postgres/managed/gitops-migrate.py infra/postgres/managed/first-install.py /platform/
 COPY infra/azure/lifecycle/release_profile.py infra/azure/lifecycle/telemetry_storage.py /platform/
 RUN chmod -R a+rX /migrations /platform && chown postgres /migrations \
     && su-exec postgres sh /platform/package-prefixes.sh && chown -R root:root /migrations

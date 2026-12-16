@@ -25,7 +25,7 @@ spec:
       - PrunePropagationPolicy=background
     retry:
       limit: 2
-      refresh: true
+      refresh: false
   ignoreDifferences:
     - group: ''
       kind: Secret

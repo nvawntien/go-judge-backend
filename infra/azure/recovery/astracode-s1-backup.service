@@ -1,0 +1,11 @@
+[Unit]
+Description=Seal the verified S1 recovery set on the authorized S4 backup operator
+OnFailure=astracode-s1-alert@%n.service
+
+[Service]
+Type=oneshot
+UMask=0077
+EnvironmentFile=%h/.config/astracode/s1-backup.env
+ExecStart=/bin/bash %h/.local/lib/astracode/recovery/upload.sh
+NoNewPrivileges=yes
+TimeoutStartSec=2h

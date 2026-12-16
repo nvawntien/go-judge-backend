@@ -13,7 +13,7 @@ src=$PWD/infra/postgres/managed
 # File descriptors carry only an ephemeral test server key into isolated tmpfs.
 docker run --rm -i --network none --add-host postgres.astracode-app.svc:127.0.0.1 \
  -e TEST_INTERRUPTION="${TEST_INTERRUPTION:-0}" --user 70:70 --read-only --cap-drop ALL --security-opt no-new-privileges \
- --tmpfs /tmp:rw,noexec,nosuid,size=512m,mode=1777 \
+ --tmpfs /tmp:rw,noexec,nosuid,size=768m,mode=1777 \
  -v "$work/crt:/run/astra/pg-ca/ca.crt:ro" -v "$work/crt:/etc/astracode/postgres-ca.crt:ro" \
  -v "$src:/managed:ro" -e PYTHONPATH=/managed:/platform --entrypoint sh "$image" -ec '
 umask 077

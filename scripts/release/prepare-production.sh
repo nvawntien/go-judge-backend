@@ -6,7 +6,8 @@ repo=nvawntien/astracode
 tag=${1:?usage: prepare-production.sh vX.Y.Z acceptance.json}
 proof=${2:?S2 acceptance JSON required}
 [[ $tag =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-branch="release/$tag"
+branch="release/production"
+proof=$(realpath "$proof")
 dir=infra/kubernetes/gitops/production
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
@@ -14,7 +15,12 @@ remote="https://github.com/$repo.git"
 repo_git() { git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
 head_of() { gh api "repos/$repo/branches/$1" --jq .commit.sha; }
 base=$(head_of main)
-test -z "$(repo_git ls-remote "$remote" "refs/tags/$tag")"
+verify_tag() {
+  local rev
+  rev=$(repo_git ls-remote "$remote" "refs/tags/$tag" "refs/tags/$tag^{}" | awk 'END {print $1}')
+  [[ $rev =~ ^[0-9a-f]{40}$ && $rev == "$(jq -er .release.source "$proof")" ]]
+}
+verify_tag
 test "$(gh pr list -R "$repo" --base main --state open --json headRefName --jq '[.[]|select(.headRefName|startswith("release/"))]|length')" = 0
 url=$(jq -cn --arg tag "$tag" --arg acceptance "$(jq -c . "$proof")" '{tag:$tag,acceptance:$acceptance}' |
   gh workflow run promotion-eligibility.yml --repo "$repo" --ref main --json)
@@ -42,7 +48,7 @@ git add -- "$dir"
 git commit -qm "release: select $tag from protected eligibility $run"
 candidate=$(git rev-parse HEAD)
 test "$(head_of main)" = "$base"
-test -z "$(repo_git ls-remote "$remote" "refs/tags/$tag")"
+verify_tag
 if [[ -n $(repo_git ls-remote "$remote" "refs/heads/$branch") ]]; then
   repo_git fetch -q origin "$branch"
   git diff --exit-code FETCH_HEAD HEAD --stat

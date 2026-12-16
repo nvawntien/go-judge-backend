@@ -14,6 +14,23 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submis
         raise ValueError("expected PostgreSQL system identifier")
     root = Path(__file__).resolve().parent
 
+    fresh = contract_version == 14
+    bundle = {}
+    if fresh:
+        if auth_private or submission_private or review_only or contest_private:
+            raise ValueError("v14 first install only")
+        if secrets.is_symlink() or not secrets.is_dir() or secrets.stat().st_mode & 0o077:
+            raise ValueError("private operator directory required")
+        for name in (*owners, "drain", "fencer", "auth-review-account",
+                     "auth-email-recipient", "auth-rating", "submission-review-solve"):
+            path = secrets / name
+            if path.is_symlink() or not path.is_file() or path.stat().st_mode & 0o077:
+                raise ValueError("private operator credential required")
+            value = path.read_text().rstrip("\n")
+            if not re.fullmatch("[a-f0-9]{64}", value) or value in bundle.values():
+                raise ValueError("distinct generated credentials required")
+            bundle[name] = value
+
     def psql(service, script, variables, credential=None):
         args = [
             "psql",
@@ -27,7 +44,9 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submis
         for name, value in variables.items():
             args.extend(["-v", name + "=" + value])
         prefix = ""
-        if credential is not None:
+        if fresh and credential is not None:
+            prefix = "\\set verifier '" + password_verifier(bundle[credential]) + "'\n"
+        elif credential is not None:
             private = secrets / credential
             if private.is_symlink() or private.stat().st_mode & 0o077:
                 raise ValueError("private operator credential file required")
@@ -81,20 +100,34 @@ def bootstrap(system_id, secrets, contract_version=1, auth_private=False, submis
                  {"private_login": login}, credential)
         return
 
+    if fresh:
+        psql("astra_bootstrap", "pristine.sql", {})
     psql("astra_bootstrap", "bootstrap.sql", {})
     psql("astra_bootstrap", "fencer-login.sql", {}, "fencer")
     if contract_version>=3:psql("astra_bootstrap", "notification-bootstrap.sql", {})
     if contract_version>=4:psql("astra_bootstrap", "contest-bootstrap.sql", {})
-    if contract_version==5:psql("astra_bootstrap", "learning-bootstrap.sql", {})
+    if contract_version in (5, 14):
+        psql("astra_bootstrap", "learning-bootstrap.sql", {})
+    if fresh:
+        for owner in ("discussion", "analytics"):
+            psql("astra_bootstrap", owner + "-bootstrap.sql", {})
     for owner in owners:
         psql("astra_bootstrap_" + owner, "runtime-login.sql", {"owner": owner, **({"is_notification":"true"} if owner=="notification" else {})}, owner)
 
     psql("astra_bootstrap_submission", "drain-login.sql", {}, "drain")
+    if fresh:
+        for login, name in (
+            ("auth_review_account_service", "auth-review-account"),
+            ("auth_email_recipient_service", "auth-email-recipient"),
+            ("auth_rating_reader", "auth-rating"),
+            ("submission_review_solve_service", "submission-review-solve")):
+            psql("astra_bootstrap_" + login.split("_")[0], "runtime-login.sql",
+                 {"private_login": login}, name)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--contract-version",type=int,choices=(1,2,3,4,5),default=1)
+    parser.add_argument("--contract-version",type=int,choices=(1,2,3,4,5,14),default=1)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--review-only", action="store_true")
     mode.add_argument("--auth-private", action="store_true")

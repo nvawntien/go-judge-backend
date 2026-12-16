@@ -14,6 +14,32 @@ FILES = ("workloads.yaml", "notification.yaml")
 ACCEPTANCE = frozenset("dns tls website envoy catalog auth authorization learning design quiz judge contest premium inbox admin schemas fences images health resources errors".split())
 
 
+# Reviewed split v14 inventory. New controllers, admission surfaces or ingress
+# require an explicit reader change even when every previous image matches.
+V14_OBJECTS = {('admissionregistration.k8s.io/v1', 'ValidatingAdmissionPolicy'): 5,
+ ('admissionregistration.k8s.io/v1', 'ValidatingAdmissionPolicyBinding'): 30,
+ ('apps/v1', 'Deployment'): 19,
+ ('batch/v1', 'Job'): 7,
+ ('networking.k8s.io/v1', 'NetworkPolicy'): 86,
+ ('rbac.authorization.k8s.io/v1', 'ClusterRole'): 1,
+ ('rbac.authorization.k8s.io/v1', 'ClusterRoleBinding'): 6,
+ ('rbac.authorization.k8s.io/v1', 'Role'): 18,
+ ('rbac.authorization.k8s.io/v1', 'RoleBinding'): 18,
+ ('storage.k8s.io/v1', 'StorageClass'): 2,
+ ('traefik.io/v1alpha1', 'IngressRoute'): 4,
+ ('traefik.io/v1alpha1', 'Middleware'): 8,
+ ('traefik.io/v1alpha1', 'ServersTransport'): 1,
+ ('traefik.io/v1alpha1', 'TLSOption'): 3,
+ ('v1', 'ConfigMap'): 17,
+ ('v1', 'Namespace'): 2,
+ ('v1', 'PersistentVolume'): 4,
+ ('v1', 'PersistentVolumeClaim'): 8,
+ ('v1', 'PodTemplate'): 26,
+ ('v1', 'Secret'): 4,
+ ('v1', 'Service'): 20,
+ ('v1', 'ServiceAccount'): 26}
+
+
 def require(condition, message):
     if not condition:
         raise Refused(message)
@@ -58,6 +84,10 @@ def verify_workloads(objects, selected):
     for (kind, ns, name), obj in keyed.items():
         if kind == "Secret":
             require(not obj.get("data") and not obj.get("stringData"), "embedded secret")
+        if kind == "Service":
+            spec = obj["spec"]
+            require(spec.get("type","ClusterIP") == "ClusterIP" and not spec.get("externalIPs"),
+                    "public service exposure")
         if kind not in ("Deployment", "Job"):
             continue
         spec = obj["spec"]["template"]["spec"]
@@ -76,6 +106,9 @@ def verify_workloads(objects, selected):
             key = container["name"]
             require(container["image"] == selected["images"][key], "container identity mismatch")
             seen[key] += 1
+            if key == "contest-service":
+                require([v.get("value") for v in container["env"]
+                         if v["name"] == "CONTEST_REMINDER_FACTS"] == ["false"], "reminders enabled")
             if key == "notification-service":
                 env = {v["name"]: v.get("value") for v in container["env"]}
                 for flag in ("NOTIFICATION_ENABLE_EMAIL", "NOTIFICATION_ENABLE_INAPP_ADMISSION"):
@@ -87,13 +120,29 @@ def verify_workloads(objects, selected):
 
 def render(snapshots, selected):
     """Project the accepted, split Kustomize snapshots into an isolated S1 cluster."""
+    require(json.loads(snapshots["release.json"]) == selected, "different release selection")
     output = {}
     objects = []
-    for filename in FILES:
-        docs = list(yaml.safe_load_all(snapshots[filename]))
+    split = {name: list(yaml.safe_load_all(snapshots[name])) for name in FILES}
+    inventory = Counter((o['apiVersion'], o['kind']) for part in split.values() for o in part)
+    require(inventory == V14_OBJECTS, "unapproved staging resource inventory")
+    for filename, docs in split.items():
         kept = []
+        prefix = "notification-" if filename == "notification.yaml" else ""
+        release_maps = [obj for obj in docs if obj["kind"] == "ConfigMap"
+                        and obj["metadata"]["name"].startswith(prefix + "native-release-")]
+        require(len(release_maps) == 1 and release_maps[0].get("immutable") is True and
+                release_maps[0]["data"] == dict(source=selected["source"], bundle=selected["bundle"],
+                    release_format="application/vnd.astracode.release.v14+json"), "incorrect hook metadata")
+        release_name = release_maps[0]["metadata"]["name"]
         for obj in docs:
             name = obj["metadata"]["name"]
+            if obj["kind"] == "Job" and name.startswith("migrate"):
+                env = obj["spec"]["template"]["spec"]["containers"][0]["env"]
+                for var, key in (("ASTRA_RELEASE_SOURCE", "source"), ("ASTRA_RELEASE_FORMAT", "release_format")):
+                    require([item for item in env if item["name"] == var] == [
+                        dict(name=var, valueFrom=dict(configMapKeyRef=dict(name=release_name, key=key)))
+                    ], "migration hook detached from receipt")
             if name == "tester-lease" or obj["kind"] in ("TLSOption", "ServersTransport"):
                 continue
             if obj["kind"] in ("IngressRoute", "Middleware"):

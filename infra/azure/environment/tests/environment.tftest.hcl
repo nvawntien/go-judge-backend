@@ -341,6 +341,10 @@ run "s1_continuous_pair" {
     error_message = "Production must be private before launch."
   }
   assert {
+    condition     = !strcontains(local.cloud_config["app"], "astra-poller.service") && !strcontains(local.cloud_config["app"], "tester-lease")
+    error_message = "S1 must not install the old poller or staging tester lease."
+  }
+  assert {
     condition = (
       toset(keys(azurerm_linux_virtual_machine.node)) == toset(["app", "judge"]) &&
       azurerm_linux_virtual_machine.node["app"].size == "Standard_B4s_v2" &&

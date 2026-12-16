@@ -32,3 +32,5 @@ is inferred from deployment configuration.
 - [x] Render the F-18 selection as an offline portability probe and check all image identities, Kubernetes schemas and native admission. This older selection cannot be promoted.
 - [ ] Verify first-boot control, grants, S1 destination and renewable TLS against the approved independent environment.
 - [ ] Verify S4 restore and compatible rollback, then bind the final accepted staging release to the protected promotion workflow. Keep publication and activation distinct.
+- [x] Rehearse a fresh operator login bundle, retained partial installation, restoration into a separate pristine data directory and verified first install. Verify an isolated database-only restore and encrypted synthetic recovery set.
+- [x] Exercise tag mismatch, changed selection, extra resources and re-adoption of an existing receipt with a pinned v14 render and mocked remote services.
