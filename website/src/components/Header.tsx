@@ -259,6 +259,10 @@ export function Header({
   const drawerPanel = useRef<HTMLElement>(null);
   const drawerWasOpen = useRef(false);
   const pendingMobileSearchFocus = useRef(false);
+  const pendingGroupFocus = useRef<{ groupId: NavGroupId; position: 'first' | 'last' } | null>(
+    null,
+  );
+  const pendingAccountFocus = useRef(false);
   const navTriggerRefs = useRef<Record<NavGroupId, HTMLButtonElement | null>>({
     learn: null,
     practice: null,
@@ -356,7 +360,25 @@ export function Header({
   }, [isMobile]);
 
   useEffect(() => {
-    if (menu !== 'user') return;
+    const pending = pendingGroupFocus.current;
+    pendingGroupFocus.current = null;
+    if (!pending || openGroup !== pending.groupId) return;
+    const container = navDropdownRefs.current[pending.groupId];
+    if (!container || container.hidden) return;
+    const links = [...container.querySelectorAll<HTMLAnchorElement>('a[href]')];
+    const target = pending.position === 'first' ? links[0] : links[links.length - 1];
+    target?.focus();
+  }, [openGroup]);
+
+  useEffect(() => {
+    if (menu !== 'user') {
+      pendingAccountFocus.current = false;
+      return;
+    }
+    if (pendingAccountFocus.current) {
+      pendingAccountFocus.current = false;
+      accountMenuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMenu(null);
@@ -649,13 +671,15 @@ export function Header({
   }, [pathname]);
 
   const focusDropdownItem = useCallback((groupId: NavGroupId, position: 'first' | 'last') => {
-    window.requestAnimationFrame(() => {
-      const container = navDropdownRefs.current[groupId];
-      if (!container) return;
+    const container = navDropdownRefs.current[groupId];
+    if (container && !container.hidden) {
+      pendingGroupFocus.current = null;
       const links = [...container.querySelectorAll<HTMLAnchorElement>('a[href]')];
       const target = position === 'first' ? links[0] : links[links.length - 1];
       target?.focus();
-    });
+      return;
+    }
+    pendingGroupFocus.current = { groupId, position };
   }, []);
 
   const onGroupTriggerKeyDown = (
@@ -994,12 +1018,14 @@ export function Header({
                     if (event.key === 'ArrowDown') {
                       event.preventDefault();
                       setOpenGroup(null);
-                      setMenu('user');
-                      window.requestAnimationFrame(() => {
+                      if (menu === 'user') {
                         accountMenuRef.current
                           ?.querySelector<HTMLElement>('[role="menuitem"]')
                           ?.focus();
-                      });
+                      } else {
+                        pendingAccountFocus.current = true;
+                        setMenu('user');
+                      }
                     }
                   }}
                   aria-label={`Account menu for ${user.username}${isPremium ? ', Premium' : ''}`}
