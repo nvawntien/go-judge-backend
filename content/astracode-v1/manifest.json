@@ -1,10 +1,10 @@
 {
   "application": "77f2d6e49e3177837f1c15a7781ddbc8cd8168ca",
   "expected": {
-    "attachments": 381,
+    "attachments": 408,
     "course_nodes": 60,
     "design_proposals": 24,
-    "distinct_links": 322,
+    "distinct_links": 349,
     "dsa_nodes": 52,
     "problems": 52,
     "protected_batch_exercises": 326,
@@ -14,7 +14,7 @@
   "files": {
     "content/astracode-v1/batches.json": "244046be072517e0f3bd812fd52ce834114ee2cab88288db574d30e6e25a9089",
     "content/astracode-v1/design.json": "87dcc7ef46394308393c06f5c214f18e0587657ba4ae96a72b4f9a5f2425342d",
-    "content/astracode-v1/lectures.json": "b38e21fef7e05e1bd091df91d9257a8955349edef8bd1ad13b4fb57db3a90118",
+    "content/astracode-v1/lectures.json": "49a80c69af9633c03cc4f8e6ce5368ff1333e4499098f37f42dbfc0fb2126d5c",
     "content/astracode-v1/os.json": "23ea73a8b7ac8dc40be901dc71523923dd0097ee4dccac773d630376c9eac266",
     "content/astracode-v1/problems.json": "712b3b5852338e42450856a728616280f44b5519cf9b76b6eac3a59196a00bcc",
     "content/astracode-v1/programs.json": "414a89fabcca4d9388541624632c1616a0bd24a9398fc9d8e070789a4c7cdd11",
@@ -317,7 +317,8 @@
         "course-node/arch-memory",
         "link/07e9b902ba3a06b5c971e137e60c608295ec6071309a714d18a689b37069ce09",
         "link/560996fd1256ef824715abe1d732c1ab519e7052df1048092764863a71ed4918",
-        "link/72cf2ebede0253ac9b098e63a3afa9df735669db264912d9d718c6c02a5729e2"
+        "link/72cf2ebede0253ac9b098e63a3afa9df735669db264912d9d718c6c02a5729e2",
+        "link/8dfdb560f3d273b48e99a5b3e6848ce9aead2ec23b37ab93dc266814b51081d7"
       ],
       "sha256": "bff191f11a057045c2d3a189f5a58aac84f246581ecf37639c5c07402196ab66",
       "track": "beyond-leetcode"
@@ -426,6 +427,7 @@
       "requires": [
         "link/1197c4ad4f481b45ed72495de51161930727a340c3fefb3b886478c018da20f5",
         "link/4fddbafcfb316c20e14479d19546f127386aa015de86c9ad6ae3614e68dd469e",
+        "link/7ece16b13fcffa858706bf648c2e0234ad8310595eff0fa4ae3f62021ae1bf6f",
         "link/84508eed99b31df15efce3643672c254bc56c377cea1bbb4cf94c63b3aa9eedb"
       ],
       "sha256": "b46225930717d006f77669c94c8f8423ed96eae2e907bb75726de264c93a81cb",
@@ -489,7 +491,8 @@
         "course-node/lld-strategy",
         "link/5d2731e9c06e81546be6ddd526b3b91355591688ab0cf45f07f8a22a4e4527c0",
         "link/628d3cbefac0dcf0e348cf6b025a1e26a70f97c6cc9a4e7be95991a4a3136eb0",
-        "link/efbf32a378f270c83e65cccb77ccfa2cbf263892d1af5c0527712d11baba1ef7"
+        "link/efbf32a378f270c83e65cccb77ccfa2cbf263892d1af5c0527712d11baba1ef7",
+        "link/fbe5286af9d10a79d71e617d358d674c7cd039e3cd7584f10a8ad7c2d344e406"
       ],
       "sha256": "e66b0297d542368cc5764fde7be92f3a367b22969d2d453e7f4526011645a032",
       "track": "beyond-leetcode"
@@ -498,6 +501,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "course-node/lld-abstraction",
+        "link/1056a7a995ee4dd11c37763747e27f6916144f51dde2a077571b7407c30fccb6",
         "link/8e171fe264e1b6c2c1847de675810e833237aaa3334533d3db311fb8ed67c699",
         "link/e6e325dd3d001958bf08ed7c4a489132beb7671beac35217984a09ec24132bb3",
         "link/f328013380b5e136c25946c50fefb97608e4639baec87efb4323e15fb53fb4dd"
@@ -527,6 +531,7 @@
         "course-node/lld-dependencies",
         "course-node/lld-observer",
         "link/08b513baf314f53d1904a63d31307df879091112df8a61bd9f891b1a31a2d0e4",
+        "link/1860f8e1ebd69ad541c0a525a3a569d5f51d7973888402f8d906ee9b6449080c",
         "link/22ea4c42d90a6a9f44c027988dfbf9174e6f4d361ccbb0fd41f657400e4ba7d2",
         "link/e0322ca4685fdfe3b7f29b0cc052022b622e306eaad5e571250906e5d5fc6dfa",
         "link/e7d918736b11f3f6288d586cee90d539157b3409e20cea371663c35af8c01313"
@@ -541,6 +546,7 @@
         "link/185cf5a5cbe5ade6f571b71da0adb435b44c9d11b8042cb9ce06c3a1e1639ab7",
         "link/24c4790db29337c06aa8355647f6194dc4891ede08edd4fe9e14e099df5a739c",
         "link/84508eed99b31df15efce3643672c254bc56c377cea1bbb4cf94c63b3aa9eedb",
+        "link/aa68411377a09f7590a7aaddb070200b33f5745954bc560c3d25bff58c158ec6",
         "link/cfe1c8203b6fc34a4bb3008a55e3e06efd04576266c5dd352c04a2b752b59f36"
       ],
       "sha256": "3ef3cacab4c182d12a9c840c9801cc73e9db57cda3dc470b3fa088b2d8a0f86e",
@@ -564,6 +570,7 @@
       "requires": [
         "course-node/lld-composition",
         "link/185cf5a5cbe5ade6f571b71da0adb435b44c9d11b8042cb9ce06c3a1e1639ab7",
+        "link/3e313b1aad1ca4012e5ba8390cd1c6f7ab089d0480d87cc57b4f1d75a3d9c416",
         "link/5d2731e9c06e81546be6ddd526b3b91355591688ab0cf45f07f8a22a4e4527c0",
         "link/84508eed99b31df15efce3643672c254bc56c377cea1bbb4cf94c63b3aa9eedb"
       ],
@@ -725,6 +732,7 @@
         "course-node/net-dns",
         "link/3dca2793f7ddb63b2c35533f0f28769bc7e11b1e12b8c3a9643be355d6402f8d",
         "link/7fba9c1e4449170d4271b7a965e3f9c04e50a389760958d575c1c99e06f288be",
+        "link/d7679bdc10c85c8b465776d172c4c3a2441136a2f1c747bbaa27e8c01a412f74",
         "link/e59a2a6a1cbc7ed44267b8380c2e23f67cda607e5d56843a6a69190b398b3994"
       ],
       "sha256": "d9fbf260c73284939512ec522a1b1f2e6f6ff6157a768d95dbbba595f0fba58b",
@@ -748,6 +756,7 @@
         "course-node/os-translation",
         "link/0519f96dd2e20709a662e65ccc422f16196f99bdc7f04c7f018ca541177e15ca",
         "link/2375339994cfabed81c0eba9a3d60b9bd3e5b69d4cf4d009eb41d12274457042",
+        "link/a190de44939ebba092a23d2cb3fd5d19a73188093385340165ff6a24dd5f7c29",
         "link/f6a513db7fcdcf73cdf21d7df547c9a527956144239b1de5413bb80d95759aa9"
       ],
       "sha256": "af168fd4d937fd13095f608e8046abf5feac34e6424b9e20e9f89f52ade5d9e1",
@@ -773,7 +782,8 @@
         "course-node/os-sync",
         "link/1e504702b8dfe70bcc1e72813bc26fa9631e231bfcd303fd9a9f8cea7b285f27",
         "link/51a9f410cddbe2435656523eb5734c361a7caee3368e17ab40dc4e3184b9eeb7",
-        "link/7e2fef5e090b62b5352aefd2012e51a62767ca1a01e38d6b8898cc218cbe4d3f"
+        "link/7e2fef5e090b62b5352aefd2012e51a62767ca1a01e38d6b8898cc218cbe4d3f",
+        "link/cd7569047475d0f6fd310e1a8076af5281c55ad97eafa1b5e567dabdc9ccf4b8"
       ],
       "sha256": "fcb3e087fb4988ad49197ba5dc1dee0d9f0f4138d83e680d1616dee22ca2db38",
       "track": "beyond-leetcode"
@@ -793,6 +803,7 @@
     "course-node/os-fairness": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/612fb5fe66d4f2197596dde680b88b5c0a8cad5781e7ca4de5559293e0c8c7c3",
         "link/76060388aaeff39578b456ff6a99867ab3cf3edc682d959f658aa5003a131f88",
         "link/8c9ca232406ea17694ee0710f3b10ce4c497c662585f2b17dc22f32d0c39567e",
         "link/a8f630f4896aadebcbff3bf35736d0206d8aafe14ed54d48476d11512d4e3e8f"
@@ -842,6 +853,7 @@
         "course-node/os-buffering",
         "course-node/os-deadlock",
         "course-node/os-eviction",
+        "link/3a4be11e5ca40d79fc89892b55bcd32fc136382a006c1e371b019173b64bf031",
         "link/4ecd21a7f1b45f825d99ab975c4074e0f54247194fecd35ce02c3af65e307dbf",
         "link/76c6121aad7b37dd2b792d1f8d73d8e3184ea8412e9f4d11eac48f5f696d2c3c",
         "link/eabac54bc978af38904058ef0cdd5a1a3ccf2449d44aa240ff491e69d5ac4055"
@@ -891,7 +903,8 @@
         "course-node/sd-http",
         "course-node/sd-replicas",
         "link/85ef9f66d692af44616713e9276af04ab31ee99f336a051ee36ef55297c36298",
-        "link/b444c680cc44a9b24567e504010dce957806817ae8d31f8b4b5f802afb0a042f"
+        "link/b444c680cc44a9b24567e504010dce957806817ae8d31f8b4b5f802afb0a042f",
+        "link/c63502f79bbc3af55153eaf3282860bec6828210f3420828c85134a728419505"
       ],
       "sha256": "148a223d28e55f226c6ce1c34332aff3a2b1fea7e2a0b849da7b20723ca3755b",
       "track": "system-design"
@@ -900,6 +913,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "link/7304469d5fde5159197b686f04bd5143f82273a88dd3de6845cbd898ac20a699",
+        "link/abfd25658b2658ddb5c49a36267dc81833b172a48d00769d03afdd8fb989a08e",
         "link/c48255dade917bc71f44d336af8a15d1aa4c8d11408cba0f475cc300091bae16"
       ],
       "sha256": "82adee4db65394ec23e4429dc22ae0f4bf81cf8a9f3336d628e2d20e5e3891fb",
@@ -966,6 +980,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "course-node/sd-index",
+        "link/40134ce4af7b13f02b97da0d13396b95d00d201b1bf43366829493ece2472405",
         "link/644a602911c34e74387e4adec0109319c760170379c3466db903ef4be7c58e3b",
         "link/ae4683d1088bb3d993d4e2fae8cf8d70835d705d3883bcc00975a44b63f32d30"
       ],
@@ -1054,6 +1069,12 @@
       "sha256": "ce05e9f5ad631c2a7ea1cfd47e7392322af4949b50f75a4e4ecb5a683300cf9d",
       "track": "shared"
     },
+    "link/04c579c2a7196f9f02557d7932322ae2cd9066f8091d7064fc3010d07feb2035": {
+      "provenance": "DSA Course (link only)",
+      "requires": [],
+      "sha256": "a0b70aeab5b052901943d9e8e6476f472290ce4b59878b380230f956340ce7e5",
+      "track": "shared"
+    },
     "link/0519f96dd2e20709a662e65ccc422f16196f99bdc7f04c7f018ca541177e15ca": {
       "provenance": "Remzi and Andrea Arpaci-Dusseau (link only)",
       "requires": [],
@@ -1132,6 +1153,12 @@
       "sha256": "659993da14b7eb75eba289ab0fd27bd00f1bd5394eed1808dd80ba2021a6201b",
       "track": "shared"
     },
+    "link/1056a7a995ee4dd11c37763747e27f6916144f51dde2a077571b7407c30fccb6": {
+      "provenance": "IIT Madras - B.S. Degree Programme (link only)",
+      "requires": [],
+      "sha256": "8c5ed9ce30a61d7aaf59bc0f934a814044df0f30c586410198ceeffdf3a888a7",
+      "track": "shared"
+    },
     "link/1197c4ad4f481b45ed72495de51161930727a340c3fefb3b886478c018da20f5": {
       "provenance": "Oracle (link only)",
       "requires": [],
@@ -1184,6 +1211,12 @@
       "provenance": "Oracle (link only)",
       "requires": [],
       "sha256": "f860381d4f9c1f69bdcb731edde2f4274c4154f42313157da457451c5b9ded70",
+      "track": "shared"
+    },
+    "link/1860f8e1ebd69ad541c0a525a3a569d5f51d7973888402f8d906ee9b6449080c": {
+      "provenance": "Sachin Reddy (link only)",
+      "requires": [],
+      "sha256": "086fc69f79b3e438fdbbb1486f2bfc3e0836a8c8cd815d4d8bfb1d3374ad4a53",
       "track": "shared"
     },
     "link/199125806b1a77a0eb4a64320d1399565338e26df0de3cf3e96de394979eb79e": {
@@ -1336,6 +1369,12 @@
       "sha256": "a21c7849caf3790feff7ba095f90501aa4bcb8fed4f3de8b2a039d5ed509127a",
       "track": "shared"
     },
+    "link/2c96fc4cc89c8bcc3551318cd5986da19e31ef2a0abbf21e2986be6ee0e0be95": {
+      "provenance": "Byte Patterns (link only)",
+      "requires": [],
+      "sha256": "e474d20b94d26c1295a232b48712baffffe803ad4ce49799fd8f1bc1950601a1",
+      "track": "shared"
+    },
     "link/2cf14fe9e7770a34043eddab208310da55154f4c0390678c5e34e91da181e44d": {
       "provenance": "CSES (link only)",
       "requires": [],
@@ -1390,6 +1429,12 @@
       "sha256": "3ce9d95eeb4394fe3c6034831edf01b21e5a1202e19090303a06f5d30304f6cd",
       "track": "shared"
     },
+    "link/3542ae79df809bcbed40eec037cd4bb9f373e989beefe4b51bc5c6514e686393": {
+      "provenance": "Techdose (link only)",
+      "requires": [],
+      "sha256": "89ae9f44ce5d2fb20f55f30ff344f52c552601a3dc03878ed5625617f35057b7",
+      "track": "shared"
+    },
     "link/35c1b1855499d344707353dd446876835074f752fee5b686750f9ef63c226857": {
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
@@ -1412,6 +1457,12 @@
       "provenance": "David Morejon (link only)",
       "requires": [],
       "sha256": "66305739f593dc017cdfb2e8a8b140d144113fc306282fc04e8d9ac3ff2aaef3",
+      "track": "shared"
+    },
+    "link/3a4be11e5ca40d79fc89892b55bcd32fc136382a006c1e371b019173b64bf031": {
+      "provenance": "CodeLucky (link only)",
+      "requires": [],
+      "sha256": "8f87f78d586d03de6734c2c61bba528919d8bae9f357506b0ee7b4e65c88d873",
       "track": "shared"
     },
     "link/3a6039ba1c0a41899904438440dc60a504310256df26cd22334a127716b51e34": {
@@ -1450,6 +1501,12 @@
       "sha256": "e3f0c7ffe484a4058d43c11517a0fc871851181bd3b0ec9f5dd65b09c6a313a5",
       "track": "shared"
     },
+    "link/3e313b1aad1ca4012e5ba8390cd1c6f7ab089d0480d87cc57b4f1d75a3d9c416": {
+      "provenance": "Design Patterns Lectures (link only)",
+      "requires": [],
+      "sha256": "d7aa81b61b156e35ae6b4814df43f938f75f78af53d7898ce1169900c534e361",
+      "track": "shared"
+    },
     "link/3e67a45cf0017b55f80ada047b9d8c94e6ca4675dcdd4dae04e1defba450f1de": {
       "provenance": "Nand2Tetris (link only)",
       "requires": [],
@@ -1466,6 +1523,12 @@
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "b8ccc9f61b25febe98d77ce0624bbb020c3e9d8b7c15ed1acfdab1a99d9ad943",
+      "track": "shared"
+    },
+    "link/40134ce4af7b13f02b97da0d13396b95d00d201b1bf43366829493ece2472405": {
+      "provenance": "KodeKloud (link only)",
+      "requires": [],
+      "sha256": "131457bcc96a771564f9d457ef95e4cb53d2c6c3c0881ce6e0e34ba7e59695a7",
       "track": "shared"
     },
     "link/41870dd5786a2ef97bb9e1b4e8f70837e25ff63672e587d609352dbceb3a89fa": {
@@ -1540,6 +1603,12 @@
       "sha256": "eba100db17546af4a10b8a4282e149ea37395dcdc6b298493492d3b361ad8925",
       "track": "shared"
     },
+    "link/4b73e203592faebe30a22678e95557d00b74090911b521c4986c47d2a104b9de": {
+      "provenance": "Shaanan Cohney (link only)",
+      "requires": [],
+      "sha256": "d304bba6710c2eeddd3625264f5160135503dad48c4d91e0c0a315dbe887c8ca",
+      "track": "shared"
+    },
     "link/4bb46bc35233deaa39647d716bc2d15d4c8a4a5c0406e7196b3d752c452a67e9": {
       "provenance": "Stanford CS144 (link only)",
       "requires": [],
@@ -1562,6 +1631,12 @@
       "provenance": "Linux manual pages (link only)",
       "requires": [],
       "sha256": "e6039c4b9e13078dc717c5111d5aebc96834721df788818c4b58cb12087f3033",
+      "track": "shared"
+    },
+    "link/4f9d173d25b73948f39de58c0e096dbd4b1794aba43721ea1732ababd98892c1": {
+      "provenance": "Haman-The Coding Journey (link only)",
+      "requires": [],
+      "sha256": "7114246324d14e44c53ae0007aceb33526dffec8a0761a2db65663ac2312544e",
       "track": "shared"
     },
     "link/4fddbafcfb316c20e14479d19546f127386aa015de86c9ad6ae3614e68dd469e": {
@@ -1616,6 +1691,12 @@
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "7566041941ff0af31feb52e2e28086947d3cb79b9841d8d2fed46150ce482a94",
+      "track": "shared"
+    },
+    "link/5439a32ae18e229ff666d44e1485de0a4f8f5677edeca69fb327ee233fc2cf9b": {
+      "provenance": "Aditya Verma (link only)",
+      "requires": [],
+      "sha256": "5a336b06a4b3e359d28ffc8e28c9c8400cd8d0a82083438c997cd17435ba0a3b",
       "track": "shared"
     },
     "link/54be07685b48197730910adeb257555e681c00041443b5be73104da12a909047": {
@@ -1702,6 +1783,12 @@
       "sha256": "998ee1a4e0cd13b3b6d4acb4adf94470c3e12d4aaac738982710ee9396d9db3a",
       "track": "shared"
     },
+    "link/612fb5fe66d4f2197596dde680b88b5c0a8cad5781e7ca4de5559293e0c8c7c3": {
+      "provenance": "THE GATEHUB (link only)",
+      "requires": [],
+      "sha256": "1e4149627d29da4251924256e1d70314ba3006c44aab2432aab8851bf4c29203",
+      "track": "shared"
+    },
     "link/628d3cbefac0dcf0e348cf6b025a1e26a70f97c6cc9a4e7be95991a4a3136eb0": {
       "provenance": "Spring (link only)",
       "requires": [],
@@ -1748,6 +1835,12 @@
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "a11f47d332c7f5b1320e828c93e5220c3b2b4d892bb96c8b5c9bb5103cf38251",
+      "track": "shared"
+    },
+    "link/685e6c13e2cd5fe6b5bb5461721bbc1324625ca58fac645902eacc31167080f4": {
+      "provenance": "Kunal Kushwaha (link only)",
+      "requires": [],
+      "sha256": "a8615a1c0e27731ed9875bd96119b0981aa96db8863cb14aeadcfa1ca5828f0b",
       "track": "shared"
     },
     "link/68701e155a40ac73ff49052c5f5e045aecfe624fe1e997e165251e87d2589ee3": {
@@ -1864,6 +1957,12 @@
       "sha256": "cb631d1183886e579ab5ec5259fa59de33524a20ad32525c092fbfe65c56e5f7",
       "track": "shared"
     },
+    "link/785d9dd84072dfc990fbba4a4ad6d8ea693bc78d214efa002a581436f84c38ae": {
+      "provenance": "Ryan Schachte (link only)",
+      "requires": [],
+      "sha256": "17f10fd2efdabe2952996c4289ba4d3a27a73951d396f7a6eecf0a161aec2493",
+      "track": "shared"
+    },
     "link/795b509fec942c70d24dedfe00dd46a1ba1a430d0109cdef24c1f571cd6e2531": {
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
@@ -1888,6 +1987,12 @@
       "sha256": "5dbd9643450fc119ff70fb1779e3cea60c3b660376c210d9627bcfa2b274cd0b",
       "track": "shared"
     },
+    "link/7ce3534c494577b59ab879bddb0dc49f6fad05f5ce268ae031329900b04f3b06": {
+      "provenance": "RisingBrain (link only)",
+      "requires": [],
+      "sha256": "51a0f66e8b1acf9917e801f75f8072150d3cb06143e4648a1b63c75de768dac4",
+      "track": "shared"
+    },
     "link/7d525b3c286ab77ce716ea9a5fe0ea70a421df1e41a5d8cc8f26780afd5450cc": {
       "provenance": "Remzi and Andrea Arpaci-Dusseau (link only)",
       "requires": [],
@@ -1910,6 +2015,12 @@
       "provenance": "IETF (link only)",
       "requires": [],
       "sha256": "1065863d871189d1e25fb96f627b97686b09f60361162af192853e3f74e18cae",
+      "track": "shared"
+    },
+    "link/7ece16b13fcffa858706bf648c2e0234ad8310595eff0fa4ae3f62021ae1bf6f": {
+      "provenance": "IIT Madras - B.S. Degree Programme (link only)",
+      "requires": [],
+      "sha256": "6fc3d156eac68514b94a51bcfe0fc41130ee191095beb6840fda3511bc635265",
       "track": "shared"
     },
     "link/7ee92ed52b71e8a3ff0ff451811320ead78fc27af23749fc43defc81b5da4b42": {
@@ -1984,6 +2095,12 @@
       "sha256": "ece27e8af8b023cdad11915dfd458c89e3706be9efcc0b114e2236902bb4ca40",
       "track": "shared"
     },
+    "link/8779118eb9adfbcf5a49b34491147c4872f78262cbea13f5cb3c1759e739488f": {
+      "provenance": "Shivam Shrivastava (link only)",
+      "requires": [],
+      "sha256": "d11abfe8d13b83d552c81f31fc6ee40950a55543a71af6be8b8e78d5b290113b",
+      "track": "shared"
+    },
     "link/87d5d5394e02bdf42909e6cabcb2a556b0a159bd9f8cb3897906142e7f841d6c": {
       "provenance": "Christopher Okhravi (link only)",
       "requires": [],
@@ -2048,6 +2165,12 @@
       "provenance": "JimKurose (link only)",
       "requires": [],
       "sha256": "3de7a78bd409bcb7c1c6af35063131f8b604874ed5a2822d656fe3e2aa53d312",
+      "track": "shared"
+    },
+    "link/8dfdb560f3d273b48e99a5b3e6848ce9aead2ec23b37ab93dc266814b51081d7": {
+      "provenance": "The Easy Notes (link only)",
+      "requires": [],
+      "sha256": "d8945d638d2d2502277d819a3021d74402af934594dae9628a464388f633db41",
       "track": "shared"
     },
     "link/8e171fe264e1b6c2c1847de675810e833237aaa3334533d3db311fb8ed67c699": {
@@ -2176,6 +2299,12 @@
       "sha256": "bec5e86db2038f5d582385b07fe2c18b2384619b8fb70ff5cdf500db53a70e47",
       "track": "shared"
     },
+    "link/a190de44939ebba092a23d2cb3fd5d19a73188093385340165ff6a24dd5f7c29": {
+      "provenance": "CodeHelp - by Babbar (link only)",
+      "requires": [],
+      "sha256": "031ef708ae1afdc4cfdf724c7183f0d39c2080b2794afce8fca8fe503c8a42f0",
+      "track": "shared"
+    },
     "link/a3238e7c7cc61ccc56f717a37ced75ea5926bc9d8b29e3add8073220469edde2": {
       "provenance": "CSES (link only)",
       "requires": [],
@@ -2204,6 +2333,12 @@
       "provenance": "IETF (link only)",
       "requires": [],
       "sha256": "a5a3240beab6e0188ef129df4952210c6b5a009f25d9c9fe908f21bea6854b26",
+      "track": "shared"
+    },
+    "link/a57cb2728d2fa7371061818a3fe89e9537932c5d2503671098b0bd6971733a1d": {
+      "provenance": "RisingBrain (link only)",
+      "requires": [],
+      "sha256": "8a78e6ce86d1aea6b4fca16114eefabd4c874ea3f2a66575116d32b32381d5c2",
       "track": "shared"
     },
     "link/a653e4e5f962c5e8cc3ffa49b4afbd8d72c418ca75af05951ed2f5c1c63831f7": {
@@ -2266,6 +2401,12 @@
       "sha256": "d9c7b69f9934984a9d79e950029eb161b8d608df8c755b6466eb0a93093a108c",
       "track": "shared"
     },
+    "link/aa68411377a09f7590a7aaddb070200b33f5745954bc560c3d25bff58c158ec6": {
+      "provenance": "Computer Science Lessons (link only)",
+      "requires": [],
+      "sha256": "4c2683ad38ed7d4d0f733baf0abcac4ad035a75592f2c9d65c1a8f665cf8bc14",
+      "track": "shared"
+    },
     "link/aaf65887bfa54fa6474e3bb7e611c29007eb42b8eb33e53b60d78bced0fc6672": {
       "provenance": "JimKurose (link only)",
       "requires": [],
@@ -2282,6 +2423,12 @@
       "provenance": "Martin Kleppmann (link only)",
       "requires": [],
       "sha256": "e3abbbd06d72115a2c68a8e9e893e2a14a22fd4fe5cf85694026c4e8d1ad9208",
+      "track": "shared"
+    },
+    "link/abfd25658b2658ddb5c49a36267dc81833b172a48d00769d03afdd8fb989a08e": {
+      "provenance": "Base2Coder (link only)",
+      "requires": [],
+      "sha256": "f3b74797f273df1d86701dfa40000ad4b6c58617e273bf11d34e84aa73be19a9",
       "track": "shared"
     },
     "link/acd2d67622864483fa3e044f35de2ff8121229dcc91bcf8db06b5feba8e85cd9": {
@@ -2458,6 +2605,12 @@
       "sha256": "301b5ba75297d18bb36f5762de719415d98a63164922e83cb1308bb5a3a71297",
       "track": "shared"
     },
+    "link/c63502f79bbc3af55153eaf3282860bec6828210f3420828c85134a728419505": {
+      "provenance": "Satyam Scripts (link only)",
+      "requires": [],
+      "sha256": "b67d5bad05a3a6bf4d3e6162d20b393845b4140c6b8b5090d4b82886abb7e168",
+      "track": "shared"
+    },
     "link/c69f4c7610871572612b892eeb98c66c7fb0d20ff0236949a9ca21004bf9b701": {
       "provenance": "Martin Kleppmann (link only)",
       "requires": [],
@@ -2522,6 +2675,12 @@
       "provenance": "RFC Editor (link only)",
       "requires": [],
       "sha256": "2911c2ea7f7f89b5abd2ea3ae7b6ecd3b55ff113ab0a232d430c516ff5c9ff13",
+      "track": "shared"
+    },
+    "link/cd7569047475d0f6fd310e1a8076af5281c55ad97eafa1b5e567dabdc9ccf4b8": {
+      "provenance": "Jenny's Lectures CS IT (link only)",
+      "requires": [],
+      "sha256": "d9f8326fed5de98e3723446a7095eba0abfcfcad255ff59ce05f823f7e82abb0",
       "track": "shared"
     },
     "link/ce861199a83934912c7c3732e64803d8533e41aa25d9d884c3777745a2307a8f": {
@@ -2600,6 +2759,12 @@
       "provenance": "MIT OpenCourseWare (link only)",
       "requires": [],
       "sha256": "8e8fb28d632b837b2c74d498abb90974c10f23ad20feee20a844c36a356edcb1",
+      "track": "shared"
+    },
+    "link/d7679bdc10c85c8b465776d172c4c3a2441136a2f1c747bbaa27e8c01a412f74": {
+      "provenance": "Shawn Hymel (link only)",
+      "requires": [],
+      "sha256": "939fac8479912d76ec7e04c9c270a39fe53154613507dba32416f61d889aa00f",
       "track": "shared"
     },
     "link/d7cd4856bab572b1f98e75de5f8b968adbd4377a8cba69c392aa53053f0bb416": {
@@ -2848,6 +3013,12 @@
       "sha256": "f856ac402e95a14c7b9890ed329ef10347413f7c0d9bda44e2ab282059dca528",
       "track": "shared"
     },
+    "link/eddf2912301ca7b16541e3f36a4880a1221f6b8ad9023ebd45c7bfe705cd0b3a": {
+      "provenance": "Hayden Smith Learning (link only)",
+      "requires": [],
+      "sha256": "17a45c39d1eb33ed102bdfe5b9b8646050b9431a0d3793fa0aff6ac111fb76c2",
+      "track": "shared"
+    },
     "link/ee63698e7184f0c5689faa11f7e55048c323ecf5fc6bb4bcb40c94eb53d3a290": {
       "provenance": "Princeton University (link only)",
       "requires": [],
@@ -2942,6 +3113,12 @@
       "provenance": "CSES (link only)",
       "requires": [],
       "sha256": "38d7b084318972ba8d31332a59637398153e69f9a20b7646ab62feb3d36bdf52",
+      "track": "shared"
+    },
+    "link/fbe5286af9d10a79d71e617d358d674c7cd039e3cd7584f10a8ad7c2d344e406": {
+      "provenance": "Geekific (link only)",
+      "requires": [],
+      "sha256": "34f20eea4dc1a822408faea45a52a5c339d5e379e746a68cbc0010aa57f7b07d",
       "track": "shared"
     },
     "link/fcd051dfec627671326c5e49d27274a23abd1809c51f86479071d32a78e6da60": {
@@ -3049,6 +3226,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "link/3d889f5886208f42e8ace6ac0c770b59dc403c156fbf1e6ba7aef52175e0d455",
+        "link/7ce3534c494577b59ab879bddb0dc49f6fad05f5ce268ae031329900b04f3b06",
         "link/c7265a893231cf270fdc0ec9a1e7336002c3e64f2249cd90cb7a7ea0693be404",
         "node/binary",
         "node/prefix",
@@ -3130,6 +3308,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "link/1621c53f462026f2c92a83ff439ae72d2a458fcde8bbeb0f31c2407669b99952",
+        "link/3542ae79df809bcbed40eec037cd4bb9f373e989beefe4b51bc5c6514e686393",
         "link/68701e155a40ac73ff49052c5f5e045aecfe624fe1e997e165251e87d2589ee3",
         "node/prefix",
         "problem/festival-light-adjustments"
@@ -3169,6 +3348,7 @@
     "node/ends": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/04c579c2a7196f9f02557d7932322ae2cd9066f8091d7064fc3010d07feb2035",
         "link/68a975295758b5b1a755dda899ff93e688d223b5d630a49de655e0367def5103",
         "link/b0398df09a7a8d6e4156c75cc03771edbdcad665fbe35a28bfa9444ed12b9272",
         "node/arrays",
@@ -3223,6 +3403,7 @@
       "requires": [
         "link/68701e155a40ac73ff49052c5f5e045aecfe624fe1e997e165251e87d2589ee3",
         "link/6ee1b29ba2b14db176cc35e7021bcdf226ad73ba352bbb799fb41641f9738968",
+        "link/8779118eb9adfbcf5a49b34491147c4872f78262cbea13f5cb3c1759e739488f",
         "node/prefix",
         "problem/orchard-survey-slips"
       ],
@@ -3391,6 +3572,7 @@
     "node/mono": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/2c96fc4cc89c8bcc3551318cd5986da19e31ef2a0abbf21e2986be6ee0e0be95",
         "link/2cf14fe9e7770a34043eddab208310da55154f4c0390678c5e34e91da181e44d",
         "link/d43f1274913aecd3114171bd7643a114b9dd70b2a970840fa0c92b1e0e45ce20",
         "node/queue",
@@ -3441,6 +3623,7 @@
     "node/prefix": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/4f9d173d25b73948f39de58c0e096dbd4b1794aba43721ea1732ababd98892c1",
         "link/68701e155a40ac73ff49052c5f5e045aecfe624fe1e997e165251e87d2589ee3",
         "link/a85dd999ffcef3a34202a0f22e2456e731b1e209a8b383228af20d4459c17ab8",
         "node/arrays",
@@ -3493,6 +3676,7 @@
       "provenance": "AstraCode original",
       "requires": [
         "link/43fae5a0b8d25afb735bd389ef6d5ba3643761aee4ebb9da398ca21ba91444f4",
+        "link/685e6c13e2cd5fe6b5bb5461721bbc1324625ca58fac645902eacc31167080f4",
         "link/8047e6ce2671744ed9878acfc22751979ff453feb10589d71da82a614edbb5ac",
         "node/merge",
         "node/prefix",
@@ -3544,6 +3728,7 @@
     "node/strings": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/4b73e203592faebe30a22678e95557d00b74090911b521c4986c47d2a104b9de",
         "link/8c718397fccff664f571680565881acd9c1d817dc5366dbddadd908b0542ec0c",
         "link/c2021b485316a439fb8223e4bd8231c20928c92edcd8228c55070a88d5d53624",
         "node/arrays",
@@ -3558,6 +3743,7 @@
       "requires": [
         "link/199125806b1a77a0eb4a64320d1399565338e26df0de3cf3e96de394979eb79e",
         "link/68701e155a40ac73ff49052c5f5e045aecfe624fe1e997e165251e87d2589ee3",
+        "link/a57cb2728d2fa7371061818a3fe89e9537932c5d2503671098b0bd6971733a1d",
         "link/f949d81510b992fe2ff7f8add3bc47710531afea8ffb5b41ee0d3cbcc04d1a2f",
         "node/maps",
         "node/prefix",
@@ -3612,6 +3798,7 @@
       "requires": [
         "link/1502b2b295a77ac5b419e0c7d86eb37ab5b0180053b02724fbe695c62bab14ee",
         "link/e32013c9316fa6a31e1539669faae39f752bb6844aa3badb9d5e3d74b3bb90d9",
+        "link/eddf2912301ca7b16541e3f36a4880a1221f6b8ad9023ebd45c7bfe705cd0b3a",
         "node/maps",
         "node/tree",
         "problem/archive-prefix-lamps"
@@ -3622,6 +3809,7 @@
     "node/unique": {
       "provenance": "AstraCode original",
       "requires": [
+        "link/5439a32ae18e229ff666d44e1485de0a4f8f5677edeca69fb327ee233fc2cf9b",
         "link/68a975295758b5b1a755dda899ff93e688d223b5d630a49de655e0367def5103",
         "link/bd1382c2fd840fc2934af105cec4bc8c082428939871a19650b41d6e296d3eeb",
         "node/maps",
@@ -3636,6 +3824,7 @@
       "requires": [
         "link/573070fea2d0f007f1f83a28defd9f20634812ffa54056e31ce81d1e5f0e3992",
         "link/68a975295758b5b1a755dda899ff93e688d223b5d630a49de655e0367def5103",
+        "link/785d9dd84072dfc990fbba4a4ad6d8ea693bc78d214efa002a581436f84c38ae",
         "node/prefix",
         "problem/four-night-reserve"
       ],
@@ -4606,5 +4795,5 @@
   "publication": "held for incomplete coverage and independent moderation",
   "review": "See README for per-batch results. Check target ledger before promotion.",
   "validation": "structural",
-  "version": "1.0-candidate.5"
+  "version": "1.0-candidate.6"
 }

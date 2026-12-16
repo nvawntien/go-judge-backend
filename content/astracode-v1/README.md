@@ -1,4 +1,4 @@
-# AstraCode content 1.0 candidate 5
+# AstraCode content 1.0 candidate 6
 
 This candidate is incomplete. Production remains on hold. The [manifest](manifest.json) hashes raw files and canonical JSON records. [Source decisions](SOURCES.md) cover adaptations and external links. [Batches](batches.json) contains aggregate counts and private definition hashes. The 48 reserved tasks are excluded from both practice totals.
 
@@ -15,7 +15,7 @@ This candidate is incomplete. Production remains on hold. The [manifest](manifes
 | System design readings | 12 | 0 | Resolve dependencies and target representation |
 | Quizzes | 200 | 0 | Three submitted, independent decisions required |
 | Design challenges | 24 | 0 | One submitted, independent decisions required |
-| Link attachments | 381 | – | 322 distinct destinations, 77 video IDs. Metadata checks do not establish playback |
+| Link attachments | 408 | – | 349 distinct destinations, 104 video IDs. All 112 nodes have at least one lecture link. Metadata checks do not establish playback |
 
 - [x] Reconcile 62 existing tag definitions and 15 additions. Check 100 easy, 110 medium and 40 hard DSA definitions. Verify 378 solution and archive hashes and 12,400 testcase pairs including reserved tasks. Structural checks do not imply Judge acceptance.
 - [x] Verify 51 DSA and one OS staff exercise on S2, 1,479 cases accepted. Full primary catalog SHA-256 is `001aee5bcb343584350bcd71defacaec64404f6f0712d3aca84c2106a4f01e97`. Resolve all 52 DSA coding bindings including the existing FIFO component.

@@ -86,7 +86,7 @@ def inventory():
         require(set(row["requires"]) <= records.keys(), "missing prerequisite")
     files = [SOURCE, SOURCE.with_name("preview.json")] + [
         PACK / (name + ".json") for name in ("tags", "problems", "design", "resources", "os", "programs", "batches", "lectures")]
-    return dict(version="1.0-candidate.5", application="77f2d6e49e3177837f1c15a7781ddbc8cd8168ca",
+    return dict(version="1.0-candidate.6", application="77f2d6e49e3177837f1c15a7781ddbc8cd8168ca",
                 validation="structural", publication="held for incomplete coverage and independent moderation",
                 review="See README for per-batch results. Check target ledger before promotion.",
                 expected=dict(protected_batch_exercises=sum(b["count"] for b in batches.values()),

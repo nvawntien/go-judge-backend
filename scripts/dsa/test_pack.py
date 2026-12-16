@@ -155,7 +155,9 @@ class ContentPack(unittest.TestCase):
             n = len(prior["resources"])
             additions += len(node["resources"]) - n
             self.assertEqual(dict(node, resources=node["resources"][:n]), prior)
-        self.assertEqual(additions, 16)
+        self.assertEqual(additions, 28)
+        self.assertTrue(all(any("www.youtube.com/watch?v=" in r["url"] for r in n["resources"])
+                            for n in roadmap["nodes"]))
         with self.assertRaisesRegex(ValueError, "duplicate lecture"):
             edition.attach_lectures(roadmap)
 
