@@ -94,3 +94,18 @@ class BaseApply(unittest.TestCase):
             change["after"]["id"] = wrong
             with self.assertRaises(ValueError):
                 app.verify_refresh(plan, target)
+
+    def test_redacted_terraform_failure(self):
+        import contextlib
+        import io
+        import subprocess
+        output = io.StringIO()
+        failure = subprocess.CompletedProcess(["tool", "private-argument"], 1,
+            b'azurerm_private_dns_zone.service["hidden"]: Creating...',
+            b'AuthorizationFailed: polling status code 403 PrivateDnsOperationStatuses/read private-body')
+        with contextlib.redirect_stdout(output), self.assertRaises(subprocess.CalledProcessError):
+            app.checked(failure)
+        for token in ("403", "AuthorizationFailed", "PrivateDnsOperationStatuses", "azurerm_private_dns_zone.service"):
+            self.assertIn(token, output.getvalue())
+        for token in ("private-body", "hidden", "private-argument"):
+            self.assertNotIn(token, output.getvalue())

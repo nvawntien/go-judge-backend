@@ -127,3 +127,17 @@ class PairPlan(unittest.TestCase):
         attrs["output"]["value"]["subscription_id"] = "other"
         with self.assertRaises(ValueError):
             plan.retained_target(data, "sub", "tenant", False)
+
+    def test_state_order_preserves_attribute_values(self):
+        a = dict(serial=3, resources=[dict(instances=[dict(dependencies=["a", "b"],
+                                                           attributes=dict(entries=[1, 2]))])],
+                 check_results=[dict(objects=["x", "y"]), dict(objects=None)])
+        b = json.loads(json.dumps(a))
+        item = b["resources"][0]["instances"][0]
+        item["dependencies"].reverse()
+        b["check_results"][0]["objects"].reverse()
+        b["check_results"].reverse()
+        self.assertEqual(plan.canonical_state(a), plan.canonical_state(b))
+        item["attributes"]["entries"].reverse()
+        self.assertNotEqual(plan.canonical_state(a), plan.canonical_state(b))
+        self.assertNotEqual(plan.canonical_state(a), plan.canonical_state(a | dict(serial=4)))
