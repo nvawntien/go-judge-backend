@@ -94,3 +94,18 @@ class PairPlan(unittest.TestCase):
             plan.pair_inventory(data | dict(resource_drift=[{}]))
         with self.assertRaises(ValueError):
             plan.pair_inputs(b"{}", "tenant", "s4", "s1")
+
+    def test_resume_only_missing_private_connectivity(self):
+        rows = [dict(mode="managed", address=str(i), change=dict(actions=["no-op"])) for i in range(28)]
+        rows[0].update(address=plan.ZONE, change=dict(actions=["no-op"],
+                       importing=dict(id=plan.retained("sub")[plan.ZONE])))
+        rows[1].update(address=plan.LINK, change=dict(actions=["create"]))
+        rows[2].update(address=plan.ENDPOINT, change=dict(actions=["create"]))
+        data = dict(complete=True, errored=False, resource_changes=rows)
+        self.assertEqual(len(plan.resume_inventory(data, "sub")), 28)
+        with self.assertRaises(ValueError):
+            plan.resume_inventory(data, "different")
+        for actions in (["create"], ["update"], ["delete"], ["delete", "create"]):
+            rows[3]["change"]["actions"] = actions
+            with self.assertRaises(ValueError):
+                plan.resume_inventory(data, "sub")
