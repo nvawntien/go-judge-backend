@@ -33,7 +33,13 @@ function MembershipBanner() {
       <div className={styles.tierCompare} aria-label="Included with Premium">
         <div className={styles.tierRow}>
           <Icon.Check size={16} />
-          <span>Full reading and practice access on Beyond LeetCode roadmaps</span>
+          <span>Full reading and practice access on Beyond LeetCode and System Design roadmaps</span>
+        </div>
+        <div className={styles.tierRow}>
+          <Icon.Check size={16} />
+          <span>
+            System Design Studio architecture whiteboard with independent human rubric reviews
+          </span>
         </div>
         <div className={styles.tierRow}>
           <Icon.Check size={16} />

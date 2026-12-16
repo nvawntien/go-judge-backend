@@ -104,6 +104,15 @@ const DIRECTORY: readonly PreviewEntry[] = [
     routeLabel: 'Open Reading Lab',
   },
   {
+    id: 'system-design',
+    wave: 'F-18 · Beyond LeetCode',
+    title: '5B · System Design Architecture Studio',
+    description:
+      'Interactive architecture whiteboard (6 fixture states: empty, populated, pending review, 91/100 XP graded, Premium gate, moderator grading).',
+    routeHref: '/design-preview/system-design',
+    routeLabel: 'Open System Design Lab',
+  },
+  {
     id: 'quiz',
     wave: 'Wave 2',
     title: '6 · Quiz Assessment',
@@ -491,8 +500,17 @@ export function DesignPreviewHub({
           </span>
         </div>
         <div className={styles.labActions}>
-          <Link href="/design-preview/learning" className="ac-button ac-button-primary ac-button-sm">
-            Open 52-Node DSA Learning Lab
+          <Link
+            href="/design-preview/system-design"
+            className="ac-button ac-button-primary ac-button-sm"
+          >
+            System Design Studio Lab
+          </Link>
+          <Link
+            href="/design-preview/learning"
+            className="ac-button ac-button-secondary ac-button-sm"
+          >
+            52-Node DSA Learning Lab
           </Link>
           <button
             type="button"

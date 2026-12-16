@@ -136,6 +136,23 @@ export function LearningPreviewLab({
     () => [
       roadmap,
       {
+        id: 'design-studio',
+        title: 'System Design Studio — Architecture & Trade-Offs',
+        track: 'system-design',
+        access: 'teaser',
+        followed: false,
+        completed: 0,
+        total: 6,
+        nodes: roadmap.nodes.slice(0, 6).map((n) => ({
+          ...n,
+          complete: false,
+          reading_done: false,
+          solved_practice: 0,
+          locked: true,
+          eligible: false,
+        })),
+      },
+      {
         id: 'beyond-distributed-systems',
         title: 'Systems & Distributed Reliability — Teaser Preview',
         track: 'beyond-leetcode',
@@ -167,6 +184,12 @@ export function LearningPreviewLab({
           </span>
         </div>
         <div className={styles.labActions}>
+          <Link
+            href="/design-preview/system-design"
+            className="ac-button ac-button-secondary ac-button-sm"
+          >
+            System Design Lab
+          </Link>
           <Link href="/design-preview" className="ac-button ac-button-ghost ac-button-sm">
             All previews
           </Link>

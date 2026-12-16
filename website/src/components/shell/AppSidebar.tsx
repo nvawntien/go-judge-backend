@@ -72,6 +72,7 @@ export function AppSidebar({
   const primary: NavEntry[] = [
     { label: 'Overview', href: '/', icon: <Icon.Home /> },
     { label: 'Learn', href: '/library', icon: <Icon.Route /> },
+    { label: 'System Design', href: '/system-design', icon: <Icon.PanelLeft /> },
     { label: 'Practice', href: '/problems', icon: <Icon.Code /> },
     { label: 'Compete', href: '/contests', icon: <Icon.Trophy /> },
   ];

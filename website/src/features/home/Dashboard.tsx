@@ -57,6 +57,7 @@ export function Dashboard({ user }: { user: Me }) {
         <aside className={styles.side} aria-label="Opportunities">
           <UpcomingContests />
           <nav className={styles.shortcuts} aria-label="Shortcuts">
+            <Shortcut href="/system-design" icon={<Icon.Gem size={16} />} title="System Design Studio" />
             <Shortcut href="/problems" icon={<Icon.Code size={16} />} title="Practice problems" />
             <Shortcut href="/leaderboard" icon={<Icon.BarChart size={16} />} title="Leaderboard" />
             <Shortcut href="/discuss" icon={<Icon.Messages size={16} />} title="Community" />
