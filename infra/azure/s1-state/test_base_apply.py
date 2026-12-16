@@ -15,6 +15,11 @@ class BaseApply(unittest.TestCase):
                      plan_sha256=sha)
         data = dict(source=app.SOURCE, binary=base64.b64encode(b"fixture").decode(), approval=grant)
         self.assertEqual(app.unpack(json.dumps(data), sha, now), (b"fixture", grant))
+        encoded = json.dumps(data)
+        start, tail = encoded[:31], encoded[31:]
+        self.assertEqual(app.unpack(start + tail, sha, now), (b"fixture", grant))
+        with self.assertRaises(ValueError):
+            app.unpack(start, sha, now)
         for bad in (dict(source="other"), dict(binary="AAAA"), dict(approval=grant | dict(operation="create"))):
             with self.assertRaises(ValueError):
                 app.unpack(json.dumps(data | bad), sha, now)
