@@ -7,7 +7,7 @@ from pathlib import Path
 
 from coursework import summarize
 from manifest import inventory
-from pack import PACK, ROOT, digest, index, package, require, validate
+from pack import PACK, ROOT, digest, index, package, require, reviewed_catalog, validate
 
 
 def valid_proof(proof):
@@ -28,13 +28,22 @@ def validate_attempts(receipts):
 
 
 def receipt_matches(receipts, row, cases):
-    for target in ("local", "premium-local"):
-        proof = receipts.get(target)
-        if proof and (proof["definition"], proof["dataset"], proof["source"], proof["cases"]) == (
-                digest(row), row["tests_sha256"], row["reference_sha256"], cases):
-            if valid_proof(proof):
-                return True
-    return False
+    expected = dict(definition=digest(row), dataset=row["tests_sha256"],
+                    source=row["reference_sha256"], cases=cases)
+    # Versions and attempt identities belong to each target. The exercised
+    # definition, test corpus and source must agree across all of them.
+    return bool({"local", "premium-local"} & receipts.keys()) and all(
+        valid_proof(proof) and proof == dict(expected, version=proof["version"],
+                                             attempt_sha256=proof["attempt_sha256"])
+        for proof in receipts.values())
+
+
+def check_review(review, batches, programs):
+    require(review == dict(
+        primary=reviewed_catalog(), batches=batches, programs=digest(programs),
+        application_moderation="pending", release="held",
+        status="Independent educational source checks only. Application moderation pending."),
+        "wrong candidate review scope or publication status")
 
 
 def check(folder):
@@ -44,9 +53,11 @@ def check(folder):
     require(manifest == json.loads((PACK / "manifest.json").read_bytes()), "manifest drift")
     for name, checksum in manifest["files"].items():
         require(digest((folder / name).read_bytes()) == checksum, "payload source mismatch")
-    require(summarize(folder) == json.loads((PACK / "programs.json").read_bytes()), "coursework drift")
+    programs = (PACK / "programs.json").read_bytes()
+    require(summarize(folder) == json.loads(programs), "coursework drift")
     tags, initial = validate(folder)
     batches = json.loads((PACK / "batches.json").read_bytes())
+    check_review(json.loads((folder / "verification/review.json").read_bytes()), batches, programs)
     receipts = json.loads((folder / "verification/judge.json").read_bytes())
     validate_attempts(receipts)
     seen, titles, packs = set(), set(), set()
@@ -82,7 +93,7 @@ def check(folder):
             size = package(archive)
             require(digest(archive) == row["tests_sha256"]
                     and digest((base / key / "solution.cpp").read_bytes()) == row["reference_sha256"]
-                    and receipt_matches(receipts[key], row, size), "missing or conflicting local receipt")
+                    and receipt_matches(receipts[key], row, size), "missing local receipt or conflicting target evidence")
             count += size
         require(not meta or count == meta["cases"], "case count drift")
         cases += count

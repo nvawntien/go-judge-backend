@@ -122,6 +122,28 @@ class ContentPack(unittest.TestCase):
         self.assertFalse(release_check.receipt_matches({"local": receipt}, row, 4))
         self.assertFalse(release_check.receipt_matches({"local": receipt}, dict(row, changed=True), 3))
 
+    def test_local_proof_cannot_mask_conflicting_or_unredacted_receipts(self):
+        row = dict(tests_sha256="t", reference_sha256="s")
+        local = dict(definition=pack.digest(row), dataset="t", source="s", cases=3,
+                     version=1, attempt_sha256="a" * 64)
+        other = dict(local, version=2, attempt_sha256="b" * 64)
+        for target in ("premium-local", "staging"):
+            self.assertTrue(release_check.receipt_matches({"local": local, target: other}, row, 3))
+            for change in (dict(cases=2), dict(dataset="changed"), dict(definition="changed"),
+                           dict(source="changed"), dict(extra_field="unexpected")):
+                self.assertFalse(release_check.receipt_matches(
+                    {"local": local, target: dict(other, **change)}, row, 3))
+
+    def test_candidate_review_cannot_promote_or_change_inventory(self):
+        review = dict(primary=pack.reviewed_catalog(), batches={}, programs=pack.digest(b"{}\n"),
+                      application_moderation="pending", release="held",
+                      status="Independent educational source checks only. Application moderation pending.")
+        release_check.check_review(review, {}, b"{}\n")
+        for change in (dict(application_moderation="approved"), dict(release="approved"),
+                       dict(batches={"extra": {}}), dict(primary="other"), dict(programs="other")):
+            with self.assertRaisesRegex(ValueError, "review scope"):
+                release_check.check_review(dict(review, **change), {}, b"{}\n")
+
     def test_pairs(self):
         for filenames in (["1.in"], ["1.in", "2.out"], ["../1.in", "1.out"], ["1.in", "1.out"]):
             buf = io.BytesIO()

@@ -7,22 +7,22 @@ This candidate is incomplete. Production remains on hold. The [manifest](manifes
 | Inventory | Authored | S2 published | Next gate |
 |---|---:|---:|---|
 | Tags | 77 | 77 | Preserve unrelated tags |
-| DSA coding | 250 | 51 | Continue bounded staging batches after Learning recovery |
+| DSA coding | 250 | 58 | Sequence and range verified. Continue bounded batches |
 | Beyond coding | 80 | 1 | Eligible author and interview moderation where applicable |
 | Reserved contest packs | 12 | 0 | Keep offline |
 | DSA nodes | 52 | 0 | Confirm classified quizzes before any draft |
 | Beyond nodes | 48 | 0 | OS 12, Networking 12, Architecture 10, LLD 14 |
 | System design readings | 12 | 0 | Resolve dependencies and target representation |
 | Quizzes | 200 | 0 | Three submitted, independent decisions required |
-| Design challenges | 24 | 0 | One submitted, independent decisions required |
+| Design challenges | 24 | 0 | All 24 submitted, independent decisions required |
 | Link attachments | 408 | – | 349 distinct destinations, 104 video IDs. All 112 nodes have at least one lecture link. Metadata checks do not establish playback |
 
 - [x] Reconcile 62 existing tag definitions and 15 additions. Check 100 easy, 110 medium and 40 hard DSA definitions. Verify 378 solution and archive hashes and 12,400 testcase pairs including reserved tasks. Structural checks do not imply Judge acceptance.
 - [x] Verify 51 DSA and one OS staff exercise on S2, 1,479 cases accepted. Full primary catalog SHA-256 is `001aee5bcb343584350bcd71defacaec64404f6f0712d3aca84c2106a4f01e97`. Resolve all 52 DSA coding bindings including the existing FIFO component.
 - [x] Verify initial [search and filters](https://staging.astracode.app/problems), [statement navigation](https://staging.astracode.app/problems/neighbor-ticket-pairs) and guest denial for the Premium exercise in Chromium.
 - [x] Match all 378 unique exercises to local Judge receipts and 12,400 accepted testcases. Two exercises have receipts from two isolated fixtures. Count each exercise once.
-- [ ] Confirm Learning history recovery and both applications healthy before further staging imports.
-- [ ] Reconcile every local and target Judge receipt. Keep three quiz proposals and The Overnight Exhibit pending independent moderation. Confirm quiz difficulty classification before binding. Never approve author submissions.
+- [x] Confirm Learning history recovery after #327 and #328. Both applications Healthy and Synced at 9c88ab1b. Original 52 history receipts reconciled.
+- [ ] Reconcile every local and target Judge receipt. Await independent moderation for three quizzes and all 24 design proposals. Confirm quiz difficulty classification before binding. Never approve author submissions.
 - [ ] Import complete approved paths, verify guest and learner access, XP, progress, grading, notifications and staff tools. Restore the same protected archive into a clean environment and verify repeat imports.
 - [x] Upload candidate 4 to the owner-only private release repository and recover its 1,268 files. Verified SHA-256 `53b82c49cddc5da6dc8c7cdacb39e69c7a5bcd6bbe3c024d8194f0e787da68ea`.
 - [ ] Transfer the final approved edition and verify recovery again. Keep production disabled.
