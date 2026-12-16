@@ -50,6 +50,15 @@ Use quizzes and design for proposals only. Never promote an authoring ID to a le
 
 ## Restoring and continuing a candidate
 
+Use a trusted checkout matching the candidate and the SHA-256 from the protected release record. Select a new destination under a private directory outside the checkout.
+
+```sh
+umask 077
+python3 -B scripts/dsa/bundle.py "$ARCHIVE" --verify "$SHA256" --restore "$DESTINATION"
+```
+
+The command checks the archive and file hashes before extracting, then checks the curriculum, inventories and local Judge receipts before exposing `$DESTINATION/payload`. It executes no code from the archive. A failed check leaves the target untouched by the importer. The command refuses existing destinations. On resume, reuse the same payload and target ledger. Never restore over a live target or use a fresh ledger to retry an uncertain operation. Create a separate private profile directory under the payload for each authorized target, for example `$DESTINATION/payload/local`. Keep these directories out of the release inventory.
+
 Run the importer from the reviewed checkout or copy the verified scripts/dsa and content/astracode-v1 trees to a separate clean runner. Keep the payload and per-target directories outside that runner. Run `python3 -B scripts/dsa/release_check.py PAYLOAD` to reconcile the restored catalog, private archives and redacted local receipts. The command never writes to a target.
 
 Use the existing pack.py commands with the selected target and private directory. First reconcile tags and verify the plan. Import staff DSA batches separately. For the 79 new systems exercises, the first-party attribution **AstraCode Originals** identifies the origin of the material. These are original interview-style exercises. No external employer or hiring event is asserted. The initial OS exercise keeps its existing staff catalog identity.

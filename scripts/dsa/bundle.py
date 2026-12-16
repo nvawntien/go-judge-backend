@@ -4,6 +4,7 @@ import io
 import json
 import os
 import tarfile
+import tempfile
 from pathlib import Path, PurePosixPath
 
 from pack import ROOT, digest, require
@@ -19,8 +20,12 @@ def name_ok(name):
 
 
 def verify(path, expected):
-    require(digest(path.read_bytes()) == expected, "outer digest mismatch")
-    with tarfile.open(path, "r:") as archive:
+    return inspect_archive(path.read_bytes(), expected)
+
+
+def inspect_archive(data, expected, destination=None):
+    require(digest(data) == expected, "outer digest mismatch")
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
         members = archive.getmembers()
         require(members and members[0].name == "SHA256SUMS" and all(
             m.isreg() and m.mode == 0o600 for m in members), "unexpected member")
@@ -29,7 +34,32 @@ def verify(path, expected):
         for m in members[1:]:
             require(name_ok(m.name) and digest(archive.extractfile(m).read()) == checks[m.name],
                     "unsafe or changed member")
+        if destination is not None:
+            archive.extractall(destination, filter="data")
         return len(checks)
+
+
+def restore(path, expected, destination):
+    """Restore once, without reading target profiles or executing packaged code."""
+    from release_check import check
+
+    parent = destination.parent.resolve(strict=True)
+    require(not parent.is_relative_to(ROOT) and parent.stat().st_mode & 0o077 == 0
+            and destination.name not in ("", ".", ".."), "private parent outside checkout required")
+    target = parent / destination.name
+    # Reserve the path exclusively. A previous import may contain a live ledger.
+    target.mkdir(mode=0o700)
+    try:
+        with tempfile.TemporaryDirectory(dir=target) as scratch:
+            payload = Path(scratch)
+            count = inspect_archive(path.read_bytes(), expected, payload)
+            check(payload)
+            payload.rename(target / "payload")
+    except BaseException:
+        if not any(target.iterdir()):
+            target.rmdir()
+        raise
+    return count
 
 
 def build(folder, target, files):
@@ -67,7 +97,13 @@ if __name__ == "__main__":
     options = p.add_mutually_exclusive_group(required=True)
     options.add_argument("--inventory", type=Path)
     options.add_argument("--verify")
+    p.add_argument("--restore", type=Path, help="new private directory for a verified candidate")
     args = p.parse_args()
+    if args.restore is not None:
+        if not args.verify:
+            p.error("--restore requires --verify")
+        print("restored files", restore(args.archive, args.verify, args.restore))
+        raise SystemExit(0)
     if args.verify:
         print("verified files", verify(args.archive, args.verify))
     else:
