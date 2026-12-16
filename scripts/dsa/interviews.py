@@ -52,11 +52,12 @@ def run(call, ledger, folder, course, tags, action, limit, reviewed):
     if action == "interview-confirm":
         reconcile(call, ledger, path, rows, min(limit, 3))
         return
-    write = action == "interview-submit"
+    write = action in ("interview-submit", "interview-drafts")
     require(not write or reviewed == sha, "reviewed batch required")
     wanted = {t: tags[t] for r in rows.values() for t in r["tags"] if t != ATTRIBUTION["slug"]}
     wanted[ATTRIBUTION["slug"]] = ATTRIBUTION
     actual = taxonomy(call, wanted, ledger, write, 1)
+    pending = {}
     remaining = min(3, limit)
     for key, row in rows.items():
         data = (path / key / "tests.zip").read_bytes()
@@ -67,6 +68,10 @@ def run(call, ledger, folder, course, tags, action, limit, reviewed):
         if entry.get("review_id"):
             require(entry["digest"] == digest(row), "reviewed content drift")
             continue
+        if action == "interview-drafts":
+            if len(pending) < limit:
+                pending[key] = row
+            continue
         if write:
             require(wanted.keys() <= actual.keys(), "missing tags")
             drafts(call, {key: row}, actual, ledger, path, True)
@@ -74,6 +79,9 @@ def run(call, ledger, folder, course, tags, action, limit, reviewed):
             remaining -= 1
             if not remaining:
                 break
+    if pending:
+        require(wanted.keys() <= actual.keys(), "missing tags")
+        drafts(call, pending, actual, ledger, path, True)
     print("submitted", sum(bool(ledger.rows.get("interview/" + k, {}).get("review_id"))
                            for k in rows), "of", len(rows), "batch", sha)
 

@@ -376,7 +376,7 @@ def publish_staff(call, rows, ledger, reviewed, local=None, batch=None):
 if __name__ == "__main__":
     os.umask(0o077)
     p = argparse.ArgumentParser()
-    p.add_argument("action", choices=["validate", "interview-plan", "interview-submit", "interview-confirm", "plan", "tags", "drafts", "judge", "publish-staff", "design", "design-plan", "quizzes", "roadmap-plan", "roadmap-draft", "roadmap-publish"])
+    p.add_argument("action", choices=["validate", "interview-plan", "interview-drafts", "interview-submit", "interview-confirm", "plan", "tags", "drafts", "judge", "publish-staff", "design", "design-plan", "quiz-drafts", "quizzes", "roadmap-plan", "roadmap-draft", "roadmap-publish"])
     p.add_argument("--target", required=True, choices=["local", "staging"])
     p.add_argument("--private", type=Path, required=True)
     p.add_argument("--limit", type=int, choices=range(1, 21), default=10)
@@ -438,10 +438,14 @@ if __name__ == "__main__":
             from edition import deliver
             deliver(call, problems, ledger, args.action, args.prior_sha256, args.reviewed_sha256, args.course)
             raise SystemExit(0)
-        if args.action in ("design", "design-plan", "quizzes"):
+        if args.action in ("design", "design-plan", "quiz-drafts", "quizzes"):
             from proposals import design, quizzes
-            if args.action == "quizzes":
-                quizzes(call, ledger, folder.parent)
+            if args.action in ("quizzes", "quiz-drafts"):
+                drafts_only = args.action == "quiz-drafts"
+                if drafts_only:
+                    require(args.reviewed_sha256 == digest((PACK / "programs.json").read_bytes()),
+                            "reviewed coursework required")
+                quizzes(call, ledger, folder.parent, args.limit if drafts_only else None)
             else:
                 design(call, ledger, folder.parent, args.limit, args.action == "design-plan")
             raise SystemExit(0)

@@ -7,18 +7,18 @@ This candidate is incomplete. Production remains on hold. The [manifest](manifes
 | Inventory | Authored | S2 published | Next gate |
 |---|---:|---:|---|
 | Tags | 77 | 77 | Preserve unrelated tags |
-| DSA coding | 250 | 58 | Sequence and range verified. Continue bounded batches |
-| Beyond coding | 80 | 1 | Eligible author and interview moderation where applicable |
+| DSA coding | 250 | 250 | Guest readback complete, 8,420 S2 Judge cases accepted |
+| Beyond coding | 80 | 1 | 79 additional hidden drafts and testcase uploads verified, independent reviews pending |
 | Reserved contest packs | 12 | 0 | Keep offline |
 | DSA nodes | 52 | 0 | Confirm classified quizzes before any draft |
 | Beyond nodes | 48 | 0 | OS 12, Networking 12, Architecture 10, LLD 14 |
 | System design readings | 12 | 0 | Resolve dependencies and target representation |
-| Quizzes | 200 | 0 | Three submitted, independent decisions required |
+| Quizzes | 200 | 0 | 200 revisions confirmed in Problem, three submitted for review |
 | Design challenges | 24 | 0 | All 24 submitted, independent decisions required |
 | Link attachments | 408 | – | 349 distinct destinations, 104 video IDs. All 112 nodes have at least one lecture link. Metadata checks do not establish playback |
 
 - [x] Reconcile 62 existing tag definitions and 15 additions. Check 100 easy, 110 medium and 40 hard DSA definitions. Verify 378 solution and archive hashes and 12,400 testcase pairs including reserved tasks. Structural checks do not imply Judge acceptance.
-- [x] Verify 51 DSA and one OS staff exercise on S2, 1,479 cases accepted. Full primary catalog SHA-256 is `001aee5bcb343584350bcd71defacaec64404f6f0712d3aca84c2106a4f01e97`. Resolve all 52 DSA coding bindings including the existing FIFO component.
+- [x] Verify the initial 51 DSA and one OS staff exercise on S2, 1,479 cases accepted. Full primary catalog SHA-256 is `001aee5bcb343584350bcd71defacaec64404f6f0712d3aca84c2106a4f01e97`. Resolve all 52 DSA coding bindings including the existing FIFO component.
 - [x] Verify initial [search and filters](https://staging.astracode.app/problems), [statement navigation](https://staging.astracode.app/problems/neighbor-ticket-pairs) and guest denial for the Premium exercise in Chromium.
 - [x] Match all 378 unique exercises to local Judge receipts and 12,400 accepted testcases. Two exercises have receipts from two isolated fixtures. Count each exercise once.
 - [x] Confirm Learning history recovery after #327 and #328. Both applications Healthy and Synced at 9c88ab1b. Original 52 history receipts reconciled.
@@ -67,3 +67,16 @@ Use the existing pack.py commands with the selected target and private directory
 2. After review, `interview-submit --course os --reviewed-sha256 HASH --limit 1` creates a hidden draft and submits its reference through Problem. Each command submits at most three exercises. A retry keeps the same review command ID. Wait for the independent moderator.
 3. Use `interview-confirm --course os` after the decision. Inbox references locate historical decisions. An operator may supply decision-pointers.json in the target directory mapping exact review IDs to decision IDs if Inbox is unavailable. Problem must confirm the decision, subject, public statement, tags and unchanged testcase version before the new target Judge run. This command cannot approve or publish.
 4. Use `roadmap-plan --course COURSE` for dsa, os, networking, architecture, lld or system-design. DSA requires all 80 classified quizzes across its 52 nodes. All courses require the exact manifest hash because the importer adds reviewed lecture links to the original node resources. Design requires two published challenges per node. Paid quizzes use the Beyond entitlement. Missing practice, unclassified quizzes or unresolved moderation block saving. Use the previous and source digests from the reviewed plan with the corresponding draft and publication actions.
+
+### Importing unpublished content
+
+Use the same protected profile, ledger and verified payload as the publication commands. Check the target and capacity first. Use the SHA-256 of the raw programs.json file from the protected review record for quizzes. For interviews use the corresponding batch digest.
+
+```sh
+python3 -B scripts/dsa/pack.py quiz-drafts --target "$TARGET" --private "$PRIVATE" --limit 20 --reviewed-sha256 "$PROGRAMS_SHA"
+python3 -B scripts/dsa/pack.py interview-drafts --target "$TARGET" --private "$PRIVATE" --course os --limit 20 --reviewed-sha256 "$OS_BATCH_SHA"
+```
+
+Repeat the quiz command until the ledger confirms all 200 saves. Run the interview command once per course with its matching digest and a limit covering that course. It creates hidden statements and uploads tests. It does not dispatch reference executions. If a draft write has an uncertain outcome, reconcile the exact ID and revision before resuming. Do not discard the ledger.
+
+Use the existing quiz and interview submission steps when the author has capacity. Quiz and coding reviews share three slots per author. Drafts do not constitute review, publication or practice credit. Keep official difficulty classification, independent moderation and target Judge checks in place.

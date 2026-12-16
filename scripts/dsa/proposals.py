@@ -63,14 +63,14 @@ def bind_assessments(call, ledger, nodes, mapping=None):
         nodes[mapping[k]]["practice"].append(dict(kind="quiz", id=quiz_id))
 
 
-def quizzes(call, ledger, folder):
+def quizzes(call, ledger, folder, draft_limit=None):
     from coursework import summarize
     require(summarize(folder) == json.loads((PACK / "programs.json").read_bytes()), "quiz inventory drift")
     data = json.loads((folder / "questions.json").read_bytes())
     mapping = json.loads((folder / "objectives.json").read_bytes())
     original = {n["id"] for n in json.loads(SOURCE.read_bytes())["nodes"]}
-    remaining = 3
-    for token, row in ledger.rows.items():
+    remaining = 3 if draft_limit is None else draft_limit
+    for token, row in (ledger.rows.items() if draft_limit is None else ()):
         if token.startswith("quiz/") and row.get("submitted"):
             published = verified_quiz(call, row, data[token[5:]]) is not None
             remaining -= int(not published)
@@ -78,7 +78,9 @@ def quizzes(call, ledger, folder):
     ledger.save()
     require(remaining >= 0, "review capacity exceeded")
     for key, q in data.items():
-        if ledger.rows.get("quiz/"+key, {}).get("submitted"):
+        prior = ledger.rows.get("quiz/" + key, {})
+        require(not prior or prior["digest"] == digest(q), "quiz revision drift")
+        if prior.get("submitted") or (draft_limit is not None and prior.get("saved")):
             continue
         if not remaining:
             break
@@ -92,11 +94,18 @@ def quizzes(call, ledger, folder):
         ids = row["ids"]
         path = "/quizzes/" + ids["quiz_id"]
         if not row.get("saved"):
+            require(not row.get("saving"), "uncertain quiz draft requires reconciliation")
+            row["saving"] = True
+            ledger.save()
             body = dict(q, content_id=ids["content_id"], revision_id=ids["revision_id"], revision_number="1")
             result = call("PUT", path+"/draft", body)
             require(all(result[k] == ids[k] for k in ("quiz_id", "revision_id")), "invalid receipt")
             row["saved"] = True
+            del row["saving"]
             ledger.save()
+        if draft_limit is not None:
+            print("quiz draft confirmed", flush=True)
+            continue
         if not row.get("submitted"):
             result = call("POST", path+"/reviews", {k: ids[k] for k in fields[2:]})
             require(result["review_id"] == ids["review_id"], "review mismatch")
