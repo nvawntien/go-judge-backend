@@ -49,7 +49,7 @@ def inventory():
         require(set(row["requires"]) <= records.keys(), "missing prerequisite")
     files = [SOURCE, SOURCE.with_name("preview.json")] + [
         PACK / (name + ".json") for name in ("tags", "problems", "design", "resources", "os")]
-    return dict(version="1.0-candidate.2", application="77f2d6e49e3177837f1c15a7781ddbc8cd8168ca",
+    return dict(version="1.0-candidate.3", application="77f2d6e49e3177837f1c15a7781ddbc8cd8168ca",
                 validation="structural", publication="held for incomplete coverage and independent moderation",
                 review="See README for per-batch results. Check target ledger before promotion.",
                 expected=dict(tags=len(tags), problems=len(problems), dsa_nodes=len(nodes),

@@ -129,7 +129,7 @@
     },
     "tests_sha256": "d0fb1d0d5627a5049546a63841fd788c9358ff384b3775f04f49e3cdc6233667",
     "reference_sha256": "3266d3297747df7dbcabc4edf6a96104a4fa1bc8bbdd2430600a3a6317f24f26",
-    "protected_sha256": "dd714a43bbc541644a116dc91dc74617fcf8417a173c912c53e569ae4a9e5936"
+    "protected_sha256": "ed91ceb4a069ddf360f46d2259ba7c89fa7f044f9146e86693e7477fd72b6d55"
   },
   {
     "key": "folding-the-signal",
@@ -346,5 +346,112 @@
     },
     "tests_sha256": "fe9450450751a2fd80daf44603c778e09d2f4744a0f54b7fa6501745a2172357",
     "reference_sha256": "904dea7af34adddcb8c788a61aaf0c1d09c9aa6fb5ad71000594b6d8a0d956a2"
+  },
+  {
+    "key": "four-night-reserve",
+    "node": "window",
+    "tags": [
+      "array",
+      "sliding-window"
+    ],
+    "objective": "Roll a fixed four-night balance while preserving earliest ties.",
+    "body": {
+      "title": "Four Night Reserve",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A refuge must open for exactly four consecutive nights. Each night has a signed energy balance. Choose the block with maximum total balance. A deficit is allowed. If several blocks tie, choose the earliest.",
+      "input_format": "The first line contains n. The second line contains n space-separated integers in sequence order.",
+      "output_format": "Print the one-based first night followed by the total, separated by a space. Print only NONE if fewer than four nights are listed.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each integer lies between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "6\n-8 2 -1 3 0 2",
+          "expected_output": "2 4",
+          "explanation": "Blocks starting on nights 2 and 3 both total 4. Night 2 wins the tie."
+        }
+      ],
+      "hints": [
+        "Initialize from a real block, even when every total is negative.",
+        "Replace the outgoing balance with the incoming balance."
+      ]
+    },
+    "tests_sha256": "b2553f5b96c1ef0a5cf2566e502dc7d6bdb8eebaf0950f1cf1a27d5acadfff77",
+    "reference_sha256": "75665c32cca4ab8979a1ec8b230b3c8b5d6c09f4a0827134961f15c061bfce3f"
+  },
+  {
+    "key": "mirror-label-repairs",
+    "node": "ends",
+    "tags": [
+      "two-pointers",
+      "string"
+    ],
+    "objective": "Inspect disjoint mirrored pairs exactly once.",
+    "body": {
+      "title": "Mirror Label Repairs",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A row of labels must look identical when read from either end. A repair changes one A to B or one B to A. The length and order cannot change.",
+      "input_format": "The first line contains n. The second line contains a string of length n over A and B.",
+      "output_format": "Print the minimum number of repairs.",
+      "constraints": [
+        "1 ≤ n ≤ 50000"
+      ],
+      "examples": [
+        {
+          "input": "6\nABAAAA",
+          "expected_output": "1",
+          "explanation": "Only positions 2 and 5 differ. Changing position 2 to A makes the row symmetric."
+        }
+      ],
+      "hints": [
+        "Compare the outermost two labels.",
+        "A middle label never needs repair."
+      ]
+    },
+    "tests_sha256": "b847fb9f6b045d644ea8e6419b0cadb41879d5290cb8504bfc8d43ad13aad746",
+    "reference_sha256": "0e2b2be4efad4c4c2fc811d2b88ffbadd3dd0950a67f831f1e56ea9b1329ffe2"
+  },
+  {
+    "key": "unmatched-lab-visits",
+    "node": "stack",
+    "tags": [
+      "stack",
+      "string",
+      "simulation"
+    ],
+    "objective": "Recover the most recent unmatched entry and its position.",
+    "body": {
+      "title": "Unmatched Lab Visits",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "In a chronological laboratory log A means entry and B means exit. Each exit matches the most recent entry that is still open. Ignore an exit when no entry is open. At closing time, locate the most recent entry that remains open.",
+      "input_format": "The first line contains n. The second line contains a string of length n over A and B.",
+      "output_format": "Print its one-based position, or 0 when no entry remains open.",
+      "constraints": [
+        "1 ≤ n ≤ 50000"
+      ],
+      "examples": [
+        {
+          "input": "5\nBAAAB",
+          "expected_output": "3",
+          "explanation": "The first exit is ignored and the last exit closes entry 4. Entries 2 and 3 remain open."
+        }
+      ],
+      "hints": [
+        "Store positions rather than just the number of entries.",
+        "Remove a position only when one exists."
+      ]
+    },
+    "tests_sha256": "9c25bfa172419435ef012972b64a7de0fc4459692cacfe7ed25d1bd9511ce23d",
+    "reference_sha256": "87d6b045d50db5188326777df1f7db728d28cc360903e86f4e29dd250b1252b0"
   }
 ]

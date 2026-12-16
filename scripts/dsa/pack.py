@@ -342,6 +342,7 @@ if __name__ == "__main__":
     p.add_argument("--limit", type=int, choices=range(1, 21), default=10)
     p.add_argument("--reviewed-sha256")
     p.add_argument("--verified-local", type=Path)
+    p.add_argument("--only", nargs="+", help="Exact exercise slugs in this batch")
     p.add_argument("--prior-sha256")
     args = p.parse_args()
     from manifest import inventory
@@ -349,6 +350,13 @@ if __name__ == "__main__":
     folder = args.private.resolve()
     require(not folder.is_relative_to(ROOT) and folder.stat().st_mode & 0o077 == 0, "private directory required")
     tags, problems = validate(folder.parent)
+    if args.only:
+        require(args.action in ("plan", "drafts", "judge", "publish-staff")
+                and len(set(args.only)) == len(args.only) <= args.limit
+                and set(args.only) <= problems.keys(), "invalid exercise selection")
+        problems = {slug: problems[slug] for slug in args.only}
+    if args.action in ("drafts", "judge", "publish-staff"):
+        require(len(problems) <= args.limit, "use --only for a bounded batch")
     if args.action == "validate":
         for name in ("design", "os"):
             stub = json.loads((PACK / (name + ".json")).read_bytes())
@@ -375,8 +383,7 @@ if __name__ == "__main__":
             raise SystemExit(0)
         if args.action == "publish-staff":
             require(args.reviewed_sha256 == reviewed_catalog(), "review mismatch")
-            problems = {k:r for k,r in problems.items() if "problem/"+k in ledger.rows}
-            require(problems, "no verified drafts")
+            require(problems and all("problem/"+k in ledger.rows for k in problems), "missing draft")
         actual = taxonomy(call, tags, ledger, args.action == "tags", args.limit)
         if args.action != "tags":
             drafts(call, problems, actual, ledger, folder.parent, args.action == "drafts")

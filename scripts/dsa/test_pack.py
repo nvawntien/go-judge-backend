@@ -119,3 +119,19 @@ class ContentPack(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "isolated"):
             pack.judge(call, {"x": {"reference_sha256": pack.digest(b"example")}}, self.book, self.root, True)
         call.assert_called_once_with("GET", "/admin/problems/7")
+
+    def test_private_catalog_must_match_reviewed_bytes(self):
+        (self.root / "full-problems.json").write_text("[]")
+        with self.assertRaisesRegex(ValueError, "protected content drift"):
+            pack.validate(self.root)
+
+    def test_local_proof_never_transfers_to_premium_or_changed_dsa(self):
+        _, rows = pack.validate()
+        self.book.data["target"] = ["staging"]
+        for key in ("dispatch-ledger", "four-night-reserve"):
+            row = rows[key]
+            call = Mock()
+            local = {key: pack.digest(row if key == "dispatch-ledger" else dict(row, objective="changed"))}
+            with self.assertRaisesRegex(ValueError, "verified Judge receipt"):
+                pack.publish_staff(call, {key: row}, self.book, pack.reviewed_catalog(), local)
+            call.assert_not_called()

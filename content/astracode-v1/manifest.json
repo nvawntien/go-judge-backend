@@ -5,14 +5,14 @@
     "design_proposals": 1,
     "distinct_links": 106,
     "dsa_nodes": 52,
-    "problems": 10,
+    "problems": 13,
     "protected_quiz_drafts": 13,
     "tags": 77
   },
   "files": {
     "content/astracode-v1/design.json": "87dcc7ef46394308393c06f5c214f18e0587657ba4ae96a72b4f9a5f2425342d",
     "content/astracode-v1/os.json": "23ea73a8b7ac8dc40be901dc71523923dd0097ee4dccac773d630376c9eac266",
-    "content/astracode-v1/problems.json": "b5cc70a9a3e4a83fd8e7e07d3bce8f19672876e9e7457d0445db747e737eac9b",
+    "content/astracode-v1/problems.json": "3d724daf0f1045ccec6e2d669f9dba1649f124267108c6e7690943d91dc6f30f",
     "content/astracode-v1/resources.json": "bc0406e9f3d7bce7f5cfbe5d8c0e7e86dfc0cef84745dff7764206ecbabd3ae0",
     "content/astracode-v1/tags.json": "678412bd3f8b8a043e1f8e8e87cd9ecc33a89fd03246c02a1293f7c497b3757c",
     "scripts/dsa/preview.json": "2d5c6571ce0c874e7d6bf2ea6312355f2b798c080e40efbc08cc5ce64d19b05b",
@@ -859,7 +859,8 @@
         "link/68a975295758b5b1a755dda899ff93e688d223b5d630a49de655e0367def5103",
         "link/b0398df09a7a8d6e4156c75cc03771edbdcad665fbe35a28bfa9444ed12b9272",
         "node/arrays",
-        "node/invariant"
+        "node/invariant",
+        "problem/mirror-label-repairs"
       ],
       "sha256": "c1436193d560001d6935d787537b4c3f5dbb9544bdb7e0a6b53e8659026c1075",
       "track": "dsa"
@@ -1189,7 +1190,8 @@
         "link/54be07685b48197730910adeb257555e681c00041443b5be73104da12a909047",
         "link/99adb91b699b83077de6f7b7b0acb28ece11aef50e7237ea1502441f343cff53",
         "node/lists",
-        "node/strings"
+        "node/strings",
+        "problem/unmatched-lab-visits"
       ],
       "sha256": "235343f20407495b4502ce569da8f9ca8176d21e34f419dfeca3f006e7373f13",
       "track": "dsa"
@@ -1284,7 +1286,8 @@
       "requires": [
         "link/573070fea2d0f007f1f83a28defd9f20634812ffa54056e31ce81d1e5f0e3992",
         "link/68a975295758b5b1a755dda899ff93e688d223b5d630a49de655e0367def5103",
-        "node/prefix"
+        "node/prefix",
+        "problem/four-night-reserve"
       ],
       "sha256": "584d6d99869305541f7e5a05b76f40f586a3aee6f62924edbe3eb0d21a6eb9f7",
       "track": "dsa"
@@ -1324,7 +1327,7 @@
         "tag/queue",
         "tag/simulation"
       ],
-      "sha256": "eb3b987a0a546df5870cf8ef42b84a800c98c425f1ca84e504b3615f631836f6",
+      "sha256": "8f30ebdb0a4d1eb956c7a3c23cef7d05bfe1a8f7f4ee6fd91702893538919e47",
       "track": "beyond-leetcode"
     },
     "problem/duplicate-shelf-refund": {
@@ -1350,6 +1353,24 @@
         "tag/simulation"
       ],
       "sha256": "9c0427a71058b11cb242aa10ff64a05d0664441edc3ee80c49ec4652970cf903",
+      "track": "dsa"
+    },
+    "problem/four-night-reserve": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/array",
+        "tag/sliding-window"
+      ],
+      "sha256": "4f87307729046fd8187ba5c0ddfc4b23fc9227fb098dbb3a68df692d7e78cdf8",
+      "track": "dsa"
+    },
+    "problem/mirror-label-repairs": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/string",
+        "tag/two-pointers"
+      ],
+      "sha256": "730b70e76547e9672d2d81963b8c4302d6fe3182e74a999457d15edcb01d6d24",
       "track": "dsa"
     },
     "problem/neighbor-ticket-pairs": {
@@ -1386,6 +1407,16 @@
         "tag/simulation"
       ],
       "sha256": "c4131c579378e555724adee7fae3936072e75ad9d51b42a37ae932b72bbd9f2d",
+      "track": "dsa"
+    },
+    "problem/unmatched-lab-visits": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/simulation",
+        "tag/stack",
+        "tag/string"
+      ],
+      "sha256": "c0195cf957cc731808be35c5c82beb965c71384dab397ec1016ac2ac20e88dc5",
       "track": "dsa"
     },
     "tag/array": {
@@ -1854,5 +1885,5 @@
   "publication": "held for incomplete coverage and independent moderation",
   "review": "See README for per-batch results. Check target ledger before promotion.",
   "validation": "structural",
-  "version": "1.0-candidate.2"
+  "version": "1.0-candidate.3"
 }

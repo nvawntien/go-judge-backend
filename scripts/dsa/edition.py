@@ -4,6 +4,9 @@ from import_local import ADMIN, PUBLIC, SOURCE, prepare
 from pack import digest, match, require
 
 BINDINGS = {
+    "ends": "mirror-label-repairs",
+    "window": "four-night-reserve",
+    "stack": "unmatched-lab-visits",
     "invariant": "beacon-shift-credits",
     "arrays": "twin-tray-dispatch",
     "strings": "alternating-stamp-sheets",
