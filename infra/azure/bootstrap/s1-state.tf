@@ -27,3 +27,13 @@ resource "azurerm_role_assignment" "s1_state" {
   principal_id         = azurerm_user_assigned_identity.s1_state[0].principal_id
   principal_type       = "ServicePrincipal"
 }
+
+resource "azurerm_federated_identity_credential" "s1_state" {
+  count               = var.s1_managed_state_operator ? 1 : 0
+  name                = "protected-s1-state"
+  parent_id           = azurerm_user_assigned_identity.s1_state[0].id
+  resource_group_name = azurerm_resource_group.shared.name
+  audience            = ["api://AzureADTokenExchange"]
+  issuer              = "https://token.actions.githubusercontent.com"
+  subject             = "repository_id:1157203560:environment:s1-state:ref:refs/heads/main:workflow_ref:nvawntien/astracode/.github/workflows/s1-state.yml@refs/heads/main"
+}

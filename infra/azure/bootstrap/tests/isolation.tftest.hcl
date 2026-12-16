@@ -167,7 +167,7 @@ run "reject_globally_open_operator_firewall" {
 run "s1_state_identity_is_opt_in" {
   command = plan
   assert {
-    condition     = length(azurerm_user_assigned_identity.s1_state) == 0 && length(azurerm_role_assignment.s1_state) == 0
+    condition     = length(azurerm_user_assigned_identity.s1_state) == 0 && length(azurerm_role_assignment.s1_state) == 0 && length(azurerm_federated_identity_credential.s1_state) == 0
     error_message = "Existing S4 configurations must not create an identity or assignment."
   }
 }
@@ -181,6 +181,10 @@ run "s1_state_identity_is_dedicated" {
     condition = (
       length(azurerm_user_assigned_identity.s1_state) == 1 &&
       length(azurerm_role_assignment.s1_state) == 1 &&
+      length(azurerm_federated_identity_credential.s1_state) == 1 &&
+      azurerm_federated_identity_credential.s1_state[0].subject == "repository_id:1157203560:environment:s1-state:ref:refs/heads/main:workflow_ref:nvawntien/astracode/.github/workflows/s1-state.yml@refs/heads/main" &&
+      one(azurerm_federated_identity_credential.s1_state[0].audience) == "api://AzureADTokenExchange" &&
+      azurerm_federated_identity_credential.s1_state[0].issuer == "https://token.actions.githubusercontent.com" &&
       azurerm_role_assignment.s1_state[0].role_definition_name == "Storage Blob Data Contributor" &&
       azurerm_storage_container.state["S1"].name == "s1-tfstate"
     )
