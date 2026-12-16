@@ -671,6 +671,14 @@ export function Header({
   }, [pathname]);
 
   const focusDropdownItem = useCallback((groupId: NavGroupId, position: 'first' | 'last') => {
+    const container = navDropdownRefs.current[groupId];
+    if (container && !container.hidden) {
+      pendingGroupFocus.current = null;
+      const links = [...container.querySelectorAll<HTMLAnchorElement>('a[href]')];
+      const target = position === 'first' ? links[0] : links[links.length - 1];
+      target?.focus();
+      return;
+    }
     pendingGroupFocus.current = { groupId, position };
   }, []);
 
