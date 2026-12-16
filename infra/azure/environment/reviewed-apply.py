@@ -645,14 +645,53 @@ def verify_saved_backend(saved, root, version):
             "saved backend differs from initialized AzureRM backend")
 
 
+def check_s1_backend(config, approval):
+    # Match the explicit Terraform 1.13.5 backend in the protected state job.
+    # No inherited credentials, endpoint overrides or CLI fallback for state.
+    client = approval.get("state_client_id")
+    require(isinstance(client, str) and re.fullmatch(
+        r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", client)
+        and config.get("client_id") == client == os.environ.get("STATE_CLIENT")
+        and config.get("use_oidc") is True and config.get("use_cli") is False
+        and {k for k, v in config.items() if v is not None} == {
+            "use_oidc", "use_cli", "use_azuread_auth", "client_id", "tenant_id",
+            "subscription_id", "storage_account_name", "container_name", "key"}
+        and not any(k.startswith("ARM_") for k in os.environ),
+        "S1 requires the dedicated state federation without fallback")
+
+
+def check_s1_lineage(root, saved, approval):
+    from zipfile import ZipFile
+
+    try:
+        with ZipFile(saved) as archive:
+            require(archive.namelist().count("tfstate") == 1, "ambiguous state")
+            planned = json.loads(archive.read("tfstate"))
+        live = json.loads(subprocess.check_output(
+            ["terraform", f"-chdir={root}", "state", "pull"],
+            stderr=subprocess.DEVNULL, timeout=90))
+        lineage, serial = approval["state_lineage"], approval["state_serial"]
+        require(isinstance(lineage, str) and re.fullmatch(
+            r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", lineage)
+            and type(serial) is int and serial >= 0
+            and all(state["lineage"] == lineage and type(state["serial"]) is int
+                    and state["serial"] == serial for state in (planned, live)),
+            "state lineage or serial changed")
+    except Exception:
+        raise Refused("cannot confirm S1 lineage and serial against approved plan") from None
+
+
 def check_execution_scope(root, approval, target):
     backend_dir = root / os.environ.get("TF_DATA_DIR", ".terraform")
     backend = json.loads((backend_dir / "terraform.tfstate").read_text())["backend"]
     config = backend["config"]
+    if target["slot"] == "S1":
+        check_s1_backend(config, approval)
+    else:
+        require(config["use_cli"] is True, "expected CLI backend")
     require(
         backend["type"] == "azurerm"
         and config["use_azuread_auth"] is True
-        and config["use_cli"] is True
         and config.get("access_key") is None
         and config.get("sas_token") is None
         and config["tenant_id"].lower() == target["tenant_id"]
@@ -673,6 +712,11 @@ def check_execution_scope(root, approval, target):
     account = json.loads(
         subprocess.check_output(["az", "account", "show", "-o", "json"])
     )
+    if target["slot"] == "S1":
+        require(account["user"]["type"] == "servicePrincipal"
+                and account["user"]["name"].lower() == approval["provider_client_id"]
+                and approval["provider_client_id"] != approval["state_client_id"],
+                "unexpected S1 provider identity")
     require(
         account["id"].lower() == target["subscription_id"]
         and account["tenantId"].lower() == target["tenant_id"]
@@ -911,6 +955,8 @@ def main():
                 verify_saved_backend(saved, root, plan["terraform_version"])
             if not args.check or target["slot"] == "S1":
                 check_execution_scope(root, approval, target)
+            if target["slot"] == "S1":
+                check_s1_lineage(root, saved, approval)
             if not args.check:
                 command = [*tf, "apply", "-input=false", "-lock-timeout=0s", str(saved)]
                 if approval["operation"] != "maintenance":
