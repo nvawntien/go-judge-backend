@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { Header } from '@/components/Header';
 import { useTheme } from '@/components/ThemeProvider';
 import { Icon, Logo, Wordmark } from '@/components/ui';
 import { contestApi } from '@/features/contests/api';
@@ -9,6 +10,7 @@ import { contestDate, contestStateLabel } from '@/features/contests/presentation
 import type { Contest } from '@/features/contests/types';
 import { learningApi, type Roadmap } from '@/features/learning/api';
 import { SkillTree } from '@/features/learning/SkillTree';
+import { NotificationRuntimeProvider } from '@/features/notifications/runtime';
 import { TypedHeadline, WorkspaceDemo, usePointerLight } from './HeroEffects';
 import { illustrativeRoadmap } from './landingPreviewFixture';
 import styles from './Landing.module.css';
@@ -22,70 +24,36 @@ export function Landing() {
   const { resolved } = useTheme();
   const zone = resolved === 'dark' ? styles.night : styles.cream;
   return (
-    <div className={`${styles.page} ${zone}`} data-tone={resolved === 'dark' ? 'night' : 'light'}>
-      <a className={styles.skip} href="#landing-main">
-        Skip to content
-      </a>
-      <PublicNav zone={zone} />
-      <main id="landing-main">
-        <Hero zone={zone} />
-        <Pillars />
-        <WorkspaceStory />
-        <ArenaStory />
-        <FinalCall />
-      </main>
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
-          <span className={styles.footerBrand}>
-            <Logo size={20} /> <Wordmark fontSize={15} />
-          </span>
-          <nav aria-label="Footer">
-            <Link href="/library">Learn</Link>
-            <Link href="/problems">Practice</Link>
-            <Link href="/contests">Compete</Link>
-            <Link href="/discuss">Community</Link>
-            <Link href="/membership">Membership</Link>
-          </nav>
-          <small>© {new Date().getFullYear()} AstraCode</small>
-        </div>
-      </footer>
-    </div>
-  );
-}
-
-function PublicNav({ zone }: { zone: string }) {
-  const { resolved, toggle } = useTheme();
-  return (
-    <header className={`${styles.nav} ${zone}`}>
-      <div className={styles.navInner}>
-        <Link href="/" className={styles.brand} aria-label="AstraCode home">
-          <Logo size={24} />
-          <Wordmark fontSize={17} />
-        </Link>
-        <nav aria-label="Primary" className={styles.navLinks}>
-          <Link href="/library">Learn</Link>
-          <Link href="/problems">Practice</Link>
-          <Link href="/contests">Compete</Link>
-          <Link href="/discuss">Community</Link>
-        </nav>
-        <div className={styles.navActions}>
-          <button
-            type="button"
-            className="ac-icon-button"
-            onClick={toggle}
-            aria-label={resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          >
-            {resolved === 'dark' ? <Icon.Sun /> : <Icon.Moon />}
-          </button>
-          <Link href="/login" className={`ac-button ac-button-ghost ${styles.signIn}`}>
-            Sign in
-          </Link>
-          <Link href="/login?mode=register" className="ac-button ac-button-primary">
-            Get started
-          </Link>
-        </div>
+    <NotificationRuntimeProvider>
+      <div className={`${styles.page} ${zone}`} data-tone={resolved === 'dark' ? 'night' : 'light'}>
+        <a className={styles.skip} href="#landing-main">
+          Skip to content
+        </a>
+        <Header variant="public" />
+        <main id="landing-main">
+          <Hero zone={zone} />
+          <Pillars />
+          <WorkspaceStory />
+          <ArenaStory />
+          <FinalCall />
+        </main>
+        <footer className={styles.footer}>
+          <div className={styles.footerInner}>
+            <span className={styles.footerBrand}>
+              <Logo size={20} /> <Wordmark fontSize={15} />
+            </span>
+            <nav aria-label="Footer">
+              <Link href="/library">Learn</Link>
+              <Link href="/problems">Practice</Link>
+              <Link href="/contests">Compete</Link>
+              <Link href="/discuss">Community</Link>
+              <Link href="/membership">Membership</Link>
+            </nav>
+            <small>© {new Date().getFullYear()} AstraCode</small>
+          </div>
+        </footer>
       </div>
-    </header>
+    </NotificationRuntimeProvider>
   );
 }
 

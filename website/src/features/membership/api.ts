@@ -1,4 +1,4 @@
-import { apiRequest, authApi } from '@/lib/api';
+import { apiRequest, authApi, type CredentialScopeInvalidation } from '@/lib/api';
 
 export interface Receipt {
   id: string;
@@ -25,8 +25,18 @@ export interface CheckoutResult {
 }
 
 export const membershipApi = {
-  me: async (signal?: AbortSignal, expectedActorId?: string) => {
-    const result = await apiRequest<Membership>('/api/v1/me/membership', { signal });
+  me: async (
+    signal?: AbortSignal,
+    expectedActorId?: string,
+    scopeOptions?: {
+      credentialScope?: () => boolean;
+      credentialInvalidation?: CredentialScopeInvalidation;
+    },
+  ) => {
+    const result = await apiRequest<Membership>('/api/v1/me/membership', {
+      signal,
+      ...scopeOptions,
+    });
     if (expectedActorId && result.user_id !== expectedActorId)
       throw new Error('Session changed; reload membership');
     return result;

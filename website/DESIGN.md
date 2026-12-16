@@ -64,10 +64,24 @@ scores, rubric points, ranks, XP and counts.
   `secondary`, `ghost`, `danger`, `sm` with 90ms tactile press), `.ac-input` / `.ac-select`,
   `.ac-panel`, `.ac-data-frame`, `Card`, `EmptyState`, `ErrorState`, `SkeletonBar`,
   `CodePath`, and in-house 1.75-stroke `Icon.*` SVGs (no emoji iconography).
-- **Shells (`src/components/AppShell.tsx`, `src/components/admin/AdminShell.tsx`):**
-  `Public` (`src/features/home/Landing.tsx`), `Workspace` (`AppShell layout="workspace"` with
-  collapsible `src/components/shell/AppSidebar.tsx`), `Focused coding` (`AppShell layout="focus"`),
-  and `Management` (`AdminShell`).
+- **Shells (`src/components/AppShell.tsx`, `src/components/Header.tsx`, `src/components/admin/AdminShell.tsx`):**
+  - **Horizontal Learner & Public Navigation (`58px` sticky bar):** Used across Landing and all
+    ordinary learner-facing pages regardless of the signed-in user's role. Left brand (`Logo` +
+    `Wordmark`); click-operated primary dropdowns (`Learn`, `Practice`, `Compete`, `Community`)
+    with Coral active-group underlines and full keyboard navigation; right action cluster with
+    Global Search (`⌘K`), identical `36×36px` (`44×44px` mobile) Theme and Notification icon
+    buttons (unread count badge positioned absolutely so button geometry never shifts), and a
+    borderless, chevron-free clickable Profile trigger (`Avatar` + conditional gold/amber
+    `Premium` badge on `--milestone` / `--milestone-bg` shown strictly when authoritative
+    membership is active). Below `1024px`, a temporary accessible off-canvas navigation drawer
+    replaces the desktop dropdowns.
+  - **Focused Workspaces (`AppShell layout="focus"`, `48px` bar):** Compact focus header with
+    contextual back link and zero persistent vertical sidebar for Coding Workspace
+    (`/problems/[slug]`), Active Contest Arena (`/contests/[id]/problems/[problemId]`), and
+    System Design Studio (`/system-design`).
+  - **Management Console (`AdminShell` on `/admin/**` only):** Dedicated vertical operational
+    sidebar (`Overview`, `Authoring & Review`, `Operations`) with role-aware visibility and
+    `Back to AstraCode`.
 - **Astra Journey (`src/features/learning/JourneyViews.tsx`, `src/features/learning/FullSkillMap.tsx`):**
   Learning Library grouped across DSA, System Design and Beyond LeetCode tracks; 52-node /
   98-edge Full Skill Map and Guided Path; 740px Reading column with click-to-load YouTube
