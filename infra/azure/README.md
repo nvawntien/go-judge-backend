@@ -441,3 +441,37 @@ S2 normally operates only during an owner-approved session within **07:00–11:0
 Issue each authorized member a dedicated client certificate under the existing staging tester CA. Keep its private key and any password-protected browser-import bundle outside Git, workflow artifacts, chat and logs; deliver them through the owner's approved private channel, with the import password sent separately. The member imports the client identity into their browser/OS certificate store, opens `https://staging.astracode.app` during the active session, and selects that identity if prompted. Browser trust must validate the server chain and hostname; do not bypass certificate errors. mTLS grants only access to the staging edge: the member must separately sign in with their own approved application account and normal role. Do not distribute moderator or infrastructure credentials.
 
 For actual member acceptance, the designated member confirms browser HTTPS, signs in, opens the published synthetic problem, submits the deterministic fixture and observes the expected verdict. Record the session/run and outcome without account identifiers, passwords, certificate keys or submission secrets. An operator curl check or private smoke run does not substitute for that member observation. After acceptance, close admission, remove temporary member ingress through the reviewed plan, disable temporary flags and independently verify VM deallocation. Certificate or IP problems leave access closed until resolved.
+
+## S1 continuous production preparation
+
+Use the existing environment root in an isolated checkout. Resolve the approved
+tenant and subscription from live account metadata. Never select S4 by CLI
+default. Verify both storage accounts in the independent operations subscription.
+Supply a private target with slot `S1`, prefix beginning with `astras1`, its own
+tenant and subscription, and `state_container = "s1-tfstate"`. Supply the
+independently checked four-slot `approved_subscription_ids` map. Bind the
+AzureRM backend explicitly to S4, `astras4state/s1-tfstate/terraform.tfstate`,
+Entra CLI auth and the default workspace. Keep native locking. Do not migrate,
+copy, force-unlock or rebind an existing state.
+
+Use `operations.approved = "s1-continuous"`, dedicated emergency identity and
+budget contacts. The native schedules remain disabled. Leave deployment
+federation and SMTP off. Use the separate 10.71.0.0/24 VNet, without tester
+ranges. App ingress defaults closed. Public App TCP443 requires a separate
+launch decision and reviewed network plan. The initial reviewed-apply guard
+rejects changes to existing S1 resources and any drift. Only exact S1 runtime
+secret names may be assigned to the loader. Never include an issuer.
+
+Prepare the base with compute disabled. Register required resource providers
+and verify real quota, SKU eligibility, credit expiry and S4 scoped access
+before a live plan. Use `terraform plan -input=false -lock-timeout=5m
+-var-file="$PRIVATE_INPUTS" -out="$PROTECTED_PLAN"` with private paths outside
+the checkout. Review every resource, role, network boundary, retention setting
+and cost before authorizing the exact SHA-256 of the binary plan. Protect the
+plan and JSON as secrets. Prepare compute separately after base verification,
+with an approved fresh disk UUID, pinned OS version, dedicated SSH public key
+and a creation authorization for exactly the two S1 VM IDs. Preserve retained
+storage across failures. Stop new compute through the existing emergency pair
+procedure if necessary. Never destroy the data disk as rollback.
+
+Application releases use GitOps independently of this provisioning procedure.

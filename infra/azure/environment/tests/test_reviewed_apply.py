@@ -217,6 +217,24 @@ class ReviewedApply(unittest.TestCase):
         with self.assertRaisesRegex(Refused, "actual absent VMs"):
             self.cloud({"judge"}, set())
 
+    def test_production_create_and_isolation(self):
+        import json
+        self.provision("app", "judge")
+        self.approve("create")
+        self.plan, self.approval = json.loads(json.dumps(
+            [self.plan, self.approval]).replace("s2", "s1").replace("S2", "S1"))
+        self.approval["s4_subscription_id"] = "00000000-0000-4000-8000-000000000004"
+        self.plan["variables"]["approved_subscription_ids"] = {"value": {
+            "S1": self.target["subscription_id"], "S4": self.approval["s4_subscription_id"]}}
+        self.check()
+        self.plan["resource_drift"] = [{}]
+        with self.assertRaisesRegex(Refused, "drift-free"):
+            self.check()
+        self.plan["resource_drift"] = []
+        self.approval["s4_subscription_id"] = self.target["subscription_id"]
+        with self.assertRaisesRegex(Refused, "mapping mismatch"):
+            self.check()
+
     def test_initial_compute_refuses_other_resources_and_bad_schedule_fields(self):
         self.provision("app", "judge")
         self.approve("create")

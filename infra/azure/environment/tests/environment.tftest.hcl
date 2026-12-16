@@ -292,3 +292,142 @@ run "delivery_role_cannot_start_or_deallocate" {
     error_message = "Delivery is narrowly scoped, and the role assignment awaits separate activation."
   }
 }
+
+run "s1_continuous_pair" {
+  command = plan
+
+  variables {
+    approved_subscription_ids = merge(var.approved_subscription_ids, {
+      S1 = "00000000-0000-0000-0000-000000000001"
+      S4 = "00000000-0000-0000-0000-000000000004"
+    })
+    operations = merge(var.operations, { approved = "s1-continuous" })
+    target = merge(var.target, {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      slot            = "S1", state_container = "s1-tfstate", storage_prefix = "astras1mock"
+    })
+    network = { vnet_cidr = "10.71.0.0/24" }
+    compute = {
+      enabled        = true
+      app_data_uuid  = "00000000-0000-4000-8000-000000000001"
+      ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      os_image = {
+        publisher = "Canonical"
+        offer     = "ubuntu-24_04-lts"
+        sku       = "server"
+        version   = "24.04.1"
+      }
+      startup = {
+        approval_ref = "synthetic-approval"
+        target_vm_ids = [
+          "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/astra-s1/providers/Microsoft.Compute/virtualMachines/astra-s1-app",
+          "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/astra-s1/providers/Microsoft.Compute/virtualMachines/astra-s1-judge",
+        ]
+        expires_at = timeadd(timestamp(), "10m")
+      }
+    }
+  }
+
+  override_data {
+    target = data.azurerm_client_config.current
+    values = {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      tenant_id       = "00000000-0000-0000-0000-000000000010"
+    }
+  }
+
+  assert {
+    condition     = local.state_target.state_container == "s1-tfstate" && local.name == "astra-s1" && length(azurerm_user_assigned_identity.delivery) == 0 && alltrue([for r in azurerm_network_security_group.node["app"].security_rule : r.direction != "Inbound" || r.access != "Allow" || r.source_address_prefix != "0.0.0.0/0"])
+    error_message = "Production must be private before launch."
+  }
+  assert {
+    condition = (
+      toset(keys(azurerm_linux_virtual_machine.node)) == toset(["app", "judge"]) &&
+      azurerm_linux_virtual_machine.node["app"].size == "Standard_B4s_v2" &&
+      azurerm_linux_virtual_machine.node["judge"].size == "Standard_B2ls_v2" &&
+      length(azurerm_virtual_machine_data_disk_attachment.app) == 1 &&
+      length(azurerm_linux_virtual_machine.node["app"].identity) == 1 &&
+      length(azurerm_linux_virtual_machine.node["judge"].identity) == 0 &&
+      alltrue([for schedule in azurerm_dev_test_global_vm_shutdown_schedule.node :
+        !schedule.enabled && !one(schedule.notification_settings).enabled
+      ]) &&
+      alltrue([for vm in azurerm_linux_virtual_machine.node :
+        length(vm.boot_diagnostics) == 1 && one(vm.boot_diagnostics).storage_account_uri == null
+      ])
+    )
+    error_message = "An approved compute plan must provision the exact App/Judge pair and attach storage and runtime identities to App only."
+  }
+}
+
+run "reject_s1_state" {
+  command = plan
+  variables {
+    approved_subscription_ids = merge(var.approved_subscription_ids, {
+      S1 = "00000000-0000-0000-0000-000000000001"
+      S4 = "00000000-0000-0000-0000-000000000004"
+    })
+    operations = merge(var.operations, { approved = "s1-continuous" })
+    target = merge(var.target, {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      slot            = "S1", state_container = "s2-tfstate", storage_prefix = "astras1mock"
+    })
+    network = { vnet_cidr = "10.71.0.0/24" }
+  }
+  override_data {
+    target = data.azurerm_client_config.current
+    values = {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      tenant_id       = "00000000-0000-0000-0000-000000000010"
+    }
+  }
+
+  expect_failures = [var.target]
+}
+run "reject_s1_peer" {
+  command = plan
+  variables {
+    approved_subscription_ids = merge(var.approved_subscription_ids, {
+      S1 = "00000000-0000-0000-0000-000000000001"
+      S4 = "00000000-0000-0000-0000-000000000001"
+    })
+    operations = merge(var.operations, { approved = "s1-continuous" })
+    target = merge(var.target, {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      slot            = "S1", state_container = "s1-tfstate", storage_prefix = "astras1mock"
+    })
+    network = { vnet_cidr = "10.71.0.0/24" }
+  }
+  override_data {
+    target = data.azurerm_client_config.current
+    values = {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      tenant_id       = "00000000-0000-0000-0000-000000000010"
+    }
+  }
+
+  expect_failures = [var.approved_subscription_ids]
+}
+run "reject_s1_network" {
+  command = plan
+  variables {
+    approved_subscription_ids = merge(var.approved_subscription_ids, {
+      S1 = "00000000-0000-0000-0000-000000000001"
+      S4 = "00000000-0000-0000-0000-000000000004"
+    })
+    operations = merge(var.operations, { approved = "s1-continuous" })
+    target = merge(var.target, {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      slot            = "S1", state_container = "s1-tfstate", storage_prefix = "astras1mock"
+    })
+    network = { vnet_cidr = "10.72.0.0/24" }
+  }
+  override_data {
+    target = data.azurerm_client_config.current
+    values = {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      tenant_id       = "00000000-0000-0000-0000-000000000010"
+    }
+  }
+
+  expect_failures = [var.network]
+}

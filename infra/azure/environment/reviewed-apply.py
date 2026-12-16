@@ -1,4 +1,4 @@
-"""Execute a reviewed S2/S3 saved plan from the protected operator context."""
+"""Execute a reviewed S1/S2/S3 saved plan from the protected operator context."""
 
 import argparse
 from datetime import datetime, timedelta, timezone
@@ -70,7 +70,7 @@ def planned_schedules(plan):
 
 def check_schedule_plan(plan, schedules, changing_vms, *, recovering):
     ids = plan["planned_values"]["outputs"]["vm_ids"]["value"]
-    scheduled = plan["planned_values"]["outputs"]["plan_target"]["value"]["slot"] != "S2"
+    scheduled = plan["planned_values"]["outputs"]["plan_target"]["value"]["slot"] == "S3"
     settings = schedule_inputs(plan)
     region = plan["variables"]["target"]["value"]["location"]
     require(
@@ -519,18 +519,27 @@ def verify(plan, approval, plan_sha, now):
     require(
         plan_sha == approval["plan_sha256"]
         and target == approval["target"]
-        and slot in {"S2", "S3"}
+        and slot in {"S1", "S2", "S3"}
         and target["state_container"] == f"{slot.lower()}-tfstate"
         and target["state_key"] == "terraform.tfstate"
         and target["resource_group"] == f"astra-{slot.lower()}"
         and approval["approval_ref"].strip(),
-        "approval does not bind this plan and S2/S3 target",
+        "approval does not bind this plan and S1/S2/S3 target",
     )
     deadline = expires_at(approval["expires_at"])
     require(now < deadline, "reviewed plan approval expired")
     if "scope_sha256" in approval:
         require(approval["scope_sha256"] == scope_sha256(plan),
                 "fresh plan scope differs from the consolidated recovery approval")
+    if slot == "S1":
+        mapping = plan["variables"]["approved_subscription_ids"]["value"]
+        require(mapping["S4"].lower() == approval["s4_subscription_id"].lower()
+                and mapping["S1"].lower() == target["subscription_id"],
+                "production backend or workload mapping mismatch")
+        require(not plan.get("resource_drift") and all(
+            r["change"]["actions"] in (["create"], ["no-op"])
+            for r in plan["resource_changes"] if r["mode"] == "managed"
+        ), "first production provisioning requires a drift-free create-only plan")
     mode, role = classify(plan)
     require(
         (mode, role) == (approval["operation"], approval.get("role")),
@@ -563,7 +572,7 @@ def verify(plan, approval, plan_sha, now):
         )
         # Infrastructure creation/replacement still binds the reviewed plan.
         # Ordinary S2 Portal start/deallocate never uses this infrastructure tool.
-        if slot == "S2":
+        if slot in {"S1", "S2"}:
             return target, deadline
         schedule = plan["variables"]["operations"]["value"]
         day = now.astimezone(timezone.utc).date().isoformat()
@@ -595,6 +604,11 @@ def check_execution_scope(root, approval, target):
         and config.get("sas_token") is None
         and config["tenant_id"].lower() == target["tenant_id"]
         and config["storage_account_name"] == approval["backend_account"]
+        and (target["slot"] != "S1" or (
+            config["storage_account_name"] == "astras4state"
+            and config.get("subscription_id", "").lower() == approval["s4_subscription_id"].lower()
+            and approval["s4_subscription_id"].lower() != target["subscription_id"]
+        ))
         and config["container_name"] == target["state_container"]
         and config["key"] == target["state_key"]
         and subprocess.check_output(

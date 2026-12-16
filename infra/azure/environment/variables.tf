@@ -11,38 +11,45 @@ variable "target" {
 
   validation {
     condition = (
-      contains(["S2", "S3"], var.target.slot) &&
+      contains(["S1", "S2", "S3"], var.target.slot) &&
       lower(var.target.subscription_id) == lower(lookup(var.approved_subscription_ids, var.target.slot, "")) &&
       var.target.state_container == "${lower(var.target.slot)}-tfstate" &&
-      can(regex("^[a-z0-9]{4,14}$", var.target.storage_prefix))
+      can(regex("^[a-z0-9]{4,14}$", var.target.storage_prefix)) &&
+      (var.target.slot != "S1" || startswith(var.target.storage_prefix, "astras1"))
     )
-    error_message = "Use S2 or S3, the independently approved subscription for that slot, its matching S4 state container and a lowercase alphanumeric storage prefix of 4 through 14 characters."
+    error_message = "Use S1, S2 or S3, the independently approved subscription for that slot, its matching S4 state container and a lowercase alphanumeric storage prefix of 4 through 14 characters."
   }
 }
 
 variable "approved_subscription_ids" {
-  description = "The approved S2 and S3 subscription mapping, kept separate from the selected target."
+  description = "The approved slot mapping (include S1 and the independent S4 backend for production), kept separate from the selected target."
   type        = map(string)
 
   validation {
     condition = (
-      toset(keys(var.approved_subscription_ids)) == toset(["S2", "S3"]) &&
-      length(toset([for id in values(var.approved_subscription_ids) : lower(id)])) == 2
+      (toset(keys(var.approved_subscription_ids)) == toset(["S1", "S2", "S3", "S4"]) ||
+      (toset(keys(var.approved_subscription_ids)) == toset(["S2", "S3"]))) &&
+      alltrue([for id in values(var.approved_subscription_ids) : can(regex("^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$", lower(id)))]) &&
+      length(toset([for id in values(var.approved_subscription_ids) : lower(id)])) == length(var.approved_subscription_ids)
     )
-    error_message = "S2 and S3 must be mapped to different approved subscriptions."
+    error_message = "Each slot must be mapped to different approved subscriptions."
   }
 }
 
 variable "network" {
   description = "VNet address space and approved IPv4 sources for App HTTPS."
   type = object({
-    vnet_cidr       = string
-    tester_ipv4     = optional(set(string), [])
-    smtp_submission = optional(bool, false)
+    vnet_cidr        = string
+    tester_ipv4      = optional(set(string), [])
+    smtp_submission  = optional(bool, false)
+    production_https = optional(bool, false)
   })
 
   validation {
     condition = (
+      (var.target.slot == "S1" ? (
+        var.network.vnet_cidr == "10.71.0.0/24" && length(var.network.tester_ipv4) == 0 && !var.network.smtp_submission
+      ) : !var.network.production_https) &&
       can(cidrnetmask(var.network.vnet_cidr)) &&
       can(cidrsubnet(var.network.vnet_cidr, 3, 3)) &&
       try(tonumber(split("/", var.network.vnet_cidr)[1]) <= 24, false) &&
@@ -99,7 +106,10 @@ variable "operations" {
   })
 
   validation {
-    condition = var.target.slot == "S2" ? can(regex("^[^@ ]+@[^@ ]+$", var.operations.alert_email)) : try(
+    condition = var.target.slot == "S1" ? (
+      var.operations.approved == "s1-continuous" && !var.operations.deployment_active &&
+      var.operations.deployment_subject == null && can(regex("^[^@ ]+@[^@ ]+$", var.operations.alert_email))
+      ) : var.target.slot == "S2" ? can(regex("^[^@ ]+@[^@ ]+$", var.operations.alert_email)) : try(
       trimspace(var.operations.approved) != "" &&
       can(regex("^([01][0-9]|2[0-3])[0-5][0-9]$", var.operations.earliest_start)) &&
       can(regex("^([01][0-9]|2[0-3])[0-5][0-9]$", var.operations.shutdown)) &&
@@ -124,7 +134,8 @@ variable "runtime_secret_names" {
   default     = []
 
   validation {
-    condition     = alltrue([for name in var.runtime_secret_names : can(regex("^[A-Za-z0-9-]{1,127}$", name))])
+    condition = alltrue([for name in var.runtime_secret_names : can(regex("^[A-Za-z0-9-]{1,127}$", name)) &&
+    (var.target.slot != "S1" || (startswith(name, "s1-") && !startswith(name, "s1-issuer-")))])
     error_message = "Use exact Key Vault secret names without paths or versions."
   }
 }
