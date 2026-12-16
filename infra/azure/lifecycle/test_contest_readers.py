@@ -25,7 +25,7 @@ def encode():
 
 class ContestReaders(unittest.TestCase):
     def test_versioned_migration_paths(self):
-        for version in range(1, 7):
+        for version in range(1, 15):
             owners = profiles.owners(version)
             sql = {owner + "/00001_initial.sql": "" for owner in owners}
             files = {owner + suffix: "" for owner in owners
@@ -205,6 +205,14 @@ class ContestReaders(unittest.TestCase):
                                        root=root, observe=lambda _: None)
                 reader_capabilities.require_v13(root=root, role=role)
                 reader_capabilities.require_v12(root=root, role=role)
+
+                with self.assertRaises(RecoveryRequired):
+                    reader_capabilities.require_v14(root=root, role=role)
+                design = package.encode(SOURCE, lambda path: (ROOT / path).read_bytes(), format=13)
+                reader_install.install(design, package.sha(design), SOURCE, role,
+                                       root=root, observe=lambda _: None)
+                reader_capabilities.require_v14(root=root, role=role)
+                reader_capabilities.require_v13(root=root, role=role)
 
     def test_reference_requires_new_reader(self):
         def old_reader(path):

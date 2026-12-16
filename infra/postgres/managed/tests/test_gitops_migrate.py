@@ -485,6 +485,31 @@ class ScopedCoordinator(unittest.TestCase):
         self.operation["contract_version"] = 10
         self.package_fixture(dict(problem=14))
 
+    def test_design_upgrades_only_retained_owners(self):
+        self.reference_fixture()
+        self.operation["contract_version"] = 14
+        self.package_fixture(dict(problem=15, auth=8, notification=11, analytics=1, learning=4))
+        self.versions.update(notification=9, learning=3)
+        self.practice_states = iter(["ready"] * 8)
+        for owners, changed in ((("notification",), "notification"),
+                                (("problem", "submission", "learning"), "learning")):
+            self.events.clear()
+            self.invoke(owners)
+            self.assertEqual([e for e in self.events if e[0] == "goose"], [("goose", (changed,))])
+            self.events.clear()
+            self.invoke(owners)
+            self.assertFalse(any(e[0] == "goose" for e in self.events))
+
+    def test_design_refuses_legacy_and_synthetic_heads(self):
+        self.reference_fixture()
+        self.operation["contract_version"] = 14
+        self.package_fixture(dict(problem=15, auth=8, notification=11, analytics=1, learning=4))
+        for version in (8, 10, 12):
+            self.versions["notification"] = version
+            with self.assertRaises(GateError):
+                self.invoke(("notification",))
+        self.assertFalse(any(e[0] in ("goose", "quiesce") for e in self.events))
+
     def test_analytics_scope_and_retry(self):
         self.reference_fixture()
         self.operation["contract_version"] = 13

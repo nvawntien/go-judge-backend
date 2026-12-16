@@ -96,6 +96,11 @@ func TestDesignGradePostgres(t *testing.T) {
 	check(err)
 	defer db.Close()
 	check(postgres.VerifySchemaVersion(ctx, db, postgres.DesignSchemaVersion))
+	var mailAccess bool
+	check(db.QueryRow(ctx, "SELECT has_table_privilege(current_user,'public.premium_mail','SELECT,INSERT,UPDATE,DELETE,TRUNCATE') OR has_any_column_privilege(current_user,'public.premium_mail','SELECT,INSERT,UPDATE')").Scan(&mailAccess))
+	if mailAccess {
+		t.Fatal("managed Inbox must have no Premium mail access")
+	}
 	d, err := base.NewDesignDecoder(os.DirFS("/tmp/events"))
 	check(err)
 	c := NewModerationConsumer(d, postgres.NewCommunityStore(db), communityTime{})
