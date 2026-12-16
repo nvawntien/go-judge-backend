@@ -35,6 +35,23 @@ class RankingRoutes(unittest.TestCase):
                         self.assertEqual("envoy.filters.http.jwt_authn" in route.get("typed_per_filter_config", {}), bool(scope))
 
 
+class DesignRoutes(unittest.TestCase):
+    def test_studio_requires_explicit_selection_and_jwt(self):
+        build = runpy.run_path(str(ROOT / "envoy/generate.py"))["build"]
+        for enabled in (False, True):
+            config = build(learning=True, system_design=enabled)
+            chain = config["static_resources"]["listeners"][0]["filter_chains"][0]
+            hcm = chain["filters"][0]["typed_config"]
+            routes = {r.get("name"): r for r in hcm["route_config"]["virtual_hosts"][0]["routes"]}
+            for method in ("GET", "POST"):
+                name = method + " /api/v1/me/learning/designs"
+                self.assertEqual(name in routes, enabled)
+                if enabled:
+                    route = routes[name]
+                    self.assertEqual(route["route"]["cluster"], "learning-service")
+                    self.assertIn("envoy.filters.http.jwt_authn", route["typed_per_filter_config"])
+
+
 class LegacyRouteParity(unittest.TestCase):
     def test_original_krakend_routes_equal_generated_bootstraps(self):
         original = {}
