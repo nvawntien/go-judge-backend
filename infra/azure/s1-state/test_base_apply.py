@@ -54,4 +54,4 @@ class BaseApply(unittest.TestCase):
         workflow = Path(__file__).resolve().parents[3] / ".github/workflows/s1-state.yml"
         lines = workflow.read_text().splitlines()
         upload, = [i for i, line in enumerate(lines) if "uses: actions/upload-artifact@" in line]
-        self.assertEqual(lines[upload - 1].strip(), "if: inputs.plan_base")
+        self.assertEqual(lines[upload - 1].strip(), "if: inputs.plan_pair || inputs.plan_base")

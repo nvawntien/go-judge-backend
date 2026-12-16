@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import uuid
 
-from base_plan import SOURCE, digest, initialize, inventory, require, run, state_id
+from base_plan import checked, resume_inventory, SOURCE, digest, initialize, inventory, require, run, state_id
 
 
 def unpack(raw, expected, now):
@@ -22,7 +22,7 @@ def unpack(raw, expected, now):
 
 
 def check(plan, target, approval):
-    addresses = inventory(plan)
+    addresses = resume_inventory(plan, target) if approval.get("resume") else inventory(plan)
     require(len(addresses) == 28 and plan["complete"] and plan["applyable"] and not plan["errored"])
     require(plan["variables"]["target"]["value"]["slot"] == "S1")
     require(plan["variables"]["target"]["value"]["subscription_id"] == target)
@@ -60,12 +60,13 @@ def main():
         saved, receipt = private / "base.plan", private / "authorization.json"
         saved.write_bytes(plan)
         receipt.write_text(json.dumps(approval))
+        require(bool(before["resources"]) == bool(approval.get("resume")))
         expected = check(json.loads(run(tf, "show", "-json", saved, cwd=root)), target, approval)
         command = [runner / "guard/bin/python", "-IB", root / "reviewed-apply.py", saved, receipt]
         print("Verifying live lineage, backend and provider", flush=True)
         run(*command, "--check", cwd=root)
         print("Starting reviewed S1 base apply", flush=True)
-        subprocess.run(command, cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        checked(subprocess.run(command, cwd=root, capture_output=True))
         after = json.loads(run(tf, "state", "pull", cwd=root))
         require(after["lineage"] == before["lineage"] and after["serial"] > before["serial"])
         require(sorted(run(tf, "state", "list", cwd=root).decode().splitlines()) ==
