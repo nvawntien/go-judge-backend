@@ -49,6 +49,17 @@ def retained(target):
             VAULT: scope + "/Microsoft.KeyVault/vaults/astras1-vault"}
 
 
+def verify_refresh(plan, target):
+    require(plan["terraform_version"] == "1.13.5" and plan["complete"] and not plan["errored"])
+    require(not plan.get("resource_changes") and not plan.get("deferred_changes"))
+    require(plan["planned_values"]["outputs"]["plan_target"]["value"] == target)
+    for row in plan.get("resource_drift", []):
+        change = row["change"]
+        require(row["mode"] == "managed" and change["actions"] == ["update"])
+        require(change["before"]["id"] == change["after"]["id"])
+    require(all(c["actions"] == ["no-op"] for c in plan.get("output_changes", {}).values()))
+
+
 def resume_inventory(plan, target):
     require(not plan.get("resource_drift") and plan["complete"] and not plan["errored"])
     rows = [r for r in plan["resource_changes"] if r["mode"] == "managed"]
@@ -220,15 +231,27 @@ def main():
                     print("Planning existing resource import", addr, flush=True)
                     with (root / "retained.tf").open("a") as output:
                         output.write(f'import {{\n  to = {addr}\n  id = "{resource}"\n}}\n')
-        run(tf, "plan", "-input=false", "-lock-timeout=60s", f"-var-file={inputs}", f"-out={saved}", cwd=root)
+        options = ["-input=false", "-lock-timeout=60s", f"-var-file={inputs}", f"-out={saved}"]
+        run(tf, "plan", *options, cwd=root)
         plan = json.loads(run(tf, "show", "-json", saved, cwd=root))
         if resume:
-            for row in plan["resource_changes"]:
-                if row["change"]["actions"] != ["no-op"] or row["change"].get("importing"):
-                    print("Change", row["type"], row["change"]["actions"], flush=True)
-            print("Drift count", len(plan.get("resource_drift", [])), flush=True)
-            resume_inventory(plan, target)
-            resources = [r for r in plan["resource_changes"] if r["change"]["actions"] == ["create"]]
+            zone, = [r for r in plan["resource_changes"] if r["address"] == ZONE]
+            replacement = zone["change"]["actions"] == ["delete", "create"]
+            if replacement:
+                require(zone.get("action_reason") == "replace_because_tainted")
+                require(zone["change"]["before"]["id"].lower() == retained(target)[ZONE].lower())
+                print("Confirmed tainted S1 private DNS zone", flush=True)
+            if replacement or plan.get("resource_drift"):
+                # Never hand off a replacement. Send the native refresh-only
+                # binary for exact review with the same encrypted transport.
+                run(tf, "plan", "-refresh-only", *options, cwd=root)
+                plan = json.loads(run(tf, "show", "-json", saved, cwd=root))
+                print("Refresh only, drift count", len(plan.get("resource_drift", [])), flush=True)
+                verify_refresh(plan, before["outputs"]["plan_target"]["value"])
+                resources = []
+            else:
+                resume_inventory(plan, target)
+                resources = [r for r in plan["resource_changes"] if r["change"]["actions"] == ["create"]]
         else:
             resources = (pair_inventory if pair else inventory)(plan)
         with ZipFile(saved) as archive:

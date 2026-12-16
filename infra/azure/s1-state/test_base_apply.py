@@ -55,3 +55,29 @@ class BaseApply(unittest.TestCase):
         lines = workflow.read_text().splitlines()
         upload, = [i for i, line in enumerate(lines) if "uses: actions/upload-artifact@" in line]
         self.assertEqual(lines[upload - 1].strip(), "if: inputs.plan_pair || inputs.plan_base")
+
+    def test_zone_must_be_tainted_and_match_live_resource(self):
+        rid = app.retained("sub")[app.ZONE]
+        instance = dict(index_key="vault", status="tainted", attributes=dict(id=rid))
+        state = dict(resources=[dict(mode="managed", name="service", type="azurerm_private_dns_zone",
+                                     instances=[instance])])
+        live = dict(id=rid, provisioningState="Succeeded", location="global",
+                    numberOfRecordSets=1, numberOfVirtualNetworkLinks=0)
+        app.check_zone(state, "sub", live)
+        for delta in [dict(id="other"), dict(numberOfRecordSets=2), dict(numberOfVirtualNetworkLinks=1),
+                      dict(provisioningState="Failed")]:
+            with self.assertRaises(ValueError):
+                app.check_zone(state, "sub", live | delta)
+        del instance["status"]
+        with self.assertRaises(ValueError):
+            app.check_zone(state, "sub", live)
+
+    def test_refresh_rejects_writes_and_resource_loss(self):
+        target = dict(slot="S1")
+        plan = dict(terraform_version="1.13.5", complete=True, errored=False,
+                    planned_values=dict(outputs=dict(plan_target=dict(value=target))))
+        app.verify_refresh(plan, target)
+        with self.assertRaises(ValueError):
+            app.verify_refresh(plan | dict(resource_changes=[dict(change=dict(actions=["create"]))]), target)
+        with self.assertRaises(ValueError):
+            app.verify_refresh(plan | dict(resource_drift=[dict(mode="managed", change=dict(actions=["delete"]))]), target)
