@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import subprocess
 import tempfile
@@ -60,7 +61,45 @@ def encrypt(saved, recipient, output):
         "-keyopt", "rsa_oaep_md:sha256")
 
 
-def initialize(private, root, tf, tenant, client, sub, target, reader):
+PAIR = "f43e2429e899cead4d126eb207b5d3b057bcec238dea6484d9bf55c5c58364e2"
+
+
+def pair_inputs(raw, tenant, sub, target):
+    require(digest(raw) == PAIR)
+    data = json.loads(raw)
+    require(data["target"]["tenant_id"] == tenant and data["target"]["subscription_id"] == target)
+    ids = data["approved_subscription_ids"]
+    require(ids["S1"] == target and ids["S4"] == sub and target != sub)
+    require(data["target"]["slot"] == "S1" and not data["network"]["production_https"])
+    require(data["compute"]["enabled"] and "startup" not in data["compute"])
+    expiry = datetime.now(timezone.utc) + timedelta(minutes=29)
+    data["compute"]["startup"] = dict(
+        approval_ref="owner-private-s1-initial-pair",
+        expires_at=expiry.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        target_vm_ids=[f"/subscriptions/{target}/resourceGroups/astra-s1/providers/Microsoft.Compute/virtualMachines/astra-s1-{n}"
+                       for n in ("app", "judge")])
+    return json.dumps(data).encode()
+
+
+def pair_inventory(plan):
+    require(plan["terraform_version"] == "1.13.5" and plan["complete"] and plan["applyable"]
+            and not plan.get("resource_drift") and not plan["errored"])
+    created = {'azurerm_virtual_machine_data_disk_attachment.app[0]'}
+    for node in ("app", "judge"):
+        created.add(f'azurerm_linux_virtual_machine.node["{node}"]')
+        created.add(f'azurerm_dev_test_global_vm_shutdown_schedule.node["{node}"]')
+    changed = {}
+    for item in plan["resource_changes"]:
+        if item["mode"] != "managed" or item["change"]["actions"] == ["no-op"]:
+            continue
+        changed[item["address"]] = item["change"]["actions"]
+        if item["address"] == "terraform_data.compute_admission":
+            require(item["change"]["before"]["input"] is False and item["change"]["after"]["input"] is True)
+    require(changed == ({k: ["create"] for k in created} | {"terraform_data.compute_admission": ["update"]}))
+    return sorted(created)
+
+
+def initialize(private, root, tf, tenant, client, sub, target, reader, pair=False):
     os.environ.update(AZURE_CONFIG_DIR=str(private / "az"), AZURE_CORE_COLLECT_TELEMETRY="false",
                       AZURE_LOGGING_ENABLE_LOG_FILE="false")
     # Pass the assertion through stdin, never as a process argument.
@@ -75,13 +114,20 @@ sys.exit(get_default_cli().invoke(["login", "--service-principal", "--username",
     account = json.loads(run("az", "account", "show", "-o", "json"))
     require(account["id"] == target and account["tenantId"] == tenant and account["state"] == "Enabled"
             and account["user"]["type"] == "servicePrincipal" and account["user"]["name"].lower() == reader)
-    require(json.loads(run("az", "group", "list", "--query", "[].name", "-o", "json"))
-            == ["astra-s1-plan-identity"])
+    expected = ["astra-s1-plan-identity"]
+    if pair:
+        expected.extend(["astra-s1", "astra-s1-ops"])
+    require(sorted(json.loads(run("az", "group", "list", "--query", "[].name", "-o", "json"))) == sorted(expected))
     config = backend(tenant, client, sub)
     run(tf, "init", "-input=false", "-lockfile=readonly",
         *[f"-backend-config={k}={v}" for k, v in config.items()], cwd=root)
     before = json.loads(run(tf, "state", "pull", cwd=root))
-    require(not before["resources"] and not before["outputs"])
+    if pair:
+        require(before["outputs"]["plan_target"]["value"]["subscription_id"] == target)
+        require(before["outputs"]["plan_target"]["value"]["slot"] == "S1")
+        require(not any(r["type"] == "azurerm_linux_virtual_machine" for r in before["resources"]))
+    else:
+        require(not before["resources"] and not before["outputs"])
     return before
 
 
@@ -94,26 +140,31 @@ def main():
     client, tenant, sub, target, reader = [str(uuid.UUID(os.environ[key])) for key in
         ("STATE_CLIENT", "STATE_TENANT", "STATE_SUBSCRIPTION", "TARGET_SUBSCRIPTION", "READER_CLIENT")]
     require(client != reader)
-    validate(raw, tenant, sub, target)
+    require(os.environ["PLAN_PAIR"] in ("true", "false"))
+    pair = os.environ["PLAN_PAIR"] == "true"
+    if pair:
+        raw = pair_inputs(raw, tenant, sub, target)
+    else:
+        validate(raw, tenant, sub, target)
     root = Path("platform/infra/azure/environment").resolve()
     require(run("git", "rev-parse", "HEAD", cwd=root).decode().strip() == SOURCE)
     runner = Path(os.environ["RUNNER_TEMP"])
     tf = runner / "terraform"
     with tempfile.TemporaryDirectory(dir="/dev/shm") as temp:
         private = Path(temp)
-        before = initialize(private, root, tf, tenant, client, sub, target, reader)
+        before = initialize(private, root, tf, tenant, client, sub, target, reader, pair)
         identity = state_id(before)
         inputs, saved, cert = private / "base.tfvars.json", private / "base.plan", private / "recipient.pem"
         inputs.write_bytes(raw)
         cert.write_bytes(pem)
         run(tf, "plan", "-input=false", "-lock-timeout=60s", f"-var-file={inputs}", f"-out={saved}", cwd=root)
-        resources = inventory(json.loads(run(tf, "show", "-json", saved, cwd=root)))
+        resources = (pair_inventory if pair else inventory)(json.loads(run(tf, "show", "-json", saved, cwd=root)))
         with ZipFile(saved) as archive:
             require(state_id(json.loads(archive.read("tfstate"))) == identity)
         require(json.loads(run(tf, "state", "pull", cwd=root)) == before)
         output = runner / "s1-base.cms"
         encrypt(saved, cert, output)
-        print("S1 base creates", len(resources), "plan SHA256", digest(saved.read_bytes()))
+        print("S1 pair creates" if pair else "S1 base creates", len(resources), "plan SHA256", digest(saved.read_bytes()))
         print("Source", SOURCE, "encrypted artifact SHA256", digest(output.read_bytes()))
 
 

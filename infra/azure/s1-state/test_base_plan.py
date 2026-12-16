@@ -72,3 +72,25 @@ class BasePlan(unittest.TestCase):
             out.write_bytes(content)
             with self.assertRaises(subprocess.CalledProcessError):
                 plan.run(*args)
+
+
+class PairPlan(unittest.TestCase):
+    def test_only_pair_admission_and_creations(self):
+        def create(name):
+            return dict(mode="managed", address=name, change=dict(actions=["create"]))
+
+        resources = [create("azurerm_virtual_machine_data_disk_attachment.app[0]")]
+        for role in ("app", "judge"):
+            resources += [create(f'azurerm_linux_virtual_machine.node["{role}"]'),
+                          create(f'azurerm_dev_test_global_vm_shutdown_schedule.node["{role}"]')]
+        resources.append(dict(mode="managed", address="terraform_data.compute_admission",
+                              change=dict(actions=["update"], before=dict(input=False), after=dict(input=True))))
+        data = dict(terraform_version="1.13.5", complete=True, applyable=True, errored=False, resource_changes=resources)
+        self.assertEqual(len(plan.pair_inventory(data)), 5)
+        for bad in (resources[1:], resources + [create("extra")], resources[:-1]):
+            with self.assertRaises(ValueError):
+                plan.pair_inventory(data | dict(resource_changes=bad))
+        with self.assertRaises(ValueError):
+            plan.pair_inventory(data | dict(resource_drift=[{}]))
+        with self.assertRaises(ValueError):
+            plan.pair_inputs(b"{}", "tenant", "s4", "s1")

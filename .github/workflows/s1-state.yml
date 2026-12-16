@@ -6,6 +6,11 @@ on:
         type: string
         required: false
         description: Exact saved base plan SHA256. Requires the matching protected one-time authorization.
+      plan_pair:
+        type: boolean
+        required: true
+        default: false
+        description: Plan the initial private App and Judge pair only. Never applies.
       plan_base:
         type: boolean
         required: true
@@ -31,7 +36,7 @@ jobs:
       id-token: write
     steps:
       - name: Reject combined operations
-        if: (inputs.plan_base && inputs.initialize_empty) || (inputs.apply_base_sha256 != '' && (inputs.plan_base || inputs.initialize_empty))
+        if: (inputs.plan_pair && (inputs.plan_base || inputs.initialize_empty || inputs.apply_base_sha256 != '')) || (inputs.plan_base && inputs.initialize_empty) || (inputs.apply_base_sha256 != '' && (inputs.plan_base || inputs.initialize_empty))
         run: exit 1
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -52,7 +57,7 @@ jobs:
           TARGET_SUBSCRIPTION: ${{ vars.S1_SUBSCRIPTION_ID }}
         run: python3 -IB infra/azure/s1-state/verify.py
       - name: Fetch reviewed S1 infrastructure only
-        if: inputs.plan_base || inputs.apply_base_sha256 != ''
+        if: inputs.plan_pair || inputs.plan_base || inputs.apply_base_sha256 != ''
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: 7b34242caf604fae1fab2de2b52901e75a93b452
@@ -76,18 +81,19 @@ jobs:
           BASE_DIGEST: ${{ inputs.apply_base_sha256 }}
         run: python3 -B infra/azure/s1-state/base_apply.py
       - name: Plan through the separate S1 Reader
-        if: inputs.plan_base
+        if: inputs.plan_pair || inputs.plan_base
         env:
           STATE_CLIENT: ${{ vars.S1_STATE_CLIENT_ID }}
           STATE_TENANT: ${{ vars.S4_TENANT_ID }}
           STATE_SUBSCRIPTION: ${{ vars.S4_SUBSCRIPTION_ID }}
           TARGET_SUBSCRIPTION: ${{ vars.S1_SUBSCRIPTION_ID }}
           READER_CLIENT: ${{ vars.S1_PLAN_CLIENT_ID }}
+          PLAN_PAIR: ${{ inputs.plan_pair }}
           BASE_INPUTS: ${{ secrets.S1_BASE_INPUTS }}
           PLAN_RECIPIENT: ${{ vars.S1_PLAN_RECIPIENT }}
         run: python3 -B infra/azure/s1-state/base_plan.py
       - name: Retain ciphertext only
-        if: inputs.plan_base
+        if: inputs.plan_pair || inputs.plan_base
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: s1-base-${{ github.run_id }}
