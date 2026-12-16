@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Select } from '@/components/primitives';
 import { Icon } from '@/components/ui';
 import type { LearningNode, Roadmap } from './api';
 import { getUnitForNodeId, resolveKnowledgeUnits } from './curriculumUnits';
@@ -175,12 +176,19 @@ export function FullSkillMap({
           />
         </div>
 
-        <select
-          className={`ac-select ${styles.unitSelect}`}
-          aria-label="Jump to knowledge group"
+        <Select
+          className={styles.unitSelect}
+          ariaLabel="Jump to knowledge group"
           value={unitId}
-          onChange={(e) => {
-            const nextId = e.target.value;
+          minMenuWidth={260}
+          options={[
+            { value: '', label: `All knowledge groups (${units.length})` },
+            ...units.map((u) => ({
+              value: u.id,
+              label: `${String(u.number).padStart(2, '0')} · ${u.title} (${u.nodes.length})`,
+            })),
+          ]}
+          onChange={(nextId) => {
             setUnitId(nextId);
             const targetUnit = units.find((u) => u.id === nextId);
             const firstNode = targetUnit?.nodes[0];
@@ -190,14 +198,7 @@ export function FullSkillMap({
               setSelectedId(firstNode.id);
             }
           }}
-        >
-          <option value="">All knowledge groups ({units.length})</option>
-          {units.map((u) => (
-            <option key={u.id} value={u.id}>
-              {String(u.number).padStart(2, '0')} · {u.title} ({u.nodes.length})
-            </option>
-          ))}
-        </select>
+        />
 
         {roadmap.next && (
           <button

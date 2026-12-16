@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { RichText } from '@/components/RichText';
+import { Select } from '@/components/primitives';
 import type { DefinitionNode } from './validation';
 import styles from './StaffLearning.module.css';
 
@@ -98,25 +99,28 @@ export function NodeEditor({
         </p>
         {node.practice.map((p, i) => (
           <div key={i} className={styles.grid}>
-            <label>
-              Practice kind {i + 1}
-              <select
-                className="ac-input"
+            <div>
+              <span style={{ display: 'block', marginBottom: 6, color: 'var(--text2)', fontSize: 12.5, fontWeight: 560 }}>
+                Practice kind {i + 1}
+              </span>
+              <Select
+                ariaLabel={`Practice kind ${i + 1}`}
                 value={p.kind}
-                onChange={(e) =>
+                options={[
+                  { value: 'problem', label: 'Problem' },
+                  { value: 'quiz', label: 'Quiz' },
+                  { value: 'design', label: 'Design' },
+                ]}
+                onChange={(nextKind) =>
                   onChange({
                     ...node,
                     practice: node.practice.map((v, j) =>
-                      j === i ? { ...v, kind: e.target.value as 'problem' | 'quiz' | 'design' } : v,
+                      j === i ? { ...v, kind: nextKind } : v,
                     ),
                   })
                 }
-              >
-                <option value="problem">Problem</option>
-                <option value="quiz">Quiz</option>
-                <option value="design">Design</option>
-              </select>
-            </label>
+              />
+            </div>
             <label>
               Practice ID {i + 1}
               <input

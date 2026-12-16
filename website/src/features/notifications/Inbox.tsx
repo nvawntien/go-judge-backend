@@ -35,12 +35,21 @@ export function InboxView({
   const { state } = inbox;
   const titleId = useId();
   const title = useRef<HTMLHeadingElement>(null);
+  const [filterView, setFilterView] = useState<'all' | 'unread'>('all');
   const [paginationRequest, setPaginationRequest] = useState<{ scope: object | null } | null>(null);
   const loadingMore = paginationRequest !== null && paginationRequest.scope === state.scopeKey;
   const canLoadMore = state.page < state.totalPages;
   const errorKind = state.streamStatus === 'unauthorized' ? 'unauthorized' : state.error?.kind;
   const expired = errorKind === 'unauthorized';
   const showItems = state.items.length > 0 && !expired;
+  const visibleItems =
+    filterView === 'unread' ? state.items.filter((item) => item.read_at === null) : state.items;
+  const canMarkAll =
+    Boolean(inbox.markAllRead) &&
+    !expired &&
+    state.unreadCount !== null &&
+    state.unreadCount > 0 &&
+    !state.markAllPending;
   const refresh = () => void inbox.refresh();
   const retry = () => {
     title.current?.focus();
@@ -72,6 +81,18 @@ export function InboxView({
           </p>
         </div>
         <div className={styles.actions}>
+          {inbox.markAllRead && !expired && (state.unreadCount ?? 0) > 0 && (
+            <button
+              type="button"
+              className={styles.markAllBtn}
+              onClick={() => void inbox.markAllRead?.()}
+              disabled={!canMarkAll}
+              aria-busy={state.markAllPending || undefined}
+            >
+              <CheckIcon size={14} />
+              <span>{state.markAllPending ? 'Marking all…' : 'Mark all as read'}</span>
+            </button>
+          )}
           <button
             type="button"
             className={styles.iconButton}
@@ -95,6 +116,32 @@ export function InboxView({
           )}
         </div>
       </header>
+
+      {!expired && (showItems || filterView === 'unread') && (
+        <div className={styles.filterBar}>
+          <div className={styles.filterTabs} role="group" aria-label="Filter notifications">
+            <button
+              type="button"
+              aria-pressed={filterView === 'all'}
+              onClick={() => setFilterView('all')}
+              className={`${styles.filterTab}${filterView === 'all' ? ` ${styles.filterTabActive}` : ''}`}
+            >
+              All
+            </button>
+            <button
+              type="button"
+              aria-pressed={filterView === 'unread'}
+              onClick={() => setFilterView('unread')}
+              className={`${styles.filterTab}${filterView === 'unread' ? ` ${styles.filterTabActive}` : ''}`}
+            >
+              Unread
+              {state.unreadCount !== null && state.unreadCount > 0 && (
+                <span className={styles.filterCount}>{state.unreadCount}</span>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div
         className={styles.body}
@@ -143,9 +190,23 @@ export function InboxView({
             Notifications changed while loading. Refresh to sync the latest version.
           </p>
         )}
-        {showItems && (
+        {state.markAllNotice && !expired && (
+          <p className={styles.conflict} role="alert">
+            {state.markAllNotice}
+          </p>
+        )}
+        {showItems && visibleItems.length === 0 && filterView === 'unread' && (
+          <div className={styles.feedback} role="status">
+            <span className={styles.emptyIcon}>
+              <CheckIcon size={20} />
+            </span>
+            <h3>All loaded notifications are read</h3>
+            <p>Switch back to All or load older pages if needed.</p>
+          </div>
+        )}
+        {showItems && visibleItems.length > 0 && (
           <ul className={styles.list} aria-label="Notification list" aria-busy={loadingMore}>
-            {state.items.map((notification) => (
+            {visibleItems.map((notification) => (
               <NotificationItem
                 key={notification.id}
                 notification={notification}
@@ -157,17 +218,29 @@ export function InboxView({
             ))}
           </ul>
         )}
-        {showItems && canLoadMore && (
+        {showItems && (canLoadMore || onDismiss) && (
           <div className={styles.footer}>
-            <button
-              type="button"
-              className={`ac-button ac-button-secondary ${styles.actionButton}`}
-              disabled={loadingMore}
-              onClick={() => void loadMore()}
-              aria-busy={loadingMore}
-            >
-              {loadingMore ? 'Loading more…' : 'Load more'}
-            </button>
+            {canLoadMore && (
+              <button
+                type="button"
+                className={`ac-button ac-button-secondary ${styles.actionButton}`}
+                disabled={loadingMore}
+                onClick={() => void loadMore()}
+                aria-busy={loadingMore}
+              >
+                {loadingMore ? 'Loading more…' : 'Load more'}
+              </button>
+            )}
+            {onDismiss && (
+              <Link
+                href="/notifications"
+                prefetch={false}
+                onNavigate={onDismiss}
+                className={styles.footerViewAll}
+              >
+                View all notifications
+              </Link>
+            )}
           </div>
         )}
       </div>
@@ -290,7 +363,14 @@ function NotificationItem({
             {relativeDate || fullDate}
           </time>
           {href && (
-            <Link href={href} prefetch={false} onNavigate={onDismiss}>
+            <Link
+              href={href}
+              prefetch={false}
+              onClick={() => {
+                if (unread && !pending) void onMarkRead(notification.id);
+              }}
+              onNavigate={onDismiss}
+            >
               {notification.kind === 'contest_starting_soon'
                 ? 'View contest'
                 : notification.kind === 'design_graded'

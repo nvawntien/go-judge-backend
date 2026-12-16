@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { AppShell, PageHeading } from '@/components/AppShell';
 import { useAuth } from '@/components/AuthProvider';
+import { Select } from '@/components/primitives';
 import { SubmissionDetail } from '@/components/submission/SubmissionDetail';
 import { EmptyState, ErrorState, Icon, SkeletonBar } from '@/components/ui';
 import { ApiError, NetworkError, submissionApi } from '@/lib/api';
@@ -112,37 +113,29 @@ function SubmissionHistory({ accountId, role }: { accountId: string; role: Role 
         subtitle="Review your submission history"
         actions={
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <select
+            <Select
+              ariaLabel="Filter by status"
               value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as SubmissionStatus | '');
+              options={STATUS_FILTERS}
+              minMenuWidth={200}
+              onChange={(next) => {
+                setStatus(next);
                 setPage(1);
               }}
-              aria-label="Filter by status"
-              style={filterStyle}
-            >
-              {STATUS_FILTERS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <select
+            />
+            <Select
+              ariaLabel="Filter by language"
               value={language}
-              onChange={(event) => {
-                setLanguage(event.target.value as LanguageCode | '');
+              options={[
+                { value: '', label: 'Language: All' },
+                ...LANGUAGES.map((item) => ({ value: item.code, label: item.label })),
+              ]}
+              minMenuWidth={168}
+              onChange={(next) => {
+                setLanguage(next as LanguageCode | '');
                 setPage(1);
               }}
-              aria-label="Filter by language"
-              style={filterStyle}
-            >
-              <option value="">Language: All</option>
-              {LANGUAGES.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         }
       />
@@ -488,17 +481,6 @@ function SubmissionHistory({ accountId, role }: { accountId: string; role: Role 
     </>
   );
 }
-
-const filterStyle: React.CSSProperties = {
-  height: 34,
-  borderRadius: 8,
-  border: '1px solid var(--border)',
-  background: 'var(--surface)',
-  padding: '0 8px',
-  fontSize: 12.5,
-  color: 'var(--text)',
-  cursor: 'pointer',
-};
 
 const pagerStyle: React.CSSProperties = {
   height: 32,

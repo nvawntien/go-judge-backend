@@ -56,6 +56,7 @@ func (v ContestView) State() string {
 
 type ReadStore interface {
 	List(context.Context, int, int) ([]ContestView, int64, error)
+	ListAdmin(context.Context, int, int) ([]ContestView, int64, error)
 	Detail(context.Context, string, bool) (ContestView, error)
 }
 
@@ -76,6 +77,16 @@ func (q *Queries) List(ctx context.Context, page, size int) ([]ContestView, int6
 		return nil, 0, ErrInvalid
 	}
 	rows, total, err := q.read.List(ctx, page, size)
+	for i := range rows {
+		rows[i].SubmissionAvailable = q.available(rows[i])
+	}
+	return rows, total, err
+}
+func (q *Queries) ListAdmin(ctx context.Context, page, size int) ([]ContestView, int64, error) {
+	if page < 1 || page > 1000000 || size < 1 || size > 100 {
+		return nil, 0, ErrInvalid
+	}
+	rows, total, err := q.read.ListAdmin(ctx, page, size)
 	for i := range rows {
 		rows[i].SubmissionAvailable = q.available(rows[i])
 	}

@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Card, ErrorState, SkeletonBar } from '@/components/ui';
-import { API_BASE_URL } from '@/lib/api';
-import { LANGUAGES, avatarUrl, formatDate, initials, languageLabel } from '@/lib/format';
+import { Avatar, Card, ErrorState, SkeletonBar } from '@/components/ui';
+import { LANGUAGES, formatDate, languageLabel } from '@/lib/format';
 import type { MyProfileStats, ProfileStatsActivity } from '@/lib/types';
 import { DifficultyBreakdown, SolvedProgress, type DifficultyProgress } from './SolvedProgress';
 
@@ -32,7 +31,6 @@ export function ProfileHero({
   actions?: ReactNode;
 }) {
   const displayName = profile.full_name || profile.username;
-  const avatar = avatarUrl(profile.avatar_url, API_BASE_URL);
   const details = [
     profile.country ? { label: 'Country', value: profile.country } : null,
     profile.school ? { label: 'School', value: profile.school } : null,
@@ -46,14 +44,15 @@ export function ProfileHero({
 
   return (
     <section className="ac-profile-hero" aria-label={`${displayName}'s profile`}>
-      {avatar ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="ac-profile-avatar" src={avatar} alt={`${displayName}'s avatar`} width={84} height={84} />
-      ) : (
-        <span className="ac-profile-avatar ac-profile-avatar-fallback" aria-label={`${displayName}'s avatar`} role="img">
-          {initials(displayName)}
-        </span>
-      )}
+      <Avatar
+        src={profile.avatar_url}
+        name={profile.full_name}
+        username={profile.username}
+        size={76}
+        ring="accent"
+        alt={`${displayName}'s avatar`}
+        className="ac-profile-avatar"
+      />
 
       <div className="ac-profile-identity">
         {eyebrow && <span className="ac-profile-eyebrow">{eyebrow}</span>}

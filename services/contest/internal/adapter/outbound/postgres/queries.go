@@ -49,6 +49,38 @@ func (s *Store) List(ctx context.Context, page, size int) ([]application.Contest
 	return result, total, nil
 }
 
+func (s *Store) ListAdmin(ctx context.Context, page, size int) ([]application.ContestView, int64, error) {
+	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true, Isolation: sql.LevelRepeatableRead})
+	if err != nil {
+		return nil, 0, application.ErrUnavailable
+	}
+	defer tx.Rollback()
+	var total int64
+	if err := tx.QueryRowContext(ctx, `SELECT count(*)`+viewFrom).Scan(&total); err != nil {
+		return nil, 0, application.ErrUnavailable
+	}
+	rows, err := tx.QueryContext(ctx, `SELECT `+viewColumns+viewFrom+`ORDER BY COALESCE((s.body->>'StartsAt')::timestamptz,(m.body->'Draft'->>'StartsAt')::timestamptz) DESC,c.id LIMIT $1 OFFSET $2`, size, (page-1)*size)
+	if err != nil {
+		return nil, 0, application.ErrUnavailable
+	}
+	defer rows.Close()
+	result := []application.ContestView{}
+	for rows.Next() {
+		v, err := scanView(rows)
+		if err != nil {
+			return nil, 0, application.ErrUnavailable
+		}
+		result = append(result, v)
+	}
+	if rows.Err() != nil {
+		return nil, 0, application.ErrUnavailable
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, 0, application.ErrUnavailable
+	}
+	return result, total, nil
+}
+
 func (s *Store) Detail(ctx context.Context, id string, admin bool) (application.ContestView, error) {
 	v, err := scanView(s.db.QueryRowContext(ctx, `SELECT `+viewColumns+viewFrom+`WHERE c.id=$1 AND ($2 OR c.current_revision IS NOT NULL)`, id, admin))
 	if errors.Is(err, sql.ErrNoRows) {

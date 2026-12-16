@@ -285,7 +285,8 @@ describe('Horizontal Header & Navbar UI refinement', () => {
     expect(accountMenu).toBeTruthy();
     expect(
       [...accountMenu!.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent?.trim()),
-    ).toEqual(['Dashboard', 'Profile', 'Membership', 'Settings', 'Sign out']);
+    ).toEqual(['Profile', 'Membership', 'Settings', 'Sign out']);
+    expect(accountMenu!.textContent).not.toContain('Dashboard');
 
     // 4. Mid-session timer expiry hides Premium automatically without user/token change.
     await act(async () => {

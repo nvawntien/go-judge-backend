@@ -11,37 +11,50 @@
   border-radius: 10px;
 }
 
+.toolbarMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 .monthLabel {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 12.5px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text2);
 }
 
 .monthInput {
   width: auto;
   min-width: 164px;
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.summaryStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 188px), 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   gap: 16px;
   align-items: start;
 }
 
 .card {
-  padding: 18px 20px;
+  padding: 20px 22px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -49,58 +62,193 @@
   grid-column: 1 / -1;
 }
 
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cardIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .cardTitle {
   margin: 0;
-  font-size: 15.5px;
-  font-weight: 720;
+  font-size: 16px;
+  font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--text);
 }
 
+.cardSubtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text2);
+}
+
 .subHeading {
   margin: 4px 0 0;
-  font-family: var(--font-mono);
   font-size: 11.5px;
-  font-weight: 650;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text3);
+}
+
+.visualSplit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 520px) {
+  .visualSplit {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.donutWrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.donutCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.donutValue {
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.donutCaption {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.legendList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.legendRow {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legendName {
+  color: var(--text2);
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legendCount {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.gaugeBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.gaugeHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .metricsList {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
   gap: 10px;
 }
 
 .metricItem {
-  padding: 10px 12px;
+  padding: 11px 13px;
   border-radius: 9px;
   background: var(--surface2);
   border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .metricItem dt {
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 560;
   color: var(--text2);
   line-height: 1.35;
-  margin-bottom: 6px;
 }
 
 .metricItem dd {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 720;
+  font-size: 18px;
+  font-weight: 740;
+  letter-spacing: -0.02em;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 
 .barTrack {
   display: flex;
-  height: 8px;
+  height: 9px;
   border-radius: 999px;
   overflow: hidden;
   background: var(--surface3);
@@ -109,23 +257,45 @@
 .barFillSuccess {
   background: var(--success);
   height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
 }
 
 .barFillAccent {
   background: var(--accent);
   height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.barFillInfo {
+  background: var(--info, #3b82f6);
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.barFillWarn {
+  background: var(--warn);
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
 }
 
 .weekBars {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
 }
 
 .weekRow {
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr) auto;
+  grid-template-columns: 142px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 10px;
   font-size: 12.5px;
@@ -134,13 +304,13 @@
 
 .weekRow dt {
   color: var(--text2);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 550;
 }
 
 .weekRow dd {
   margin: 0;
-  font-family: var(--font-mono);
+  text-align: right;
   font-weight: 700;
   color: var(--text);
 }
@@ -148,7 +318,7 @@
 .note {
   margin: 0;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text2);
 }
 
@@ -156,8 +326,7 @@
   margin: 0;
   padding-top: 10px;
   border-top: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text3);
   font-variant-numeric: tabular-nums;
 }
@@ -171,6 +340,36 @@
   color: var(--error);
   font-size: 13px;
   font-weight: 600;
+}
+
+.cohortGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+.cohortCard {
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cohortTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  line-height: 1.35;
+}
+
+.cohortValue {
+  font-size: 16.5px;
+  font-weight: 740;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .tablesWrap {
@@ -194,22 +393,20 @@
 
 .table caption {
   text-align: left;
-  padding: 10px 12px;
+  padding: 10px 14px;
   background: var(--surface2);
   border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
-  color: var(--text2);
+  color: var(--text);
 }
 
 .table thead th {
-  padding: 8px 12px;
+  padding: 9px 14px;
   background: var(--surface2);
   border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text3);
@@ -218,10 +415,15 @@
 
 .table tbody th,
 .table tbody td {
-  padding: 8px 12px;
+  padding: 9px 14px;
   border-bottom: 1px solid var(--border);
-  font-size: 12.5px;
-  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.table tbody th {
+  font-weight: 600;
+  color: var(--text2);
 }
 
 .table tbody tr:last-child th,

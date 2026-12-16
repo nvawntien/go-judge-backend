@@ -61,6 +61,8 @@ export const queueRow = (r: ReviewSummary) => ({
   revisionId: r.revisionId,
   status: label[r.state],
   claim: claim[r.claimStatus],
+  claimStatus: r.claimStatus,
+  pendingAt: r.pendingAt,
 });
 
 export function decodeReviewPage(raw: unknown) {
