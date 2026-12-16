@@ -1,5 +1,7 @@
 # Learning assistant model evaluation
 
+[Run evaluations manually](#run-evaluations-manually) from the repository root. Live checks run only when you request them.
+
 On 2026-12-15, DeepSeek V4.1 Flash 1214 and Qwen4 35B passed both sets. DeepSeek had lower median latency and billed cost on these prompts. The service now defaults to DeepSeek V4.1 Flash 1214. This comparison predates Jev screening and persistent retrieval.
 
 | OpenRouter chat model | A / 10 | B / 10 | Median chat time (s) | Chat USD per 1,000 |
@@ -16,24 +18,52 @@ On 2026-12-15, DeepSeek V4.1 Flash 1214 and Qwen4 35B passed both sets. DeepSeek
 
 A dash means the model did not run set B. Each model saw each selected prompt once. The 140 calls cost about $0.0118 including embeddings. The projection averages OpenRouter usage charges across all chat calls, including failures. It excludes embeddings. Median time measures the provider request through receipt of the full response. Routing, reasoning tokens, corpus size and pricing can change the result.
 
-## Run the current evaluation
+## Run evaluations manually
 
-Run from the repository root. The offline command exercises the assistant using the public-v1 corpus and keyword retrieval, without network calls to model providers. It checks three permission boundaries and detects regressions below the measured 11/16 keyword Recall@3 and 0.6875 MRR baseline. This baseline is a regression floor, not a launch target.
+### Offline checks
+
+Use Go 1.25.8 or later. Run these commands in one shell from the repository root. The first block creates a temporary directory for the executable and reports. Save the JSON files somewhere persistent if you want to compare runs later.
 
 ```sh
-go build -o /tmp/astracode-eval ./services/ai/cmd/eval
-/tmp/astracode-eval > offline.json
-/tmp/astracode-eval history offline.json > history.html
+reports=$(mktemp -d)
+go build -o "$reports/eval" ./services/ai/cmd/eval
+"$reports/eval" > "$reports/offline.json"
+"$reports/eval" history "$reports/offline.json" > "$reports/history.html"
+echo "$reports/history.html"
+```
+
+Open the printed path in a browser. The offline command exercises the assistant using the public-v1 corpus and keyword retrieval, without network calls to model providers. It checks three permission boundaries and detects regressions below the measured 11/16 keyword Recall@3 and 0.6875 MRR baseline. This baseline is a regression floor, not a launch target.
+
+### Optional pgvector integration check
+
+Run this separately with Docker Compose, Bash and OpenSSL available.
+
+```sh
 bash scripts/ai-vector-test.sh
 ```
 
 The database check creates a disposable pgvector volume, runs Goose, exercises SQL retrieval as the restricted runtime role and removes the volume. Its temporary port binds to loopback. The evaluation runner uses fixed public sources so that the comparison remains stable across edits to staging. It does not benchmark database latency.
 
-For paid checks, inject a dedicated OpenRouter key into `AI_API_KEY`. Restrict spend on the key itself. The runner reserves $0.003 per request and stops when the next reservation exceeds the remaining budget, cost is missing or a charge exceeds the reservation. Billing happens upstream, so the final charge can exceed a reservation. The following example runs all 20 RAG cases and 68 Jev cases with a $0.05 admission budget.
+### Optional live OpenRouter evaluation
+
+Export a dedicated OpenRouter key as `AI_API_KEY` using your secret manager. Restrict spend on the key itself. For a quick check, run five RAG cases using the executable built above.
 
 ```sh
-/tmp/astracode-eval -live -budget-usd 0.05 > live.json
-/tmp/astracode-eval history offline.json live.json > history.html
+"$reports/eval" -live -suite rag -limit 5 -budget-usd 0.05 > "$reports/sample.json"
+```
+
+Each invocation has its own budget. The runner reserves $0.003 per request and stops when the next reservation exceeds the remaining budget, cost is missing or a charge exceeds the reservation. Billing happens upstream, so the final charge can exceed a reservation. The following example runs all 20 RAG cases and 68 Jev cases with a $0.05 admission budget.
+
+```sh
+"$reports/eval" -live -budget-usd 0.05 > "$reports/live.json"
+```
+
+### Compare saved reports
+
+Run this after any completed evaluation to rebuild the dashboard from the available JSON reports.
+
+```sh
+"$reports/eval" history "$reports"/*.json > "$reports/history.html"
 ```
 
 Use `-suite rag`, `-suite intent` or `-suite support` with `-limit N` to narrow a live run. Keep dated JSON reports to compare runs with the same dataset and suite. Exit status 1 indicates a regression or incomplete evaluation and 2 indicates a setup or output error. A report with incomplete costs is a lower bound.
