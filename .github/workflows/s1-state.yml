@@ -2,6 +2,10 @@ name: Verify S1 state access
 on:
   workflow_dispatch:
     inputs:
+      apply_base_sha256:
+        type: string
+        required: false
+        description: Exact saved base plan SHA256. Requires the matching protected one-time authorization.
       plan_base:
         type: boolean
         required: true
@@ -21,13 +25,13 @@ jobs:
     if: github.repository_id == '1157203560' && github.repository == 'nvawntien/astracode' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     environment: s1-state
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45
     permissions:
       contents: read
       id-token: write
     steps:
-      - name: Reject combined initialization and plan
-        if: inputs.plan_base && inputs.initialize_empty
+      - name: Reject combined operations
+        if: (inputs.plan_base && inputs.initialize_empty) || (inputs.apply_base_sha256 != '' && (inputs.plan_base || inputs.initialize_empty))
         run: exit 1
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -48,13 +52,29 @@ jobs:
           TARGET_SUBSCRIPTION: ${{ vars.S1_SUBSCRIPTION_ID }}
         run: python3 -IB infra/azure/s1-state/verify.py
       - name: Fetch reviewed S1 infrastructure only
-        if: inputs.plan_base
+        if: inputs.plan_base || inputs.apply_base_sha256 != ''
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: da54e2b73839fe5c85492600f1519b64c7c3b474
+          ref: 7b34242caf604fae1fab2de2b52901e75a93b452
           path: platform
           persist-credentials: false
           sparse-checkout: infra/azure
+      - name: Install pinned reviewed-apply dependencies
+        if: inputs.apply_base_sha256 != ''
+        run: |
+          /usr/bin/python3.12 -m venv "$RUNNER_TEMP/guard"
+          "$RUNNER_TEMP/guard/bin/python" -m pip install --no-deps --require-hashes --only-binary=:all: -r infra/azure/s1-state/guard-requirements.txt
+      - name: Apply only the authorized closed foundation
+        if: inputs.apply_base_sha256 != ''
+        env:
+          STATE_CLIENT: ${{ vars.S1_STATE_CLIENT_ID }}
+          STATE_TENANT: ${{ vars.S4_TENANT_ID }}
+          STATE_SUBSCRIPTION: ${{ vars.S4_SUBSCRIPTION_ID }}
+          TARGET_SUBSCRIPTION: ${{ vars.S1_SUBSCRIPTION_ID }}
+          READER_CLIENT: ${{ vars.S1_PLAN_CLIENT_ID }}
+          BASE_AUTHORIZATION: ${{ secrets.S1_BASE_AUTHORIZATION }}
+          BASE_DIGEST: ${{ inputs.apply_base_sha256 }}
+        run: python3 -B infra/azure/s1-state/base_apply.py
       - name: Plan through the separate S1 Reader
         if: inputs.plan_base
         env:
@@ -67,7 +87,7 @@ jobs:
           PLAN_RECIPIENT: ${{ vars.S1_PLAN_RECIPIENT }}
         run: python3 -B infra/azure/s1-state/base_plan.py
       - name: Retain ciphertext only
-        if: inputs.plan_base
+        if: inputs.plan_base || inputs.apply_base_sha256 != ''
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: s1-base-${{ github.run_id }}
