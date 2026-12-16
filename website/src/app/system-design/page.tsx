@@ -10,7 +10,7 @@ import {
 export default function DesignPage() {
   const { user, loading } = useAuth();
   return (
-    <AppShell layout="workspace" maxWidth={1320}>
+    <AppShell layout="focus" maxWidth={1440}>
       <PageHeading
         title="System Design Studio"
         subtitle="Design distributed architectures, articulate trade-offs, and receive human rubric feedback."

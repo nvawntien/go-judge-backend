@@ -8,12 +8,14 @@ import {
 } from '@/features/notifications/runtime';
 
 /**
- * Every screen except the auth page renders inside the sticky header shell.
- * `flush` is for the workspace, which manages its own full-height layout.
+ * Unified horizontal learner & public shell.
+ * `classic` and `workspace` render the cohesive horizontal top navigation bar (zero persistent vertical sidebar).
+ * `focus` renders the compact focus header for Coding Workspace, Contest Arena, and System Design Studio.
+ * Vertical sidebar navigation is reserved exclusively for `/admin/**` via `AdminShell`.
  */
 export function AppShell({
   children,
-  maxWidth = 1240,
+  maxWidth = 1320,
   flush = false,
   layout = 'workspace',
   style,
@@ -22,31 +24,24 @@ export function AppShell({
   children?: ReactNode;
   maxWidth?: number;
   flush?: boolean;
-  /** `workspace` renders the sidebar layout family; `focus` uses the compact focus header; `classic` keeps the top-navigation shell. */
   layout?: 'classic' | 'workspace' | 'focus';
   style?: CSSProperties;
   notificationRuntime?: Omit<NotificationRuntimeProviderProps, 'children'>;
 }) {
-  if (layout === 'workspace') {
-    return (
-      <NotificationRuntimeProvider {...notificationRuntime}>
-        <div className="ac-workspace-shell">
-          <Header variant="workspace" />
-          <main className="ac-workspace-main" style={{ maxWidth, ...style }}>
-            {children}
-          </main>
-        </div>
-      </NotificationRuntimeProvider>
-    );
-  }
+  const focus = layout === 'focus';
+  const membershipCheckEnabled = notificationRuntime === undefined;
+
   return (
     <NotificationRuntimeProvider {...notificationRuntime}>
       <div className="ac-app-shell">
-        <Header variant={layout === 'focus' ? 'focus' : 'classic'} />
+        <Header
+          variant={focus ? 'focus' : 'classic'}
+          membershipCheckEnabled={membershipCheckEnabled}
+        />
         {flush ? (
           children
         ) : (
-          <main className="ac-page-main" style={{ maxWidth, ...style }}>
+          <main id="ac-main-content" className="ac-page-main" style={{ maxWidth, ...style }}>
             {children}
           </main>
         )}
