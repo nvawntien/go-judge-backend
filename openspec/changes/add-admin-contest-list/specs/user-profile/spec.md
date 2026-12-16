@@ -1,12 +1,12 @@
 ## ADDED Requirements
 
-### Requirement: Dedicated public-avatar bucket read policy isolation
-Auth avatar object storage SHALL enforce that its configured target bucket is strictly the dedicated `avatars` bucket before checking, creating or updating any bucket policy. For the dedicated `avatars` bucket only, it SHALL apply a bucket policy granting anonymous `s3:GetObject` strictly on `arn:aws:s3:::avatars/users/*` without `s3:ListBucket` or anonymous write/delete permissions. Any non-`avatars` bucket configuration SHALL be rejected before mutating bucket state.
+### Requirement: Private dedicated avatar bucket and owning-service avatar delivery
+Auth avatar object storage SHALL enforce that its configured target bucket is strictly the dedicated `avatars` bucket before checking or creating the bucket, and SHALL NOT apply anonymous bucket policies (`SetBucketPolicy`), keeping the `avatars` bucket private under least-privilege runtime credentials. Auth SHALL store uploaded avatar references under `/api/v1/avatars/users/{user_id}/{filename}` and expose a public read-only `GET /api/v1/avatars/users/{user_id}/{filename}` endpoint that streams the image with `X-Content-Type-Options: nosniff` only when `{user_id}` is a canonical non-zero UUID of an active, non-suspended account whose current `avatar_object_key` matches `users/{user_id}/{filename}`.
 
-#### Scenario: Dedicated avatars bucket receives narrow object-read policy
-- **WHEN** Auth initializes or ensures storage against the `avatars` bucket
-- **THEN** the applied policy grants anonymous `s3:GetObject` only on `arn:aws:s3:::avatars/users/*` so uploaded profile avatars can be retrieved by exact object URL without enabling bucket listing
+#### Scenario: Active account avatar is retrieved through Auth gateway endpoint
+- **WHEN** a viewer requests `GET /api/v1/avatars/users/{user_id}/{filename}` matching an active, non-suspended account's current uploaded avatar
+- **THEN** Auth reads the object from the private `avatars` bucket using its scoped storage credentials and returns the image with its verified MIME type
 
-#### Scenario: Non-avatar bucket configuration is rejected without policy mutation
-- **WHEN** Auth avatar storage is configured with any bucket name other than `avatars`, such as a private `testcases` bucket
-- **THEN** initialization and bucket setup fail closed before any `MakeBucket` or `SetBucketPolicy` call is issued
+#### Scenario: Stale, suspended or non-avatar bucket access is rejected
+- **WHEN** a request specifies a replaced avatar filename, an inactive or suspended account, a malformed path, or Auth is configured with any bucket name other than `avatars`
+- **THEN** the HTTP read returns `404` without exposing object contents, and non-`avatars` bucket initialization fails closed before any storage call

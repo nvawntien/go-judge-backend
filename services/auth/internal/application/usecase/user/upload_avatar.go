@@ -5,6 +5,8 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"os"
+	"regexp"
 
 	pkgAuth "go-judge-system/pkg/auth"
 	"go-judge-system/pkg/response"
@@ -12,9 +14,15 @@ import (
 	"go-judge-system/services/auth/internal/application/port/inbound"
 	"go-judge-system/services/auth/internal/application/port/outbound"
 	"go-judge-system/services/auth/internal/domain"
+
+	"github.com/google/uuid"
 )
 
 const maxAvatarSize = 2 * 1024 * 1024
+
+var validAvatarFilenameRe = regexp.MustCompile(
+	`^[0-9]+-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$`,
+)
 
 type uploadAvatarUseCase struct {
 	userRepo      outbound.UserRepository
@@ -94,6 +102,46 @@ func (uc *uploadAvatarUseCase) Execute(ctx context.Context, claims pkgAuth.Claim
 	}
 
 	return &dto.UploadAvatarResponse{AvatarURL: avatarURL}, nil
+}
+
+func (uc *uploadAvatarUseCase) ReadAvatar(ctx context.Context, userID string, filename string) (*dto.AvatarContent, error) {
+	parsed, err := uuid.Parse(userID)
+	if err != nil || parsed == uuid.Nil || parsed.String() != userID {
+		return nil, domain.ErrUserNotFound
+	}
+	if !validAvatarFilenameRe.MatchString(filename) {
+		return nil, domain.ErrUserNotFound
+	}
+
+	objectKey := "users/" + userID + "/" + filename
+	user, err := uc.userRepo.GetUserById(ctx, userID)
+	if err != nil {
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return nil, domain.ErrUserNotFound
+		}
+		return nil, domain.ErrInternalServer.Wrap(err)
+	}
+	if !user.IsActive || user.IsSuspended || user.AvatarObjectKey == nil || *user.AvatarObjectKey != objectKey {
+		return nil, domain.ErrUserNotFound
+	}
+
+	reader, contentType, size, err := uc.avatarStorage.OpenAvatar(ctx, objectKey)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, domain.ErrUserNotFound
+		}
+		return nil, domain.ErrInternalServer.Wrap(err)
+	}
+	if size <= 0 || size > maxAvatarSize || !isAllowedAvatarContentType(contentType) {
+		_ = reader.Close()
+		return nil, domain.ErrUserNotFound
+	}
+
+	return &dto.AvatarContent{
+		Reader:      reader,
+		ContentType: contentType,
+		Size:        size,
+	}, nil
 }
 
 func isAllowedAvatarContentType(contentType string) bool {

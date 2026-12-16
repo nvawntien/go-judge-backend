@@ -96,9 +96,22 @@ describe('Shared UI primitives & formatting', () => {
   });
 
   it('normalizes relative and absolute avatar URLs and falls back cleanly on image error', async () => {
-    expect(avatarUrl('/avatars/users/abc.png', '')).toBe('/avatars/users/abc.png');
-    expect(avatarUrl('avatars/users/abc.png', 'https://staging.astracode.app')).toBe(
-      'https://staging.astracode.app/avatars/users/abc.png',
+    expect(
+      avatarUrl('/api/v1/avatars/users/11111111-1111-4111-8111-111111111111/123-abc.png', ''),
+    ).toBe('/api/v1/avatars/users/11111111-1111-4111-8111-111111111111/123-abc.png');
+    expect(
+      avatarUrl(
+        'http://minio:9000/avatars/users/11111111-1111-4111-8111-111111111111/123-abc.png',
+        '',
+      ),
+    ).toBe('/api/v1/avatars/users/11111111-1111-4111-8111-111111111111/123-abc.png');
+    expect(
+      avatarUrl(
+        'avatars/users/11111111-1111-4111-8111-111111111111/123-abc.png',
+        'https://staging.astracode.app',
+      ),
+    ).toBe(
+      'https://staging.astracode.app/api/v1/avatars/users/11111111-1111-4111-8111-111111111111/123-abc.png',
     );
     expect(avatarUrl('https://cdn.example.com/u.webp', 'https://staging.astracode.app')).toBe(
       'https://cdn.example.com/u.webp',
