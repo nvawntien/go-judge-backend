@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import subprocess
@@ -22,6 +23,27 @@ def digest(raw):
 
 def state_id(record):
     return state_identity(json.dumps(record), first=False)
+
+
+def canonical_state(state):
+    # Terraform emits check results and dependency sets in map iteration order.
+    # Keep every value and the order of all attribute lists.
+    def ordered(rows):
+        return sorted(rows, key=lambda row: json.dumps(row, sort_keys=True))
+
+    result = json.loads(json.dumps(state))
+    for check in result.get("check_results") or []:
+        if isinstance(check.get("objects"), list):
+            check["objects"] = ordered(check["objects"])
+    if isinstance(result.get("check_results"), list):
+        result["check_results"] = ordered(result["check_results"])
+    for resource in result["resources"]:
+        for instance in resource["instances"]:
+            if isinstance(instance.get("dependencies"), list):
+                instance["dependencies"].sort()
+        resource["instances"] = ordered(resource["instances"])
+    result["resources"] = ordered(result["resources"])
+    return result
 
 
 def validate(raw, tenant, sub, target):
@@ -91,10 +113,22 @@ def inventory(plan):
 
 def checked(result):
     if result.returncode:
-        for label in (b"AuthorizationFailed", b"LinkedAuthorizationFailed", b"403", b"404",
-                      b"already exists", b"timeout", b"InvalidResourceReference", b"Error acquiring"):
-            if label in result.stderr or label in result.stdout:
-                print("Operation diagnostic", label.decode(), flush=True)
+        # Never print raw Terraform output, Azure IDs, request bodies or command arguments.
+        text = re.sub(r"\x1b\[[0-9;]*m", "", (result.stdout + b"\n" + result.stderr).decode(errors="replace"))
+        print("Protected command failed, exit", result.returncode, flush=True)
+        for label in ("AuthorizationFailed", "LinkedAuthorizationFailed", "RequestDisallowedByPolicy",
+                      "ResourceNotFound", "InvalidResourceReference", "Conflict", "already exists",
+                      "timeout", "Error acquiring", "context deadline exceeded", "Plan is stale",
+                      "Saved plan is stale", "InsufficientQuota", "SkuNotAvailable", "OperationNotAllowed",
+                      "MissingSubscriptionRegistration", "Provider produced inconsistent result",
+                      "polling", "PrivateDnsOperationStatuses", "PrivateDnsOperationResults"):
+            if label.lower() in text.lower():
+                print("Operation diagnostic", label, flush=True)
+        for status in sorted(set(re.findall(r"(?i)(?:status(?: code)?[=: ]+|HTTP/1.1 )([45][0-9]{2})\b", text))):
+            print("HTTP status", status, flush=True)
+        for resource in sorted(set(re.findall(
+                r"(?:with |^)(azurerm_[a-z_]+\.[a-z_]+)(?=[:\[, ])", text, re.MULTILINE))):
+            print("Terraform resource", resource, flush=True)
         raise subprocess.CalledProcessError(result.returncode, "protected operation")
     return result.stdout
 
@@ -265,7 +299,11 @@ def main():
             resources = (pair_inventory if pair else inventory)(plan)
         with ZipFile(saved) as archive:
             require(state_id(json.loads(archive.read("tfstate"))) == identity)
-        require(json.loads(run(tf, "state", "pull", cwd=root)) == before)
+        after = json.loads(run(tf, "state", "pull", cwd=root))
+        require(state_id(after) == identity)
+        if after != before:
+            print("Checking unordered state metadata", flush=True)
+            require(canonical_state(after) == canonical_state(before))
         output = runner / "s1-base.cms"
         encrypt(saved, cert, output)
         print("S1 pair creates" if pair else "S1 base creates", len(resources), "plan SHA256", digest(saved.read_bytes()))
@@ -275,5 +313,12 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
+    except Exception as exc:
+        trace = exc.__traceback__
+        locations = []
+        while trace:
+            if trace.tb_frame.f_code.co_filename == __file__:
+                locations.append(trace.tb_lineno)
+            trace = trace.tb_next
+        print("S1 plan failure", type(exc).__name__, "source lines", locations, flush=True)
         raise SystemExit("S1 base plan stopped. Do not apply. Check protected inputs and state.") from None
