@@ -724,16 +724,21 @@ export function PracticeLinks({
   items,
   track,
   offlinePreview = false,
+  previewCatalog = null,
 }: {
   track: Roadmap['track'];
   items: NonNullable<LearningNode['content']>['practice'];
   offlinePreview?: boolean;
+  previewCatalog?: ReadonlyMap<string, { slug: string; title: string }> | null;
 }) {
-  const [links, setLinks] = useState<Map<string, { slug: string; title: string }> | null>(
-    offlinePreview ? new Map([['1', { slug: 'fifo-component', title: 'FIFO component' }]]) : null,
+  const [links, setLinks] = useState<ReadonlyMap<string, { slug: string; title: string }> | null>(
+    offlinePreview ? previewCatalog : null,
   );
   useEffect(() => {
-    if (offlinePreview) return;
+    if (offlinePreview) {
+      setLinks(previewCatalog);
+      return;
+    }
     const controller = new AbortController();
     const wanted = new Set(
       items
@@ -767,7 +772,7 @@ export function PracticeLinks({
         if (!controller.signal.aborted) setLinks(found);
       });
     return () => controller.abort();
-  }, [items, track, offlinePreview]);
+  }, [items, track, offlinePreview, previewCatalog]);
   return (
     <ul className={styles.practice}>
       {items.map((item) => {
@@ -887,6 +892,7 @@ export function ReadingView({
   onFollow,
   signInHref,
   offlinePreview = false,
+  previewCatalog = null,
   onBackToRoadmap,
   onOpenNode,
 }: {
@@ -900,6 +906,7 @@ export function ReadingView({
   onFollow: () => void;
   signInHref: string;
   offlinePreview?: boolean;
+  previewCatalog?: ReadonlyMap<string, { slug: string; title: string }> | null;
   onBackToRoadmap?: () => void;
   onOpenNode?: (nodeId: string) => void;
 }) {
@@ -1039,6 +1046,7 @@ export function ReadingView({
                     track={roadmap.track}
                     items={node.content!.practice}
                     offlinePreview={offlinePreview}
+                    previewCatalog={previewCatalog}
                   />
                   {user && !offlinePreview && (
                     <button

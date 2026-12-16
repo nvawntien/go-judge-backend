@@ -33,14 +33,15 @@ Use the existing staff editor at `/admin/learning/edit/dsa-zero-to-advanced` to 
 - `quiz-drafts.json` holds 12 original inputs keyed by node for the existing Quiz authoring form at `/contributions/quiz/new`. Each has four choices and a one-based answer. Keep them separate until normal review, publication and owner verification. Do not use a draft or a review ID as practice.
 - Each node includes external resources. The 67 distinct URLs include 15 MIT 6.006 video IDs from the corresponding MIT OpenCourseWare lecture pages, their 15 course pages, 15 Princeton Algorithms sections, 15 CP-Algorithms articles and 7 USACO Guide pages. Video metadata was checked with YouTube oEmbed. Availability and captions can change.
 
-## Regeneration and checks
+## Verification and regeneration
+
+Validate the committed curriculum, offline preview scenarios and local importer from this repository checkout:
 
 ```sh
-pkg=./services/learning/internal/application/usecase/learning
-WRITE_DSA_PREVIEW=1 go test -tags learninglocal "$pkg" -run '^TestDSACurriculumPreview$' -count=1
-go test -tags learninglocal ./services/learning/internal/domain "$pkg" -count=1
 python3 -m unittest discover -s scripts/dsa
 (cd website && npm test -- tests/dsa-curriculum.test.ts tests/learning-journey.test.ts tests/learning-staff.test.ts)
 ```
+
+If `roadmap.json` changes and `preview.json` must be regenerated, run the offline Learning DTO generator (`TestDSACurriculumPreview` with `WRITE_DSA_PREVIEW=1` in `services/learning/internal/application/usecase/learning/curriculum_preview_test.go`) from the curriculum authoring branch `content/dsa-zero-advanced` (`387e052ac66e8fe6848c7c1c43235ca4baad06d1`), then copy the updated JSON files back and re-run the checks above.
 
 Review both JSON files after editing the curriculum. Update the preview examples if the node order changes. The fixture has no dependencies on a running backend. The website test checks the real authoring and learner decoders, renders SkillTree for all seven scenarios and validates the quiz inputs through the authoring helper.

@@ -30,6 +30,10 @@ export interface PreviewScenario {
   achievements: Achievements;
 }
 
+const PREVIEW_PROBLEM_CATALOG: ReadonlyMap<string, { slug: string; title: string }> = new Map([
+  ['1', { slug: 'fifo-component', title: 'FIFO component' }],
+]);
+
 const SCENARIO_ORDER: { key: ScenarioKey; label: string; description: string }[] = [
   {
     key: 'new',
@@ -337,6 +341,7 @@ export function LearningPreviewLab({
           user={PREVIEW_LEARNER}
           pending={false}
           offlinePreview
+          previewCatalog={PREVIEW_PROBLEM_CATALOG}
           onMark={() => {}}
           onReload={() => {}}
           onFollow={() => {}}

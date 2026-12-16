@@ -24,14 +24,31 @@ const ZOOM_STEPS = [0.75, 1, 1.25] as const;
 
 export function isDiagramConnected(drawing: Drawing): boolean {
   if (drawing.nodes.length < 2 || drawing.edges.length < 1) return false;
-  const ids = new Set(drawing.nodes.map((n) => n.id));
-  const touched = new Set<string>();
-  for (const edge of drawing.edges) {
-    if (!ids.has(edge.from) || !ids.has(edge.to) || edge.from === edge.to) return false;
-    touched.add(edge.from);
-    touched.add(edge.to);
+  const adjacency = new Map<string, string[]>();
+  for (const node of drawing.nodes) {
+    if (adjacency.has(node.id)) return false;
+    adjacency.set(node.id, []);
   }
-  return touched.size === ids.size;
+  for (const edge of drawing.edges) {
+    if (!adjacency.has(edge.from) || !adjacency.has(edge.to) || edge.from === edge.to) {
+      return false;
+    }
+    adjacency.get(edge.from)!.push(edge.to);
+    adjacency.get(edge.to)!.push(edge.from);
+  }
+  const visited = new Set<string>();
+  const queue = [drawing.nodes[0].id];
+  visited.add(drawing.nodes[0].id);
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    for (const neighbor of adjacency.get(current) ?? []) {
+      if (!visited.has(neighbor)) {
+        visited.add(neighbor);
+        queue.push(neighbor);
+      }
+    }
+  }
+  return visited.size === adjacency.size;
 }
 
 export function Board({

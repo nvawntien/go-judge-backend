@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { Icon } from '@/components/ui';
 import { apiRequest, ApiError, CredentialScopeInvalidation } from '@/lib/api';
-import { Board, blank, type Drawing } from './Board';
+import { Board, blank, isDiagramConnected, type Drawing } from './Board';
 import styles from './SystemDesign.module.css';
 
 export type DesignBrief = {
@@ -347,50 +347,69 @@ export function SystemDesignStudioView({
 
               <div className={styles.rubricPane}>
                 {brief.status === 'pending' && data.staff && !brief.own ? (
-                  <form
-                    style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      onSaveCommand({
-                        action: 'approve',
-                        id: brief.id,
-                        rubric: extractCriteria(new FormData(e.currentTarget)),
-                      });
-                    }}
-                  >
-                    <h3 className={styles.paneHeading}>Finalize rubric (5 × 20 pts)</h3>
-                    <RubricInputs items={brief.rubric} />
-                    <label className={styles.formField}>
-                      <span>Optional rejection reason (≥ 5 chars if rejecting)</span>
-                      <input
-                        type="text"
-                        className="ac-input"
-                        maxLength={1000}
-                        placeholder="Clarify scale constraints or rubric criteria…"
-                        value={rejectReason}
-                        onChange={(e) => setRejectReason(e.target.value)}
-                      />
-                    </label>
-                    <div className={styles.formActions}>
-                      <button className="ac-button ac-button-primary ac-button-sm">
-                        Approve and publish
-                      </button>
-                      <button
-                        type="button"
-                        className="ac-button ac-button-danger ac-button-sm"
-                        onClick={() => {
-                          const reason =
-                            rejectReason.trim().length >= 5
-                              ? rejectReason.trim()
-                              : prompt('Reason for rejection (minimum five characters)');
-                          if (reason)
-                            onSaveCommand({ action: 'reject', id: brief.id, reason });
-                        }}
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  </form>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <form
+                      style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        onSaveCommand({
+                          action: 'approve',
+                          id: brief.id,
+                          rubric: extractCriteria(new FormData(e.currentTarget)),
+                        });
+                      }}
+                    >
+                      <h3 className={styles.paneHeading}>Finalize rubric (5 × 20 pts)</h3>
+                      <RubricInputs items={brief.rubric} />
+                      <div className={styles.formActions}>
+                        <button type="submit" className="ac-button ac-button-primary ac-button-sm">
+                          Approve and publish
+                        </button>
+                      </div>
+                    </form>
+                    <form
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 10,
+                        paddingTop: 12,
+                        borderTop: '1px solid var(--border)',
+                      }}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const trimmed = rejectReason.trim();
+                        const reason =
+                          trimmed.length >= 5
+                            ? trimmed
+                            : (
+                                typeof prompt === 'function'
+                                  ? prompt('Reason for rejection (minimum five characters)')
+                                  : ''
+                              )?.trim() ?? '';
+                        if (reason.length >= 5) {
+                          onSaveCommand({ action: 'reject', id: brief.id, reason });
+                        }
+                      }}
+                    >
+                      <label className={styles.formField}>
+                        <span>Rejection reason (≥ 5 chars to reject)</span>
+                        <input
+                          type="text"
+                          name="reject_reason"
+                          className="ac-input"
+                          maxLength={1000}
+                          placeholder="Clarify scale constraints or rubric criteria…"
+                          value={rejectReason}
+                          onChange={(e) => setRejectReason(e.target.value)}
+                        />
+                      </label>
+                      <div className={styles.formActions}>
+                        <button type="submit" className="ac-button ac-button-danger ac-button-sm">
+                          Reject
+                        </button>
+                      </div>
+                    </form>
+                  </div>
                 ) : (
                   <>
                     <h3 className={styles.paneHeading}>Rubric · 20 points each (100 XP total)</h3>
@@ -434,7 +453,9 @@ export function SystemDesignStudioView({
                   </p>
                   <button
                     className="ac-button ac-button-primary"
-                    disabled={drawing.nodes.length < 2 || drawing.edges.length === 0}
+                    disabled={
+                      !isDiagramConnected(drawing) || drawing.explanation.trim().length < 20
+                    }
                   >
                     Submit for grading
                   </button>
