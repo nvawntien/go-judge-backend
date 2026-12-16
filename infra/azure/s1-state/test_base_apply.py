@@ -18,6 +18,12 @@ class BaseApply(unittest.TestCase):
         encoded = json.dumps(data)
         start, tail = encoded[:31], encoded[31:]
         self.assertEqual(app.unpack(start + tail, sha, now), (b"fixture", grant))
+        binary = b"x" * 94000
+        pin = app.digest(binary)
+        payload = json.dumps(data | dict(binary=base64.b64encode(binary).decode(), approval=grant | dict(plan_sha256=pin)))
+        parts = [payload[i:i+33000] for i in range(0, len(payload), 33000)]
+        self.assertEqual(len(parts), 4)
+        self.assertEqual(app.unpack("".join(parts), pin, now)[0], binary)
         with self.assertRaises(ValueError):
             app.unpack(start, sha, now)
         for bad in (dict(source="other"), dict(binary="AAAA"), dict(approval=grant | dict(operation="create"))):

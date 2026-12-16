@@ -122,6 +122,7 @@ guard["require"](datetime.now(timezone.utc) < deadline, "deadline passed")
 def main():
     os.umask(0o077)
     raw = os.environ.pop("BASE_AUTHORIZATION") + os.environ.pop("BASE_REMAINDER", "")
+    raw += os.environ.pop("PAIR_THIRD", "") + os.environ.pop("PAIR_FOURTH", "")
     plan, approval = unpack(raw, os.environ.pop("BASE_DIGEST"),
                             datetime.now(timezone.utc))
     require(not any(key.startswith(("TF_", "ARM_", "AZURE_CONFIG_DIR")) for key in os.environ))
