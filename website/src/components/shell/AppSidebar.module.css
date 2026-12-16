@@ -1,0 +1,221 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  display: flex;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  height: 100dvh;
+  align-self: start;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  overflow-y: auto;
+}
+
+.sidebar[data-collapsed] {
+  padding-inline: 10px;
+}
+
+.brand {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 8px;
+}
+
+.brandLink {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brandLink:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.search {
+  padding: 4px 0 8px;
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  width: 100%;
+  height: 1px;
+  margin: 8px 0;
+  border: 0;
+  background: var(--border);
+}
+
+.link,
+.collapse {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-hover) ease,
+    color var(--dur-hover) ease;
+}
+
+.link:hover,
+.collapse:hover {
+  background: var(--surface2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.link[data-active] {
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 560;
+}
+
+.link[data-active] .icon {
+  color: var(--accent-fg);
+}
+
+.icon {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  place-items: center;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar[data-collapsed] .label {
+  display: none;
+}
+
+.sidebar[data-collapsed] .link,
+.sidebar[data-collapsed] .collapse {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.sidebar[data-collapsed] .brand {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.closer {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text2);
+}
+
+.closer:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgb(10 8 14 / 0.55);
+  animation: scrimIn var(--dur-modal) ease;
+}
+
+@keyframes scrimIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Compact: the sidebar becomes an off-canvas drawer. */
+@media (max-width: 1023.98px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 46;
+    width: min(300px, 86vw);
+    border-right: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(-102%);
+    visibility: hidden;
+  }
+
+  /* Drawer motion is enabled only after mount, so first paint never animates. */
+  .sidebar[data-ready] {
+    transition:
+      transform var(--dur-drawer) var(--ease-exit),
+      visibility 0s linear var(--dur-drawer);
+  }
+
+  .sidebar[data-open] {
+    transform: none;
+    visibility: visible;
+  }
+
+  .sidebar[data-ready][data-open] {
+    transition:
+      transform var(--dur-drawer) var(--ease-out),
+      visibility 0s;
+  }
+
+  .link,
+  .collapse {
+    min-height: 44px;
+  }
+}

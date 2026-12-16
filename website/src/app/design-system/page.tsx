@@ -27,11 +27,13 @@ export default function DesignSystemPage() {
         <Card padding={20}>
           <h2 style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 650 }}>Foundations</h2>
           <p style={{ margin: '0 0 14px', fontSize: 12.5, color: 'var(--text2)', lineHeight: 1.6 }}>
-            UI type is <strong>Instrument Sans</strong>; everything technical — code, IDs, runtimes,
-            ratings — is <strong>JetBrains Mono</strong>. All colours are CSS variables, so light and
-            dark are the same product. Purple is reserved for active navigation, primary actions,
-            focus, progress, and the current user. Status never relies on colour alone — every verdict
-            pairs an icon and a text label.
+            UI type is <strong>Inter</strong>; everything technical — code, IDs, runtimes,
+            ratings — is <strong>JetBrains Mono</strong>. All colours are semantic CSS tokens across{' '}
+            <strong>Astra Night</strong> (Navy <code>#14213D</code> &amp; Cream{' '}
+            <code>#F4EDE0</code>) and <strong>Astra Day</strong> (Warm Porcelain{' '}
+            <code>#FBF7F2</code>), with <strong>Coral</strong> (<code>#FF6B5B</code>) reserved for
+            brand accents, primary actions, active navigation, and recommended progression. Status
+            never relies on colour alone — every verdict pairs an icon and a text label.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {TOKENS.map((token) => (

@@ -133,7 +133,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
             position: 'fixed',
             inset: 0,
             zIndex: 80,
-            background: 'rgba(17, 13, 35, .42)',
+            background: 'rgba(10, 18, 36, 0.56)',
+            backdropFilter: 'blur(3px)',
           }}
         >
           <div ref={drawerRef}>

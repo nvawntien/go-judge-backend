@@ -529,11 +529,11 @@ export default function WorkspacePage() {
         flexDirection: 'column',
       }}
     >
-      <Header />
+      <Header variant="focus" />
 
       <main
         style={{
-          height: 'calc(100vh - 57px)',
+          height: 'calc(100dvh - var(--focus-header-height))',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -972,7 +972,8 @@ export default function WorkspacePage() {
             position: 'fixed',
             inset: 0,
             zIndex: 70,
-            background: 'rgba(15,10,35,.45)',
+            background: 'rgba(10, 18, 36, 0.58)',
+            backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1034,7 +1035,7 @@ export default function WorkspacePage() {
                   border: 'none',
                   borderRadius: 8,
                   background: 'var(--error)',
-                  color: '#fff',
+                  color: 'var(--error-ink)',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -1053,7 +1054,8 @@ export default function WorkspacePage() {
             position: 'fixed',
             inset: 0,
             zIndex: 70,
-            background: 'rgba(15,10,35,.45)',
+            background: 'rgba(10, 18, 36, 0.58)',
+            backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

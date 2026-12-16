@@ -2,7 +2,11 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '@/components/AuthProvider';
-import { AdminForbiddenState, AdminLoadingState } from '@/components/admin/AdminStates';
+import {
+  AdminForbiddenState,
+  AdminLoadingState,
+  AdminPageHeader,
+} from '@/components/admin/AdminStates';
 import { roleAtLeast } from '@/components/admin/roles';
 import { ApiError, apiRequest, CredentialScopeInvalidation } from '@/lib/api';
 import { QuizReviewPanel } from '@/features/quizzes/moderation/QuizReviewPanel';
@@ -62,19 +66,28 @@ function Queue({
   if (result?.token !== token || result.request !== request) return <AdminLoadingState />;
   const { page } = result;
   return (
-    <>
-      <h1>Interview reviews</h1>
-      <button
-        type="button"
-        className="ac-button ac-button-secondary"
-        onClick={() => setRequest({ after: '' })}
-      >
-        Refresh queue
-      </button>
+    <div style={{ display: 'grid', gap: 14 }}>
+      <AdminPageHeader
+        title="Interview reviews"
+        description="Moderate verified coding reference submissions before catalog publication."
+        actions={
+          <button
+            type="button"
+            className="ac-button ac-button-secondary ac-button-sm"
+            onClick={() => setRequest({ after: '' })}
+          >
+            Refresh queue
+          </button>
+        }
+      />
       {!page ? (
-        <p role="alert">Review queue unavailable.</p>
+        <p role="alert" style={{ color: 'var(--error)', fontSize: 13.5, fontWeight: 600 }}>
+          Review queue unavailable.
+        </p>
       ) : !page.items.length ? (
-        <p>No verified exercises awaiting review.</p>
+        <p style={{ color: 'var(--text2)', fontSize: 13.5 }}>
+          No verified exercises awaiting review.
+        </p>
       ) : (
         page.items.map((review) => (
           <QuizReviewPanel
@@ -86,14 +99,16 @@ function Queue({
         ))
       )}
       {page?.next && (
-        <button
-          className="ac-button ac-button-secondary"
-          type="button"
-          onClick={() => setRequest({ after: page.next })}
-        >
-          Next page
-        </button>
+        <div>
+          <button
+            className="ac-button ac-button-secondary ac-button-sm"
+            type="button"
+            onClick={() => setRequest({ after: page.next })}
+          >
+            Next page
+          </button>
+        </div>
       )}
-    </>
+    </div>
   );
 }

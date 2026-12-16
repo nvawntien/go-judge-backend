@@ -110,31 +110,68 @@ export default function ProfilePage() {
         )}
         {activity && (
           <section className="ac-profile-panel" aria-label="Most-solved tags">
-            <h2>Most-solved tags</h2>
-            <p>Difficulty reflects first solves. Tags cover problems currently visible to you.</p>
-            {!activity.tags.length && <p>No visible solved tags yet.</p>}
-            {activity.tags.map((t) => (
-              <div key={t.slug} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                <span>{t.name}</span>
-                <meter aria-label={t.name} min={0} max={activity.tags[0].solved} value={t.solved} />
-                <strong>{t.solved}</strong>
+            <div className="ac-profile-panel-heading">
+              <h2>Most-solved tags</h2>
+              <p>Difficulty reflects first solves. Tags cover problems currently visible to you.</p>
+            </div>
+            {!activity.tags.length ? (
+              <p className="ac-profile-empty-copy">No visible solved tags yet.</p>
+            ) : (
+              <div style={{ display: 'grid', gap: 8 }}>
+                {activity.tags.map((t) => (
+                  <div
+                    key={t.slug}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'minmax(120px, 180px) minmax(0, 1fr) auto',
+                      gap: 12,
+                      alignItems: 'center',
+                      fontSize: 13,
+                    }}
+                  >
+                    <span style={{ fontWeight: 550 }}>{t.name}</span>
+                    <meter
+                      aria-label={t.name}
+                      min={0}
+                      max={activity.tags[0].solved}
+                      value={t.solved}
+                      style={{ width: '100%', height: 10 }}
+                    />
+                    <strong className="ac-tabular" style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>
+                      {t.solved}
+                    </strong>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </section>
         )}
 
         {activity && profileStats && !statsError && (
-          <label>
-            Activity calendar{' '}
-            <select
-              aria-label="Activity calendar"
-              value={showAttempts ? 'attempts' : 'learning'}
-              onChange={(event) => setShowAttempts(event.target.value === 'attempts')}
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                color: 'var(--text2)',
+                fontSize: 13,
+                fontWeight: 560,
+              }}
             >
-              <option value="learning">Learning activity</option>
-              <option value="attempts">Submission attempts</option>
-            </select>
-          </label>
+              Activity calendar{' '}
+              <select
+                aria-label="Activity calendar"
+                className="ac-select"
+                style={{ padding: '0 10px' }}
+                value={showAttempts ? 'attempts' : 'learning'}
+                onChange={(event) => setShowAttempts(event.target.value === 'attempts')}
+              >
+                <option value="learning">Learning activity</option>
+                <option value="attempts">Submission attempts</option>
+              </select>
+            </label>
+          </div>
         )}
         <div className="ac-profile-dashboard-grid">
           <div className="ac-profile-grid-module ac-profile-grid-activity">

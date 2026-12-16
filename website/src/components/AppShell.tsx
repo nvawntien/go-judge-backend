@@ -15,19 +15,34 @@ export function AppShell({
   children,
   maxWidth = 1240,
   flush = false,
+  layout = 'workspace',
   style,
   notificationRuntime,
 }: {
   children?: ReactNode;
   maxWidth?: number;
   flush?: boolean;
+  /** `workspace` renders the sidebar layout family; `focus` uses the compact focus header; `classic` keeps the top-navigation shell. */
+  layout?: 'classic' | 'workspace' | 'focus';
   style?: CSSProperties;
   notificationRuntime?: Omit<NotificationRuntimeProviderProps, 'children'>;
 }) {
+  if (layout === 'workspace') {
+    return (
+      <NotificationRuntimeProvider {...notificationRuntime}>
+        <div className="ac-workspace-shell">
+          <Header variant="workspace" />
+          <main className="ac-workspace-main" style={{ maxWidth, ...style }}>
+            {children}
+          </main>
+        </div>
+      </NotificationRuntimeProvider>
+    );
+  }
   return (
     <NotificationRuntimeProvider {...notificationRuntime}>
       <div className="ac-app-shell">
-        <Header />
+        <Header variant={layout === 'focus' ? 'focus' : 'classic'} />
         {flush ? (
           children
         ) : (

@@ -10,8 +10,8 @@
   padding-inline: 4px;
   border: 1px solid var(--surface);
   border-radius: 999px;
-  background: var(--accent-fg);
-  color: var(--surface);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: 10px;
   font-weight: 700;
   line-height: 16px;
@@ -22,12 +22,13 @@
 .panel {
   position: absolute;
   inset: calc(100% + 6px) 0 auto auto;
-  z-index: 1;
+  z-index: 60;
   width: 416px;
   border: 1px solid var(--border2);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
+  animation: acPop 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .inbox {
@@ -146,18 +147,25 @@
   color: var(--accent-fg);
 }
 
-.category[data-kind='moderation_approved'] {
+.category[data-kind='moderation_approved'],
+.category[data-kind='discussion_approved'],
+.category[data-kind='design_graded'],
+.category[data-kind='premium_granted'] {
   background: var(--success-bg);
   color: var(--success);
 }
 
 .category[data-kind='moderation_changes_requested'],
+.category[data-kind='discussion_changes_requested'],
+.category[data-kind='premium_expiring'],
 .category[data-kind='precheck_failed'] {
   background: var(--warn-bg);
   color: var(--warn);
 }
 
-.category[data-kind='moderation_rejected'] {
+.category[data-kind='moderation_rejected'],
+.category[data-kind='discussion_rejected'],
+.category[data-kind='premium_expired'] {
   background: var(--error-bg);
   color: var(--error);
 }
@@ -329,6 +337,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
   .skeleton > span {
     animation: none;
   }
