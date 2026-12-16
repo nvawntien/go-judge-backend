@@ -452,4 +452,48 @@ func TestPracticeJudgedPostgres(t *testing.T) {
 		}
 	})
 
+	t.Run("joined pages preserve cursor order across merge joins", func(t *testing.T) {
+		// Insert in one order and publish in the opposite order. A join on the
+		// submission identity must not determine the order of recovery facts.
+		messages := make([]judge.ResultMessage, 12)
+		for i := range messages {
+			messages[i] = create(&dsa)
+		}
+		for i := len(messages) - 1; i >= 0; i-- {
+			check(apply(publisher).Execute(ctx, messages[i]))
+		}
+		check(db.Transaction(func(local *gorm.DB) error {
+			for _, stmt := range []string{"SET LOCAL enable_hashjoin = off", "SET LOCAL enable_nestloop = off", "SET LOCAL jit = off"} {
+				if err := local.Exec(stmt).Error; err != nil {
+					return err
+				}
+			}
+			reader := NewPracticeHistory(local)
+			after := int64(3)
+			for i := len(messages) - 1; i >= 0; {
+				page, err := reader.ReadQualifiedPracticeFacts(ctx, after, 5)
+				if err != nil {
+					return err
+				}
+				if len(page) != min(5, i+1) {
+					return errors.New("incomplete recovery page")
+				}
+				for _, row := range page {
+					after++
+					if row.Position != after || row.AttemptID != messages[i].AttemptID {
+						return errors.New("recovery position mismatch")
+					}
+					i--
+				}
+			}
+			tail, err := reader.ReadQualifiedPracticeFacts(ctx, after, 5)
+			if err != nil {
+				return err
+			}
+			if len(tail) != 0 {
+				return errors.New("nonempty tail")
+			}
+			return nil
+		}))
+	})
 }
