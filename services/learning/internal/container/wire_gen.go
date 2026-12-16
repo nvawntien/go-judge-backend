@@ -70,3 +70,36 @@ func initializeActivityHTTP(db *sql.DB, catalog outbound.PracticeCatalog, tags o
 	engine := http.NewActivityRouter(handler, adminHandler, achievements, profileActivity, private, log, registry)
 	return engine, nil
 }
+
+func initializeStudio(db *sql.DB) (*user.Studio, error) {
+	learningRepository, err := postgres.NewCreditStore(db)
+	if err != nil {
+		return nil, err
+	}
+	v := ProvideClock()
+	studio := learning.NewStudio(learningRepository, v)
+	userStudio := user.NewStudio(studio)
+	return userStudio, nil
+}
+
+func initializeDesignHTTP(db *sql.DB, catalog outbound.PracticeCatalog, tags outbound.ProfileTags, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
+	learningRepository, err := postgres.NewCreditStore(db)
+	if err != nil {
+		return nil, err
+	}
+	learningUseCase, err := learning.NewDesignService(learningRepository, catalog)
+	if err != nil {
+		return nil, err
+	}
+	v := ProvideClock()
+	handler := user.NewHandler(learningUseCase, v)
+	adminHandler := admin.NewHandler(learningUseCase, v)
+	activityLedger := postgres.NewActivityLedger(db)
+	achievementReader := learning.NewAchievementReader(activityLedger, v)
+	achievements := user.NewAchievements(achievementReader)
+	profileSnapshot := postgres.NewProfileSnapshot(db)
+	profileReader := learning.NewProfileReader(profileSnapshot, tags, v)
+	profileActivity := user.NewProfileActivity(profileReader)
+	engine := http.NewActivityRouter(handler, adminHandler, achievements, profileActivity, private, log, registry)
+	return engine, nil
+}

@@ -25,3 +25,16 @@ func Follow(fact entity.Fact, data map[string]any) (entity.Effect, bool) {
 	id := uuid.NewSHA1(uuid.NameSpaceOID, []byte(Source+"/"+fact.ID.String()+"/"+target+"/"+string(entity.InApp)))
 	return entity.Effect{RecipientID: recipient, TargetID: id, Channel: string(entity.InApp), Kind: entity.UserFollowed, LogicalKey: "follow:" + id.String()}, true
 }
+
+const GradeType = "astracode.learning.design-graded.v1"
+const LearningSource = "astracode/learning-service"
+
+func DesignGrade(fact entity.Fact, data map[string]any) (entity.Effect, bool) {
+	target, _ := data["user_id"].(string)
+	recipient, err := uuid.Parse(target)
+	if err != nil || recipient == uuid.Nil || recipient.String() != target || fact.Subject != target || fact.Type != GradeType || fact.Source != LearningSource || fact.ID == uuid.Nil || len(data) != 1 {
+		return entity.Effect{}, false
+	}
+	id := uuid.NewSHA1(uuid.NameSpaceOID, []byte(LearningSource+"/"+fact.ID.String()+"/"+target+"/"+string(entity.InApp)))
+	return entity.Effect{RecipientID: recipient, TargetID: id, Channel: string(entity.InApp), Kind: entity.DesignGraded, LogicalKey: "design:" + id.String()}, true
+}

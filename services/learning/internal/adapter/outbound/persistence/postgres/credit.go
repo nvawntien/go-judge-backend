@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"github.com/google/uuid"
 	"time"
 
 	"go-judge-system/services/learning/internal/application/dto"
@@ -19,20 +20,39 @@ type enqueueCompletion func(context.Context, *sql.Tx, string, string, string, ti
 type creditStore struct {
 	outbound.LearningRepository
 	enqueue enqueueCompletion
+	notify  enqueueGrade
 }
 type creditTx struct {
 	*transaction
 	enqueue enqueueCompletion
+	notify  enqueueGrade
 }
 
 // Only the post-cutover composition provides CreditTx. Schema 1 keeps NewLearningRepository.
 func (s *creditStore) Transact(ctx context.Context, f func(outbound.LearningTx) error) error {
 	return s.LearningRepository.Transact(ctx, func(base outbound.LearningTx) error {
-		return f(&creditTx{base.(*transaction), s.enqueue})
+		return f(&creditTx{base.(*transaction), s.enqueue, s.notify})
 	})
 }
 
 func (t *creditTx) PutRoadmap(r domain.Roadmap) error {
+	for _, n := range r.Nodes {
+		for _, item := range n.Practice {
+			if item.Kind == domain.Design {
+				id, err := uuid.Parse(item.ID)
+				if err != nil || id == uuid.Nil || id.String() != item.ID {
+					return domain.ErrInvalid
+				}
+				challenge, err := t.Challenge(id)
+				if err != nil {
+					return err
+				}
+				if challenge.Status != "published" {
+					return domain.ErrInvalid
+				}
+			}
+		}
+	}
 	old, err := t.Roadmap(r.ID)
 	if errors.Is(err, domain.ErrNotFound) {
 		old.ID = r.ID

@@ -179,6 +179,7 @@ const categoryIcons = {
   premium_granted: Icon.Bell,
   premium_expiring: Icon.Bell,
   premium_expired: Icon.Bell,
+  design_graded: Icon.Bell,
   user_followed: Icon.Bell,
   discussion_approved: Icon.Bell,
   discussion_changes_requested: Icon.Bell,

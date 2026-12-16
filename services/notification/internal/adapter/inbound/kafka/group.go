@@ -109,6 +109,9 @@ func RunModerationGroup(ctx context.Context, group sarama.ConsumerGroup, consume
 	if consumer.audience != nil {
 		topics = append(topics, DiscussionTopic)
 	}
+	if consumer.design {
+		topics = append(topics, "astracode.learning.events")
+	}
 	if consumer.follow {
 		topics = append(topics, FollowTopic)
 	}

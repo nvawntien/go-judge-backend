@@ -185,3 +185,46 @@ dedicated client certificate. The Learning workload uses its service identity
 for both history RPCs and its separate Kafka identity for practice ingestion
 and completion publication. Broker TLS is mandatory for the S2 gateway URI.
 Neither rendering nor publication verifies live event delivery.
+
+## System Design Studio
+
+Use a fresh checkout with the local prerequisites above. The design fixture
+uses the learning-design project, gateway 9180 and website 4100. It leaves
+the Judge stopped. The browser script needs Playwright and Chromium and
+submits the short-link exercise once on a fresh lesson_user account.
+
+```bash
+LEARNING_DESIGN_LOCAL=1 scripts/learning-local.sh prepare-activity
+scripts/learning-local.sh build
+scripts/learning-local.sh start
+python3 -B scripts/design-local.py
+(cd website && npm ci && NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:9180 npm run dev -- --hostname 127.0.0.1 --port 4100)
+```
+
+In a second terminal run the following from the repository root.
+
+```bash
+node scripts/design-browser.cjs
+python3 -B scripts/design-acceptance.py
+ASTRA_LOCAL_GRADE=1 bash scripts/test-discussion-postgres.sh
+```
+
+Open /system-design as design_demo for an unused whiteboard, lesson_user
+for feedback or design_reviewer for the grading queue. Use lesson_staff
+for roadmap authoring. The existing private accounts file holds these
+synthetic sessions. The browser fixture uses the real Auth and Learning
+services. The last command reads a local grade from Kafka without committing
+offsets and passes it to the Notification consumer in an isolated PostgreSQL
+fixture. It checks deduplication and malformed input without activating mail.
+
+For managed rollout, update Analytics and the web readers first. Notification
+requires schema 11 over 9 with the design migration, omitting the local-only
+synthetic mail step. Give the existing Notification group read access to
+astracode.learning.events before enabling this consumer. Confirm group
+readiness before Learning writes new facts. Learning 4 adds the design
+migration after activity. Its runtime requires SELECT and INSERT on
+design_challenges and design_answers and UPDATE limited to brief, status,
+reviewer_id and reason on challenges and reviewer_id, grade, score and
+graded_at on answers. Enable Envoy --learning --system-design last.
+On failure close the route, retain committed outbox work and roll forward
+with compatible readers. Do not run a schema downgrade.

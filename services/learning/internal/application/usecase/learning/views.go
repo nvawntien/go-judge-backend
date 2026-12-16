@@ -12,7 +12,7 @@ import (
 
 // Authorization clocks are trusted dependencies, evaluated only in the owning
 // transaction callback after outbound.LearningRepository has acquired its consistency lock.
-func accessible(tx outbound.LearningTx, a domain.Actor, id string, now func() time.Time) (domain.Roadmap, contenttrack.Access, error) {
+func (s *service) accessible(tx outbound.LearningTx, a domain.Actor, id string, now func() time.Time) (domain.Roadmap, contenttrack.Access, error) {
 	if !a.Valid() {
 		return domain.Roadmap{}, contenttrack.Denied, domain.ErrForbidden
 	}
@@ -20,8 +20,8 @@ func accessible(tx outbound.LearningTx, a domain.Actor, id string, now func() ti
 	if err != nil {
 		return domain.Roadmap{}, contenttrack.Denied, err
 	}
-	access := contenttrack.TrackAccess(r.Track, a.Role, a.PremiumUntil, now())
-	if !r.Published || access == contenttrack.Denied {
+	access := domain.LearningAccess(r.Track, a, now())
+	if r.Track == domain.SystemDesign && !s.design || !r.Published || access == contenttrack.Denied {
 		return domain.Roadmap{}, contenttrack.Denied, domain.ErrNotFound
 	}
 	// Treat invalid stored definitions as errors rather than leaking partial data.
@@ -59,8 +59,8 @@ func project(r domain.Roadmap, access contenttrack.Access, p domain.Progress, so
 	}
 	return view
 }
-func read(tx outbound.LearningTx, a domain.Actor, id string, now func() time.Time) (dto.RoadmapView, error) {
-	r, access, err := accessible(tx, a, id, now)
+func (s *service) read(tx outbound.LearningTx, a domain.Actor, id string, now func() time.Time) (dto.RoadmapView, error) {
+	r, access, err := s.accessible(tx, a, id, now)
 	if err != nil {
 		return dto.RoadmapView{}, err
 	}
@@ -72,7 +72,7 @@ func read(tx outbound.LearningTx, a domain.Actor, id string, now func() time.Tim
 }
 func (s *service) Read(ctx context.Context, a domain.Actor, id string, now func() time.Time) (dto.RoadmapView, error) {
 	var view dto.RoadmapView
-	err := s.store.Transact(ctx, func(tx outbound.LearningTx) error { var err error; view, err = read(tx, a, id, now); return err })
+	err := s.store.Transact(ctx, func(tx outbound.LearningTx) error { var err error; view, err = s.read(tx, a, id, now); return err })
 	if err != nil {
 		return dto.RoadmapView{}, err
 	}

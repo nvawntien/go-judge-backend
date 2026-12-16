@@ -7,6 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/wire"
 	"go-judge-system/pkg/metrics"
+	userhandler "go-judge-system/services/learning/internal/adapter/inbound/http/handler/user"
 	"go-judge-system/services/learning/internal/adapter/outbound/persistence/postgres"
 	"go-judge-system/services/learning/internal/application/port/outbound"
 	"go-judge-system/services/learning/internal/application/usecase/learning"
@@ -27,5 +28,15 @@ func initializeCreditHTTP(db *sql.DB, catalog outbound.PracticeCatalog, private 
 
 func initializeActivityHTTP(db *sql.DB, catalog outbound.PracticeCatalog, tags outbound.ProfileTags, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
 	wire.Build(postgres.NewCreditStore, learning.NewInteractiveService, ActivityProviderSet)
+	return nil, nil
+}
+
+func initializeStudio(db *sql.DB) (*userhandler.Studio, error) {
+	wire.Build(postgres.NewCreditStore, ProvideClock, learning.NewStudio, userhandler.NewStudio)
+	return nil, nil
+}
+
+func initializeDesignHTTP(db *sql.DB, catalog outbound.PracticeCatalog, tags outbound.ProfileTags, private gin.HandlerFunc, log *zap.Logger, registry *metrics.Registry) (*gin.Engine, error) {
+	wire.Build(postgres.NewCreditStore, learning.NewDesignService, ActivityProviderSet)
 	return nil, nil
 }

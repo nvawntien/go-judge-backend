@@ -282,7 +282,7 @@ func scanInboxItem(rows pgx.Rows) (entity.Item, error) {
 
 func validInboxKind(kind entity.Kind) bool {
 	switch kind {
-	case entity.DiscussionApproved, entity.DiscussionChangesRequested, entity.DiscussionRejected, entity.DiscussionPublished, entity.DiscussionLiked, entity.DiscussionCommented, entity.DiscussionReplied, entity.PremiumGranted, entity.PremiumExpiring, entity.PremiumExpired, entity.UserFollowed, entity.PrecheckFailed,
+	case entity.DiscussionApproved, entity.DiscussionChangesRequested, entity.DiscussionRejected, entity.DiscussionPublished, entity.DiscussionLiked, entity.DiscussionCommented, entity.DiscussionReplied, entity.PremiumGranted, entity.PremiumExpiring, entity.PremiumExpired, entity.UserFollowed, entity.DesignGraded, entity.PrecheckFailed,
 		entity.ModerationApproved,
 		entity.ModerationChangesRequested,
 		entity.ModerationRejected,

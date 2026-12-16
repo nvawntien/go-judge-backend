@@ -107,13 +107,14 @@ export function NodeEditor({
                   onChange({
                     ...node,
                     practice: node.practice.map((v, j) =>
-                      j === i ? { ...v, kind: e.target.value as 'problem' | 'quiz' } : v,
+                      j === i ? { ...v, kind: e.target.value as 'problem' | 'quiz' | 'design' } : v,
                     ),
                   })
                 }
               >
                 <option value="problem">Problem</option>
                 <option value="quiz">Quiz</option>
+                <option value="design">Design</option>
               </select>
             </label>
             <label>

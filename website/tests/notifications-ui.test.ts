@@ -54,6 +54,7 @@ function notification(
     case 'premium_granted':
     case 'premium_expiring':
     case 'premium_expired':
+    case 'design_graded':
     case 'user_followed':
       return { ...base, kind, reference: {} };
     case 'moderation_approved':
@@ -643,6 +644,7 @@ it.each([
   'premium_granted',
   'premium_expiring',
   'premium_expired',
+  'design_graded',
   'discussion_approved',
   'discussion_changes_requested',
   'discussion_rejected',

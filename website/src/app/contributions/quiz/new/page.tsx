@@ -27,6 +27,15 @@ function QuizForm({
   const [reviewId, setReviewId] = useState('');
   const [error, setError] = useState('');
   const [denied, setDenied] = useState(false);
+  const trackField = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (
+      trackField.current &&
+      new URLSearchParams(location.search).get('track') === 'beyond-leetcode'
+    ) {
+      trackField.current.value = 'beyond-leetcode';
+    }
+  }, []);
 
   useEffect(() => () => active.current?.invalidate(), []);
   useEffect(() => {
@@ -138,7 +147,7 @@ function QuizForm({
             <legend>Quiz content</legend>
             <label>
               Track
-              <select className="ac-input" name="track" defaultValue="dsa">
+              <select ref={trackField} className="ac-input" name="track" defaultValue="dsa">
                 <option value="dsa">DSA</option>
                 <option value="beyond-leetcode">Beyond LeetCode (Premium)</option>
               </select>

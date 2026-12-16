@@ -12,6 +12,9 @@ premium = (root / "migrations/submission/00004_practice_tracks.sql").is_file()
 activity = (root / "migrations/learning/00003_activity.sql").is_file()
 api = "http://127.0.0.1:%d/api/v1" % (8380 if activity else 8280 if premium else 8180)
 mail_url = "http://127.0.0.1:%d/api/v2/messages" % (8325 if activity else 8225 if premium else 8125)
+if (root / "migrations/learning/00004_design.sql").is_file():
+    api = "http://127.0.0.1:9180/api/v1"
+    mail_url = "http://127.0.0.1:9125/api/v2/messages"
 session = requests.Session()
 session.trust_env = False
 

@@ -14,14 +14,14 @@ export interface NodeSummary {
 export interface LearningNode extends NodeSummary {
   content?: {
     reading: string;
-    practice: { kind: 'problem' | 'quiz'; id: string }[];
+    practice: { kind: 'problem' | 'quiz' | 'design'; id: string }[];
     resources: { title: string; url: string }[];
   };
 }
 export interface Roadmap {
   id: string;
   title: string;
-  track: 'dsa' | 'beyond-leetcode';
+  track: 'dsa' | 'beyond-leetcode' | 'system-design';
   access: 'full' | 'teaser' | 'denied';
   followed: boolean;
   completed: number;
@@ -98,7 +98,7 @@ function node(raw: unknown): LearningNode {
       reading: string(c.reading),
       practice: array(c.practice, (raw) => {
         const p = object(raw);
-        if (p.kind !== 'problem' && p.kind !== 'quiz') return invalid();
+        if (p.kind !== 'problem' && p.kind !== 'quiz' && p.kind !== 'design') return invalid();
         return { kind: p.kind, id: string(p.id) };
       }),
       resources: array(c.resources, (raw) => {
@@ -115,7 +115,7 @@ function roadmap(raw: unknown, catalog = false): Roadmap {
   const v = object(raw);
   if (
     !['full', 'teaser', 'denied'].includes(String(v.access)) ||
-    !['dsa', 'beyond-leetcode'].includes(String(v.track))
+    !['dsa', 'beyond-leetcode', 'system-design'].includes(String(v.track))
   )
     return invalid();
   const result: Roadmap = {
@@ -178,7 +178,13 @@ export const learningApi = {
       const t = object(raw);
       return { slug: string(t.slug), name: string(t.name), solved: count(t.solved) };
     });
-    return { easy: count(data.easy), medium: count(data.medium), hard: count(data.hard), days, tags };
+    return {
+      easy: count(data.easy),
+      medium: count(data.medium),
+      hard: count(data.hard),
+      days,
+      tags,
+    };
   },
   async achievements(options: LearningRequest): Promise<Achievements> {
     const data = object(await apiRequest<unknown>('/api/v1/me/learning/achievements', options));

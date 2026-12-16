@@ -50,6 +50,9 @@ func (a *App) EnableCommunityEvents(ctx, startupContext context.Context, pool *p
 		}
 		decode = base.NewCommunityDecoder
 	}
+	if a.design {
+		decode = base.NewDesignDecoder
+	}
 	decoder, err := decode(assets)
 	if err != nil {
 		go func() { _ = group.Close() }()
@@ -62,6 +65,9 @@ func (a *App) EnableCommunityEvents(ctx, startupContext context.Context, pool *p
 		return domain.ErrUnavailable
 	}
 	consumer := kafka.NewModerationConsumer(decoder, store, wallClock{})
+	if a.design {
+		consumer.IncludeDesign()
+	}
 	if audience != nil {
 		consumer.IncludeDiscussion(audience)
 		if premium != nil {
