@@ -738,6 +738,9 @@ export function useNotificationInbox({
       if (!isScopeValid()) return;
 
       if (failedCount > 0) {
+        if (startPage >= 2 && startPage <= firstPage.total_pages) {
+          markAllResumeRef.current = { scopeKey: capturedKey, nextPage: startPage };
+        }
         commit((current) =>
           current.scopeKey === capturedKey
             ? {
