@@ -67,6 +67,9 @@ for module in "${GO_MODULES[@]}"; do
 done
 
 if [ "${QUICK:-0}" != "1" ]; then
+  step "Assistant vector retrieval with isolated pgvector"
+  bash scripts/ai-vector-test.sh
+
   step "Local JWK generator tests"
   go test envoy/gen_jwk.go envoy/gen_jwk_test.go
 

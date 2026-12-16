@@ -120,11 +120,15 @@ func (s *Service) similarities(ctx context.Context, question string, docs []Doc)
 	for i, d := range docs {
 		texts[i] = embedText(d)
 	}
+	question = redact(question)
+	if scorer, ok := s.embedder.(DocumentScorer); ok {
+		return scorer.Similarities(ctx, texts, question)
+	}
 	vectors, err := s.embedder.EmbedDocuments(ctx, texts)
 	if err != nil {
 		return nil, err
 	}
-	query, err := s.embedder.EmbedQuery(ctx, redact(question))
+	query, err := s.embedder.EmbedQuery(ctx, question)
 	if err != nil {
 		return nil, err
 	}

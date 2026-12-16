@@ -29,6 +29,7 @@ type Config struct {
 	APIKey         string
 	EmbeddingModel string
 	ChatModel      string
+	VectorDBURL    string
 	Redis          sharedconfig.RedisConfig
 }
 
@@ -40,6 +41,7 @@ func Load(getenv func(string) string) (Config, error) {
 		APIKey:         strings.TrimSpace(getenv("AI_API_KEY")),
 		EmbeddingModel: valueOr(getenv("AI_EMBEDDING_MODEL"), defaultEmbeddingModel),
 		ChatModel:      valueOr(getenv("AI_CHAT_MODEL"), defaultChatModel),
+		VectorDBURL:    vectorDBURL(getenv),
 	}
 	var err error
 	if c.GatewayURL, err = baseURL("AI_GATEWAY_URL", getenv("AI_GATEWAY_URL")); err != nil {
@@ -86,4 +88,20 @@ func valueOr(value, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+func vectorDBURL(getenv func(string) string) string {
+	if dsn := strings.TrimSpace(getenv("AI_VECTOR_DB_URL")); dsn != "" {
+		return dsn
+	}
+	host := strings.TrimSpace(getenv("AI_VECTOR_DB_HOST"))
+	if host == "" {
+		return ""
+	}
+	u := url.URL{
+		Scheme: "postgres", Host: host, Path: "/ai",
+		User: url.UserPassword("ai", getenv("AI_VECTOR_DB_PASSWORD")),
+		RawQuery: "sslmode=disable",
+	}
+	return u.String()
 }

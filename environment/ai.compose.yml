@@ -1,4 +1,33 @@
 services:
+  ai-vector-db:
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    environment:
+      POSTGRES_USER: ai_owner
+      POSTGRES_DB: ai
+      POSTGRES_PASSWORD: ${AI_VECTOR_OWNER_PASSWORD:?set AI_VECTOR_OWNER_PASSWORD}
+      AI_VECTOR_DB_PASSWORD: ${AI_VECTOR_DB_PASSWORD:?set AI_VECTOR_DB_PASSWORD}
+    networks: [ai_vectors]
+    volumes:
+      - ./environment/ai-init.sql:/docker-entrypoint-initdb.d/ai-init.sql:ro
+      - ai_vector_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ai_owner", "-d", "ai"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  ai-vector-migrate:
+    image: ghcr.io/pressly/goose:v3.30.0@sha256:be517314f6a530e7e8eb2b026e3607b05ca92742a791e64fb79901d9618f2236
+    command: ["postgres", "host=ai-vector-db user=ai_owner dbname=ai sslmode=disable connect_timeout=5", "up"]
+    environment:
+      PGPASSWORD: ${AI_VECTOR_OWNER_PASSWORD:?set AI_VECTOR_OWNER_PASSWORD}
+    volumes:
+      - ./services/ai/migrations:/migrations:ro
+    networks: [ai_vectors]
+    depends_on:
+      ai-vector-db: {condition: service_healthy}
+
   ai-service:
     build:
       context: .
@@ -11,12 +40,22 @@ services:
       AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
       AI_CHAT_MODEL: ${AI_CHAT_MODEL:-}
       AI_GATEWAY_URL: http://envoy:8080
+      AI_VECTOR_DB_HOST: ai-vector-db
+      AI_VECTOR_DB_PASSWORD: ${AI_VECTOR_DB_PASSWORD:?set AI_VECTOR_DB_PASSWORD}
       LOGGER_ENVIRONMENT: local
-    networks: [judge_internal]
+    networks: [judge_internal, ai_vectors]
     depends_on:
       redis: {condition: service_healthy}
+      ai-vector-migrate: {condition: service_completed_successfully}
     restart: on-failure:5
     healthcheck:
       test: ["CMD", "/app/healthcheck"]
       interval: 5s
       retries: 12
+
+networks:
+  ai_vectors:
+    internal: true
+
+volumes:
+  ai_vector_data:

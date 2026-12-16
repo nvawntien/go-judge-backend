@@ -19,10 +19,9 @@ import (
 	"go-judge-system/services/ai/internal/gateway"
 	"go-judge-system/services/ai/internal/httpapi"
 	"go-judge-system/services/ai/internal/provider"
+	"go-judge-system/services/ai/internal/vectorstore"
 	"go.uber.org/zap"
 )
-
-const embeddingCacheEntries = 4096
 
 func main() {
 	gin.SetMode(gin.ReleaseMode)
@@ -44,7 +43,18 @@ func main() {
 	var model assistant.Model
 	if cfg.APIKey != "" {
 		client := provider.NewClient(cfg.BaseURL, cfg.APIKey, cfg.EmbeddingModel, cfg.ChatModel)
-		embedder, model = provider.NewEmbeddings(client, cfg.EmbeddingModel, embeddingCacheEntries), client
+		model = client
+		if cfg.VectorDBURL == "" {
+			embedder = provider.NewEmbeddings(client)
+		} else {
+			store, err := vectorstore.Open(context.Background(), cfg.VectorDBURL)
+			if err != nil {
+				log.Warn("AI vector database configuration invalid; using keyword retrieval")
+			} else {
+				defer store.Close()
+				embedder = provider.NewPersistentEmbeddings(client, store)
+			}
+		}
 	} else {
 		log.Warn("AI_API_KEY is empty; serving keyword search results only")
 	}

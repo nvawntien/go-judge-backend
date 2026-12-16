@@ -376,7 +376,7 @@ func newStack(t *testing.T, withProviders bool, limit int) *stack {
 	var model assistant.Model
 	if withProviders {
 		client := provider.NewClient(p.server.URL+"/v1", "key", "embed", "chat")
-		embedder, model = provider.NewEmbeddings(client, "embed", 64), client
+		embedder, model = provider.NewEmbeddings(client), client
 	}
 	svc := assistant.New(gateway.New(up.gateway.URL), embedder, model, 0)
 	revoke := &revocations{at: map[string]int64{}}

@@ -166,6 +166,14 @@ with open(sys.argv[1]+'/base.yml','w') as out:
 PY
   exit
 fi
+for secret in ai-vector-password ai-vector-owner-password; do
+  if [[ ! -s $d/$secret ]]; then
+    (umask 077 && openssl rand -hex 32 > "$d/$secret")
+  fi
+done
+AI_VECTOR_DB_PASSWORD=$(<"$d/ai-vector-password")
+AI_VECTOR_OWNER_PASSWORD=$(<"$d/ai-vector-owner-password")
+export AI_VECTOR_DB_PASSWORD AI_VECTOR_OWNER_PASSWORD
 export POSTGRES_ENV_FILE="./$d/postgres.env" REDIS_ENV_FILE="./$d/redis.env" SERVICE_ENV_FILE="./$d/service.env" GATEWAY_JWK_FILE="./$d/jwk.json"
 compose=(docker compose --project-directory "$PWD" -p "$project" --profile worker --profile dev -f "$d/base.yml" -f environment/learning.compose.yml -f environment/ai.compose.yml)
 if [[ ${1:-} == start ]]; then

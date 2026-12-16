@@ -35,25 +35,19 @@ func fakeEmbeddings(t *testing.T, calls *atomic.Int32, inputs *atomic.Int32) *ht
 	}))
 }
 
-func TestEmbeddingsCacheByContentHash(t *testing.T) {
+func TestUnconfiguredEmbeddingsAreUncached(t *testing.T) {
 	var calls, inputs atomic.Int32
 	srv := fakeEmbeddings(t, &calls, &inputs)
 	defer srv.Close()
-	e := NewEmbeddings(NewClient(srv.URL+"/v1", "test-key", "embed-model", "chat"), "embed-model", 2)
+	e := NewEmbeddings(NewClient(srv.URL+"/v1", "test-key", "embed-model", "chat"))
 	ctx := context.Background()
 
 	vectors, err := e.EmbedDocuments(ctx, []string{"a", "b"})
 	if err != nil || vectors[0][0] != 1 || vectors[1][0] != 2 {
 		t.Fatalf("vectors=%v err=%v", vectors, err)
 	}
-	if _, err = e.EmbedDocuments(ctx, []string{"b", "a"}); err != nil || calls.Load() != 1 {
-		t.Fatalf("repeat must hit cache: calls=%d err=%v", calls.Load(), err)
-	}
-	if _, err = e.EmbedDocuments(ctx, []string{"a", "c"}); err != nil || inputs.Load() != 3 {
-		t.Fatalf("only the missing text is sent: inputs=%d err=%v", inputs.Load(), err)
-	}
-	if _, err = e.EmbedDocuments(ctx, []string{"b"}); err != nil || inputs.Load() != 4 {
-		t.Fatalf("cache is not bounded: inputs=%d err=%v", inputs.Load(), err)
+	if _, err = e.EmbedDocuments(ctx, []string{"b", "a"}); err != nil || inputs.Load() != 4 {
+		t.Fatalf("repeat embeddings: inputs=%d err=%v", inputs.Load(), err)
 	}
 	before := calls.Load()
 	for range 2 {
@@ -74,7 +68,7 @@ func TestEmbeddingsRejectInvalidResponses(t *testing.T) {
 		"malformed": `not json`,
 	} {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(body)) }))
-		_, err := NewEmbeddings(NewClient(srv.URL, "k", "m", "c"), "m", 4).EmbedQuery(context.Background(), "x")
+		_, err := NewEmbeddings(NewClient(srv.URL, "k", "m", "c")).EmbedQuery(context.Background(), "x")
 		srv.Close()
 		if err == nil {
 			t.Errorf("%s accepted", name)

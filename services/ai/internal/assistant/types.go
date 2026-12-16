@@ -118,9 +118,12 @@ type Source interface {
 }
 
 type Embedder interface {
-	// EmbedDocuments caches by content hash; EmbedQuery never stores user text.
 	EmbedDocuments(ctx context.Context, texts []string) ([][]float32, error)
 	EmbedQuery(ctx context.Context, text string) ([]float32, error)
+}
+
+type DocumentScorer interface {
+	Similarities(ctx context.Context, texts []string, question string) ([]float64, error)
 }
 
 type Model interface {
