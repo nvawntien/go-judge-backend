@@ -63,11 +63,31 @@ def runtime(kube, release):
     running = {}
     for namespace in ("astracode-app", "astracode-judge"):
         for item in kube(namespace, "pods")["items"]:
-            if item["status"].get("phase") == "Succeeded":
+            spec, status = item["spec"], item["status"]
+            require(not spec.get("ephemeralContainers") and not status.get("ephemeralContainerStatuses"),
+                    "unexpected ephemeral container")
+            if status.get("phase") == "Succeeded":
                 continue
             require(item["status"].get("phase") == "Running" and not item["metadata"].get("deletionTimestamp"),
                     "rollout in progress")
-            statuses = {c["name"]:c for c in item["status"]["containerStatuses"]}
+            require(any(c["type"] == "Ready" and c["status"] == "True" for c in status["conditions"]),
+                    "pod not ready")
+            names = {c["name"] for c in spec["containers"]}
+            required = ["verify-retained-storage"] if names & {"alloy", "grafana", "prometheus", "victorialogs"} else []
+            if "grafana" in names:
+                required.append("grafana-plugin")
+            init = spec.get("initContainers", [])
+            completed = status.get("initContainerStatuses", [])
+            require([c["name"] for c in init] == [c["name"] for c in completed] == required,
+                    "unexpected init container inventory")
+            for container, result in zip(init, completed):
+                key = "grafana" if container["name"] == "grafana-plugin" else "migrate"
+                expected = release["images"][key]
+                require(container["image"] == expected
+                        and result["imageID"].split("@")[-1] == expected.split("@")[1]
+                        and result["state"].get("terminated", {}).get("exitCode") == 0,
+                        "incorrect or failed init image")
+            statuses = {c["name"]:c for c in status["containerStatuses"]}
             for container in item["spec"]["containers"]:
                 name = container["name"]
                 expected = release["images"][name]

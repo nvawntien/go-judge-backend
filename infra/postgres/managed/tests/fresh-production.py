@@ -1,6 +1,7 @@
 """Run only inside the disposable, networkless migration-image rehearsal."""
 from datetime import datetime, timedelta, timezone
 import os
+import json
 from pathlib import Path
 import runpy
 import secrets
@@ -24,7 +25,7 @@ def sql(statement, db='postgres'):
 
 
 cluster = sql('SELECT system_identifier FROM pg_control_system()')
-service = Path('/tmp/services')
+service = Path('/run/astra/control/pg_service.conf')
 service.write_text('[astra_bootstrap]\nhost=/tmp\ndbname=postgres\n' + ''.join(
     f'[astra_bootstrap_{o}]\nhost=/tmp\ndbname={o}_db\n' for o in owners))
 service.chmod(0o600)
@@ -126,7 +127,11 @@ if interrupted:
         assert sql('SELECT operation FROM astra_control.migration_fence', owner+'_db') == prior
     operation.update(action="recover", reconcile_attempt=prior, prior_job_exit_verified=True)
 else:
-    assert install(operation, root, cluster, job['run_goose'], lambda: True) == versions
+    Path("/run/astra/control/system_id").write_text(cluster)
+    approval = Path("/run/astra/provision/s1-first-install.json")
+    approval.write_text(json.dumps(operation))
+    subprocess.run(["python3", "-B", "/platform/first-install.py"], check=True)
+    approval.unlink()
 print('fresh', versions, flush=True)
 
 

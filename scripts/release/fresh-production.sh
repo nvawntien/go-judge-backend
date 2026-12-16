@@ -15,6 +15,9 @@ docker run --rm -i --network none --add-host postgres.astracode-app.svc:127.0.0.
  -e TEST_INTERRUPTION="${TEST_INTERRUPTION:-0}" --user 70:70 --read-only --cap-drop ALL --security-opt no-new-privileges \
  --tmpfs /tmp:rw,noexec,nosuid,size=768m,mode=1777 \
  -v "$work/crt:/run/astra/pg-ca/ca.crt:ro" -v "$work/crt:/etc/astracode/postgres-ca.crt:ro" \
+ --tmpfs /run/astra/control:rw,noexec,nosuid,uid=70,gid=70,mode=0700 \
+ --tmpfs /run/astra/provision:rw,noexec,nosuid,uid=70,gid=70,mode=0700 \
+ -v "$src/first-install.py:/platform/first-install.py:ro" -v "$src/coordinator.py:/platform/coordinator.py:ro" \
  -v "$src:/managed:ro" -e PYTHONPATH=/managed:/platform --entrypoint sh "$image" -ec '
 umask 077
 cat >/tmp/key

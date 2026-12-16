@@ -84,11 +84,22 @@ class Production(unittest.TestCase):
                 continue
             spec = obj["spec"]["template"]["spec"]
             statuses = [dict(name=c["name"], ready=True, imageID=c["image"]) for c in spec["containers"]]
+            init = [dict(name=c["name"], imageID=c["image"], state={"terminated":{"exitCode":0}})
+                    for c in spec.get("initContainers", [])]
             pods.setdefault(obj["metadata"]["namespace"], []).append(dict(metadata={}, spec=spec,
-                status=dict(phase="Running", containerStatuses=statuses)))
+                status=dict(phase="Running", containerStatuses=statuses, initContainerStatuses=init,
+                            conditions=[dict(type="Ready",status="True")])))
         def kube(ns, kind):
             return dict(items=pods[ns])
         self.assertEqual(len(runtime(kube,self.release)),20)
+        pod = next(p for p in pods["astracode-app"] if p["status"]["initContainerStatuses"])
+        for obj, key, value in [(pod["spec"], "ephemeralContainers", [{"name":"extra"}]),
+                               (pod["status"], "conditions", []),
+                               (pod["status"]["initContainerStatuses"][0],"imageID","different"),
+                               (pod["status"]["initContainerStatuses"][0],"state",{"terminated":{"exitCode":1}})]:
+            from unittest.mock import patch
+            with patch.dict(obj,{key:value}), self.assertRaises(Refused):
+                runtime(kube,self.release)
         pods["astracode-judge"][0]["status"]["containerStatuses"][0]["imageID"]="different"
         with self.assertRaises(Refused):
             runtime(kube,self.release)
