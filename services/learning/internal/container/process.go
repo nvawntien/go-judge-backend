@@ -57,7 +57,7 @@ func LoadProcessConfig(getenv func(string) string) (ProcessConfig, error) {
 	}
 	raw := getenv("LEARNING_SCHEMA_VERSION")
 	version, err := strconv.Atoi(raw)
-	if err != nil || (version != 1 && version != 2 && version != 3) || strconv.Itoa(version) != raw {
+	if err != nil || (version != 1 && version != 2 && version != 3 && version != 4) || strconv.Itoa(version) != raw {
 		return ProcessConfig{}, errors.New("allocated LEARNING_SCHEMA_VERSION is required")
 	}
 	c.Server.ExpectedSchemaVersion = version
@@ -205,7 +205,7 @@ func Run(ctx context.Context, c ProcessConfig) error {
 		c.Server.Catalog = catalog.Client{Owner: pb.NewPracticeCatalogClient(owner)}
 	}
 	if c.RankingAuth != "" {
-		if c.Server.ExpectedSchemaVersion != 3 {
+		if c.Server.ExpectedSchemaVersion < 3 {
 			return errors.New("rankings require activity")
 		}
 		conn, err := rpc.DialWorkload(c.RankingAuth, c.PracticeTLS)
@@ -223,7 +223,12 @@ func Run(ctx context.Context, c ProcessConfig) error {
 		if err := postgres.VerifyRuntimeRole(ctx, db); err != nil {
 			return err
 		}
-		if c.Server.ExpectedSchemaVersion == 3 {
+		if c.Server.ExpectedSchemaVersion == 4 {
+			if err := postgres.VerifyDesignRole(ctx, db); err != nil {
+				return err
+			}
+		}
+		if c.Server.ExpectedSchemaVersion >= 3 {
 			return postgres.VerifyActivityRole(ctx, db)
 		}
 		return nil

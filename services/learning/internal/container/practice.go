@@ -41,7 +41,7 @@ func runPractice(ctx context.Context, c ProcessConfig, db *sql.DB, warm chan str
 		}
 		defer conn.Close()
 		owners[topic] = practicehistory.Client(conn)
-		if topic == practice.SubmissionTopic && c.Server.ExpectedSchemaVersion == 3 {
+		if topic == practice.SubmissionTopic && c.Server.ExpectedSchemaVersion >= 3 {
 			contest = practicehistory.ContestClient(conn)
 		}
 	}
@@ -52,7 +52,7 @@ func runPractice(ctx context.Context, c ProcessConfig, db *sql.DB, warm chan str
 	defer group.Close()
 	var once sync.Once
 	consumer := practice.Verified{Contest: contest, Owners: owners, Projection: learning.NewPracticeProjection(repo), Ready: func() { once.Do(func() { close(warm) }) }}
-	if c.Server.ExpectedSchemaVersion == 3 {
+	if c.Server.ExpectedSchemaVersion >= 3 {
 		catalog, ok := c.Server.Catalog.(outbound.ActivityCatalog)
 		if !ok {
 			return practice.ErrInvalid
@@ -60,6 +60,18 @@ func runPractice(ctx context.Context, c ProcessConfig, db *sql.DB, warm chan str
 		consumer.Activity = learning.NewPracticeActivity(postgres.NewActivityLedger(db), catalog)
 	}
 	g, work := errgroup.WithContext(ctx)
+	if c.Server.ExpectedSchemaVersion == 4 {
+		grades, err := postgres.GradePublications(db)
+		if err != nil {
+			return err
+		}
+		sender, closeSender, err := kafkasender.ProcessRunner(grades, cfg, "--learning-sender")
+		if err != nil {
+			return err
+		}
+		defer closeSender()
+		g.Go(func() error { return sender.Run(work) })
+	}
 	g.Go(func() error { return relay.Run(work) })
 	g.Go(func() error {
 		select {

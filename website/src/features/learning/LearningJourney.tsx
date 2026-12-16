@@ -36,6 +36,11 @@ export function LearningJourney({ id, nodeId }: View) {
         title="Learning Library"
         subtitle="Explore roadmaps, read lessons and continue your progress."
       />
+      {!id && (
+        <p>
+          <Link href="/system-design">System Design Studio · Whiteboard and feedback</Link>
+        </p>
+      )}
       {loading ? (
         <p role="status">Loading session…</p>
       ) : (
@@ -70,8 +75,12 @@ function RoadmapCards({ items }: { items: Roadmap[] }) {
             <Link href={roadmapHref(item.id)}>{item.title}</Link>
           </h2>
           <p>
-            {item.track === 'dsa' ? 'DSA' : 'Beyond LeetCode'} · {item.completed} / {item.total}{' '}
-            nodes complete
+            {item.track === 'dsa'
+              ? 'DSA'
+              : item.track === 'system-design'
+                ? 'System Design'
+                : 'Beyond LeetCode'}{' '}
+            · {item.completed} / {item.total} nodes complete
           </p>
           <p>
             {item.nodes
@@ -125,6 +134,7 @@ function PracticeLinks({
     const found = new Map<string, { slug: string; title: string }>();
     async function resolve() {
       for (let page = 1; wanted.size > 0 && !controller.signal.aborted; page++) {
+        if (track === 'system-design') break;
         const result = await problemApi.list({ page, limit: 50, track }, controller.signal);
         for (const problem of result.items) {
           if (problem.track === track && wanted.delete(String(problem.id)))
@@ -149,6 +159,14 @@ function PracticeLinks({
   return (
     <ul>
       {items.map((item) => {
+        if (item.kind === 'design')
+          return (
+            <li key={'design:' + item.id}>
+              <Link href={'/system-design?challenge=' + encodeURIComponent(item.id)}>
+                Open whiteboard
+              </Link>
+            </li>
+          );
         const problem = links?.get(item.id);
         const quiz = item.kind === 'quiz';
         const href = quiz
@@ -303,6 +321,7 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
             <option value="">All tracks</option>
             <option value="dsa">DSA</option>
             <option value="beyond-leetcode">Beyond LeetCode</option>
+            <option value="system-design">System Design</option>
           </select>
         </label>
       )}

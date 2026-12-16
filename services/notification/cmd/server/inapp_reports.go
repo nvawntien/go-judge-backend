@@ -76,5 +76,5 @@ func enableInAppReports(ctx context.Context, app *container.App, pool *pgxpool.P
 
 func deliveryProfile(getenv func(string) string, version int) bool {
 	schema := getenv("NOTIFICATION_SCHEMA_VERSION")
-	return (version == postgres.DeliverySchemaVersion && schema == "5") || (version == postgres.AdmissionSchemaVersion && schema == "6") || (((version == postgres.SocialSchemaVersion && schema == "7") || (version == postgres.CommunitySchemaVersion && schema == "8" || version == postgres.PremiumSchemaVersion && schema == "9")) && getenv("NOTIFICATION_ENABLE_FOLLOW") == "true")
+	return (version == postgres.DeliverySchemaVersion && schema == "5") || (version == postgres.AdmissionSchemaVersion && schema == "6") || (((version == postgres.SocialSchemaVersion && schema == "7") || (version == postgres.CommunitySchemaVersion && schema == "8" || version == postgres.PremiumSchemaVersion && schema == "9" || version == postgres.DesignSchemaVersion && schema == "11")) && getenv("NOTIFICATION_ENABLE_FOLLOW") == "true")
 }

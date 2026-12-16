@@ -80,12 +80,16 @@ func (w moderationEffectWriter) WriteSQL(ctx context.Context, tx pgx.Tx, effect 
 		}
 		return incrementInbox(ctx, tx, effect.RecipientID.String())
 	}
-	if effect.Kind == entity.UserFollowed {
-		if w.fact.Type != social.FollowType || w.fact.Source != social.Source || effect.RecipientID.String() != w.fact.Subject || effect.Channel != string(entity.InApp) || effect.Reference != (entity.Reference{}) {
+	if effect.Kind == entity.UserFollowed || effect.Kind == entity.DesignGraded {
+		typ, source := social.FollowType, social.Source
+		if effect.Kind == entity.DesignGraded {
+			typ, source = social.GradeType, social.LearningSource
+		}
+		if w.fact.Type != typ || w.fact.Source != source || effect.RecipientID.String() != w.fact.Subject || effect.Channel != string(entity.InApp) || effect.Reference != (entity.Reference{}) {
 			return domain.ErrConflict
 		}
 		_, err := tx.Exec(ctx, `INSERT INTO inbox_items(id,recipient_id,kind,effect_key,occurred_at,created_at,source,event_id,fact_recipient,effect_kind)
- VALUES($1,$2,'user_followed',$3,$4,$5,$6,$7,$2,'in_app')`, effect.TargetID, effect.RecipientID, effect.LogicalKey, w.fact.OccurredAt, w.createdAt, w.fact.Source, w.fact.ID)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$2,'in_app')`, effect.TargetID, effect.RecipientID, effect.Kind, effect.LogicalKey, w.fact.OccurredAt, w.createdAt, w.fact.Source, w.fact.ID)
 		if err != nil {
 			return domain.ErrUnavailable
 		}

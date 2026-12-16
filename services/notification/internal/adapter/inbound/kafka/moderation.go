@@ -17,6 +17,7 @@ type ModerationConsumer struct {
 	premium  outbound.PremiumAuthority
 	audience outbound.Audience
 	follow   bool
+	design   bool
 	decoder  *base.Decoder
 	effects  outbound.EffectUnitOfWork
 	clock    outbound.Clock
@@ -27,6 +28,7 @@ func NewModerationConsumer(decoder *base.Decoder, effects outbound.EffectUnitOfW
 }
 
 func (c *ModerationConsumer) IncludePremium(a outbound.PremiumAuthority) { c.premium = a }
+func (c *ModerationConsumer) IncludeDesign()                             { c.design = true }
 func (c *ModerationConsumer) IncludeFollow()                             { c.follow = true }
 func (c *ModerationConsumer) IncludeDiscussion(a outbound.Audience)      { c.audience = a }
 
@@ -122,8 +124,13 @@ func (c *ModerationConsumer) persist(ctx context.Context, record base.Record) er
 			_, err = c.effects.ApplyFactOnce(ctx, *decoded.Fact, plan, disposition)
 			return err
 		}
-		if c.follow && record.Topic == FollowTopic && decoded.Fact.Type == social.FollowType {
-			effect, valid := social.Follow(*decoded.Fact, decoded.Data)
+		isGrade := c.design && record.Topic == "astracode.learning.events" && decoded.Fact.Type == social.GradeType
+		if isGrade || c.follow && record.Topic == FollowTopic && decoded.Fact.Type == social.FollowType {
+			plan := social.Follow
+			if isGrade {
+				plan = social.DesignGrade
+			}
+			effect, valid := plan(*decoded.Fact, decoded.Data)
 			if !valid {
 				disposition.Category = "routing_mismatch"
 				return c.effects.RecordDisposition(ctx, disposition)

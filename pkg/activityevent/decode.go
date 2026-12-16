@@ -452,6 +452,8 @@ func Unselected(topic string, key, value []byte) bool {
 		return false
 	}
 	switch typ {
+	case "astracode.learning.design-graded.v1":
+		return source == "astracode/learning-service" && topic == "astracode.learning.events"
 	case "astracode.auth.premium-notice.v1", "astracode.auth.user-followed.v1":
 		return source == "astracode/auth-service" && topic == "astracode.auth.events"
 	case "astracode.contest.finished.v1", "astracode.contest.standings-finalized.v1", "astracode.contest.starting-soon.v1":

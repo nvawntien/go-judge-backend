@@ -55,3 +55,22 @@ func VerifyActivityRole(ctx context.Context, db *sql.DB) error {
 	}
 	return nil
 }
+
+// VerifyDesignRole keeps the identity, author and drawing immutable after submission.
+func VerifyDesignRole(ctx context.Context, db *sql.DB) error {
+	var safe bool
+	err := db.QueryRowContext(ctx, `WITH required(rel,editable) AS (VALUES
+ ('public.design_challenges'::regclass, ARRAY['brief','status','reviewer_id','reason']),
+ ('public.design_answers'::regclass, ARRAY['reviewer_id','grade','score','graded_at']))
+ SELECT bool_and(has_table_privilege(current_user,rel,'SELECT') AND has_table_privilege(current_user,rel,'INSERT')
+ AND NOT has_table_privilege(current_user,rel,'DELETE,UPDATE,REFERENCES,TRIGGER,TRUNCATE')
+ AND NOT has_any_column_privilege(current_user,rel,'REFERENCES')
+ AND NOT EXISTS (SELECT FROM pg_attribute a WHERE a.attrelid=rel AND a.attnum>0 AND NOT a.attisdropped
+ AND has_column_privilege(current_user,rel,a.attnum,'UPDATE') IS DISTINCT FROM (a.attname::text=ANY(editable)))
+ AND NOT EXISTS (SELECT FROM unnest(editable) col WHERE NOT has_column_privilege(current_user,rel,col,'UPDATE')))
+ FROM required`).Scan(&safe)
+	if err != nil || !safe {
+		return errors.New("Learning design grants unavailable or excessive")
+	}
+	return nil
+}
