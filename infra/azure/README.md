@@ -459,8 +459,8 @@ budget contacts. The native schedules remain disabled. Leave deployment
 federation and SMTP off. Use the separate 10.71.0.0/24 VNet, without tester
 ranges. App ingress defaults closed. Public App TCP443 requires a separate
 launch decision and reviewed network plan. The initial reviewed-apply guard
-rejects changes to existing S1 resources and any drift. Only exact S1 runtime
-secret names may be assigned to the loader. Never include an issuer.
+rejects changes to existing S1 resources and any drift. Until the exact S1 runtime
+inventory is reviewed, the loader receives no secret grants. Never include an issuer.
 
 Prepare the base with compute disabled. Register required resource providers
 and verify real quota, SKU eligibility, credit expiry and S4 scoped access
@@ -475,3 +475,9 @@ storage across failures. Stop new compute through the existing emergency pair
 procedure if necessary. Never destroy the data disk as rollback.
 
 Application releases use GitOps independently of this provisioning procedure.
+
+For S1 only, run the reviewed-plan entry point with Python packages
+`protobuf==6.33.5` and `msgpack==1.1.2`. It compares the embedded Terraform
+1.13.5 plan backend to the initialized Entra backend and checks the default
+workspace. Include `s4_subscription_id` in the private approval and backend
+configuration. A different account, container, key or state store fails closed.

@@ -135,8 +135,8 @@ variable "runtime_secret_names" {
 
   validation {
     condition = alltrue([for name in var.runtime_secret_names : can(regex("^[A-Za-z0-9-]{1,127}$", name)) &&
-    (var.target.slot != "S1" || (startswith(name, "s1-") && !startswith(name, "s1-issuer-")))])
-    error_message = "Use exact Key Vault secret names without paths or versions."
+    (var.target.slot != "S1")])
+    error_message = "S1 loader grants require a reviewed inventory. Other slots require exact Key Vault names without paths or versions."
   }
 }
 

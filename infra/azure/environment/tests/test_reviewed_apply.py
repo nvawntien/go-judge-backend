@@ -226,7 +226,14 @@ class ReviewedApply(unittest.TestCase):
         self.approval["s4_subscription_id"] = "00000000-0000-4000-8000-000000000004"
         self.plan["variables"]["approved_subscription_ids"] = {"value": {
             "S1": self.target["subscription_id"], "S4": self.approval["s4_subscription_id"]}}
+        admission = dict(address="terraform_data.compute_admission", mode="managed",
+                         change=dict(actions=["update"], before=dict(input=False), after=dict(input=True)))
+        self.plan["resource_changes"].append(admission)
         self.check()
+        admission["change"]["after"]["input"] = False
+        with self.assertRaisesRegex(Refused, "drift-free"):
+            self.check()
+        admission["change"]["after"]["input"] = True
         self.plan["resource_drift"] = [{}]
         with self.assertRaisesRegex(Refused, "drift-free"):
             self.check()
@@ -698,6 +705,25 @@ class ReviewedApply(unittest.TestCase):
                 self.assertEqual(requested, [self.ids["app"], self.ids["judge"]] if later else [self.ids["app"]])
                 self.assertEqual(states["app"], "PowerState/deallocated")
                 self.assertEqual(states["judge"], "PowerState/deallocated" if later else "unknown")
+
+
+class ProductionBackend(unittest.TestCase):
+    def test_embedded_state_must_match_checkout(self):
+        import json
+        import tempfile
+        check = runner["verify_saved_backend"]
+        expected = dict(type="azurerm", config=dict(container_name="s1-tfstate"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".terraform").mkdir()
+            (root / ".terraform/terraform.tfstate").write_text(json.dumps(dict(backend=expected)))
+            with patch.dict(check.__globals__, saved_backend=lambda _: expected):
+                check(None, root, "1.13.5")
+            for wrong in (dict(type="local", config=expected["config"]),
+                          dict(type="azurerm", config=dict(container_name="s2-tfstate"))):
+                with patch.dict(check.__globals__, saved_backend=lambda _: wrong):
+                    with self.assertRaises(Refused):
+                        check(None, root, "1.13.5")
 
 
 if __name__ == "__main__":

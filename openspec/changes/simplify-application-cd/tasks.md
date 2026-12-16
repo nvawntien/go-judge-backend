@@ -24,3 +24,11 @@ is inferred from deployment configuration.
 - [x] 8.6 Run applicable source/security tests and CI, obtain genuine independent exact-head review, then publish/select corrected immutable release through canonical GitHub Actions→Argo path.
 - [x] 8.7 Verify actual Website200, problems200, anonymous me401, Ready Envoy/core, clear fences, retained schema/data, corrected desired state and automated/self-heal restored, including isolated Notification failure and repeated reconciliation.
 - [x] 8.8 Verify both retained S2 VMs restart and recover without manual SQL/replica correction. Preserve production/S3 and keep unaccepted workers off.
+
+## Production preparation under tasks 6 and 7
+
+- [x] Demonstrate isolated S1 placement with mocked Terraform plans, disabled shutdown schedules, separate Entra backend checks and launch ingress closed.
+- [x] Exercise the protected v14 migration image and SQL on disposable PostgreSQL with the candidate coordinator, including post-Goose interruption, scoped recovery and repeat reconciliation.
+- [x] Render the F-18 selection as an offline portability probe and check all image identities, Kubernetes schemas and native admission. This older selection cannot be promoted.
+- [ ] Verify first-boot control, grants, S1 destination and renewable TLS against the approved independent environment.
+- [ ] Verify S4 restore and compatible rollback, then bind the final accepted staging release to the protected promotion workflow. Keep publication and activation distinct.

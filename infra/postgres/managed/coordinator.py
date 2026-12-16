@@ -303,6 +303,13 @@ def reconcile(
                 raise GateError("incompatible or undrained retained verdict registry")
             return status
 
+        # S1 provisioning is an explicit, all-owner operation before application
+        # admission. Never infer it from an absent table or a partial upgrade.
+        initial = operation["action"] == "bootstrap"
+        if initial and (profile != 14 or operation.get("slot") != "s1" or not scoped
+                        or set(owners) != set(inventory) or before_migrate is None
+                        or recovery or any(markers.values()) or any(before.values())):
+            raise GateError("bootstrap requires all pristine S1 owners under lock")
         if profile in (9, 10, 11, 12, 13, 14):
             baseline = {"auth": 5, "contest": 3, "notification": 7, "learning": 3, "problem": 13, "submission": 4, "discussion": 0}
             expected = dict(baseline, notification=8, discussion=1)
@@ -325,7 +332,9 @@ def reconcile(
             if profile == 14:
                 baseline = expected
                 expected = dict(baseline, learning=4, notification=11)
-            if (not scoped or set(sessions) not in groups
+            if initial and targets != expected:
+                raise GateError("unexpected S1 bootstrap heads")
+            if not initial and (not scoped or set(sessions) not in groups
                     or targets != {k: expected[k] for k in sessions}
                     or any(before[k] not in (baseline[k], expected[k])
                            and not (profile == 13 and k == "auth" and before[k] == 7)
@@ -386,17 +395,17 @@ def reconcile(
                 assert_lease()
                 conn.query("SELECT astra_control.allow_runtime()")
             return before
-        if operation["action"] != "deploy":
+        if operation["action"] != "deploy" and not initial:
             raise GateError("rollback or restart would require schema changes")
         changed = tuple(owner for owner in owners if before[owner] < targets[owner]
                         or (transition and owner == "submission"))
-        if practice and (not scoped or before["submission"] < 2 or before_migrate is None):
+        if practice and not initial and (not scoped or before["submission"] < 2 or before_migrate is None):
             raise GateError("Learning requires the scoped, retained Contest upgrade")
         if before_migrate is not None:
             assert_lease()
             before_migrate(changed, dict(before), dict(targets))
             assert_lease()
-        if practice and practice_status() not in (("ready",) if profile in (6, 7, 8, 9, 10, 11, 12, 13, 14) else ("ready", "legacy")):
+        if practice and not initial and practice_status() not in (("ready",) if profile in (6, 7, 8, 9, 10, 11, 12, 13, 14) else ("ready", "legacy")):
             raise GateError("drain attempts, jobs and verdicts before migration")
         passwords = {}
         prepared = []

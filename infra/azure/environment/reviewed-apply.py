@@ -538,6 +538,11 @@ def verify(plan, approval, plan_sha, now):
                 "production backend or workload mapping mismatch")
         require(not plan.get("resource_drift") and all(
             r["change"]["actions"] in (["create"], ["no-op"])
+            or (r["address"] == "terraform_data.compute_admission"
+                and approval["operation"] == "create"
+                and r["change"]["actions"] == ["update"]
+                and r["change"]["before"]["input"] is False
+                and r["change"]["after"]["input"] is True)
             for r in plan["resource_changes"] if r["mode"] == "managed"
         ), "first production provisioning requires a drift-free create-only plan")
     mode, role = classify(plan)
@@ -590,6 +595,54 @@ def verify(plan, approval, plan_sha, now):
             "approved infrastructure window or shutdown margin differs",
         )
     return target, deadline
+
+
+def saved_backend(saved):
+    """Decode just the backend fields from Terraform 1.13.5 planproto/planfile.proto."""
+    from zipfile import ZipFile
+
+    try:
+        import msgpack
+        from google.protobuf import descriptor_pb2, descriptor_pool, message_factory
+
+        schema = descriptor_pb2.FileDescriptorProto(name="planfile.proto", syntax="proto3")
+        for name, fields in (
+            ("DynamicValue", [(1, "msgpack", "bytes")]),
+            ("Backend", [(1, "type", "string"), (2, "config", "DynamicValue"),
+                         (3, "workspace", "string")]),
+            ("Plan", [(13, "backend", "Backend"), (29, "state_store", "bytes")]),
+        ):
+            message = schema.message_type.add(name=name)
+            for number, key, kind in fields:
+                field = message.field.add(number=number, name=key)
+                if kind == "bytes":
+                    field.type = field.TYPE_BYTES
+                elif kind == "string":
+                    field.type = field.TYPE_STRING
+                else:
+                    field.type = field.TYPE_MESSAGE
+                    field.type_name = "." + kind
+        desc = descriptor_pool.DescriptorPool().Add(schema)
+        plan_type = message_factory.GetMessageClass(desc.message_types_by_name["Plan"])
+        with ZipFile(saved) as archive:
+            require(archive.namelist().count("tfplan") == 1, "ambiguous saved plan")
+            message = plan_type.FromString(archive.read("tfplan"))
+        require(not message.state_store and message.backend.workspace == "default",
+                "unexpected saved plan workspace or state store")
+        return {"type": message.backend.type,
+                "config": msgpack.unpackb(message.backend.config.msgpack, raw=False)}
+    except Exception:
+        raise Refused("cannot verify embedded Terraform 1.13.5 backend") from None
+
+
+def verify_saved_backend(saved, root, version):
+    require(version == "1.13.5", "unexpected production plan format")
+    backend_dir = root / os.environ.get("TF_DATA_DIR", ".terraform")
+    initialized = json.loads((backend_dir / "terraform.tfstate").read_text())["backend"]
+    actual = saved_backend(saved)
+    require(actual["type"] == initialized["type"] == "azurerm"
+            and actual["config"] == initialized["config"],
+            "saved backend differs from initialized AzureRM backend")
 
 
 def check_execution_scope(root, approval, target):
@@ -854,8 +907,11 @@ def main():
             target, deadline = verify(
                 plan, approval, plan_sha, datetime.now(timezone.utc)
             )
-            if not args.check:
+            if target["slot"] == "S1":
+                verify_saved_backend(saved, root, plan["terraform_version"])
+            if not args.check or target["slot"] == "S1":
                 check_execution_scope(root, approval, target)
+            if not args.check:
                 command = [*tf, "apply", "-input=false", "-lock-timeout=0s", str(saved)]
                 if approval["operation"] != "maintenance":
                     emergency = emergency_command(root, plan, target, args.emergency_cli)

@@ -431,3 +431,29 @@ run "reject_s1_network" {
 
   expect_failures = [var.network]
 }
+
+run "reject_s1_issuer" {
+  command = plan
+  variables {
+    runtime_secret_names = ["s1-Issuer-api-offline"]
+    approved_subscription_ids = merge(var.approved_subscription_ids, {
+      S1 = "00000000-0000-0000-0000-000000000001"
+      S4 = "00000000-0000-0000-0000-000000000004"
+    })
+    operations = merge(var.operations, { approved = "s1-continuous" })
+    target = merge(var.target, {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      slot            = "S1", state_container = "s1-tfstate", storage_prefix = "astras1mock"
+    })
+    network = { vnet_cidr = "10.71.0.0/24" }
+  }
+  override_data {
+    target = data.azurerm_client_config.current
+    values = {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      tenant_id       = "00000000-0000-0000-0000-000000000010"
+    }
+  }
+
+  expect_failures = [var.runtime_secret_names]
+}
