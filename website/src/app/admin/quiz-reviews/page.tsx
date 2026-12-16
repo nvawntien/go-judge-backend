@@ -79,9 +79,11 @@ function Workspace({
   } | null>(null);
   const [lastInspection, setLastInspection] = useState<InspectedQuiz | null>(null);
 
-  // Bounded credential-scoped preview cache: stores question previews for the current 20-item page.
+  // Bounded page-scoped preview cache: stores question previews strictly for the current (token, cursor, version) 20-item page.
   const [previews, setPreviews] = useState<{
     token: object;
+    cursor: string | null;
+    version: number;
     entries: Record<string, string>;
     pendingKeys: Record<string, boolean>;
   } | null>(null);
@@ -118,12 +120,14 @@ function Workspace({
   const currentPage =
     page?.token === token && page.cursor === cursor && page.version === queueVersion ? page : null;
 
-  // Bounded detail prefetcher (max 4 concurrent requests) to enrich anonymous UUID cards with question previews.
+  // Bounded detail prefetcher (max 4 concurrent requests) strictly scoped to the current 20-item cursor page.
   useEffect(() => {
     const items = currentPage?.data?.items;
-    if (!authorized || !token || !items || items.length === 0) return;
+    if (!authorized || !token || !currentPage || !items || items.length === 0) return;
 
-    const existing = previews?.token === token ? previews.entries : {};
+    const sameScope = (p: typeof previews) =>
+      p !== null && p.token === token && p.cursor === cursor && p.version === queueVersion;
+    const existing = sameScope(previews) ? previews!.entries : {};
     const todo = items.filter((item) => !existing[`${item.id}:${item.revisionId}`]);
     if (todo.length === 0) return;
 
@@ -131,10 +135,18 @@ function Workspace({
     const current = () => !invalidation.signal.aborted && credentials.isCurrent(token);
 
     setPreviews((prev) => {
-      const base = prev?.token === token ? prev : { token, entries: {}, pendingKeys: {} };
+      const base = sameScope(prev)
+        ? prev!
+        : { token, cursor, version: queueVersion, entries: {}, pendingKeys: {} };
       const nextPending = { ...base.pendingKeys };
       for (const item of todo) nextPending[`${item.id}:${item.revisionId}`] = true;
-      return { token, entries: base.entries, pendingKeys: nextPending };
+      return {
+        token,
+        cursor,
+        version: queueVersion,
+        entries: base.entries,
+        pendingKeys: nextPending,
+      };
     });
 
     let index = 0;
@@ -149,25 +161,35 @@ function Workspace({
             credentialInvalidation: invalidation,
           });
           if (!current()) return;
-          if (res.state === 'review') {
-            setPreviews((prev) => {
-              const base = prev?.token === token ? prev : { token: token!, entries: {}, pendingKeys: {} };
-              const nextPending = { ...base.pendingKeys };
-              delete nextPending[key];
-              return {
-                token: token!,
-                entries: { ...base.entries, [key]: res.inspected.question },
-                pendingKeys: nextPending,
-              };
-            });
-          }
-        } catch {
-          if (!current()) return;
           setPreviews((prev) => {
-            if (!prev || prev.token !== token) return prev;
-            const nextPending = { ...prev.pendingKeys };
+            const base = sameScope(prev)
+              ? prev!
+              : { token: token!, cursor, version: queueVersion, entries: {}, pendingKeys: {} };
+            const nextPending = { ...base.pendingKeys };
             delete nextPending[key];
-            return { ...prev, pendingKeys: nextPending };
+            return {
+              token: token!,
+              cursor,
+              version: queueVersion,
+              entries:
+                res.state === 'review'
+                  ? { ...base.entries, [key]: res.inspected.question }
+                  : base.entries,
+              pendingKeys: nextPending,
+            };
+          });
+        } catch (error) {
+          if (!current()) return;
+          if (error instanceof ApiError && [401, 403].includes(error.httpStatus)) {
+            setDeniedToken(token!);
+            invalidation.invalidate();
+            return;
+          }
+          setPreviews((prev) => {
+            if (!sameScope(prev)) return prev;
+            const nextPending = { ...prev!.pendingKeys };
+            delete nextPending[key];
+            return { ...prev!, pendingKeys: nextPending };
           });
         }
       }
@@ -180,7 +202,7 @@ function Workspace({
     void Promise.all(workers);
     return () => invalidation.invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authorized, credentials, currentPage?.data?.items, token]);
+  }, [authorized, credentials, currentPage, cursor, queueVersion, token]);
 
   useEffect(() => {
     if (!authorized || !token || !selected) return;
@@ -196,11 +218,13 @@ function Workspace({
             setLastInspection(data.inspected);
             const key = `${selected.id}:${selected.revisionId}`;
             setPreviews((prev) => {
-              const base = prev?.token === token ? prev : { token, entries: {}, pendingKeys: {} };
+              if (!prev || prev.token !== token) return prev;
+              const nextPending = { ...prev.pendingKeys };
+              delete nextPending[key];
               return {
-                token,
-                entries: { ...base.entries, [key]: data.inspected.question },
-                pendingKeys: base.pendingKeys,
+                ...prev,
+                entries: { ...prev.entries, [key]: data.inspected.question },
+                pendingKeys: nextPending,
               };
             });
           }
@@ -215,7 +239,13 @@ function Workspace({
     return () => invalidation.invalidate();
   }, [authorized, credentials, detailVersion, selected, token]);
 
-  const activePreviews = previews?.token === token ? previews : null;
+  const activePreviews =
+    previews &&
+    previews.token === token &&
+    previews.cursor === cursor &&
+    previews.version === queueVersion
+      ? previews
+      : null;
   const rawItems = useMemo(() => currentPage?.data?.items ?? [], [currentPage?.data?.items]);
 
   const filteredSummaries = useMemo(() => {

@@ -1,11 +1,17 @@
-## 1. Owning Backend & Gateway Contract (NON-BREAKING)
+## 1. Owning Backend, Storage Policy & Gateway Contract (NON-BREAKING)
 
-- [x] 1.1 Add `ListAdmin` to `contest-service` `ReadStore`, `Queries`, Postgres `Store`, and `admin.Handler.ListContests` (`GET /api/v1/admin/contests`).
+- [x] 1.1 Add `ListAdmin` to `contest-service` `ReadStore`, `Queries`, Postgres `Store`, and `admin.Handler.ListContests` (`GET /api/v1/admin/contests`) with Admin-only RBAC and repeatable-read pagination tests.
 - [x] 1.2 Document `GET /api/v1/admin/contests` in `docs/architecture/contracts/openapi/contest.json` and register it in `envoy/routes.json` + `envoy/ROUTES.md`.
-- [x] 1.3 Configure narrow `s3:GetObject` bucket policy on `arn:aws:s3:::avatars/users/*` in `services/auth` `avatarStorage.ensureBucket` with unit tests.
+- [x] 1.3 Enforce `DedicatedAvatarBucket = "avatars"` invariant and configure narrow `s3:GetObject` bucket policy on `arn:aws:s3:::avatars/users/*` in `services/auth` `avatarStorage` with positive and negative bucket-isolation unit tests.
 
-## 2. Website Contest Management & Verification
+## 2. Website Functional & UX Workflows
 
-- [x] 2.1 Upgrade `/admin/contests` to display Contest overview, Drafts, Upcoming, Running, and Completed tabs from `GET /api/v1/admin/contests`, while keeping UUID lookup as a secondary utility.
-- [x] 2.2 Upgrade `/admin/contests/new` into a structured 4-step authoring workflow preserving idempotent retry and four-DSA-problem validation.
-- [x] 2.3 Verify `services/contest`, `services/auth`, Envoy parity tests, website Vitest suites, and `openspec validate --all --strict`.
+- [x] 2.1 Upgrade `/admin/contests` and `/admin/contests/new` to consume `GET /api/v1/admin/contests` across Drafts, Upcoming, Running, Reconciling, and Completed tabs with a 4-step authoring workflow and secondary UUID lookup.
+- [x] 2.2 Mount `/notifications` inbox consumer inside `AppShell`'s `NotificationRuntimeProvider` and implement bounded credential-scoped `markAllRead` with deterministic `(created_at, id)` snapshot cutoff and >20-page continuation cursor.
+- [x] 2.3 Implement 4-step problem contribution authoring (`/contributions/new`, `/contributions/[id]`) creating/reusing the draft identity before inline private testcase `.zip` upload, and bound `/admin/quiz-reviews` preview prefetching to the active cursor page with `401`/`403` denial handling and terminal pending cleanup.
+- [x] 2.4 Preserve `reconciling` contests, accurate round counts, and credential-bound Contest ELO ranking state in `/contests` (`ContestCatalog`), and match `/problems` solved-progress numerator/denominator populations across filtered and truncated states.
+
+## 3. Verification & Completion Evidence
+
+- [x] 3.1 Add unit and integration tests covering dedicated avatar bucket enforcement, `/notifications` runtime mounting, `markAllRead` continuation and snapshot boundaries, Contest ranking account switching and `reconciling` visibility, `/problems` solved-progress accuracy, Quiz review prefetch scope/denial cleanup, and `Modal` focus stability.
+- [x] 3.2 Run `services/contest` and `services/auth` Go tests, Envoy parity checks, website typecheck/lint/Prettier/Vitest/production build, and `openspec validate --all --strict`, and record completion evidence in `progress.md`.

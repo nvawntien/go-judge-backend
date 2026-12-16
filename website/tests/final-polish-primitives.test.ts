@@ -2,7 +2,8 @@
 
 import { act, createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Avatar, CopyableId, Select, TrackSelect } from '../src/components/primitives';
+import { Avatar, CopyableId, Modal, Select, TrackSelect } from '../src/components/primitives';
+import { computeCatalogSolvedSummary } from '../src/features/problems/solvedSummary';
 import { avatarUrl, ratingTier } from '../src/lib/format';
 import { renderReact } from './helpers/react-dom';
 
@@ -133,5 +134,113 @@ describe('Shared UI primitives & formatting', () => {
     expect(view.container.textContent).toContain('UUID f2962f…4567');
     expect(ratingTier(1500)).toBe('Specialist');
     expect(ratingTier(2250)).toBe('Grandmaster');
+  });
+
+  it('preserves input focus inside Modal across parent rerenders with inline onClose and closes on Escape', async () => {
+    let closedCount = 0;
+    function ModalHarness() {
+      const [open, setOpen] = useState(true);
+      const [text, setText] = useState('');
+      return createElement(
+        'div',
+        null,
+        createElement('button', { type: 'button', id: 'opener' }, 'Opener'),
+        createElement(
+          Modal,
+          {
+            open,
+            title: 'Edit tag',
+            // Inline callback recreated on every render!
+            onClose: () => {
+              closedCount += 1;
+              setOpen(false);
+            },
+          },
+          createElement('input', {
+            id: 'modal-input',
+            value: text,
+            onChange: (e) => setText((e.target as HTMLInputElement).value),
+          }),
+        ),
+      );
+    }
+
+    view = await renderReact(createElement(ModalHarness));
+    const input = document.getElementById('modal-input') as HTMLInputElement;
+    expect(input).not.toBeNull();
+
+    // Focus the input inside the modal, then trigger parent state rerenders
+    input.focus();
+    expect(document.activeElement).toBe(input);
+
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      setter?.call(input, 'graphs');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    // Focus MUST remain on the input rather than snapping back to dialogRef or opener
+    expect(document.activeElement).toBe(input);
+
+    // Escape still invokes the latest inline onClose callback
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(closedCount).toBe(1);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('B6: matches numerator and denominator populations in computeCatalogSolvedSummary across filtered, multi-page, and truncated states', () => {
+    // 1. Filtered search: user has 50 solved overall, search matches 2 problems (1 solved) -> never 50 / 2 or 2500%!
+    const filtered = computeCatalogSolvedSummary({
+      problems: [{ id: 10 }, { id: 20 }],
+      total: 2,
+      page: 1,
+      hasServerScopeFilters: true,
+      solvedIds: new Set(Array.from({ length: 50 }, (_, i) => i + 1)),
+      truncated: false,
+    });
+    expect(filtered.primaryLabel).toBe('2 / 2 solved on page');
+    expect(filtered.secondaryLabel).toBe('50 solved overall');
+    expect(filtered.ringRatio).toBe(1);
+
+    // 2. Single-page unfiltered catalog where user also solved non-catalog private drafts (IDs 900, 901)
+    const exactSinglePage = computeCatalogSolvedSummary({
+      problems: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }],
+      total: 4,
+      page: 1,
+      hasServerScopeFilters: false,
+      solvedIds: new Set([1, 3, 900, 901]),
+      truncated: false,
+    });
+    expect(exactSinglePage.primaryLabel).toBe('2 / 4 solved');
+    expect(exactSinglePage.secondaryLabel).toBe('50% catalog mastery');
+    expect(exactSinglePage.ringRatio).toBe(0.5);
+
+    // 3. Multi-page unfiltered catalog (25 loaded out of 60) -> page-scoped ratio without unverified catalog %
+    const multiPage = computeCatalogSolvedSummary({
+      problems: Array.from({ length: 25 }, (_, i) => ({ id: i + 1 })),
+      total: 60,
+      page: 1,
+      hasServerScopeFilters: false,
+      solvedIds: new Set([1, 2, 3, 4, 5, 40, 41]),
+      truncated: false,
+    });
+    expect(multiPage.primaryLabel).toBe('5 / 25 solved on page');
+    expect(multiPage.secondaryLabel).toBe('7 solved overall');
+    expect(multiPage.ringRatio).toBe(0.2);
+
+    // 4. Truncated submission history (>1,000 submissions) -> qualified N+ count and 0 ring/percentage claim
+    const truncated = computeCatalogSolvedSummary({
+      problems: [{ id: 1 }, { id: 2 }],
+      total: 2,
+      page: 1,
+      hasServerScopeFilters: false,
+      solvedIds: new Set([1, 2, 3]),
+      truncated: true,
+    });
+    expect(truncated.primaryLabel).toBe('3+ solved');
+    expect(truncated.secondaryLabel).toBe('Sampled from latest 1,000 submissions');
+    expect(truncated.ringRatio).toBe(0);
   });
 });

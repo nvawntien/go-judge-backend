@@ -19,6 +19,7 @@ import {
   type SelectOption,
 } from '@/components/ui';
 import { membershipApi } from '@/features/membership/api';
+import { computeCatalogSolvedSummary } from '@/features/problems/solvedSummary';
 import { ApiError, NetworkError, problemApi } from '@/lib/api';
 import {
   DIFFICULTIES,
@@ -355,6 +356,20 @@ function ProblemsScreen() {
     setPage(1);
   };
 
+  const hasServerScopeFilters = Boolean(debouncedSearch || difficulty || track || tagSlug);
+  const solvedSummary = useMemo(
+    () =>
+      computeCatalogSolvedSummary({
+        problems,
+        total,
+        page,
+        hasServerScopeFilters,
+        solvedIds: progress.solvedIds,
+        truncated: progress.truncated,
+      }),
+    [hasServerScopeFilters, page, problems, progress.solvedIds, progress.truncated, total],
+  );
+
   return (
     <AppShell>
       <PageHeading
@@ -386,16 +401,16 @@ function ProblemsScreen() {
                   strokeWidth="2.8"
                   strokeLinecap="round"
                   strokeDasharray={66}
-                  strokeDashoffset={66 - 66 * (total ? Math.min(1, progress.solvedIds.size / total) : 0)}
+                  strokeDashoffset={66 - 66 * solvedSummary.ringRatio}
                   transform="rotate(-90 13 13)"
                 />
               </svg>
               <span style={{ display: 'grid', gap: 1 }}>
                 <span className="ac-tabular" style={{ fontSize: 13.5, fontWeight: 600, whiteSpace: 'nowrap' }}>
-                  {progress.solvedIds.size} / {total} solved
+                  {solvedSummary.primaryLabel}
                 </span>
                 <span className="ac-tabular" style={{ fontSize: 11.5, color: 'var(--text3)', whiteSpace: 'nowrap' }}>
-                  {total ? Math.round((progress.solvedIds.size / total) * 100) : 0}% catalog mastery
+                  {solvedSummary.secondaryLabel}
                 </span>
               </span>
             </div>

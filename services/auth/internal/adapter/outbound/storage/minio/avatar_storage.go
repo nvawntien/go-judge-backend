@@ -16,16 +16,38 @@ import (
 	"github.com/minio/minio-go/v7"
 )
 
+// DedicatedAvatarBucket is the sole object-storage bucket permitted to carry an
+// anonymous s3:GetObject policy for public user avatars. Enforcing this invariant
+// guarantees a misconfigured bucket name can never overwrite the policy of a
+// private bucket (such as judge testcases).
+const DedicatedAvatarBucket = "avatars"
+
 type avatarStorage struct {
 	client    *minio.Client
 	bucket    string
 	publicURL string
 }
 
+func validateDedicatedAvatarBucket(bucket string) (string, error) {
+	clean := strings.TrimSpace(bucket)
+	if clean == "" {
+		return "", fmt.Errorf("avatar bucket name must not be empty")
+	}
+	if clean != DedicatedAvatarBucket {
+		return "", fmt.Errorf("refusing avatar storage initialization on non-dedicated bucket %q (must be %q)", clean, DedicatedAvatarBucket)
+	}
+	return clean, nil
+}
+
 func NewAvatarStorage(client *minio.Client, cfg config.MinIOConfig) (outbound.AvatarStorage, error) {
+	bucket, err := validateDedicatedAvatarBucket(cfg.Bucket)
+	if err != nil {
+		return nil, err
+	}
+
 	storage := &avatarStorage{
 		client:    client,
-		bucket:    cfg.Bucket,
+		bucket:    bucket,
 		publicURL: strings.TrimRight(strings.TrimSpace(cfg.PublicURL), "/"),
 	}
 
@@ -67,9 +89,9 @@ func buildAvatarURL(publicURL, bucket, objectKey string) string {
 }
 
 func avatarReadOnlyObjectPolicy(bucket string) (string, error) {
-	cleanBucket := strings.TrimSpace(bucket)
-	if cleanBucket == "" {
-		return "", fmt.Errorf("avatar bucket name must not be empty")
+	cleanBucket, err := validateDedicatedAvatarBucket(bucket)
+	if err != nil {
+		return "", err
 	}
 	// Grant anonymous read access ONLY to individual objects under users/* in the
 	// dedicated avatars bucket. Bucket listing (s3:ListBucket), writes, deletes,
@@ -105,22 +127,27 @@ func (s *avatarStorage) DeleteAvatar(ctx context.Context, objectKey string) erro
 }
 
 func (s *avatarStorage) ensureBucket(ctx context.Context) error {
-	exists, err := s.client.BucketExists(ctx, s.bucket)
+	cleanBucket, err := validateDedicatedAvatarBucket(s.bucket)
+	if err != nil {
+		return err
+	}
+	policy, err := avatarReadOnlyObjectPolicy(cleanBucket)
+	if err != nil {
+		return err
+	}
+
+	exists, err := s.client.BucketExists(ctx, cleanBucket)
 	if err != nil {
 		return fmt.Errorf("failed to check avatar bucket existence: %w", err)
 	}
 	if !exists {
-		if err := s.client.MakeBucket(ctx, s.bucket, minio.MakeBucketOptions{}); err != nil {
-			return fmt.Errorf("failed to create avatar bucket %s: %w", s.bucket, err)
+		if err := s.client.MakeBucket(ctx, cleanBucket, minio.MakeBucketOptions{}); err != nil {
+			return fmt.Errorf("failed to create avatar bucket %s: %w", cleanBucket, err)
 		}
 	}
 
-	policy, err := avatarReadOnlyObjectPolicy(s.bucket)
-	if err != nil {
-		return err
-	}
-	if err := s.client.SetBucketPolicy(ctx, s.bucket, policy); err != nil {
-		return fmt.Errorf("failed to configure read-only object policy on avatar bucket %s: %w", s.bucket, err)
+	if err := s.client.SetBucketPolicy(ctx, cleanBucket, policy); err != nil {
+		return fmt.Errorf("failed to configure read-only object policy on avatar bucket %s: %w", cleanBucket, err)
 	}
 
 	return nil

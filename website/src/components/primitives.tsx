@@ -1064,11 +1064,13 @@ export function Modal({
   description?: ReactNode;
   footer?: ReactNode;
   onClose: () => void;
-  children: ReactNode;
+  children?: ReactNode;
   maxWidth?: number;
 }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -1077,7 +1079,7 @@ export function Modal({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener('keydown', onKey);
@@ -1085,7 +1087,7 @@ export function Modal({
       document.removeEventListener('keydown', onKey);
       prev?.focus?.();
     };
-  }, [onClose, open]);
+  }, [open]);
 
   if (!open || typeof document === 'undefined') return null;
 

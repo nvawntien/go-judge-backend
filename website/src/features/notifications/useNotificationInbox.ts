@@ -92,6 +92,15 @@ function compareUtcTimestamps(a: string, b: string): number {
   return aFraction.padEnd(fractionLength, '0').localeCompare(bFraction.padEnd(fractionLength, '0'));
 }
 
+function isAfterSnapshotBoundary(
+  item: Pick<Notification, 'created_at' | 'id'>,
+  boundary: { createdAt: string; id: string },
+): boolean {
+  const dateOrder = compareUtcTimestamps(item.created_at, boundary.createdAt);
+  if (dateOrder !== 0) return dateOrder > 0;
+  return item.id.localeCompare(boundary.id) > 0;
+}
+
 function deduplicateItems(items: readonly Notification[]): Notification[] {
   const byId = new Map<string, Notification>();
   for (const item of items) byId.set(item.id, item);
@@ -138,6 +147,7 @@ export function useNotificationInbox({
   const invalidationVersion = useRef<NotificationVersion | null>(null);
   const invalidationRetryCount = useRef(0);
   const invalidationRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const markAllResumeRef = useRef<{ scopeKey: object; nextPage: number } | null>(null);
   const loadPageRef = useRef<
     (
       page: number,
@@ -589,14 +599,18 @@ export function useNotificationInbox({
 
       const targetUnread = firstPage.unread_count;
       if (targetUnread <= 0) {
+        markAllResumeRef.current = null;
         await loadPageRef.current(1, false, false, firstPage.version);
         return;
       }
 
-      // Establish a finite snapshot boundary so newly arriving SSE items during
+      // Establish a deterministic (created_at, id) snapshot boundary matching
+      // ORDER BY created_at DESC, id DESC so newly arriving SSE items during
       // pagination are never consumed in an unbounded loop.
       const sortedFirst = sortPageItems(firstPage.items);
-      const boundaryCreatedAt = sortedFirst[0]?.created_at ?? null;
+      const boundary = sortedFirst[0]
+        ? { createdAt: sortedFirst[0].created_at, id: sortedFirst[0].id }
+        : null;
       const unreadIds: string[] = [];
       const seen = new Set<string>();
 
@@ -605,7 +619,7 @@ export function useNotificationInbox({
           if (seen.has(item.id)) continue;
           seen.add(item.id);
           if (item.read_at !== null) continue;
-          if (boundaryCreatedAt && compareUtcTimestamps(item.created_at, boundaryCreatedAt) > 0) {
+          if (boundary && isAfterSnapshotBoundary(item, boundary)) {
             continue;
           }
           unreadIds.push(item.id);
@@ -613,8 +627,19 @@ export function useNotificationInbox({
       };
 
       collectFrom(firstPage.items);
-      const maxPages = Math.min(firstPage.total_pages, MARK_ALL_MAX_PAGES);
-      for (let p = 2; p <= maxPages && unreadIds.length < targetUnread; p += 1) {
+      const resumeState =
+        markAllResumeRef.current?.scopeKey === capturedKey ? markAllResumeRef.current : null;
+      const startPage =
+        resumeState && resumeState.nextPage >= 2 && resumeState.nextPage <= firstPage.total_pages
+          ? resumeState.nextPage
+          : 2;
+      // Total page reads per invocation is capped at MARK_ALL_MAX_PAGES (1 for page 1 + up to 19 continuation pages).
+      const endPage = Math.min(
+        firstPage.total_pages,
+        startPage + MARK_ALL_MAX_PAGES - 2,
+      );
+      let lastScannedPage = 1;
+      for (let p = startPage; p <= endPage && unreadIds.length < targetUnread; p += 1) {
         if (!isScopeValid()) return;
         const nextPage = await apiRef.current.listMyNotifications(
           { page: p, limit: batchLimit },
@@ -622,11 +647,31 @@ export function useNotificationInbox({
           invalidation,
         );
         if (!isScopeValid()) return;
+        lastScannedPage = p;
         collectFrom(nextPage.items);
+      }
+
+      const scanReachedCapWithMorePages =
+        unreadIds.length < targetUnread && endPage < firstPage.total_pages;
+      if (scanReachedCapWithMorePages) {
+        markAllResumeRef.current = { scopeKey: capturedKey, nextPage: endPage + 1 };
+      } else {
+        markAllResumeRef.current = null;
       }
 
       if (unreadIds.length === 0) {
         await loadPageRef.current(1, false, false, firstPage.version);
+        if (!isScopeValid()) return;
+        if (scanReachedCapWithMorePages) {
+          commit((current) =>
+            current.scopeKey === capturedKey
+              ? {
+                  ...current,
+                  markAllNotice: `Scanned through page ${lastScannedPage} of ${firstPage.total_pages}; older unread notifications remain. Select Mark all as read again to continue.`,
+                }
+              : current,
+          );
+        }
         return;
       }
 
@@ -701,6 +746,15 @@ export function useNotificationInbox({
               }
             : current,
         );
+      } else if (scanReachedCapWithMorePages && (stateRef.current.unreadCount ?? 0) > 0) {
+        commit((current) =>
+          current.scopeKey === capturedKey
+            ? {
+                ...current,
+                markAllNotice: `Marked ${unreadIds.length} notification${unreadIds.length === 1 ? '' : 's'} read through page ${lastScannedPage} of ${firstPage.total_pages}. Select Mark all as read again to continue.`,
+              }
+            : current,
+        );
       }
     } catch (error) {
       if (
@@ -734,6 +788,7 @@ export function useNotificationInbox({
   useEffect(() => {
     mounted.current = true;
     currentScopeKey.current = scopeKey;
+    markAllResumeRef.current = null;
     pageGeneration.current++;
     invalidationVersion.current = null;
     invalidationRetryCount.current = 0;

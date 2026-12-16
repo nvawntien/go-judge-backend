@@ -119,7 +119,11 @@ function FeaturedContestCard({
             <span className={styles.stateDot} aria-hidden="true" />
             {contestStateLabel(contest.state)}
           </p>
-          <Countdown contest={contest} onBoundary={onBoundary} />
+          {contest.state === 'reconciling' ? (
+            <p className={styles.countdown}>Finalizing official standings…</p>
+          ) : (
+            <Countdown contest={contest} onBoundary={onBoundary} />
+          )}
         </div>
         <EventCardArtwork variant={theme} />
       </div>
@@ -168,7 +172,10 @@ function GlobalContestRankingPanel({
 }) {
   const token = useSyncExternalStore(credentials.subscribe, credentials.capture, () => null);
   const activeToken = userId ? token : null;
-  const [board, setBoard] = useState<EloBoard | null | undefined>(undefined);
+  const [rankingResult, setRankingResult] = useState<{
+    token: object | null;
+    board: EloBoard | null;
+  } | null>(null);
 
   useEffect(() => {
     if (userId && !activeToken) return;
@@ -184,14 +191,21 @@ function GlobalContestRankingPanel({
       { query: { page: 1 }, ...scope },
     ).then(
       (res) => {
-        if (current()) setBoard(res);
+        if (current()) setRankingResult({ token: activeToken, board: res });
       },
       () => {
-        if (current()) setBoard(null);
+        if (current()) setRankingResult({ token: activeToken, board: null });
       },
     );
     return () => guard.invalidate();
   }, [activeToken, credentials, userId]);
+
+  const board =
+    userId && !activeToken
+      ? undefined
+      : rankingResult && rankingResult.token === activeToken
+        ? rankingResult.board
+        : undefined;
 
   const topThree = useMemo(() => {
     if (!board?.items?.length) return [];
@@ -407,7 +421,10 @@ export function ContestCatalog() {
 
   const { liveAndUpcoming, pastContests } = useMemo(() => {
     if (!data) return { liveAndUpcoming: [] as Contest[], pastContests: [] as Contest[] };
-    const active = data.items.filter((item) => item.state === 'running' || item.state === 'upcoming');
+    const active = data.items.filter(
+      (item) =>
+        item.state === 'running' || item.state === 'reconciling' || item.state === 'upcoming',
+    );
     const finished = data.items.filter((item) => item.state === 'finished');
     return { liveAndUpcoming: active, pastContests: finished };
   }, [data]);
@@ -481,12 +498,19 @@ export function ContestCatalog() {
             ) : liveAndUpcoming.length === 0 ? (
               <div className={styles.noUpcomingBanner}>
                 <div style={{ display: 'grid', gap: 3 }}>
-                  <strong style={{ fontSize: 14 }}>No active or upcoming round scheduled right now</strong>
+                  <strong style={{ fontSize: 14 }}>
+                    {data.page === 1
+                      ? 'No active or upcoming round on this page'
+                      : `No active or upcoming rounds on page ${data.page}`}
+                  </strong>
                   <span style={{ fontSize: 12.5, color: 'var(--text2)' }}>
                     Explore finalized standings and practice past contest problems below while the next rated round is prepared.
                   </span>
                 </div>
-                <StatusBadge label={`${data.total} completed rounds`} tone="neutral" />
+                <StatusBadge
+                  label={`${pastContests.length} finished on page ${data.page}`}
+                  tone="neutral"
+                />
               </div>
             ) : (
               <div className={styles.featuredGrid}>
@@ -545,12 +569,12 @@ export function ContestCatalog() {
               <div className={styles.toolbar}>
                 <div className={styles.toolbarSummary}>
                   <span className={styles.countPill}>
-                    {data.total} {data.total === 1 ? 'contest' : 'contests'}
+                    {data.total} confirmed {data.total === 1 ? 'round' : 'rounds'}
                   </span>
                   {liveAndUpcoming.length > 0 && (
-                    <span>{liveAndUpcoming.length} active/upcoming</span>
+                    <span>{liveAndUpcoming.length} active / upcoming on page</span>
                   )}
-                  {pastContests.length > 0 && <span>{pastContests.length} finished</span>}
+                  {pastContests.length > 0 && <span>{pastContests.length} finished on page</span>}
                 </div>
               </div>
 

@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"go-judge-system/pkg/config"
@@ -64,7 +65,10 @@ func TestAvatarReadOnlyObjectPolicyScope(t *testing.T) {
 	var parsed struct {
 		Version   string `json:"Version"`
 		Statement []struct {
-			Effect   string   `json:"Effect"`
+			Effect    string `json:"Effect"`
+			Principal struct {
+				AWS []string `json:"AWS"`
+			} `json:"Principal"`
 			Action   []string `json:"Action"`
 			Resource []string `json:"Resource"`
 		} `json:"Statement"`
@@ -79,11 +83,54 @@ func TestAvatarReadOnlyObjectPolicyScope(t *testing.T) {
 	if stmt.Effect != "Allow" {
 		t.Fatalf("expected Allow effect, got %q", stmt.Effect)
 	}
+	if len(stmt.Principal.AWS) != 1 || stmt.Principal.AWS[0] != "*" {
+		t.Fatalf("expected anonymous principal [*], got %v", stmt.Principal.AWS)
+	}
 	if len(stmt.Action) != 1 || stmt.Action[0] != "s3:GetObject" {
 		t.Fatalf("expected strictly [s3:GetObject], got %v", stmt.Action)
 	}
 	if len(stmt.Resource) != 1 || stmt.Resource[0] != "arn:aws:s3:::avatars/users/*" {
 		t.Fatalf("expected strictly [arn:aws:s3:::avatars/users/*], got %v", stmt.Resource)
+	}
+}
+
+func TestDedicatedAvatarBucketRejectsNonAvatarBuckets(t *testing.T) {
+	var requestCount atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestCount.Add(1)
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer server.Close()
+
+	parsedURL, err := url.Parse(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := minio.New(parsedURL.Host, &minio.Options{
+		Creds:        credentials.NewStaticV4("astracode", "astracode-secret", ""),
+		Secure:       false,
+		BucketLookup: minio.BucketLookupPath,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	disallowed := []string{"", "   ", "testcases", "private", "submissions", "avatars-private", "judge"}
+	for _, bucket := range disallowed {
+		if _, err := avatarReadOnlyObjectPolicy(bucket); err == nil {
+			t.Fatalf("expected avatarReadOnlyObjectPolicy(%q) to fail", bucket)
+		}
+		if _, err := NewAvatarStorage(client, config.MinIOConfig{
+			Endpoint:  parsedURL.Host,
+			Bucket:    bucket,
+			PublicURL: "/",
+		}); err == nil {
+			t.Fatalf("expected NewAvatarStorage with bucket %q to fail before any storage call", bucket)
+		}
+	}
+
+	if got := requestCount.Load(); got != 0 {
+		t.Fatalf("expected 0 MinIO HTTP requests for disallowed bucket names, got %d", got)
 	}
 }
 

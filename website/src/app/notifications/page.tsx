@@ -9,11 +9,19 @@ import { InboxView } from '@/features/notifications/Inbox';
 import { useNotificationRuntime } from '@/features/notifications/runtime';
 
 export default function NotificationsPage() {
+  return (
+    <AppShell maxWidth={880}>
+      <NotificationsPageBody />
+    </AppShell>
+  );
+}
+
+function NotificationsPageBody() {
   const { user, loading } = useAuth();
   const inbox = useNotificationRuntime();
 
   return (
-    <AppShell maxWidth={880}>
+    <>
       <PageHeading
         title="Notification Center"
         subtitle="Track moderation updates, graded architecture reviews, contest reminders, and community activity."
@@ -52,6 +60,6 @@ export default function NotificationsPage() {
           />
         </Card>
       )}
-    </AppShell>
+    </>
   );
 }
