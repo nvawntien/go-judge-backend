@@ -56,7 +56,10 @@ def verify_refresh(plan, target):
     for row in plan.get("resource_drift", []):
         change = row["change"]
         require(row["mode"] == "managed" and change["actions"] == ["update"])
-        require(change["before"]["id"] == change["after"]["id"])
+        old, new = change["before"]["id"], change["after"]["id"]
+        if old != new:
+            prefix = "/subscriptions/" + target["subscription_id"].lower() + "/"
+            require(old.lower().startswith(prefix) and old.lower() == new.lower())
     require(all(c["actions"] == ["no-op"] for c in plan.get("output_changes", {}).values()))
 
 
@@ -247,7 +250,13 @@ def main():
                 run(tf, "plan", "-refresh-only", *options, cwd=root)
                 plan = json.loads(run(tf, "show", "-json", saved, cwd=root))
                 print("Refresh only, drift count", len(plan.get("resource_drift", [])), flush=True)
-                verify_refresh(plan, before["outputs"]["plan_target"]["value"])
+                # An inspection artifact cannot authorize writes. Keep the
+                # independent verify_refresh check mandatory on apply.
+                require(not plan.get("resource_changes") and not plan.get("deferred_changes"))
+                try:
+                    verify_refresh(plan, before["outputs"]["plan_target"]["value"])
+                except (ValueError, KeyError, TypeError):
+                    print("Inspection only. Metadata apply refused.", flush=True)
                 resources = []
             else:
                 resume_inventory(plan, target)

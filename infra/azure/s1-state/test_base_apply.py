@@ -81,3 +81,16 @@ class BaseApply(unittest.TestCase):
             app.verify_refresh(plan | dict(resource_changes=[dict(change=dict(actions=["create"]))]), target)
         with self.assertRaises(ValueError):
             app.verify_refresh(plan | dict(resource_drift=[dict(mode="managed", change=dict(actions=["delete"]))]), target)
+
+    def test_refresh_arm_id_casing_only(self):
+        target = dict(subscription_id="s1")
+        before = "/subscriptions/s1/resourceGroups/astra-s1"
+        change = dict(actions=["update"], before=dict(id=before), after=dict(id=before.lower()))
+        plan = dict(terraform_version="1.13.5", complete=True, errored=False,
+                    planned_values=dict(outputs=dict(plan_target=dict(value=target))),
+                    resource_drift=[dict(mode="managed", change=change)])
+        app.verify_refresh(plan, target)
+        for wrong in (before + "-ops", before.replace("/s1/", "/s2/")):
+            change["after"]["id"] = wrong
+            with self.assertRaises(ValueError):
+                app.verify_refresh(plan, target)
