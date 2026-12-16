@@ -2,10 +2,13 @@ package minio
 
 import (
 	"context"
-	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
-	"net/url"
+	"net/http"
+	"os"
+	"path"
+	"regexp"
 	"strings"
 	"time"
 
@@ -16,16 +19,20 @@ import (
 	"github.com/minio/minio-go/v7"
 )
 
-// DedicatedAvatarBucket is the sole object-storage bucket permitted to carry an
-// anonymous s3:GetObject policy for public user avatars. Enforcing this invariant
-// guarantees a misconfigured bucket name can never overwrite the policy of a
-// private bucket (such as judge testcases).
+// DedicatedAvatarBucket is the sole object-storage bucket Auth is permitted to
+// address for user avatars. The bucket itself remains private in MinIO (no
+// SetBucketPolicy / anonymous bucket permissions); Auth streams active account
+// avatars through GET /api/v1/avatars/users/:user_id/:filename using its own
+// scoped runtime credentials.
 const DedicatedAvatarBucket = "avatars"
 
+var validAvatarObjectKeyRe = regexp.MustCompile(
+	`^users/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9]+-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$`,
+)
+
 type avatarStorage struct {
-	client    *minio.Client
-	bucket    string
-	publicURL string
+	client *minio.Client
+	bucket string
 }
 
 func validateDedicatedAvatarBucket(bucket string) (string, error) {
@@ -46,9 +53,8 @@ func NewAvatarStorage(client *minio.Client, cfg config.MinIOConfig) (outbound.Av
 	}
 
 	storage := &avatarStorage{
-		client:    client,
-		bucket:    bucket,
-		publicURL: strings.TrimRight(strings.TrimSpace(cfg.PublicURL), "/"),
+		client: client,
+		bucket: bucket,
 	}
 
 	ctxInit, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -62,6 +68,9 @@ func NewAvatarStorage(client *minio.Client, cfg config.MinIOConfig) (outbound.Av
 }
 
 func (s *avatarStorage) UploadAvatar(ctx context.Context, userID string, contentType string, reader io.Reader, size int64) (string, string, error) {
+	if _, err := validateDedicatedAvatarBucket(s.bucket); err != nil {
+		return "", "", err
+	}
 	objectKey := fmt.Sprintf("users/%s/%d-%s%s", userID, time.Now().UnixMilli(), uuid.NewString(), extensionForContentType(contentType))
 
 	if _, err := s.client.PutObject(ctx, s.bucket, objectKey, reader, size, minio.PutObjectOptions{
@@ -70,48 +79,59 @@ func (s *avatarStorage) UploadAvatar(ctx context.Context, userID string, content
 		return "", "", fmt.Errorf("failed to upload avatar: %w", err)
 	}
 
-	avatarURL := buildAvatarURL(s.publicURL, s.bucket, objectKey)
+	avatarURL := buildAvatarURL(objectKey)
 	return avatarURL, objectKey, nil
 }
 
-func buildAvatarURL(publicURL, bucket, objectKey string) string {
-	trimmedBase := strings.TrimRight(strings.TrimSpace(publicURL), "/")
-	cleanBucket := strings.Trim(bucket, "/")
-	cleanKey := strings.TrimLeft(objectKey, "/")
-	if trimmedBase == "" {
-		return fmt.Sprintf("/%s/%s", cleanBucket, cleanKey)
-	}
-	joined, err := url.JoinPath(trimmedBase, cleanBucket, cleanKey)
-	if err != nil {
-		return fmt.Sprintf("%s/%s/%s", trimmedBase, cleanBucket, cleanKey)
-	}
-	return joined
+func buildAvatarURL(objectKey string) string {
+	cleanKey := strings.TrimLeft(strings.TrimSpace(objectKey), "/")
+	return "/api/v1/avatars/" + cleanKey
 }
 
-func avatarReadOnlyObjectPolicy(bucket string) (string, error) {
-	cleanBucket, err := validateDedicatedAvatarBucket(bucket)
+func isValidAvatarObjectKey(objectKey string) bool {
+	return validAvatarObjectKeyRe.MatchString(objectKey)
+}
+
+func (s *avatarStorage) OpenAvatar(ctx context.Context, objectKey string) (io.ReadCloser, string, int64, error) {
+	cleanBucket, err := validateDedicatedAvatarBucket(s.bucket)
 	if err != nil {
-		return "", err
+		return nil, "", 0, err
 	}
-	// Grant anonymous read access ONLY to individual objects under users/* in the
-	// dedicated avatars bucket. Bucket listing (s3:ListBucket), writes, deletes,
-	// and all other buckets (such as private testcases) remain denied.
-	doc := map[string]any{
-		"Version": "2012-10-17",
-		"Statement": []map[string]any{
-			{
-				"Effect":    "Allow",
-				"Principal": map[string]any{"AWS": []string{"*"}},
-				"Action":    []string{"s3:GetObject"},
-				"Resource":  []string{fmt.Sprintf("arn:aws:s3:::%s/users/*", cleanBucket)},
-			},
-		},
+	if !isValidAvatarObjectKey(objectKey) {
+		return nil, "", 0, os.ErrNotExist
 	}
-	encoded, err := json.Marshal(doc)
+	contentType := contentTypeForObjectKey(objectKey)
+	if contentType == "" {
+		return nil, "", 0, os.ErrNotExist
+	}
+
+	obj, err := s.client.GetObject(ctx, cleanBucket, objectKey, minio.GetObjectOptions{})
 	if err != nil {
-		return "", fmt.Errorf("failed to encode avatar bucket policy: %w", err)
+		return nil, "", 0, mapObjectReadError(err)
 	}
-	return string(encoded), nil
+	info, err := obj.Stat()
+	if err != nil {
+		_ = obj.Close()
+		return nil, "", 0, mapObjectReadError(err)
+	}
+	if info.Size <= 0 {
+		_ = obj.Close()
+		return nil, "", 0, os.ErrNotExist
+	}
+	return obj, contentType, info.Size, nil
+}
+
+func mapObjectReadError(err error) error {
+	if errors.Is(err, os.ErrNotExist) {
+		return os.ErrNotExist
+	}
+	var resp minio.ErrorResponse
+	if errors.As(err, &resp) {
+		if resp.StatusCode == http.StatusNotFound || resp.Code == "NoSuchKey" || resp.Code == "NoSuchBucket" {
+			return os.ErrNotExist
+		}
+	}
+	return fmt.Errorf("failed to read avatar object: %w", err)
 }
 
 func (s *avatarStorage) DeleteAvatar(ctx context.Context, objectKey string) error {
@@ -131,23 +151,17 @@ func (s *avatarStorage) ensureBucket(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	policy, err := avatarReadOnlyObjectPolicy(cleanBucket)
-	if err != nil {
-		return err
-	}
 
 	exists, err := s.client.BucketExists(ctx, cleanBucket)
 	if err != nil {
 		return fmt.Errorf("failed to check avatar bucket existence: %w", err)
 	}
-	if !exists {
-		if err := s.client.MakeBucket(ctx, cleanBucket, minio.MakeBucketOptions{}); err != nil {
-			return fmt.Errorf("failed to create avatar bucket %s: %w", cleanBucket, err)
-		}
+	if exists {
+		return nil
 	}
 
-	if err := s.client.SetBucketPolicy(ctx, cleanBucket, policy); err != nil {
-		return fmt.Errorf("failed to configure read-only object policy on avatar bucket %s: %w", cleanBucket, err)
+	if err := s.client.MakeBucket(ctx, cleanBucket, minio.MakeBucketOptions{}); err != nil {
+		return fmt.Errorf("failed to create avatar bucket %s: %w", cleanBucket, err)
 	}
 
 	return nil
@@ -163,5 +177,18 @@ func extensionForContentType(contentType string) string {
 		return ".webp"
 	default:
 		return ".bin"
+	}
+}
+
+func contentTypeForObjectKey(objectKey string) string {
+	switch path.Ext(objectKey) {
+	case ".jpg":
+		return "image/jpeg"
+	case ".png":
+		return "image/png"
+	case ".webp":
+		return "image/webp"
+	default:
+		return ""
 	}
 }

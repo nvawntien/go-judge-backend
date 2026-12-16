@@ -63,6 +63,7 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | PUT | `/api/v1/me/following/{username}` | auth-service | Required | Authenticated viewer only | None | 3s |  |
 | DELETE | `/api/v1/me/following/{username}` | auth-service | Required | Authenticated viewer only | None | 3s |  |
 | GET | `/api/v1/users/{username}/connections` | auth-service | Public | Public handles only | direction, after | 3s |  |
+| GET | `/api/v1/avatars/users/{user_id}/{filename}` | auth-service | Public | Public active account avatar | None | 15s |  |
 | GET | `/api/v1/admin/kpi/problem` | problem-service | Required | Admin | month | 3s |  |
 | GET | `/api/v1/admin/kpi/submission` | submission-service | Required | Admin | month | 3s |  |
 | GET | `/api/v1/admin/kpi/auth` | auth-service | Required | Admin | month | 3s |  |

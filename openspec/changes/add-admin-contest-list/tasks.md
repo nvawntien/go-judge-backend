@@ -2,7 +2,7 @@
 
 - [x] 1.1 Add `ListAdmin` to `contest-service` `ReadStore`, `Queries`, Postgres `Store`, and `admin.Handler.ListContests` (`GET /api/v1/admin/contests`) with Admin-only RBAC and repeatable-read pagination tests.
 - [x] 1.2 Document `GET /api/v1/admin/contests` in `docs/architecture/contracts/openapi/contest.json` and register it in `envoy/routes.json` + `envoy/ROUTES.md`.
-- [x] 1.3 Enforce `DedicatedAvatarBucket = "avatars"` invariant and configure narrow `s3:GetObject` bucket policy on `arn:aws:s3:::avatars/users/*` in `services/auth` `avatarStorage` with positive and negative bucket-isolation unit tests.
+- [x] 1.3 Enforce `DedicatedAvatarBucket = "avatars"` without `SetBucketPolicy` in `services/auth` `avatarStorage`, expose `NON-BREAKING` `GET /api/v1/avatars/users/{user_id}/{filename}` in `services/auth` + `envoy/routes.json`, and normalize legacy `/avatars/users/...` paths in `website/src/lib/format.ts`.
 
 ## 2. Website Functional & UX Workflows
 

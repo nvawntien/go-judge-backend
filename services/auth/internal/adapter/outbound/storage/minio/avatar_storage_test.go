@@ -1,12 +1,10 @@
 package minio
 
 import (
-	"encoding/json"
-	"io"
+	"errors"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
-	"strings"
+	"os"
 	"sync/atomic"
 	"testing"
 
@@ -17,176 +15,142 @@ import (
 )
 
 func TestBuildAvatarURL(t *testing.T) {
-	cases := []struct {
-		name      string
-		publicURL string
-		bucket    string
-		objectKey string
-		want      string
-	}{
-		{
-			name:      "empty public URL yields canonical root-relative path",
-			publicURL: "",
-			bucket:    "avatars",
-			objectKey: "users/u1/123-abc.png",
-			want:      "/avatars/users/u1/123-abc.png",
-		},
-		{
-			name:      "slash public URL yields canonical root-relative path",
-			publicURL: "/",
-			bucket:    "avatars",
-			objectKey: "users/u1/123-abc.webp",
-			want:      "/avatars/users/u1/123-abc.webp",
-		},
-		{
-			name:      "full origin preserves origin without double slash",
-			publicURL: "https://staging.astracode.app/",
-			bucket:    "avatars",
-			objectKey: "users/u1/123-abc.jpg",
-			want:      "https://staging.astracode.app/avatars/users/u1/123-abc.jpg",
-		},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := buildAvatarURL(tc.publicURL, tc.bucket, tc.objectKey); got != tc.want {
-				t.Fatalf("buildAvatarURL(%q, %q, %q) = %q, want %q", tc.publicURL, tc.bucket, tc.objectKey, got, tc.want)
-			}
-		})
+	got := buildAvatarURL("users/11111111-1111-4111-8111-111111111111/123-22222222-2222-4222-8222-222222222222.png")
+	want := "/api/v1/avatars/users/11111111-1111-4111-8111-111111111111/123-22222222-2222-4222-8222-222222222222.png"
+	if got != want {
+		t.Fatalf("buildAvatarURL() = %q, want %q", got, want)
 	}
 }
 
-func TestAvatarReadOnlyObjectPolicyScope(t *testing.T) {
-	raw, err := avatarReadOnlyObjectPolicy("avatars")
-	if err != nil {
-		t.Fatalf("unexpected policy error: %v", err)
+func TestIsValidAvatarObjectKey(t *testing.T) {
+	valid := "users/11111111-1111-4111-8111-111111111111/1700000000-22222222-2222-4222-8222-222222222222.webp"
+	if !isValidAvatarObjectKey(valid) {
+		t.Fatalf("expected %q to be valid", valid)
 	}
-
-	var parsed struct {
-		Version   string `json:"Version"`
-		Statement []struct {
-			Effect    string `json:"Effect"`
-			Principal struct {
-				AWS []string `json:"AWS"`
-			} `json:"Principal"`
-			Action   []string `json:"Action"`
-			Resource []string `json:"Resource"`
-		} `json:"Statement"`
-	}
-	if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
-		t.Fatalf("invalid policy json: %v", err)
-	}
-	if len(parsed.Statement) != 1 {
-		t.Fatalf("expected 1 statement, got %d", len(parsed.Statement))
-	}
-	stmt := parsed.Statement[0]
-	if stmt.Effect != "Allow" {
-		t.Fatalf("expected Allow effect, got %q", stmt.Effect)
-	}
-	if len(stmt.Principal.AWS) != 1 || stmt.Principal.AWS[0] != "*" {
-		t.Fatalf("expected anonymous principal [*], got %v", stmt.Principal.AWS)
-	}
-	if len(stmt.Action) != 1 || stmt.Action[0] != "s3:GetObject" {
-		t.Fatalf("expected strictly [s3:GetObject], got %v", stmt.Action)
-	}
-	if len(stmt.Resource) != 1 || stmt.Resource[0] != "arn:aws:s3:::avatars/users/*" {
-		t.Fatalf("expected strictly [arn:aws:s3:::avatars/users/*], got %v", stmt.Resource)
+	for _, invalid := range []string{
+		"",
+		"users/../secret.png",
+		"users/not-a-uuid/123-22222222-2222-4222-8222-222222222222.png",
+		"users/11111111-1111-4111-8111-111111111111/../../testcases/1.zip",
+		"users/11111111-1111-4111-8111-111111111111/123-22222222-2222-4222-8222-222222222222.svg",
+	} {
+		if isValidAvatarObjectKey(invalid) {
+			t.Fatalf("expected %q to be rejected", invalid)
+		}
 	}
 }
 
-func TestDedicatedAvatarBucketRejectsNonAvatarBuckets(t *testing.T) {
-	var requestCount atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		requestCount.Add(1)
+func TestDedicatedAvatarBucketRejectsNonAvatarBucketsWithoutHTTP(t *testing.T) {
+	var outboundCalls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		outboundCalls.Add(1)
 		w.WriteHeader(http.StatusInternalServerError)
 	}))
-	defer server.Close()
+	defer srv.Close()
 
-	parsedURL, err := url.Parse(server.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	client, err := minio.New(parsedURL.Host, &minio.Options{
-		Creds:        credentials.NewStaticV4("astracode", "astracode-secret", ""),
-		Secure:       false,
-		BucketLookup: minio.BucketLookupPath,
+	endpoint := srv.Listener.Addr().String()
+	client, err := minio.New(endpoint, &minio.Options{
+		Creds:  credentials.NewStaticV4("testkey", "testsecret", ""),
+		Secure: false,
 	})
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("minio.New: %v", err)
 	}
 
-	disallowed := []string{"", "   ", "testcases", "private", "submissions", "avatars-private", "judge"}
-	for _, bucket := range disallowed {
-		if _, err := avatarReadOnlyObjectPolicy(bucket); err == nil {
-			t.Fatalf("expected avatarReadOnlyObjectPolicy(%q) to fail", bucket)
+	for _, bucket := range []string{"", "   ", "testcases", "private", "submissions", "avatars-private", "judge"} {
+		if _, err := validateDedicatedAvatarBucket(bucket); err == nil {
+			t.Fatalf("expected validateDedicatedAvatarBucket(%q) to fail", bucket)
 		}
 		if _, err := NewAvatarStorage(client, config.MinIOConfig{
-			Endpoint:  parsedURL.Host,
-			Bucket:    bucket,
-			PublicURL: "/",
+			Endpoint: endpoint,
+			Bucket:   bucket,
 		}); err == nil {
 			t.Fatalf("expected NewAvatarStorage with bucket %q to fail before any storage call", bucket)
 		}
 	}
 
-	if got := requestCount.Load(); got != 0 {
-		t.Fatalf("expected 0 MinIO HTTP requests for disallowed bucket names, got %d", got)
+	if got := outboundCalls.Load(); got != 0 {
+		t.Fatalf("expected 0 outbound storage requests for disallowed buckets, got %d", got)
 	}
 }
 
-func TestNewAvatarStorageAppliesPolicyOnExistingBucket(t *testing.T) {
-	var sawPolicyPut bool
-	var policyBody string
+func TestNewAvatarStorageNeverMutatesBucketPolicyUnderLeastPrivilegeIAM(t *testing.T) {
+	var policyCalls atomic.Int32
+	var headCalls atomic.Int32
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if _, hasLocation := r.URL.Query()["location"]; hasLocation {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, hasPolicy := r.URL.Query()["policy"]; hasPolicy {
+			policyCalls.Add(1)
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		if _, hasLoc := r.URL.Query()["location"]; hasLoc {
 			w.Header().Set("Content-Type", "application/xml")
 			_, _ = w.Write([]byte(`<LocationConstraint xmlns="http://s3.amazonaws.com/doc/2006-03-01/"></LocationConstraint>`))
 			return
 		}
-		if r.Method == http.MethodHead && strings.HasPrefix(r.URL.Path, "/avatars") {
+		if r.Method == http.MethodHead && (r.URL.Path == "/avatars" || r.URL.Path == "/avatars/") {
+			headCalls.Add(1)
 			w.WriteHeader(http.StatusOK)
 			return
 		}
-		if r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, "/avatars") {
-			if _, isPolicy := r.URL.Query()["policy"]; isPolicy {
-				sawPolicyPut = true
-				b, _ := io.ReadAll(r.Body)
-				policyBody = string(b)
-				w.WriteHeader(http.StatusNoContent)
+		if r.URL.Path == "/avatars/users/11111111-1111-4111-8111-111111111111/123-22222222-2222-4222-8222-222222222222.png" {
+			w.Header().Set("Content-Type", "image/png")
+			w.Header().Set("Content-Length", "4")
+			w.Header().Set("Last-Modified", "Wed, 16 Dec 2026 12:00:00 GMT")
+			w.Header().Set("ETag", `"etag1"`)
+			if r.Method == http.MethodHead {
+				w.WriteHeader(http.StatusOK)
 				return
 			}
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("PNG!"))
+			return
 		}
-		w.WriteHeader(http.StatusOK)
+		w.WriteHeader(http.StatusNotFound)
 	}))
-	defer server.Close()
+	defer srv.Close()
 
-	parsedURL, err := url.Parse(server.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	client, err := minio.New(parsedURL.Host, &minio.Options{
-		Creds:        credentials.NewStaticV4("astracode", "astracode-secret", ""),
+	endpoint := srv.Listener.Addr().String()
+	client, err := minio.New(endpoint, &minio.Options{
+		Creds:        credentials.NewStaticV4("scoped-auth", "scoped-secret", ""),
 		Secure:       false,
 		BucketLookup: minio.BucketLookupPath,
 	})
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("minio.New: %v", err)
 	}
 
-	_, err = NewAvatarStorage(client, config.MinIOConfig{
-		Endpoint:  parsedURL.Host,
+	store, err := NewAvatarStorage(client, config.MinIOConfig{
+		Endpoint:  endpoint,
 		Bucket:    "avatars",
-		PublicURL: "/",
+		PublicURL: "http://minio:9000",
 	})
 	if err != nil {
-		t.Fatalf("NewAvatarStorage failed: %v", err)
+		t.Fatalf("NewAvatarStorage failed under least-privilege IAM: %v", err)
 	}
-	if !sawPolicyPut {
-		t.Fatal("expected SetBucketPolicy PUT ?policy on existing bucket")
+	if headCalls.Load() == 0 {
+		t.Fatalf("expected BucketExists HEAD call on avatars")
 	}
-	if !strings.Contains(policyBody, "arn:aws:s3:::avatars/users/*") || strings.Contains(policyBody, "ListBucket") {
-		t.Fatalf("unexpected policy body: %s", policyBody)
+	if policyCalls.Load() != 0 {
+		t.Fatalf("expected 0 SetBucketPolicy calls, got %d", policyCalls.Load())
+	}
+
+	// OpenAvatar rejects malformed keys without hitting MinIO
+	if _, _, _, err := store.OpenAvatar(t.Context(), "users/../escape.png"); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected os.ErrNotExist on traversal key, got %v", err)
+	}
+
+	// OpenAvatar streams valid avatar object
+	rc, ct, size, err := store.OpenAvatar(
+		t.Context(),
+		"users/11111111-1111-4111-8111-111111111111/123-22222222-2222-4222-8222-222222222222.png",
+	)
+	if err != nil {
+		t.Fatalf("OpenAvatar failed: %v", err)
+	}
+	defer rc.Close()
+	if ct != "image/png" || size != 4 {
+		t.Fatalf("unexpected metadata ct=%q size=%d", ct, size)
 	}
 }

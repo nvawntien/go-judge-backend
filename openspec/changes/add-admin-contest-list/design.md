@@ -1,6 +1,6 @@
 ## Context
 1. `GET /api/v1/contests` filters `WHERE c.current_revision IS NOT NULL`, intentionally excluding unscheduled drafts from public discovery. Because no admin list endpoint existed, `/admin/contests` forced administrators to remember and paste a Contest UUID.
-2. `auth-service` uploads user avatars into the dedicated `avatars` MinIO bucket and returns public gateway paths (`/avatars/users/<userID>/<uuid>.<ext>`), which Envoy proxies to MinIO without bucket auth headers. Without a narrow object-read policy—and an explicit invariant preventing policy mutation on non-avatar buckets—either public reads return 403 or misconfiguration could touch a private bucket.
+2. `auth-service` uploads user avatars into the dedicated private `avatars` MinIO bucket under least-privilege `auth-service-runtime` IAM credentials (which rightly do not grant `s3:PutBucketPolicy`). Instead of mutating MinIO bucket policies or exposing MinIO buckets anonymously, `auth-service` serves active non-suspended accounts' current avatar objects through `NON-BREAKING` `GET /api/v1/avatars/users/{user_id}/{filename}` (`feature: "social"`).
 3. Frontend workflows introduced during Final Product UI/UX Polish coordinate multi-request operations (`markAllRead`, `/admin/quiz-reviews` preview prefetching, 4-step contribution draft + ZIP upload, personalized Contest ELO ranking preview, and `/problems` solved progress) that require strict credential isolation, bounded concurrency, and truthful metrics.
 
 ## Goals / Non-Goals

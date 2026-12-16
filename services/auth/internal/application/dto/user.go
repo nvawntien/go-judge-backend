@@ -2,6 +2,7 @@ package dto
 
 import (
 	"go-judge-system/pkg/rbac"
+	"io"
 	"mime/multipart"
 )
 
@@ -105,4 +106,10 @@ type UploadAvatarRequest struct {
 
 type UploadAvatarResponse struct {
 	AvatarURL string `json:"avatarUrl"`
+}
+
+type AvatarContent struct {
+	Reader      io.ReadCloser
+	ContentType string
+	Size        int64
 }
