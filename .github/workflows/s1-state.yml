@@ -1,6 +1,12 @@
 name: Verify S1 state access
 on:
   workflow_dispatch:
+    inputs:
+      initialize_empty:
+        type: boolean
+        required: true
+        default: false
+        description: First initialization of a confirmed virgin container only. Separate owner approval required.
 permissions: {}
 concurrency:
   group: s1-state
@@ -27,6 +33,7 @@ jobs:
           unzip -q terraform.zip terraform
       - name: Check dedicated backend only
         env:
+          FIRST_INSTALL: ${{ inputs.initialize_empty }}
           STATE_CLIENT: ${{ vars.S1_STATE_CLIENT_ID }}
           STATE_TENANT: ${{ vars.S4_TENANT_ID }}
           STATE_SUBSCRIPTION: ${{ vars.S4_SUBSCRIPTION_ID }}

@@ -10,6 +10,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import xml.etree.ElementTree as ET
 
 SUBJECT = ("repository_id:1157203560:environment:s1-state:ref:refs/heads/main:"
            "workflow_ref:nvawntien/astracode/.github/workflows/s1-state.yml@refs/heads/main")
@@ -69,7 +70,7 @@ def exchange(tenant, client, jwt, scope):
         return json.load(r)["access_token"]
 
 
-def probe(storage, arm, subscriptions):
+def probe(storage, arm, subscriptions, readback, first=False):
     headers = {"x-ms-version":"2023-11-03"}
     for account, container in [("astras4state",x+"-tfstate") for x in ("s2","s3","s4","s5")] + [
             ("astras4backup","recovery"), ("astras4receipts","canonical-releases")]:
@@ -82,7 +83,24 @@ def probe(storage, arm, subscriptions):
             require(r.status == 403 and json.load(r)["error"]["code"] == "AuthorizationFailed")
     print("Other state, backup, receipt and resource group listings denied")
     with call(KEY, storage, method="HEAD", headers=headers) as r:
-        require(r.status == 200 and r.headers["x-ms-lease-status"] == "unlocked")
+        if first:
+            require(r.status == 404 and r.headers.get("x-ms-error-code") == "BlobNotFound")
+            etag = None
+        else:
+            require(r.status == 200 and r.headers["x-ms-lease-status"] == "unlocked"
+                    and int(r.headers["Content-Length"]) > 0)
+            etag = r.headers["ETag"]
+    if first:
+        url = STORE+"/s1-tfstate?restype=container&comp=list&include=deleted,versions,snapshots&maxresults=1"
+        with call(url, storage, headers=headers) as r:
+            require(r.status == 200)
+            result = ET.fromstring(r.read(65536))
+            require(result.tag == "EnumerationResults" and result.find("Blobs") is not None
+                    and len(result.find("Blobs")) == 0 and not result.findtext("NextMarker"))
+    readback()
+    with call(KEY, storage, method="HEAD", headers=headers) as r:
+        require(r.status == 200 and r.headers["x-ms-lease-status"] == "unlocked"
+                and int(r.headers["Content-Length"]) > 0 and (first or r.headers["ETag"] == etag))
         etag = r.headers["ETag"]
     lease = str(uuid.uuid4())
     url = KEY+"?comp=lease"
@@ -108,6 +126,12 @@ def main():
     jwt = assertion()
     storage = exchange(tenant, client, jwt, "https://storage.azure.com")
     arm = exchange(tenant, client, jwt, "https://management.azure.com")
+    require(os.environ["FIRST_INSTALL"] in ("true", "false"))
+    probe(storage, arm, (sub, target), lambda: read_backend(tenant, client, sub),
+          first=os.environ["FIRST_INSTALL"] == "true")
+
+
+def read_backend(tenant, client, sub):
     with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as tmp:
         Path(tmp, "main.tf").write_text('terraform {\n required_version = "= 1.13.5"\n backend "azurerm" {}\n}\n')
         config = dict(use_cli="false", use_oidc="true", use_azuread_auth="true",
@@ -120,7 +144,7 @@ def main():
             subprocess.run([binary, *args], cwd=tmp, stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL, timeout=90, check=True)
         print("Terraform S1 backend initialized and read")
-        probe(storage, arm, (sub, target))
+
 
 
 if __name__ == "__main__":
