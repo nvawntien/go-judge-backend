@@ -1,0 +1,34 @@
+name: Verify S1 state access
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: s1-state
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository_id == '1157203560' && github.repository == 'nvawntien/astracode' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    environment: s1-state
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: infra/azure/s1-state
+      - name: Install verified Terraform
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsS --max-time 60 -o terraform.zip https://releases.hashicorp.com/terraform/1.13.5/terraform_1.13.5_linux_amd64.zip
+          echo '0dbe3fcc268eb670801af6a6456799d1ae26e72e73797f6c6167e18aafd1fd9a  terraform.zip' | sha256sum -c -
+          unzip -q terraform.zip terraform
+      - name: Check dedicated backend only
+        env:
+          STATE_CLIENT: ${{ vars.S1_STATE_CLIENT_ID }}
+          STATE_TENANT: ${{ vars.S4_TENANT_ID }}
+          STATE_SUBSCRIPTION: ${{ vars.S4_SUBSCRIPTION_ID }}
+          TARGET_SUBSCRIPTION: ${{ vars.S1_SUBSCRIPTION_ID }}
+        run: python3 -IB infra/azure/s1-state/verify.py
