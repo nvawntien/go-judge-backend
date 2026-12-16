@@ -1,0 +1,1858 @@
+{
+  "application": "77f2d6e49e3177837f1c15a7781ddbc8cd8168ca",
+  "expected": {
+    "attachments": 148,
+    "design_proposals": 1,
+    "distinct_links": 106,
+    "dsa_nodes": 52,
+    "problems": 10,
+    "protected_quiz_drafts": 13,
+    "tags": 77
+  },
+  "files": {
+    "content/astracode-v1/design.json": "87dcc7ef46394308393c06f5c214f18e0587657ba4ae96a72b4f9a5f2425342d",
+    "content/astracode-v1/os.json": "23ea73a8b7ac8dc40be901dc71523923dd0097ee4dccac773d630376c9eac266",
+    "content/astracode-v1/problems.json": "b5cc70a9a3e4a83fd8e7e07d3bce8f19672876e9e7457d0445db747e737eac9b",
+    "content/astracode-v1/resources.json": "bc0406e9f3d7bce7f5cfbe5d8c0e7e86dfc0cef84745dff7764206ecbabd3ae0",
+    "content/astracode-v1/tags.json": "678412bd3f8b8a043e1f8e8e87cd9ecc33a89fd03246c02a1293f7c497b3757c",
+    "scripts/dsa/preview.json": "2d5c6571ce0c874e7d6bf2ea6312355f2b798c080e40efbc08cc5ce64d19b05b",
+    "scripts/dsa/roadmap.json": "6de050636d7b93f9949fcd48083aa013f3cd825ad2d05862b5a4b240b7cef7fc"
+  },
+  "items": {
+    "design/overnight-exhibit": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "be8158dc957372bde56444776c14d0f01dba64f8bea0880c863f325b8475bc5f",
+      "track": "system-design"
+    },
+    "link/064b7ad3dc71beb0a040c2e83ea66b72cd7b63b4e15a330dddec1afe50c731ed": {
+      "provenance": "USACO Guide (link only)",
+      "requires": [],
+      "sha256": "0f83670a352727f92f0b95cec1230b8627d303e183b32706f8e36ebb76b87fbb",
+      "track": "shared"
+    },
+    "link/09d747b726c04afb5ce9e2a026902d38287e5b090d83f0621da9da79a900c447": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "5634aaf3472dbb5cf7efff9bfa441c9910bbd75282b3bd5f6b4ec720ca32655f",
+      "track": "shared"
+    },
+    "link/0ba0e0b561e8c63dfe0dbce9a948e622efe97550eab82eeb385140835343acef": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "10883a286ed744955a22ae0ecfd546233cc335a0615700e3e2bf91ddecea777e",
+      "track": "shared"
+    },
+    "link/0c0aaf0c2bd68d8a148ef1da313c5548181d6d9ab5de80b934b5e9f91056843e": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "3b4bf85fd070646384249e44d4be8f8903b4842ef3a9d552ed9377e9580fe142",
+      "track": "shared"
+    },
+    "link/137f75956c1848df198da701fe0373ddefe1620fa20136a41198ff03f0a15544": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "fe61bc2fbfe5e640b8a5f7d41bea3b3197b5ff3fd6a0f28027ebfb2390f01204",
+      "track": "shared"
+    },
+    "link/1386cfc3170c823114da8c36055b4f7fedc6b2703b9e0da502594098f65fc8f9": {
+      "provenance": "USACO Guide (link only)",
+      "requires": [],
+      "sha256": "7e90ad893748bf4280466802abda2e9657a5de61d7b229d8326cbac45038138b",
+      "track": "shared"
+    },
+    "link/1502b2b295a77ac5b419e0c7d86eb37ab5b0180053b02724fbe695c62bab14ee": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "802346ff6f084e095ffe6ab6ea4efab5a6a42d97e2fc59f7140b55838036d289",
+      "track": "shared"
+    },
+    "link/1621c53f462026f2c92a83ff439ae72d2a458fcde8bbeb0f31c2407669b99952": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "f50b51786e0fcfc3cee21737d9bd3360ac8d842d68a51d96887b9ac6b06fa5bb",
+      "track": "shared"
+    },
+    "link/199125806b1a77a0eb4a64320d1399565338e26df0de3cf3e96de394979eb79e": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "8c52c2d5e2eed5e90d0ad7db6675a03ffd12af5d2188e61859129bdec69f9206",
+      "track": "shared"
+    },
+    "link/1a5cfbf1948fc034f19e91c07c348e620f28d127bb78fe0703e0aaaae0905f6b": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "b3fd3252081ad200218306095b058c175f372617487f359c4cf9b7d8273bdff1",
+      "track": "shared"
+    },
+    "link/1dee1ad899bc8ecf4e9beef8517c5a67f4348fe4d9355d3aaa7f7f913e69ef7d": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "541836672ad058985f56f0c9ec549c2cdda66ea7b636fcc347fa9485755b237f",
+      "track": "shared"
+    },
+    "link/1ea318703de280695a48d48ec1bf4205024502c30157fb66269a313c95c89c22": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "d41b559ac4286ece3bcc694987948000a8b3fd29447e9335f7da6dd26c685208",
+      "track": "shared"
+    },
+    "link/241a10ee64efe3b9b33ffe601895ae032f2f26fd6517962f06a3f623ca62a2f4": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "83c796d6243c7b20c0ab8f1c8510cc4d03919e90289039b062f78b0e7db4eb69",
+      "track": "shared"
+    },
+    "link/2b7513c8eb2afa67423e60d0e680bfdc536dbb18090758ed66d2fc0c7386fe13": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "09de46b253d94522945574106d00c37b7bc231b1be3c15b53f6b4fa0b8f93f7e",
+      "track": "shared"
+    },
+    "link/2cf14fe9e7770a34043eddab208310da55154f4c0390678c5e34e91da181e44d": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "0828316840bb421a1ded43c753d332fb6ef08e8e5b2e1d0ba15231903c8d8319",
+      "track": "shared"
+    },
+    "link/313d73aef84858c2b6414f76c2d0a4368af772a82c0b0a5bff1ee1dfba14bca8": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "b11adfda29b0a036f4e7c1b23a690530a8804b47b1d048e8346235a939ee5d37",
+      "track": "shared"
+    },
+    "link/321d2e56e0d0b70b22a74d0d96886fa6778915deca626fab389735d243170fd3": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "0db1a2dc3ebea53017be9c84213c74348d746701f0062061f9af8292f4eb9140",
+      "track": "shared"
+    },
+    "link/32412b7e8825e9f91c09b8776971f87da169bb4893282b50f091b7b14bf6f6ca": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "38bb2751bb7f748407edc29c3812e4d5fe000e54e71fe1c5e2d10700bf1a8eef",
+      "track": "shared"
+    },
+    "link/3a6039ba1c0a41899904438440dc60a504310256df26cd22334a127716b51e34": {
+      "provenance": "USACO Guide (link only)",
+      "requires": [],
+      "sha256": "d44ae05877947b33d4ebdda2250a9e4b8104bdba83039820d556905c72f28e41",
+      "track": "shared"
+    },
+    "link/3d889f5886208f42e8ace6ac0c770b59dc403c156fbf1e6ba7aef52175e0d455": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "e25d085ca0aeed51f85068f2b8b311c876359fe1c31bb3e5e270972e45443fec",
+      "track": "shared"
+    },
+    "link/3ed8cd56d49b324877d7607990b7bee642fdcefa4017dbb87bbea20ad457fd6a": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "b8ccc9f61b25febe98d77ce0624bbb020c3e9d8b7c15ed1acfdab1a99d9ad943",
+      "track": "shared"
+    },
+    "link/43fae5a0b8d25afb735bd389ef6d5ba3643761aee4ebb9da398ca21ba91444f4": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "747b85e56b479a5e9a02574008675f55247571db084cee7f3f4788eb8f846bd7",
+      "track": "shared"
+    },
+    "link/471477dcc0fdc427987b5101039470191a237da724810da6cda8fdd2f6d2bb53": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "f7cc71ac7a20aa716ce9e016bbde9ec214ced80b04ceb4564644ecfbee420e05",
+      "track": "shared"
+    },
+    "link/47fbd0fde3a3572a66f18d1b343a226b3de03621cfd643b169d475bb51973ad8": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "41b09b7ea4ad2c87fa2f934a7f92bfb9b1486da3a2298c8eed7a457ebb6d0099",
+      "track": "shared"
+    },
+    "link/49226d0c545ffd5d3c68e833629a647e9fa2e35046e713c43c78ae10cf2df518": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "2884a48d75b10f387021c102fc5343101a0350116c1c207d353146806bfd7507",
+      "track": "shared"
+    },
+    "link/49f1e5d814b7d3e4ae2ef2ec24da84341dd5e049ed8d4878dbf8744307fbeb93": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "eba100db17546af4a10b8a4282e149ea37395dcdc6b298493492d3b361ad8925",
+      "track": "shared"
+    },
+    "link/50a6aa1938b0e5e07704672519fd16333ff258fa849b302cf6527a240d70c54e": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "0152381c3e7cd1e694402354888db92cf05574dcbb21e1073e3522a13426f8e4",
+      "track": "shared"
+    },
+    "link/51a87a1266c89018e90515662cab0beb6cbc834290084c93e778375f700e8155": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "0dd0d8a7b6783d54693394662362095232271da013bfc91660dcb95ab4d75dd4",
+      "track": "shared"
+    },
+    "link/5309029f15206e2a975dcfd5b113dd8d245a57da92c0165b2b2d93f9c9c12aee": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "654612bdb721edf751308f02b0c3db12ee038b50ca1f672acca749b6cde23308",
+      "track": "shared"
+    },
+    "link/54be07685b48197730910adeb257555e681c00041443b5be73104da12a909047": {
+      "provenance": "Python Software Foundation (link only)",
+      "requires": [],
+      "sha256": "cb0bc4095707cc833194fe05910423b25f8125547214a3b8c864ceda5a1929ca",
+      "track": "shared"
+    },
+    "link/573070fea2d0f007f1f83a28defd9f20634812ffa54056e31ce81d1e5f0e3992": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "3b40bf887fad126ed7de06b6cfcb2b34d757364b16c4c29d5fcc814bd2db45c5",
+      "track": "shared"
+    },
+    "link/59ef500acd61520943b18ac5bc41db0eede799fa7bb84d71ba4cd3238c97c0b0": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "dff22c7eccb81935d899ea25ae3e92fac6765c2996d8bd166fa58b89f853bcf4",
+      "track": "shared"
+    },
+    "link/5bceeeaab528c4004c9b12bef25b34488d4f5cc2fca9f7e9c217f0820193afb0": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "5cd6e5ef0b82a3f828033beb26505d58cf58335d81cfed2a4638a8f4655da930",
+      "track": "shared"
+    },
+    "link/5cdd3920ff4bbe466d621a5afa3b300b9b06d0a55c7d9f5f4043da457f496329": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "df77aa51bd19999bddf23bee18534b6ff0d1cf2c4f84027f7bda58979ea1aace",
+      "track": "shared"
+    },
+    "link/668e65fb813868f9941bdde496172d19b4637231c7990394b9964e467dc1a637": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "2e5ca46b6cb0d2362c579e4fbb9864d0888fe5c4ade82d4a2d6bcab499c8e2fd",
+      "track": "shared"
+    },
+    "link/6765ed83753e12fa047acc5cd38d4ee6e8218b874879e8e21682e75b0fbb80e6": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "a11f47d332c7f5b1320e828c93e5220c3b2b4d892bb96c8b5c9bb5103cf38251",
+      "track": "shared"
+    },
+    "link/68701e155a40ac73ff49052c5f5e045aecfe624fe1e997e165251e87d2589ee3": {
+      "provenance": "USACO Guide (link only)",
+      "requires": [],
+      "sha256": "323ee308e4fc9a799c6570304cdc5f59833ac37eaaf9fe515f390c71bde879ed",
+      "track": "shared"
+    },
+    "link/68a975295758b5b1a755dda899ff93e688d223b5d630a49de655e0367def5103": {
+      "provenance": "USACO Guide (link only)",
+      "requires": [],
+      "sha256": "9be44694721fa4e39064571b7c6548bd201d73caa90dcad76e9c57a8804d824a",
+      "track": "shared"
+    },
+    "link/6a44b316348dd7ff6f4b0b36d8d56b019672b772c3d14a1ea62b896d5407dc4a": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "571568169565a73d0dc30ad3c12888d5ad2fc9046fe107f8e248e2a84c5dbb00",
+      "track": "shared"
+    },
+    "link/6e466db7e45fa874d5258087fb3535091cf0040fe2a920a244844491ebfd6802": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "7dfaed73acc6a5770deaf45c014c820a8c76eb9370464315def59c5dc44a3acc",
+      "track": "shared"
+    },
+    "link/6ee1b29ba2b14db176cc35e7021bcdf226ad73ba352bbb799fb41641f9738968": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "904b7dcdba53ed63372c456959108954dab001f950dd198fc0a0ac9d62059e03",
+      "track": "shared"
+    },
+    "link/70476a76fbb654b5341afe307fa642ce9de8f9963e500dae348805fe9d62b3a4": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "34f4f46b7fbb5d06414fbe46a76fc676a0cd93af348fde5d77b35c1425fdd444",
+      "track": "shared"
+    },
+    "link/72a630a99b5ea4413231e5f081986b784a692d9aadc7f239073e68e80cc4175b": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "0c6a9af1e876705be913e2afe82846b65edcaf95ab0a54083e5c66b658eef974",
+      "track": "shared"
+    },
+    "link/76060388aaeff39578b456ff6a99867ab3cf3edc682d959f658aa5003a131f88": {
+      "provenance": "University of Illinois Chicago (link only)",
+      "requires": [],
+      "sha256": "e60e6f117b038676611092123eb2e0d107603f40d14523527cfb0a615dc06452",
+      "track": "shared"
+    },
+    "link/7777db80a4043e12717615a5a50b2f40cb74eea6197644a64a38de2b02d7424a": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "cb631d1183886e579ab5ec5259fa59de33524a20ad32525c092fbfe65c56e5f7",
+      "track": "shared"
+    },
+    "link/7ad87dfad29604d3fa98cc97e71e2997c854d05e90beb0169bfb63e1476956af": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "cd731aaaa8d1c53af195bc10c2b0c4e19370b1d952b31c249818466f7839c225",
+      "track": "shared"
+    },
+    "link/7cc0d8de8a7f74018d6fbf07fe990787cf91585352c9f2e98fbeb9adb55d5da3": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "5dbd9643450fc119ff70fb1779e3cea60c3b660376c210d9627bcfa2b274cd0b",
+      "track": "shared"
+    },
+    "link/7ee92ed52b71e8a3ff0ff451811320ead78fc27af23749fc43defc81b5da4b42": {
+      "provenance": "USACO Guide (link only)",
+      "requires": [],
+      "sha256": "296459d0ea0fa923b37cfd99f61c30e501d8aedc3d36c84603401ac161e59391",
+      "track": "shared"
+    },
+    "link/8047e6ce2671744ed9878acfc22751979ff453feb10589d71da82a614edbb5ac": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "674daa5323a66d188559e304b8b62ef8bdc772a023dd66f60768ad9849331365",
+      "track": "shared"
+    },
+    "link/8234fe3cf75e97f0d2b11346747c28f21a62903b595fba53953a1159d95b7d99": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "add02ebc5e0a749b09d0a0c3bd97c81edce48eda262ce13fc4e5bd289ab5713d",
+      "track": "shared"
+    },
+    "link/831d27e4200d3fc4c816dabd8711e9b098aaae1f9b19cc70581d1e6821be6f74": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "fe75d95c508c5864b433946bad459e61299c2811f358cc53a4aeb451ee5aabad",
+      "track": "shared"
+    },
+    "link/850e376c90f7179d69cccaa16d023f6207213e12a9c54cb9ed999dd2ca62b9db": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "b6d6f6e73b34214f6d137515c1a47461a86a6df10c3a97dceecb062f0b0d6b92",
+      "track": "shared"
+    },
+    "link/8c718397fccff664f571680565881acd9c1d817dc5366dbddadd908b0542ec0c": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "ab9eebb716e23c03ce6616bad6a71e79ff8650da474bd4ea0c38a354d0462272",
+      "track": "shared"
+    },
+    "link/8c9ca232406ea17694ee0710f3b10ce4c497c662585f2b17dc22f32d0c39567e": {
+      "provenance": "Remzi and Andrea Arpaci-Dusseau (link only)",
+      "requires": [],
+      "sha256": "7fc5a2b3cdb33a09dbac2c1abe9d671c25657f1295bf18ccb2ae8c929e02cd55",
+      "track": "shared"
+    },
+    "link/8ffbc86beedbf20558c838e42ff4b7e78dda6af2f9b2f4f4f75f4343df003098": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "290d6780993fe3e3cb64acab2c5d7512812bd3d3b2e11b479593e73a6c97b1b5",
+      "track": "shared"
+    },
+    "link/90624dbdb4151056ab86e71a5d5587185cbf6986f7926b2f2b61060af7ff44a9": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "f55ad6cbfcfc3fd52345fc5d482f5b745e16a7f7aeb75022cc6eb465ba19efbc",
+      "track": "shared"
+    },
+    "link/93203cdb0a5e296f17c53b661d739fee83236ddc12a75d5a3f645a83e9888917": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "bb10d7858ef6fbfa2f3b4e97baa4aed5b09b96a22e5655b104a3ed65f41689fb",
+      "track": "shared"
+    },
+    "link/94eb8e12300a480975fbab90eed2e5bbfef1ba9e5fb8640a607c1a7b726c6a22": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "cbe5bc091d47801e67fe5790c5470933c03d2351b1cb5c1caa1e6794b4660b12",
+      "track": "shared"
+    },
+    "link/99a99c9604a4cba58bc5013d998dfb7d5d2543d76cd844b30e61941229879fe9": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "ccafb747c925ea4048a9d9d527808647f59c96c561a8f420f6a6fb40c2f66df9",
+      "track": "shared"
+    },
+    "link/99adb91b699b83077de6f7b7b0acb28ece11aef50e7237ea1502441f343cff53": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "47cb6e804de9f1b84ba5d350e2f7da8029db487006b1bb9e58eecd18c64cfb91",
+      "track": "shared"
+    },
+    "link/9a0d27d7586b7d61a0bda80a24009fe3ef28ecd81ea1a0016aa58ef86592a520": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "e064bc53e3b4ed57f9fd514e071ede1d7ca9c6d2925ad4c83abace68ca42dded",
+      "track": "shared"
+    },
+    "link/9f06536f03cf7e8d62eac8d6c90fd24df61dac358193a7dc1cc0a66d90c14eaf": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "532d7147b3160495dbbd07fd3c62d128c34b0a15839600abf9481ff15a1c16fa",
+      "track": "shared"
+    },
+    "link/a3238e7c7cc61ccc56f717a37ced75ea5926bc9d8b29e3add8073220469edde2": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "3dc1548602bf745aae0d06f3af368d56b04d8d57ceaf304eff30d74ccf3c0bfd",
+      "track": "shared"
+    },
+    "link/a33aac354b5aa2d0e148a3105d24cad0a044a8be95c52cb93e7a654f29f53e68": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "945926db484e1ff28881f47f5dedc94fc5d7b35a1f630196aa96ec16cf8c514c",
+      "track": "shared"
+    },
+    "link/a51b001123781ac3944b1ed5bb95eebd97972ee2a1cb3c4195aba0884993de1b": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "7beafcbadd3f479bc08f5655ef0797f4a8f33824af8b821c2dbe3c288cfc613b",
+      "track": "shared"
+    },
+    "link/a71a42f971a8f99f2ffe1b566e394bbe291e73ae6b75e3c6ff7b7d25f1b97b92": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "073d99ca25afc6b6afc7c61cb009875fa69f6961477550a183ce712e145b81a2",
+      "track": "shared"
+    },
+    "link/a7939c156d6114b01661f6d716fe13bc8445254784e6a83077ca20af56bc7a7f": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "6640eff1579184642a4b41524a65832f7a9524ce87047300ee01da31933ba934",
+      "track": "shared"
+    },
+    "link/a8588608cd407dc269dd4461bfd2f3a9606c8b2f3675ae16c31f7019bec555c4": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "dc5c4518ceb06ab0701e7ba7309a4c07f80825edb40ea68270a6f3fab551c986",
+      "track": "shared"
+    },
+    "link/a85dd999ffcef3a34202a0f22e2456e731b1e209a8b383228af20d4459c17ab8": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "fcb9d947263c346583ac12585e0c47de8ceba477bca7003905b15949a876ffcd",
+      "track": "shared"
+    },
+    "link/a89999c8db1841e4fc3dd6e2afb94891e62e368ff661ebbc50bb3dae084c3dd0": {
+      "provenance": "USACO Guide (link only)",
+      "requires": [],
+      "sha256": "b5cbb177a695d11bfc38d949b2e79ec79aaaa59f6bc75ca8b47e80bc8b75831d",
+      "track": "shared"
+    },
+    "link/aa07b5649388bc41222b4c1afdf1f4cf4d626d7de2a6bc9de6e3764ce1ae14c8": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "d9c7b69f9934984a9d79e950029eb161b8d608df8c755b6466eb0a93093a108c",
+      "track": "shared"
+    },
+    "link/adc7bc64f7655f1e7ead539483f79e0cba7b6e664788b9721fa81ff420181e10": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "9693f4c3b19a858935164f514d2ab6c7da62a3d1e6203669a0f28e8dcf5435ff",
+      "track": "shared"
+    },
+    "link/adf1693b81b4b12933a4f1326da94f512f44b6b90931145e0816976d22081c8e": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "047650a5a9fbaadc1741eca17f04dcb3ca478a449f00e24551c9a1750fe5f89a",
+      "track": "shared"
+    },
+    "link/b0398df09a7a8d6e4156c75cc03771edbdcad665fbe35a28bfa9444ed12b9272": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "58e7b9c43e6eeb0518d62ce411d8346feb2469b36afb2512c81ae649d344d422",
+      "track": "shared"
+    },
+    "link/b552c9bba709c67217c9025851f60b99cf24f760ac9c33f1692eff243feba47e": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "b5da73492ecc2d7e161daff02bc37648273ae3347fb96a2424004144275bd58d",
+      "track": "shared"
+    },
+    "link/b589247065dcb380054cdba3816c0e8727daeb03d1873e8eb3810f52d2538457": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "51de411b5d75c4d72f2d933a3225bde2c0f5a063bccd976d9b22d7ef5c8795b7",
+      "track": "shared"
+    },
+    "link/b717b3da4d2986ff850b296c60e6319c9f95bcc5cf37e94d581fed4551418a49": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "dd301c76c40641107b40fbb2b823b213ded6a8e71b7c2da683dbc51b3023013b",
+      "track": "shared"
+    },
+    "link/b7c818b2cf37e7c5d1267504cbf87e5246696691c001e327b3f6e11cb9556b9b": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "c76b55254b7b1f03b92caa9e7abd01df56ca648b93aa929110c355f9c726308d",
+      "track": "shared"
+    },
+    "link/b7ef98118ef8e42735243fee870281629757774db4ee90b2c8cca8cf21c44b81": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "911ab2d0d330564268bddc6bbd5ddf0d22c2bf5664f4317405dfb5d0ee8b56a7",
+      "track": "shared"
+    },
+    "link/bd1382c2fd840fc2934af105cec4bc8c082428939871a19650b41d6e296d3eeb": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "d68e6756deabbef076a689c4bce30d4f89f2008c1238f47181103f6a6027f6e0",
+      "track": "shared"
+    },
+    "link/c2021b485316a439fb8223e4bd8231c20928c92edcd8228c55070a88d5d53624": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "ae1d3e648f49115801256de816b44fb70a07d123f54d7a6dd896d34c9f643105",
+      "track": "shared"
+    },
+    "link/c7265a893231cf270fdc0ec9a1e7336002c3e64f2249cd90cb7a7ea0693be404": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "e7af46d383c29ef191e5c9eefc8b1488c17ab21c0094bc7b8ffeff4a7fda5d1e",
+      "track": "shared"
+    },
+    "link/c7a7d62abbf362a90f4b86703080a7e3b8d1341d2219b6ccff80c9fd2d0ea5e2": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "c35271c92e410f9e7508d8782bfef0bf7607c7cb3837861dfeda97bde887b241",
+      "track": "shared"
+    },
+    "link/cebf6e04e4df3790f635b3613457a8b3df952a3b1ec00a162babdf6aca6195a0": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "9c43e62bcf1e02c1575dc0cbc3537e0758d02146817cf4fb2566df6f9984bb76",
+      "track": "shared"
+    },
+    "link/d438caceec36cb4906432dc68329c49e2bb7fde95caadfd1a80bb4ac0ce0c3ab": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "f54c38ee2e2e81a18337bca134536c8d775c830635038245d6a544134b09880f",
+      "track": "shared"
+    },
+    "link/d43f1274913aecd3114171bd7643a114b9dd70b2a970840fa0c92b1e0e45ce20": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "3650a5a54ced27bfc6db2be585b8c49549c8b41d99a7fce537db1340b366209e",
+      "track": "shared"
+    },
+    "link/d66d13da092a271b9353c30ed1a9e7659e86cc3b434a1a19e5716446edb03e59": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "8e8fb28d632b837b2c74d498abb90974c10f23ad20feee20a844c36a356edcb1",
+      "track": "shared"
+    },
+    "link/d8729c76b68040b65a0a3f1f604f4c5fb7fbe4b7f36d46b3dd2cb42621b8b032": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "57bd8241079ed780474dfa745d6bfe360349e83a7c2c8207241397495f2d82fc",
+      "track": "shared"
+    },
+    "link/db1f9309a4c1519f3e94597056efec016aa338e5f85959d7004761c3c213f73a": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "2d28e6750802c92af3b9ceb48b9812a03fa3cb4950efd9300f684d7563a7c793",
+      "track": "shared"
+    },
+    "link/e17cc6635b4c5ab23cf24a3275ef3726ba917daaced53f49e194f8d39786d840": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "e8d7ef294e5f2aec0a91b36ab404da4eaaa3a3ec208e6d1d7e0c07e0c110db37",
+      "track": "shared"
+    },
+    "link/e32013c9316fa6a31e1539669faae39f752bb6844aa3badb9d5e3d74b3bb90d9": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "a00c61f4b4e7a7d18fcffc9d3f89f3f66f686f74bdaff9c32a94169b0e57abda",
+      "track": "shared"
+    },
+    "link/e373a03d93c448f8fa4b0ebcb8324a2d8fbc1e5410047c3354c0bb9f91d9c0b3": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "dbb69723f334bef6a2b5c274295b2aa4f361473cce9118668ec88c243a9e3f52",
+      "track": "shared"
+    },
+    "link/e77dabbe0bb51dd443d7810bca05a21fe0eb29083a8be319cf85830e514caf05": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "8fba0506fcd34857ed95776ec037d06d47ff5d6e18296c12ff975c3936be29d1",
+      "track": "shared"
+    },
+    "link/e7aeda9a74ffe98a50506e26fa29f8d04780f2aa4b2b0a665c2bd2d1a0534744": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "59c4bfae46d2c1406e1c57eaedacc3cac59352e519b4b4486a09f8b7cda378eb",
+      "track": "shared"
+    },
+    "link/e8acf714bf730f218c837cd9114487c808127457bb09a0146deb59e7cfd52f05": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "8cd12cad8c12e4f63ded014ddbf160c7cf7188fb1370509b483356240d0890c8",
+      "track": "shared"
+    },
+    "link/e8f5f3dd6fba98c4c0d82b42dde1e4a7672d39bd56e9f2b266f0c7921b5e28ab": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "18efd5299de87226414ae853ded4f5e611b052bca7eb31ca2385a16a4a28c29a",
+      "track": "shared"
+    },
+    "link/e9d9d588c8b66294885ec610a2fba0307e66e317eecec04c5cdc26b60b10f607": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "8dc4ecacec8b504f3cebca56cc955e9f4005980c1bf711cc13d943784a123f52",
+      "track": "shared"
+    },
+    "link/ea37378e4bdc8574e75b690b9ff757231f8e343cf551180ab4d3e470f9f4cb4a": {
+      "provenance": "Algorithms for Competitive Programming (link only)",
+      "requires": [],
+      "sha256": "c777ae6a63047e69c4290dd6f6e307c2de4f0d100edda06754d99738e75f8b8f",
+      "track": "shared"
+    },
+    "link/ee63698e7184f0c5689faa11f7e55048c323ecf5fc6bb4bcb40c94eb53d3a290": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "86ffef3a0e99d5b2710717b17873e7e6552bfb1f8c7c1c174bb5b73337bfbbd2",
+      "track": "shared"
+    },
+    "link/f0287013c44ceb208ef9a37253565312229cdd5973c9290274918d5738071c12": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "f088c6d7930cfe96a4fe37df04e533858cde72d49908f793aebfba1e545b0da7",
+      "track": "shared"
+    },
+    "link/f04eeefbf80123127ee96a803ab555f11f0d4a57441e8a6948f959ac545ea5f6": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "2042f235e953fe4d766f8714c7f54f34920615672e813c1420fd69ca15a9e087",
+      "track": "shared"
+    },
+    "link/f48b481c33d5f9dd72339bff396d1bf3ebade43efb20d657a29203060083714b": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "94ba67d75a9cf5ce0a13315a79c32ab0482a2cd80c839d88d6f487a257a191e7",
+      "track": "shared"
+    },
+    "link/f949d81510b992fe2ff7f8add3bc47710531afea8ffb5b41ee0d3cbcc04d1a2f": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "8558d01fc959b770f44705013b35c29899f9d665372be5eeeec39fa7060c4831",
+      "track": "shared"
+    },
+    "link/faf989e1f2c59a689430a0e438510d2e6a5d7274a2ef988bacd1b20168ca6ff4": {
+      "provenance": "Princeton University (link only)",
+      "requires": [],
+      "sha256": "5ccaa9853fcbe90442e7b729647de3d738cefc6116cfca4f5bb8b9288cedc6ab",
+      "track": "shared"
+    },
+    "link/fbe1ec370c9a12cc52dac144d73a8429ec1d6a800f737a0b6d430fc1e26abe8e": {
+      "provenance": "CSES (link only)",
+      "requires": [],
+      "sha256": "38d7b084318972ba8d31332a59637398153e69f9a20b7646ab62feb3d36bdf52",
+      "track": "shared"
+    },
+    "link/fec6225168b285ef1c016cf61dc7adc53a3bf75ac963c6b9d5c42336669118e0": {
+      "provenance": "MIT OpenCourseWare (link only)",
+      "requires": [],
+      "sha256": "6b0ec5ebac1c83a3637e2a82311c1cf5b82a7bf8b08614b797a7c60fb1cf4f8b",
+      "track": "shared"
+    },
+    "node/arrays": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/831d27e4200d3fc4c816dabd8711e9b098aaae1f9b19cc70581d1e6821be6f74",
+        "link/a71a42f971a8f99f2ffe1b566e394bbe291e73ae6b75e3c6ff7b7d25f1b97b92",
+        "link/e77dabbe0bb51dd443d7810bca05a21fe0eb29083a8be319cf85830e514caf05",
+        "node/growth",
+        "problem/twin-tray-dispatch"
+      ],
+      "sha256": "a3b089e9474bd5c411bd1583bd2c9072e27cc002eec904eece7c8f6475a3d104",
+      "track": "dsa"
+    },
+    "node/balance": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/5cdd3920ff4bbe466d621a5afa3b300b9b06d0a55c7d9f5f4043da457f496329",
+        "link/d438caceec36cb4906432dc68329c49e2bb7fde95caadfd1a80bb4ac0ce0c3ab",
+        "link/e8acf714bf730f218c837cd9114487c808127457bb09a0146deb59e7cfd52f05",
+        "node/bst"
+      ],
+      "sha256": "9d1390038c98bfdb9ec571acfbadf2dc5e059b8c0a82a9c19627cf3834321b74",
+      "track": "dsa"
+    },
+    "node/bellman": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/51a87a1266c89018e90515662cab0beb6cbc834290084c93e778375f700e8155",
+        "link/59ef500acd61520943b18ac5bc41db0eede799fa7bb84d71ba4cd3238c97c0b0",
+        "link/70476a76fbb654b5341afe307fa642ce9de8f9963e500dae348805fe9d62b3a4",
+        "link/90624dbdb4151056ab86e71a5d5587185cbf6986f7926b2f2b61060af7ff44a9",
+        "node/relax"
+      ],
+      "sha256": "46577ce1b1e79a52ddc6e3ffd90fa050bd7e2c9c11fa2030aa27f38fff1db60a",
+      "track": "dsa"
+    },
+    "node/bfs": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/471477dcc0fdc427987b5101039470191a237da724810da6cda8fdd2f6d2bb53",
+        "link/47fbd0fde3a3572a66f18d1b343a226b3de03621cfd643b169d475bb51973ad8",
+        "link/8234fe3cf75e97f0d2b11346747c28f21a62903b595fba53953a1159d95b7d99",
+        "link/b717b3da4d2986ff850b296c60e6319c9f95bcc5cf37e94d581fed4551418a49",
+        "node/graphs",
+        "node/queue"
+      ],
+      "sha256": "51768d0c5f8c97212652df94d4153108a5382960ef858a2b9775261203f58c69",
+      "track": "dsa"
+    },
+    "node/binary": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/94eb8e12300a480975fbab90eed2e5bbfef1ba9e5fb8640a607c1a7b726c6a22",
+        "link/c7265a893231cf270fdc0ec9a1e7336002c3e64f2249cd90cb7a7ea0693be404",
+        "node/sort"
+      ],
+      "sha256": "4ba7640c8b92b91937b311be45a3b2e78e090348158c82dd283d09a68bfac76c",
+      "track": "dsa"
+    },
+    "node/bst": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/aa07b5649388bc41222b4c1afdf1f4cf4d626d7de2a6bc9de6e3764ce1ae14c8",
+        "link/db1f9309a4c1519f3e94597056efec016aa338e5f85959d7004761c3c213f73a",
+        "link/e8acf714bf730f218c837cd9114487c808127457bb09a0146deb59e7cfd52f05",
+        "node/binary",
+        "node/tree"
+      ],
+      "sha256": "33de0e8f74f039a3bfd3bb335a03a8e64547fbc32201de618df0cb15d0eb7cd3",
+      "track": "dsa"
+    },
+    "node/calls": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/064b7ad3dc71beb0a040c2e83ea66b72cd7b63b4e15a330dddec1afe50c731ed",
+        "link/668e65fb813868f9941bdde496172d19b4637231c7990394b9964e467dc1a637",
+        "node/growth",
+        "node/invariant"
+      ],
+      "sha256": "31686b64e048f60d67a6f246102e840559b26034913b72c7f3b9767152f244c4",
+      "track": "dsa"
+    },
+    "node/capacity": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/3d889f5886208f42e8ace6ac0c770b59dc403c156fbf1e6ba7aef52175e0d455",
+        "link/c7265a893231cf270fdc0ec9a1e7336002c3e64f2249cd90cb7a7ea0693be404",
+        "node/binary",
+        "node/prefix"
+      ],
+      "sha256": "e3f063b9c8b60122591643da537f66718be83113718c8fbaac3341383bc7cf7d",
+      "track": "dsa"
+    },
+    "node/capstone": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/6765ed83753e12fa047acc5cd38d4ee6e8218b874879e8e21682e75b0fbb80e6",
+        "link/850e376c90f7179d69cccaa16d023f6207213e12a9c54cb9ed999dd2ca62b9db",
+        "link/adf1693b81b4b12933a4f1326da94f512f44b6b90931145e0816976d22081c8e",
+        "link/d8729c76b68040b65a0a3f1f604f4c5fb7fbe4b7f36d46b3dd2cb42621b8b032",
+        "link/e8f5f3dd6fba98c4c0d82b42dde1e4a7672d39bd56e9f2b266f0c7921b5e28ab",
+        "node/dag-paths",
+        "node/dijkstra",
+        "node/knapsack"
+      ],
+      "sha256": "de0850bfe007f6c55999af83fef97df30a5f7351407544b0d9f3b8e8ee5b0613",
+      "track": "dsa"
+    },
+    "node/choices": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/064b7ad3dc71beb0a040c2e83ea66b72cd7b63b4e15a330dddec1afe50c731ed",
+        "link/9a0d27d7586b7d61a0bda80a24009fe3ef28ecd81ea1a0016aa58ef86592a520",
+        "node/calls"
+      ],
+      "sha256": "8a5c59a8d6f8b37b44f23dd69936b0760abc9fd6a787f90538aa8cbaa44d0437",
+      "track": "dsa"
+    },
+    "node/contracts": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/a71a42f971a8f99f2ffe1b566e394bbe291e73ae6b75e3c6ff7b7d25f1b97b92",
+        "link/d66d13da092a271b9353c30ed1a9e7659e86cc3b434a1a19e5716446edb03e59",
+        "link/e7aeda9a74ffe98a50506e26fa29f8d04780f2aa4b2b0a665c2bd2d1a0534744",
+        "problem/seal-the-calibration-window"
+      ],
+      "sha256": "cb05f9aa02a9481797f3208a7b694bd1c335db6d038e9a86e1193192d0af307e",
+      "track": "dsa"
+    },
+    "node/dag-paths": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/1a5cfbf1948fc034f19e91c07c348e620f28d127bb78fe0703e0aaaae0905f6b",
+        "link/5309029f15206e2a975dcfd5b113dd8d245a57da92c0165b2b2d93f9c9c12aee",
+        "link/6765ed83753e12fa047acc5cd38d4ee6e8218b874879e8e21682e75b0fbb80e6",
+        "link/850e376c90f7179d69cccaa16d023f6207213e12a9c54cb9ed999dd2ca62b9db",
+        "node/memo",
+        "node/relax",
+        "node/topo"
+      ],
+      "sha256": "f0efc2626483b645aea04594a9f5a31b9b2812eaccd53dbfad86ea46737c2ee7",
+      "track": "dsa"
+    },
+    "node/dfs": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/09d747b726c04afb5ce9e2a026902d38287e5b090d83f0621da9da79a900c447",
+        "link/2b7513c8eb2afa67423e60d0e680bfdc536dbb18090758ed66d2fc0c7386fe13",
+        "link/f04eeefbf80123127ee96a803ab555f11f0d4a57441e8a6948f959ac545ea5f6",
+        "link/fec6225168b285ef1c016cf61dc7adc53a3bf75ac963c6b9d5c42336669118e0",
+        "node/calls",
+        "node/graphs",
+        "node/stack"
+      ],
+      "sha256": "cb4b4a2b8fe7279cfc9b269c417aa6d1f65880f93ffde5c67512e57f35f806e6",
+      "track": "dsa"
+    },
+    "node/difference": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/1621c53f462026f2c92a83ff439ae72d2a458fcde8bbeb0f31c2407669b99952",
+        "link/68701e155a40ac73ff49052c5f5e045aecfe624fe1e997e165251e87d2589ee3",
+        "node/prefix"
+      ],
+      "sha256": "eab03982bdbd2cc007ddea2d081f64da0af13e1447a6aff52b4b7e7982894810",
+      "track": "dsa"
+    },
+    "node/dijkstra": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/0c0aaf0c2bd68d8a148ef1da313c5548181d6d9ab5de80b934b5e9f91056843e",
+        "link/49226d0c545ffd5d3c68e833629a647e9fa2e35046e713c43c78ae10cf2df518",
+        "link/d8729c76b68040b65a0a3f1f604f4c5fb7fbe4b7f36d46b3dd2cb42621b8b032",
+        "link/e8f5f3dd6fba98c4c0d82b42dde1e4a7672d39bd56e9f2b266f0c7921b5e28ab",
+        "node/bfs",
+        "node/heap",
+        "node/relax"
+      ],
+      "sha256": "f808769361f1b2d28680c10c460b99496705e7cf316361d9561dd4ff49532ff0",
+      "track": "dsa"
+    },
+    "node/dsu": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/7ad87dfad29604d3fa98cc97e71e2997c854d05e90beb0169bfb63e1476956af",
+        "link/9f06536f03cf7e8d62eac8d6c90fd24df61dac358193a7dc1cc0a66d90c14eaf",
+        "link/b552c9bba709c67217c9025851f60b99cf24f760ac9c33f1692eff243feba47e",
+        "node/graphs",
+        "node/tree"
+      ],
+      "sha256": "ea66c0fce0dbdff3b0a2a599d6c73464338f2018f823b6f1747c540b84440455",
+      "track": "dsa"
+    },
+    "node/ends": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/68a975295758b5b1a755dda899ff93e688d223b5d630a49de655e0367def5103",
+        "link/b0398df09a7a8d6e4156c75cc03771edbdcad665fbe35a28bfa9444ed12b9272",
+        "node/arrays",
+        "node/invariant"
+      ],
+      "sha256": "c1436193d560001d6935d787537b4c3f5dbb9544bdb7e0a6b53e8659026c1075",
+      "track": "dsa"
+    },
+    "node/fenwick": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/32412b7e8825e9f91c09b8776971f87da169bb4893282b50f091b7b14bf6f6ca",
+        "link/ea37378e4bdc8574e75b690b9ff757231f8e343cf551180ab4d3e470f9f4cb4a",
+        "node/binary",
+        "node/prefix"
+      ],
+      "sha256": "e60f1812b1deb65a88e8febb329b83670a435adeacd9e7ebe537588fd0c6300a",
+      "track": "dsa"
+    },
+    "node/graphs": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/09d747b726c04afb5ce9e2a026902d38287e5b090d83f0621da9da79a900c447",
+        "link/471477dcc0fdc427987b5101039470191a237da724810da6cda8fdd2f6d2bb53",
+        "link/8234fe3cf75e97f0d2b11346747c28f21a62903b595fba53953a1159d95b7d99",
+        "link/8ffbc86beedbf20558c838e42ff4b7e78dda6af2f9b2f4f4f75f4343df003098",
+        "node/arrays",
+        "node/sets"
+      ],
+      "sha256": "e15512a44f7a97a4726af677e143067459acf17f91442b96d55bff19bb27e0dc",
+      "track": "dsa"
+    },
+    "node/greedy": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/50a6aa1938b0e5e07704672519fd16333ff258fa849b302cf6527a240d70c54e",
+        "link/a89999c8db1841e4fc3dd6e2afb94891e62e368ff661ebbc50bb3dae084c3dd0",
+        "node/invariant",
+        "node/sort"
+      ],
+      "sha256": "ff0eecd5d44e970d23d4371748400404cad642a50555838d9bd64b16151aecc8",
+      "track": "dsa"
+    },
+    "node/grid-sums": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/68701e155a40ac73ff49052c5f5e045aecfe624fe1e997e165251e87d2589ee3",
+        "link/6ee1b29ba2b14db176cc35e7021bcdf226ad73ba352bbb799fb41641f9738968",
+        "node/prefix"
+      ],
+      "sha256": "28b4d23c93650a2ba41a93abe2da7daf3c4ae6e5f6993a78ee22fdbd9b6a1e18",
+      "track": "dsa"
+    },
+    "node/growth": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/7ee92ed52b71e8a3ff0ff451811320ead78fc27af23749fc43defc81b5da4b42",
+        "link/93203cdb0a5e296f17c53b661d739fee83236ddc12a75d5a3f645a83e9888917",
+        "node/contracts",
+        "problem/folding-the-signal"
+      ],
+      "sha256": "bfd9de3232b46d412043bd311ff90905a8ea623c056d827020e1215e33fa2d29",
+      "track": "dsa"
+    },
+    "node/heap": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/241a10ee64efe3b9b33ffe601895ae032f2f26fd6517962f06a3f623ca62a2f4",
+        "link/3ed8cd56d49b324877d7607990b7bee642fdcefa4017dbb87bbea20ad457fd6a",
+        "link/f48b481c33d5f9dd72339bff396d1bf3ebade43efb20d657a29203060083714b",
+        "node/arrays",
+        "node/tree"
+      ],
+      "sha256": "a66c92caf7f78690a0c94c52174ab93abf26a58ccb65db45ba94d456f9006351",
+      "track": "dsa"
+    },
+    "node/invariant": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/a71a42f971a8f99f2ffe1b566e394bbe291e73ae6b75e3c6ff7b7d25f1b97b92",
+        "link/d66d13da092a271b9353c30ed1a9e7659e86cc3b434a1a19e5716446edb03e59",
+        "link/e7aeda9a74ffe98a50506e26fa29f8d04780f2aa4b2b0a665c2bd2d1a0534744",
+        "node/contracts",
+        "problem/beacon-shift-credits"
+      ],
+      "sha256": "b52484258cc2225e44963e3e0655c7156e55e4486897044bf7652b99105062f2",
+      "track": "dsa"
+    },
+    "node/islands": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/3a6039ba1c0a41899904438440dc60a504310256df26cd22334a127716b51e34",
+        "link/7777db80a4043e12717615a5a50b2f40cb74eea6197644a64a38de2b02d7424a",
+        "node/bfs",
+        "node/dfs"
+      ],
+      "sha256": "44965e341ca07561c78597aff99abffb628578a572139703a8461480e2d956d1",
+      "track": "dsa"
+    },
+    "node/kmp": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/8c718397fccff664f571680565881acd9c1d817dc5366dbddadd908b0542ec0c",
+        "link/99a99c9604a4cba58bc5013d998dfb7d5d2543d76cd844b30e61941229879fe9",
+        "link/c2021b485316a439fb8223e4bd8231c20928c92edcd8228c55070a88d5d53624",
+        "node/invariant",
+        "node/strings"
+      ],
+      "sha256": "ff7891287110820dfc87c57b7fbe38566e1a57d955b0c4f78a25568db85a9977",
+      "track": "dsa"
+    },
+    "node/knapsack": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/137f75956c1848df198da701fe0373ddefe1620fa20136a41198ff03f0a15544",
+        "link/a7939c156d6114b01661f6d716fe13bc8445254784e6a83077ca20af56bc7a7f",
+        "link/b7ef98118ef8e42735243fee870281629757774db4ee90b2c8cca8cf21c44b81",
+        "link/e9d9d588c8b66294885ec610a2fba0307e66e317eecec04c5cdc26b60b10f607",
+        "node/choices",
+        "node/memo"
+      ],
+      "sha256": "e1ef98e4dad9b00d5445fafb365f06af01d0eccc3d6b7a0d8fca95f784b16f1f",
+      "track": "dsa"
+    },
+    "node/lcs": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/321d2e56e0d0b70b22a74d0d96886fa6778915deca626fab389735d243170fd3",
+        "link/6e466db7e45fa874d5258087fb3535091cf0040fe2a920a244844491ebfd6802",
+        "link/a8588608cd407dc269dd4461bfd2f3a9606c8b2f3675ae16c31f7019bec555c4",
+        "link/e17cc6635b4c5ab23cf24a3275ef3726ba917daaced53f49e194f8d39786d840",
+        "node/memo",
+        "node/strings"
+      ],
+      "sha256": "2bab2e4b144f016087884b8ad0001aaafef4dc6a809feec3ba4eb5fa4529fe18",
+      "track": "dsa"
+    },
+    "node/lis": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/1dee1ad899bc8ecf4e9beef8517c5a67f4348fe4d9355d3aaa7f7f913e69ef7d",
+        "link/1ea318703de280695a48d48ec1bf4205024502c30157fb66269a313c95c89c22",
+        "link/321d2e56e0d0b70b22a74d0d96886fa6778915deca626fab389735d243170fd3",
+        "link/a8588608cd407dc269dd4461bfd2f3a9606c8b2f3675ae16c31f7019bec555c4",
+        "node/binary",
+        "node/memo"
+      ],
+      "sha256": "02856d2fe38cc6b9e66b095a8c4de5de0fc4d36691cd98a0f58a797352b87276",
+      "track": "dsa"
+    },
+    "node/lists": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/7cc0d8de8a7f74018d6fbf07fe990787cf91585352c9f2e98fbeb9adb55d5da3",
+        "link/99adb91b699b83077de6f7b7b0acb28ece11aef50e7237ea1502441f343cff53",
+        "node/invariant"
+      ],
+      "sha256": "b70d5aa8c327299ad0d01a8b9724ffa702e777e14cd19b2adf8fb6fe6780eff9",
+      "track": "dsa"
+    },
+    "node/maps": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/b7c818b2cf37e7c5d1267504cbf87e5246696691c001e327b3f6e11cb9556b9b",
+        "link/cebf6e04e4df3790f635b3613457a8b3df952a3b1ec00a162babdf6aca6195a0",
+        "link/f949d81510b992fe2ff7f8add3bc47710531afea8ffb5b41ee0d3cbcc04d1a2f",
+        "node/sets",
+        "node/strings",
+        "problem/neighbor-ticket-pairs"
+      ],
+      "sha256": "25de9af51fd795c91000c374f88753307e7cca4e7d59929dfeae1051f42cc992",
+      "track": "dsa"
+    },
+    "node/memo": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/6765ed83753e12fa047acc5cd38d4ee6e8218b874879e8e21682e75b0fbb80e6",
+        "link/6e466db7e45fa874d5258087fb3535091cf0040fe2a920a244844491ebfd6802",
+        "link/850e376c90f7179d69cccaa16d023f6207213e12a9c54cb9ed999dd2ca62b9db",
+        "link/fbe1ec370c9a12cc52dac144d73a8429ec1d6a800f737a0b6d430fc1e26abe8e",
+        "node/calls",
+        "node/maps"
+      ],
+      "sha256": "96e2b9380776c5fbe42a20751f5aa61a3c5f327de12f6d5e464ed31a60cf7802",
+      "track": "dsa"
+    },
+    "node/merge": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/0ba0e0b561e8c63dfe0dbce9a948e622efe97550eab82eeb385140835343acef",
+        "link/ee63698e7184f0c5689faa11f7e55048c323ecf5fc6bb4bcb40c94eb53d3a290",
+        "node/calls",
+        "node/ends",
+        "node/sort"
+      ],
+      "sha256": "1a096e00480a8f44089099c39b9faa4954b8e2953b2e6819e6d7756f66ef970f",
+      "track": "dsa"
+    },
+    "node/mono": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/2cf14fe9e7770a34043eddab208310da55154f4c0390678c5e34e91da181e44d",
+        "link/d43f1274913aecd3114171bd7643a114b9dd70b2a970840fa0c92b1e0e45ce20",
+        "node/queue",
+        "node/stack",
+        "node/window"
+      ],
+      "sha256": "44d767348a1c6c0712082634563dabf8e493fdf2a1698a06a0113df6d1ed86f8",
+      "track": "dsa"
+    },
+    "node/mst": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/a3238e7c7cc61ccc56f717a37ced75ea5926bc9d8b29e3add8073220469edde2",
+        "link/b589247065dcb380054cdba3816c0e8727daeb03d1873e8eb3810f52d2538457",
+        "link/c7a7d62abbf362a90f4b86703080a7e3b8d1341d2219b6ccff80c9fd2d0ea5e2",
+        "node/dsu",
+        "node/greedy"
+      ],
+      "sha256": "1200947d13292e3833929d757cd12fc0a652f5cf0348c178d7f8e661ba7a81dc",
+      "track": "dsa"
+    },
+    "node/os-fairness": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/76060388aaeff39578b456ff6a99867ab3cf3edc682d959f658aa5003a131f88",
+        "link/8c9ca232406ea17694ee0710f3b10ce4c497c662585f2b17dc22f32d0c39567e",
+        "problem/dispatch-ledger"
+      ],
+      "sha256": "80c5b4f33eeee8d5d3961d48cd21c4572f3920d66222b2b7d6d7e102607b4be3",
+      "track": "beyond-leetcode"
+    },
+    "node/partition": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/6a44b316348dd7ff6f4b0b36d8d56b019672b772c3d14a1ea62b896d5407dc4a",
+        "link/faf989e1f2c59a689430a0e438510d2e6a5d7274a2ef988bacd1b20168ca6ff4",
+        "node/calls",
+        "node/sort"
+      ],
+      "sha256": "0bfd4083ac09875ec393511e1bb3b2f96ae579915b03f70d0e9e2e3bb3477883",
+      "track": "dsa"
+    },
+    "node/prefix": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/68701e155a40ac73ff49052c5f5e045aecfe624fe1e997e165251e87d2589ee3",
+        "link/a85dd999ffcef3a34202a0f22e2456e731b1e209a8b383228af20d4459c17ab8",
+        "node/arrays",
+        "node/invariant",
+        "problem/balanced-dock-audit"
+      ],
+      "sha256": "ca40010b01b7daeda0dbe8c8699f257ae1ce8f938928a2030108dc27c6020d59",
+      "track": "dsa"
+    },
+    "node/prune": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/064b7ad3dc71beb0a040c2e83ea66b72cd7b63b4e15a330dddec1afe50c731ed",
+        "link/a33aac354b5aa2d0e148a3105d24cad0a044a8be95c52cb93e7a654f29f53e68",
+        "node/choices",
+        "node/sets"
+      ],
+      "sha256": "dfbff35e524124c5d295decc22382fca81daa4f2c08c3689b25c6b3a7343263e",
+      "track": "dsa"
+    },
+    "node/queue": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/72a630a99b5ea4413231e5f081986b784a692d9aadc7f239073e68e80cc4175b",
+        "link/99adb91b699b83077de6f7b7b0acb28ece11aef50e7237ea1502441f343cff53",
+        "node/arrays",
+        "node/lists",
+        "problem/fifo-component"
+      ],
+      "sha256": "e3df29e0caa5ee23afc7e87511147873db70bc7e859c9424191d8c3cfcc65b79",
+      "track": "dsa"
+    },
+    "node/relax": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/1a5cfbf1948fc034f19e91c07c348e620f28d127bb78fe0703e0aaaae0905f6b",
+        "link/5309029f15206e2a975dcfd5b113dd8d245a57da92c0165b2b2d93f9c9c12aee",
+        "link/e373a03d93c448f8fa4b0ebcb8324a2d8fbc1e5410047c3354c0bb9f91d9c0b3",
+        "node/graphs",
+        "node/invariant"
+      ],
+      "sha256": "4d13b5d1a14d859d8aaa12938b0efb102558e1d3c631f1b20bb017bb868c2fd5",
+      "track": "dsa"
+    },
+    "node/segment": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/43fae5a0b8d25afb735bd389ef6d5ba3643761aee4ebb9da398ca21ba91444f4",
+        "link/8047e6ce2671744ed9878acfc22751979ff453feb10589d71da82a614edbb5ac",
+        "node/merge",
+        "node/prefix",
+        "node/tree"
+      ],
+      "sha256": "a8ac171be5c79f5be6593ef353d966a54da7a983d2620cdaf17ec47d7278050d",
+      "track": "dsa"
+    },
+    "node/sets": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/1386cfc3170c823114da8c36055b4f7fedc6b2703b9e0da502594098f65fc8f9",
+        "link/a51b001123781ac3944b1ed5bb95eebd97972ee2a1cb3c4195aba0884993de1b",
+        "link/b7c818b2cf37e7c5d1267504cbf87e5246696691c001e327b3f6e11cb9556b9b",
+        "link/cebf6e04e4df3790f635b3613457a8b3df952a3b1ec00a162babdf6aca6195a0",
+        "node/arrays",
+        "problem/duplicate-shelf-refund"
+      ],
+      "sha256": "eff0ae3a128c8cc089434b65580be650b0c7e167055a5f43b9e69419a875d4e1",
+      "track": "dsa"
+    },
+    "node/sort": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/313d73aef84858c2b6414f76c2d0a4368af772a82c0b0a5bff1ee1dfba14bca8",
+        "link/5bceeeaab528c4004c9b12bef25b34488d4f5cc2fca9f7e9c217f0820193afb0",
+        "link/f0287013c44ceb208ef9a37253565312229cdd5973c9290274918d5738071c12",
+        "node/arrays",
+        "node/invariant"
+      ],
+      "sha256": "57f33bd01a08598b3597ab65c8629afbb3f39c92e09378dcff2935a83162d390",
+      "track": "dsa"
+    },
+    "node/stack": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/54be07685b48197730910adeb257555e681c00041443b5be73104da12a909047",
+        "link/99adb91b699b83077de6f7b7b0acb28ece11aef50e7237ea1502441f343cff53",
+        "node/lists",
+        "node/strings"
+      ],
+      "sha256": "235343f20407495b4502ce569da8f9ca8176d21e34f419dfeca3f006e7373f13",
+      "track": "dsa"
+    },
+    "node/strings": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/8c718397fccff664f571680565881acd9c1d817dc5366dbddadd908b0542ec0c",
+        "link/c2021b485316a439fb8223e4bd8231c20928c92edcd8228c55070a88d5d53624",
+        "node/arrays",
+        "node/invariant",
+        "problem/alternating-stamp-sheets"
+      ],
+      "sha256": "0fe42118e0769e7adbe6611b529a31037d8390d817b8a3154934f15f445cc627",
+      "track": "dsa"
+    },
+    "node/sum-count": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/199125806b1a77a0eb4a64320d1399565338e26df0de3cf3e96de394979eb79e",
+        "link/68701e155a40ac73ff49052c5f5e045aecfe624fe1e997e165251e87d2589ee3",
+        "link/f949d81510b992fe2ff7f8add3bc47710531afea8ffb5b41ee0d3cbcc04d1a2f",
+        "node/maps",
+        "node/prefix"
+      ],
+      "sha256": "f1102ade5046c16b8bf56cfc507cce2cf728b8bf0b609c257e862efbb3648786",
+      "track": "dsa"
+    },
+    "node/top-k": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/241a10ee64efe3b9b33ffe601895ae032f2f26fd6517962f06a3f623ca62a2f4",
+        "link/3ed8cd56d49b324877d7607990b7bee642fdcefa4017dbb87bbea20ad457fd6a",
+        "link/f48b481c33d5f9dd72339bff396d1bf3ebade43efb20d657a29203060083714b",
+        "node/heap",
+        "node/invariant"
+      ],
+      "sha256": "362040ebf5c9c3bb85b67917e596e6ce1aec2236e2a578b725916609a186229a",
+      "track": "dsa"
+    },
+    "node/topo": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/49f1e5d814b7d3e4ae2ef2ec24da84341dd5e049ed8d4878dbf8744307fbeb93",
+        "link/adc7bc64f7655f1e7ead539483f79e0cba7b6e664788b9721fa81ff420181e10",
+        "link/f04eeefbf80123127ee96a803ab555f11f0d4a57441e8a6948f959ac545ea5f6",
+        "link/fec6225168b285ef1c016cf61dc7adc53a3bf75ac963c6b9d5c42336669118e0",
+        "node/dfs",
+        "node/graphs",
+        "node/queue"
+      ],
+      "sha256": "0d928b55b65e6309187ed9395fb12d2e66a1913bc095cd004bbd3b1440d6fe86",
+      "track": "dsa"
+    },
+    "node/tree": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/aa07b5649388bc41222b4c1afdf1f4cf4d626d7de2a6bc9de6e3764ce1ae14c8",
+        "link/db1f9309a4c1519f3e94597056efec016aa338e5f85959d7004761c3c213f73a",
+        "link/e8acf714bf730f218c837cd9114487c808127457bb09a0146deb59e7cfd52f05",
+        "node/calls",
+        "node/stack"
+      ],
+      "sha256": "9f275550e84e84da3754958b10371a44de248c86c25cdcdcea78dd70fd31641c",
+      "track": "dsa"
+    },
+    "node/trie": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/1502b2b295a77ac5b419e0c7d86eb37ab5b0180053b02724fbe695c62bab14ee",
+        "link/e32013c9316fa6a31e1539669faae39f752bb6844aa3badb9d5e3d74b3bb90d9",
+        "node/maps",
+        "node/tree"
+      ],
+      "sha256": "274ecfacd824a571082a588909e4e486fd809e7a3462a228b74b7b12b9dcb558",
+      "track": "dsa"
+    },
+    "node/unique": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/68a975295758b5b1a755dda899ff93e688d223b5d630a49de655e0367def5103",
+        "link/bd1382c2fd840fc2934af105cec4bc8c082428939871a19650b41d6e296d3eeb",
+        "node/maps",
+        "node/window",
+        "problem/quiet-gallery-walk"
+      ],
+      "sha256": "ae86b3acb8303b323a3c49ad24d37b8b0da8ada51af64bee0950cfe095c4f09a",
+      "track": "dsa"
+    },
+    "node/window": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "link/573070fea2d0f007f1f83a28defd9f20634812ffa54056e31ce81d1e5f0e3992",
+        "link/68a975295758b5b1a755dda899ff93e688d223b5d630a49de655e0367def5103",
+        "node/prefix"
+      ],
+      "sha256": "584d6d99869305541f7e5a05b76f40f586a3aee6f62924edbe3eb0d21a6eb9f7",
+      "track": "dsa"
+    },
+    "problem/alternating-stamp-sheets": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/implementation",
+        "tag/string"
+      ],
+      "sha256": "4b4a44092ef11f86a2a6a21e284a2b730e98ab9b36e876664d77c3de7b2e7322",
+      "track": "dsa"
+    },
+    "problem/balanced-dock-audit": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/array",
+        "tag/prefix-sum"
+      ],
+      "sha256": "1f84b17eca36d586d933c15d04820f56a97d6ebb2b213b34efa63c756c8a2337",
+      "track": "dsa"
+    },
+    "problem/beacon-shift-credits": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/array",
+        "tag/implementation"
+      ],
+      "sha256": "5170fa0102d353c23b652ecbbcd90098cc4cee3c762e3fd58e276e5a9b07f89b",
+      "track": "dsa"
+    },
+    "problem/dispatch-ledger": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/operating-systems",
+        "tag/process-scheduling",
+        "tag/queue",
+        "tag/simulation"
+      ],
+      "sha256": "eb3b987a0a546df5870cf8ef42b84a800c98c425f1ca84e504b3615f631836f6",
+      "track": "beyond-leetcode"
+    },
+    "problem/duplicate-shelf-refund": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/counting",
+        "tag/hash-table",
+        "tag/set"
+      ],
+      "sha256": "f60728306a5a3ca007fe0eef884a77ff4ba0cf07570f0a40a1b3e105761501ea",
+      "track": "dsa"
+    },
+    "problem/fifo-component": {
+      "provenance": "Existing catalog prerequisite, resolve per environment",
+      "requires": [],
+      "sha256": "fbaca05720d2bb693ba872276c162357eb85fe7af3ee87104dd740c42594e63e",
+      "track": "dsa"
+    },
+    "problem/folding-the-signal": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/mathematics",
+        "tag/simulation"
+      ],
+      "sha256": "9c0427a71058b11cb242aa10ff64a05d0664441edc3ee80c49ec4652970cf903",
+      "track": "dsa"
+    },
+    "problem/neighbor-ticket-pairs": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/counting",
+        "tag/map"
+      ],
+      "sha256": "b49dc310abc17c0e070adaf42b9f919fa6198c2b0112734c60512d21b397da47",
+      "track": "dsa"
+    },
+    "problem/quiet-gallery-walk": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/sliding-window",
+        "tag/two-pointers"
+      ],
+      "sha256": "cda326dd45bba39da991f2f9ac9f8b7b9548e0fe93e207f7d9b9edb272153bec",
+      "track": "dsa"
+    },
+    "problem/seal-the-calibration-window": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/array",
+        "tag/implementation"
+      ],
+      "sha256": "faac78a168f136f3ee3645900d724909487e49339b0745e50038baf6f4f3af0d",
+      "track": "dsa"
+    },
+    "problem/twin-tray-dispatch": {
+      "provenance": "AstraCode original",
+      "requires": [
+        "tag/array",
+        "tag/simulation"
+      ],
+      "sha256": "c4131c579378e555724adee7fae3936072e75ad9d51b42a37ae932b72bbd9f2d",
+      "track": "dsa"
+    },
+    "tag/array": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "8602e73b62fbdc3e8b5e4ca8d6b2654728c86856f488f0ae1c677b2e8b00fdd3",
+      "track": "shared"
+    },
+    "tag/backtracking": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "6e5a57430eec4ad24feba2b74fe27471c7497be2ede1d794df9bb038e44700b3",
+      "track": "shared"
+    },
+    "tag/bellman-ford": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "949d0a2e48d6c6b4a8749440668f8a1ef94163b97b4929ae1f9f480174b2548a",
+      "track": "shared"
+    },
+    "tag/binary-search": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "a732b04df968dca7b35206614e470d23da2f7daa7c64316122a7fd06d568d1a4",
+      "track": "shared"
+    },
+    "tag/binary-search-tree": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "4e73769133110e7723cdf55b4ce1048afceaf71bc319bbea9f30b3f990b54a07",
+      "track": "shared"
+    },
+    "tag/binary-tree": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "b7092b206b9314af6a2ed3daf277b13c6d083f27eb04e89df19905b38451c69e",
+      "track": "shared"
+    },
+    "tag/bit-level-representation": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "420b26fe32552e251c4140480ad61c05de095508d44fea9f08fa88e5759d2c6a",
+      "track": "shared"
+    },
+    "tag/bit-manipulation": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "9c3c50e3a368a300232d6de1a68b90925795fc1bd52b03c6023da21a62648dec",
+      "track": "shared"
+    },
+    "tag/breadth-first-search": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "35821499be1004f67d5a688f0bb39135d55fb5fdc9d89425f0299090f38f4e3b",
+      "track": "shared"
+    },
+    "tag/cache": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "15460731220282f5815953917da9111aafcc3cc80ffb8fb2b4b8b159d1b7eca1",
+      "track": "shared"
+    },
+    "tag/combinatorics": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "ade3a786765a4324bb29f2599719f6d32ee8ce8425050effb65444d019e37c78",
+      "track": "shared"
+    },
+    "tag/computer-architecture": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "b93c02980f4a907c6be7ba1c59634e0085a3b5325ba750fb89dcaebc5dd3938f",
+      "track": "shared"
+    },
+    "tag/concurrency": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "39bf1e6d6ab44a59e181d739d83132b1645999c83f09c3efdcc397a91db96bda",
+      "track": "shared"
+    },
+    "tag/coordinate-compression": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "8b77bb0ba31a5b491a4cc3d67de0540f1c8f9739bca6ebe80d82cad4e9f23149",
+      "track": "shared"
+    },
+    "tag/counting": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "efb167b710f80f3de789ebfc233cf26dbf5e6d4070e9249ba43d77810efb1bb5",
+      "track": "shared"
+    },
+    "tag/depth-first-search": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "522fe59ee289a6e3212eb54358111053ce70b2e2100efe70ede28914a3e270c3",
+      "track": "shared"
+    },
+    "tag/deque": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "4dd01942b817a8212cbff1ba9e9bb31a0ffd71dbe7d752fc3c8d72c09997fde6",
+      "track": "shared"
+    },
+    "tag/design-patterns": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "74733edcf940e77a33c0173c51d70682ae9d305db8ec59cb463f20652140066a",
+      "track": "shared"
+    },
+    "tag/difference-array": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "d574be2245e4c3e740be1745f44476a0e9b3437b62483b804a1570bfaff2e607",
+      "track": "shared"
+    },
+    "tag/dijkstra": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "23eeb150f0e5803eea46e048fdde887e6fe1b06c786b371700d227bd8c3c3a6f",
+      "track": "shared"
+    },
+    "tag/directed-acyclic-graph": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "8a9b17a6af8f50b01f08c45d81bc346265789b2496ce2c83a57fd4e016fcb6f0",
+      "track": "shared"
+    },
+    "tag/disjoint-set-union": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "53cdbe804ae256b6f9b3c350df837c6c932514e7c2647727b10d11a3434e3c5c",
+      "track": "shared"
+    },
+    "tag/divide-and-conquer": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "87fda47240407482d979cc471617c98a21e88695f5672f3b33aad6f5b6319820",
+      "track": "shared"
+    },
+    "tag/dynamic-programming": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "4543aeb6338cfe75f8da14883eaaacac711c84bdb1650537dcfebc597071df20",
+      "track": "shared"
+    },
+    "tag/fenwick-tree": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "ddc5ba9e2a90162a9b3473ce4f7a7c80df8c28afdae3eb049cb9c2ac2aae49e7",
+      "track": "shared"
+    },
+    "tag/flood-fill": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "13f3d365dc91dc1cdf9fcc139df947cb285e407b439a9e890d4f944a27686529",
+      "track": "shared"
+    },
+    "tag/graph": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "a77e5093314d235a4f2f5d0d220f17a879a807cb405c7e3c1eb679b70c81d113",
+      "track": "shared"
+    },
+    "tag/greedy": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "afd7b8ce8454fa8adbb386f8fb37015335588ee834c4c23366bd8f53fc2ae941",
+      "track": "shared"
+    },
+    "tag/hash-table": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "02311d410601ed92151f2b6244a1550da4677ddad8275dda20bc75a6ce73ccb2",
+      "track": "shared"
+    },
+    "tag/heap": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "72e050625ed325ac30f8cb5a74065557175a6fdf2c97d2ad4d5b64995ac4c4df",
+      "track": "shared"
+    },
+    "tag/implementation": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "ebadc892ce2365940fbc6169e3507ce83ca52bcc1a4e7ccc403f39d012cd5b13",
+      "track": "shared"
+    },
+    "tag/knapsack": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "22290da798841176fa954d3177f51e0e08ebd06de0e0420008c0a648860b1f92",
+      "track": "shared"
+    },
+    "tag/linked-list": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "5c4f1c43218d5bb159f9ae5e2ba640ddba6bbd1b64881cec9405f027c6d5765a",
+      "track": "shared"
+    },
+    "tag/longest-common-subsequence": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "9909eb4e82f1d97a399e0c0cb5d7f7ef5b8319049ad7d5738ff43528412082d8",
+      "track": "shared"
+    },
+    "tag/longest-increasing-subsequence": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "a1dfcacce3ab717df254e20d4be65c4586d7bc4e675a8efa8f7d60827df09d80",
+      "track": "shared"
+    },
+    "tag/low-level-design": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "aa5c4a99ed943ccba4a6611d72aabcd382a9c9af52f0c6c157b7ebde2bf4ec8d",
+      "track": "shared"
+    },
+    "tag/map": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "0ed74cf924e8a4ad4708532efed5513493377887a317d0481a18b6df71c44d60",
+      "track": "shared"
+    },
+    "tag/mathematics": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "05739e1e6f91b8a72e9dbf1f5a13c9c14f2403e6553a8f39641b3ec356897e88",
+      "track": "shared"
+    },
+    "tag/matrix": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "41820511b707ae2ef4726766f6bffb808a5d6a1d1269e60dbe0a047c7ac3fd30",
+      "track": "shared"
+    },
+    "tag/meet-in-the-middle": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "1b071866281cd71c8fa5493d62f144fd9fc4d2104a72e0836e2f4ed0383f1c6e",
+      "track": "shared"
+    },
+    "tag/memoization": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "1595dfd29eb6f58600f9af8e9e905e862e9aa7638d86026673469395a2c13f53",
+      "track": "shared"
+    },
+    "tag/memory-management": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "1ab8b860f7dca91eff226243d75119b9978be819c6741c98a7847db782df6d88",
+      "track": "shared"
+    },
+    "tag/minimum-spanning-tree": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "23a55fde4928da2fcb97e04f3a2344de09ae88da51feabac041355696a0eed84",
+      "track": "shared"
+    },
+    "tag/modular-arithmetic": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "c13b4e61d2b307736e76f55a9f0603f7b1dddb14151441991125b2ba7c684df3",
+      "track": "shared"
+    },
+    "tag/monotonic-queue": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "71dd8805dd84e71411afa302e65f06b14e574c20c7059dd9ae8e74fe5c06a392",
+      "track": "shared"
+    },
+    "tag/monotonic-stack": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "d8497be877e51455193362782c578b091f47567a249b751cda4656fe67dbf6ab",
+      "track": "shared"
+    },
+    "tag/networking": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "a8044dea156924c698505b8408e2bd141cc3190822e1205c28e7f497c07cc9d4",
+      "track": "shared"
+    },
+    "tag/number-theory": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "a715057703734ce6aa26a8d41454a554b0f10f8eeef55c0175a252628a30f90b",
+      "track": "shared"
+    },
+    "tag/object-oriented-design": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "901ac48ba43f9909ea6a12939508b66f0469a59c741b1adbdd5b85df5d91eb11",
+      "track": "shared"
+    },
+    "tag/operating-systems": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "0cdd4ebd496a7fa45bc5664b16a1998616faa2b0286d424358491ae72c607b7e",
+      "track": "shared"
+    },
+    "tag/prefix-function": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "aedcb3d0f37365daadad43dd2998aa58675b02778f1375faf42210d6b406739f",
+      "track": "shared"
+    },
+    "tag/prefix-sum": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "f21cfd11a7ebcdf18924e3947e8bef41146a365af1aa19c2ab5499c82f3bf95f",
+      "track": "shared"
+    },
+    "tag/priority-queue": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "052b823dbf30390504102956197e1605ede7b490a94960058d5b5a7d53e6bc2d",
+      "track": "shared"
+    },
+    "tag/process-scheduling": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "ae26564300f05201d5c8c67a6bd4233338299e6abf96192eb4e6907c48ab8d21",
+      "track": "shared"
+    },
+    "tag/protocol-simulation": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "7b6c8d3ba8508700877b1d031f79c0074ce168c56f5907018bc52f285e63851e",
+      "track": "shared"
+    },
+    "tag/queue": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "a6f08c49ad9753f928d1d484039ad19f847e2636c2eb2dc26ec955f62d76edff",
+      "track": "shared"
+    },
+    "tag/recursion": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "97016780de9cc53a0727c97e8a311c65c92a6d9ffde27c99f9b084138b9791fb",
+      "track": "shared"
+    },
+    "tag/rolling-hash": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "2bdff84fe4bd95d308bbc91512b9825cfa596f7e6fce98dd88af49b67d96646d",
+      "track": "shared"
+    },
+    "tag/segment-tree": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "5935f7ac6631b2f7435c295b8a2ba8e26a9806a00c5161d3e5203dca54e304d7",
+      "track": "shared"
+    },
+    "tag/set": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "50f55bd45aaa37ac53aa007b10d012b13465570474d2af4486661981c2d39151",
+      "track": "shared"
+    },
+    "tag/shortest-path": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "3958605c506b60bb9fb537272b608e6eab2eddacbd01e1365d47a3d8dfdc8893",
+      "track": "shared"
+    },
+    "tag/simulation": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "d66bb5f1a388ae02d6794cd34d762d43e2ddf7999358f232c6bb634e9caa3db6",
+      "track": "shared"
+    },
+    "tag/sliding-window": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "21583013d02f11d28cbca12a535b7b1882f30f316b67ecaa35316c892e394d13",
+      "track": "shared"
+    },
+    "tag/sorting": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "5a2be488beee77a566f67bb48df5e629c3077e7967b6ad3b87b4557946e70cce",
+      "track": "shared"
+    },
+    "tag/sparse-table": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "0e7e62650f79eeb8dc5a72581f6383ba971f193a4aaa0685532728af7b76ad3d",
+      "track": "shared"
+    },
+    "tag/stack": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "18be0affb4b815a47180e8b2eaf3706c62955202323584f6ea86ed0395c1ed10",
+      "track": "shared"
+    },
+    "tag/state-machine": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "99cb22c5c188e82777afd234e1ea92bb6fd18fa9fc98deffddfcd1673225881c",
+      "track": "shared"
+    },
+    "tag/string": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "71b16292a9c2389e0b0f038edeacb46bfcfc1fabc0a980a3b726347d6dc53e3c",
+      "track": "shared"
+    },
+    "tag/string-matching": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "c2bdeaef69511bc6ce4df697ab4dc2811a98feca8b8445020a01b11501f5bcff",
+      "track": "shared"
+    },
+    "tag/strongly-connected-components": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "4f65eb99abdb44416ef4c0337fbbb3eb879d13e49c191b3f836150c45cdee7b0",
+      "track": "shared"
+    },
+    "tag/sweep-line": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "466d5bb621c11929fb82670bc7200bff78e232513ee3367735f328e15ad7e79f",
+      "track": "shared"
+    },
+    "tag/synchronization": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "3f59bec00ceff76fbcd3a8f818369acad9fd24ad071bee96d0f7183afbbeb935",
+      "track": "shared"
+    },
+    "tag/topological-sort": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "377b202eb6e1e26ad81436e2b5a81bc7e14b43df31385f2f3345d5f140ec0ba6",
+      "track": "shared"
+    },
+    "tag/tree": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "84d84d252f3056c8e5545c67dac9a4d18d44ed6c7543fe50f40f8c7dfdf68bd0",
+      "track": "shared"
+    },
+    "tag/tree-traversal": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "ae69d262d9532165658d44bb880246c4120939edb5060999b7985b9493c34aec",
+      "track": "shared"
+    },
+    "tag/trie": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "ee7f35d1a01f1c663a43310985633e0c926de68d798f8ae16859598521604d7b",
+      "track": "shared"
+    },
+    "tag/two-pointers": {
+      "provenance": "AstraCode original",
+      "requires": [],
+      "sha256": "e31240f7d8660082d82d2447342ce74c38375df16f024bc8672291a22b313712",
+      "track": "shared"
+    }
+  },
+  "publication": "held for incomplete coverage and independent moderation",
+  "review": "See README for per-batch results. Check target ledger before promotion.",
+  "validation": "structural",
+  "version": "1.0-candidate.2"
+}

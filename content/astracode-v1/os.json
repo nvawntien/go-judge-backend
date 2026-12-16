@@ -1,0 +1,17 @@
+{
+  "id": "os-fairness",
+  "title": "Round-robin scheduling",
+  "prerequisites": [],
+  "resources": [
+    {
+      "title": "Operating Systems: Three Easy Pieces — Scheduling: Introduction, §7.7",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf"
+    },
+    {
+      "title": "University of Illinois Chicago — CPU Scheduling, §6.3.4 Round Robin",
+      "url": "https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_CPU_Scheduling.html"
+    }
+  ],
+  "practice": [],
+  "protected_sha256": "ae0032619290cf6a64c51ab03f087e85a26e66a5752f32304c2c9d54757bfef0"
+}

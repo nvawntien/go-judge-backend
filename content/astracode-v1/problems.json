@@ -1,0 +1,350 @@
+[
+  {
+    "key": "seal-the-calibration-window",
+    "node": "contracts",
+    "tags": [
+      "array",
+      "implementation"
+    ],
+    "objective": "Translate inclusive endpoints and a first-match rule into a scan.",
+    "body": {
+      "title": "Seal the Calibration Window",
+      "track": "dsa",
+      "description": "A sensor certifies a run on the first pair of consecutive readings that both lie in the inclusive band [L, H]. Report the zero-based position of the second reading in that first pair. A single reading cannot certify a run.",
+      "input_format": "The first line contains integers n L H. The second line contains n integer readings in time order.",
+      "output_format": "Print the required position or -1 if no pair qualifies.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "-1000000000 ≤ L ≤ H ≤ 1000000000",
+        "Each reading is between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "6 4 7\n4 3 7 4 6 5",
+          "expected_output": "3",
+          "explanation": "The first qualifying pair is 7 and 4 at positions 2 and 3. Both endpoints count."
+        }
+      ],
+      "hints": [
+        "Track whether the previous reading was inside the band.",
+        "Stop as soon as both the previous and current readings qualify."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "e5846c239473523e763103ce6a289d5409ea8a41977a93d6e502f7939574a697",
+    "reference_sha256": "00cfe3da0823db64ecd69b95d172659b9c90a64eb3de6e052238316868c147d6"
+  },
+  {
+    "key": "balanced-dock-audit",
+    "node": "prefix",
+    "tags": [
+      "prefix-sum",
+      "array"
+    ],
+    "objective": "Compare two adjacent ranges without rescanning.",
+    "body": {
+      "title": "Balanced Dock Audit",
+      "track": "dsa",
+      "description": "A dock logs signed changes in crate count. An audit (l, m, r) compares the net change on days l through m with the net change on days m+1 through r. All day numbers are one-based and inclusive. Report the smallest nonnegative number of crates that must be added to the smaller total to make the totals equal.",
+      "input_format": "Line one contains n and q. Line two contains n integers. Each of the next q lines contains l m r.",
+      "output_format": "For each audit in order print the absolute difference on its own line.",
+      "constraints": [
+        "2 ≤ n ≤ 30000",
+        "1 ≤ q ≤ 20000",
+        "1 ≤ l ≤ m < r ≤ n",
+        "Each change lies in [-1000000000, 1000000000]."
+      ],
+      "examples": [
+        {
+          "input": "5 2\n3 -5 7 2 -1\n1 2 4\n2 3 5",
+          "expected_output": "11\n1",
+          "explanation": "The first totals are -2 and 9. The next totals are 2 and 1."
+        }
+      ],
+      "hints": [
+        "Store the sum through each day, including a zero before day one.",
+        "A range sum is a difference of two cumulative totals. Use signed 64-bit arithmetic."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "4d650a47ea5e0b7f32795aee0e4ac446775aa8164f5d9323213ebcedf52d1c10",
+    "reference_sha256": "fdc320f026c24d89d482583d1caf762686189a95713dc67ed30c4f1c76dfe8b0"
+  },
+  {
+    "key": "quiet-gallery-walk",
+    "node": "window",
+    "tags": [
+      "sliding-window",
+      "two-pointers"
+    ],
+    "objective": "Maintain a longest affordable interval with a fixed setup cost.",
+    "body": {
+      "title": "Quiet Gallery Walk",
+      "track": "dsa",
+      "description": "Walking through a consecutive block of rooms costs the sum of their nonnegative noise readings plus a one-time setup charge F for each distinct room type visited in that block. Rooms are either type 0 or type 1. Find the longest block with cost at most B. An empty walk costs zero.",
+      "input_format": "The first line contains integers n B F. Each of the next n lines contains the type and noise of one room.",
+      "output_format": "Print the maximum number of rooms.",
+      "constraints": [
+        "1 ≤ n ≤ 40000",
+        "0 ≤ B, F ≤ 100000000000000",
+        "0 ≤ noise ≤ 1000000000",
+        "type is 0 or 1"
+      ],
+      "examples": [
+        {
+          "input": "5 8 2\n0 1\n1 2\n1 1\n0 2\n0 2",
+          "expected_output": "3",
+          "explanation": "The first three rooms cost 4 in noise plus 4 in charges. Both four-room blocks cost more than 8."
+        }
+      ],
+      "hints": [
+        "Removing a room never increases cost.",
+        "Track counts by type. Refund a charge only when a count reaches zero."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "4a8efa41e8c27ac691fe7ee7234d182de9eafbe2af775d7e8c9d2e6408707be8",
+    "reference_sha256": "9f89d2ed0808426466cdb6f84be0d2793543afa2e83c4fa237cffeb76107039f"
+  },
+  {
+    "key": "dispatch-ledger",
+    "node": "os-fairness",
+    "tags": [
+      "operating-systems",
+      "process-scheduling",
+      "simulation",
+      "queue"
+    ],
+    "objective": "Distinguish waiting time from turnaround in a round-robin scheduler.",
+    "body": {
+      "title": "Dispatch Ledger",
+      "track": "beyond-leetcode",
+      "difficulty": "medium"
+    },
+    "tests_sha256": "d0fb1d0d5627a5049546a63841fd788c9358ff384b3775f04f49e3cdc6233667",
+    "reference_sha256": "3266d3297747df7dbcabc4edf6a96104a4fa1bc8bbdd2430600a3a6317f24f26",
+    "protected_sha256": "dd714a43bbc541644a116dc91dc74617fcf8417a173c912c53e569ae4a9e5936"
+  },
+  {
+    "key": "folding-the-signal",
+    "node": "growth",
+    "tags": [
+      "mathematics",
+      "simulation"
+    ],
+    "objective": "Relate logarithmic round counts to geometric total work.",
+    "body": {
+      "title": "Folding the Signal",
+      "track": "dsa",
+      "description": "A relay starts with n signal fragments. In each round it scans every current fragment once, then groups them in order into blocks of k, including a final smaller block if necessary. Each nonempty block becomes one new fragment. Stop immediately when one fragment remains. Count both the rounds and the total number of fragments scanned across all rounds.",
+      "input_format": "One line contains integers n and k.",
+      "output_format": "Print the number of rounds followed by the total scan count, separated by one space.",
+      "constraints": [
+        "1 ≤ n ≤ 1000000000000000000",
+        "2 ≤ k ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "11 3",
+          "expected_output": "3 17",
+          "explanation": "The successive sizes are 11, 4, 2 and 1. Only the first three are scanned."
+        }
+      ],
+      "hints": [
+        "Compute the size after a round without allocating fragments.",
+        "Include a partial block exactly when the remainder is nonzero. Avoid floating point."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "4703e44da9dc4d522f434237f6b9129f1893f4dd9a06a97d56a890d4aba683ca",
+    "reference_sha256": "632ae3494f371b70f0182b08b7b08a449adfe9c49c5c37c9325b5645a7106df0"
+  },
+  {
+    "key": "beacon-shift-credits",
+    "node": "invariant",
+    "tags": [
+      "array",
+      "implementation"
+    ],
+    "objective": "Maintain a running maximum with strict ties.",
+    "body": {
+      "title": "Beacon Shift Credits",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "An observation tower grants credits on shift i only if its reading is strictly larger than every earlier reading. Shift numbers start at one. The first shift always earns credit, even for a negative reading. A qualifying shift earns its own shift number in credits.",
+      "input_format": "The first line contains n. The second line contains n space-separated integers in sequence order.",
+      "output_format": "Print the total credit earned.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each integer lies between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "5\n-8 -3 -3 -4 1",
+          "expected_output": "8",
+          "explanation": "Shifts 1, 2 and 5 set records. Shift 3 ties the previous record."
+        }
+      ],
+      "hints": [
+        "For each shift ask what you must remember about earlier readings.",
+        "Test the reading before updating the maximum."
+      ]
+    },
+    "tests_sha256": "0046e8760322b4829d6108f23ac102a7c2ac48008e31b556fabf7145e2bd8347",
+    "reference_sha256": "0e0963bbee424ad305c69213b0a92baed33ab0a1cbc9c2e73a7a309310d56304"
+  },
+  {
+    "key": "twin-tray-dispatch",
+    "node": "arrays",
+    "tags": [
+      "array",
+      "simulation"
+    ],
+    "objective": "Map a logical position to an alternating pair of array ends.",
+    "body": {
+      "title": "Twin Tray Dispatch",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Trays carry signed weights. Remove the leftmost remaining tray, then the rightmost, alternating until empty. Each removed weight is multiplied by its one-based removal number. Negative weights subtract from the score.",
+      "input_format": "The first line contains n. The second line contains n space-separated integers in sequence order.",
+      "output_format": "Print the sum of the weighted contributions.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each integer lies between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "5\n3 8 -1 5 2",
+          "expected_output": "46",
+          "explanation": "The removal order is 3, 2, 8, 5, −1. The contributions are 3, 4, 24, 20 and −5."
+        }
+      ],
+      "hints": [
+        "Trace the original positions without deleting from a vector.",
+        "After each pair, both ends have moved inward once."
+      ]
+    },
+    "tests_sha256": "5d2453ca5b72d6026338eead1fff1646aadab6d551e3d5111f9e22b982691434",
+    "reference_sha256": "58253ca3181a5238f24e9eb807e373d18362f53ef8720b2225f4352b75adf40f"
+  },
+  {
+    "key": "alternating-stamp-sheets",
+    "node": "strings",
+    "tags": [
+      "string",
+      "implementation"
+    ],
+    "objective": "Recognize overlapping length-three patterns.",
+    "body": {
+      "title": "Alternating Stamp Sheets",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Each consecutive group of three stamps is eligible for a seal if adjacent letters differ in both positions. A stamp may belong to more than one seal. The sheet is a line and never wraps.",
+      "input_format": "The first line contains n. The second line contains a string of length n over A and B.",
+      "output_format": "Print the number of eligible groups.",
+      "constraints": [
+        "1 ≤ n ≤ 50000"
+      ],
+      "examples": [
+        {
+          "input": "6\nABABBA",
+          "expected_output": "2",
+          "explanation": "ABA and BAB qualify at starts 0 and 1. ABB and BBA fail."
+        }
+      ],
+      "hints": [
+        "A sheet with fewer than three stamps has no complete group.",
+        "After a match, move one position rather than three."
+      ]
+    },
+    "tests_sha256": "1fc1f520e68a604cae8a2eb78c8e2c3c76164b22361875022ef84535a6703a64",
+    "reference_sha256": "05cd397fad773103be6d84b82e14e6c0cc55c2dfc2b9afec8583b507f29edc52"
+  },
+  {
+    "key": "duplicate-shelf-refund",
+    "node": "sets",
+    "tags": [
+      "set",
+      "hash-table",
+      "counting"
+    ],
+    "objective": "Separate first sightings from repeated keys.",
+    "body": {
+      "title": "Duplicate Shelf Refund",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Each signed shelf code contributes its numeric value to a refund exactly once if it occurs at least twice. Negative codes reduce the refund. A third or later appearance earns nothing more.",
+      "input_format": "The first line contains n. The second line contains n space-separated integers in sequence order.",
+      "output_format": "Print the total refund. An empty refund is zero.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each integer lies between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "6\n7 -3 7 7 10 -3",
+          "expected_output": "4",
+          "explanation": "The repeated codes are 7 and −3. The third 7 adds nothing."
+        }
+      ],
+      "hints": [
+        "Use one set to mark seen codes.",
+        "A second set can mark codes already credited."
+      ]
+    },
+    "tests_sha256": "0dfe267bb9bd573bc88b81daf3acb29e0fef5094d26acf24a709a8ab3982ffb4",
+    "reference_sha256": "f3d935855890cc7697524fff5f9a08ba9fe20f11f360be8d88771475c7d1215c"
+  },
+  {
+    "key": "neighbor-ticket-pairs",
+    "node": "maps",
+    "tags": [
+      "map",
+      "counting"
+    ],
+    "objective": "Use frequencies to count unordered pairs of positions.",
+    "body": {
+      "title": "Neighbor Ticket Pairs",
+      "track": "dsa",
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Tickets arrive in a line. Two distinct positions form a pair if their signed codes differ by exactly one in absolute value. Count each pair of positions once, regardless of input order. Repeated codes at different positions are separate tickets.",
+      "input_format": "The first line contains n. The second line contains n space-separated integers in sequence order.",
+      "output_format": "Print the number of pairs.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each integer lies between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "5\n2 1 2 3 1",
+          "expected_output": "6",
+          "explanation": "Each of the two 2s pairs with both 1s and with the single 3."
+        }
+      ],
+      "hints": [
+        "Fix the later position of a pair.",
+        "Look up both neighboring codes among earlier tickets, then insert the current code."
+      ]
+    },
+    "tests_sha256": "fe9450450751a2fd80daf44603c778e09d2f4744a0f54b7fa6501745a2172357",
+    "reference_sha256": "904dea7af34adddcb8c788a61aaf0c1d09c9aa6fb5ad71000594b6d8a0d956a2"
+  }
+]

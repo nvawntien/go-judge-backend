@@ -1,0 +1,2122 @@
+[
+  {
+    "url": "https://www.youtube.com/watch?v=ZA-tUyM_y7s",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "1. Algorithms and Computation",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "contracts",
+        "objective": "Specify the answer",
+        "section": "YouTube · MIT 6.006 — Algorithms and Computation"
+      },
+      {
+        "node": "invariant",
+        "objective": "Prove a loop invariant",
+        "section": "YouTube · MIT 6.006 — Algorithms and Computation"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-1-algorithms-and-computation/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 1: Algorithms and Computation | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "contracts",
+        "objective": "Specify the answer",
+        "section": "MIT OpenCourseWare · Lecture 1 and transcript"
+      },
+      {
+        "node": "invariant",
+        "objective": "Prove a loop invariant",
+        "section": "MIT OpenCourseWare · Lecture 1 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/11model/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Programming Model",
+    "attachments": [
+      {
+        "node": "contracts",
+        "objective": "Specify the answer",
+        "section": "Princeton · Programming Model"
+      },
+      {
+        "node": "invariant",
+        "objective": "Prove a loop invariant",
+        "section": "Princeton · Programming Model"
+      },
+      {
+        "node": "arrays",
+        "objective": "Index and resize an array",
+        "section": "Princeton · Programming Model"
+      }
+    ]
+  },
+  {
+    "url": "https://usaco.guide/bronze/time-comp",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "USACO Guide",
+    "title": "Time Complexity · USACO Guide",
+    "attachments": [
+      {
+        "node": "growth",
+        "objective": "Count work, not seconds",
+        "section": "USACO Guide · Time Complexity"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/14analysis/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Analysis of Algorithms",
+    "attachments": [
+      {
+        "node": "growth",
+        "objective": "Count work, not seconds",
+        "section": "Princeton · Analysis of Algorithms"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=CHhwJjR0mZA",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "2. Data Structures and Dynamic Arrays",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "arrays",
+        "objective": "Index and resize an array",
+        "section": "YouTube · MIT 6.006 — Data Structures and Dynamic Arrays"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-2-data-structures-and-dynamic-arrays/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 2: Data Structures and Dynamic Arrays | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "arrays",
+        "objective": "Index and resize an array",
+        "section": "MIT OpenCourseWare · Lecture 2 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/53substring/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Substring Search",
+    "attachments": [
+      {
+        "node": "strings",
+        "objective": "Scan text without slicing",
+        "section": "Princeton · Substring Search"
+      },
+      {
+        "node": "kmp",
+        "objective": "Reuse a matched prefix",
+        "section": "Princeton · Substring Search"
+      }
+    ]
+  },
+  {
+    "url": "https://usaco.guide/silver/prefix-sums",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "USACO Guide",
+    "title": "Introduction to Prefix Sums · USACO Guide",
+    "attachments": [
+      {
+        "node": "prefix",
+        "objective": "Build an exclusive prefix sum",
+        "section": "USACO Guide · Introduction to Prefix Sums"
+      },
+      {
+        "node": "difference",
+        "objective": "Apply many interval updates",
+        "section": "USACO Guide · Introduction to Prefix Sums"
+      },
+      {
+        "node": "grid-sums",
+        "objective": "Sum rectangles by inclusion and exclusion",
+        "section": "USACO Guide · Introduction to Prefix Sums"
+      },
+      {
+        "node": "sum-count",
+        "objective": "Count subarrays with a target sum",
+        "section": "USACO Guide · Introduction to Prefix Sums"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=Nu8YGneFCWE",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "4. Hashing",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "sets",
+        "objective": "Track distinct keys",
+        "section": "YouTube · MIT 6.006 — Hashing"
+      },
+      {
+        "node": "maps",
+        "objective": "Map symbols to frequencies",
+        "section": "YouTube · MIT 6.006 — Hashing"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-4-hashing/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 4: Hashing | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "sets",
+        "objective": "Track distinct keys",
+        "section": "MIT OpenCourseWare · Lecture 4 and transcript"
+      },
+      {
+        "node": "maps",
+        "objective": "Map symbols to frequencies",
+        "section": "MIT OpenCourseWare · Lecture 4 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://usaco.guide/bronze/intro-sets",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "USACO Guide",
+    "title": "Introduction to Sets & Maps · USACO Guide",
+    "attachments": [
+      {
+        "node": "sets",
+        "objective": "Track distinct keys",
+        "section": "USACO Guide · Introduction to Sets & Maps"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/34hash/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Hash Tables",
+    "attachments": [
+      {
+        "node": "maps",
+        "objective": "Map symbols to frequencies",
+        "section": "Princeton · Hash Tables"
+      },
+      {
+        "node": "sum-count",
+        "objective": "Count subarrays with a target sum",
+        "section": "Princeton · Hash Tables"
+      }
+    ]
+  },
+  {
+    "url": "https://usaco.guide/silver/two-pointers",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "USACO Guide",
+    "title": "Two Pointers · USACO Guide",
+    "attachments": [
+      {
+        "node": "ends",
+        "objective": "Move two pointers inward",
+        "section": "USACO Guide · Two Pointers"
+      },
+      {
+        "node": "window",
+        "objective": "Slide a fixed-width window",
+        "section": "USACO Guide · Two Pointers"
+      },
+      {
+        "node": "unique",
+        "objective": "Grow and shrink a valid substring",
+        "section": "USACO Guide · Two Pointers"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/13stacks/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Bags, Queues, and Stacks",
+    "attachments": [
+      {
+        "node": "lists",
+        "objective": "Rewire a singly linked list",
+        "section": "Princeton · Bags, Queues, and Stacks"
+      },
+      {
+        "node": "stack",
+        "objective": "Match nested brackets",
+        "section": "Princeton · Bags, Queues, and Stacks"
+      },
+      {
+        "node": "queue",
+        "objective": "Build a FIFO queue",
+        "section": "Princeton · Bags, Queues, and Stacks"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/data_structures/stack_queue_modification.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Minimum Stack / Minimum Queue - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "mono",
+        "objective": "Keep a monotone deque",
+        "section": "CP-Algorithms · Minimum Stack / Minimum Queue"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=oS9aPzUNG-s",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "3. Sets and Sorting",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "sort",
+        "objective": "Insert into a sorted prefix",
+        "section": "YouTube · MIT 6.006 — Sets and Sorting"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-3-sets-and-sorting/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 3: Sets and Sorting | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "sort",
+        "objective": "Insert into a sorted prefix",
+        "section": "MIT OpenCourseWare · Lecture 3 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/21elementary/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Elementary Sorts",
+    "attachments": [
+      {
+        "node": "sort",
+        "objective": "Insert into a sorted prefix",
+        "section": "Princeton · Elementary Sorts"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/num_methods/binary_search.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Binary Search - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "binary",
+        "objective": "Find the first true position",
+        "section": "CP-Algorithms · Binary Search"
+      },
+      {
+        "node": "capacity",
+        "objective": "Binary search a feasible capacity",
+        "section": "CP-Algorithms · Binary Search"
+      }
+    ]
+  },
+  {
+    "url": "https://usaco.guide/bronze/complete-rec",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "USACO Guide",
+    "title": "Complete Search with Recursion · USACO Guide",
+    "attachments": [
+      {
+        "node": "calls",
+        "objective": "Trace recursive calls",
+        "section": "USACO Guide · Complete Search with Recursion"
+      },
+      {
+        "node": "choices",
+        "objective": "Enumerate subsets by decisions",
+        "section": "USACO Guide · Complete Search with Recursion"
+      },
+      {
+        "node": "prune",
+        "objective": "Prune impossible branches",
+        "section": "USACO Guide · Complete Search with Recursion"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/22mergesort/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Mergesort",
+    "attachments": [
+      {
+        "node": "merge",
+        "objective": "Merge sorted runs",
+        "section": "Princeton · Mergesort"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/23quicksort/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Quicksort",
+    "attachments": [
+      {
+        "node": "partition",
+        "objective": "Partition around a pivot",
+        "section": "Princeton · Quicksort"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=76dhtgZt38A",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "6. Binary Trees, Part 1",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "tree",
+        "objective": "Traverse a binary tree",
+        "section": "YouTube · MIT 6.006 — Binary Trees, Part 1"
+      },
+      {
+        "node": "bst",
+        "objective": "Search a binary search tree",
+        "section": "YouTube · MIT 6.006 — Binary Trees, Part 1"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-6-binary-trees-part-1/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 6: Binary Trees, Part 1 | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "tree",
+        "objective": "Traverse a binary tree",
+        "section": "MIT OpenCourseWare · Lecture 6 and transcript"
+      },
+      {
+        "node": "bst",
+        "objective": "Search a binary search tree",
+        "section": "MIT OpenCourseWare · Lecture 6 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/32bst/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Binary Search Trees",
+    "attachments": [
+      {
+        "node": "tree",
+        "objective": "Traverse a binary tree",
+        "section": "Princeton · Binary Search Trees"
+      },
+      {
+        "node": "bst",
+        "objective": "Search a binary search tree",
+        "section": "Princeton · Binary Search Trees"
+      },
+      {
+        "node": "balance",
+        "objective": "Restore balance with rotations",
+        "section": "Princeton · Binary Search Trees"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=U1JYwHcFfso",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "7. Binary Trees, Part 2: AVL",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "balance",
+        "objective": "Restore balance with rotations",
+        "section": "YouTube · MIT 6.006 — Binary Trees, Part 2: AVL"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-7-binary-trees-part-2-avl/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 7: Binary Trees, Part 2: AVL | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "balance",
+        "objective": "Restore balance with rotations",
+        "section": "MIT OpenCourseWare · Lecture 7 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/52trie/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Tries",
+    "attachments": [
+      {
+        "node": "trie",
+        "objective": "Share prefixes in a trie",
+        "section": "Princeton · Tries"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=Xnpo1atN-Iw",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "error": "metadata unavailable",
+    "attachments": [
+      {
+        "node": "heap",
+        "objective": "Repair a binary heap",
+        "section": "YouTube · MIT 6.006 — Binary Heaps"
+      },
+      {
+        "node": "top-k",
+        "objective": "Keep the largest k values",
+        "section": "YouTube · MIT 6.006 — Binary Heaps"
+      }
+    ],
+    "http": 200,
+    "title": "8. Binary Heaps",
+    "author": "MIT OpenCourseWare"
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-8-binary-heaps/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 8: Binary Heaps | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "heap",
+        "objective": "Repair a binary heap",
+        "section": "MIT OpenCourseWare · Lecture 8 and transcript"
+      },
+      {
+        "node": "top-k",
+        "objective": "Keep the largest k values",
+        "section": "MIT OpenCourseWare · Lecture 8 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/24pq/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Priority Queues",
+    "attachments": [
+      {
+        "node": "heap",
+        "objective": "Repair a binary heap",
+        "section": "Princeton · Priority Queues"
+      },
+      {
+        "node": "top-k",
+        "objective": "Keep the largest k values",
+        "section": "Princeton · Priority Queues"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=oFVYVzlvk9c",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "9. Breadth-First Search",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "graphs",
+        "objective": "Represent a graph",
+        "section": "YouTube · MIT 6.006 — Breadth-First Search"
+      },
+      {
+        "node": "bfs",
+        "objective": "Explore a graph in layers",
+        "section": "YouTube · MIT 6.006 — Breadth-First Search"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-9-breadth-first-search/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 9: Breadth-First Search | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "graphs",
+        "objective": "Represent a graph",
+        "section": "MIT OpenCourseWare · Lecture 9 and transcript"
+      },
+      {
+        "node": "bfs",
+        "objective": "Explore a graph in layers",
+        "section": "MIT OpenCourseWare · Lecture 9 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/41graph/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Undirected Graphs",
+    "attachments": [
+      {
+        "node": "graphs",
+        "objective": "Represent a graph",
+        "section": "Princeton · Undirected Graphs"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/graph/breadth-first-search.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Breadth First Search - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "bfs",
+        "objective": "Explore a graph in layers",
+        "section": "CP-Algorithms · Breadth First Search"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=IBfWDYSffUU",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "10. Depth-First Search",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "dfs",
+        "objective": "Explore depth and components",
+        "section": "YouTube · MIT 6.006 — Depth-First Search"
+      },
+      {
+        "node": "topo",
+        "objective": "Order tasks with dependencies",
+        "section": "YouTube · MIT 6.006 — Depth-First Search"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-10-depth-first-search/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 10: Depth-First Search | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "dfs",
+        "objective": "Explore depth and components",
+        "section": "MIT OpenCourseWare · Lecture 10 and transcript"
+      },
+      {
+        "node": "topo",
+        "objective": "Order tasks with dependencies",
+        "section": "MIT OpenCourseWare · Lecture 10 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/graph/depth-first-search.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Depth First Search - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "dfs",
+        "objective": "Explore depth and components",
+        "section": "CP-Algorithms · Depth First Search"
+      }
+    ]
+  },
+  {
+    "url": "https://usaco.guide/silver/flood-fill",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "USACO Guide",
+    "title": "Flood Fill · USACO Guide",
+    "attachments": [
+      {
+        "node": "islands",
+        "objective": "Model a grid as a graph",
+        "section": "USACO Guide · Flood Fill"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/graph/topological-sort.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Topological Sorting - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "topo",
+        "objective": "Order tasks with dependencies",
+        "section": "CP-Algorithms · Topological Sorting"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=5cF5Bgv59Sc",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "11. Weighted Shortest Paths",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "relax",
+        "objective": "Improve weighted distances",
+        "section": "YouTube · MIT 6.006 — Weighted Shortest Paths"
+      },
+      {
+        "node": "dag-paths",
+        "objective": "Optimize a path in a DAG",
+        "section": "YouTube · MIT 6.006 — Weighted Shortest Paths"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-11-weighted-shortest-paths/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 11: Weighted Shortest Paths | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "relax",
+        "objective": "Improve weighted distances",
+        "section": "MIT OpenCourseWare · Lecture 11 and transcript"
+      },
+      {
+        "node": "dag-paths",
+        "objective": "Optimize a path in a DAG",
+        "section": "MIT OpenCourseWare · Lecture 11 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/44sp/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Shortest Paths",
+    "attachments": [
+      {
+        "node": "relax",
+        "objective": "Improve weighted distances",
+        "section": "Princeton · Shortest Paths"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=NSHizBK9JD8",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "13. Dijkstra",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "dijkstra",
+        "objective": "Settle the cheapest frontier",
+        "section": "YouTube · MIT 6.006 — Dijkstra"
+      },
+      {
+        "node": "capstone",
+        "objective": "Plan a route with one discount",
+        "section": "YouTube · MIT 6.006 — Dijkstra"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-13-dijkstra/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 13: Dijkstra | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "dijkstra",
+        "objective": "Settle the cheapest frontier",
+        "section": "MIT OpenCourseWare · Lecture 13 and transcript"
+      },
+      {
+        "node": "capstone",
+        "objective": "Plan a route with one discount",
+        "section": "MIT OpenCourseWare · Lecture 13 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/graph/dijkstra.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Dijkstra - finding shortest paths from given vertex - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "dijkstra",
+        "objective": "Settle the cheapest frontier",
+        "section": "CP-Algorithms · Dijkstra - finding shortest paths from given vertex"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=f9cVS_URPc0",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "12. Bellman-Ford",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "bellman",
+        "objective": "Detect reachable negative cycles",
+        "section": "YouTube · MIT 6.006 — Bellman-Ford"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-12-bellman-ford/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 12: Bellman-Ford | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "bellman",
+        "objective": "Detect reachable negative cycles",
+        "section": "MIT OpenCourseWare · Lecture 12 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/graph/bellman_ford.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Bellman-Ford - finding shortest paths with negative weights - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "bellman",
+        "objective": "Detect reachable negative cycles",
+        "section": "CP-Algorithms · Bellman-Ford - finding shortest paths with negative weights"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/15uf/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Case Study: Union-Find",
+    "attachments": [
+      {
+        "node": "dsu",
+        "objective": "Merge disjoint sets",
+        "section": "Princeton · Case Study: Union-Find"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/data_structures/disjoint_set_union.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Disjoint Set Union - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "dsu",
+        "objective": "Merge disjoint sets",
+        "section": "CP-Algorithms · Disjoint Set Union"
+      }
+    ]
+  },
+  {
+    "url": "https://usaco.guide/bronze/intro-greedy",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "USACO Guide",
+    "title": "Introduction to Greedy Algorithms · USACO Guide",
+    "attachments": [
+      {
+        "node": "greedy",
+        "objective": "Select compatible intervals",
+        "section": "USACO Guide · Introduction to Greedy Algorithms"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/43mst/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Princeton University",
+    "title": "Minimum Spanning Trees",
+    "attachments": [
+      {
+        "node": "mst",
+        "objective": "Build a minimum spanning tree",
+        "section": "Princeton · Minimum Spanning Trees"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/graph/mst_kruskal_with_dsu.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Minimum Spanning Tree - Kruskal with Disjoint Set Union - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "mst",
+        "objective": "Build a minimum spanning tree",
+        "section": "CP-Algorithms · Minimum Spanning Tree - Kruskal with Disjoint Set Union"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=r4-cftqTcdI",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "15. Dynamic Programming, Part 1: SRTBOT, Fib, DAGs, Bowling",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "memo",
+        "objective": "Cache repeated subproblems",
+        "section": "YouTube · MIT 6.006 — Dynamic Programming, Part 1: SRTBOT, Fib, DAGs, Bowling"
+      },
+      {
+        "node": "dag-paths",
+        "objective": "Optimize a path in a DAG",
+        "section": "YouTube · MIT 6.006 — Dynamic Programming, Part 1: SRTBOT, Fib, DAGs, Bowling"
+      },
+      {
+        "node": "capstone",
+        "objective": "Plan a route with one discount",
+        "section": "YouTube · MIT 6.006 — Dynamic Programming, Part 1: SRTBOT, Fib, DAGs, Bowling"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-15-dynamic-programming-part-1-srtbot-fib-dags-bowling/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 15: Dynamic Programming, Part 1: SRTBOT, Fib, DAGs, Bowling | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "memo",
+        "objective": "Cache repeated subproblems",
+        "section": "MIT OpenCourseWare · Lecture 15 and transcript"
+      },
+      {
+        "node": "dag-paths",
+        "objective": "Optimize a path in a DAG",
+        "section": "MIT OpenCourseWare · Lecture 15 and transcript"
+      },
+      {
+        "node": "capstone",
+        "objective": "Plan a route with one discount",
+        "section": "MIT OpenCourseWare · Lecture 15 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Introduction to Dynamic Programming - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "memo",
+        "objective": "Cache repeated subproblems",
+        "section": "CP-Algorithms · Introduction to Dynamic Programming"
+      },
+      {
+        "node": "lcs",
+        "objective": "Align two sequences",
+        "section": "CP-Algorithms · Introduction to Dynamic Programming"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=i9OAOk0CUQE",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "error": "metadata unavailable",
+    "attachments": [
+      {
+        "node": "knapsack",
+        "objective": "Pack each item at most once",
+        "section": "YouTube · MIT 6.006 — Dynamic Programming, Part 4: Rods, Subset Sum, Pseudopolynomial"
+      }
+    ],
+    "http": 200,
+    "title": "18. Dynamic Programming, Part 4: Rods, Subset Sum, Pseudopolynomial",
+    "author": "MIT OpenCourseWare"
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-18-dynamic-programming-part-4-rods-subset-sum-pseudopolynomial/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 18: Dynamic Programming, Part 4: Rods, Subset Sum, Pseudopolynomial | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "knapsack",
+        "objective": "Pack each item at most once",
+        "section": "MIT OpenCourseWare · Lecture 18 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/dynamic_programming/knapsack.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Knapsack Problem - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "knapsack",
+        "objective": "Pack each item at most once",
+        "section": "CP-Algorithms · Knapsack Problem"
+      }
+    ]
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=KLBCUx1is2c",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "video",
+    "http": 200,
+    "title": "16. Dynamic Programming, Part 2: LCS, LIS, Coins",
+    "author": "MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "lcs",
+        "objective": "Align two sequences",
+        "section": "YouTube · MIT 6.006 — Dynamic Programming, Part 2: LCS, LIS, Coins"
+      },
+      {
+        "node": "lis",
+        "objective": "Minimize tails for increasing subsequences",
+        "section": "YouTube · MIT 6.006 — Dynamic Programming, Part 2: LCS, LIS, Coins"
+      }
+    ]
+  },
+  {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-16-dynamic-programming-part-2-lcs-lis-coins/",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "MIT OpenCourseWare",
+    "title": "Lecture 16: Dynamic Programming, Part 2: LCS, LIS, Coins | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+    "attachments": [
+      {
+        "node": "lcs",
+        "objective": "Align two sequences",
+        "section": "MIT OpenCourseWare · Lecture 16 and transcript"
+      },
+      {
+        "node": "lis",
+        "objective": "Minimize tails for increasing subsequences",
+        "section": "MIT OpenCourseWare · Lecture 16 and transcript"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/dynamic_programming/longest_increasing_subsequence.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Longest increasing subsequence - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "lis",
+        "objective": "Minimize tails for increasing subsequences",
+        "section": "CP-Algorithms · Longest increasing subsequence"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/data_structures/fenwick.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Fenwick Tree - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "fenwick",
+        "objective": "Update prefix sums online",
+        "section": "CP-Algorithms · Fenwick Tree"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/data_structures/segment_tree.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Segment Tree - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "segment",
+        "objective": "Merge interval summaries",
+        "section": "CP-Algorithms · Segment Tree"
+      }
+    ]
+  },
+  {
+    "url": "https://cp-algorithms.com/string/prefix-function.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "author": "Algorithms for Competitive Programming",
+    "title": "Prefix function - Knuth-Morris-Pratt - Algorithms for Competitive Programming",
+    "attachments": [
+      {
+        "node": "kmp",
+        "objective": "Reuse a matched prefix",
+        "section": "CP-Algorithms · Prefix function - Knuth-Morris-Pratt"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1753",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - String Matching",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "strings",
+        "objective": "Scan text without slicing",
+        "section": "External practice · CSES - String Matching"
+      },
+      {
+        "node": "kmp",
+        "objective": "Reuse a matched prefix",
+        "section": "External practice · CSES - String Matching"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1646",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Static Range Sum Queries",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "prefix",
+        "objective": "Build an exclusive prefix sum",
+        "section": "External practice · CSES - Static Range Sum Queries"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1651",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Range Update Queries",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "difference",
+        "objective": "Apply many interval updates",
+        "section": "External practice · CSES - Range Update Queries (advanced extension with online queries)"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1652",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Forest Queries",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "grid-sums",
+        "objective": "Sum rectangles by inclusion and exclusion",
+        "section": "External practice · CSES - Forest Queries"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1621",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Distinct Numbers",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "sets",
+        "objective": "Track distinct keys",
+        "section": "External practice · CSES - Distinct Numbers"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1661",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Subarray Sums II",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "sum-count",
+        "objective": "Count subarrays with a target sum",
+        "section": "External practice · CSES - Subarray Sums II"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1640",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Sum of Two Values",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "ends",
+        "objective": "Move two pointers inward",
+        "section": "External practice · CSES - Sum of Two Values"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/3220",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Sliding Window Sum",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "window",
+        "objective": "Slide a fixed-width window",
+        "section": "External practice · CSES - Sliding Window Sum"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1141",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Playlist",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "unique",
+        "objective": "Grow and shrink a valid substring",
+        "section": "External practice · CSES - Playlist"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/13stacks/LinkedStack.java.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "title": "LinkedStack.java",
+    "author": "Princeton University",
+    "attachments": [
+      {
+        "node": "lists",
+        "objective": "Rewire a singly linked list",
+        "section": "Princeton University · LinkedStack.java"
+      }
+    ]
+  },
+  {
+    "url": "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "title": "5. Data Structures — Python 3.15.3 documentation",
+    "author": "Python Software Foundation",
+    "attachments": [
+      {
+        "node": "stack",
+        "objective": "Match nested brackets",
+        "section": "Python tutorial · Using Lists as Stacks"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/13stacks/ResizingArrayQueue.java.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "title": "ResizingArrayQueue.java",
+    "author": "Princeton University",
+    "attachments": [
+      {
+        "node": "queue",
+        "objective": "Build a FIFO queue",
+        "section": "Princeton University · ResizingArrayQueue.java"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/3221",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Sliding Window Minimum",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "mono",
+        "objective": "Keep a monotone deque",
+        "section": "External practice · CSES - Sliding Window Minimum"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1620",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Factory Machines",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "binary",
+        "objective": "Find the first true position",
+        "section": "External practice · CSES - Factory Machines"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1085",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Array Division",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "capacity",
+        "objective": "Binary search a feasible capacity",
+        "section": "External practice · CSES - Array Division"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/2165",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Tower of Hanoi",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "calls",
+        "objective": "Trace recursive calls",
+        "section": "External practice · CSES - Tower of Hanoi"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/22mergesort/Merge.java.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "title": "Merge.java",
+    "author": "Princeton University",
+    "attachments": [
+      {
+        "node": "merge",
+        "objective": "Merge sorted runs",
+        "section": "Princeton University · Merge.java"
+      }
+    ]
+  },
+  {
+    "url": "https://algs4.cs.princeton.edu/23quicksort/Quick3way.java.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "title": "Quick3way.java",
+    "author": "Princeton University",
+    "attachments": [
+      {
+        "node": "partition",
+        "objective": "Partition around a pivot",
+        "section": "Princeton University · Quick3way.java"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1623",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Apple Division",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "choices",
+        "objective": "Enumerate subsets by decisions",
+        "section": "External practice · CSES - Apple Division"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1624",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Chessboard and Queens",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "prune",
+        "objective": "Prune impossible branches",
+        "section": "External practice · CSES - Chessboard and Queens"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1731",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Word Combinations",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "trie",
+        "objective": "Share prefixes in a trie",
+        "section": "External practice · CSES - Word Combinations"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1666",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Building Roads",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "graphs",
+        "objective": "Represent a graph",
+        "section": "External practice · CSES - Building Roads"
+      },
+      {
+        "node": "dfs",
+        "objective": "Explore depth and components",
+        "section": "External practice · CSES - Building Roads"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1667",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Message Route",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "bfs",
+        "objective": "Explore a graph in layers",
+        "section": "External practice · CSES - Message Route"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1192",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Counting Rooms",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "islands",
+        "objective": "Model a grid as a graph",
+        "section": "External practice · CSES - Counting Rooms"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1679",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Course Schedule",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "topo",
+        "objective": "Order tasks with dependencies",
+        "section": "External practice · CSES - Course Schedule"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1671",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Shortest Routes I",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "dijkstra",
+        "objective": "Settle the cheapest frontier",
+        "section": "External practice · CSES - Shortest Routes I"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1197",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Cycle Finding",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "bellman",
+        "objective": "Detect reachable negative cycles",
+        "section": "External practice · CSES - Cycle Finding (extension to cycles anywhere in the graph)"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1676",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Road Construction",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "dsu",
+        "objective": "Merge disjoint sets",
+        "section": "External practice · CSES - Road Construction"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1629",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Movie Festival",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "greedy",
+        "objective": "Select compatible intervals",
+        "section": "External practice · CSES - Movie Festival"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1675",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Road Reparation",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "mst",
+        "objective": "Build a minimum spanning tree",
+        "section": "External practice · CSES - Road Reparation"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1633",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Dice Combinations",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "memo",
+        "objective": "Cache repeated subproblems",
+        "section": "External practice · CSES - Dice Combinations"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1158",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Book Shop",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "knapsack",
+        "objective": "Pack each item at most once",
+        "section": "External practice · CSES - Book Shop"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/3403",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Longest Common Subsequence",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "lcs",
+        "objective": "Align two sequences",
+        "section": "External practice · CSES - Longest Common Subsequence"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1145",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Increasing Subsequence",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "lis",
+        "objective": "Minimize tails for increasing subsequences",
+        "section": "External practice · CSES - Increasing Subsequence"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1648",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Dynamic Range Sum Queries",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "fenwick",
+        "objective": "Update prefix sums online",
+        "section": "External practice · CSES - Dynamic Range Sum Queries"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1649",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Dynamic Range Minimum Queries",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "segment",
+        "objective": "Merge interval summaries",
+        "section": "External practice · CSES - Dynamic Range Minimum Queries"
+      }
+    ]
+  },
+  {
+    "url": "https://cses.fi/problemset/task/1195",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "practice",
+    "http": 200,
+    "title": "CSES - Flight Discount",
+    "author": "CSES",
+    "attachments": [
+      {
+        "node": "capstone",
+        "objective": "Plan a route with one discount",
+        "section": "External practice · CSES - Flight Discount"
+      }
+    ]
+  },
+  {
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "title": "Operating Systems: Three Easy Pieces — Scheduling: Introduction, §7.7",
+    "author": "Remzi and Andrea Arpaci-Dusseau",
+    "attachments": [
+      {
+        "node": "os-fairness",
+        "objective": "Calculate round-robin waiting times",
+        "section": "Operating Systems: Three Easy Pieces — Scheduling: Introduction, §7.7"
+      }
+    ]
+  },
+  {
+    "url": "https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_CPU_Scheduling.html",
+    "language": "en",
+    "usage": "external link only",
+    "checked": "2026-12-16",
+    "available": true,
+    "kind": "reading",
+    "http": 200,
+    "title": "University of Illinois Chicago — CPU Scheduling, §6.3.4 Round Robin",
+    "author": "University of Illinois Chicago",
+    "attachments": [
+      {
+        "node": "os-fairness",
+        "objective": "Calculate round-robin waiting times",
+        "section": "University of Illinois Chicago — CPU Scheduling, §6.3.4 Round Robin"
+      }
+    ]
+  }
+]
