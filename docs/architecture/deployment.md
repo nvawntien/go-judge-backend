@@ -1,30 +1,33 @@
-# AstraCode staging delivery
+# Deployment architecture
 
-> Current owner-directed policy: [ADR-0017](adr/0017-s2-on-demand-and-application-gitops.md) supersedes all S2 time-window, off-time, session-authorization and mandatory shutdown clauses below. S2 operates on demand through Azure Portal, including 24/7 within credits/budget. S3 is deferred until features and production are complete. GitHub Actions CI/publication → Argo CD application CD is being implemented; the historical path below does not establish a completed cutover. Use [current S2 operations](s2-operations.md).
+Use the [canvas](canvas.md) for scope and [S2 operations](s2-operations.md) for operator guidance. A rendered manifest describes desired state. Only a dated observation establishes what actually ran.
+
+## Environments and isolation
+
+| Environment | Placement and purpose | Evidence boundary |
+|---|---|---|
+| Local | [Compose](../../docker-compose.yml) starts the core dependencies, migration runner, services and executor. Next.js can run separately. Feature stacks have additional wiring such as the [Contest harness](../../scripts/contest-local.sh). | Development topology only. See [development](../codebase/DEVELOPMENT.md). |
+| S1 Production | Independent App and Judge pair, separate credentials, data and cluster. [Production Applications](../../infra/kubernetes/argocd-production/applications/) select main with manual sync. | Provisioning work is separate. No production rollout, live capacity or recovery acceptance claimed. |
+| S2 Staging | Retained Korea Central pair. Automatic application reconciliation from develop. Authorized operators control VM power through Azure Portal on demand, including continuous operation within available funds. | [Staging recovery and rollback](s2-operations.md) and [December 12 monitoring acceptance](../evidence/m0-14-native-gitops-acceptance.md) apply to their recorded versions. |
+| S3 Testing | Temporary isolated [testing overlay](../../infra/kubernetes/overlays/testing/) and experiment resources. | Azure exercises deferred until features and production finish. Ordinary CI continues. |
+| S4 Shared | [Bootstrap](../../infra/azure/bootstrap/) separates Blob state, receipts and backup scopes. No application VM. | Storage provisioning alone cannot demonstrate restore. S5 is the cold reserve in [ADR-0004](adr/0004-azure-topology-and-subscription-layout.md). |
 
 ## Azure topology
 
-ADR-0004 defines separate App and Judge VMs for S2 Staging and temporary S3 Testing. Terraform state, release receipts and environment data have separate scopes. The S2/S3 candidate uses Korea Central and Ubuntu 24.04 x64. App runs the k3s control plane, ingress, application services and backing stores on `Standard_B4s_v2` with 4 vCPUs and 16 GiB RAM. Judge runs the k3s agent and judging workloads on `Standard_B2ls_v2` with 2 vCPUs and 4 GiB RAM. Each node has a 64 GiB Standard SSD LRS OS disk. App has a separate retained 64 GiB data disk. Korea Central is also the S4 storage candidate. [ADR-0004](adr/0004-azure-topology-and-subscription-layout.md) · [Preflight observations](../evidence/m0-13-phase-a.md#azure-preflight-observations)
+[Terraform](../../infra/azure/environment/) defines NICs, public IPs, subnet and network security rules, VM identities and disks. A public address does not open a service port. S2 exposes TCP 443 on App to all source addresses. Traefik terminates HTTPS and routes the site and API traffic to the website and Envoy respectively. Envoy enforces the [route policies](../../envoy/routes.json). Argo and Grafana require their own authenticated access. Management, cluster control, internal RPC, data stores and Judge stay private.
 
-Normal shutdown deallocates compute and retains managed infrastructure and App data. The candidate's reviewed replacement procedure preserves network identities and recreates one VM at a time. Workflow registration, Terraform operations and S3 drills have their own runbooks. [Terraform operations](../../infra/azure/README.md) · [S3 rollout and recovery](../../infra/azure/lifecycle/README.md#s3-pre-merge-rehearsal-and-cleanup)
+App runs the K3s server, application pods, monitoring and stateful dependencies. Judge joins as an agent and isolates compilation and execution from the data host. Placement, [network defaults](../../infra/kubernetes/base/network-defaults.yaml) and [admission](../../infra/kubernetes/base/admission.yaml) constrain workloads. The split reduces interference but leaves one failure domain per role. See [capacity](workload-capacity.md) and [security](security.md).
 
-## Release and operational lifecycle
+Use separate AzureRM state per environment. [ADR-0016](adr/0016-authenticated-public-state-endpoint.md) permits the state endpoint over public HTTPS with Entra authentication and container-scoped RBAC. Preserve Blob leases, lineage and reviewed plans across changes. Backup access remains restricted. Deallocation retains managed disks and network resources. A replacement must verify retained storage before allowing writes.
 
-Protected `develop` merges produce a canonical, write-once release receipt after exact-SHA CI. App pulls the approved immutable bundle through the protected deployment path. The separate `main` maintenance transition, legacy retirement and live workflow activation remain gated. S3 uses experiment-scoped artifacts with explicit cleanup deadlines. A production promotion may reference only the exact release accepted in S2. M0-13 exercises eligibility without deploying production. [Release publication and main transition](../../scripts/release/README.md)
+## Publication, activation and rollback
 
-Under Accepted ADR-0013, an infrastructure operator starts the pair manually in an owner-approved window. Azure-native daily auto-shutdown handles deallocation independently of GitHub. The operator checks actual power states and uses the emergency role if needed. Separate native GitHub Environment approval authorizes automatic deployment of the exact release. [Accepted ADR-0013](adr/0013-staging-lifecycle-control-plane-and-identity.md) · [Operator procedure](../../infra/azure/README.md#s2s3-vm-maintenance)
+1. PR checks cover the merge candidate. [Canonical publication](../../.github/workflows/publish-canonical.yml) binds the validated develop commit to immutable GHCR image digests and a release receipt.
+2. The [staging updater](../../.github/workflows/update-staging.yml) verifies the receipt and commits [desired state](../../infra/kubernetes/gitops/staging/). [Argo CD](../../infra/kubernetes/argocd/) tracks core and Notification separately with self-healing enabled and automatic pruning disabled. GitHub Actions publishes artifacts. Argo applies application changes.
+3. Quiesce affected writers before migration hooks. Check owning Goose histories, dependency readiness, rollout health and business smoke before accepting the version. Keep optional consumers, mail and frontend gates separate from backend readiness. A Synced Application cannot establish end-to-end delivery.
+4. Promote the staging-tested digests through a release tag on the canonical source and a reviewed PR to main to S1, preserving [eligibility evidence](../../.github/workflows/promotion-eligibility.yml) and [promotion checks](../../scripts/release/promote_gitops.py). Observe the [Contest freeze](s1-release.md) and halt promotion on mismatched receipts, incomplete migration or failed smoke. Production requires its own authorization and manual reconciliation.
+5. For compatible rollback revert the complete desired-state snapshot in Git, preserve database histories and retained volumes, then check Argo health and critical paths again. Keep compatible monitoring storage helpers. For incompatible schemas hold writes and use a forward correction or verified [recovery](data.md). An image revert cannot undo data changes.
 
-The App host records the approved deployment on its verified retained disk and uses both node observations, all three database histories and prior Submission termination to authorize workloads. Stale, expired and interrupted work remains fenced on restart. The cutoff closes tester and workload admission before scheduled deallocation. Compatible rollback retains schema versions. [Managed activation and rollback](../../infra/azure/lifecycle/README.md)
+## Historical procedures
 
-## Observability release transition (M0-14)
-
-The implemented candidate adds one Alloy, VictoriaLogs, Prometheus and derived
-Grafana image through an independently exact V2 inventory; historical V1 remains
-strict. Compatible protected-main publishing/control-plane tooling must land
-before canonical V2 publication, and the reviewed hash-bound App/Judge reader
-package must be installed and verified before selecting V2 on hosts. Application
-rollback retains compatible readers and original schema checks while retiring
-monitoring/operator access. These are separate review/publication/maintenance/
-deployment authorities, not consequences of a passing local fixture.
-See [baseline operations](reliability-observability.md) and the
-[canonical S2 sequence](../evidence/m0-14-s2-acceptance-plan.md).
+[ADR-0017](adr/0017-s2-on-demand-and-application-gitops.md) supersedes S2 windows, minimum off-time and mandatory shutdown. M0-13 tester leases, host activation and [legacy run records](../evidence/m0-13-phase-a.md) describe earlier delivery. The [retired SSH workflow](../../.github/workflows/deploy-production.yml) grants no release authority. M0-14 reader and observability transitions remain documented in [reliability](reliability-observability.md).
