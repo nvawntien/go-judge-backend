@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import json
+import re
 from pathlib import Path
 
 from coursework import summarize
@@ -9,12 +10,29 @@ from manifest import inventory
 from pack import PACK, ROOT, digest, index, package, require, validate
 
 
+def valid_proof(proof):
+    return (type(proof["version"]) is int and proof["version"] > 0
+            and type(proof["cases"]) is int and proof["cases"] > 0
+            and isinstance(proof["attempt_sha256"], str)
+            and bool(re.fullmatch("[0-9a-f]{64}", proof["attempt_sha256"])))
+
+
+def validate_attempts(receipts):
+    attempts = set()
+    for group in receipts.values():
+        require(group and group.keys() <= {"local", "premium-local", "staging"}, "unknown target")
+        for proof in group.values():
+            require(valid_proof(proof) and proof["attempt_sha256"] not in attempts,
+                    "invalid or repeated Judge attempt")
+            attempts.add(proof["attempt_sha256"])
+
+
 def receipt_matches(receipts, row, cases):
     for target in ("local", "premium-local"):
         proof = receipts.get(target)
         if proof and (proof["definition"], proof["dataset"], proof["source"], proof["cases"]) == (
                 digest(row), row["tests_sha256"], row["reference_sha256"], cases):
-            if proof["version"] > 0 and len(proof["attempt_sha256"]) == 64:
+            if valid_proof(proof):
                 return True
     return False
 
@@ -30,6 +48,7 @@ def check(folder):
     tags, initial = validate(folder)
     batches = json.loads((PACK / "batches.json").read_bytes())
     receipts = json.loads((folder / "verification/judge.json").read_bytes())
+    validate_attempts(receipts)
     seen, titles, packs = set(), set(), set()
     totals, levels = Counter(), Counter()
     cases = 0

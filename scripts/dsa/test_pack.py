@@ -70,6 +70,9 @@ class ContentPack(unittest.TestCase):
             result = list(interviews.decisions(api, {rid: 123}))
             self.assertEqual(result, [(rid, did)] if state == "approved" else [])
             self.assertEqual([c.args[0] for c in api.call_args_list], ["GET", "GET"])
+        api = Mock(return_value=accepted)
+        self.assertEqual(list(interviews.decisions(api, {rid: 123, "other": 124}, {rid: did})), [(rid, did)])
+        api.assert_called_once_with("GET", f"/content-reviews/{rid}/decisions/{did}")
         api = Mock(return_value=dict(accepted, subject="124"))
         with self.assertRaisesRegex(ValueError, "unrelated decision"):
             list(interviews.decisions(api, {rid: 123}, {rid: did}))
@@ -111,6 +114,10 @@ class ContentPack(unittest.TestCase):
         receipt = dict(definition=pack.digest(row), dataset="t", source="s", cases=3,
                        version=1, attempt_sha256="a" * 64)
         self.assertTrue(release_check.receipt_matches({"local": receipt}, row, 3))
+        for bad in (dict(receipt, version=True), dict(receipt, attempt_sha256="z" * 64)):
+            self.assertFalse(release_check.receipt_matches({"local": bad}, row, 3))
+        with self.assertRaisesRegex(ValueError, "repeated Judge attempt"):
+            release_check.validate_attempts({"one": {"local": receipt}, "two": {"local": receipt}})
         self.assertFalse(release_check.receipt_matches({"staging": receipt}, row, 3))
         self.assertFalse(release_check.receipt_matches({"local": receipt}, row, 4))
         self.assertFalse(release_check.receipt_matches({"local": receipt}, dict(row, changed=True), 3))

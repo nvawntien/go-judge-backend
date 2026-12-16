@@ -82,7 +82,7 @@ def decisions(call, reviews, pointers=None):
     """Inbox supplies pointers only. The Problem owner must confirm each decision."""
     found = dict(pointers or {})
     require(found.keys() <= reviews.keys(), "unrelated pointer")
-    for page in range(1, 101):
+    for page in range(1, 101) if pointers is None else ():
         if found.keys() == reviews.keys():
             break
         result = call("GET", f"/notifications?page={page}&limit=20")
@@ -115,8 +115,11 @@ def reconcile(call, ledger, path, rows, limit):
     if not reviews:
         return
     exported = ledger.path.parent / "decision-pointers.json"
-    pointers = json.loads(exported.read_bytes()) if exported.exists() else {}
-    for rid, did in decisions(call, reviews, {k: pointers[k] for k in reviews if k in pointers}):
+    pointers = None
+    if exported.exists():
+        data = json.loads(exported.read_bytes())
+        pointers = {k: data[k] for k in reviews if k in data}
+    for rid, did in decisions(call, reviews, pointers):
         key = ids[rid]
         row = selected[key]
         pid = reviews[rid]

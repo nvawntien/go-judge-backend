@@ -92,7 +92,13 @@ def edition(call, rows, ledger):
         require(pid not in ids, "duplicate problem")
         ids.add(pid)
         nodes[node]["practice"] = [{"kind": "problem", "id": str(pid)}]
-    bind_assessments(call, ledger, nodes)
+    if any(k.startswith("quiz/") for k in ledger.rows):
+        details = json.loads((PACK / "programs.json").read_bytes())
+        mapping = json.loads((ledger.path.parent.parent / "objectives.json").read_bytes())
+        require(digest(mapping) == details["objectives_sha256"], "quiz objectives drift")
+        selected = {k: v for k, v in mapping.items() if v in nodes}
+        require(len(selected) == details["quiz_counts"]["dsa"] == 80, "quiz coverage")
+        bind_assessments(call, ledger, nodes, selected)
     require(len(json.dumps(definition).encode()) <= 1 << 20, "oversized roadmap")
     return definition
 
@@ -150,7 +156,7 @@ def course_edition(call, rows, ledger, course):
 
 def deliver(call, rows, ledger, action, prior_digest, reviewed, course="dsa"):
     if course == "dsa":
-        body, expected, quiz_count = edition(call, rows, ledger), 52, 52
+        body, expected, quiz_count = edition(call, rows, ledger), 52, 80
         source_hash = digest(SOURCE.read_bytes())
     else:
         body, expected, quiz_count = course_edition(call, rows, ledger, course)
