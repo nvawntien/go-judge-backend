@@ -154,6 +154,8 @@ def pair_inputs(raw, tenant, sub, target):
     require(ids["S1"] == target and ids["S4"] == sub and target != sub)
     require(data["target"]["slot"] == "S1" and not data["network"]["production_https"])
     require(data["compute"]["enabled"] and "startup" not in data["compute"])
+    # terraform show preserves raw inputs and omits the optional HCL default.
+    require(data["operations"].setdefault("shutdown", "2359") == "2359")
     expiry = datetime.now(timezone.utc) + timedelta(minutes=29)
     data["compute"]["startup"] = dict(
         approval_ref="owner-private-s1-initial-pair",

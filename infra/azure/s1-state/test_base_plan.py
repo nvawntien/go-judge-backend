@@ -9,6 +9,14 @@ import base_plan as plan
 
 
 class BasePlan(unittest.TestCase):
+    def test_pair_records_disabled_schedule_default_in_saved_inputs(self):
+        raw = json.dumps(dict(target=dict(slot="S1", tenant_id="tenant", subscription_id="s1"),
+                              approved_subscription_ids=dict(S1="s1", S4="s4"), operations={},
+                              network=dict(production_https=False), compute=dict(enabled=True))).encode()
+        with patch.object(plan, "PAIR", plan.digest(raw)):
+            result = json.loads(plan.pair_inputs(raw, "tenant", "s4", "s1"))
+        self.assertEqual(result["operations"], {"shutdown": "2359"})
+
     def test_only_closed_pinned_base(self):
         inputs = dict(approved_subscription_ids={"S1": "s1", "S4": "s4"},
                       target=dict(slot="S1", tenant_id="tenant", subscription_id="s1",
