@@ -1,23 +1,25 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Sans, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { AuthProvider } from '@/components/AuthProvider';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { ToastProvider } from '@/components/ToastProvider';
 
-// IBM Plex Sans provides crisp technical neo-grotesque UI proportions akin to LeetCode's
-// dense engineering typography, with full Latin, Latin Extended and Vietnamese coverage.
-const plexSans = IBM_Plex_Sans({
-  subsets: ['latin', 'latin-ext', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
+// Unmodified variable fonts from google/fonts@214da10a99e5a6d390cb7465c4bd217f4d3f41ce.
+// Both include Vietnamese glyphs. License notices ship in public/fonts.
+const plexSans = localFont({
+  src: './fonts/ibmplexsans.ttf',
+  weight: '400 700',
   variable: '--font-sans',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'latin-ext', 'vietnamese'],
+const jetbrainsMono = localFont({
+  src: './fonts/jetbrainsmono.ttf',
+  weight: '100 800',
   variable: '--font-mono',
   display: 'swap',
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
