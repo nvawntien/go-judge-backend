@@ -15374,6 +15374,15 @@ apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
   namespace: astracode-app
+  name: grafana-static-concurrency
+spec:
+  inFlightReq:
+    amount: 64
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  namespace: astracode-app
   name: grafana-buffer
 spec:
   buffering:
@@ -15420,6 +15429,19 @@ spec:
     - name: grafana
       port: 3000
       serversTransport: grafana-timeouts
+  - kind: Rule
+    match: Host(`astracode.app`) && (Path(`/grafana`) || PathPrefix(`/grafana/`))
+      && !PathPrefix(`/grafana/metrics`) && !PathPrefix(`/grafana/api/live`) && !HeaderRegexp(`Upgrade`,
+      `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`) && PathPrefix(`/grafana/public/`)
+      && (Method(`GET`) || Method(`HEAD`))
+    middlewares:
+    - name: grafana-static-concurrency
+    - name: grafana-buffer
+    services:
+    - name: grafana
+      port: 3000
+      serversTransport: grafana-timeouts
+    priority: 300
   tls:
     secretName: production-tls
 ---
