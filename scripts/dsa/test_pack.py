@@ -162,6 +162,61 @@ class ContentPack(unittest.TestCase):
         with self.assertRaises(ValueError):
             proposals.commands(self.book, "quiz/foo", {"rev": 2}, ["id"])
 
+    def test_s1_requires_exact_protected_profile_before_login(self):
+        pin = "sha256:" + "1" * 64
+        profile = dict(origin="https://astracode.app", target="production", expected_plan=pin, login={})
+        with patch.object(pack.Client, "call") as login:
+            for cfg, provided in [(profile, None), (profile, pin+"1"),
+                                  (dict(profile, origin="https://staging.astracode.app"), pin),
+                                  (dict(profile, target="local"), pin)]:
+                with self.assertRaises(ValueError):
+                    pack.Client(cfg, "production", provided)
+            login.assert_not_called()
+
+    def test_s1_held_pack_rejected_before_authentication(self):
+        from bundle import build
+        archive = self.root / "held.tar"
+        payload = self.root / "payload"
+        target = payload / "s1"
+        target.mkdir(parents=True)
+        payload.chmod(0o700)
+        data = {"content/astracode-v1/manifest.json": dict(version="candidate", application="a"*40,
+                expected={}, files={}), "verification/review.json": dict(application_moderation="pending",
+                release="held")}
+        files = {}
+        for name, body in data.items():
+            f = payload / name
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(body))
+            files[name] = pack.digest(f.read_bytes())
+        pin = "sha256:"+"1"*64
+        artifact = "sha256:"+build(payload, archive, files)
+        profile = target / "profile.json"
+        profile.write_text(json.dumps(dict(target="production", origin="https://astracode.app",
+                expected_plan=pin, archive=str(archive), artifact_sha256=artifact)))
+        profile.chmod(0o600)
+        with patch.object(pack.Client, "call") as login, self.assertRaisesRegex(ValueError, "held content"):
+            release_check.production_proofs(target, pin)
+        login.assert_not_called()
+
+    def test_production_does_not_submit_or_transfer_attempt_identity(self):
+        self.book.data["target"] = ["production"]
+        call = Mock()
+        with self.assertRaisesRegex(ValueError, "ordinary submissions"):
+            pack.judge(call, {}, self.book, self.root, True)
+        call.assert_not_called()
+        row = dict(body=dict(track="dsa"), reference_sha256="source", tests_sha256="tests")
+        self.book.pack_proofs = {"x":dict(definition=pack.digest(row), dataset="tests",
+                                        source="source", cases=7, version=88)}
+        upload = dict(id=42, version=2, digest="tests", state="confirmed")
+        self.book.rows["tests/x"] = upload
+        self.assertEqual(pack.production_proof(self.book, "x", row),
+                         dict(dataset_checksum="tests", testcase_version=2, passed_test_count=7))
+        for delta in (dict(digest="different"), dict(state="pending"), dict(id=None)):
+            self.book.rows["tests/x"] = dict(upload, **delta)
+            with self.assertRaises(ValueError):
+                pack.production_proof(self.book, "x", row)
+
     def test_target_and_auth_separation(self):
         for url in ("https://staging.astracode.app.example.org", "http://staging.astracode.app",
                     "https://astracode.app", "https://a@staging.astracode.app", "http://127.0.0.1"):

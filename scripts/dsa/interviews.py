@@ -144,10 +144,17 @@ def reconcile(call, ledger, path, rows, limit):
         evidence = dict(digest=digest(row), id=pid, state="confirmed", review_id=rid, decision_id=did)
         token = "publish/" + key
         require(ledger.rows.get(token, evidence) == evidence, "changed interview decision")
+        fresh = token not in ledger.rows
         ledger.rows[token] = evidence
+        production = ledger.data["target"][0] == "production"
+        if production:
+            from pack import production_proof
+            proof = production_proof(ledger, key, row)
+            require(meta["test_count"] == proof["passed_test_count"], "interview corpus drift")
         ledger.save()
-        new = "judge/" + key not in ledger.rows
-        judge(call, {key: row}, ledger, path, new)
-        limit -= int(new)
+        if not production:
+            fresh = "judge/" + key not in ledger.rows
+            judge(call, {key: row}, ledger, path, fresh)
+        limit -= int(fresh)
         if not limit:
             break

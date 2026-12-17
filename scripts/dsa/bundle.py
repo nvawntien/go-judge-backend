@@ -53,7 +53,14 @@ def restore(path, expected, destination):
         with tempfile.TemporaryDirectory(dir=target) as scratch:
             payload = Path(scratch)
             count = inspect_archive(path.read_bytes(), expected, payload)
-            check(payload)
+            # Restoration is offline. S1 still recomputes eligibility before login.
+            manifest = payload / "content/astracode-v1/manifest.json"
+            if manifest.exists() and json.loads(manifest.read_bytes())["publication"] == "approved":
+                data = json.loads(manifest.read_bytes())
+                check(payload, approved=dict(application=data["application"], version=data["version"],
+                                             manifest="sha256:" + digest(manifest.read_bytes())))
+            else:
+                check(payload)
             payload.rename(target / "payload")
     except BaseException:
         if not any(target.iterdir()):

@@ -129,11 +129,14 @@ class Ledger:
 
 
 class Client:
-    def __init__(self, profile, target):
+    def __init__(self, profile, target, production_pin=None):
         self.base = profile["origin"]
         url = urlsplit(self.base)
         require(profile["target"] == target and not (url.path or url.query or url.fragment or url.username)
                 and ((target == "local" and url.scheme == "http" and url.hostname == "127.0.0.1")
+                     or (target == "production" and self.base == "https://astracode.app"
+                         and production_pin and re.fullmatch(r"sha256:[a-f0-9]{64}", production_pin)
+                         and production_pin == profile.get("expected_plan"))
                      or (target == "staging" and url.scheme == "https" and url.netloc == "staging.astracode.app")),
                 "target mismatch")
         self.local = target == "local"
@@ -253,6 +256,7 @@ def isolated_practice(target):
 
 
 def judge(call, rows, ledger, folder, submit):
+    require(ledger.data["target"][0] != "production", "no ordinary submissions during S1 import")
     for key, row in rows.items():
         token = "judge/" + key
         pid = ledger.rows["problem/" + key]["id"]
@@ -346,6 +350,23 @@ def reviewed_catalog():
     return pointers.pop()
 
 
+def production_proof(ledger, key, row):
+    # A portable Judge check proves the exercise bytes only. Test IDs and
+    # versions always come from this installation's confirmed upload.
+    proof = ledger.pack_proofs.get(key, {})
+    approval = ledger.rows.get("publish/" + key, {})
+    upload = ledger.rows.get("tests/" + key, {})
+    require(proof.get("definition") == digest(row) and proof["source"] == row["reference_sha256"]
+            and proof["dataset"] == upload.get("digest") == row["tests_sha256"]
+            and upload.get("state") == "confirmed" and upload.get("id")
+            and (row["body"]["track"] == "dsa" or
+                 (row["body"]["track"] == "beyond-leetcode" and approval.get("review_id")
+                  and approval.get("decision_id") and approval.get("state") == "confirmed"
+                  and approval.get("digest") == digest(row))), "production test package or Judge proof mismatch")
+    return dict(dataset_checksum=proof["dataset"], passed_test_count=proof["cases"],
+                testcase_version=upload.get("version", 1))
+
+
 def publish_staff(call, rows, ledger, reviewed, local=None, batch=None):
     expected = reviewed_catalog() if batch is None else batch
     require(expected == reviewed, "review digest mismatch")
@@ -354,7 +375,10 @@ def publish_staff(call, rows, ledger, reviewed, local=None, batch=None):
         proof = ledger.rows.get("judge/"+key, {}).get("proof")
         verified = (ledger.data["target"][0] == "staging" and row["body"]["track"] == "dsa"
                     and (local or {}).get(key) == digest(row))
-        require(proof or verified, "missing verified Judge receipt")
+        if ledger.data["target"][0] == "production":
+            production_proof(ledger, key, row)
+        else:
+            require(proof or verified, "missing verified Judge receipt")
         pid = ledger.rows["problem/"+key]["id"]
         path = "/admin/problems/" + str(pid)
         current = call("GET", path)
@@ -377,7 +401,8 @@ if __name__ == "__main__":
     os.umask(0o077)
     p = argparse.ArgumentParser()
     p.add_argument("action", choices=["validate", "interview-plan", "interview-drafts", "interview-submit", "interview-confirm", "plan", "tags", "drafts", "judge", "publish-staff", "design", "design-plan", "quiz-drafts", "quizzes", "roadmap-plan", "roadmap-draft", "roadmap-publish"])
-    p.add_argument("--target", required=True, choices=["local", "staging"])
+    p.add_argument("--target", required=True, choices=["local", "staging", "production"])
+    p.add_argument("--expected-plan", help="Reviewed S1 application and content plan digest")
     p.add_argument("--private", type=Path, required=True)
     p.add_argument("--limit", type=int, choices=range(1, 21), default=10)
     p.add_argument("--reviewed-sha256")
@@ -397,6 +422,14 @@ if __name__ == "__main__":
     require(json.loads((PACK / "manifest.json").read_bytes()) == inventory(), "manifest drift")
     folder = args.private.resolve()
     require(not folder.is_relative_to(ROOT) and folder.stat().st_mode & 0o077 == 0, "private directory required")
+    pin = None
+    if args.target == "production":
+        require(args.action != "judge" and not args.verified_local, "no learner submissions or copied ledgers on S1")
+        from release_check import production_proofs
+        pin = args.expected_plan
+        proofs = production_proofs(folder, pin)
+    else:
+        require(args.expected_plan is None, "S1 plan is production only")
     tags, problems = validate(folder.parent)
     artifacts = folder.parent
     batch = None
@@ -429,8 +462,11 @@ if __name__ == "__main__":
         print("source validated", len(tags), len(problems))
     else:
         profile = json.loads((folder / "profile.json").read_text())
-        ledger = Ledger(folder, [args.target, profile["origin"], digest(profile["login"]["identifier"])])
-        call = Client(profile, args.target).call
+        identity = [args.target, profile["origin"], digest(profile["login"]["identifier"])]
+        ledger = Ledger(folder, identity + ([profile["artifact_sha256"]] if pin else []))
+        if pin:
+            ledger.pack_proofs = proofs
+        call = Client(profile, args.target, pin).call
         if args.action.startswith("interview-"):
             run(call, ledger, folder.parent, args.course, tags, args.action, args.limit, args.reviewed_sha256)
             raise SystemExit(0)
@@ -458,6 +494,9 @@ if __name__ == "__main__":
         if args.action == "judge":
             judge(call, problems, ledger, artifacts, True)
         if args.action == "publish-staff":
+            if pin:
+                publish_staff(call, problems, ledger, args.reviewed_sha256, batch=batch)
+                raise SystemExit(0)
             pending = {k: r for k, r in problems.items() if "judge/"+k not in ledger.rows}
             require(not pending or (args.target == "staging" and args.verified_local
                                     and args.verified_local.resolve().parent == folder.parent

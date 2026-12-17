@@ -60,7 +60,11 @@ BINDINGS = {
 
 
 def confirmed_problem(call, ledger, key, record, prefix):
-    receipt = ledger.rows["judge/" + key]["proof"]
+    if ledger.data["target"][0] == "production":
+        from pack import production_proof
+        receipt = production_proof(ledger, key, record)
+    else:
+        receipt = ledger.rows["judge/" + key]["proof"]
     for kind in ("publish/", "problem/"):
         entry = ledger.rows[kind + key]
         require(entry["state"] == "confirmed" and entry["digest"] == digest(record),
@@ -172,6 +176,8 @@ def deliver(call, rows, ledger, action, prior_digest, reviewed, course="dsa"):
     attach_lectures(body)
     source_hash = digest((PACK / "manifest.json").read_bytes())
     require(len(json.dumps(body).encode()) <= 1 << 20, "oversized roadmap")
+    if ledger.data["target"][0] == "production":
+        source_hash = digest((ledger.path.parent.parent / "content/astracode-v1/manifest.json").read_bytes())
     kind = "design" if course == "system-design" else "problem"
     activities = [p for n in body["nodes"] for p in n["practice"]]
     primary = [p["id"] for p in activities if p["kind"] == kind]
