@@ -68,6 +68,7 @@ func NewRouterWithMetrics(s Services, authenticate gin.HandlerFunc, ready func(c
 		protected.GET("/moderation/contests/:contest_id/tab-switches", focus.Review)
 	}
 	management := protected.Group("/admin/contests", requireAdmin)
+	management.GET("", admins.ListContests)
 	management.GET("/:contest_id", admins.GetContest)
 	management.GET("/:contest_id/corrections", admins.ListCorrections)
 	management.POST("", admins.CreateContest)

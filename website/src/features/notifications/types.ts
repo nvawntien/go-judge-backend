@@ -218,6 +218,8 @@ export interface NotificationInboxState {
   /** Version of the list metadata/items snapshot (distinct from partial invalidation/read watermarks). */
   snapshotVersion: NotificationVersion | null;
   pendingReadIds: Readonly<Record<string, true>>;
+  markAllPending?: boolean;
+  markAllNotice?: string | null;
   error: NotificationError | null;
   conflictError: NotificationError | null;
   streamStatus?: 'reconnecting' | 'unavailable' | 'unauthorized' | 'forbidden';

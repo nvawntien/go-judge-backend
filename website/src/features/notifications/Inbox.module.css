@@ -1,21 +1,33 @@
-.anchor,
+.anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 .trigger {
   position: relative;
 }
 
 .badge {
   position: absolute;
-  inset: 0 0 auto auto;
-  min-width: 18px;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
   padding-inline: 4px;
-  border: 1px solid var(--surface);
+  box-sizing: border-box;
+  border: 1.5px solid var(--surface);
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
   font-size: 10px;
   font-weight: 700;
-  line-height: 16px;
-  text-align: center;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
 
@@ -73,6 +85,100 @@
 .actions {
   display: flex;
   flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.markAllBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--accent-fg);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.markAllBtn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.markAllBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.filterTabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-deep);
+}
+
+.filterTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filterTabActive {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+
+.filterCount {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-fg);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewAllLink,
+.footerViewAll {
+  color: var(--accent-fg);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.viewAllLink:hover,
+.footerViewAll:hover {
+  text-decoration: underline;
 }
 
 .iconButton,
@@ -299,9 +405,12 @@
 }
 
 .footer {
-  display: grid;
-  justify-items: center;
-  padding: 8px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  padding: 10px 16px;
   border-top: 1px solid var(--border);
 }
 

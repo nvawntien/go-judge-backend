@@ -39,7 +39,7 @@ func TestOwningOpenAPIExactlyMatchesRegisteredCoreRoutes(t *testing.T) {
 		}
 	}
 	actual := map[string]bool{}
-	if len(NewRouter(Services{}, nil, nil).Routes()) != 14 {
+	if len(NewRouter(Services{}, nil, nil).Routes()) != 15 {
 		t.Fatal("unexpected default routes")
 	}
 	for _, route := range NewRouter(Services{Focus: &application.Focus{}}, nil, nil).Routes() {
@@ -61,7 +61,7 @@ func TestOwningOpenAPIExactlyMatchesRegisteredCoreRoutes(t *testing.T) {
 		}
 	}
 	// Includes three rating reads. Private RPCs are excluded.
-	if len(actual) != 16 || len(expected) != 16 {
+	if len(actual) != 17 || len(expected) != 17 {
 		t.Fatalf("unexpected core route count actual%d expected%d", len(actual), len(expected))
 	}
 	var checkRefs func(any)

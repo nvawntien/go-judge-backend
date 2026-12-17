@@ -1,33 +1,47 @@
 'use client';
 
 import Link from 'next/link';
-import { TrackFilter } from '@/components/TrackFilter';
-import type { ContentTrack } from '@/lib/types';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { TrackFilter } from '@/components/TrackFilter';
 import { AdminIcon } from '@/components/admin/AdminIcons';
 import {
   AdminApiError,
-  AdminDialog,
   AdminLoadingState,
   AdminPageHeader,
   adminCard,
-  adminField,
 } from '@/components/admin/AdminStates';
 import {
   AdminPagination,
   AdminTableShell,
-  BooleanPill,
   DateText,
   DifficultyPill,
   adminTd,
   adminTh,
 } from '@/components/admin/AdminData';
+import {
+  ActionMenu,
+  CopyableId,
+  FilterToolbar,
+  Modal,
+  SearchInput,
+  Select,
+  StatusBadge,
+  type SelectOption,
+} from '@/components/primitives';
 import { useToast } from '@/components/ToastProvider';
 import { buttonStyles } from '@/components/ui';
 import { ApiError, NetworkError, adminProblemApi } from '@/lib/api';
-import type { Difficulty, Problem } from '@/lib/types';
+import type { ContentTrack, Difficulty, Problem } from '@/lib/types';
 
 const PAGE_SIZE = 12;
+
+const DIFFICULTY_OPTIONS: readonly SelectOption<Difficulty | ''>[] = [
+  { value: '', label: 'All difficulties' },
+  { value: 'easy', label: 'Easy' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'hard', label: 'Hard' },
+];
 
 function errorMessage(err: unknown) {
   if (err instanceof NetworkError) return 'Cannot reach the API gateway.';
@@ -40,6 +54,7 @@ function canManage(track: ContentTrack) {
 }
 
 export default function AdminProblemsPage() {
+  const router = useRouter();
   const { showToast } = useToast();
   const [items, setItems] = useState<Problem[]>([]);
   const [page, setPage] = useState(1);
@@ -57,6 +72,7 @@ export default function AdminProblemsPage() {
   const [deleteTarget, setDeleteTarget] = useState<Problem | null>(null);
 
   const totalPages = useMemo(() => (total > 0 ? Math.ceil(total / limit) : 0), [limit, total]);
+  const hasFilters = Boolean(search || appliedSearch || track || difficulty);
 
   const load = useCallback(
     (signal?: AbortSignal) => {
@@ -92,6 +108,14 @@ export default function AdminProblemsPage() {
     event.preventDefault();
     setPage(1);
     setAppliedSearch(search.trim());
+  };
+
+  const resetFilters = () => {
+    setSearch('');
+    setAppliedSearch('');
+    setTrack('');
+    setDifficulty('');
+    setPage(1);
   };
 
   const updateVisibility = async (problem: Problem, next: 'publish' | 'hide') => {
@@ -132,55 +156,70 @@ export default function AdminProblemsPage() {
   return (
     <>
       <AdminPageHeader
+        eyebrow="Catalog & Authoring"
         title="Problems"
-        description="Manage problem catalog records using the problem-service admin API."
+        description="Manage coding and Beyond LeetCode catalog entries, publication visibility, and private testcase archives."
+        icon={<AdminIcon.Problems size={19} />}
         actions={
-          <Link href="/admin/problems/new" className="ac-hover-accent" style={{ ...buttonStyles.primary(38), gap: 8 }}>
-            <AdminIcon.Plus /> New problem
-          </Link>
+          <>
+            <button type="button" onClick={refresh} className="ac-hover-surface2" style={buttonStyles.secondary(36)}>
+              <AdminIcon.Refresh size={15} /> Refresh
+            </button>
+            <Link href="/admin/problems/new" className="ac-hover-accent" style={{ ...buttonStyles.primary(36), gap: 7 }}>
+              <AdminIcon.Plus size={15} /> New problem
+            </Link>
+          </>
         }
       />
 
-      <form
-        onSubmit={applyFilters}
-        style={{
-          ...adminCard,
-          padding: 12,
-          marginBottom: 12,
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 10,
-          alignItems: 'center',
-        }}
-      >
-        <input
-          type="search"
-          aria-label="Search problems"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search title or slug"
-          className="ac-input"
-          style={{ ...adminField, minWidth: 220, flex: '1 1 260px' }}
-        />
-        <select
-          aria-label="Difficulty filter"
-          value={difficulty}
-          onChange={(event) => {
-            setPage(1);
-            setDifficulty(event.target.value as Difficulty | '');
-          }}
-          className="ac-field"
-          style={{ ...adminField, minWidth: 150 }}
+      <form onSubmit={applyFilters} style={{ marginBottom: 14 }}>
+        <FilterToolbar
+          trailing={
+            <>
+              <button type="submit" className="ac-hover-accent" style={buttonStyles.primary(36)}>
+                Search
+              </button>
+              {hasFilters && (
+                <button type="button" onClick={resetFilters} className="ac-hover-surface2" style={buttonStyles.secondary(36)}>
+                  Reset
+                </button>
+              )}
+            </>
+          }
         >
-          <option value="">All difficulties</option>
-          <option value="easy">Easy</option>
-          <option value="medium">Medium</option>
-          <option value="hard">Hard</option>
-        </select>
-        <button type="submit" className="ac-hover-accent" style={buttonStyles.primary(38)}>
-          Search
-        </button>
-      <TrackFilter value={track} onChange={(value) => { setTrack(value); setPage(1); }} />
+          <SearchInput
+            ariaLabel="Search problems"
+            value={search}
+            onChange={setSearch}
+            onClear={() => {
+              setSearch('');
+              if (appliedSearch) {
+                setPage(1);
+                setAppliedSearch('');
+              }
+            }}
+            placeholder="Search title or slug…"
+            style={{ minWidth: 230, flex: '1 1 250px' }}
+          />
+          <TrackFilter
+            value={track}
+            onChange={(value) => {
+              setTrack(value);
+              setPage(1);
+            }}
+          />
+          <Select
+            ariaLabel="Difficulty filter"
+            prefix="Difficulty"
+            value={difficulty}
+            options={DIFFICULTY_OPTIONS}
+            minMenuWidth={180}
+            onChange={(next) => {
+              setPage(1);
+              setDifficulty(next);
+            }}
+          />
+        </FilterToolbar>
       </form>
 
       {loading ? (
@@ -188,94 +227,130 @@ export default function AdminProblemsPage() {
       ) : error ? (
         <AdminApiError title="Could not load problems" error={error} onRetry={refresh} />
       ) : items.length === 0 ? (
-        <div style={{ ...adminCard, padding: 28, textAlign: 'center' }}>
-          <p style={{ margin: '0 0 5px', fontSize: 14, fontWeight: 680 }}>No problems found</p>
-          <p style={{ margin: '0 0 16px', color: 'var(--text2)', fontSize: 13 }}>
-            Adjust filters or create a new problem.
+        <div style={{ ...adminCard, padding: '40px 24px', textAlign: 'center' }}>
+          <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 680 }}>No problems match your filters</p>
+          <p style={{ margin: '0 0 18px', color: 'var(--text2)', fontSize: 13.5 }}>
+            Clear active search filters or author a new problem in the catalog.
           </p>
-          <Link href="/admin/problems/new" className="ac-hover-accent" style={buttonStyles.primary(38)}>
-            New problem
-          </Link>
+          <div style={{ display: 'inline-flex', gap: 8 }}>
+            {hasFilters && (
+              <button type="button" onClick={resetFilters} className="ac-hover-surface2" style={buttonStyles.secondary(36)}>
+                Reset filters
+              </button>
+            )}
+            <Link href="/admin/problems/new" className="ac-hover-accent" style={buttonStyles.primary(36)}>
+              New problem
+            </Link>
+          </div>
         </div>
       ) : (
         <>
           <AdminTableShell>
-            <table style={{ width: '100%', minWidth: 940, borderCollapse: 'collapse' }}>
+            <table style={{ width: '100%', minWidth: 880, borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
-                  <th style={adminTh}>ID</th>
-                  <th style={adminTh}>Title</th>
-                  <th style={adminTh}>Difficulty</th>
-                  <th style={adminTh}>State</th>
-                  <th style={adminTh}>Author</th>
-                  <th style={adminTh}>Created</th>
-                  <th style={{ ...adminTh, textAlign: 'right' }}>Actions</th>
+                  <th style={{ ...adminTh, width: 72 }}>ID</th>
+                  <th style={adminTh}>Problem</th>
+                  <th style={{ ...adminTh, width: 120 }}>Track</th>
+                  <th style={{ ...adminTh, width: 110 }}>Difficulty</th>
+                  <th style={{ ...adminTh, width: 118 }}>Visibility</th>
+                  <th style={{ ...adminTh, width: 148 }}>Author</th>
+                  <th style={{ ...adminTh, width: 156 }}>Created</th>
+                  <th style={{ ...adminTh, width: 124, textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {items.map((problem) => (
-                  <tr key={problem.id}>
-                    <td style={{ ...adminTd, fontFamily: 'var(--font-mono)', color: 'var(--text3)' }}>#{problem.id}</td>
-                    <td style={adminTd}>
-                      <Link href={`/admin/problems/${problem.id}`} style={{ fontWeight: 680 }}>
-                        {problem.title}
-                      </Link>
-                      <div style={{ color: 'var(--text3)', fontFamily: 'var(--font-mono)', fontSize: 11 }}>
-                        {problem.slug}
-                      </div>
-                    </td>
-                    <td style={adminTd}>
-                      <DifficultyPill value={problem.difficulty} />
-                    </td>
-                    <td style={adminTd}>
-                      <BooleanPill value={!problem.is_hidden} trueLabel="Published" falseLabel="Hidden" />
-                    </td>
-                    <td style={{ ...adminTd, fontFamily: 'var(--font-mono)', color: 'var(--text2)' }}>
-                      {problem.author_id || '-'}
-                    </td>
-                    <td style={adminTd}>
-                      <DateText value={problem.created_at} />
-                    </td>
-                    <td style={{ ...adminTd, textAlign: 'right' }}>
-                      <span style={{ display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6 }}>
-                        <Link href={`/admin/problems/${problem.id}`} className="ac-hover-surface2" style={buttonStyles.secondary(32)}>
-                          Open
-                        </Link>
-                        {canManage(problem.track) && (<>{problem.is_hidden ? (
-                          <button
-                            type="button"
-                            disabled={busyId === problem.id}
-                            onClick={() => updateVisibility(problem, 'publish')}
-                            className="ac-hover-surface2"
-                            style={buttonStyles.secondary(32)}
+                {items.map((problem) => {
+                  const manageable = canManage(problem.track);
+                  return (
+                    <tr key={problem.id}>
+                      <td style={{ ...adminTd, fontFamily: 'var(--font-mono)', fontSize: 12.5, color: 'var(--text3)' }}>
+                        #{problem.id}
+                      </td>
+                      <td style={adminTd}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <Link
+                            href={`/admin/problems/${problem.id}`}
+                            style={{ fontWeight: 650, color: 'var(--text)', textDecoration: 'none' }}
                           >
-                            Publish
-                          </button>
+                            {problem.title}
+                          </Link>
+                          {problem.track === 'beyond-leetcode' && <StatusBadge tone="premium">Premium</StatusBadge>}
+                        </div>
+                        <div style={{ color: 'var(--text3)', fontFamily: 'var(--font-mono)', fontSize: 11.5, marginTop: 2 }}>
+                          {problem.slug}
+                        </div>
+                      </td>
+                      <td style={adminTd}>
+                        <StatusBadge tone={problem.track === 'beyond-leetcode' ? 'info' : 'neutral'}>
+                          {problem.track === 'beyond-leetcode' ? 'Beyond' : 'DSA'}
+                        </StatusBadge>
+                      </td>
+                      <td style={adminTd}>
+                        <DifficultyPill value={problem.difficulty} />
+                      </td>
+                      <td style={adminTd}>
+                        <StatusBadge tone={!problem.is_hidden ? 'success' : 'neutral'} dot>
+                          {!problem.is_hidden ? 'Published' : 'Hidden'}
+                        </StatusBadge>
+                      </td>
+                      <td style={adminTd}>
+                        {problem.author_id ? (
+                          <CopyableId value={problem.author_id} chars={8} />
                         ) : (
-                          <button
-                            type="button"
-                            disabled={busyId === problem.id}
-                            onClick={() => updateVisibility(problem, 'hide')}
+                          <span style={{ color: 'var(--text3)' }}>—</span>
+                        )}
+                      </td>
+                      <td style={adminTd}>
+                        <DateText value={problem.created_at} />
+                      </td>
+                      <td style={{ ...adminTd, textAlign: 'right' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
+                          <Link
+                            href={`/admin/problems/${problem.id}`}
                             className="ac-hover-surface2"
                             style={buttonStyles.secondary(32)}
                           >
-                            Hide
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          disabled={busyId === problem.id}
-                          onClick={() => setDeleteTarget(problem)}
-                          className="ac-hover-surface2"
-                          style={{ ...buttonStyles.secondary(32), color: 'var(--error)' }}
-                        >
-                          Delete
-                        </button>
-                        </>)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                            Open
+                          </Link>
+                          {manageable && (
+                            <ActionMenu
+                              ariaLabel={`Actions for ${problem.title}`}
+                              items={[
+                                {
+                                  key: 'edit',
+                                  label: 'Edit problem & testcases',
+                                  onSelect: () => router.push(`/admin/problems/${problem.id}`),
+                                },
+                                problem.is_hidden
+                                  ? {
+                                      key: 'publish',
+                                      label: 'Publish problem',
+                                      disabled: busyId === problem.id,
+                                      onSelect: () => updateVisibility(problem, 'publish'),
+                                    }
+                                  : {
+                                      key: 'hide',
+                                      label: 'Hide from catalog',
+                                      disabled: busyId === problem.id,
+                                      onSelect: () => updateVisibility(problem, 'hide'),
+                                    },
+                                {
+                                  key: 'delete',
+                                  label: 'Delete problem',
+                                  tone: 'danger',
+                                  dividerBefore: true,
+                                  disabled: busyId === problem.id,
+                                  onSelect: () => setDeleteTarget(problem),
+                                },
+                              ]}
+                            />
+                          )}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </AdminTableShell>
@@ -283,28 +358,41 @@ export default function AdminProblemsPage() {
         </>
       )}
 
-      {deleteTarget && (
-        <AdminDialog title={`Delete problem #${deleteTarget.id}?`} onClose={() => setDeleteTarget(null)}>
-            <p style={{ margin: '0 0 18px', color: 'var(--text2)', fontSize: 13.5 }}>
-              This calls the real admin delete API. The action should only be used when the backend contract allows
-              removing this problem.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              <button type="button" onClick={() => setDeleteTarget(null)} className="ac-hover-surface2" style={buttonStyles.secondary(38)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={deleteProblem}
-                disabled={busyId === deleteTarget.id}
-                className="ac-hover-accent"
-                style={{ ...buttonStyles.primary(38), background: 'var(--error)' }}
-              >
-                {busyId === deleteTarget.id ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
-        </AdminDialog>
-      )}
+      <Modal
+        open={deleteTarget !== null}
+        title={deleteTarget ? `Delete problem #${deleteTarget.id}?` : 'Delete problem?'}
+        description={
+          deleteTarget
+            ? `Permanently delete "${deleteTarget.title}" (${deleteTarget.slug}) via the problem-service admin API.`
+            : undefined
+        }
+        onClose={() => setDeleteTarget(null)}
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(null)}
+              className="ac-hover-surface2"
+              style={buttonStyles.secondary(36)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={deleteProblem}
+              disabled={!deleteTarget || busyId === deleteTarget.id}
+              className="ac-hover-accent"
+              style={{ ...buttonStyles.primary(36), background: 'var(--error)' }}
+            >
+              {deleteTarget && busyId === deleteTarget.id ? 'Deleting…' : 'Delete problem'}
+            </button>
+          </>
+        }
+      >
+        <p style={{ margin: 0, color: 'var(--text2)', fontSize: 13.5, lineHeight: 1.55 }}>
+          Deleting a catalog entry cannot be undone. If you only want to remove it from learner discovery while preserving submission history, use <strong>Hide from catalog</strong> instead.
+        </p>
+      </Modal>
     </>
   );
 }

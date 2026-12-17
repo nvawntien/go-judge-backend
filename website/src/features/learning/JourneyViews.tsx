@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { RichText } from '@/components/RichText';
+import { Select } from '@/components/primitives';
 import { EmptyState, Icon } from '@/components/ui';
 import { problemApi } from '@/lib/api';
 import type { Me } from '@/lib/types';
@@ -535,24 +536,23 @@ export function RoadmapView({
                     onChange={(e) => setSkillQuery(e.target.value)}
                   />
                   {units.length > 1 && (
-                    <select
-                      className="ac-select"
-                      aria-label="Jump to knowledge group"
+                    <Select
+                      ariaLabel="Jump to knowledge group"
                       value={unitJump}
-                      onChange={(e) => {
-                        const nextUnit = e.target.value;
+                      minMenuWidth={250}
+                      options={[
+                        { value: '', label: `All units (${units.length})` },
+                        ...units.map((u) => ({
+                          value: u.id,
+                          label: `${String(u.number).padStart(2, '0')} · ${u.title}`,
+                        })),
+                      ]}
+                      onChange={(nextUnit) => {
                         setUnitJump(nextUnit);
                         const found = units.find((u) => u.id === nextUnit)?.nodes[0];
                         if (found) setFocusNodeId(found.id);
                       }}
-                    >
-                      <option value="">All units ({units.length})</option>
-                      {units.map((u) => (
-                        <option key={u.id} value={u.id}>
-                          {String(u.number).padStart(2, '0')} · {u.title}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   )}
                   {next && (
                     <button
@@ -1418,6 +1418,13 @@ export function Breadcrumb({ children }: { children: ReactNode }) {
   );
 }
 
+const LEARNING_TRACK_OPTIONS = [
+  { value: '', label: 'All tracks' },
+  { value: 'dsa', label: 'DSA' },
+  { value: 'beyond-leetcode', label: 'Beyond LeetCode' },
+  { value: 'system-design', label: 'System Design' },
+] as const;
+
 export function TrackFilter({
   value,
   onChange,
@@ -1426,14 +1433,15 @@ export function TrackFilter({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className={styles.filter}>
-      <span>Track</span>
-      <select className="ac-select" value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">All tracks</option>
-        <option value="dsa">DSA</option>
-        <option value="beyond-leetcode">Beyond LeetCode</option>
-        <option value="system-design">System Design</option>
-      </select>
-    </label>
+    <div className={styles.filter}>
+      <Select
+        prefix="Track"
+        ariaLabel="Filter roadmaps by track"
+        value={value}
+        options={LEARNING_TRACK_OPTIONS}
+        minMenuWidth={200}
+        onChange={onChange}
+      />
+    </div>
   );
 }

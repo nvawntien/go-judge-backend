@@ -15,9 +15,12 @@ resource "azurerm_user_assigned_identity" "runtime" {
 }
 
 resource "azurerm_role_definition" "emergency" {
-  name              = "AstraCode ${var.target.slot} emergency VM deallocation"
-  scope             = local.subscription_scope
-  assignable_scopes = [azurerm_resource_group.workload.id]
+  # Pin only the first S1 installation so delegated role assignment can
+  # require this exact definition ID before Terraform starts.
+  role_definition_id = var.target.slot == "S1" ? uuidv5("url", "${local.subscription_scope}/astracode/s1/emergency-deallocate") : null
+  name               = "AstraCode ${var.target.slot} emergency VM deallocation"
+  scope              = local.subscription_scope
+  assignable_scopes  = [azurerm_resource_group.workload.id]
 
   permissions {
     actions = local.power_actions

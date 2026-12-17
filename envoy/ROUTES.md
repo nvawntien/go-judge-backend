@@ -63,6 +63,7 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | PUT | `/api/v1/me/following/{username}` | auth-service | Required | Authenticated viewer only | None | 3s |  |
 | DELETE | `/api/v1/me/following/{username}` | auth-service | Required | Authenticated viewer only | None | 3s |  |
 | GET | `/api/v1/users/{username}/connections` | auth-service | Public | Public handles only | direction, after | 3s |  |
+| GET | `/api/v1/avatars/users/{user_id}/{filename}` | auth-service | Public | Public active account avatar | None | 15s |  |
 | GET | `/api/v1/admin/kpi/problem` | problem-service | Required | Admin | month | 3s |  |
 | GET | `/api/v1/admin/kpi/submission` | submission-service | Required | Admin | month | 3s |  |
 | GET | `/api/v1/admin/kpi/auth` | auth-service | Required | Admin | month | 3s |  |
@@ -136,6 +137,7 @@ in routes.json. Query allowlists below retain repeated values and original encod
 | POST | `/api/v1/contests/{contest_id}/registrations` | contest-service | Required | Authenticated owner | None | 3s |  |
 | GET | `/api/v1/moderation/contests/{contest_id}/tab-switches` | contest-service | Required | Moderator or administrator | None | 3s |  |
 | POST | `/api/v1/contests/{contest_id}/tab-switches` | contest-service | Required | Registered participant | None | 3s |  |
+| GET | `/api/v1/admin/contests` | contest-service | Required | Admin | page, page_size | 3s |  |
 | POST | `/api/v1/admin/contests` | contest-service | Required | Admin | None | 3s |  |
 | GET | `/api/v1/admin/contests/{contest_id}` | contest-service | Required | Admin | None | 3s |  |
 | PATCH | `/api/v1/admin/contests/{contest_id}` | contest-service | Required | Admin | None | 3s |  |

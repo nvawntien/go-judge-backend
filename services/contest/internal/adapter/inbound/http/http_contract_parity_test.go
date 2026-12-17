@@ -49,6 +49,24 @@ func (s contractResultStore) Transact(_ context.Context, _ string, fn func(appli
 }
 
 func (s contractReadStore) List(_ context.Context, page, size int) ([]application.ContestView, int64, error) {
+	confirmed := make([]application.ContestView, 0, len(s.views))
+	for _, v := range s.views {
+		if v.Confirmed {
+			confirmed = append(confirmed, v)
+		}
+	}
+	start := (page - 1) * size
+	if start >= len(confirmed) {
+		return []application.ContestView{}, int64(len(confirmed)), nil
+	}
+	end := start + size
+	if end > len(confirmed) {
+		end = len(confirmed)
+	}
+	return append([]application.ContestView(nil), confirmed[start:end]...), int64(len(confirmed)), nil
+}
+
+func (s contractReadStore) ListAdmin(_ context.Context, page, size int) ([]application.ContestView, int64, error) {
 	start := (page - 1) * size
 	if start >= len(s.views) {
 		return []application.ContestView{}, int64(len(s.views)), nil
@@ -239,6 +257,46 @@ func TestEmptyContestCatalogUsesArray(t *testing.T) {
 func TestContestManagementRequiresCanonicalIdentityAndExactAdminRole(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	view := contractView(time.Now().UTC(), false)
+	for _, path := range []string{"/api/v1/admin/contests", "/api/v1/admin/contests/" + contractContestID} {
+		for _, test := range []struct {
+			name   string
+			role   rbac.Role
+			userID string
+			want   int
+		}{
+			{"admin", rbac.RoleAdmin, contractUserID, http.StatusOK},
+			{"moderator excluded", rbac.RoleModerator, contractUserID, http.StatusForbidden},
+			{"unknown role excluded", rbac.Role("owner"), contractUserID, http.StatusForbidden},
+			{"noncanonical identity", rbac.RoleAdmin, "A0000000-0000-4000-8000-000000000002", http.StatusUnauthorized},
+		} {
+			t.Run(path+"_"+test.name, func(t *testing.T) {
+				router := contractRouter([]application.ContestView{view}, true, contractAuth(test.role, test.userID))
+				recorder := contractRequest(router, http.MethodGet, path, "")
+				if recorder.Code != test.want {
+					t.Fatalf("status=%d want=%d body=%s", recorder.Code, test.want, recorder.Body.String())
+				}
+				if test.want != http.StatusOK {
+					return
+				}
+				if path == "/api/v1/admin/contests" {
+					items := decodeEnvelope(t, recorder)["data"].(map[string]any)["items"].([]any)
+					if len(items) != 1 || items[0].(map[string]any)["state"] != "draft" {
+						t.Fatalf("expected private draft in admin contest list, got %v", items)
+					}
+					return
+				}
+				data := decodeEnvelope(t, recorder)["data"].(map[string]any)
+				if data["state"] != "draft" || len(data["problem_ids"].([]any)) != 4 {
+					t.Fatalf("admin draft view=%v", data)
+				}
+			})
+		}
+	}
+}
+
+func TestLegacyContestManagementDetailAnchor(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	view := contractView(time.Now().UTC(), false)
 	path := "/api/v1/admin/contests/" + contractContestID
 	for _, test := range []struct {
 		name   string
@@ -247,9 +305,6 @@ func TestContestManagementRequiresCanonicalIdentityAndExactAdminRole(t *testing.
 		want   int
 	}{
 		{"admin", rbac.RoleAdmin, contractUserID, http.StatusOK},
-		{"moderator excluded", rbac.RoleModerator, contractUserID, http.StatusForbidden},
-		{"unknown role excluded", rbac.Role("owner"), contractUserID, http.StatusForbidden},
-		{"noncanonical identity", rbac.RoleAdmin, "A0000000-0000-4000-8000-000000000002", http.StatusUnauthorized},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			router := contractRouter([]application.ContestView{view}, true, contractAuth(test.role, test.userID))

@@ -43,20 +43,24 @@ banners — never behind dense tables, code editors, architecture whiteboards or
 
 ## Typography
 
-Inter (`--font-sans`, Vietnamese subset) for UI; JetBrains Mono (`--font-mono`) for code,
-IDs, diagram connectors and technical metadata. Tabular numerals (`.ac-tabular`) for timers,
-scores, rubric points, ranks, XP and counts.
+IBM Plex Sans (`--font-sans`, full Latin + Vietnamese subsets, paired with `-apple-system,
+BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`) for compact,
+LeetCode-caliber application UI and editorial headings; JetBrains Mono (`--font-mono`) strictly
+for source code, editor content, runtime/memory measurements, diagram connectors and secondary
+technical IDs/UUIDs — never for ordinary prose, handles, tags or UI statistics. Tabular numerals
+(`.ac-tabular` / `font-variant-numeric: tabular-nums`) for timers, scores, rubric points, ranks,
+XP and counts.
 
 | Role | Size / line |
 | --- | --- |
 | Landing display | 44–72 / 1.05 (clamp) |
-| Page heading | 28–32 / 36–40 |
-| Section heading | 22–24 / 30–32 |
-| Component heading | 15–18 / 22–26 |
+| Page heading | 22–26 / 28–32 |
+| Section heading | 17–20 / 24–28 |
+| Component heading | 14–16 / 20–24 |
 | Reading | 16 / 28 (720–760px measure) |
-| Body / controls | 15 / 24 · 14 / 20 |
-| Dense tables, captions | 13 / 20 · 12 / 18 |
-| Code | 14 / 22 |
+| Body / controls | 14 / 21 · 13.5 / 20 |
+| Dense tables, captions | 13 / 19 · 12 / 18 |
+| Code | 13.5–14 / 22 |
 
 ## Components
 
@@ -64,10 +68,24 @@ scores, rubric points, ranks, XP and counts.
   `secondary`, `ghost`, `danger`, `sm` with 90ms tactile press), `.ac-input` / `.ac-select`,
   `.ac-panel`, `.ac-data-frame`, `Card`, `EmptyState`, `ErrorState`, `SkeletonBar`,
   `CodePath`, and in-house 1.75-stroke `Icon.*` SVGs (no emoji iconography).
-- **Shells (`src/components/AppShell.tsx`, `src/components/admin/AdminShell.tsx`):**
-  `Public` (`src/features/home/Landing.tsx`), `Workspace` (`AppShell layout="workspace"` with
-  collapsible `src/components/shell/AppSidebar.tsx`), `Focused coding` (`AppShell layout="focus"`),
-  and `Management` (`AdminShell`).
+- **Shells (`src/components/AppShell.tsx`, `src/components/Header.tsx`, `src/components/admin/AdminShell.tsx`):**
+  - **Horizontal Learner & Public Navigation (`58px` sticky bar):** Used across Landing and all
+    ordinary learner-facing pages regardless of the signed-in user's role. Left brand (`Logo` +
+    `Wordmark`); click-operated primary dropdowns (`Learn`, `Practice`, `Compete`, `Community`)
+    with Coral active-group underlines and full keyboard navigation; right action cluster with
+    Global Search (`⌘K`), identical `36×36px` (`44×44px` mobile) Theme and Notification icon
+    buttons (unread count badge positioned absolutely so button geometry never shifts), and a
+    borderless, chevron-free clickable Profile trigger (`Avatar` + conditional gold/amber
+    `Premium` badge on `--milestone` / `--milestone-bg` shown strictly when authoritative
+    membership is active). Below `1024px`, a temporary accessible off-canvas navigation drawer
+    replaces the desktop dropdowns.
+  - **Focused Workspaces (`AppShell layout="focus"`, `48px` bar):** Compact focus header with
+    contextual back link and zero persistent vertical sidebar for Coding Workspace
+    (`/problems/[slug]`), Active Contest Arena (`/contests/[id]/problems/[problemId]`), and
+    System Design Studio (`/system-design`).
+  - **Management Console (`AdminShell` on `/admin/**` only):** Dedicated vertical operational
+    sidebar (`Overview`, `Authoring & Review`, `Operations`) with role-aware visibility and
+    `Back to AstraCode`.
 - **Astra Journey (`src/features/learning/JourneyViews.tsx`, `src/features/learning/FullSkillMap.tsx`):**
   Learning Library grouped across DSA, System Design and Beyond LeetCode tracks; 52-node /
   98-edge Full Skill Map and Guided Path; 740px Reading column with click-to-load YouTube

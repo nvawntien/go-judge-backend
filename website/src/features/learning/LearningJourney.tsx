@@ -27,7 +27,13 @@ import {
   roadmapHref,
 } from './JourneyViews';
 
-type View = { id?: string; nodeId?: string; continuing?: boolean };
+type View = {
+  id?: string;
+  nodeId?: string;
+  continuing?: boolean;
+  initialTrack?: string;
+  onTrackChange?: (value: string) => void;
+};
 type Result = {
   catalog?: CatalogPage;
   roadmap?: Roadmap;
@@ -35,10 +41,10 @@ type Result = {
   continued?: Roadmap[];
 };
 
-export function LearningJourney({ id, nodeId }: View) {
+export function LearningJourney({ id, nodeId, initialTrack = '', onTrackChange }: View) {
   const { user, loading } = useAuth();
   return (
-    <AppShell layout="workspace" maxWidth={1280}>
+    <AppShell layout="workspace" maxWidth={1360}>
       {!id && (
         <PageHeading
           title="Astra Journey"
@@ -54,6 +60,8 @@ export function LearningJourney({ id, nodeId }: View) {
           user={user}
           id={id}
           nodeId={nodeId}
+          initialTrack={initialTrack}
+          onTrackChange={onTrackChange}
         />
       )}
     </AppShell>
@@ -70,11 +78,57 @@ export function ContinueLearning() {
   );
 }
 
-function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null }) {
+function LearningView({
+  user,
+  id,
+  nodeId,
+  continuing,
+  initialTrack = '',
+  onTrackChange,
+}: View & { user: Me | null }) {
   const { notificationCredentials: credentials } = useAuth();
   const credential = useSyncExternalStore(credentials.subscribe, credentials.capture, () => null);
   const token = user ? credential : null;
-  const [track, setTrack] = useState('');
+  const [track, setTrack] = useState(() => {
+    if (initialTrack) return initialTrack;
+    if (!id && !continuing && typeof window !== 'undefined') {
+      const raw = new URLSearchParams(window.location.search).get('track')?.trim() ?? '';
+      if (raw === 'dsa' || raw === 'beyond-leetcode' || raw === 'system-design') return raw;
+    }
+    return '';
+  });
+  useEffect(() => {
+    if (id || continuing || typeof window === 'undefined') return;
+    const syncFromUrl = () => {
+      const raw = new URLSearchParams(window.location.search).get('track')?.trim() ?? '';
+      const valid =
+        raw === 'dsa' || raw === 'beyond-leetcode' || raw === 'system-design' ? raw : '';
+      setTrack((prev) => {
+        if (prev === valid) return prev;
+        setCursors(['']);
+        return valid;
+      });
+    };
+    const onCustomTrack = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail ?? '';
+      const valid =
+        detail === 'dsa' || detail === 'beyond-leetcode' || detail === 'system-design'
+          ? detail
+          : '';
+      setTrack((prev) => {
+        if (prev === valid) return prev;
+        setCursors(['']);
+        return valid;
+      });
+    };
+    syncFromUrl();
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('astracode:library-track', onCustomTrack);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('astracode:library-track', onCustomTrack);
+    };
+  }, [id, continuing]);
   const [cursors, setCursors] = useState(['']);
   const after = cursors[cursors.length - 1];
   const [retry, setRetry] = useState(0);
@@ -212,6 +266,16 @@ function LearningView({ user, id, nodeId, continuing }: View & { user: Me | null
             onChange={(value) => {
               setTrack(value);
               setCursors(['']);
+              onTrackChange?.(value);
+              if (typeof window !== 'undefined' && window.location.pathname === '/library') {
+                const nextUrl = value
+                  ? `/library?track=${encodeURIComponent(value)}`
+                  : '/library';
+                window.history.replaceState(window.history.state, '', nextUrl);
+                window.dispatchEvent(
+                  new CustomEvent('astracode:library-track', { detail: value }),
+                );
+              }
             }}
           />
           <Link href="/system-design" className="ac-button ac-button-secondary ac-button-sm">

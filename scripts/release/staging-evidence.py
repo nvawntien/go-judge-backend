@@ -29,7 +29,7 @@ def collect(selection, observations, kube):
     return data
 
 
-if __name__ == "__main__":
+def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("selection")
     parser.add_argument("observations",type=Path)
@@ -37,4 +37,8 @@ if __name__ == "__main__":
     parser.add_argument("--cluster-uid",required=True)
     args=parser.parse_args()
     kube = client(args.context, args.cluster_uid)
-    print(json.dumps(collect(args.selection,json.loads(args.observations.read_text())),sort_keys=True))
+    print(json.dumps(collect(args.selection,json.loads(args.observations.read_text()),kube),sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,16 +1,25 @@
 'use client';
 
-import { findTag, tagLabel } from '@/lib/interview-tags';
-
 import Link from 'next/link';
-import { TrackFilter } from '@/components/TrackFilter';
-import type { ContentTrack } from '@/lib/types';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AppShell, PageHeading } from '@/components/AppShell';
-import { membershipApi } from '@/features/membership/api';
 import { useAuth } from '@/components/AuthProvider';
-import { EmptyState, ErrorState, Icon } from '@/components/ui';
+import { TrackFilter } from '@/components/TrackFilter';
+import {
+  DifficultyBadge,
+  EmptyState,
+  ErrorState,
+  FilterToolbar,
+  Icon,
+  Pagination,
+  SearchInput,
+  Select,
+  StatusBadge,
+  type SelectOption,
+} from '@/components/ui';
+import { membershipApi } from '@/features/membership/api';
+import { computeCatalogSolvedSummary } from '@/features/problems/solvedSummary';
 import { ApiError, NetworkError, problemApi } from '@/lib/api';
 import {
   DIFFICULTIES,
@@ -19,8 +28,9 @@ import {
   formatTimeLimit,
 } from '@/lib/format';
 import { useDebounced, useViewportWidth } from '@/lib/hooks';
+import { tagLabel } from '@/lib/interview-tags';
 import { useProgress } from '@/lib/progress';
-import type { Difficulty, Problem, Tag } from '@/lib/types';
+import type { ContentTrack, Difficulty, Problem, Tag } from '@/lib/types';
 
 type StatusFilter = 'all' | 'solved' | 'attempted' | 'unsolved';
 type SortOption = 'default' | 'title-asc' | 'difficulty-asc' | 'difficulty-desc' | 'newest';
@@ -28,74 +38,132 @@ type SortOption = 'default' | 'title-asc' | 'difficulty-asc' | 'difficulty-desc'
 const PAGE_SIZE = 20;
 const DIFFICULTY_RANK: Record<string, number> = { easy: 0, medium: 1, hard: 2 };
 
-const CATALOG_GRID = '40px 54px minmax(190px, .9fr) minmax(240px, 1.1fr) 104px 74px 88px';
+const CATALOG_GRID = '38px 62px minmax(210px, 1.15fr) minmax(220px, 1fr) 98px 78px 86px';
 const DESKTOP_TAG_LIMIT = 2;
 const COMPACT_TAG_LIMIT = 1;
 
-function selectStyle(extra?: React.CSSProperties): React.CSSProperties {
-  return {
-    height: 34,
-    borderRadius: 8,
-    border: '1px solid var(--border)',
-    background: 'var(--surface2)',
-    padding: '0 8px',
-    fontSize: 12.5,
-    color: 'var(--text)',
-    cursor: 'pointer',
-    ...extra,
-  };
-}
+const DIFFICULTY_OPTIONS: readonly SelectOption<Difficulty | ''>[] = [
+  { value: '', label: 'All' },
+  ...DIFFICULTIES.map((d) => ({ value: d, label: difficultyMeta(d).label })),
+];
 
-/** Round status chip: ✓ solved, • attempted, empty ring otherwise. */
+const STATUS_OPTIONS: readonly SelectOption<StatusFilter>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'solved', label: 'Solved' },
+  { value: 'attempted', label: 'Attempted' },
+  { value: 'unsolved', label: 'Unsolved' },
+];
+
+const SORT_OPTIONS: readonly SelectOption<SortOption>[] = [
+  { value: 'default', label: 'Default' },
+  { value: 'title-asc', label: 'Title A–Z' },
+  { value: 'difficulty-asc', label: 'Difficulty ↑' },
+  { value: 'difficulty-desc', label: 'Difficulty ↓' },
+  { value: 'newest', label: 'Newest' },
+];
+
 function StatusChip({ status }: { status: StatusFilter }) {
-  const meta =
-    status === 'solved'
-      ? { color: 'var(--success)', icon: '✓', label: 'Solved', size: '11px' }
-      : status === 'attempted'
-        ? { color: 'var(--warn)', icon: '•', label: 'Attempted', size: '14px' }
-        : { color: 'var(--border2)', icon: '', label: 'Not attempted', size: '11px' };
-
+  if (status === 'solved') {
+    return (
+      <span
+        role="img"
+        aria-label="Solved"
+        title="Solved"
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: '50%',
+          background: 'var(--success-bg)',
+          color: 'var(--success)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}
+      >
+        <Icon.Check size={13} />
+      </span>
+    );
+  }
+  if (status === 'attempted') {
+    return (
+      <span
+        role="img"
+        aria-label="Attempted"
+        title="Attempted"
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: '50%',
+          border: '1.5px solid var(--warn)',
+          background: 'var(--warn-bg)',
+          color: 'var(--warn)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: 13,
+          fontWeight: 700,
+          flexShrink: 0,
+        }}
+      >
+        •
+      </span>
+    );
+  }
   return (
     <span
       role="img"
-      aria-label={meta.label}
-      title={meta.label}
+      aria-label="Not attempted"
+      title="Not attempted"
       style={{
-        width: 22,
-        height: 22,
+        width: 20,
+        height: 20,
         borderRadius: '50%',
-        border: `1.5px solid ${meta.color}`,
-        color: meta.color,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: meta.size,
-        fontWeight: 700,
+        border: '1.5px solid var(--border2)',
+        display: 'inline-block',
         flexShrink: 0,
       }}
-    >
-      {meta.icon}
-    </span>
+    />
   );
 }
 
 function ProblemTags({ tags = [], limit }: { tags?: Tag[]; limit: number }) {
-  const shownTags = tags.slice(0, limit);
-  const hiddenTags = tags.slice(limit);
+  const [expanded, setExpanded] = useState(false);
+  if (tags.length === 0) return <span className="ac-problem-tags-empty">—</span>;
 
-  if (shownTags.length === 0) return <span className="ac-problem-tags-empty">—</span>;
+  const shownTags = expanded ? tags : tags.slice(0, limit);
+  const hiddenCount = tags.length - shownTags.length;
 
   return (
-    <span className="ac-problem-tags" aria-label={`Tags: ${tags.map(tagLabel).join(', ')}`}>
+    <span
+      className="ac-problem-tags"
+      style={expanded ? { flexWrap: 'wrap', whiteSpace: 'normal' } : undefined}
+      aria-label={`Tags: ${tags.map(tagLabel).join(', ')}`}
+    >
       {shownTags.map((tag) => (
         <span key={tag.id} className="ac-problem-tag" title={tag.description || tagLabel(tag)}>
           {tagLabel(tag)}
         </span>
       ))}
-      {hiddenTags.length > 0 && (
-        <span className="ac-problem-tag-more" title={hiddenTags.map(tagLabel).join(', ')}>
-          +{hiddenTags.length}
-        </span>
+      {hiddenCount > 0 && (
+        <button
+          type="button"
+          className="ac-problem-tag-more"
+          aria-expanded={expanded}
+          aria-label={`Show ${hiddenCount} more tag${hiddenCount === 1 ? '' : 's'}: ${tags
+            .slice(limit)
+            .map(tagLabel)
+            .join(', ')}`}
+          title={tags.slice(limit).map(tagLabel).join(', ')}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setExpanded(true);
+          }}
+          style={{ cursor: 'pointer' }}
+        >
+          +{hiddenCount}
+        </button>
       )}
     </span>
   );
@@ -104,7 +172,6 @@ function ProblemTags({ tags = [], limit }: { tags?: Tag[]; limit: number }) {
 function LimitValue({ value }: { value: string }) {
   const [amount, unit] = value.split(/\s+/, 2);
   if (!unit) return <span className="ac-problem-limit">{value}</span>;
-
   return (
     <span className="ac-problem-limit">
       <span>{amount}</span>
@@ -124,24 +191,29 @@ function ProblemsScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty | ''>(
     (searchParams.get('difficulty') as Difficulty) || '',
   );
-  const [track, setTrack] = useState<ContentTrack | ''>((searchParams.get('track') as ContentTrack) || '');
+  const [track, setTrack] = useState<ContentTrack | ''>(
+    (searchParams.get('track') as ContentTrack) || '',
+  );
   const [tagSlug, setTagSlug] = useState(searchParams.get('tag_slug') ?? '');
-  const [tagQuery, setTagQuery] = useState(searchParams.get('tag_slug') ?? '');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sort, setSort] = useState<SortOption>('default');
   const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
 
   const viewer = track === 'beyond-leetcode' ? user?.id : undefined;
   const [catalog, setCatalog] = useState<{ viewer?: string; items: Problem[]; total: number }>();
-  const problems = useMemo(() => catalog && viewer === catalog.viewer ? catalog.items : [], [catalog, viewer]);
+  const problems = useMemo(
+    () => (catalog && viewer === catalog.viewer ? catalog.items : []),
+    [catalog, viewer],
+  );
   const total = catalog && viewer === catalog.viewer ? catalog.total : 0;
   const [tags, setTags] = useState<Tag[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [nonce, setNonce] = useState(0);
 
-  const debouncedSearch = useDebounced(search, 350);
+  const debouncedSearch = useDebounced(search, 320);
   const [paidActor, setPaidActor] = useState<string | null>(null);
+
   useEffect(() => {
     if (track !== 'beyond-leetcode' || user?.role !== 'user') return;
     const controller = new AbortController();
@@ -156,7 +228,9 @@ function ProblemsScreen() {
     return () => controller.abort();
   }, [track, user?.id, user?.role]);
 
-  const fullAccess = user?.role === 'moderator' || user?.role === 'admin' ||
+  const fullAccess =
+    user?.role === 'moderator' ||
+    user?.role === 'admin' ||
     (user?.role === 'user' && paidActor === user.id);
   const destination = (problem: Problem) =>
     problem.track === 'beyond-leetcode' && !fullAccess
@@ -165,7 +239,6 @@ function ProblemsScreen() {
 
   const { progress } = useProgress(user?.id ?? null);
 
-  // Keep the URL shareable without re-triggering the fetch effect.
   useEffect(() => {
     const params = new URLSearchParams();
     if (debouncedSearch) params.set('search', debouncedSearch);
@@ -187,24 +260,27 @@ function ProblemsScreen() {
   }, []);
 
   useEffect(() => {
-    if (!tagSlug || tags.length === 0) return;
-    const selected = tags.find((tag) => tag.slug === tagSlug);
-    if (selected) setTagQuery(tagLabel(selected));
-  }, [tagSlug, tags]);
-
-  useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
 
     problemApi
       .list(
-        { page, limit: PAGE_SIZE, difficulty, track: track || undefined, search: debouncedSearch, tag_slug: tagSlug },
+        {
+          page,
+          limit: PAGE_SIZE,
+          difficulty,
+          track: track || undefined,
+          search: debouncedSearch,
+          tag_slug: tagSlug,
+        },
         controller.signal,
         Boolean(viewer),
       )
       .then((res) => {
-        if (!controller.signal.aborted) setCatalog({ viewer, items: res.items ?? [], total: res.total ?? 0 });
+        if (!controller.signal.aborted) {
+          setCatalog({ viewer, items: res.items ?? [], total: res.total ?? 0 });
+        }
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
@@ -233,7 +309,14 @@ function ProblemsScreen() {
     [progress],
   );
 
-  // Status and sort are client-side: the list endpoint offers neither.
+  const tagOptions = useMemo<SelectOption<string>[]>(
+    () => [
+      { value: '', label: 'All topics' },
+      ...tags.map((t) => ({ value: t.slug, label: tagLabel(t) })),
+    ],
+    [tags],
+  );
+
   const rows = useMemo(() => {
     let list = problems;
     if (statusFilter !== 'all') list = list.filter((p) => statusOf(p) === statusFilter);
@@ -258,63 +341,76 @@ function ProblemsScreen() {
     return sorted;
   }, [problems, statusFilter, statusOf, sort]);
 
-  const filtersActive = Boolean(search || difficulty || track || tagSlug || statusFilter !== 'all' || sort !== 'default');
+  const filtersActive = Boolean(
+    search || difficulty || track || tagSlug || statusFilter !== 'all' || sort !== 'default',
+  );
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const solvedHere = problems.filter((p) => progress.solvedIds.has(p.id)).length;
 
   const resetFilters = () => {
     setSearch('');
     setDifficulty('');
     setTrack('');
     setTagSlug('');
-    setTagQuery('');
     setStatusFilter('all');
     setSort('default');
     setPage(1);
   };
 
+  const hasServerScopeFilters = Boolean(debouncedSearch || difficulty || track || tagSlug);
+  const solvedSummary = useMemo(
+    () =>
+      computeCatalogSolvedSummary({
+        problems,
+        total,
+        page,
+        hasServerScopeFilters,
+        solvedIds: progress.solvedIds,
+        truncated: progress.truncated,
+      }),
+    [hasServerScopeFilters, page, problems, progress.solvedIds, progress.truncated, total],
+  );
+
   return (
     <AppShell>
       <PageHeading
-        title="Problems"
-        subtitle={`Browse ${total} problem${total === 1 ? '' : 's'}${tags.length ? ` across ${tags.length} topics` : ''}`}
+        title="Practice Problems"
+        subtitle={`Solve ${total} curated engineering problem${total === 1 ? '' : 's'}${
+          tags.length ? ` across ${tags.length} algorithmic and systems topics` : ''
+        }.`}
         actions={
           user ? (
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 11,
+                gap: 12,
                 background: 'var(--surface)',
                 border: '1px solid var(--border)',
-                borderRadius: 12,
-                padding: '8px 16px 8px 10px',
+                borderRadius: 10,
+                padding: '8px 14px 8px 10px',
               }}
             >
-              <svg width="30" height="30" viewBox="0 0 26 26" role="img" aria-label="Solved progress">
-                <circle cx="13" cy="13" r="11" fill="none" stroke="var(--surface3)" strokeWidth="3" />
+              <svg width="32" height="32" viewBox="0 0 26 26" role="img" aria-label="Solved progress">
+                <circle cx="13" cy="13" r="10.5" fill="none" stroke="var(--surface3)" strokeWidth="2.8" />
                 <circle
                   cx="13"
                   cy="13"
-                  r="11"
+                  r="10.5"
                   fill="none"
                   stroke="var(--accent)"
-                  strokeWidth="3"
+                  strokeWidth="2.8"
                   strokeLinecap="round"
-                  strokeDasharray={69}
-                  strokeDashoffset={
-                    69 - (69 * (total ? progress.solvedIds.size / total : 0))
-                  }
+                  strokeDasharray={66}
+                  strokeDashoffset={66 - 66 * solvedSummary.ringRatio}
                   transform="rotate(-90 13 13)"
                 />
               </svg>
-              <span style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
-                <span style={{ fontSize: 13, fontWeight: 650, whiteSpace: 'nowrap' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)' }}>{progress.solvedIds.size}</span> of{' '}
-                  <span style={{ fontFamily: 'var(--font-mono)' }}>{total}</span> solved
+              <span style={{ display: 'grid', gap: 1 }}>
+                <span className="ac-tabular" style={{ fontSize: 13.5, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                  {solvedSummary.primaryLabel}
                 </span>
-                <span style={{ fontSize: 11.5, color: 'var(--text3)', whiteSpace: 'nowrap' }}>
-                  {total ? Math.round((progress.solvedIds.size / total) * 100) : 0}% complete
+                <span className="ac-tabular" style={{ fontSize: 11.5, color: 'var(--text3)', whiteSpace: 'nowrap' }}>
+                  {solvedSummary.secondaryLabel}
                 </span>
               </span>
             </div>
@@ -322,166 +418,90 @@ function ProblemsScreen() {
         }
       />
 
-      <section
-        aria-label="Problem catalog"
-        className="ac-data-frame"
-      >
-        <div
-          className="ac-toolbar ac-problem-toolbar"
-          style={{
-            gap: 10,
-          }}
-        >
-          <div
-            style={{
-              position: 'relative',
-              display: 'flex',
-              alignItems: 'center',
-              flex: 1,
-              minWidth: 180,
-              maxWidth: 300,
-            }}
-          >
-            <span style={{ position: 'absolute', left: 10, display: 'flex' }}>
-              <Icon.Search size={14} color="var(--text3)" />
-            </span>
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Search by title or slug…"
-              aria-label="Search problems by title or slug"
-              className="ac-input"
-              style={{
-                height: 34,
-                width: '100%',
-                boxSizing: 'border-box',
-                borderRadius: 8,
-                border: '1px solid var(--border)',
-                background: 'var(--surface2)',
-                padding: '0 10px 0 31px',
-                fontSize: 13,
-                color: 'var(--text)',
-              }}
-            />
-          </div>
-
-          <div
-            role="group"
-            aria-label="Filters"
-            style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}
-          >
-            <TrackFilter value={track} onChange={(value) => { setTrack(value); setPage(1); }} />
-            <select
-              value={difficulty}
-              onChange={(event) => {
-                setDifficulty(event.target.value as Difficulty | '');
-                setPage(1);
-              }}
-              aria-label="Filter by difficulty"
-              className="ac-select"
-              style={selectStyle()}
-            >
-              <option value="">Difficulty: All</option>
-              {DIFFICULTIES.map((d) => (
-                <option key={d} value={d}>
-                  {difficultyMeta(d).label}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
-              aria-label="Filter by status"
-              disabled={!user}
-              title={user ? undefined : 'Sign in to filter by your progress'}
-              className="ac-select"
-              style={selectStyle({ opacity: user ? 1 : 0.55 })}
-            >
-              <option value="all">Status: All</option>
-              <option value="solved">Solved</option>
-              <option value="attempted">Attempted</option>
-              <option value="unsolved">Unsolved</option>
-            </select>
-
-            <div className="ac-problem-tag-filter">
-              <input
-                type="search"
-                list="ac-problem-tag-options"
-                value={tagQuery}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  const selected = findTag(tags, value);
-                  setTagQuery(value);
-                  setTagSlug(selected?.slug ?? '');
-                  setPage(1);
-                }}
-                onBlur={() => {
-                  const selected = tags.find((tag) => tag.slug === tagSlug);
-                  if (selected) setTagQuery(tagLabel(selected));
-                  else if (tagQuery.trim()) setTagQuery('');
-                }}
-                placeholder="Topic or company"
-                aria-label="Search and filter by tag"
-                className="ac-input"
-              />
-              <datalist id="ac-problem-tag-options">
-                {tags.map((tag) => <option key={tag.id} value={tagLabel(tag)}>{tag.slug}</option>)}
-              </datalist>
-            </div>
-
-            <select
-              value={sort}
-              onChange={(event) => setSort(event.target.value as SortOption)}
-              aria-label="Sort problems"
-              className="ac-select"
-              style={selectStyle()}
-            >
-              <option value="default">Sort: Default</option>
-              <option value="title-asc">Title A–Z</option>
-              <option value="difficulty-asc">Difficulty ↑</option>
-              <option value="difficulty-desc">Difficulty ↓</option>
-              <option value="newest">Newest</option>
-            </select>
-
-            {filtersActive && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="ac-hover-accent-soft2"
-                style={{
-                  height: 34,
-                  padding: '0 12px',
-                  border: 'none',
-                  borderRadius: 8,
-                  background: 'var(--accent-soft)',
-                  color: 'var(--accent-fg)',
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
+      <section aria-label="Problem catalog" className="ac-data-frame">
+        <FilterToolbar
+          flush
+          ariaLabel="Problem catalog filters"
+          trailing={
+            <>
+              {filtersActive && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="ac-button ac-button-ghost ac-button-sm"
+                >
+                  <Icon.Reset size={13} />
+                  Reset
+                </button>
+              )}
+              <span
+                aria-live="polite"
+                className="ac-tabular"
+                style={{ fontSize: 12, color: 'var(--text3)', whiteSpace: 'nowrap' }}
               >
-                Clear filters
-              </button>
-            )}
-          </div>
-
-          <span
-            aria-live="polite"
-            style={{
-              marginLeft: 'auto',
-              fontSize: 11.5,
-              color: 'var(--text3)',
-              fontFamily: 'var(--font-mono)',
+                {loading ? 'Loading…' : `${rows.length} shown · ${total} total`}
+              </span>
+            </>
+          }
+        >
+          <SearchInput
+            value={search}
+            onChange={(val) => {
+              setSearch(val);
+              setPage(1);
             }}
-          >
-            {loading ? 'loading…' : `${rows.length} shown · ${total} total`}
-          </span>
-        </div>
+            placeholder="Search title or slug…"
+            ariaLabel="Search problems by title or slug"
+            style={{ maxWidth: 260 }}
+          />
+          <TrackFilter
+            value={track}
+            onChange={(value) => {
+              setTrack(value);
+              setPage(1);
+            }}
+          />
+          <Select<Difficulty | ''>
+            value={difficulty}
+            options={DIFFICULTY_OPTIONS}
+            prefix="Difficulty"
+            ariaLabel="Filter by difficulty"
+            onChange={(val) => {
+              setDifficulty(val);
+              setPage(1);
+            }}
+            style={{ minWidth: 142 }}
+          />
+          <Select<StatusFilter>
+            value={statusFilter}
+            options={STATUS_OPTIONS}
+            prefix="Status"
+            ariaLabel="Filter by status"
+            disabled={!user}
+            onChange={setStatusFilter}
+            style={{ minWidth: 136 }}
+          />
+          <Select<string>
+            value={tagSlug}
+            options={tagOptions}
+            prefix="Topic"
+            ariaLabel="Search and filter by tag"
+            minMenuWidth={220}
+            onChange={(val) => {
+              setTagSlug(val);
+              setPage(1);
+            }}
+            style={{ minWidth: 164 }}
+          />
+          <Select<SortOption>
+            value={sort}
+            options={SORT_OPTIONS}
+            prefix="Sort"
+            ariaLabel="Sort problems"
+            onChange={setSort}
+            style={{ minWidth: 142 }}
+          />
+        </FilterToolbar>
 
         {loading && (
           <div role="status" aria-label="Loading problems" style={{ padding: '4px 0' }}>
@@ -493,21 +513,12 @@ function ProblemsScreen() {
                   alignItems: 'center',
                   gap: 14,
                   padding: '13px 18px',
-                  borderTop: '1px solid var(--border)',
+                  borderTop: i > 0 ? '1px solid var(--border)' : undefined,
                 }}
               >
-                <span
-                  className="ac-skeleton"
-                  style={{ width: 18, height: 18, borderRadius: '50%' }}
-                />
-                <span
-                  className="ac-skeleton"
-                  style={{ height: 12, borderRadius: 6, width: `${34 + ((i * 7) % 30)}%` }}
-                />
-                <span
-                  className="ac-skeleton"
-                  style={{ height: 12, borderRadius: 6, width: 70, marginLeft: 'auto' }}
-                />
+                <span className="ac-skeleton" style={{ width: 20, height: 20, borderRadius: '50%' }} />
+                <span className="ac-skeleton" style={{ height: 13, borderRadius: 6, width: `${32 + ((i * 9) % 28)}%` }} />
+                <span className="ac-skeleton" style={{ height: 13, borderRadius: 6, width: 76, marginLeft: 'auto' }} />
               </div>
             ))}
           </div>
@@ -524,23 +535,12 @@ function ProblemsScreen() {
         {!loading && !error && rows.length === 0 && (
           <EmptyState
             title="No problems match these filters"
-            description="Try a broader search or clear the filters."
+            description="Broaden your search query or reset the active filters."
             action={
               <button
                 type="button"
                 onClick={resetFilters}
-                className="ac-hover-accent"
-                style={{
-                  height: 36,
-                  padding: '0 16px',
-                  border: 'none',
-                  borderRadius: 8,
-                  background: 'var(--accent)',
-                  color: 'var(--accent-ink)',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
+                className="ac-button ac-button-primary"
               >
                 Reset filters
               </button>
@@ -550,7 +550,7 @@ function ProblemsScreen() {
 
         {!loading && !error && rows.length > 0 && !isCompact && (
           <div style={{ overflowX: 'auto' }}>
-            <div aria-label="Problems" style={{ minWidth: 900, animation: 'acFadeUp .25s ease' }}>
+            <div aria-label="Problems" style={{ minWidth: 880 }}>
               <div
                 aria-hidden="true"
                 className="ac-table-head"
@@ -560,24 +560,22 @@ function ProblemsScreen() {
                   gap: 10,
                   alignItems: 'center',
                   padding: '9px 18px',
+                  background: 'var(--surface-soft)',
                 }}
               >
-                <span />
+                <span>Status</span>
                 <span>ID</span>
                 <span>Title</span>
-                <span>Tags</span>
+                <span>Topics</span>
                 <span>Difficulty</span>
-                <span style={{ textAlign: 'center' }}>
-                  Time limit
-                </span>
-                <span style={{ textAlign: 'center' }}>
-                  Memory
-                </span>
+                <span style={{ textAlign: 'center' }}>Time</span>
+                <span style={{ textAlign: 'center' }}>Memory</span>
               </div>
 
               {rows.map((problem) => {
                 const status = statusOf(problem);
                 const diff = difficultyMeta(problem.difficulty);
+                const isBeyondLocked = problem.track === 'beyond-leetcode' && !fullAccess;
                 return (
                   <Link
                     key={problem.id}
@@ -591,67 +589,73 @@ function ProblemsScreen() {
                       gap: 10,
                       alignItems: 'center',
                       width: '100%',
-                      boxSizing: 'border-box',
-                      padding: 'var(--rowpad) 18px',
-                      background: status === 'solved' ? 'var(--surface2)' : 'transparent',
-                      textAlign: 'left',
+                      padding: '10px 18px',
                       color: 'var(--text)',
                       textDecoration: 'none',
-                      transition: 'background .12s',
                     }}
                   >
                     <StatusChip status={status} />
                     <span
-                      style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--text3)' }}
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 12,
+                        color: 'var(--text3)',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
                     >
                       #{problem.id}
                     </span>
                     <span
-                      data-ptitle="1"
-                      title={problem.title}
                       style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 8,
                         minWidth: 0,
-                        fontSize: 13.5,
-                        fontWeight: 550,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        transition: 'color .12s',
                       }}
                     >
-                      {problem.track === 'beyond-leetcode' && !fullAccess ? 'Premium · ' : ''}{problem.title}
+                      <span
+                        data-ptitle="1"
+                        title={problem.title}
+                        style={{
+                          fontSize: 13.5,
+                          fontWeight: 600,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          transition: 'color .12s',
+                        }}
+                      >
+                        {problem.title}
+                      </span>
+                      {problem.track === 'beyond-leetcode' && (
+                        <StatusBadge
+                          label={isBeyondLocked ? 'Premium' : 'Beyond'}
+                          tone={isBeyondLocked ? 'premium' : 'info'}
+                          icon={isBeyondLocked ? <Icon.Lock size={11} /> : undefined}
+                        />
+                      )}
                     </span>
                     <ProblemTags tags={problem.tags} limit={DESKTOP_TAG_LIMIT} />
-                    <span
-                      style={{
-                        minWidth: 0,
-                        fontSize: 11.5,
-                        fontWeight: 600,
-                        color: diff.color,
-                        background: diff.bg,
-                        borderRadius: 6,
-                        padding: '2px 8px',
-                        justifySelf: 'start',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {diff.label}
+                    <span>
+                      <DifficultyBadge label={diff.label} color={diff.color} bg={diff.bg} />
                     </span>
-                    <span
-                      style={{
-                        color: 'var(--text2)',
-                        justifySelf: 'center',
-                      }}
-                    >
-                      <LimitValue value={problem.track === 'beyond-leetcode' ? '—' : formatTimeLimit(problem.time_limit)} />
+                    <span style={{ color: 'var(--text2)', justifySelf: 'center' }}>
+                      <LimitValue
+                        value={
+                          problem.track === 'beyond-leetcode'
+                            ? '—'
+                            : formatTimeLimit(problem.time_limit)
+                        }
+                      />
                     </span>
-                    <span
-                      style={{
-                        color: 'var(--text3)',
-                        justifySelf: 'center',
-                      }}
-                    >
-                      <LimitValue value={problem.track === 'beyond-leetcode' ? '—' : formatMemoryLimit(problem.memory_limit)} />
+                    <span style={{ color: 'var(--text3)', justifySelf: 'center' }}>
+                      <LimitValue
+                        value={
+                          problem.track === 'beyond-leetcode'
+                            ? '—'
+                            : formatMemoryLimit(problem.memory_limit)
+                        }
+                      />
                     </span>
                   </Link>
                 );
@@ -664,6 +668,7 @@ function ProblemsScreen() {
           <div aria-label="Problems" style={{ display: 'flex', flexDirection: 'column' }}>
             {rows.map((problem) => {
               const diff = difficultyMeta(problem.difficulty);
+              const isBeyondLocked = problem.track === 'beyond-leetcode' && !fullAccess;
               return (
                 <Link
                   key={problem.id}
@@ -686,11 +691,32 @@ function ProblemsScreen() {
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span
-                      data-ptitle="1"
-                      title={problem.title}
-                      style={{ display: 'block', fontSize: 13.5, fontWeight: 550, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        minWidth: 0,
+                      }}
                     >
-                      {problem.track === 'beyond-leetcode' && !fullAccess ? 'Premium · ' : ''}{problem.title}
+                      <span
+                        data-ptitle="1"
+                        title={problem.title}
+                        style={{
+                          fontSize: 13.5,
+                          fontWeight: 600,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {problem.title}
+                      </span>
+                      {problem.track === 'beyond-leetcode' && (
+                        <StatusBadge
+                          label={isBeyondLocked ? 'Premium' : 'Beyond'}
+                          tone={isBeyondLocked ? 'premium' : 'info'}
+                        />
+                      )}
                     </span>
                     <span
                       style={{
@@ -700,25 +726,33 @@ function ProblemsScreen() {
                         marginTop: 5,
                       }}
                     >
+                      <DifficultyBadge label={diff.label} color={diff.color} bg={diff.bg} small />
                       <span
                         style={{
+                          fontFamily: 'var(--font-mono)',
                           fontSize: 11,
-                          fontWeight: 600,
-                          color: diff.color,
-                          background: diff.bg,
-                          borderRadius: 5,
-                          padding: '1px 7px',
+                          color: 'var(--text3)',
                         }}
                       >
-                        {diff.label}
-                      </span>
-                      <span
-                        style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--text3)' }}
-                      >
-                        #{problem.id} · <LimitValue value={problem.track === 'beyond-leetcode' ? '—' : formatTimeLimit(problem.time_limit)} /> · <LimitValue value={problem.track === 'beyond-leetcode' ? '—' : formatMemoryLimit(problem.memory_limit)} />
+                        #{problem.id} ·{' '}
+                        <LimitValue
+                          value={
+                            problem.track === 'beyond-leetcode'
+                              ? '—'
+                              : formatTimeLimit(problem.time_limit)
+                          }
+                        />{' '}
+                        ·{' '}
+                        <LimitValue
+                          value={
+                            problem.track === 'beyond-leetcode'
+                              ? '—'
+                              : formatMemoryLimit(problem.memory_limit)
+                          }
+                        />
                       </span>
                     </span>
-                    <span style={{ display: 'block', marginTop: 5 }}>
+                    <span style={{ display: 'block', marginTop: 6 }}>
                       <ProblemTags tags={problem.tags} limit={COMPACT_TAG_LIMIT} />
                     </span>
                   </span>
@@ -729,58 +763,14 @@ function ProblemsScreen() {
         )}
 
         {!error && (
-          <div
-            className="ac-pagination"
-          >
-            <span className="ac-pagination-meta">
-              Page {page} of {totalPages}
-              {user && problems.length > 0 ? ` · ${solvedHere} solved on this page` : ''}
-            </span>
-            <div className="ac-pagination-actions">
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
-                aria-label="Previous page"
-                className="ac-hover-surface2"
-                style={{
-                  height: 32,
-                  padding: '0 12px',
-                  border: '1px solid var(--border)',
-                  borderRadius: 8,
-                  background: 'var(--surface)',
-                  color: 'var(--text2)',
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  cursor: page <= 1 ? 'not-allowed' : 'pointer',
-                  opacity: page <= 1 ? 0.45 : 1,
-                }}
-              >
-                ← Prev
-              </button>
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page >= totalPages}
-                aria-label="Next page"
-                className="ac-hover-surface2"
-                style={{
-                  height: 32,
-                  padding: '0 12px',
-                  border: '1px solid var(--border)',
-                  borderRadius: 8,
-                  background: 'var(--surface)',
-                  color: 'var(--text2)',
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  cursor: page >= totalPages ? 'not-allowed' : 'pointer',
-                  opacity: page >= totalPages ? 0.45 : 1,
-                }}
-              >
-                Next →
-              </button>
-            </div>
-          </div>
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={total}
+            pageSize={PAGE_SIZE}
+            itemLabel="problems"
+            onPageChange={setPage}
+          />
         )}
       </section>
     </AppShell>

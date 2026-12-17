@@ -145,10 +145,10 @@ function QuizForm({
             }}
           >
             <legend>Quiz content</legend>
-            <label>
+            <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: 'var(--text2)' }}>
               Track
-              <select ref={trackField} className="ac-input" name="track" defaultValue="dsa">
-                <option value="dsa">DSA</option>
+              <select ref={trackField} className="ac-select" name="track" defaultValue="dsa" style={{ width: '100%' }}>
+                <option value="dsa">Algorithms & DSA</option>
                 <option value="beyond-leetcode">Beyond LeetCode (Premium)</option>
               </select>
             </label>
@@ -175,14 +175,17 @@ function QuizForm({
                 />
               </label>
             ))}
-            <div>
-              <label htmlFor="quiz-correct-answer">Correct answer</label>{' '}
+            <div style={{ display: 'grid', gap: 6 }}>
+              <label htmlFor="quiz-correct-answer" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text2)' }}>
+                Correct answer
+              </label>
               <select
                 id="quiz-correct-answer"
-                className="ac-input"
+                className="ac-select"
                 name="correct"
                 required
                 defaultValue=""
+                style={{ width: '100%' }}
               >
                 <option value="" disabled>
                   Choose an answer

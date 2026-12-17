@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { Select } from '@/components/primitives';
 import { Connections } from '@/components/profile/Connections';
 import { useAuth } from '@/components/AuthProvider';
 import { learningApi, type ProfileBreakdown } from '@/features/learning/api';
@@ -149,28 +150,17 @@ export default function ProfilePage() {
 
         {activity && profileStats && !statsError && (
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <label
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                color: 'var(--text2)',
-                fontSize: 13,
-                fontWeight: 560,
-              }}
-            >
-              Activity calendar{' '}
-              <select
-                aria-label="Activity calendar"
-                className="ac-select"
-                style={{ padding: '0 10px' }}
-                value={showAttempts ? 'attempts' : 'learning'}
-                onChange={(event) => setShowAttempts(event.target.value === 'attempts')}
-              >
-                <option value="learning">Learning activity</option>
-                <option value="attempts">Submission attempts</option>
-              </select>
-            </label>
+            <Select
+              prefix="Activity calendar"
+              ariaLabel="Activity calendar"
+              value={showAttempts ? 'attempts' : 'learning'}
+              minMenuWidth={200}
+              options={[
+                { value: 'learning', label: 'Learning activity' },
+                { value: 'attempts', label: 'Submission attempts' },
+              ]}
+              onChange={(next) => setShowAttempts(next === 'attempts')}
+            />
           </div>
         )}
         <div className="ac-profile-dashboard-grid">

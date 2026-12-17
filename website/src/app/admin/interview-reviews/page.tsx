@@ -2,12 +2,15 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '@/components/AuthProvider';
+import { AdminIcon } from '@/components/admin/AdminIcons';
 import {
   AdminForbiddenState,
   AdminLoadingState,
   AdminPageHeader,
 } from '@/components/admin/AdminStates';
 import { roleAtLeast } from '@/components/admin/roles';
+import { MetricCard } from '@/components/primitives';
+import { EmptyState, ErrorState } from '@/components/ui';
 import { ApiError, apiRequest, CredentialScopeInvalidation } from '@/lib/api';
 import { QuizReviewPanel } from '@/features/quizzes/moderation/QuizReviewPanel';
 import { decodeInterviewPage } from '@/features/quizzes/moderation/reads';
@@ -43,6 +46,7 @@ function Queue({
   } | null>(null);
   const [denied, setDenied] = useState<object | null>(null);
   const forbidden = denied === token;
+
   useEffect(() => {
     if (forbidden) return;
     const invalidation = new CredentialScopeInvalidation();
@@ -62,50 +66,94 @@ function Queue({
       });
     return () => invalidation.invalidate();
   }, [credentials, token, request, forbidden]);
+
   if (forbidden) return <AdminForbiddenState />;
   if (result?.token !== token || result.request !== request) return <AdminLoadingState />;
   const { page } = result;
+  const unclaimed = page?.items.filter((i) => i.canClaim).length ?? 0;
+  const mine = page?.items.filter((i) => i.canDecide).length ?? 0;
+
   return (
-    <div style={{ display: 'grid', gap: 14 }}>
+    <div style={{ display: 'grid', gap: 16 }}>
       <AdminPageHeader
+        eyebrow="Moderation Workbench"
         title="Interview reviews"
-        description="Moderate verified coding reference submissions before catalog publication."
+        description="Moderate reference-verified interview and Beyond LeetCode proposals prior to catalog publication."
+        icon={<AdminIcon.Interview size={19} />}
         actions={
           <button
             type="button"
             className="ac-button ac-button-secondary ac-button-sm"
+            style={{ gap: 6, minHeight: 36 }}
             onClick={() => setRequest({ after: '' })}
           >
-            Refresh queue
+            <AdminIcon.Refresh size={14} /> Refresh queue
           </button>
         }
       />
-      {!page ? (
-        <p role="alert" style={{ color: 'var(--error)', fontSize: 13.5, fontWeight: 600 }}>
-          Review queue unavailable.
-        </p>
-      ) : !page.items.length ? (
-        <p style={{ color: 'var(--text2)', fontSize: 13.5 }}>
-          No verified exercises awaiting review.
-        </p>
-      ) : (
-        page.items.map((review) => (
-          <QuizReviewPanel
-            key={review.reviewId}
-            review={review}
-            onDenied={() => setDenied(token)}
-            onCommitted={() => setRequest({ ...request })}
+
+      {page && (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
+            gap: 12,
+          }}
+        >
+          <MetricCard
+            label="Loaded proposals"
+            value={page.items.length}
+            sub={page.next ? 'More pages available' : 'Current cursor view'}
+            accent="neutral"
+            icon={<AdminIcon.Interview size={16} />}
           />
-        ))
+          <MetricCard
+            label="Unclaimed"
+            value={unclaimed}
+            sub="Verified reference ready"
+            accent="info"
+          />
+          <MetricCard
+            label="Claimed by you"
+            value={mine}
+            sub="Awaiting final decision"
+            accent="brand"
+          />
+        </div>
       )}
+
+      {!page ? (
+        <ErrorState
+          title="Review queue unavailable"
+          detail="Could not retrieve verified interview proposals."
+          onRetry={() => setRequest({ ...request })}
+        />
+      ) : !page.items.length ? (
+        <EmptyState
+          title="No verified exercises awaiting review"
+          description="Reference-verified contributor submissions will appear here automatically."
+        />
+      ) : (
+        <div style={{ display: 'grid', gap: 14 }}>
+          {page.items.map((review) => (
+            <QuizReviewPanel
+              key={review.reviewId}
+              review={review}
+              onDenied={() => setDenied(token)}
+              onCommitted={() => setRequest({ ...request })}
+            />
+          ))}
+        </div>
+      )}
+
       {page?.next && (
-        <div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button
             className="ac-button ac-button-secondary ac-button-sm"
             type="button"
             onClick={() => setRequest({ after: page.next })}
           >
-            Next page
+            Next page →
           </button>
         </div>
       )}

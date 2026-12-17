@@ -1,5 +1,11 @@
 import { apiRequest } from '@/lib/api';
-import { isContestId, parseAdminContest, parseContestInteger } from '../api';
+import {
+  isContestId,
+  parseAdminContest,
+  parseAdminContestPage,
+  parseContestInteger,
+} from '../api';
+import type { ContestPage } from '../types';
 
 export interface CreateContest {
   contest_id: string;
@@ -62,6 +68,15 @@ function path(id: string): string {
 }
 
 export const adminContestApi = {
+  async list(page: number, options: MutationOptions): Promise<ContestPage> {
+    return parseAdminContestPage(
+      await apiRequest<unknown>('/api/v1/admin/contests', {
+        query: { page, page_size: 20 },
+        ...options,
+      }),
+      page,
+    );
+  },
   async create(body: CreateContest, options: MutationOptions) {
     path(body.contest_id);
     return parseAdminContest(

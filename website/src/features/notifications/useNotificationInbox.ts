@@ -37,7 +37,11 @@ export interface NotificationInboxController {
   loadPage: (page: number, append?: boolean) => Promise<void>;
   refresh: () => Promise<void>;
   markRead: (notificationId: string) => Promise<void>;
+  markAllRead?: () => Promise<void>;
 }
+
+const MARK_ALL_CONCURRENCY = 4;
+const MARK_ALL_MAX_PAGES = 20;
 
 function initialState(scopeKey: object | null): NotificationInboxState {
   return {
@@ -52,6 +56,8 @@ function initialState(scopeKey: object | null): NotificationInboxState {
     watermarkVersion: null,
     snapshotVersion: null,
     pendingReadIds: {},
+    markAllPending: false,
+    markAllNotice: null,
     error: null,
     conflictError: null,
   };
@@ -84,6 +90,15 @@ function compareUtcTimestamps(a: string, b: string): number {
   if (wholeOrder !== 0) return wholeOrder;
   const fractionLength = Math.max(aFraction.length, bFraction.length);
   return aFraction.padEnd(fractionLength, '0').localeCompare(bFraction.padEnd(fractionLength, '0'));
+}
+
+function isAfterSnapshotBoundary(
+  item: Pick<Notification, 'created_at' | 'id'>,
+  boundary: { createdAt: string; id: string },
+): boolean {
+  const dateOrder = compareUtcTimestamps(item.created_at, boundary.createdAt);
+  if (dateOrder !== 0) return dateOrder > 0;
+  return item.id.localeCompare(boundary.id) > 0;
 }
 
 function deduplicateItems(items: readonly Notification[]): Notification[] {
@@ -132,6 +147,7 @@ export function useNotificationInbox({
   const invalidationVersion = useRef<NotificationVersion | null>(null);
   const invalidationRetryCount = useRef(0);
   const invalidationRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const markAllResumeRef = useRef<{ scopeKey: object; nextPage: number } | null>(null);
   const loadPageRef = useRef<
     (
       page: number,
@@ -545,9 +561,237 @@ export function useNotificationInbox({
     [applyReadState, commit, credentialSource, scopeKey],
   );
 
+  const markAllRead = useCallback(async () => {
+    if (
+      !scopeKey ||
+      !credentialSource.isCurrent(scopeKey) ||
+      stateRef.current.scopeKey !== scopeKey ||
+      stateRef.current.markAllPending
+    )
+      return;
+
+    const controller = new AbortController();
+    const invalidation = new CredentialScopeInvalidation();
+    activeInvalidations.current.add(invalidation);
+    mountedControllers.current.add(controller);
+    const capturedKey = scopeKey;
+    const isScopeValid = () =>
+      !invalidation.signal.aborted &&
+      !controller.signal.aborted &&
+      mounted.current &&
+      currentScopeKey.current === capturedKey &&
+      credentialSource.isCurrent(capturedKey);
+
+    commit((current) =>
+      current.scopeKey === capturedKey
+        ? { ...current, markAllPending: true, markAllNotice: null, error: null }
+        : current,
+    );
+
+    try {
+      const batchLimit = Math.max(stateRef.current.limit || 20, 20);
+      const firstPage = await apiRef.current.listMyNotifications(
+        { page: 1, limit: batchLimit },
+        controller.signal,
+        invalidation,
+      );
+      if (!isScopeValid()) return;
+
+      const targetUnread = firstPage.unread_count;
+      if (targetUnread <= 0) {
+        markAllResumeRef.current = null;
+        await loadPageRef.current(1, false, false, firstPage.version);
+        return;
+      }
+
+      // Establish a deterministic (created_at, id) snapshot boundary matching
+      // ORDER BY created_at DESC, id DESC so newly arriving SSE items during
+      // pagination are never consumed in an unbounded loop.
+      const sortedFirst = sortPageItems(firstPage.items);
+      const boundary = sortedFirst[0]
+        ? { createdAt: sortedFirst[0].created_at, id: sortedFirst[0].id }
+        : null;
+      const unreadIds: string[] = [];
+      const seen = new Set<string>();
+
+      const collectFrom = (items: readonly Notification[]) => {
+        for (const item of items) {
+          if (seen.has(item.id)) continue;
+          seen.add(item.id);
+          if (item.read_at !== null) continue;
+          if (boundary && isAfterSnapshotBoundary(item, boundary)) {
+            continue;
+          }
+          unreadIds.push(item.id);
+        }
+      };
+
+      collectFrom(firstPage.items);
+      const resumeState =
+        markAllResumeRef.current?.scopeKey === capturedKey ? markAllResumeRef.current : null;
+      const startPage =
+        resumeState && resumeState.nextPage >= 2 && resumeState.nextPage <= firstPage.total_pages
+          ? resumeState.nextPage
+          : 2;
+      // Total page reads per invocation is capped at MARK_ALL_MAX_PAGES (1 for page 1 + up to 19 continuation pages).
+      const endPage = Math.min(
+        firstPage.total_pages,
+        startPage + MARK_ALL_MAX_PAGES - 2,
+      );
+      let lastScannedPage = 1;
+      for (let p = startPage; p <= endPage && unreadIds.length < targetUnread; p += 1) {
+        if (!isScopeValid()) return;
+        const nextPage = await apiRef.current.listMyNotifications(
+          { page: p, limit: batchLimit },
+          controller.signal,
+          invalidation,
+        );
+        if (!isScopeValid()) return;
+        lastScannedPage = p;
+        collectFrom(nextPage.items);
+      }
+
+      const scanReachedCapWithMorePages =
+        unreadIds.length < targetUnread && endPage < firstPage.total_pages;
+      if (scanReachedCapWithMorePages) {
+        markAllResumeRef.current = { scopeKey: capturedKey, nextPage: endPage + 1 };
+      } else {
+        markAllResumeRef.current = null;
+      }
+
+      if (unreadIds.length === 0) {
+        await loadPageRef.current(1, false, false, firstPage.version);
+        if (!isScopeValid()) return;
+        if (scanReachedCapWithMorePages) {
+          commit((current) =>
+            current.scopeKey === capturedKey
+              ? {
+                  ...current,
+                  markAllNotice: `Scanned through page ${lastScannedPage} of ${firstPage.total_pages}; older unread notifications remain. Select Mark all as read again to continue.`,
+                }
+              : current,
+          );
+        }
+        return;
+      }
+
+      let cursor = 0;
+      let failedCount = 0;
+      let fatalAuthError: NotificationError | null = null;
+
+      const worker = async () => {
+        while (cursor < unreadIds.length && isScopeValid() && !fatalAuthError) {
+          const id = unreadIds[cursor];
+          cursor += 1;
+          if (!id) break;
+          commit((current) =>
+            current.scopeKey === capturedKey
+              ? { ...current, pendingReadIds: { ...current.pendingReadIds, [id]: true } }
+              : current,
+          );
+          try {
+            const result = await apiRef.current.markMyNotificationRead(
+              id,
+              controller.signal,
+              invalidation,
+            );
+            if (!isScopeValid()) return;
+            commit((current) => {
+              if (current.scopeKey !== capturedKey) return current;
+              const next = applyReadState(current, result);
+              return { ...next, pendingReadIds: omitPending(next.pendingReadIds, id) };
+            });
+          } catch (err) {
+            if (!isScopeValid()) return;
+            commit((current) =>
+              current.scopeKey === capturedKey
+                ? { ...current, pendingReadIds: omitPending(current.pendingReadIds, id) }
+                : current,
+            );
+            if (!isAbortError(err) && !(err instanceof StaleNotificationScopeError)) {
+              const classified = toInboxError(err);
+              if (classified.kind === 'unauthorized' || classified.kind === 'forbidden') {
+                fatalAuthError = classified;
+                return;
+              }
+              failedCount += 1;
+            }
+          }
+        }
+      };
+
+      const workerCount = Math.min(MARK_ALL_CONCURRENCY, unreadIds.length);
+      await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+      if (!isScopeValid()) return;
+      if (fatalAuthError) {
+        const authErr = fatalAuthError;
+        commit((current) =>
+          current.scopeKey === capturedKey
+            ? { ...current, markAllPending: false, error: authErr }
+            : current,
+        );
+        return;
+      }
+
+      await loadPageRef.current(1, false, false, stateRef.current.watermarkVersion);
+      if (!isScopeValid()) return;
+
+      if (failedCount > 0) {
+        if (startPage >= 2 && startPage <= firstPage.total_pages) {
+          markAllResumeRef.current = { scopeKey: capturedKey, nextPage: startPage };
+        }
+        commit((current) =>
+          current.scopeKey === capturedKey
+            ? {
+                ...current,
+                markAllNotice: `${failedCount} notification${failedCount === 1 ? '' : 's'} could not be marked as read. Try again.`,
+              }
+            : current,
+        );
+      } else if (scanReachedCapWithMorePages && (stateRef.current.unreadCount ?? 0) > 0) {
+        commit((current) =>
+          current.scopeKey === capturedKey
+            ? {
+                ...current,
+                markAllNotice: `Marked ${unreadIds.length} notification${unreadIds.length === 1 ? '' : 's'} read through page ${lastScannedPage} of ${firstPage.total_pages}. Select Mark all as read again to continue.`,
+              }
+            : current,
+        );
+      }
+    } catch (error) {
+      if (
+        !isAbortError(error) &&
+        !(error instanceof StaleNotificationScopeError) &&
+        isScopeValid()
+      ) {
+        const detail = toInboxError(error);
+        commit((current) =>
+          current.scopeKey === capturedKey
+            ? { ...current, markAllPending: false, error: detail }
+            : current,
+        );
+      }
+    } finally {
+      activeInvalidations.current.delete(invalidation);
+      mountedControllers.current.delete(controller);
+      if (
+        mounted.current &&
+        !invalidation.signal.aborted &&
+        !controller.signal.aborted &&
+        currentScopeKey.current === capturedKey
+      ) {
+        commit((current) =>
+          current.scopeKey === capturedKey ? { ...current, markAllPending: false } : current,
+        );
+      }
+    }
+  }, [applyReadState, commit, credentialSource, scopeKey]);
+
   useEffect(() => {
     mounted.current = true;
     currentScopeKey.current = scopeKey;
+    markAllResumeRef.current = null;
     pageGeneration.current++;
     invalidationVersion.current = null;
     invalidationRetryCount.current = 0;
@@ -699,6 +943,7 @@ export function useNotificationInbox({
     loadPage: (page, append = false) => loadPage(page, append),
     refresh,
     markRead,
+    markAllRead,
   };
 }
 

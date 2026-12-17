@@ -6,10 +6,12 @@ import { AppShell, PageHeading } from '@/components/AppShell';
 import { useAuth } from '@/components/AuthProvider';
 import { useTheme, type ThemePreference } from '@/components/ThemeProvider';
 import { useToast } from '@/components/ToastProvider';
-import { Card, Spinner } from '@/components/ui';
-import { API_BASE_URL, ApiError, NetworkError, SessionCoordinationError, authApi, userApi } from '@/lib/api';
-import { avatarUrl, initials } from '@/lib/format';
+import { Avatar, Card, Spinner } from '@/components/ui';
+import { ApiError, NetworkError, SessionCoordinationError, authApi, userApi } from '@/lib/api';
 import type { UpdateProfileRequest } from '@/lib/types';
+
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
 interface Fields {
   full_name: string;
@@ -44,6 +46,7 @@ export default function SettingsPage() {
   const [saved, setSaved] = useState<Fields>(EMPTY);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [avatarError, setAvatarError] = useState('');
 
   const [pwOpen, setPwOpen] = useState(false);
   const [pwFields, setPwFields] = useState({ current: '', next: '', confirm: '' });
@@ -106,15 +109,36 @@ export default function SettingsPage() {
     event.target.value = '';
     if (!file) return;
 
+    setAvatarError('');
+    if (file.size <= 0) {
+      const msg = 'Avatar file must not be empty.';
+      setAvatarError(msg);
+      showToast(msg, 'error');
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      const msg = 'Avatar file size must not exceed 2 MB.';
+      setAvatarError(msg);
+      showToast(msg, 'error');
+      return;
+    }
+    if (file.type && !ALLOWED_AVATAR_TYPES.has(file.type.toLowerCase())) {
+      const msg = 'Avatar must be a PNG, JPEG, or WebP image.';
+      setAvatarError(msg);
+      showToast(msg, 'error');
+      return;
+    }
+
     setUploading(true);
     try {
-      await userApi.uploadAvatar(file);
+      const uploaded = await userApi.uploadAvatar(file);
       const me = await userApi.me();
-      setUser(me);
+      setUser(uploaded?.avatarUrl ? { ...me, avatar_url: me.avatar_url || uploaded.avatarUrl } : me);
       showToast('Avatar updated', 'success');
     } catch (err) {
-      if (err instanceof ApiError) showToast(err.message || 'Upload failed', 'error');
-      else showToast('Upload failed', 'error');
+      const msg = err instanceof ApiError ? err.message || 'Upload failed' : 'Upload failed';
+      setAvatarError(msg);
+      showToast(msg, 'error');
     } finally {
       setUploading(false);
     }
@@ -157,7 +181,6 @@ export default function SettingsPage() {
   };
 
   if (!user) return null;
-  const avatar = avatarUrl(user.avatar_url, API_BASE_URL);
 
   return (
     <AppShell maxWidth={900}>
@@ -192,45 +215,19 @@ export default function SettingsPage() {
           <p style={{ margin: '4px 0 0', color: 'var(--text3)', fontSize: 12.5 }}>Optional fields are hidden when left blank.</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-          {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={avatar}
-              alt="Current avatar"
-              width={64}
-              height={64}
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: '50%',
-                objectFit: 'cover',
-                border: '2px solid var(--accent-soft2)',
-              }}
-            />
-          ) : (
-            <span
-              aria-hidden="true"
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: '50%',
-                background: 'var(--accent-soft)',
-                border: '2px solid var(--accent-soft2)',
-                color: 'var(--accent-fg)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 20,
-                fontWeight: 650,
-              }}
-            >
-              {initials(user.full_name || user.username)}
-            </span>
-          )}
+          <Avatar
+            src={user.avatar_url}
+            name={user.full_name}
+            username={user.username}
+            size={64}
+            ring="accent"
+            alt={`${user.full_name || user.username} avatar`}
+          />
           <div>
             <input
               ref={fileRef}
               type="file"
+              aria-label="Upload avatar image"
               accept="image/png,image/jpeg,image/webp"
               onChange={onAvatar}
               style={{ display: 'none' }}
@@ -256,11 +253,16 @@ export default function SettingsPage() {
               }}
             >
               {uploading && <Spinner size={12} />}
-              Upload new avatar
+              {uploading ? 'Uploading…' : 'Upload new avatar'}
             </button>
             <p style={{ margin: '6px 0 0', fontSize: 11.5, color: 'var(--text3)' }}>
-              PNG, JPG or WebP. Choose a clear square image for the best result.
+              PNG, JPEG or WebP up to 2 MB. Square images render sharpest.
             </p>
+            {avatarError && (
+              <p role="alert" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--error)' }}>
+                {avatarError}
+              </p>
+            )}
           </div>
         </div>
 

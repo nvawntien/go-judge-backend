@@ -699,4 +699,220 @@ describe('notification inbox state and request lifecycle', () => {
     expect(readSignal?.aborted).toBe(true);
     await settle(read, undefined);
   });
+
+  it('marks unread items with bounded concurrency (<= 4) and respects deterministic (created_at, id) snapshot boundary', async () => {
+    const mk = (id: string, createdAt: string, readAt: string | null = null): Notification => ({
+      ...item(id, readAt),
+      created_at: createdAt,
+    });
+    const boundaryItem = mk('44444444-4444-4444-8444-444444444444', '2026-12-10T10:00:00.500Z');
+    const olderUnread = Array.from({ length: 5 }, (_, idx) =>
+      mk(`11111111-1111-4111-8111-11111111111${idx}`, `2026-12-10T09:59:0${idx}.000Z`),
+    );
+    // Arrives during page 2 pagination: one has a newer timestamp, one has the exact same timestamp
+    // as boundaryItem but a lexicographically greater UUID — both are strictly ahead of the snapshot
+    // in ORDER BY created_at DESC, id DESC and MUST NOT be marked read.
+    const newerByTimestamp = mk('00000000-0000-4000-8000-000000000001', '2026-12-10T10:00:01.000Z');
+    const newerByIdTieBreaker = mk(
+      '99999999-9999-4999-8999-999999999999',
+      '2026-12-10T10:00:00.500Z',
+    );
+    const page2Older = mk('22222222-2222-4222-8222-222222222222', '2026-12-10T09:50:00.000Z');
+
+    vi.mocked(api.listMyNotifications).mockImplementation(async (params) => {
+      const p = params?.page ?? 1;
+      if (p === 1) {
+        return page('10', [boundaryItem, ...olderUnread.slice(0, 3)], {
+          page: 1,
+          total: 40,
+          total_pages: 2,
+          unread_count: 7,
+        });
+      }
+      return page(
+        '11',
+        [newerByTimestamp, newerByIdTieBreaker, ...olderUnread.slice(3), page2Older],
+        {
+          page: 2,
+          total: 40,
+          total_pages: 2,
+          unread_count: 9,
+        },
+      );
+    });
+
+    let activeWorkers = 0;
+    let maxObservedConcurrency = 0;
+    let remainingServerUnread = 9;
+    let nextVersion = 12;
+    const markedIds: string[] = [];
+
+    vi.mocked(api.markMyNotificationRead).mockImplementation(async (id) => {
+      activeWorkers += 1;
+      maxObservedConcurrency = Math.max(maxObservedConcurrency, activeWorkers);
+      await Promise.resolve();
+      await Promise.resolve();
+      activeWorkers -= 1;
+      markedIds.push(id);
+      remainingServerUnread -= 1;
+      const ver = String(nextVersion++);
+      return readState(id, ver, remainingServerUnread);
+    });
+
+    await mount();
+    await flushEffects();
+    expect(latest.state.unreadCount).toBe(7);
+
+    // Final refresh after markAllRead returns authoritative remaining unread (the 2 newer items)
+    vi.mocked(api.listMyNotifications)
+      .mockResolvedValueOnce(
+        page('10', [boundaryItem, ...olderUnread.slice(0, 3)], {
+          page: 1,
+          total: 40,
+          total_pages: 2,
+          unread_count: 7,
+        }),
+      )
+      .mockResolvedValueOnce(
+        page('11', [newerByTimestamp, newerByIdTieBreaker, ...olderUnread.slice(3), page2Older], {
+          page: 2,
+          total: 40,
+          total_pages: 2,
+          unread_count: 9,
+        }),
+      )
+      .mockResolvedValueOnce(
+        page('20', [newerByTimestamp, newerByIdTieBreaker], {
+          page: 1,
+          total: 40,
+          total_pages: 2,
+          unread_count: 2,
+        }),
+      );
+
+    await act(async () => {
+      await latest.markAllRead!();
+    });
+
+    expect(maxObservedConcurrency).toBeLessThanOrEqual(4);
+    expect(maxObservedConcurrency).toBeGreaterThan(1);
+    expect(markedIds).toHaveLength(7);
+    expect(markedIds).not.toContain(newerByTimestamp.id);
+    expect(markedIds).not.toContain(newerByIdTieBreaker.id);
+    expect(latest.state.unreadCount).toBe(2);
+    expect(latest.state.markAllPending).toBe(false);
+  });
+
+  it('continues past page 20 on repeated markAllRead invocations and reports incomplete coverage honestly', async () => {
+    const oldestUnreadId = '77777777-7777-4777-8777-777777777777';
+    let oldestReadAt: string | null = null;
+
+    vi.mocked(api.listMyNotifications).mockImplementation(async (params) => {
+      const p = params?.page ?? 1;
+      const unread = oldestReadAt === null ? 1 : 0;
+      if (p <= 20) {
+        const readId = `${String(p).padStart(8, '0')}-1111-4111-8111-111111111111`;
+        return page(oldestReadAt ? '3' : '1', [item(readId, '2026-12-06T02:30:00Z')], {
+          page: p,
+          limit: 20,
+          total: 401,
+          total_pages: 21,
+          unread_count: unread,
+        });
+      }
+      return page(
+        oldestReadAt ? '3' : '1',
+        [
+          {
+            ...item(oldestUnreadId, oldestReadAt),
+            created_at: '2026-12-01T00:00:00Z',
+          },
+        ],
+        {
+          page: 21,
+          limit: 20,
+          total: 401,
+          total_pages: 21,
+          unread_count: unread,
+        },
+      );
+    });
+
+    vi.mocked(api.markMyNotificationRead).mockImplementation(async (id) => {
+      oldestReadAt = '2026-12-06T03:00:00Z';
+      return readState(id, '3', 0);
+    });
+
+    await mount();
+    await flushEffects();
+    expect(latest.state.unreadCount).toBe(1);
+
+    // Invocation 1: scans pages 1..20 (all read), hits 20-page cap, sets continuation cursor & notice
+    await act(async () => {
+      await latest.markAllRead!();
+    });
+    expect(api.markMyNotificationRead).not.toHaveBeenCalled();
+    expect(latest.state.unreadCount).toBe(1);
+    expect(latest.state.markAllNotice).toContain('Scanned through page 20 of 21');
+
+    // Invocation 2: resumes at page 21, discovers oldestUnreadId, marks it read, and reaches 0 unread
+    await act(async () => {
+      await latest.markAllRead!();
+    });
+    expect(api.markMyNotificationRead).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(api.markMyNotificationRead).mock.calls[0]?.[0]).toBe(oldestUnreadId);
+    expect(latest.state.unreadCount).toBe(0);
+    expect(latest.state.markAllNotice).toBeNull();
+  });
+
+  it('surfaces partial failures without optimistic zeroing and aborts on credential rotation', async () => {
+    const id1 = '11111111-1111-4111-8111-111111111111';
+    const id2 = '22222222-2222-4222-8222-222222222222';
+    vi.mocked(api.listMyNotifications).mockResolvedValue(
+      page('1', [item(id1), item(id2)], { unread_count: 2 }),
+    );
+    vi.mocked(api.markMyNotificationRead)
+      .mockResolvedValueOnce(readState(id1, '2', 1))
+      .mockRejectedValueOnce(
+        new NotificationApiError({ kind: 'unavailable', message: 'timeout', retryable: true }),
+      );
+
+    await mount();
+    await flushEffects();
+    vi.mocked(api.listMyNotifications)
+      .mockResolvedValueOnce(page('1', [item(id1), item(id2)], { unread_count: 2 }))
+      .mockResolvedValueOnce(
+        page('2', [item(id1, '2026-12-06T03:00:00Z'), item(id2)], { unread_count: 1 }),
+      );
+
+    await act(async () => {
+      await latest.markAllRead!();
+    });
+    expect(latest.state.unreadCount).toBe(1);
+    expect(latest.state.markAllNotice).toContain('1 notification could not be marked as read');
+
+    // Credential rotation while markAllRead is in flight aborts active workers and leaves scopeB clean
+    const gate = deferred<ReadState>();
+    vi.mocked(api.listMyNotifications).mockResolvedValue(
+      page('5', [item(id2)], { unread_count: 1 }),
+    );
+    vi.mocked(api.markMyNotificationRead).mockImplementationOnce((_id, signal, invalidation) => {
+      const abort = () => gate.reject(new DOMException('aborted', 'AbortError'));
+      signal?.addEventListener('abort', abort);
+      invalidation?.signal.addEventListener('abort', abort);
+      return gate.promise;
+    });
+
+    let inflight!: Promise<void>;
+    await act(async () => {
+      inflight = latest.markAllRead!();
+    });
+    await act(async () => {
+      credentialSource.replace(scopeB);
+    });
+    await settle(inflight, undefined);
+    expect(latest.state.scopeKey).toBe(scopeB);
+    expect(latest.state.markAllPending).toBe(false);
+    expect(latest.state.markAllNotice).toBeNull();
+  });
 });

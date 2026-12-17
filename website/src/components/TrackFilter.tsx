@@ -1,20 +1,27 @@
 'use client';
 
+import type { CSSProperties } from 'react';
+import { TrackSelect } from '@/components/primitives';
 import type { ContentTrack } from '@/lib/types';
 
-export function TrackFilter({ value, onChange }: {
+export function TrackFilter({
+  value,
+  onChange,
+  ariaLabel = 'Filter by track',
+  style,
+}: {
   value: ContentTrack | '';
   onChange: (value: ContentTrack | '') => void;
+  ariaLabel?: string;
+  style?: CSSProperties;
 }) {
   return (
-    <label style={{ display: 'grid', gap: 6, fontSize: 12 }}>
-      Track
-      <select aria-label="Filter by track" value={value}
-        onChange={(event) => onChange(event.target.value as ContentTrack | '')}>
-        <option value="">All available tracks</option>
-        <option value="dsa">DSA</option>
-        <option value="beyond-leetcode">Beyond LeetCode</option>
-      </select>
-    </label>
+    <TrackSelect<ContentTrack | ''>
+      value={value}
+      onChange={onChange}
+      ariaLabel={ariaLabel}
+      prefix="Track"
+      style={{ minWidth: 192, ...style }}
+    />
   );
 }

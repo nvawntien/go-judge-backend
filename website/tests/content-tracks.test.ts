@@ -13,7 +13,10 @@ vi.mock('@/components/AuthProvider', () => ({
     notificationCredentials: { subscribe: () => () => {}, capture: () => null },
   }),
 }));
-vi.mock('next/navigation', () => ({ useParams: () => ({ id: '42' }) }));
+vi.mock('next/navigation', () => ({
+  useParams: () => ({ id: '42' }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}));
 vi.mock('next/link', () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) =>
     createElement('a', { href }, children),
@@ -62,9 +65,17 @@ for (const hidden of [true, false]) {
     const row = mounted.container.querySelector('tbody tr');
     expect(row).not.toBeNull();
     expect(row?.querySelector('a')?.getAttribute('href')).toBe('/admin/problems/42');
-    expect(row?.textContent).toContain(hidden ? 'Publish' : 'Hide');
-    expect(row?.textContent).toContain('Delete');
     expect(row?.querySelector('a[href^="/problems/"]')).toBeNull();
+    const menuTrigger = row?.querySelector<HTMLButtonElement>(
+      'button[aria-label="Actions for Synthetic fixture"]',
+    );
+    expect(menuTrigger).not.toBeNull();
+    await act(async () => menuTrigger?.click());
+    const menuText = [...document.querySelectorAll('[role="menuitem"]')]
+      .map((el) => el.textContent)
+      .join(' ');
+    expect(menuText).toContain(hidden ? 'Publish' : 'Hide');
+    expect(menuText).toContain('Delete');
   });
   it(`premium ${hidden ? 'Hidden' : 'Published'} staff can edit and manage packages with a fixed track`, async () => {
     mocks.get.mockResolvedValue(fixture(hidden));
@@ -80,8 +91,15 @@ it('DSA rows preserve mutation controls', async () => {
   mocks.list.mockResolvedValue({ items: [fixture(true, 'dsa')], total: 1, page: 1, limit: 12 });
   mounted = await renderReact(createElement(AdminProblems));
   const row = mounted.container.querySelector('tbody tr');
-  expect(row?.textContent).toContain('Publish');
-  expect(row?.textContent).toContain('Delete');
+  const menuTrigger = row?.querySelector<HTMLButtonElement>(
+    'button[aria-label="Actions for Synthetic fixture"]',
+  );
+  await act(async () => menuTrigger?.click());
+  const menuText = [...document.querySelectorAll('[role="menuitem"]')]
+    .map((el) => el.textContent)
+    .join(' ');
+  expect(menuText).toContain('Publish');
+  expect(menuText).toContain('Delete');
 });
 it('track selection resets pagination and reaches the catalog API', async () => {
   mocks.list.mockResolvedValue({ items: [fixture(true, 'dsa')], total: 50, page: 1, limit: 12 });
@@ -91,13 +109,14 @@ it('track selection resets pagination and reaches the catalog API', async () => 
   );
   await act(async () => next?.click());
   expect(mocks.list.mock.lastCall?.[0].page).toBe(2);
-  const selector = mounted.container.querySelector(
-    'select[aria-label="Filter by track"]',
-  ) as HTMLSelectElement;
-  await act(async () => {
-    selector.value = 'beyond-leetcode';
-    selector.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  const selector = mounted.container.querySelector<HTMLButtonElement>(
+    'button[aria-label="Filter by track"]',
+  )!;
+  await act(async () => selector.click());
+  const option = [...document.querySelectorAll<HTMLButtonElement>('[role="option"]')].find((el) =>
+    el.textContent?.includes('Beyond LeetCode'),
+  )!;
+  await act(async () => option.click());
   expect(mocks.list.mock.lastCall?.[0]).toMatchObject({ page: 1, track: 'beyond-leetcode' });
 });
 

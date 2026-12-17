@@ -148,9 +148,16 @@ it('browses the Guest catalog, uses exclusive cursors and resets pagination on t
   expect(button('Next').disabled).toBe(true);
   await click('Previous');
   await act(async () => {
-    const s = view!.container.querySelector('select')!;
-    s.value = 'beyond-leetcode';
-    s.dispatchEvent(new Event('change', { bubbles: true }));
+    const trigger = view!.container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Filter roadmaps by track"]',
+    )!;
+    trigger.click();
+  });
+  await act(async () => {
+    const option = [...document.querySelectorAll<HTMLButtonElement>('[role="option"]')].find((el) =>
+      el.textContent?.includes('Beyond LeetCode'),
+    )!;
+    option.click();
   });
   const last = url(fetchMock.mock.calls.at(-1)![0]);
   expect(last.searchParams.get('track')).toBe('beyond-leetcode');
@@ -348,7 +355,7 @@ it('handles unavailable/loading and empty catalog without fabricating data', asy
   expect(view.container.textContent).toContain('Learning unavailable');
   expect(view.container.textContent).not.toContain('private SQL');
   fetchMock.mockResolvedValueOnce(response({ items: [], next_cursor: '' }));
-  await act(async () => view!.container.querySelector('button')!.click());
+  await click('Retry');
   expect(view.container.textContent).toContain('No roadmaps');
 });
 
