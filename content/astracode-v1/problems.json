@@ -1,0 +1,1903 @@
+[
+  {
+    "key": "seal-the-calibration-window",
+    "node": "contracts",
+    "tags": [
+      "array",
+      "implementation"
+    ],
+    "objective": "Translate inclusive endpoints and a first-match rule into a scan.",
+    "body": {
+      "title": "Seal the Calibration Window",
+      "track": "dsa",
+      "description": "A sensor certifies a run on the first pair of consecutive readings that both lie in the inclusive band [L, H]. Report the zero-based position of the second reading in that first pair. A single reading cannot certify a run.",
+      "input_format": "The first line contains integers n L H. The second line contains n integer readings in time order.",
+      "output_format": "Print the required position or -1 if no pair qualifies.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "-1000000000 ≤ L ≤ H ≤ 1000000000",
+        "Each reading is between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "6 4 7\n4 3 7 4 6 5",
+          "expected_output": "3",
+          "explanation": "The first qualifying pair is 7 and 4 at positions 2 and 3. Both endpoints count."
+        }
+      ],
+      "hints": [
+        "Track whether the previous reading was inside the band.",
+        "Stop as soon as both the previous and current readings qualify."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "e5846c239473523e763103ce6a289d5409ea8a41977a93d6e502f7939574a697",
+    "reference_sha256": "00cfe3da0823db64ecd69b95d172659b9c90a64eb3de6e052238316868c147d6"
+  },
+  {
+    "key": "balanced-dock-audit",
+    "node": "prefix",
+    "tags": [
+      "prefix-sum",
+      "array"
+    ],
+    "objective": "Compare two adjacent ranges without rescanning.",
+    "body": {
+      "title": "Balanced Dock Audit",
+      "track": "dsa",
+      "description": "A dock logs signed changes in crate count. An audit (l, m, r) compares the net change on days l through m with the net change on days m+1 through r. All day numbers are one-based and inclusive. Report the smallest nonnegative number of crates that must be added to the smaller total to make the totals equal.",
+      "input_format": "Line one contains n and q. Line two contains n integers. Each of the next q lines contains l m r.",
+      "output_format": "For each audit in order print the absolute difference on its own line.",
+      "constraints": [
+        "2 ≤ n ≤ 30000",
+        "1 ≤ q ≤ 20000",
+        "1 ≤ l ≤ m < r ≤ n",
+        "Each change lies in [-1000000000, 1000000000]."
+      ],
+      "examples": [
+        {
+          "input": "5 2\n3 -5 7 2 -1\n1 2 4\n2 3 5",
+          "expected_output": "11\n1",
+          "explanation": "The first totals are -2 and 9. The next totals are 2 and 1."
+        }
+      ],
+      "hints": [
+        "Store the sum through each day, including a zero before day one.",
+        "A range sum is a difference of two cumulative totals. Use signed 64-bit arithmetic."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "4d650a47ea5e0b7f32795aee0e4ac446775aa8164f5d9323213ebcedf52d1c10",
+    "reference_sha256": "fdc320f026c24d89d482583d1caf762686189a95713dc67ed30c4f1c76dfe8b0"
+  },
+  {
+    "key": "quiet-gallery-walk",
+    "node": "window",
+    "tags": [
+      "sliding-window",
+      "two-pointers"
+    ],
+    "objective": "Maintain a longest affordable interval with a fixed setup cost.",
+    "body": {
+      "title": "Quiet Gallery Walk",
+      "track": "dsa",
+      "description": "Walking through a consecutive block of rooms costs the sum of their nonnegative noise readings plus a one-time setup charge F for each distinct room type visited in that block. Rooms are either type 0 or type 1. Find the longest block with cost at most B. An empty walk costs zero.",
+      "input_format": "The first line contains integers n B F. Each of the next n lines contains the type and noise of one room.",
+      "output_format": "Print the maximum number of rooms.",
+      "constraints": [
+        "1 ≤ n ≤ 40000",
+        "0 ≤ B, F ≤ 100000000000000",
+        "0 ≤ noise ≤ 1000000000",
+        "type is 0 or 1"
+      ],
+      "examples": [
+        {
+          "input": "5 8 2\n0 1\n1 2\n1 1\n0 2\n0 2",
+          "expected_output": "3",
+          "explanation": "The first three rooms cost 4 in noise plus 4 in charges. Both four-room blocks cost more than 8."
+        }
+      ],
+      "hints": [
+        "Removing a room never increases cost.",
+        "Track counts by type. Refund a charge only when a count reaches zero."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "4a8efa41e8c27ac691fe7ee7234d182de9eafbe2af775d7e8c9d2e6408707be8",
+    "reference_sha256": "9f89d2ed0808426466cdb6f84be0d2793543afa2e83c4fa237cffeb76107039f"
+  },
+  {
+    "key": "dispatch-ledger",
+    "node": "os-fairness",
+    "tags": [
+      "operating-systems",
+      "process-scheduling",
+      "simulation",
+      "queue"
+    ],
+    "objective": "Distinguish waiting time from turnaround in a round-robin scheduler.",
+    "body": {
+      "title": "Dispatch Ledger",
+      "track": "beyond-leetcode",
+      "difficulty": "medium"
+    },
+    "tests_sha256": "d0fb1d0d5627a5049546a63841fd788c9358ff384b3775f04f49e3cdc6233667",
+    "reference_sha256": "3266d3297747df7dbcabc4edf6a96104a4fa1bc8bbdd2430600a3a6317f24f26",
+    "protected_sha256": "001aee5bcb343584350bcd71defacaec64404f6f0712d3aca84c2106a4f01e97"
+  },
+  {
+    "key": "folding-the-signal",
+    "node": "growth",
+    "tags": [
+      "mathematics",
+      "simulation"
+    ],
+    "objective": "Relate logarithmic round counts to geometric total work.",
+    "body": {
+      "title": "Folding the Signal",
+      "track": "dsa",
+      "description": "A relay starts with n signal fragments. In each round it scans every current fragment once, then groups them in order into blocks of k, including a final smaller block if necessary. Each nonempty block becomes one new fragment. Stop immediately when one fragment remains. Count both the rounds and the total number of fragments scanned across all rounds.",
+      "input_format": "One line contains integers n and k.",
+      "output_format": "Print the number of rounds followed by the total scan count, separated by one space.",
+      "constraints": [
+        "1 ≤ n ≤ 1000000000000000000",
+        "2 ≤ k ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "11 3",
+          "expected_output": "3 17",
+          "explanation": "The successive sizes are 11, 4, 2 and 1. Only the first three are scanned."
+        }
+      ],
+      "hints": [
+        "Compute the size after a round without allocating fragments.",
+        "Include a partial block exactly when the remainder is nonzero. Avoid floating point."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "4703e44da9dc4d522f434237f6b9129f1893f4dd9a06a97d56a890d4aba683ca",
+    "reference_sha256": "632ae3494f371b70f0182b08b7b08a449adfe9c49c5c37c9325b5645a7106df0"
+  },
+  {
+    "key": "beacon-shift-credits",
+    "node": "invariant",
+    "tags": [
+      "array",
+      "implementation"
+    ],
+    "objective": "Maintain a running maximum with strict ties.",
+    "body": {
+      "title": "Beacon Shift Credits",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "An observation tower grants credits on shift i only if its reading is strictly larger than every earlier reading. Shift numbers start at one. The first shift always earns credit, even for a negative reading. A qualifying shift earns its own shift number in credits.",
+      "input_format": "The first line contains n. The second line contains n space-separated integers in sequence order.",
+      "output_format": "Print the total credit earned.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each integer lies between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "5\n-8 -3 -3 -4 1",
+          "expected_output": "8",
+          "explanation": "Shifts 1, 2 and 5 set records. Shift 3 ties the previous record."
+        }
+      ],
+      "hints": [
+        "For each shift ask what you must remember about earlier readings.",
+        "Test the reading before updating the maximum."
+      ]
+    },
+    "tests_sha256": "0046e8760322b4829d6108f23ac102a7c2ac48008e31b556fabf7145e2bd8347",
+    "reference_sha256": "0e0963bbee424ad305c69213b0a92baed33ab0a1cbc9c2e73a7a309310d56304"
+  },
+  {
+    "key": "twin-tray-dispatch",
+    "node": "arrays",
+    "tags": [
+      "array",
+      "simulation"
+    ],
+    "objective": "Map a logical position to an alternating pair of array ends.",
+    "body": {
+      "title": "Twin Tray Dispatch",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Trays carry signed weights. Remove the leftmost remaining tray, then the rightmost, alternating until empty. Each removed weight is multiplied by its one-based removal number. Negative weights subtract from the score.",
+      "input_format": "The first line contains n. The second line contains n space-separated integers in sequence order.",
+      "output_format": "Print the sum of the weighted contributions.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each integer lies between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "5\n3 8 -1 5 2",
+          "expected_output": "46",
+          "explanation": "The removal order is 3, 2, 8, 5, −1. The contributions are 3, 4, 24, 20 and −5."
+        }
+      ],
+      "hints": [
+        "Trace the original positions without deleting from a vector.",
+        "After each pair, both ends have moved inward once."
+      ]
+    },
+    "tests_sha256": "5d2453ca5b72d6026338eead1fff1646aadab6d551e3d5111f9e22b982691434",
+    "reference_sha256": "58253ca3181a5238f24e9eb807e373d18362f53ef8720b2225f4352b75adf40f"
+  },
+  {
+    "key": "alternating-stamp-sheets",
+    "node": "strings",
+    "tags": [
+      "string",
+      "implementation"
+    ],
+    "objective": "Recognize overlapping length-three patterns.",
+    "body": {
+      "title": "Alternating Stamp Sheets",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Each consecutive group of three stamps is eligible for a seal if adjacent letters differ in both positions. A stamp may belong to more than one seal. The sheet is a line and never wraps.",
+      "input_format": "The first line contains n. The second line contains a string of length n over A and B.",
+      "output_format": "Print the number of eligible groups.",
+      "constraints": [
+        "1 ≤ n ≤ 50000"
+      ],
+      "examples": [
+        {
+          "input": "6\nABABBA",
+          "expected_output": "2",
+          "explanation": "ABA and BAB qualify at starts 0 and 1. ABB and BBA fail."
+        }
+      ],
+      "hints": [
+        "A sheet with fewer than three stamps has no complete group.",
+        "After a match, move one position rather than three."
+      ]
+    },
+    "tests_sha256": "1fc1f520e68a604cae8a2eb78c8e2c3c76164b22361875022ef84535a6703a64",
+    "reference_sha256": "05cd397fad773103be6d84b82e14e6c0cc55c2dfc2b9afec8583b507f29edc52"
+  },
+  {
+    "key": "duplicate-shelf-refund",
+    "node": "sets",
+    "tags": [
+      "set",
+      "hash-table",
+      "counting"
+    ],
+    "objective": "Separate first sightings from repeated keys.",
+    "body": {
+      "title": "Duplicate Shelf Refund",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Each signed shelf code contributes its numeric value to a refund exactly once if it occurs at least twice. Negative codes reduce the refund. A third or later appearance earns nothing more.",
+      "input_format": "The first line contains n. The second line contains n space-separated integers in sequence order.",
+      "output_format": "Print the total refund. An empty refund is zero.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each integer lies between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "6\n7 -3 7 7 10 -3",
+          "expected_output": "4",
+          "explanation": "The repeated codes are 7 and −3. The third 7 adds nothing."
+        }
+      ],
+      "hints": [
+        "Use one set to mark seen codes.",
+        "A second set can mark codes already credited."
+      ]
+    },
+    "tests_sha256": "0dfe267bb9bd573bc88b81daf3acb29e0fef5094d26acf24a709a8ab3982ffb4",
+    "reference_sha256": "f3d935855890cc7697524fff5f9a08ba9fe20f11f360be8d88771475c7d1215c"
+  },
+  {
+    "key": "neighbor-ticket-pairs",
+    "node": "maps",
+    "tags": [
+      "map",
+      "counting"
+    ],
+    "objective": "Use frequencies to count unordered pairs of positions.",
+    "body": {
+      "title": "Neighbor Ticket Pairs",
+      "track": "dsa",
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Tickets arrive in a line. Two distinct positions form a pair if their signed codes differ by exactly one in absolute value. Count each pair of positions once, regardless of input order. Repeated codes at different positions are separate tickets.",
+      "input_format": "The first line contains n. The second line contains n space-separated integers in sequence order.",
+      "output_format": "Print the number of pairs.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each integer lies between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "5\n2 1 2 3 1",
+          "expected_output": "6",
+          "explanation": "Each of the two 2s pairs with both 1s and with the single 3."
+        }
+      ],
+      "hints": [
+        "Fix the later position of a pair.",
+        "Look up both neighboring codes among earlier tickets, then insert the current code."
+      ]
+    },
+    "tests_sha256": "fe9450450751a2fd80daf44603c778e09d2f4744a0f54b7fa6501745a2172357",
+    "reference_sha256": "904dea7af34adddcb8c788a61aaf0c1d09c9aa6fb5ad71000594b6d8a0d956a2"
+  },
+  {
+    "key": "four-night-reserve",
+    "node": "window",
+    "tags": [
+      "array",
+      "sliding-window"
+    ],
+    "objective": "Roll a fixed four-night balance while preserving earliest ties.",
+    "body": {
+      "title": "Four Night Reserve",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A refuge must open for exactly four consecutive nights. Each night has a signed energy balance. Choose the block with maximum total balance. A deficit is allowed. If several blocks tie, choose the earliest.",
+      "input_format": "The first line contains n. The second line contains n space-separated integers in sequence order.",
+      "output_format": "Print the one-based first night followed by the total, separated by a space. Print only NONE if fewer than four nights are listed.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each integer lies between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "6\n-8 2 -1 3 0 2",
+          "expected_output": "2 4",
+          "explanation": "Blocks starting on nights 2 and 3 both total 4. Night 2 wins the tie."
+        }
+      ],
+      "hints": [
+        "Initialize from a real block, even when every total is negative.",
+        "Replace the outgoing balance with the incoming balance."
+      ]
+    },
+    "tests_sha256": "b2553f5b96c1ef0a5cf2566e502dc7d6bdb8eebaf0950f1cf1a27d5acadfff77",
+    "reference_sha256": "75665c32cca4ab8979a1ec8b230b3c8b5d6c09f4a0827134961f15c061bfce3f"
+  },
+  {
+    "key": "mirror-label-repairs",
+    "node": "ends",
+    "tags": [
+      "two-pointers",
+      "string"
+    ],
+    "objective": "Inspect disjoint mirrored pairs exactly once.",
+    "body": {
+      "title": "Mirror Label Repairs",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A row of labels must look identical when read from either end. A repair changes one A to B or one B to A. The length and order cannot change.",
+      "input_format": "The first line contains n. The second line contains a string of length n over A and B.",
+      "output_format": "Print the minimum number of repairs.",
+      "constraints": [
+        "1 ≤ n ≤ 50000"
+      ],
+      "examples": [
+        {
+          "input": "6\nABAAAA",
+          "expected_output": "1",
+          "explanation": "Only positions 2 and 5 differ. Changing position 2 to A makes the row symmetric."
+        }
+      ],
+      "hints": [
+        "Compare the outermost two labels.",
+        "A middle label never needs repair."
+      ]
+    },
+    "tests_sha256": "b847fb9f6b045d644ea8e6419b0cadb41879d5290cb8504bfc8d43ad13aad746",
+    "reference_sha256": "0e2b2be4efad4c4c2fc811d2b88ffbadd3dd0950a67f831f1e56ea9b1329ffe2"
+  },
+  {
+    "key": "unmatched-lab-visits",
+    "node": "stack",
+    "tags": [
+      "stack",
+      "string",
+      "simulation"
+    ],
+    "objective": "Recover the most recent unmatched entry and its position.",
+    "body": {
+      "title": "Unmatched Lab Visits",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "In a chronological laboratory log A means entry and B means exit. Each exit matches the most recent entry that is still open. Ignore an exit when no entry is open. At closing time, locate the most recent entry that remains open.",
+      "input_format": "The first line contains n. The second line contains a string of length n over A and B.",
+      "output_format": "Print its one-based position, or 0 when no entry remains open.",
+      "constraints": [
+        "1 ≤ n ≤ 50000"
+      ],
+      "examples": [
+        {
+          "input": "5\nBAAAB",
+          "expected_output": "3",
+          "explanation": "The first exit is ignored and the last exit closes entry 4. Entries 2 and 3 remain open."
+        }
+      ],
+      "hints": [
+        "Store positions rather than just the number of entries.",
+        "Remove a position only when one exists."
+      ]
+    },
+    "tests_sha256": "9c25bfa172419435ef012972b64a7de0fc4459692cacfe7ed25d1bd9511ce23d",
+    "reference_sha256": "87d6b045d50db5188326777df1f7db728d28cc360903e86f4e29dd250b1252b0"
+  },
+  {
+    "key": "festival-light-adjustments",
+    "node": "difference",
+    "tags": [
+      "difference-array",
+      "prefix-sum"
+    ],
+    "objective": "Recover cumulative adjustments from signed interval endpoints.",
+    "body": {
+      "title": "Festival Light Adjustments",
+      "track": "dsa",
+      "description": "A row of n lamps starts at brightness offset zero. Each of q adjustments adds x to every offset from lamp a through lamp b inclusive. Negative offsets are valid. Find the leftmost lamp with the largest final offset.",
+      "input_format": "The first line contains n and q. Each of the next q lines contains a, b and x in that order. All inputs are integers.",
+      "output_format": "Print the one-based lamp number and its final offset separated by a space.",
+      "constraints": [
+        "1 ≤ n, q ≤ 30000",
+        "1 ≤ a ≤ b ≤ n",
+        "−1000000000 ≤ x ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "4 3\n1 3 4\n2 4 2\n2 2 -1",
+          "expected_output": "3 6",
+          "explanation": "The final offsets are 4, 5, 6 and 2."
+        }
+      ],
+      "hints": [
+        "Record changes where adjustments start and stop.",
+        "A strict improvement preserves the earliest tie."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "de2fd0d25a86ee6abf76e2bcdbff5d83719b8e0f86bddc74c4929b38d220a523",
+    "reference_sha256": "95d190a4ace5c579bf0b1871d63875bcb1b3947f06a7168455b504a8365209f9"
+  },
+  {
+    "key": "orchard-survey-slips",
+    "node": "grid-sums",
+    "tags": [
+      "matrix",
+      "prefix-sum"
+    ],
+    "objective": "Use inclusion and exclusion to evaluate many rectangular totals.",
+    "body": {
+      "title": "Orchard Survey Slips",
+      "track": "dsa",
+      "description": "Each plot in a rectangular orchard records its signed change in yield. Each survey slip selects a rectangle using its top left and bottom right plots. Report the total change within each rectangle, including its boundary.",
+      "input_format": "The first line gives h w q. Then h rows of w integers describe the grid. Each of q following lines gives r1 c1 r2 c2 using one-based row and column numbers.",
+      "output_format": "Print one total per line in slip order.",
+      "constraints": [
+        "1 ≤ h, w ≤ 200",
+        "1 ≤ q ≤ 10000",
+        "1 ≤ r1 ≤ r2 ≤ h and 1 ≤ c1 ≤ c2 ≤ w",
+        "Absolute change per plot ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "2 3 2\n1 -2 3\n4 0 1\n1 2 2 3\n2 1 2 1",
+          "expected_output": "2\n4",
+          "explanation": "The right two columns sum to −2 + 3 + 0 + 1. The second slip selects the bottom left plot."
+        }
+      ],
+      "hints": [
+        "Store the sum from the origin to each plot.",
+        "Two excluded strips share a corner."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "fbb9ba59cb545613cbc18b60379bc9856fc3c4c28a1f89036acca98460696411",
+    "reference_sha256": "44898e546feec18277e725711987929c2fab4d63bbfb03f7babafdd8d5ae87d2"
+  },
+  {
+    "key": "exact-drift-logs",
+    "node": "sum-count",
+    "tags": [
+      "prefix-sum",
+      "map",
+      "counting"
+    ],
+    "objective": "Count intervals by multiplicities of earlier prefixes.",
+    "body": {
+      "title": "Exact Drift Logs",
+      "track": "dsa",
+      "description": "A rover logs signed displacements along one axis. How many nonempty contiguous sections have net displacement exactly k? Different start or end indices count separately.",
+      "input_format": "The first line contains integers n and k. The second contains n integer displacements.",
+      "output_format": "Print the number of matching sections.",
+      "constraints": [
+        "1 ≤ n ≤ 70000",
+        "The absolute value of k and each displacement is at most 1000000000."
+      ],
+      "examples": [
+        {
+          "input": "4 0\n2 -2 2 -2",
+          "expected_output": "4",
+          "explanation": "All three adjacent pairs cancel, as does the entire log."
+        }
+      ],
+      "hints": [
+        "Include the empty prefix once.",
+        "Look up matching earlier prefixes before inserting the current sum."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "42233b62743094a0ab24a89e229e39967de2b491533d47047d2d71a5d5d3f94a",
+    "reference_sha256": "ae4dcb83d510360231427aec5039ca88e4361c9a2b0ae69415abaa0f45fbbc8e"
+  },
+  {
+    "key": "reorder-museum-cars",
+    "node": "lists",
+    "tags": [
+      "linked-list",
+      "simulation"
+    ],
+    "objective": "Detach and reconnect a successor in constant time.",
+    "body": {
+      "title": "Reorder Museum Cars",
+      "track": "dsa",
+      "description": "Cars initially form the train 0, 1, ..., n. Car 0 is a permanent engine. For each command a b, move the car immediately after a to immediately after b, keeping every other car in relative order. Ignore the command if a is last, a equals b or b is already the car after a. Numbers always identify cars, not positions.",
+      "input_format": "The first line contains n q. The next q lines each contain the two car numbers a b.",
+      "output_format": "Print the final sequence excluding the engine, separated by spaces.",
+      "constraints": [
+        "1 ≤ n, q ≤ 30000",
+        "0 ≤ a, b ≤ n"
+      ],
+      "examples": [
+        {
+          "input": "4 2\n0 3\n3 0",
+          "expected_output": "1 2 3 4",
+          "explanation": "Moving car 1 behind 3 gives 2 3 1 4. Moving the successor of 3 behind the engine restores the train."
+        }
+      ],
+      "hints": [
+        "Index each link by the car number.",
+        "Handle self-links before detaching."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "34cdffc214bd2a192235afa9734194353ca2665d69eb5f06c4b106944c9e176a",
+    "reference_sha256": "1ea82d6cb63b22334a360f8aff77350c4bb721d363450f94946342abd0431eb8"
+  },
+  {
+    "key": "minimum-wind-credits",
+    "node": "mono",
+    "tags": [
+      "monotonic-queue",
+      "sliding-window"
+    ],
+    "objective": "Aggregate all sliding minima in linear time.",
+    "body": {
+      "title": "Minimum Wind Credits",
+      "track": "dsa",
+      "description": "Every contiguous run of k readings earns a credit equal to its lowest wind reading. Credits can be negative. Add the credits of all such runs, including overlapping ones.",
+      "input_format": "The first line contains n k. The second contains n signed integers.",
+      "output_format": "Print the total credit.",
+      "constraints": [
+        "1 ≤ k ≤ n ≤ 30000",
+        "Absolute reading ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "5 3\n5 1 3 4 2",
+          "expected_output": "4",
+          "explanation": "The three minima are 1, 1 and 2."
+        }
+      ],
+      "hints": [
+        "Discard expired indices at the front.",
+        "A lower reading makes older larger readings useless."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "b94399659ba0f080f194f1caf4d59c339395dcf6797026603a3e8b5fb88c10de",
+    "reference_sha256": "5a2e0128cb4ec50872858a125f2a872d8f2181bf7fbe1af93844d3d07bd002f3"
+  },
+  {
+    "key": "late-folder-moves",
+    "node": "sort",
+    "tags": [
+      "sorting",
+      "simulation"
+    ],
+    "objective": "Measure the cost of stable insertion into a sorted prefix.",
+    "body": {
+      "title": "Late Folder Moves",
+      "track": "dsa",
+      "description": "Folders arrive in order. Insert each folder into the sorted row by shifting every strictly larger key one place right. Equal keys stay in arrival order. A shift during arrival j costs j units, with arrivals numbered from one. Placing the new folder is free.",
+      "input_format": "The first line contains n. The next line contains n integer keys in arrival order.",
+      "output_format": "Print the total shift cost.",
+      "constraints": [
+        "1 ≤ n ≤ 2000",
+        "Absolute key ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "4\n5 3 3 2",
+          "expected_output": "17",
+          "explanation": "The second and third arrivals shift one key each. The fourth shifts three keys. The cost is 2 + 3 + 12."
+        }
+      ],
+      "hints": [
+        "The processed prefix is sorted.",
+        "Equal keys require no shift."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "91727bee6d35e5e83e1c3ad0c41f8f06123ba1c20699210c453874eecdfb9972",
+    "reference_sha256": "110fa816b9fa3c9b21fd9222dbb55f33ed6b672d38398ad5036030fd53a21886"
+  },
+  {
+    "key": "first-qualifying-shelf",
+    "node": "binary",
+    "tags": [
+      "binary-search",
+      "array"
+    ],
+    "objective": "Find the left boundary of a monotone predicate.",
+    "body": {
+      "title": "First Qualifying Shelf",
+      "track": "dsa",
+      "description": "Shelves are ordered by nondecreasing load rating. A box needs rating at least k. Find the first qualifying shelf. Shelf numbers start at one.",
+      "input_format": "The first line contains n k. The second line contains n nondecreasing integer ratings.",
+      "output_format": "Print the shelf number, or n+1 when none qualifies.",
+      "constraints": [
+        "1 ≤ n ≤ 30000",
+        "Ratings and k are integers between −1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "5 3\n1 3 3 3 8",
+          "expected_output": "2",
+          "explanation": "The first of the three shelves rated 3 qualifies."
+        }
+      ],
+      "hints": [
+        "Treat one past the end as a successful sentinel.",
+        "An equality can have earlier matches."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "03566b42837119cb3ba8fa28716d1b29b9027b46c1046bcb3431bd877056a87c",
+    "reference_sha256": "c6f99026b5632ae19a732f19139df3b64e50fdfc61ba35842fe286010c487f54"
+  },
+  {
+    "key": "kiln-shelf-batches",
+    "node": "capacity",
+    "tags": [
+      "binary-search",
+      "greedy"
+    ],
+    "objective": "Binary search a monotone capacity constraint.",
+    "body": {
+      "title": "Kiln Shelf Batches",
+      "track": "dsa",
+      "description": "Clay pieces must be fired in their arrival order. Divide them into at most k nonempty contiguous batches, each using the same kiln once. Each batch requires capacity equal to its total weight. Find the smallest kiln capacity that works without splitting pieces.",
+      "input_format": "The first line contains n k. The second line gives n positive integer weights.",
+      "output_format": "Print the minimum capacity.",
+      "constraints": [
+        "1 ≤ k ≤ n ≤ 30000",
+        "1 ≤ weight ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "5 2\n2 3 1 4 2",
+          "expected_output": "6",
+          "explanation": "Split after piece 3 for loads of 6 and 6. Any smaller capacity cannot hold all 12 units in two batches."
+        }
+      ],
+      "hints": [
+        "Try a capacity between the heaviest piece and the total.",
+        "Fill each batch as far as possible."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "0283911fc6f63762e3e6f2458d2d42992968fff14b6117cbe714e9c2da6fe11b",
+    "reference_sha256": "b31054069b7ef29b6eac6009a81d7877842e868d1ff25905aa8f3bf72f31033d"
+  },
+  {
+    "key": "recursive-parcel-labels",
+    "node": "calls",
+    "tags": [
+      "recursion",
+      "divide-and-conquer",
+      "memoization"
+    ],
+    "objective": "Aggregate costs across repeated recursive calls.",
+    "body": {
+      "title": "Recursive Parcel Labels",
+      "track": "dsa",
+      "description": "A labeling procedure on a parcel of size x prints x labels. When x exceeds one it then invokes itself on two parcels of sizes floor(x/2) and ceil(x/2). Both calls run even for equal sizes. Compute the total number of labels printed, including the initial call.",
+      "input_format": "One line contains the positive integer n, the starting size.",
+      "output_format": "Print the total number of labels.",
+      "constraints": [
+        "1 ≤ n ≤ 1000000000000"
+      ],
+      "examples": [
+        {
+          "input": "5",
+          "expected_output": "17",
+          "explanation": "The size-2 branch prints 4 labels in total. The size-3 branch prints 8. Including the initial 5 gives 17."
+        }
+      ],
+      "hints": [
+        "Define the total for one parcel first.",
+        "Reuse a computed total for equal sizes, but add it for every occurrence."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "7126c3282de83cdd69306029e0bdac216c5f62252765f90aa04be09535215093",
+    "reference_sha256": "1d582eb8c1b9db4465bd4f7b67fe4c26e1be3accf14f26d597e289f7a255b8d4"
+  },
+  {
+    "key": "telemetry-channel-changes",
+    "node": "merge",
+    "tags": [
+      "two-pointers",
+      "sorting"
+    ],
+    "objective": "Count source transitions in a stable two-way merge.",
+    "body": {
+      "title": "Telemetry Channel Changes",
+      "track": "dsa",
+      "description": "Two channels A and B each provide readings in nondecreasing timestamp order. Combine them by timestamp, placing all readings from A before readings from B at equal timestamps. Count adjacent readings in the combined stream that come from different channels.",
+      "input_format": "The first line gives n m. The second gives n timestamps for A and the third gives m for B. Both lists contain nondecreasing integers.",
+      "output_format": "Print the number of channel changes.",
+      "constraints": [
+        "1 ≤ n, m ≤ 30000",
+        "Absolute timestamp ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "3 3\n1 2 5\n2 3 6",
+          "expected_output": "3",
+          "explanation": "The source sequence is A A B B A B, which changes three times."
+        }
+      ],
+      "hints": [
+        "Compare only the current heads.",
+        "Remember the last emitted source, including during the final tail."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "2fa9f462a20b5534e500282ffb22644c5b17e5aadc5fd19ab788cb93fc212c19",
+    "reference_sha256": "75c5f9a7bb5c0de42d692ac8fb44ef409f99ac704321725daf1b57b232c055f5"
+  },
+  {
+    "key": "stable-cargo-lanes",
+    "node": "partition",
+    "tags": [
+      "array",
+      "implementation"
+    ],
+    "objective": "Recover positions after a stable three-way partition.",
+    "body": {
+      "title": "Stable Cargo Lanes",
+      "track": "dsa",
+      "description": "Cargo labels must be grouped into three lanes by key relative to a pivot p. Concatenate first all smaller keys, then equal keys, then larger keys. Within each lane retain original order. Compute the sum of each key multiplied by its new one-based position.",
+      "input_format": "The first line contains n and p. The second contains n integer keys.",
+      "output_format": "Print the signed weighted sum.",
+      "constraints": [
+        "1 ≤ n ≤ 30000",
+        "Absolute values of p and each key are at most 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "5 3\n7 1 3 0 4",
+          "expected_output": "58",
+          "explanation": "The resulting row is 1, 0, 3, 7, 4. Its weighted sum is 1 + 0 + 9 + 28 + 20."
+        }
+      ],
+      "hints": [
+        "Scan the input once per lane.",
+        "Advance a single position counter across all lanes."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "82fa071939a569c55d65d3fc47b376e6f870950d64e3ea0c4f69c547e175b73f",
+    "reference_sha256": "7be6cfb09bbc3af6138d194cfa0a0dbbc0b9a8cfaec9e50966a2016543d4b38b"
+  },
+  {
+    "key": "odd-crew-signals",
+    "node": "choices",
+    "tags": [
+      "recursion",
+      "backtracking",
+      "counting"
+    ],
+    "objective": "Enumerate subsets by include and skip decisions while tracking parity.",
+    "body": {
+      "title": "Odd Crew Signals",
+      "track": "dsa",
+      "description": "Each crew member contributes one signed signal value. Count the groups with an odd number of members and a total signal exactly equal to T. Members are distinct even when their values match. Group order is irrelevant.",
+      "input_format": "The first line gives n T. The next gives the n integer signal values.",
+      "output_format": "Print the number of qualifying groups.",
+      "constraints": [
+        "1 ≤ n ≤ 20",
+        "−100 ≤ each signal ≤ 100",
+        "−2000 ≤ T ≤ 2000"
+      ],
+      "examples": [
+        {
+          "input": "4 2\n1 1 2 0",
+          "expected_output": "2",
+          "explanation": "Choose the third member alone or members 1, 2 and 4 together. The first two alone have even size."
+        }
+      ],
+      "hints": [
+        "For each index decide whether to include its member.",
+        "Only evaluate completed choices."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "40a0672f2460d7022f8c06bbae7f2af0250fa8cddfc51ebfbfdb8563410459eb",
+    "reference_sha256": "ed33f3eceabec6817268801256fb9d9f4678c9d9a08beabcb81801cabb8a7823"
+  },
+  {
+    "key": "archive-crate-selection",
+    "node": "prune",
+    "tags": [
+      "backtracking",
+      "sorting",
+      "recursion"
+    ],
+    "objective": "Prune exact-size selections with optimistic and pessimistic bounds.",
+    "body": {
+      "title": "Archive Crate Selection",
+      "track": "dsa",
+      "description": "An archive has n crates of positive weight. Choose exactly k different crates for a display platform with weight limit B. Maximize their total weight without exceeding B.",
+      "input_format": "The first line contains n k B. The second contains n positive integer weights.",
+      "output_format": "Print the largest feasible total or -1 if no selection fits.",
+      "constraints": [
+        "1 ≤ n ≤ 30",
+        "1 ≤ k ≤ n",
+        "1 ≤ B ≤ 3000",
+        "1 ≤ weight ≤ 100"
+      ],
+      "examples": [
+        {
+          "input": "5 3 14\n1 4 6 8 9",
+          "expected_output": "14",
+          "explanation": "The crates of weights 1, 4 and 9 reach the limit exactly."
+        }
+      ],
+      "hints": [
+        "Sort and precompute prefix sums.",
+        "Bound the best and worst possible totals of the remaining picks."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "e4da55297d318c6567deee772718a4221fe8c9055581460c7296e13cce94773b",
+    "reference_sha256": "45457a9f4beea12da9315dae00490a192ebc655eb11733b9edef9d674f2d40bd"
+  },
+  {
+    "key": "lantern-relay",
+    "node": "tree",
+    "tags": [
+      "binary-tree",
+      "tree-traversal"
+    ],
+    "objective": "Propagate a depth to every leaf.",
+    "body": {
+      "title": "Lantern Relay",
+      "track": "dsa",
+      "description": "A relay sends one lantern from the root to each leaf separately. Moving a lantern along an edge costs one token. A leaf has no children. Find the total cost.",
+      "input_format": "First line n. For each node i from 1 through n, one line gives its left and right child IDs, using 0 for a missing child.",
+      "output_format": "Print the total token cost.",
+      "constraints": [
+        "1 ≤ n ≤ 300",
+        "A valid binary tree rooted at 1. Each child ID other than 0 is larger than its parent ID."
+      ],
+      "examples": [
+        {
+          "input": "4\n2 3\n0 4\n0 0\n0 0",
+          "expected_output": "3",
+          "explanation": "Leaves 3 and 4 need one and two moves respectively."
+        }
+      ],
+      "hints": [
+        "Depth starts at zero.",
+        "Each child follows its parent in input order."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "36c5136f73e4e7761890bbc2d28c5d816003737a7c5b0fae3f444d3da14a0ef9",
+    "reference_sha256": "b0e08869d35c3f3d9939b6464ec8eaed1d17193ebdc249f0068740361c28d468"
+  },
+  {
+    "key": "canopy-hinge",
+    "node": "balance",
+    "tags": [
+      "binary-tree",
+      "tree-traversal"
+    ],
+    "objective": "Compute height after a root rotation.",
+    "body": {
+      "title": "Canopy Hinge",
+      "track": "dsa",
+      "description": "Apply exactly one right rotation at root 1. Its left child L becomes root, the old right subtree of L becomes the left subtree of 1, and 1 becomes the right child of L. All other links stay unchanged. Height counts nodes on the longest downward path starting at the root.",
+      "input_format": "First line n. For each node i from 1 through n, one line gives its left and right child IDs, using 0 for a missing child.",
+      "output_format": "Print the new height, or -1 if the rotation is impossible because L is missing.",
+      "constraints": [
+        "1 ≤ n ≤ 300",
+        "A valid binary tree rooted at 1. Each child ID other than 0 is larger than its parent ID."
+      ],
+      "examples": [
+        {
+          "input": "4\n2 3\n0 4\n0 0\n0 0",
+          "expected_output": "3",
+          "explanation": "Node 2 becomes root and node 4 moves under node 1. Paths through 1 have three nodes."
+        }
+      ],
+      "hints": [
+        "Do not discard the middle subtree.",
+        "Calculate subtree heights before rewriting any pointers."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "6a112165f0adc08d83f147f93a4f195694af1c281ea4cfaaa59d1683fbb544b7",
+    "reference_sha256": "09edc6b96361c5a0093427114e9ba269542e136a725dfa5738b9c1fc4d142757"
+  },
+  {
+    "key": "index-card-cabinet",
+    "node": "bst",
+    "tags": [
+      "binary-search-tree",
+      "simulation"
+    ],
+    "objective": "Trace successful insertions in an unbalanced search tree.",
+    "body": {
+      "title": "Index Card Cabinet",
+      "track": "dsa",
+      "description": "Insert card numbers in order into an initially empty binary search tree. Smaller numbers go left and larger numbers go right. Discard duplicates. Each distinct card costs its depth at insertion, with root depth zero. Never rebalance.",
+      "input_format": "First line n. Second line n values in order.",
+      "output_format": "Print the sum of insertion costs.",
+      "constraints": [
+        "1 ≤ n ≤ 300",
+        "Each value is an integer between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "5\n5 3 7 3 4",
+          "expected_output": "4",
+          "explanation": "The distinct cards cost 0, 1, 1 and 2. The repeated 3 is free."
+        }
+      ],
+      "hints": [
+        "Keep a child index for each direction.",
+        "Charge depth only when a new node is created."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "2ce1a15d8b422782cd035781300b21499c2ae94af7ed438e64f4869547b53ebe",
+    "reference_sha256": "901dbad7b6c5246dd066c77f3a0c0287c2bcc3202889e1be2e065e505dd08ae9"
+  },
+  {
+    "key": "crate-heap-repairs",
+    "node": "heap",
+    "tags": [
+      "heap",
+      "simulation"
+    ],
+    "objective": "Distinguish bottom-up heap construction from repeated insertion.",
+    "body": {
+      "title": "Crate Heap Repairs",
+      "track": "dsa",
+      "description": "The crates form a one-based array. Process starting positions from floor(n/2) down to 1. At each current position i choose the smaller existing child among 2i and 2i+1, preferring the left child on ties. If that child is strictly smaller than the current value, swap them and continue from the child. Otherwise stop this descent, including when no child exists.",
+      "input_format": "First line n. Second line n values in order.",
+      "output_format": "Print the total number of swaps.",
+      "constraints": [
+        "1 ≤ n ≤ 300",
+        "Each value is an integer between -1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "4\n5 1 1 2",
+          "expected_output": "2",
+          "explanation": "Position 2 needs no swap. Position 1 swaps with the left 1 and then with 2."
+        }
+      ],
+      "hints": [
+        "Only internal nodes can begin a swap.",
+        "Test the right child only when it exists."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "5c791a661a26b1686334ee01d88e4c609b18971128792b94ad18cd0b5e46b09f",
+    "reference_sha256": "d833277b74b541744edfd2e650c3b677e253e5ddb993dd6300a26f570a45c25d"
+  },
+  {
+    "key": "daily-cutoff-ledger",
+    "node": "top-k",
+    "tags": [
+      "priority-queue",
+      "heap"
+    ],
+    "objective": "Maintain a running kth largest value with duplicate scores.",
+    "body": {
+      "title": "Daily Cutoff Ledger",
+      "track": "dsa",
+      "description": "Each day adds one score. Starting on day k, record the kth largest score seen so far, counting equal scores separately. Sum all recorded scores.",
+      "input_format": "First line n k. Second line n scores in arrival order.",
+      "output_format": "Print the signed sum.",
+      "constraints": [
+        "1 ≤ n ≤ 300",
+        "Each value is an integer between -1000000000 and 1000000000 inclusive.",
+        "1 ≤ k ≤ n"
+      ],
+      "examples": [
+        {
+          "input": "4 2\n1 3 3 0",
+          "expected_output": "7",
+          "explanation": "The daily cutoffs are 1, 3 and 3."
+        }
+      ],
+      "hints": [
+        "Keep only k scores.",
+        "The smallest retained score is the cutoff."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "339fd971f1a8c886c4a1b012a6ceab00635215dac00cfec0a2882b91541658f0",
+    "reference_sha256": "fee15e194f49a12dc974409224206800438304551c0312a84d4126d2e99caa46"
+  },
+  {
+    "key": "archive-prefix-lamps",
+    "node": "trie",
+    "tags": [
+      "trie",
+      "string"
+    ],
+    "objective": "Count distinct nonempty prefixes of a dictionary.",
+    "body": {
+      "title": "Archive Prefix Lamps",
+      "track": "dsa",
+      "description": "Each distinct nonempty prefix of at least one archive code lights a single lamp. The whole code is also a prefix. Repeated codes do not add extra lamps.",
+      "input_format": "First line n. Each of the next n lines holds one code.",
+      "output_format": "Print the number of lit lamps.",
+      "constraints": [
+        "1 ≤ n ≤ 200",
+        "Codes have 1 to 40 characters, each a lowercase a, b or c."
+      ],
+      "examples": [
+        {
+          "input": "3\nab\nac\na",
+          "expected_output": "3",
+          "explanation": "The lit prefixes are a, ab and ac."
+        }
+      ],
+      "hints": [
+        "Use the empty prefix as an unlit root.",
+        "Create a child only if the next letter is missing."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "510f6c2bea035d160ca10a88ef9cd7db58f7aba1f36eef6cc9de7ecba263bc2b",
+    "reference_sha256": "c2ce87f05fd63fe68e94f8f8f63ad5330ace26a1fdf99962c45c9d1b99890392"
+  },
+  {
+    "key": "two-way-exchanges",
+    "node": "graphs",
+    "tags": [
+      "graph",
+      "matrix"
+    ],
+    "objective": "Represent distinct directed connections.",
+    "body": {
+      "title": "Two Way Exchanges",
+      "track": "dsa",
+      "description": "Each record u v means that studio u sent a sample to studio v. Count unordered pairs of distinct studios that sent samples to each other. Multiple shipments in one direction still represent a single connection.",
+      "input_format": "First line n m. The next m lines each give u v.",
+      "output_format": "Print the number of such pairs.",
+      "constraints": [
+        "1 ≤ n ≤ 100 and 0 ≤ m ≤ 500",
+        "Vertices are numbered 1 to n. Repeated edges and loops are allowed."
+      ],
+      "examples": [
+        {
+          "input": "3 5\n1 2\n2 1\n1 2\n3 3\n3 1",
+          "expected_output": "1",
+          "explanation": "Only studios 1 and 2 exchanged samples. A self shipment is ignored."
+        }
+      ],
+      "hints": [
+        "Store one bit per ordered pair.",
+        "Inspect only pairs with increasing indices."
+      ],
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "c934eb13a1888581d2e85d2973a660e3736ca6cc91913438d7fcdfd6ed7368e5",
+    "reference_sha256": "2efd83a49854f9e1db04c1f631d8cb38b91c98ef4bc5ff4bba75414884a19c2c"
+  },
+  {
+    "key": "final-echo-group",
+    "node": "bfs",
+    "tags": [
+      "breadth-first-search",
+      "graph",
+      "queue"
+    ],
+    "objective": "Summarize the last reachable BFS layer.",
+    "body": {
+      "title": "Final Echo Group",
+      "track": "dsa",
+      "description": "A signal begins at station 1 at time zero. Each directed link u to v transmits it in one second. Every station forwards the signal immediately on first arrival. Among reachable stations, find those whose first arrival is latest. Include station 1.",
+      "input_format": "First line n m. The next m lines each give u v.",
+      "output_format": "Print the size of that group and its smallest station ID, separated by a space.",
+      "constraints": [
+        "1 ≤ n ≤ 100 and 0 ≤ m ≤ 500",
+        "Vertices are numbered 1 to n. Repeated edges and loops are allowed."
+      ],
+      "examples": [
+        {
+          "input": "5 4\n1 2\n2 4\n2 3\n3 4",
+          "expected_output": "2 3",
+          "explanation": "Stations 3 and 4 both receive at time 2. Station 5 cannot receive."
+        }
+      ],
+      "hints": [
+        "Record distance on enqueue.",
+        "Ignore unreachable stations when computing the last group."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "78e117a97e77433d8a040d86ff9943f41bfb14d69ba3848a847690bd24b99490",
+    "reference_sha256": "1e7475fd0bc7c811f10123ff15f4fd191eb7f935db4fbe256e455d13aa0c5189"
+  },
+  {
+    "key": "separate-courtyards",
+    "node": "dfs",
+    "tags": [
+      "depth-first-search",
+      "graph",
+      "counting"
+    ],
+    "objective": "Count pairs across connected components.",
+    "body": {
+      "title": "Separate Courtyards",
+      "track": "dsa",
+      "description": "Each path u v connects two courtyards in both directions. Count unordered pairs of distinct courtyards for which no route exists, even with intermediate stops.",
+      "input_format": "First line n m. The next m lines each give u v.",
+      "output_format": "Print the number of disconnected pairs.",
+      "constraints": [
+        "1 ≤ n ≤ 100 and 0 ≤ m ≤ 500",
+        "Vertices are numbered 1 to n. Repeated edges and loops are allowed."
+      ],
+      "examples": [
+        {
+          "input": "5 3\n1 2\n2 3\n4 5",
+          "expected_output": "6",
+          "explanation": "Any of three courtyards in the first group can pair with either of the other two."
+        }
+      ],
+      "hints": [
+        "Explore a whole group before starting another.",
+        "Multiply its size by the number of previously processed vertices."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "0079e611be4ceacb706973dae0f0d9a98d9b62643605553a314b9ac307cb5125",
+    "reference_sha256": "7579f64e0bdab0274a7a61a6ebfec4ee0b2c4284b512dc1a29bfd0d1177f3ca9"
+  },
+  {
+    "key": "sealed-orchard-area",
+    "node": "islands",
+    "tags": [
+      "flood-fill",
+      "graph",
+      "matrix"
+    ],
+    "objective": "Distinguish enclosed components from components touching the boundary.",
+    "body": {
+      "title": "Sealed Orchard Area",
+      "track": "dsa",
+      "description": "Orchard cells X connect through shared sides only. A whole connected orchard is open if any of its cells lies on the outer boundary. All other orchards are sealed. Dots are empty land. Count cells in sealed orchards.",
+      "input_format": "First line h w. Next h lines contain w characters each.",
+      "output_format": "Print the total number of sealed cells.",
+      "constraints": [
+        "1 ≤ h,w ≤ 60",
+        "Each character is X or a dot."
+      ],
+      "examples": [
+        {
+          "input": "4 4\nX...\n.XX.\n.X..\n....",
+          "expected_output": "3",
+          "explanation": "The corner orchard is open. Diagonal contact does not open the three central cells."
+        }
+      ],
+      "hints": [
+        "Count cells rather than components.",
+        "Explore the entire component even after touching a border."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "bea1491cd69331720936c6aa3d92c93b8442a034baa06128976b57c43ce63af7",
+    "reference_sha256": "0b89ba3530d7c3dbff6caf2544ee8690d5ee52a54e8d3446e4380a7230b7be30"
+  },
+  {
+    "key": "print-shop-rounds",
+    "node": "topo",
+    "tags": [
+      "topological-sort",
+      "directed-acyclic-graph",
+      "queue"
+    ],
+    "objective": "Schedule a dependency graph in synchronous rounds.",
+    "body": {
+      "title": "Print Shop Rounds",
+      "track": "dsa",
+      "description": "Each job takes one complete round. There are enough printers to run any number of ready jobs at once. A rule u v requires u to finish in an earlier round than v. Find the fewest rounds needed to finish all jobs.",
+      "input_format": "First line n m. The next m lines each give u v.",
+      "output_format": "Print the minimum number of rounds, or -1 if no schedule exists.",
+      "constraints": [
+        "1 ≤ n ≤ 100 and 0 ≤ m ≤ 500",
+        "Vertices are numbered 1 to n. Repeated edges and loops are allowed."
+      ],
+      "examples": [
+        {
+          "input": "4 3\n1 3\n2 3\n3 4",
+          "expected_output": "3",
+          "explanation": "Jobs 1 and 2 can run together. Job 3 follows, then 4."
+        }
+      ],
+      "hints": [
+        "Use indegrees to find the first ready batch.",
+        "Freeze the batch size before processing a round."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "bdc4415d5f1e89ee71a11f1f8681a9ef43db83d738be49745da6f570bfd0eded",
+    "reference_sha256": "ad8f7e63071c0dc0e2c9d7aba5195728f8fcc3a76548f3d84ce461003a408e89"
+  },
+  {
+    "key": "two-hop-courier",
+    "node": "relax",
+    "tags": [
+      "shortest-path",
+      "graph"
+    ],
+    "objective": "Bound the number of links in shortest path relaxation.",
+    "body": {
+      "title": "Two Hop Courier",
+      "track": "dsa",
+      "description": "A courier starts at vertex 1 and must reach vertex n using at most two directed links in total. The trip costs the sum of link costs. A trip of zero links is allowed when the start is the destination.",
+      "input_format": "First line n m. The next m lines each give u v w for a directed link from u to v with cost w.",
+      "output_format": "Print the minimum possible cost, or -1 if no such trip exists.",
+      "constraints": [
+        "1 ≤ n ≤ 100 and 0 ≤ m ≤ 500",
+        "Vertices are numbered 1 to n. Repeated edges and loops are allowed.",
+        "0 ≤ w ≤ 1000000000. All values are integers."
+      ],
+      "examples": [
+        {
+          "input": "4 4\n1 2 1\n2 3 1\n3 4 1\n1 4 7",
+          "expected_output": "7",
+          "explanation": "The route costing 3 needs three links and is not eligible."
+        }
+      ],
+      "hints": [
+        "Store the best cost for each vertex after each pass.",
+        "Always read the previous pass while writing the next."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "d1264ad9033c2ada854d614f554843009ec59f79996b89f06624a412e892fd81",
+    "reference_sha256": "02a5d66180156c9850b15bf0c52cd91a40983c8156ba355ec639051935e677c3"
+  },
+  {
+    "key": "harbor-return-budget",
+    "node": "dijkstra",
+    "tags": [
+      "dijkstra",
+      "shortest-path",
+      "priority-queue"
+    ],
+    "objective": "Combine shortest paths in a graph and its reversal.",
+    "body": {
+      "title": "Harbor Return Budget",
+      "track": "dsa",
+      "description": "A survey vessel is based at harbor 1. For each harbor it can reach and return from, compute the cheapest trip from base to that harbor and back along directed links. Paths and links may be reused. The base itself costs zero. Find the largest of those minimum costs.",
+      "input_format": "First line n m. The next m lines each give u v w for a directed link from u to v with cost w.",
+      "output_format": "Print the largest minimum round trip cost. Ignore harbors with no round trip.",
+      "constraints": [
+        "1 ≤ n ≤ 100 and 0 ≤ m ≤ 500",
+        "Vertices are numbered 1 to n. Repeated edges and loops are allowed.",
+        "0 ≤ w ≤ 1000000000. All values are integers."
+      ],
+      "examples": [
+        {
+          "input": "4 5\n1 2 8\n1 3 2\n3 2 1\n2 1 4\n1 4 9",
+          "expected_output": "7",
+          "explanation": "Both 2 and 3 can be visited on the trip 1 to 3 to 2 to 1 costing 7. Harbor 4 has no return path."
+        }
+      ],
+      "hints": [
+        "Reverse every link to compute return distances from the same source.",
+        "Add distances only for harbors reached in both searches."
+      ],
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256
+    },
+    "tests_sha256": "2969d296519dfe5a2752d46ab9ac33984ae0c3abf69f5a740ec4c394d5874843",
+    "reference_sha256": "13e407f588e1f4855c0255b3ecde1cde0db2c26a32ef134b29b7c0b42e4085da"
+  },
+  {
+    "key": "refund-corridor",
+    "node": "bellman",
+    "tags": [
+      "graph",
+      "bellman-ford",
+      "shortest-path"
+    ],
+    "objective": "Separate negative cycles that affect a destination from harmless ones.",
+    "body": {
+      "title": "Refund Corridor",
+      "track": "dsa",
+      "difficulty": "hard",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A freight token travels from vertex 1 to vertex n. Arc costs may include refunds. You may use any arc repeatedly and may stop immediately if already at n. Minimize the total signed cost of a finite walk ending at n.",
+      "input_format": "The first line contains n m. Each of the next m lines contains integers u v w for a directed arc from u to v with cost w. Vertices are numbered 1 through n. Loops and parallel arcs are allowed.",
+      "output_format": "Print CLOSED if n is unreachable, UNBOUNDED if costs can fall without limit, or the minimum cost otherwise.",
+      "constraints": [
+        "1 ≤ n ≤ 140",
+        "0 ≤ m ≤ 4000",
+        "−1000000000 ≤ w ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "4 4\n1 2 2\n2 2 -4\n1 3 5\n3 4 -2",
+          "expected_output": "3",
+          "explanation": "The walk through 3 costs 3. The refund loop at 2 cannot lead to the destination."
+        }
+      ],
+      "hints": [
+        "Search backward from the destination to mark useful vertices.",
+        "Ignore relaxations from vertices whose distance is still infinite."
+      ]
+    },
+    "tests_sha256": "3a90ed735c3cca56cf646ea5c395e64729bfa76789b7ecaf791ed69b3ad7af1b",
+    "reference_sha256": "4655452b9ca4528545932363fa14765213e3a0045b579d15a81633bba791b7ba"
+  },
+  {
+    "key": "shared-radio-reach",
+    "node": "dsu",
+    "tags": [
+      "graph",
+      "disjoint-set-union",
+      "counting"
+    ],
+    "objective": "Count newly connected unordered pairs through component sizes.",
+    "body": {
+      "title": "Shared Radio Reach",
+      "track": "dsa",
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Initially n radios are isolated. Each update permanently joins two radios with a bidirectional link. Repeated links and self-links are legal. After each update count unordered pairs of distinct radios that can communicate using any chain of links.",
+      "input_format": "The first line contains n m. Each of the next m lines contains two radio numbers x y.",
+      "output_format": "Print m lines, one cumulative pair count per update.",
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "1 ≤ m ≤ 30000",
+        "1 ≤ x,y ≤ n"
+      ],
+      "examples": [
+        {
+          "input": "4 4\n1 2\n3 4\n1 4\n2 3",
+          "expected_output": "1\n2\n6\n6",
+          "explanation": "The two separate links give totals 1 and 2. The third connects all four radios for 6 pairs. The last changes nothing."
+        }
+      ],
+      "hints": [
+        "Find both component representatives before merging.",
+        "Count pairs crossing the two old components."
+      ]
+    },
+    "tests_sha256": "4996c953a9f61fcf1d83a9360bdf67a3f359e99043b8a4880be5d38185daa3f1",
+    "reference_sha256": "ca8e818fc2aeafa9ea964af803d935bc6a32ca2c94022ddae71f588d1dfa93af"
+  },
+  {
+    "key": "cooling-booth-slots",
+    "node": "greedy",
+    "tags": [
+      "greedy",
+      "sorting"
+    ],
+    "objective": "Select the most bookings under a fixed recovery gap.",
+    "body": {
+      "title": "Cooling Booth Slots",
+      "track": "dsa",
+      "difficulty": "easy",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A recording booth can accept any subset of the requested slots. A slot starting at s ends at e. After it ends the booth needs g units of cooling. A next slot may start exactly at e + g or later. There is no initial cooling delay.",
+      "input_format": "The first line contains n g. Each of the next n lines contains a requested start and end s e.",
+      "output_format": "Print the maximum number of requests that can be accepted.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "0 ≤ g ≤ 1000000000",
+        "0 ≤ s < e ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "4 2\n0 5\n1 2\n4 6\n6 7",
+          "expected_output": "2",
+          "explanation": "Choose [1,2) then [4,6). No third request can fit after cooling."
+        }
+      ],
+      "hints": [
+        "Compare when the booth becomes available again.",
+        "Take the first compatible slot in order of increasing end."
+      ]
+    },
+    "tests_sha256": "8a8ab0f02d9cc44778f4fffd3d1039b157d37bcb5d236577ee222b9cbcd9ca70",
+    "reference_sha256": "bf2deae0686fd9eac196f698b06c5134209dedfebfbcf67b9d20cbe997657143"
+  },
+  {
+    "key": "salvage-the-cable-yard",
+    "node": "mst",
+    "tags": [
+      "graph",
+      "minimum-spanning-tree",
+      "disjoint-set-union"
+    ],
+    "objective": "Convert a maximum recovery objective to a minimum spanning tree.",
+    "body": {
+      "title": "Salvage the Cable Yard",
+      "track": "dsa",
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Each installed undirected cable can be removed for a nonnegative salvage payment w. Keep all yards connected by the remaining cables while collecting as much money as possible. A loop connects no distinct yards. Parallel cables are separate assets.",
+      "input_format": "The first line contains n m. Each of the next m lines contains endpoints u v and payment w.",
+      "output_format": "Print the maximum total payment, or IMPOSSIBLE if the original network is disconnected.",
+      "constraints": [
+        "1 ≤ n ≤ 500",
+        "0 ≤ m ≤ 10000",
+        "1 ≤ u,v ≤ n",
+        "0 ≤ w ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "3 4\n1 2 7\n1 2 2\n2 3 3\n1 3 4",
+          "expected_output": "11",
+          "explanation": "Keep cables worth 2 and 3. Removing the others pays 11."
+        }
+      ],
+      "hints": [
+        "Sum the payments of every asset, including loops.",
+        "Minimize the payment sacrificed by retained cables."
+      ]
+    },
+    "tests_sha256": "64443eb7a22eb8c51480eaab7df27f0ea5fc75c1b79e5237af0d0c83cd3a01ea",
+    "reference_sha256": "2ddf90db194740d006e3eb687a5e5445ccb340d55e460129a8ae3867da1cb3d0"
+  },
+  {
+    "key": "lantern-copy-chain",
+    "node": "memo",
+    "tags": [
+      "memoization",
+      "recursion",
+      "modular-arithmetic"
+    ],
+    "objective": "Collapse repeated integer divisions into shared states.",
+    "body": {
+      "title": "Lantern Copy Chain",
+      "track": "dsa",
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A lantern of power 0 or 1 remains as a single light. Every lantern of power x greater than 1 disappears and creates exactly three lanterns of powers floor(x/2), floor(x/3) and floor(x/5). They act independently even when their powers coincide. Start with one lantern of power n and continue until all lights remain unchanged.",
+      "input_format": "The input is one integer n.",
+      "output_format": "Print the final number of lights modulo 1000000007.",
+      "constraints": [
+        "0 ≤ n ≤ 1000000000000000000"
+      ],
+      "examples": [
+        {
+          "input": "6",
+          "expected_output": "7",
+          "explanation": "The three powers are 3, 2 and 1. The first two each produce three terminal lights, and the last remains alone, giving 7."
+        }
+      ],
+      "hints": [
+        "The future of one lantern depends only on its power.",
+        "Cache the result for each encountered power and still add repeated children separately."
+      ]
+    },
+    "tests_sha256": "70579f8f6a60a20edc74de60cd9bc41bfc5c1113205c7c7b478ca0cee3d59641",
+    "reference_sha256": "e78e0a4fec21d22a2fe586d64ece1b0637963d9189a9d5fe82ef266909416764"
+  },
+  {
+    "key": "even-relay-bonus",
+    "node": "dag-paths",
+    "tags": [
+      "dynamic-programming",
+      "directed-acyclic-graph",
+      "graph"
+    ],
+    "objective": "Augment a DAG path recurrence with edge parity.",
+    "body": {
+      "title": "Even Relay Bonus",
+      "track": "dsa",
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A courier starts at stage 1 and must reach stage n. Each available forward hop adds a signed bonus to the total. The courier qualifies only after an even number of hops, including zero. Maximize the total qualifying bonus.",
+      "input_format": "The first line contains n m. Each of the next m lines contains u v w for a hop from u to v worth w. Repeated hops in the list are allowed.",
+      "output_format": "Print the maximum qualifying total or NONE if no qualifying path exists.",
+      "constraints": [
+        "1 ≤ n ≤ 30000",
+        "0 ≤ m ≤ 70000",
+        "1 ≤ u < v ≤ n",
+        "−1000000000 ≤ w ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "4 5\n1 4 20\n1 2 -5\n2 4 2\n1 3 4\n3 4 -9",
+          "expected_output": "-3",
+          "explanation": "The direct hop has odd length. The two valid routes score −3 and −5, so −3 wins."
+        }
+      ],
+      "hints": [
+        "Number order is already topological.",
+        "Store separate scores for arrivals with even and odd hop counts."
+      ]
+    },
+    "tests_sha256": "af247a8cc869fef0de753c5994e0b895a13d1de94fd379185ce64f8209b77b12",
+    "reference_sha256": "136b56829f7247ac608ed2499211ba82f3ee7b61b19e10e2b5d0a93a455169e1"
+  },
+  {
+    "key": "exact-rail-length",
+    "node": "knapsack",
+    "tags": [
+      "knapsack",
+      "dynamic-programming"
+    ],
+    "objective": "Distinguish exact-fill states from capacity bounds in 0/1 knapsack.",
+    "body": {
+      "title": "Exact Rail Length",
+      "track": "dsa",
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A workshop needs a rail of length exactly L. Each uncut strip can be used at most once. Joining strips loses no length. A strip has a signed finish score. Select a subset with the greatest possible sum of scores. The empty subset has length and score zero.",
+      "input_format": "The first line contains n L. Each of the next n lines gives the length w and score v of one distinct strip.",
+      "output_format": "Print the maximum score, or NONE if exact length is impossible.",
+      "constraints": [
+        "1 ≤ n ≤ 120",
+        "0 ≤ L ≤ 4000",
+        "1 ≤ w ≤ 4000",
+        "−1000000000 ≤ v ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "3 6\n3 10\n4 2\n2 -5",
+          "expected_output": "-3",
+          "explanation": "The length-3 strip cannot be reused. The only exact selection has lengths 4 and 2, scoring −3."
+        }
+      ],
+      "hints": [
+        "Start with only length zero achievable.",
+        "Visit target lengths in decreasing order for each strip."
+      ]
+    },
+    "tests_sha256": "485338b71c9007e7d656f345366b512fdb7306b2c10f9966b11ab64dac0a19fc",
+    "reference_sha256": "3b43d43ea205c5248780335dda677b68f7c4552484b752746d73ae59c7375c87"
+  },
+  {
+    "key": "synchronize-chime-logs",
+    "node": "lcs",
+    "tags": [
+      "dynamic-programming",
+      "string",
+      "longest-common-subsequence"
+    ],
+    "objective": "Relate a common subsequence to deletion cost.",
+    "body": {
+      "title": "Synchronize Chime Logs",
+      "track": "dsa",
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Two sensors recorded sequences of chime labels. One edit removes one label from either log, leaving all other labels in their previous order. You may remove all labels. Make the two resulting logs identical with as few edits as possible.",
+      "input_format": "Two lines give the two nonempty logs, one string per line.",
+      "output_format": "Print the minimum total number of edits.",
+      "constraints": [
+        "Each log contains 1 to 1600 characters.",
+        "Each character is A, B, C or D."
+      ],
+      "examples": [
+        {
+          "input": "ABCA\nBAC",
+          "expected_output": "3",
+          "explanation": "Both can retain AC with three edits in total. BAC does not occur in order in the first log, so fewer edits are impossible."
+        }
+      ],
+      "hints": [
+        "Which labels survive in both logs?",
+        "Maximize the length of a common subsequence, allowing gaps."
+      ]
+    },
+    "tests_sha256": "b58cb0055695cc22c02454ff9e2f4e3415dc33261b9ab23e539897c3d8eb9efb",
+    "reference_sha256": "50a9b930cd6ab01b032dfc50c10f74b41b8f7e0bfbeba75be022561ff633cc32"
+  },
+  {
+    "key": "nesting-film-masks",
+    "node": "lis",
+    "tags": [
+      "sorting",
+      "binary-search",
+      "longest-increasing-subsequence"
+    ],
+    "objective": "Use a tie-aware sort to reduce strict two-dimensional nesting to LIS.",
+    "body": {
+      "title": "Nesting Film Masks",
+      "track": "dsa",
+      "difficulty": "hard",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "Each rectangular film mask has a fixed width and height. Rotation is forbidden. A stack is valid if each successive mask is strictly wider and strictly taller than the previous one. Reorder the available masks freely, using each at most once.",
+      "input_format": "The first line contains n. Each of the next n lines contains the width and height of one mask as integers.",
+      "output_format": "Print the largest possible number of masks in a valid stack.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "Each dimension is between 1 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "5\n3 4\n2 2\n2 3\n4 5\n5 5",
+          "expected_output": "3",
+          "explanation": "The stack (2,2), (3,4), (4,5) works. Width 2 and height 5 can each appear only once, preventing a fourth mask."
+        }
+      ],
+      "hints": [
+        "Sort widths in increasing order. How can equal widths be made incompatible?",
+        "Order equal widths by decreasing height before finding a strictly increasing subsequence of heights."
+      ]
+    },
+    "tests_sha256": "b0118cb483c3b2387ed25b8897877093098a2d570c1f88026c2023ae172de91a",
+    "reference_sha256": "ed4fdca9ce26ff22dd97cefc9aeb6c7a6be34467f95165b81fd6e1c03ec4bf0b"
+  },
+  {
+    "key": "delayed-price-drops",
+    "node": "fenwick",
+    "tags": [
+      "fenwick-tree",
+      "coordinate-compression",
+      "prefix-sum"
+    ],
+    "objective": "Combine two indexed aggregates to sum inversion distances.",
+    "body": {
+      "title": "Delayed Price Drops",
+      "track": "dsa",
+      "difficulty": "hard",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A price feed records one signed price per minute. For every pair i < j with price i strictly greater than price j, charge a delay of j − i minutes. Count all qualifying pairs, even when their time intervals overlap.",
+      "input_format": "The first line contains n. The second contains n space-separated integer prices in chronological order.",
+      "output_format": "Print the sum of all charged delays.",
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "Each price is between −1000000000 and 1000000000 inclusive."
+      ],
+      "examples": [
+        {
+          "input": "4\n5 2 5 1",
+          "expected_output": "7",
+          "explanation": "Positions (1,2), (1,4), (2,4) and (3,4) charge 1, 3, 2 and 1 minutes for a total of 7."
+        }
+      ],
+      "hints": [
+        "For a fixed j, write the total delay in terms of how many earlier prices were higher and the sum of their indices.",
+        "Compress prices and maintain both counts and index sums in Fenwick trees."
+      ]
+    },
+    "tests_sha256": "3d12cd6767f48ef8b83a09135ce2b3af3366acc91763d80e448d37c7c78a027b",
+    "reference_sha256": "3c28518420b917b27cbb1124e50a0c5cc56e4bad9dca3ee539421dfe8968c914"
+  },
+  {
+    "key": "runway-light-repairs",
+    "node": "segment",
+    "tags": [
+      "segment-tree",
+      "divide-and-conquer"
+    ],
+    "objective": "Maintain a longest contiguous run under point changes.",
+    "body": {
+      "title": "Runway Light Repairs",
+      "track": "dsa",
+      "difficulty": "hard",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A runway has a line of lights, each on (1) or off (0). Each command toggles exactly one light. Changes persist. After every command find the longest consecutive block of on lights in the line, or zero if all are off.",
+      "input_format": "The first line contains n q. The second line contains n binary digits without spaces. The third contains q one-based toggle positions in order.",
+      "output_format": "Print q lines, each with the longest length immediately after that toggle.",
+      "constraints": [
+        "1 ≤ n ≤ 50000",
+        "1 ≤ q ≤ 30000",
+        "Each position is an integer from 1 to n."
+      ],
+      "examples": [
+        {
+          "input": "5 3\n11011\n3 2 4",
+          "expected_output": "5\n3\n1",
+          "explanation": "The first change connects both runs, giving 5. The next leaves a longest suffix of 3. The final change leaves isolated lights of length 1."
+        }
+      ],
+      "hints": [
+        "A block crossing a split must join the left suffix and the right prefix.",
+        "Keep segment length, on-prefix, on-suffix and best run at each tree node."
+      ]
+    },
+    "tests_sha256": "ccbeaba73baa044783975c497ff2f807b02ea7b1c0dc8ed414e270b47eae6af2",
+    "reference_sha256": "1c713b0e1db47082bd9df18391031d5b5415dafd165aa06c6158325e2f8c400c"
+  },
+  {
+    "key": "looped-signal-alignment",
+    "node": "kmp",
+    "tags": [
+      "prefix-function",
+      "string-matching",
+      "string"
+    ],
+    "objective": "Count overlapping pattern alignments in a periodic signal.",
+    "body": {
+      "title": "Looped Signal Alignment",
+      "track": "dsa",
+      "difficulty": "medium",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A transmitter repeats a nonempty signal S forever. A receiver may start at any position in the first copy of S. Count how many starting positions produce the exact pattern P in the next |P| characters, including the starting character. A pattern may span any number of copies. Overlapping matches count separately.",
+      "input_format": "The first line contains S. The second line contains P.",
+      "output_format": "Print the number of matching starts in the first copy.",
+      "constraints": [
+        "1 ≤ ",
+        "S",
+        ", ",
+        "P",
+        " ≤ 120000",
+        "Both strings contain only lowercase a, b and c."
+      ],
+      "examples": [
+        {
+          "input": "abab\nbabab",
+          "expected_output": "2",
+          "explanation": "Positions 2 and 4 each start babab when the signal repeats. Positions 1 and 3 begin with a."
+        }
+      ],
+      "hints": [
+        "How many characters cover the last allowed start and all of its pattern?",
+        "Scan exactly |S| + |P| − 1 periodic characters with a prefix function."
+      ]
+    },
+    "tests_sha256": "840bd331b1e3eee89f562173761b9ab627f294033b28397c40206143312ae190",
+    "reference_sha256": "e9531ae78dedae8029d6b45d380f4a2f3cca35e476ef6f28f654fa00d7f0abac"
+  },
+  {
+    "key": "archive-transfer-credit",
+    "node": "capstone",
+    "tags": [
+      "graph",
+      "dijkstra",
+      "shortest-path",
+      "priority-queue"
+    ],
+    "objective": "Optimize the location of a mandatory discount over directed routes.",
+    "body": {
+      "title": "Archive Transfer Credit",
+      "track": "dsa",
+      "difficulty": "hard",
+      "time_limit": 1500,
+      "memory_limit": 256,
+      "description": "A data bundle must travel from vertex 1 to vertex n. Exactly one arc traversal must use a credit. That traversal costs one third of the arc cost rounded up to a whole number. All other traversals cost their full amount. Walks may revisit vertices or arcs. Even if the start equals the destination, the credit must be applied to a traversal.",
+      "input_format": "The first line contains n m. Each of the next m lines contains integers u v w for a directed arc from u to v with cost w. Vertices are numbered 1 through n. Loops and parallel arcs are allowed.",
+      "output_format": "Print the minimum total cost or NONE if no valid walk exists.",
+      "constraints": [
+        "1 ≤ n ≤ 30000",
+        "0 ≤ m ≤ 90000",
+        "0 ≤ w ≤ 1000000000"
+      ],
+      "examples": [
+        {
+          "input": "4 4\n1 2 5\n2 4 5\n1 3 11\n3 4 0",
+          "expected_output": "4",
+          "explanation": "The route through 2 normally costs 10 and can be reduced to 7. Discounting the cost 11 on the other route produces a total of 4."
+        }
+      ],
+      "hints": [
+        "Fix a traversal on which the credit is spent. What distances are needed on its two sides?",
+        "Run a shortest-path search from the destination in the reversed graph."
+      ]
+    },
+    "tests_sha256": "2f79c8f85ae0034f5ef73d66fea12563d48cedf68fb83440d9454fdf71d9fd63",
+    "reference_sha256": "72aba4859a4bda94d6f564f2a6c9a19fa0eca911e63c9dfb54bcd4661c2665f4"
+  }
+]

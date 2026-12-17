@@ -1,0 +1,713 @@
+[
+  {
+    "url": "https://www.youtube.com/watch?v=dYeB4Uv55xo",
+    "title": "Cache Addressing Schemes Explained | Direct Mapping with Examples | COA Lecture 12",
+    "author": "The Easy Notes",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "arch-cache"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=C2apEw9pgtw",
+    "title": "2.6.1 Binary Search Iterative Method",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "binary"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=q6RicK1FCUs",
+    "title": "Tower of Hanoi Problem - Made Easy",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "calls"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=rJ1Ih0BLRW0",
+    "title": "Capacity to Ship Packages Within D Days | Binary Search on Answer | Brute Force to Optimal",
+    "author": "RisingBrain",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "capacity"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=DKCbsiDBN6c",
+    "title": "6 Introduction to Backtracking - Brute Force Approach",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "choices"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=R-PBfqsRGP0",
+    "title": "Difference Array | Range update in O(1)",
+    "author": "Techdose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "difference"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=VHRhJWacxis",
+    "title": "Union Find Path Compression",
+    "author": "WilliamFiset",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "dsu"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=6TeNkIFrkLI",
+    "title": "Two Pointers Explained: Find a Pair in a Sorted Array | DSA Lec 07",
+    "author": "DSA Course",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "ends"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=RgITNht_f4Q",
+    "title": "Fenwick Tree range queries",
+    "author": "WilliamFiset",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "fenwick"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=ARvQcqJ_-NY",
+    "title": "3. Greedy Method -  Introduction",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "greedy"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=0jpZ0a_Fk9M",
+    "title": "Master 2D Prefix Sums in Minutes | The Secret Behind O(1) Matrix Queries",
+    "author": "Shivam Shrivastava",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "grid-sums"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=ddsP7NecEBk",
+    "title": "Asymptotic Notations - Simplified",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "growth"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=pcKY4hjDrxk",
+    "title": "5.1 Graph Traversals - BFS & DFS -Breadth First Search and Depth First Search",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "islands"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=V5-7GzOfADQ",
+    "title": "9.1 Knuth-Morris-Pratt KMP String Matching Algorithm",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "kmp"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=-Yn5DU0_-lw",
+    "title": "Linked Lists Introduction",
+    "author": "WilliamFiset",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lists"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=NmYcNMPUlzY",
+    "title": "1.5 : Object-Oriented Programming",
+    "author": "IIT Madras - B.S. Degree Programme",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-abstraction"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=2PKQtcJjYvc",
+    "title": "Adapter Pattern – Design Patterns (ep 8)",
+    "author": "Christopher Okhravi",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-adapter"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=9qA5kw8dcSU",
+    "title": "Command Pattern – Design Patterns (ep 7)",
+    "author": "Christopher Okhravi",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-command"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=EWDmWbJ4wRA",
+    "title": "Composite Pattern – Design Patterns (ep 14)",
+    "author": "Christopher Okhravi",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-composition"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=GCraGHx6gso",
+    "title": "Decorator Pattern – Design Patterns (ep 3)",
+    "author": "Christopher Okhravi",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-decorator"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=Z-Ve7uHJy_o",
+    "title": "Dependency Injection in 5 Minutes | Geekific",
+    "author": "Geekific",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-dependencies"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=rxHPjqu1po4",
+    "title": "Concept of encapsulation & object",
+    "author": "IIT Madras - B.S. Degree Programme",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-encapsulation"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=EcFVTgRHJLM",
+    "title": "Factory Method Pattern – Design Patterns (ep 4)",
+    "author": "Christopher Okhravi",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-factory"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=wjM7YYoX7Xg",
+    "title": "object oriented design - design a library management system",
+    "author": "Sachin Reddy",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-integration"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=m_MQYyJpIjg",
+    "title": "Fundamental Concepts of Object Oriented Programming",
+    "author": "Computer Science Lessons",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-interfaces"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=_BpmfnqjgzQ",
+    "title": "Observer Pattern – Design Patterns (ep 2)",
+    "author": "Christopher Okhravi",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-observer"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=E4UQW0pn4nE",
+    "title": "The SOLID Principles for Object-Oriented Programming",
+    "author": "Design Patterns Lectures",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-solid"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=N12L5D78MAA",
+    "title": "State Pattern – Design Patterns (ep 17)",
+    "author": "Christopher Okhravi",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-state"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=v9ejT8FO-7I",
+    "title": "Strategy Pattern – Design Patterns (ep 1)",
+    "author": "Christopher Okhravi",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "lld-strategy"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=mB5HXBb_HY8",
+    "title": "2.7.2.  Merge Sort Algorithm",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "merge"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=HJ9xSJFSzIo",
+    "title": "Sliding Window Maximum With a Monotonic Deque",
+    "author": "Byte Patterns",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "mono"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=4ZlRH0eK-qQ",
+    "title": "3.5 Prims and Kruskals Algorithms - Greedy Method",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "mst"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=sdIpLuIR1ZY",
+    "title": "4.3 The Internet Protocol, part 1",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-addresses"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=H9DivCEFuUg",
+    "title": "4.3 The Internet Protocol, part 2",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-cidr"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=hm1y4LsphQQ",
+    "title": "1.4 Performance",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-delivery"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=6lRcMh5Yphg",
+    "title": "2.4 The Domain Name System (DNS)",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-dns"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=lMGWJZLTulY",
+    "title": "6.1 Introduction to the Link Layer",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-frames"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=4M39gEPWPYs",
+    "title": "2.2 The Web and HTTP part 2",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-http"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=IZ_PnVXtMeY",
+    "title": "1.5 Layering, encapsulation",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-layers"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=nyUHUtmxWg0",
+    "title": "3.4-1 Principles of Reliable Data Transfer  (Part 1)",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-reliability"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=bdh2kfgxVuw",
+    "title": "5.2 Routing algorithms: link state routing",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-routing"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=UYJP-6mhF6E",
+    "title": "3.5-1 TCP Reliability, Flow Control, and Connection Management",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-stream"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=QSeMT4RK62M",
+    "title": "What is Transport Layer Security (TLS)?",
+    "author": "Shawn Hymel",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-tls"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=E4I6t0mI_is",
+    "title": "3.5-2 TCP Reliability, Flow Control, and Congestion Control (part 2/2)",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "net-window"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=_hrKEA1sEUo",
+    "title": "Lecture 25: How OS manages Free Space? || Memory Management",
+    "author": "CodeHelp - by Babbar",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-allocator"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=CmDcf6rjFb4",
+    "title": "6.S081 Fall 2020 Lecture 16: File System Performance and Fast Crash Recovery",
+    "author": "David Morejon",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-buffering"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=2-7JGoy52Qo",
+    "title": "Lec25 Deadlock Detection and Recovery : Wait-for Graph and Banker's algorithm | Operating System",
+    "author": "Jenny's Lectures CS IT",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-deadlock"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=KSYO-gTZo0A",
+    "title": "6.S081 Fall 2020 Lecture 8: Page Faults",
+    "author": "David Morejon",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-eviction"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=kp0E6tE2vTo",
+    "title": "Round Robin CPU Scheduling Algorithm || Solved  Example 1 || Operating System",
+    "author": "THE GATEHUB",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-fairness"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=ADzLv1nRtR8",
+    "title": "6.S081 Fall 2020 Lecture 14: File Systems",
+    "author": "David Morejon",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-files"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=o44d---Dk4o",
+    "title": "6.S081 Fall 2020 Lecture 3: OS Organization and System Calls",
+    "author": "David Morejon",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-kernel"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=gP67sJ4PTnc",
+    "title": "6.S081 Fall 2020 Lecture 13: Sleep & Wakeup",
+    "author": "David Morejon",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-lifecycle"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=2Vn-fa4MwOM",
+    "title": "Pipes and Named Pipes in Operating Systems: A Beginner's Guide",
+    "author": "CodeLucky",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-pipeline"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=NGXu3vN7yAk",
+    "title": "6.S081 Fall 2020 Lecture 10: Multiprocessors and Locks",
+    "author": "David Morejon",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-sync"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=vsgrTHY5tkg",
+    "title": "6.S081 Fall 2020 Lecture 11: Thread Switching",
+    "author": "David Morejon",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-threads"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=f1Hpjty3TT8",
+    "title": "6.S081 Lecture 4: Page Tables",
+    "author": "David Morejon",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "os-translation"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=7h1s2SojIRw",
+    "title": "2.8.1  QuickSort Algorithm",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "partition"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=0gF5uT2vy3g",
+    "title": "Prefix Sum Algorithm | Static Range Sum | Episode 1",
+    "author": "Haman-The Coding Journey",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "prefix"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=kyLxTdsT8ws",
+    "title": "6.2 Sum Of Subsets Problem - Backtracking",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "prune"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=KxzhEQ-zpDc",
+    "title": "Queue Introduction",
+    "author": "WilliamFiset",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "queue"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=f1NRWi1X8fY",
+    "title": "What is Authentication and Authorization  | SYSTEM DESIGN FOUNDATION",
+    "author": "Satyam Scripts",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-access"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=ZjdvEDZz6Zo",
+    "title": "Back of the Envelope Estimation in System Design | System Design by Om Prakash | Lecture - 5",
+    "author": "Base2Coder",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-budget"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=uXEYuDwm7e4",
+    "title": "Distributed Systems 6.2: Raft",
+    "author": "Martin Kleppmann",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-coordination"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=A8oamrHf_cQ",
+    "title": "Distributed Systems 4.2: Broadcast ordering",
+    "author": "Martin Kleppmann",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-delivery"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=S9GEPaQ1lFs",
+    "title": "2.2 The Web and HTTP (part 1)",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-freshness"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=S2osKiqQG9s",
+    "title": "Distributed Systems 1.3: RPC (Remote Procedure Call)",
+    "author": "Martin Kleppmann",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-http"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=aZjYr87r1b8",
+    "title": "10.2  B Trees and B+ Trees. How they are useful in Databases",
+    "author": "Abdul Bari",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-index"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=WpXmMxIgzdU",
+    "title": "Database Sharding Explained for Beginners (with Hands-On Labs)",
+    "author": "KodeKloud",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-partitions"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=43TDfUNsM3E",
+    "title": "Distributed Systems 2.4: Fault tolerance",
+    "author": "Martin Kleppmann",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-recovery"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=uNxl3BFcKSA",
+    "title": "Distributed Systems 5.2: Quorums",
+    "author": "Martin Kleppmann",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-replicas"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=y8f7ZG_UnGI",
+    "title": "Distributed Systems 2.3: System models",
+    "author": "Martin Kleppmann",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-review"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=Fm92xvIp6JY",
+    "title": "3.6 Principles of Congestion Control",
+    "author": "JimKurose",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sd-routing"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=ciHThtTVNto",
+    "title": "Segment Trees Tutorial | Range Queries | Interview Questions",
+    "author": "Kunal Kushwaha",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "segment"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=L3ud3rXpIxA",
+    "title": "Stack Introduction",
+    "author": "WilliamFiset",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "stack"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=U4IUPFxO-nI",
+    "title": "Strings - Foundations of Algorithms 2026s1 - Lecture",
+    "author": "Shaanan Cohney",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "strings"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=pwgQ4Q5MiF4",
+    "title": "Subarray Sum Equals K | Brute Force to Prefix Sum Optimization (C++ | Java | Python) | Part 1",
+    "author": "RisingBrain",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "sum-count"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=Yv9fLVdRWMo",
+    "title": "🍊 Tries | Data Structures & Algorithms",
+    "author": "Hayden Smith Learning",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "trie"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=L6cffskouPQ",
+    "title": "Longest Substring With Without Repeating Characters | Variable Size Sliding Window",
+    "author": "Aditya Verma",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "unique"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=MK-NZ4hN7rs",
+    "title": "Sliding Window Technique - Algorithmic Mental Models",
+    "author": "Ryan Schachte",
+    "http": 200,
+    "checked": "2026-12-16",
+    "usage": "external link only",
+    "node": "window"
+  }
+]
