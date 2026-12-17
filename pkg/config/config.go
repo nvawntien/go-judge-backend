@@ -199,6 +199,7 @@ type SSEConfig struct {
 }
 
 type SMTPConfig struct {
+	DialIPv4 string        `mapstructure:"dial_ipv4"`
 	Host     string        `mapstructure:"host"`
 	Port     int           `mapstructure:"port"`
 	Username string        `mapstructure:"username"`
@@ -227,6 +228,7 @@ func LoadConfig(path string) (*Config, error) {
 	v.AutomaticEnv()
 	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	for _, key := range []string{
+		"smtp.dial_ipv4",
 		"kafka.brokers",
 		"kafka.tls.enabled",
 		"kafka.tls.ca_file",
