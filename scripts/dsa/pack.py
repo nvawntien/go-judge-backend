@@ -397,6 +397,15 @@ def publish_staff(call, rows, ledger, reviewed, local=None, batch=None):
         print("verified public", key)
 
 
+def scoped_problems(action, problems, proofs):
+    require(action in ("plan", "tags", "drafts", "publish-staff", "validate"),
+            "action outside approved DSA scope")
+    rows = {k: row for k, row in problems.items() if k in proofs}
+    require(rows and all(row["body"]["track"] == "dsa" and digest(row) == proofs[k]["definition"]
+                         for k, row in rows.items()), "unapproved DSA definition")
+    return rows
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     p = argparse.ArgumentParser()
@@ -423,11 +432,12 @@ if __name__ == "__main__":
     folder = args.private.resolve()
     require(not folder.is_relative_to(ROOT) and folder.stat().st_mode & 0o077 == 0, "private directory required")
     pin = None
+    scoped_tags = None
     if args.target == "production":
         require(args.action != "judge" and not args.verified_local, "no learner submissions or copied ledgers on S1")
         from release_check import production_proofs
         pin = args.expected_plan
-        proofs = production_proofs(folder, pin)
+        proofs, scoped_tags = production_proofs(folder, pin)
     else:
         require(args.expected_plan is None, "S1 plan is production only")
     tags, problems = validate(folder.parent)
@@ -438,6 +448,9 @@ if __name__ == "__main__":
                 "batch unsupported for action")
         problems, batch = supplemental(artifacts, args.batch, tags, problems)
         artifacts = artifacts / args.batch
+    if scoped_tags is not None:
+        tags = scoped_tags
+        problems = scoped_problems(args.action, problems, proofs)
     if args.only:
         require(args.action in ("plan", "drafts", "judge", "publish-staff")
                 and len(set(args.only)) == len(args.only) <= args.limit

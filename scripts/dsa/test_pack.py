@@ -22,6 +22,20 @@ class ContentPack(unittest.TestCase):
         self.book = pack.Ledger(self.root, "local")
         self.addCleanup(self.book.lock.close)
 
+    def test_incremental_import_rejects_other_actions_and_changed_rows(self):
+        row = dict(body=dict(track="dsa"))
+        proofs = {"lesson": dict(definition=pack.digest(row))}
+        rows = dict(lesson=row, reserved=row, interview=dict(body=dict(track="beyond-leetcode")))
+        self.assertEqual(pack.scoped_problems("drafts", rows, proofs), {"lesson": row})
+        for action in ("roadmap-publish", "design", "interview-submit", "quizzes", "judge"):
+            with self.assertRaises(ValueError):
+                pack.scoped_problems(action, rows, proofs)
+        with self.assertRaises(ValueError):
+            pack.scoped_problems("publish-staff", {"reserved": row}, proofs)
+        row["body"]["title"] = "changed"
+        with self.assertRaises(ValueError):
+            pack.scoped_problems("publish-staff", rows, proofs)
+
     def test_uncertain_write_blocks_second_request_after_restart(self):
         send = Mock(side_effect=TimeoutError)
         with self.assertRaises(TimeoutError):

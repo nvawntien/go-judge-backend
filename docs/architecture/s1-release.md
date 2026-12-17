@@ -50,6 +50,22 @@ A single App node is a failure domain. Keep admission closed on partial migratio
 - Restore a downloaded ciphertext verified against its independently retained SHA-256 into a new offline destination. Check archive paths before extraction, then SHA256SUMS, pg_verifybackup, application schema compatibility, object versions, offsets and idempotency. Isolate all outbound effects. Prove restart and registry outage behaviour before declaring recovery targets. Only local encrypted fixtures and database-only restoration have been exercised. RPO and RTO remain unmeasured on S1.
 - Verify domain ownership before issuing TLS. Use an approved ACME renewal binding and monitor the public certificate independently. Stage the workload expiry timer on the protected App only after approval with the verified snapshot, Python YAML and cryptography dependencies. Route nonzero results to operational alerts. BLOCKED requires public certificate evidence from the issuer inventory for non-PEM stores. Renew before the 12-hour threshold with the approved issuer, same role and SANs. Verify trust, private connectivity and a controlled restart, then retire superseded leaves. Never mount a CA signing key in a pod. Unattended issuance and public DNS changes need separate authorization.
 
+## Incremental publication
+
+Application eligibility and private deployment use the protected application
+receipt and staging evidence. Public launch requires verified production
+readback of the approved launch catalog. Other batches can follow separately
+after their own moderation and target checks.
+
+For v1.0.1 add `--scope v1.0.1-dsa-250` to the preflight inputs below and
+set the same `scope` in the private production profile. This approval binds
+Candidate 6 by archive digest to the exact application source, 250 staff DSA
+definitions and 59 referenced tags. Verify the original local and staging Judge
+receipts before import. Use only tags, bounded drafts and publish-staff, with
+existing plan, review digest, target ledger and readback checks. The parent
+archive remains held. Never select reserved tasks, interviews, quizzes, design
+or roadmaps under this approval. Unscoped imports require full approval.
+
 ## Paired application and content preflight
 
 Run in a reviewed checkout with current origin/develop, a separately authenticated canonical receipt, and an independently pinned private content archive. Keep the report and its inputs outside the checkout. The preflight reads the content inventory without executing archived code. The content owner must separately verify the importer, provenance, protected payload recovery and independent decisions.
@@ -114,7 +130,7 @@ package the provisioning connection, approval or credentials in the release.
 - [ ] P5. Verify independent secrets, private entry, certificate ownership, domain controls and closed public admission.
 - [ ] P6. Restore a real monitored consistency set in isolation, measure recovery, verify services and alert routing.
 - [ ] P7. Verify final canonical receipt, acceptance and both live snapshots before the existing protected release PR.
-- [ ] P8. Verify the final content pair, independently reviewed target importer and authenticated target readback.
+- [ ] P8. Verify the approved launch catalog and application pair, independently reviewed target importer and authenticated target readback.
 - [ ] P9. Rehearse private journeys and repeat content import with no duplicated data or learner side effects.
 - [ ] P10. Present the exact pair and recovery point. Wait for explicit launch authorization before promotion or public cutover.
 

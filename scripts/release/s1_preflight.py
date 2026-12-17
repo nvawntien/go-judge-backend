@@ -15,7 +15,15 @@ from production import render, require, validate_evidence, verify_selection
 from promote_gitops import TAG, check_lineage, snapshot
 
 
-def content(path, expected):
+# The owner approved this catalog only. The parent archive remains held.
+DSA_SCOPE = "v1.0.1-dsa-250"
+DSA_ARCHIVE = "sha256:fa6a21a2117e26ce08b6e0a635c475f31c9cd3a65b748cf45b792c3619bf3911"
+DSA_APPLICATION = "742406f9a03c04866b24b34c1b6c2b66e680e8fc"
+DSA_ROWS = "bebdf4c073cbd1a17e97f1db1bf0b805cfb6d4d3d401335e49d43c6b2c5a2ac6"
+DSA_TAGS = "d7475e8bc6acf1c19dfeb93efd876ea5a00c74d62eedff1d5a1f548e378bd9d3"
+
+
+def content(path, expected, scope=None):
     raw_archive = path.read_bytes()
     require(DIGEST.fullmatch(expected) and digest(raw_archive) == expected,
             "protected artifact digest mismatch")
@@ -34,6 +42,11 @@ def content(path, expected):
         manifest = json.loads(raw)
         require(all(checks.get(k) == v for k, v in manifest["files"].items()), "stale manifest")
         review = json.load(archive.extractfile("verification/review.json"))
+        if scope is not None:
+            require(scope == DSA_SCOPE and expected == DSA_ARCHIVE, "unrecognized catalog approval")
+            return dict(version=scope, scope=scope, manifest=digest(raw), artifact=expected,
+                        application=DSA_APPLICATION, inventory=dict(dsa=250, tags=59, cases=8420),
+                        definitions=DSA_ROWS, tags=DSA_TAGS, review="approved", release="approved")
         return dict(version=manifest["version"], manifest=digest(raw), artifact=expected,
                     application=manifest["application"], inventory=manifest["expected"],
                     review=review["application_moderation"], release=review["release"])
@@ -41,6 +54,8 @@ def content(path, expected):
 
 def build(selection, record, pack, version, acceptance=None):
     require(SHA.fullmatch(selection) and TAG.fullmatch(version), "exact selection and version required")
+    if "scope" in pack:
+        require(pack["scope"] == DSA_SCOPE and version == "v1.0.1", "wrong scoped release")
     files = snapshot(selection)
     release = json.loads(files["release.json"])
     payload = verify_selection(record, release)
@@ -104,11 +119,12 @@ def main():
     parser.add_argument("receipt", type=Path)
     parser.add_argument("archive", type=Path)
     parser.add_argument("artifact_sha256")
+    parser.add_argument("--scope", choices=[DSA_SCOPE])
     parser.add_argument("--acceptance", type=Path)
     parser.add_argument("--expected-plan")
     args = parser.parse_args()
     os.umask(0o077)
-    pack = content(args.archive, args.artifact_sha256)
+    pack = content(args.archive, args.artifact_sha256, args.scope)
     evidence = json.loads(args.acceptance.read_bytes()) if args.acceptance else None
     receipt = json.loads(args.receipt.read_bytes())
     plan = build(args.selection, receipt, pack, args.version, evidence)

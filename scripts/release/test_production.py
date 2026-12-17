@@ -37,6 +37,10 @@ class Production(unittest.TestCase):
                 patch('builtins.print'):
             main()
 
+    def test_catalog_scope_cannot_be_transferred_to_another_release(self):
+        with self.assertRaisesRegex(ValueError, "wrong scoped release"):
+            s1_preflight.build("a"*40, {}, {"scope": s1_preflight.DSA_SCOPE}, "v1.0.2")
+
     def test_pair_requires_matching_review_and_acceptance(self):
         plan = dict(acceptance=None, release=self.release, content=dict(
             application='0'*40, release='held', review='pending'))
