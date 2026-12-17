@@ -163,9 +163,9 @@ class MailMaintenance(unittest.TestCase):
                          destination_port_range="587", source_address_prefixes=[], destination_address_prefixes=[],
                          source_port_ranges=[], destination_port_ranges=[], source_application_security_group_ids=[],
                          destination_application_security_group_ids=[])
-        before = dict(name="astra-s1-app-nsg", resource_group_name="astra-s1", security_rule=[dict(name="deny")])
+        before = dict(name="astra-s1-app-nsg", resource_group_name="astra-s1", security_rule=[dict(name="deny", description="")])
         self.change = dict(actions=["update"], before=before,
-                           after=before | dict(security_rule=[self.rule, dict(name="deny")]),
+                           after=before | dict(security_rule=[self.rule, dict(name="deny", description="")]),
                            after_unknown=dict(security_rule=[{}, {}]))
         self.rows = [dict(address='azurerm_network_security_group.node["app"]', mode="managed", change=self.change)]
         self.rows.extend(dict(address=str(i), mode="managed", change=dict(actions=["no-op"])) for i in range(32))
@@ -195,10 +195,31 @@ class MailMaintenance(unittest.TestCase):
                               (self.rows[1]["change"], dict(actions=["update"])),
                               (self.change, dict(after_unknown=dict(security_rule=[{"priority": True}]))),
                               (self.change, dict(actions=["delete", "create"])),
-                              (self.data, dict(resource_drift=[{}])),
+                              (self.data, dict(resource_drift=[self.rows[0]])),
                               (self.change["after"], dict(security_rule=[self.rule]))]:
             with patch.dict(obj, override), self.assertRaises(ValueError):
                 self.check(self.data, self.host)
+
+    def test_post_boot_attributes_only(self):
+        self.change["after"]["security_rule"][1]["description"] = None
+        self.data["planned_values"]["outputs"]["vm_ids"] = dict(value={"app": "app-id"})
+        for index, (kind, old, new) in enumerate([
+                ("network_interface", dict(mac_address="", virtual_machine_id=""),
+                 dict(mac_address="AB-CD-EF-12-34-56", virtual_machine_id="app-id")),
+                ("linux_virtual_machine", dict(tags=None), dict(tags={}))], 1):
+            row = self.rows[index]
+            row["address"] = f'azurerm_{kind}.node["app"]'
+            row["change"]["before"] = new
+            self.data.setdefault("resource_drift", []).append(
+                row | dict(change=dict(actions=["update"], before=old, after=new)))
+            self.check(self.data, self.host)
+            with patch.dict(new, {"other": True}), self.assertRaises(ValueError):
+                self.check(self.data, self.host)
+        with patch.dict(self.rows[1]["change"]["before"], {"virtual_machine_id": "judge-id"}), self.assertRaises(ValueError):
+            self.check(self.data, self.host)
+        self.change["after"]["security_rule"][1]["description"] = "edited"
+        with self.assertRaises(ValueError):
+            self.check(self.data, self.host)
 
     def test_unchanged_pair_inputs_only(self):
         data = dict(target=dict(tenant_id="t", subscription_id="s1"), approved_subscription_ids=dict(S4="s4", S1="s1"))
