@@ -1,0 +1,69 @@
+{
+  "status": "EQUIVALENT_FOR_REVIEWED_REUSE",
+  "executed_source": "ffdbc419eeee9699fab0def1c7c5132c8e99e776",
+  "artifact": {
+    "archive_sha256": "f021d00325c0db944e9cbb40b48bbd46c2e63b0f2676263a9779df2f709a6ee8",
+    "root_digest": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+    "selected_manifest_digest": "sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+    "config_digest": "sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+    "layer_digests": [
+      "sha256:034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4"
+    ],
+    "attestation_digests": [
+      "sha256:af59d89d010587062aabb18bf0d94fd5173a1c0865367ebaa0328afac9aac97e"
+    ],
+    "embedded_executable_sha256": "ee60ad10094fe4ffeaab83e52b570d0fca603f31f5b80e0a5c9fb1da3b2e5e2a",
+    "loadable_references": [
+      "offline.invalid/astracode/observability-load:fixture"
+    ],
+    "expected_reference": "offline.invalid/astracode/observability-load:fixture",
+    "platform": {
+      "os": "linux",
+      "architecture": "amd64"
+    },
+    "verified_blobs": [
+      {
+        "digest": "sha256:034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4",
+        "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+        "bytes": 7683935
+      },
+      {
+        "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "media_type": "application/vnd.oci.empty.v1+json",
+        "bytes": 2
+      },
+      {
+        "digest": "sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+        "media_type": "application/vnd.oci.image.config.v1+json",
+        "bytes": 624
+      },
+      {
+        "digest": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "bytes": 855
+      },
+      {
+        "digest": "sha256:9599cdbd8ce3f4084d9b9eb72ca96f43adfea6d1ea4a5b0aa134e8f4ebec1b3b",
+        "media_type": "application/vnd.in-toto+json",
+        "bytes": 1102
+      },
+      {
+        "digest": "sha256:af59d89d010587062aabb18bf0d94fd5173a1c0865367ebaa0328afac9aac97e",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "bytes": 836
+      },
+      {
+        "digest": "sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "bytes": 480
+      }
+    ],
+    "docker_image_identity": null,
+    "docker_identity_status": "NOT LOADED; separately authorized runtime required"
+  },
+  "mode_evidence": "HISTORICAL ACTUAL EXECUTION; NOT RERUN",
+  "executable_inputs_verified": 93,
+  "evidence_files_verified": 8,
+  "docker_image_availability": "NOT CHECKED HERE; runtime precondition must inspect immutable ID",
+  "scope": "Five-mode behavior only. New pair, original-tag reconciliation and independent cleanup remain separate gates."
+}

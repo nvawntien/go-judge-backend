@@ -1,0 +1,42 @@
+{
+  "provenance.json": {
+    "bytes": 35826,
+    "sha256": "797fa77d6c2ff31a41258a550749e37ebc602680978108e65f8640ce11a02ee7"
+  },
+  "maintenance-applicability.json": {
+    "bytes": 336,
+    "sha256": "f5cae14575a89142d4db869da451ad0a5222c3f2f1a9c00cf454dc442b734c2a"
+  },
+  "hosted-wire.txt": {
+    "bytes": 31574,
+    "sha256": "8bf482fe33dfde698154aeba03bd3e3d6fd44c472b7ebe107e93f0edb6182e54"
+  },
+  "wire-mutation.json": {
+    "bytes": 12888,
+    "sha256": "d8ee3b841f1793fcbe2e5b67727de9e73902071cfb72b86dec46d3a55f784ffb"
+  },
+  "hosted-boundaries.txt": {
+    "bytes": 3386,
+    "sha256": "17b7042183d8e7ac5e68ef9b7e153282e6e5e2e66817d50784a7d7e1a7e6fc24"
+  },
+  "hosted-postgres.txt": {
+    "bytes": 4453,
+    "sha256": "4e3cd8e28c4734c3a4f9e7cec155b2f19a69ed73dabea012ad5f4c633a7806c7"
+  },
+  "initial-hosted-classification-failure.txt": {
+    "bytes": 1093,
+    "sha256": "058f8d0d594791e75d2c066bd6bc31961f609fb2cbf5c7c753730623d669dcac"
+  },
+  "hosted-openspec.txt": {
+    "bytes": 854,
+    "sha256": "d1d99f12683de5d63e1aa5f44583c382253b103f5652b363d2621cdf80457d47"
+  },
+  "host-coordination.json": {
+    "bytes": 656,
+    "sha256": "a9cf57974347249d9bb058b21b5008a5ff5e23f0e084a77f2d500e1b219674d1"
+  },
+  "hosted-checkpoint.json": {
+    "bytes": 4730,
+    "sha256": "85c2a3c4ced63ce9f27a1ffac9110a29881bc8afc6987a8ca5719d9f200056d5"
+  }
+}

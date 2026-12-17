@@ -1,0 +1,8 @@
+{
+  "kind": "orchestrator_policy",
+  "candidate_sha": "b058120a8845833122b91b5f9778e4873cd7ba8a",
+  "decision": "Approve limited DEV-READY policy",
+  "scope": "A/B/C isolated local development after own child Gate1/Apply; no merge/staging/archive/activation until Foundation dependencies",
+  "recorded_at": "2026-12-07T13:19:07.639855Z",
+  "baseline_procedure": "Branch from the unique commit introducing this approved receipt; verify candidate ancestry, pins and actual hosted CI. No self-referential SHA required."
+}

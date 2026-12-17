@@ -1,0 +1,33 @@
+{
+  "index": 65,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "stop",
+    "--time",
+    "5",
+    "m014-executable-4433d31fba95-submission-service"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "stop",
+    "--time",
+    "5",
+    "m014-executable-4433d31fba95-submission-service"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T14:49:54.206885+00:00",
+  "started_monotonic": 40358.790252274,
+  "phase": "archived-mode-submission-service",
+  "enclosing_deadline_monotonic": 40387.753802753,
+  "exit_status": 0,
+  "stdout": "Flag --time has been deprecated, use --timeout instead\nm014-executable-4433d31fba95-submission-service\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:54.351747+00:00",
+  "finished_monotonic": 40358.93513159,
+  "timely": true,
+  "original_record_sha256": "eae86776a5c7b09c29ba29b88344d3768b0a2a7539ed835a121978bc4081a069"
+}

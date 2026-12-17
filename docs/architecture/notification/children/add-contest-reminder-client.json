@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "change_id": "add-contest-reminder-client",
+  "tasks": {
+    "E01": {
+      "status": "pending",
+      "evidence": null
+    },
+    "E02": {
+      "status": "pending",
+      "evidence": null
+    },
+    "E03": {
+      "status": "pending",
+      "evidence": null
+    },
+    "E04": {
+      "status": "pending",
+      "evidence": null
+    },
+    "E05": {
+      "status": "pending",
+      "evidence": null
+    },
+    "E06": {
+      "status": "pending",
+      "evidence": null
+    }
+  },
+  "evidence": {
+    "reminder.native-r2-owner-review": {
+      "kind": "native_review",
+      "result": "approved",
+      "subject_sha": "4645f0fd44ec9584a36e21fc81fcf29a178adde7",
+      "change_id": "add-contest-reminder-client",
+      "reviewer": "Orchestrator (explicit user decision)",
+      "author": "Notification r2 candidate author at 4645f0fd",
+      "verified_by": "Codex5 recording the actual Orchestrator response",
+      "verification_method": "orchestrator_instruction",
+      "verified_at": "2026-12-10T16:43:57Z",
+      "scope": "Exact r2 protocol/security design and bounded E01 source promotion/generation/mapping/conformance ahead of Foundation readiness; no live certificates/listeners/SQL/physical execution/activation",
+      "reference": "https://github.com/nvawntien/astracode/pull/110#issuecomment-7593192769",
+      "artifact_hashes": {
+        "@repo:proto/contest/v1/reminder_authorization.proto": "08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383"
+      },
+      "technical_concurrence": "https://github.com/nvawntien/astracode/pull/110#issuecomment-7592072500",
+      "peer_inspection": "https://github.com/nvawntien/astracode/pull/116#issuecomment-7592214420"
+    }
+  }
+}

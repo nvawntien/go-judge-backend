@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "public_archive_sha256": "5934383c603a1696b2808dac6487595baae44000616f3e5ae08371e686c35de1",
+  "reader_inputs_unchanged_from": "8967a88503a02024f7542b260008d4e4d37ca8d3",
+  "reader_archive_sha256": "796f1f6267799f88d7cc1cb09f89431a0f2253800a8fd72f00e270ebc767da24",
+  "component_and_plugin_locks_unchanged": true,
+  "native_acceptance": "INCOMPLETE",
+  "resource_window": "NOT STARTED; zero accepted seconds"
+}

@@ -1,0 +1,6 @@
+test_config_image_rollback_and_key_reload (__main__.Deployment.test_config_image_rollback_and_key_reload) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 121.903s
+
+OK

@@ -4,12 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+
 	"regexp"
 	"strings"
 
 	"go-judge-system/pkg/auth"
+	"go-judge-system/pkg/judge"
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/pkg/response"
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/problem/internal/application/dto"
 	inbound "go-judge-system/services/problem/internal/application/port/inbound/admin"
 	"go-judge-system/services/problem/internal/application/port/outbound"
@@ -38,10 +41,27 @@ func NewCreateProblemUseCase(problemRepo outbound.ProblemRepository, tagRepo out
 }
 
 func (uc *createProblemUseCase) Execute(ctx context.Context, claims auth.Claims, req dto.CreateProblemRequest) (dto.ProblemDetailResponse, error) {
-	if !claims.Role.AtLeast(rbac.RoleContributor) {
+	if strings.TrimSpace(claims.UserID) == "" || !claims.Role.AtLeast(rbac.RoleUser) {
 		return dto.ProblemDetailResponse{}, domain.ErrForbidden
 	}
 
+	if req.Track != nil {
+		if !req.Track.Valid() {
+			return dto.ProblemDetailResponse{}, domain.ErrInvalidInput
+		}
+		if usecase.AuthorizeProblemMutation(*req.Track, claims.Role) != nil {
+			return dto.ProblemDetailResponse{}, domain.ErrForbidden
+		}
+	}
+
+	if req.JudgeMode != "" || req.StarterCode != "" || req.ForbidIncludes {
+		if !claims.Role.AtLeast(rbac.RoleModerator) {
+			return dto.ProblemDetailResponse{}, domain.ErrForbidden
+		}
+		if schema.ProblemRuntimeVersion() != 15 || req.JudgeMode != judge.QueueCPP || len(req.StarterCode) > 16384 || judge.ValidateComponent(req.JudgeMode, req.ForbidIncludes, "CPP", req.StarterCode) != nil {
+			return dto.ProblemDetailResponse{}, domain.ErrInvalidInput
+		}
+	}
 	title := strings.TrimSpace(req.Title)
 	if title == "" {
 		return dto.ProblemDetailResponse{}, response.NewAppError(response.CodeBadRequest, "title is required", nil)
@@ -100,6 +120,10 @@ func (uc *createProblemUseCase) Execute(ctx context.Context, claims auth.Claims,
 		claims.UserID,
 	)
 
+	problem.JudgeMode, problem.StarterCode, problem.ForbidIncludes = req.JudgeMode, req.StarterCode, req.ForbidIncludes
+	if req.Track != nil {
+		problem.Track = *req.Track
+	}
 	problem.IsHidden = true
 
 	if err := uc.problemRepo.Create(ctx, problem); err != nil {

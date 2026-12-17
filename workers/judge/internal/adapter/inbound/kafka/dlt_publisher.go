@@ -2,11 +2,18 @@ package kafka
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"go-judge-system/pkg/config"
+	pkgjudge "go-judge-system/pkg/judge"
+	"go-judge-system/pkg/logger"
+	"go-judge-system/pkg/requestctx"
 
 	"github.com/IBM/sarama"
 	"go.uber.org/zap"
@@ -27,6 +34,7 @@ type DLTMessage struct {
 	OriginalOffset    int64           `json:"original_offset"`
 	OriginalKey       string          `json:"original_key"`
 	OriginalValue     json.RawMessage `json:"original_value"`
+	OriginalEncoding  string          `json:"original_value_encoding,omitempty"`
 	ErrorMessage      string          `json:"error_message"`
 	RetryCount        int             `json:"retry_count"`
 }
@@ -50,6 +58,12 @@ func NewDLTPublisher(
 
 // Publish sends a failed message to the DLT with error context.
 func (p *DLTPublisher) Publish(ctx context.Context, originalMsg *sarama.ConsumerMessage, errMsg string, retryCount int) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if p.producer == nil {
+		return errors.New("DLT Kafka producer not configured")
+	}
 	dltPayload := DLTMessage{
 		OriginalTopic:     originalMsg.Topic,
 		OriginalPartition: originalMsg.Partition,
@@ -58,6 +72,12 @@ func (p *DLTPublisher) Publish(ctx context.Context, originalMsg *sarama.Consumer
 		OriginalValue:     originalMsg.Value,
 		ErrorMessage:      errMsg,
 		RetryCount:        retryCount,
+	}
+	if !json.Valid(originalMsg.Value) || !utf8.Valid(originalMsg.Value) {
+		// RawMessage cannot encode malformed JSON. A base64 string
+		// preserves the exact source bytes, including invalid UTF-8.
+		dltPayload.OriginalValue = json.RawMessage(strconv.Quote(base64.StdEncoding.EncodeToString(originalMsg.Value)))
+		dltPayload.OriginalEncoding = "base64"
 	}
 
 	value, err := json.Marshal(dltPayload)
@@ -71,21 +91,21 @@ func (p *DLTPublisher) Publish(ctx context.Context, originalMsg *sarama.Consumer
 		Value: sarama.ByteEncoder(value),
 	}
 
-	partition, offset, err := p.producer.SendMessage(msg)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	_, _, err = p.producer.SendMessage(msg)
 	if err != nil {
 		return fmt.Errorf("publish to DLT: %w", err)
 	}
 
-	p.logger.Warn(
-		"message sent to dead letter topic",
-		zap.String("dlt_topic", p.topic),
-		zap.String("original_topic", originalMsg.Topic),
-		zap.Int64("original_offset", originalMsg.Offset),
-		zap.String("error", errMsg),
-		zap.Int("retry_count", retryCount),
-		zap.Int32("dlt_partition", partition),
-		zap.Int64("dlt_offset", offset),
-	)
+	logCtx := pkgjudge.PayloadContext(ctx, originalMsg.Value)
+	kind := "dependency"
+	if id, _ := requestctx.Correlation(logCtx); id == "" {
+		kind = "invalid_metadata"
+	}
+	logger.FromAttempt(logCtx, p.logger, pkgjudge.PayloadAttemptID(originalMsg.Value)).Warn("Judge message sent to dead letter topic",
+		zap.String("topic", originalMsg.Topic), zap.Int32("partition", originalMsg.Partition), zap.Int64("offset", originalMsg.Offset), zap.Int("retry_count", retryCount), zap.String("error_type", kind))
 
 	return nil
 }

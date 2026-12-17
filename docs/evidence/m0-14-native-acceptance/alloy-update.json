@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "generation": 2,
+  "old_pod_uid": "10c722fa-f3a8-4be5-9acb-276af066a56e",
+  "new_pod_uid": "19c37cb5-743a-4593-b0f8-5e3fb125d701",
+  "new_configmap": "alloy-config-f71353497f",
+  "actual_mounted_digest": "sha256:ebbffceff9caa410afd144c79bb698f60c2a70ac5bb62ff844eb66456d7232c3",
+  "seconds": 6.940394172001106,
+  "immutable_tamper_denied": true
+}

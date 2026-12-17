@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "verified_at": "2026-12-09T13:13:07.078624+00:00",
+  "independent_deallocation": {
+    "status": "PASS",
+    "deallocation_requested_at": "2026-12-09T13:12:34.170794+00:00",
+    "verified_at": "2026-12-09T13:12:46.099105+00:00",
+    "power": {
+      "app": "PowerState/deallocated",
+      "judge": "PowerState/deallocated"
+    },
+    "deallocation_identity": "existing independently scoped emergency principal",
+    "terminal_observation_identity": "separate existing startup operator",
+    "distinct_principals_verified_current": true,
+    "before_hard_cutoff": true,
+    "operation_context": "Attended approved deallocation after admission closure and host restoration; actual clean drain reported separately; retained operation preserved.",
+    "new_startups": false
+  },
+  "native_schedules": {
+    "app": {
+      "status": "Enabled",
+      "shutdown_utc": "1100",
+      "notifications_and_target_restored": true
+    },
+    "judge": {
+      "status": "Enabled",
+      "shutdown_utc": "1100",
+      "notifications_and_target_restored": true
+    }
+  },
+  "flags": {
+    "M013_DELIVERY_ENABLED": "false",
+    "M013_PUBLICATION_ENABLED": "false"
+  },
+  "original_nsg_inventory_restored": true,
+  "host_window_restored": "0700\u20131100 UTC",
+  "all_five_original_kubeconfigs_restored": true,
+  "five_owned_csrs_removed": true,
+  "operator_grant_issued": false,
+  "temporary_operator_runtime_secrets_restored": true,
+  "retained_reader_files_and_telemetry_image_preserved": true,
+  "conservative_pair_runtime_seconds": 2862.212261,
+  "pair_hour_upper_bound": 0.7950589613888889,
+  "retail_compute_estimate_usd": 0.2067,
+  "billing_scope": "Previously recorded Linux retail rates; compute estimate only, actual Azure charges not independently billed/verified; existing retained charges excluded",
+  "canonical_v2_acceptance": "BLOCKED;7/8; no archive",
+  "authoritative_clean_drain": "NOT CONFIRMED; false retained, no fabricated marker",
+  "next_start": "No further startup/reboot or corrective runtime is authorized by this completed single session. The off-time exception applied only to this session."
+}

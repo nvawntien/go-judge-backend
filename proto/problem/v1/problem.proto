@@ -20,18 +20,33 @@ message GetTestCaseResponse {
   string zip_download_url = 1;
   int32 test_count = 2;
   int32 version = 3;
+  int64 time_limit_ms = 4;
+  int64 memory_limit_kb = 5;
+  // Empty for historical standard programs. Only Problem selects the mode.
+  string judge_mode = 6;
+  bool forbid_includes = 7;
 }
 
 message GetProblemRequest {
   int64 problem_id = 1;
   string actor_user_id = 2;
   string actor_role = 3;
+  // Verified session expiry in UTC Unix seconds. Zero means no paid term.
+  // Absent on legacy requests, which remain DSA-only.
+  optional int64 actor_premium_until = 4;
 }
 
 message GetProblemResponse {
+  // Canonical classification. Submission rechecks entitlement at admission.
+  string track = 6;
+  // True only for authorized premium metadata. Never a reusable grant.
+  bool premium_access_checked = 7;
   int64 problem_id = 1;
   string title = 2;
   string slug = 3;
   double time_limit = 4;
   int32 memory_limit = 5;
+  // Empty for historical standard programs. Only Problem selects the mode.
+  string judge_mode = 8;
+  bool forbid_includes = 9;
 }

@@ -1,0 +1,49 @@
+{
+  "status": "DENIED_HOST_CONFLICT",
+  "scope": "Actual external pre-pair precondition; maintained execute-pair was NOT invoked",
+  "recorded_utc": "2026-12-06T15:59:27.091420+00:00",
+  "observation_timestamp": "Not emitted by the failed precheck; precedes separately timestamped post-denial-host.json",
+  "command": [
+    "python3",
+    "-B",
+    "-"
+  ],
+  "exit_status": 1,
+  "failed_assertion": "assert not state['conflicts'] and not state['reservations']",
+  "host": {
+    "memory": {
+      "MemTotal": 12225986560,
+      "MemAvailable": 3429449728
+    },
+    "free_bytes": 322412580864,
+    "cpus": 12,
+    "load": [
+      3.44384765625,
+      2.80517578125,
+      2.19189453125
+    ],
+    "conflicts": [
+      {
+        "pid": 1617608,
+        "comm": "make",
+        "scripts": []
+      },
+      {
+        "pid": 1617610,
+        "comm": "go",
+        "scripts": []
+      }
+    ],
+    "reservations": []
+  },
+  "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 4, in <module>\nAssertionError: {'memory': {'MemTotal': 12225986560, 'MemAvailable': 3429449728}, 'free_bytes': 322412580864, 'cpus': 12, 'load': (3.44384765625, 2.80517578125, 2.19189453125), 'conflicts': [{'pid': 1617608, 'comm': 'make', 'scripts': []}, {'pid': 1617610, 'comm': 'go', 'scripts': []}], 'reservations': []}\n",
+  "pair_cli_invocations": 0,
+  "pair_output": "/var/tmp/m014-pair-21f02c4a26d3",
+  "pair_output_created": false,
+  "resources_created_by_pair": 0,
+  "verifier_modified": false,
+  "workloads_interrupted": false,
+  "automatic_retry": false,
+  "disposition": "STOP as explicitly required on mandatory prerequisite failure; later process absence does not authorize automatic retry",
+  "stdin_description": "Required external pre-pair host/source/plan/receipt check; stopped at host conflict assertion before later conditions"
+}

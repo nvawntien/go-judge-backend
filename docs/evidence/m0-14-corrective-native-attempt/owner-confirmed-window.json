@@ -1,0 +1,8 @@
+{
+  "start_utc": "2026-12-08T13:18:12.060969+00:00",
+  "end_utc": "2026-12-08T14:03:12.060969+00:00",
+  "duration_seconds": 2700,
+  "source": "a50750f5e13730d454f1eae7c7a3a3f6d9f650dc",
+  "coordination": "Owner renewed host priority with Codex 4",
+  "scope": "one corrective baseline-only run including independent cleanup"
+}

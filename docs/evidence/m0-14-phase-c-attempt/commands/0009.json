@@ -1,0 +1,26 @@
+{
+  "index": 9,
+  "requested_command": [
+    "go",
+    "build",
+    "-o",
+    "/var/tmp/m014-phase-c-947b16a29c84/load-fixture",
+    "tools/observability/load-fixture/main.go"
+  ],
+  "effective_command": [
+    "go",
+    "build",
+    "-o",
+    "/var/tmp/m014-phase-c-947b16a29c84/load-fixture",
+    "tools/observability/load-fixture/main.go"
+  ],
+  "timeout_seconds": 119.9940631999998,
+  "started_utc": "2026-12-06T13:00:18.024289+00:00",
+  "started_monotonic": 33782.607650983,
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "",
+  "finished_utc": "2026-12-06T13:00:18.624763+00:00",
+  "finished_monotonic": 33783.208149549,
+  "original_record_sha256": "a12eb36fa5b89ff143cd3020dc75e8b2a850e35b6bb8e224af34ca5a92434350"
+}

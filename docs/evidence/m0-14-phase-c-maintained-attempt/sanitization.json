@@ -1,0 +1,31 @@
+{
+  "raw_directory": "/var/tmp/m014-phase-c-856d9a31c914",
+  "redactions": [
+    {
+      "path": "commands/0004.json",
+      "scope": "unrelated resource inventory stdout",
+      "original_record_sha256": "7070f66404be05e5fe668a3d668fbd7e387e16b674b42bdb68eef47772c07dd6",
+      "original_stdout_sha256": "11e05f99b8daa50918a4f552860071d2faff718a47d09829c1ddf59f70d2477b",
+      "entries": 31
+    },
+    {
+      "path": "commands/0006.json",
+      "scope": "unrelated resource inventory stdout",
+      "original_record_sha256": "6f2f6806e42712783f473cc4ca2c65547ad56d426ad278b9354ef91bbaa422b0",
+      "original_stdout_sha256": "92c940822564ea4e26b68f5baa1a06a6c6672b05c3ca5c41083d0a2cb0867ddc",
+      "entries": 11
+    },
+    {
+      "path": "commands/0008.json",
+      "scope": "public maintainer metadata",
+      "keys": [
+        "maintainer",
+        "org.opencontainers.image.authors"
+      ],
+      "original_record_sha256": "1bc6aedd6bc7e5d5dfeb8b78acd80dd4e7969c9a03a09f1e37f482cad08ecada"
+    }
+  ],
+  "credential_redactions": 0,
+  "independent_inventory_stdout_redacted": true,
+  "original_independent_record_sha256": "fc015dee5ebd7bc645f759a11efac64c88fb0a104ab787db286edb24ab85d564"
+}

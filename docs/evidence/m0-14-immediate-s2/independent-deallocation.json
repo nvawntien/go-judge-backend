@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "deallocation_requested_at": "2026-12-09T13:12:34.170794+00:00",
+  "verified_at": "2026-12-09T13:12:46.099105+00:00",
+  "power": {
+    "app": "PowerState/deallocated",
+    "judge": "PowerState/deallocated"
+  },
+  "deallocation_identity": "existing independently scoped emergency principal",
+  "terminal_observation_identity": "separate existing startup operator",
+  "distinct_principals_verified_current": true,
+  "before_hard_cutoff": true,
+  "operation_context": "Attended approved deallocation after admission closure and host restoration; actual clean drain reported separately; retained operation preserved.",
+  "new_startups": false
+}

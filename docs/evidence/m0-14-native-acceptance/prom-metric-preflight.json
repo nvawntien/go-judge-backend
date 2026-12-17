@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "one-second standalone self scrape only, not production config or resource acceptance",
+  "required_metrics": [
+    "prometheus_tsdb_compactions_total 0",
+    "prometheus_tsdb_head_samples_appended_total{type=\"float\"} 661",
+    "prometheus_tsdb_head_samples_appended_total{type=\"histogram\"} 0",
+    "prometheus_tsdb_head_series 661"
+  ]
+}

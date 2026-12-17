@@ -1,0 +1,26 @@
+{
+  "attempt_ids": [
+    "0b67331c-7112-4e43-a2f6-178a04173884",
+    "d4eec625-db3e-4563-b437-70194673b418"
+  ],
+  "database_rollback_verified": true,
+  "event_hub": false,
+  "events": {
+    "grpc.request.completed": 8,
+    "http.request.completed": 1,
+    "judge.execution.completed": 2,
+    "judge.execution.started": 2,
+    "judge.result.published": 2,
+    "outbox.message.broker_acknowledged": 2,
+    "outbox.message.published": 2,
+    "service.diagnostic": 10,
+    "submission.created": 1,
+    "submission.rejudge.requested": 1,
+    "submission.verdict.persisted": 2
+  },
+  "executor": "synthetic protocol peer",
+  "kafka": "actual local broker",
+  "original_correlation": "e0a525b1-abe4-46e8-b1f6-0ecaefcfe118",
+  "rejudge_correlation": "86cfeb3f-1acb-4d0d-ab22-79fcb1591e3e",
+  "submission_id": 1
+}

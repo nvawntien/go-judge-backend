@@ -1,0 +1,361 @@
+{
+  "results": {
+    "A": {
+      "status": 200,
+      "frames": [
+        {
+          "schema": {
+            "refId": "A",
+            "meta": {
+              "typeVersion": [
+                0,
+                0
+              ],
+              "preferredVisualisationType": "logs"
+            },
+            "fields": [
+              {
+                "name": "Time",
+                "type": "time",
+                "typeInfo": {
+                  "frame": "time.Time"
+                }
+              },
+              {
+                "name": "Line",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                }
+              },
+              {
+                "name": "id",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                }
+              },
+              {
+                "name": "labels",
+                "type": "other",
+                "typeInfo": {
+                  "frame": "json.RawMessage"
+                }
+              },
+              {
+                "name": "streams",
+                "type": "other",
+                "typeInfo": {
+                  "frame": "json.RawMessage",
+                  "nullable": true
+                },
+                "config": {
+                  "custom": {
+                    "hidden": true
+                  }
+                }
+              },
+              {
+                "name": "streamId",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                },
+                "config": {
+                  "custom": {
+                    "hidden": true
+                  }
+                }
+              }
+            ]
+          },
+          "data": {
+            "values": [
+              [
+                1796538238876,
+                1796538238926,
+                1796538238977,
+                1796538239027,
+                1796538239076,
+                1796538239126,
+                1796538239176,
+                1796538239226,
+                1796538239277,
+                1796538239327
+              ],
+              [
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict"
+              ],
+              [
+                "e1693e537f3a29ce",
+                "35d50eef340c9ee3",
+                "c779c918af8f8f8b",
+                "d5f9d3a7bcb48306",
+                "7d4d62ce5ae73661",
+                "e477a0879b5c212c",
+                "6e07a2816183127c",
+                "d094c34e827e201c",
+                "aa94474e64d86d0",
+                "f204beab0ba767cb"
+              ],
+              [
+                {
+                  "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                  "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                  "attempt_id": "419e9f3e-0b27-478b-b32a-b487761bb296",
+                  "caller": "load-fixture/main.go:215",
+                  "collector": "alloy",
+                  "correlation_id": "862cffe0-4632-4665-bd3c-265f0e886582",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "792",
+                  "timestamp": "2026-12-06T06:23:58.87670777Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                  "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                  "attempt_id": "c7d441cd-2d30-4835-8f58-5d6494d0819e",
+                  "caller": "load-fixture/main.go:215",
+                  "collector": "alloy",
+                  "correlation_id": "2eb43ddd-c6b1-4e34-bc92-8fae904b311b",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "793",
+                  "timestamp": "2026-12-06T06:23:58.926922511Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                  "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                  "attempt_id": "552233bd-1950-4f3a-abac-eabc1d512719",
+                  "caller": "load-fixture/main.go:215",
+                  "collector": "alloy",
+                  "correlation_id": "41aa8274-9687-4cb5-9b42-6cdfcd3b95f9",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "794",
+                  "timestamp": "2026-12-06T06:23:58.977147169Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                  "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                  "attempt_id": "82aed452-2dbb-4a9b-bca2-67f9f247fde6",
+                  "caller": "load-fixture/main.go:215",
+                  "collector": "alloy",
+                  "correlation_id": "173cbe67-bf28-4b1a-98f9-9fa1875814a2",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "795",
+                  "timestamp": "2026-12-06T06:23:59.027296952Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                  "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                  "attempt_id": "1250921f-2651-467c-b583-505cbb9c5242",
+                  "caller": "load-fixture/main.go:215",
+                  "collector": "alloy",
+                  "correlation_id": "70c20c83-b7d0-4e96-a7cc-f527d5795742",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "796",
+                  "timestamp": "2026-12-06T06:23:59.076402941Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                  "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                  "attempt_id": "61467da3-3259-4b94-85b8-e3084fe1a93b",
+                  "caller": "load-fixture/main.go:215",
+                  "collector": "alloy",
+                  "correlation_id": "c5a803a4-27a4-4bd7-b36b-7d201dcfb13b",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "797",
+                  "timestamp": "2026-12-06T06:23:59.126513137Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                  "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                  "attempt_id": "6a3ac7ac-da7e-487f-ab1b-95bfd63652eb",
+                  "caller": "load-fixture/main.go:215",
+                  "collector": "alloy",
+                  "correlation_id": "97b182c0-36ab-43b3-88e3-0544b403e343",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "798",
+                  "timestamp": "2026-12-06T06:23:59.176779979Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                  "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                  "attempt_id": "2f823079-e311-44c1-89a9-2b202f535ec7",
+                  "caller": "load-fixture/main.go:215",
+                  "collector": "alloy",
+                  "correlation_id": "b640a084-b640-42f0-939b-e0ccf97bde15",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "799",
+                  "timestamp": "2026-12-06T06:23:59.226971925Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                  "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                  "attempt_id": "b51bc017-1805-4e90-8b07-d408ddfd67b8",
+                  "caller": "load-fixture/main.go:215",
+                  "collector": "alloy",
+                  "correlation_id": "b87fea16-8da8-4718-85ec-d7c4ae172006",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "800",
+                  "timestamp": "2026-12-06T06:23:59.277140813Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                  "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                  "attempt_id": "caf96b8d-8e23-4392-bf08-513e51a3274c",
+                  "caller": "load-fixture/main.go:215",
+                  "collector": "alloy",
+                  "correlation_id": "e834c7b5-f8c6-46d9-b778-0ebd9590c657",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "801",
+                  "timestamp": "2026-12-06T06:23:59.32732728Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                }
+              ],
+              [
+                {
+                  "environment": "s3",
+                  "service": "submission-service"
+                },
+                {
+                  "environment": "s3",
+                  "service": "submission-service"
+                },
+                {
+                  "environment": "s3",
+                  "service": "submission-service"
+                },
+                {
+                  "environment": "s3",
+                  "service": "submission-service"
+                },
+                {
+                  "environment": "s3",
+                  "service": "submission-service"
+                },
+                {
+                  "environment": "s3",
+                  "service": "submission-service"
+                },
+                {
+                  "environment": "s3",
+                  "service": "submission-service"
+                },
+                {
+                  "environment": "s3",
+                  "service": "submission-service"
+                },
+                {
+                  "environment": "s3",
+                  "service": "submission-service"
+                },
+                {
+                  "environment": "s3",
+                  "service": "submission-service"
+                }
+              ],
+              [
+                "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99"
+              ]
+            ],
+            "nanos": [
+              [
+                707770,
+                922511,
+                147169,
+                296952,
+                402941,
+                513137,
+                779979,
+                971925,
+                140813,
+                327280
+              ],
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

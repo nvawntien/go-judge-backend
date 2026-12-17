@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-security.py", line 44, in <module>
+    try:c.kubectl('-n',namespace,'exec',pod,'--','/fixture','probe','http://'+ips[name]+':'+str(port)+'/')
+        ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 134, in kubectl
+    return self.exec('app', '/bin/kubectl', '--request-timeout=10s', *args, content=content, timeout=timeout)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 131, in exec
+    return self.docker('exec', '-i', self.nodes[role], *args, content=content, timeout=timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 35, in docker
+    raise RuntimeError('Local fixture command failed: ' + result.stderr[-3000:])
+RuntimeError: Local fixture command failed: error: Internal error occurred: unable to upgrade connection: container not found ("auth-service")

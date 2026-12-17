@@ -8,6 +8,8 @@ import (
 
 	"go-judge-system/pkg/config"
 	pkgjudge "go-judge-system/pkg/judge"
+	logctx "go-judge-system/pkg/logger"
+	"go-judge-system/pkg/requestctx"
 	"go-judge-system/workers/judge/internal/application/port/outbound"
 
 	"github.com/IBM/sarama"
@@ -34,6 +36,8 @@ func NewKafkaResultPublisher(producer sarama.SyncProducer, kafkaCfg config.Kafka
 }
 
 func (p *KafkaResultPublisher) PublishResult(ctx context.Context, submissionID int64, attemptID string, result *outbound.ExecutionResult) error {
+	id, _ := requestctx.Correlation(ctx)
+	ctx = pkgjudge.AttemptContext(ctx, id, attemptID)
 	// Map outbound.ExecutionResult → typed ResultMessage
 	tcResults := make([]pkgjudge.TestCaseResultItem, 0, len(result.TestCases))
 	for _, tc := range result.TestCases {
@@ -47,6 +51,7 @@ func (p *KafkaResultPublisher) PublishResult(ctx context.Context, submissionID i
 
 	payload := pkgjudge.ResultMessage{
 		SubmissionID:    submissionID,
+		CorrelationID:   pkgjudge.CorrelationID(ctx, attemptID),
 		AttemptID:       attemptID,
 		Status:          result.Status,
 		CompileOutput:   result.CompileOutput,
@@ -62,7 +67,7 @@ func (p *KafkaResultPublisher) PublishResult(ctx context.Context, submissionID i
 
 	value, err := json.Marshal(payload)
 	if err != nil {
-		p.logger.Error("failed to marshal result payload", zap.Error(err))
+		logctx.FromAttempt(ctx, p.logger, attemptID).Error("failed to marshal result payload", zap.Error(err))
 		return fmt.Errorf("marshal judge result payload: %w", err)
 	}
 
@@ -74,7 +79,7 @@ func (p *KafkaResultPublisher) PublishResult(ctx context.Context, submissionID i
 
 	partition, offset, err := p.producer.SendMessage(msg)
 	if err != nil {
-		p.logger.Error(
+		logctx.FromAttempt(ctx, p.logger, attemptID).Error(
 			"failed to publish judge result",
 			zap.Int64("submission_id", submissionID),
 			zap.Error(err),
@@ -82,11 +87,13 @@ func (p *KafkaResultPublisher) PublishResult(ctx context.Context, submissionID i
 		return fmt.Errorf("publish judge result message: %w", err)
 	}
 
-	p.logger.Info(
+	logctx.FromAttempt(ctx, p.logger, attemptID).Info(
 		"judge result published",
+		zap.String("event", "judge.result.published"),
+		zap.String("topic", p.topic),
 		zap.Int64("submission_id", submissionID),
 		zap.String("attempt_id", attemptID),
-		zap.String("status", result.Status),
+		zap.String("verdict", result.Status),
 		zap.Int32("partition", partition),
 		zap.Int64("offset", offset),
 	)

@@ -1,0 +1,3026 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:56.907972Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "alloy-597cf6d877-8jxkg",
+                "namespace": "astracode-app",
+                "resourceVersion": "679",
+                "uid": "b0985998-4f96-492b-a34a-a02d303810ee"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned astracode-app/alloy-597cf6d877-8jxkg to app",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:56Z",
+                "name": "alloy-597cf6d877-8jxkg.18ee9142ac0f9ec1",
+                "namespace": "astracode-app",
+                "resourceVersion": "683",
+                "uid": "4e96eac6-8b7f-49ec-9052-966f97023244"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "alloy-597cf6d877-8jxkg",
+                "namespace": "astracode-app",
+                "resourceVersion": "681",
+                "uid": "b0985998-4f96-492b-a34a-a02d303810ee"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:08Z",
+            "message": "Unable to retrieve some image pull secrets (release-pull); attempting to pull the image may not succeed.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "alloy-597cf6d877-8jxkg.18ee9142be94caaf",
+                "namespace": "astracode-app",
+                "resourceVersion": "813",
+                "uid": "45517d82-b325-4baf-a5a9-cbf71602ab2e"
+            },
+            "reason": "FailedToRetrieveImagePullSecret",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{alloy}",
+                "kind": "Pod",
+                "name": "alloy-597cf6d877-8jxkg",
+                "namespace": "astracode-app",
+                "resourceVersion": "681",
+                "uid": "b0985998-4f96-492b-a34a-a02d303810ee"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:57Z",
+            "message": "Container image \"grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "alloy-597cf6d877-8jxkg.18ee9142ca8781a1",
+                "namespace": "astracode-app",
+                "resourceVersion": "690",
+                "uid": "20c6bbc4-028c-4cf6-b1b6-fa4106d1b6f8"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{alloy}",
+                "kind": "Pod",
+                "name": "alloy-597cf6d877-8jxkg",
+                "namespace": "astracode-app",
+                "resourceVersion": "681",
+                "uid": "b0985998-4f96-492b-a34a-a02d303810ee"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:57Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "alloy-597cf6d877-8jxkg.18ee9142cbdf12c7",
+                "namespace": "astracode-app",
+                "resourceVersion": "691",
+                "uid": "f919d7f5-891f-4165-a325-d6e741625bcb"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{alloy}",
+                "kind": "Pod",
+                "name": "alloy-597cf6d877-8jxkg",
+                "namespace": "astracode-app",
+                "resourceVersion": "681",
+                "uid": "b0985998-4f96-492b-a34a-a02d303810ee"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:57Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "alloy-597cf6d877-8jxkg.18ee9142d65f8942",
+                "namespace": "astracode-app",
+                "resourceVersion": "706",
+                "uid": "60543a3d-c46b-42ae-9298-e5dd11402f18"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:57:02Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{alloy}",
+                "kind": "Pod",
+                "name": "alloy-597cf6d877-8jxkg",
+                "namespace": "astracode-app",
+                "resourceVersion": "681",
+                "uid": "b0985998-4f96-492b-a34a-a02d303810ee"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:02Z",
+            "message": "Startup probe failed: Get \"http://10.42.0.6:12345/-/ready\": dial tcp 10.42.0.6:12345: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:57:02Z",
+                "name": "alloy-597cf6d877-8jxkg.18ee9143e8abaf36",
+                "namespace": "astracode-app",
+                "resourceVersion": "771",
+                "uid": "28dd65b6-5d1b-4f02-8a74-cefb5c5c972a"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "alloy-597cf6d877",
+                "namespace": "astracode-app",
+                "resourceVersion": "676",
+                "uid": "d0723929-a367-4e6f-8d3c-baa52c807702"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:56Z",
+            "message": "Created pod: alloy-597cf6d877-8jxkg",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:56Z",
+                "name": "alloy-597cf6d877.18ee9142abca4a35",
+                "namespace": "astracode-app",
+                "resourceVersion": "680",
+                "uid": "9ab3684c-3115-49d9-bd26-7f89ab71aada"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "alloy",
+                "namespace": "astracode-app",
+                "resourceVersion": "675",
+                "uid": "21abb468-9f08-41f0-ace6-8d2a222efd55"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:56Z",
+            "message": "Scaled up replica set alloy-597cf6d877 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:56Z",
+                "name": "alloy.18ee9142ab7d328f",
+                "namespace": "astracode-app",
+                "resourceVersion": "677",
+                "uid": "258935a1-3fcf-4bb5-ae27-a0ba0c16a3ca"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:48.322775Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "auth-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "426",
+                "uid": "4b581611-502c-411c-860f-850bcdd95362"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned astracode-app/auth-service to app",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:48Z",
+                "name": "auth-service.18ee9140ac57dcda",
+                "namespace": "astracode-app",
+                "resourceVersion": "428",
+                "uid": "717a36fc-8392-490f-b369-47d93ba36e55"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{auth-service}",
+                "kind": "Pod",
+                "name": "auth-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "427",
+                "uid": "4b581611-502c-411c-860f-850bcdd95362"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container image \"offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "auth-service.18ee91424cd80c20",
+                "namespace": "astracode-app",
+                "resourceVersion": "648",
+                "uid": "647b5912-e947-4b9c-84cc-d526004f4a37"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{auth-service}",
+                "kind": "Pod",
+                "name": "auth-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "427",
+                "uid": "4b581611-502c-411c-860f-850bcdd95362"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "auth-service.18ee91424eef5622",
+                "namespace": "astracode-app",
+                "resourceVersion": "649",
+                "uid": "07094b63-a14e-4a3e-b950-1427f2a08ba8"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{auth-service}",
+                "kind": "Pod",
+                "name": "auth-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "427",
+                "uid": "4b581611-502c-411c-860f-850bcdd95362"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "auth-service.18ee914258174078",
+                "namespace": "astracode-app",
+                "resourceVersion": "655",
+                "uid": "10edb78e-aa01-4847-978e-a7f397637ea6"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:49.736147Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "envoy",
+                "namespace": "astracode-app",
+                "resourceVersion": "458",
+                "uid": "c9289af7-d935-44cb-b8eb-b88f7c4f0262"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned astracode-app/envoy to app",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:49Z",
+                "name": "envoy.18ee914100963855",
+                "namespace": "astracode-app",
+                "resourceVersion": "460",
+                "uid": "cb2274a4-297a-4df1-aba2-9afd68fa1c11"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{envoy}",
+                "kind": "Pod",
+                "name": "envoy",
+                "namespace": "astracode-app",
+                "resourceVersion": "459",
+                "uid": "c9289af7-d935-44cb-b8eb-b88f7c4f0262"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container image \"offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "envoy.18ee914252051b68",
+                "namespace": "astracode-app",
+                "resourceVersion": "651",
+                "uid": "0cdb81b8-d94d-49b3-ae77-343d3544af2d"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{envoy}",
+                "kind": "Pod",
+                "name": "envoy",
+                "namespace": "astracode-app",
+                "resourceVersion": "459",
+                "uid": "c9289af7-d935-44cb-b8eb-b88f7c4f0262"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "envoy.18ee914254b93c90",
+                "namespace": "astracode-app",
+                "resourceVersion": "653",
+                "uid": "241034fb-019c-4747-ba33-64ff71a89ec5"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{envoy}",
+                "kind": "Pod",
+                "name": "envoy",
+                "namespace": "astracode-app",
+                "resourceVersion": "459",
+                "uid": "c9289af7-d935-44cb-b8eb-b88f7c4f0262"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "envoy.18ee9142583a4329",
+                "namespace": "astracode-app",
+                "resourceVersion": "657",
+                "uid": "82c2c6ff-8eb1-4a39-a80a-9ae5c3ed199e"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:58.565410Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "grafana-54885dfc8d-gh4dh",
+                "namespace": "astracode-app",
+                "resourceVersion": "737",
+                "uid": "a183f848-c02a-4e70-b47d-d06d109a7c46"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned astracode-app/grafana-54885dfc8d-gh4dh to app",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:58Z",
+                "name": "grafana-54885dfc8d-gh4dh.18ee91430eda25d4",
+                "namespace": "astracode-app",
+                "resourceVersion": "742",
+                "uid": "46918e18-19f7-4bc6-a49b-4627cb3fdfd9"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 8,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:58Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "grafana-54885dfc8d-gh4dh",
+                "namespace": "astracode-app",
+                "resourceVersion": "739",
+                "uid": "a183f848-c02a-4e70-b47d-d06d109a7c46"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:29Z",
+            "message": "Unable to retrieve some image pull secrets (release-pull); attempting to pull the image may not succeed.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:58Z",
+                "name": "grafana-54885dfc8d-gh4dh.18ee91432201279e",
+                "namespace": "astracode-app",
+                "resourceVersion": "837",
+                "uid": "0da831c1-8e17-4f29-9375-0962aebc63a8"
+            },
+            "reason": "FailedToRetrieveImagePullSecret",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{grafana-plugin}",
+                "kind": "Pod",
+                "name": "grafana-54885dfc8d-gh4dh",
+                "namespace": "astracode-app",
+                "resourceVersion": "739",
+                "uid": "a183f848-c02a-4e70-b47d-d06d109a7c46"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:59Z",
+            "message": "Container image \"offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:59Z",
+                "name": "grafana-54885dfc8d-gh4dh.18ee91432ebbd79a",
+                "namespace": "astracode-app",
+                "resourceVersion": "756",
+                "uid": "bb11e49e-7244-4000-8766-bf43d59b74a4"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{grafana-plugin}",
+                "kind": "Pod",
+                "name": "grafana-54885dfc8d-gh4dh",
+                "namespace": "astracode-app",
+                "resourceVersion": "739",
+                "uid": "a183f848-c02a-4e70-b47d-d06d109a7c46"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:59Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:59Z",
+                "name": "grafana-54885dfc8d-gh4dh.18ee914334a60df4",
+                "namespace": "astracode-app",
+                "resourceVersion": "757",
+                "uid": "b7dd15c7-ecfd-4629-aa62-56ee73a0e890"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{grafana-plugin}",
+                "kind": "Pod",
+                "name": "grafana-54885dfc8d-gh4dh",
+                "namespace": "astracode-app",
+                "resourceVersion": "739",
+                "uid": "a183f848-c02a-4e70-b47d-d06d109a7c46"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:59Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:59Z",
+                "name": "grafana-54885dfc8d-gh4dh.18ee914338db3ad9",
+                "namespace": "astracode-app",
+                "resourceVersion": "758",
+                "uid": "5635c896-8473-447c-bc26-b16cd3c9d63e"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:57:01Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{grafana}",
+                "kind": "Pod",
+                "name": "grafana-54885dfc8d-gh4dh",
+                "namespace": "astracode-app",
+                "resourceVersion": "739",
+                "uid": "a183f848-c02a-4e70-b47d-d06d109a7c46"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:01Z",
+            "message": "Container image \"offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:57:01Z",
+                "name": "grafana-54885dfc8d-gh4dh.18ee9143d91255a5",
+                "namespace": "astracode-app",
+                "resourceVersion": "765",
+                "uid": "4a4634e4-1b6b-4473-819f-1a5a04922999"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:57:02Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{grafana}",
+                "kind": "Pod",
+                "name": "grafana-54885dfc8d-gh4dh",
+                "namespace": "astracode-app",
+                "resourceVersion": "739",
+                "uid": "a183f848-c02a-4e70-b47d-d06d109a7c46"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:02Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:57:02Z",
+                "name": "grafana-54885dfc8d-gh4dh.18ee9143dcbba0bf",
+                "namespace": "astracode-app",
+                "resourceVersion": "767",
+                "uid": "b36a9778-993b-4025-9331-6a2186fe477d"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:57:02Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{grafana}",
+                "kind": "Pod",
+                "name": "grafana-54885dfc8d-gh4dh",
+                "namespace": "astracode-app",
+                "resourceVersion": "739",
+                "uid": "a183f848-c02a-4e70-b47d-d06d109a7c46"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:02Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:57:02Z",
+                "name": "grafana-54885dfc8d-gh4dh.18ee9143e0907582",
+                "namespace": "astracode-app",
+                "resourceVersion": "769",
+                "uid": "382106dd-60ad-46a4-9280-6d73a8a6aa5d"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 5,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:57:03Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{grafana}",
+                "kind": "Pod",
+                "name": "grafana-54885dfc8d-gh4dh",
+                "namespace": "astracode-app",
+                "resourceVersion": "739",
+                "uid": "a183f848-c02a-4e70-b47d-d06d109a7c46"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:23Z",
+            "message": "Startup probe failed: Get \"http://10.42.0.9:3000/api/health\": dial tcp 10.42.0.9:3000: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:57:03Z",
+                "name": "grafana-54885dfc8d-gh4dh.18ee91444c1a2eda",
+                "namespace": "astracode-app",
+                "resourceVersion": "826",
+                "uid": "a520e563-4ddf-4410-af20-96bd7c587056"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:58Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "grafana-54885dfc8d",
+                "namespace": "astracode-app",
+                "resourceVersion": "734",
+                "uid": "2f94a506-12bd-4823-87d2-4e339337411c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:58Z",
+            "message": "Created pod: grafana-54885dfc8d-gh4dh",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:58Z",
+                "name": "grafana-54885dfc8d.18ee91430ea366f0",
+                "namespace": "astracode-app",
+                "resourceVersion": "738",
+                "uid": "4f11e605-8bb9-4971-ac28-5c756b56368b"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:58Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "grafana",
+                "namespace": "astracode-app",
+                "resourceVersion": "733",
+                "uid": "5e9f1624-7e93-4689-b76b-22cb0c9884da"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:58Z",
+            "message": "Scaled up replica set grafana-54885dfc8d from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:58Z",
+                "name": "grafana.18ee91430e4e0712",
+                "namespace": "astracode-app",
+                "resourceVersion": "735",
+                "uid": "c7be7246-d564-4a26-b6b1-c1ba2b91033c"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 4,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:50Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "PersistentVolumeClaim",
+                "name": "kafka-data",
+                "namespace": "astracode-app",
+                "resourceVersion": "512",
+                "uid": "404c5515-5904-4161-a9e6-e1f570bbf8f2"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:21Z",
+            "message": "waiting for first consumer to be created before binding",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:50Z",
+                "name": "kafka-data.18ee91414b164f79",
+                "namespace": "astracode-app",
+                "resourceVersion": "824",
+                "uid": "5d1005df-530c-4606-b8e8-bd7678fde676"
+            },
+            "reason": "WaitForFirstConsumer",
+            "reportingComponent": "persistentvolume-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "persistentvolume-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 4,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:50Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "PersistentVolumeClaim",
+                "name": "minio-data",
+                "namespace": "astracode-app",
+                "resourceVersion": "513",
+                "uid": "ebf9db60-a96e-48b8-bd81-52e538f24a9d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:21Z",
+            "message": "waiting for first consumer to be created before binding",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:50Z",
+                "name": "minio-data.18ee91414b170368",
+                "namespace": "astracode-app",
+                "resourceVersion": "821",
+                "uid": "6eec2424-b9d4-453d-a221-8b3228cd0575"
+            },
+            "reason": "WaitForFirstConsumer",
+            "reportingComponent": "persistentvolume-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "persistentvolume-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 4,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:50Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "PersistentVolumeClaim",
+                "name": "postgres-data",
+                "namespace": "astracode-app",
+                "resourceVersion": "514",
+                "uid": "ae050b35-00fa-4397-a48b-49bacf03275b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:21Z",
+            "message": "waiting for first consumer to be created before binding",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:50Z",
+                "name": "postgres-data.18ee91414b1741a8",
+                "namespace": "astracode-app",
+                "resourceVersion": "822",
+                "uid": "1ecda356-ee86-4856-bb9c-e3e8ce74f4b9"
+            },
+            "reason": "WaitForFirstConsumer",
+            "reportingComponent": "persistentvolume-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "persistentvolume-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:48.653982Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "problem-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "434",
+                "uid": "8cedb7f9-8d38-4cec-a54a-7f4054acb2b9"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned astracode-app/problem-service to app",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:48Z",
+                "name": "problem-service.18ee9140c015a746",
+                "namespace": "astracode-app",
+                "resourceVersion": "436",
+                "uid": "f98a21a5-4cdb-4ffa-b1ce-a4f44805c1d1"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{problem-service}",
+                "kind": "Pod",
+                "name": "problem-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "435",
+                "uid": "8cedb7f9-8d38-4cec-a54a-7f4054acb2b9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container image \"offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "problem-service.18ee914251df3d4e",
+                "namespace": "astracode-app",
+                "resourceVersion": "650",
+                "uid": "aea24927-b3a5-4793-8909-c67c841f238e"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{problem-service}",
+                "kind": "Pod",
+                "name": "problem-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "435",
+                "uid": "8cedb7f9-8d38-4cec-a54a-7f4054acb2b9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "problem-service.18ee9142546e8c48",
+                "namespace": "astracode-app",
+                "resourceVersion": "652",
+                "uid": "94b890e7-bc85-4231-9abc-d49c2c82acd5"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{problem-service}",
+                "kind": "Pod",
+                "name": "problem-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "435",
+                "uid": "8cedb7f9-8d38-4cec-a54a-7f4054acb2b9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "problem-service.18ee914257a44237",
+                "namespace": "astracode-app",
+                "resourceVersion": "654",
+                "uid": "f2dfe1b0-08e3-46b4-869e-2586b02114dd"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:57.970190Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "prometheus-664878dfcc-l5md7",
+                "namespace": "astracode-app",
+                "resourceVersion": "719",
+                "uid": "4703c85b-eef8-48e1-b856-4a0c201f547d"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned astracode-app/prometheus-664878dfcc-l5md7 to app",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "prometheus-664878dfcc-l5md7.18ee9142eb5fbc5e",
+                "namespace": "astracode-app",
+                "resourceVersion": "724",
+                "uid": "bd5f2d8c-9b09-40d8-91a8-8047e2255a19"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:58Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "prometheus-664878dfcc-l5md7",
+                "namespace": "astracode-app",
+                "resourceVersion": "721",
+                "uid": "4703c85b-eef8-48e1-b856-4a0c201f547d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:05Z",
+            "message": "Unable to retrieve some image pull secrets (release-pull); attempting to pull the image may not succeed.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:58Z",
+                "name": "prometheus-664878dfcc-l5md7.18ee9142fdbcc8b5",
+                "namespace": "astracode-app",
+                "resourceVersion": "795",
+                "uid": "fcdaebcc-e320-4902-b552-d27ba01b0c0e"
+            },
+            "reason": "FailedToRetrieveImagePullSecret",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:58Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{prometheus}",
+                "kind": "Pod",
+                "name": "prometheus-664878dfcc-l5md7",
+                "namespace": "astracode-app",
+                "resourceVersion": "721",
+                "uid": "4703c85b-eef8-48e1-b856-4a0c201f547d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:58Z",
+            "message": "Container image \"prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:58Z",
+                "name": "prometheus-664878dfcc-l5md7.18ee91430b142be5",
+                "namespace": "astracode-app",
+                "resourceVersion": "731",
+                "uid": "e2a1e692-34dd-46cc-bb96-11d61532eb29"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:58Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{prometheus}",
+                "kind": "Pod",
+                "name": "prometheus-664878dfcc-l5md7",
+                "namespace": "astracode-app",
+                "resourceVersion": "721",
+                "uid": "4703c85b-eef8-48e1-b856-4a0c201f547d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:58Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:58Z",
+                "name": "prometheus-664878dfcc-l5md7.18ee91430da4d520",
+                "namespace": "astracode-app",
+                "resourceVersion": "732",
+                "uid": "104c90a7-062c-41b3-8758-906ad496944b"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:58Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{prometheus}",
+                "kind": "Pod",
+                "name": "prometheus-664878dfcc-l5md7",
+                "namespace": "astracode-app",
+                "resourceVersion": "721",
+                "uid": "4703c85b-eef8-48e1-b856-4a0c201f547d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:58Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:58Z",
+                "name": "prometheus-664878dfcc-l5md7.18ee9143138a7f8f",
+                "namespace": "astracode-app",
+                "resourceVersion": "746",
+                "uid": "d9079b9c-42f7-4a9c-b500-39252518b3a1"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "prometheus-664878dfcc",
+                "namespace": "astracode-app",
+                "resourceVersion": "716",
+                "uid": "3bab5bf3-cd65-4f43-8138-05899b2f9686"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:57Z",
+            "message": "Created pod: prometheus-664878dfcc-l5md7",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "prometheus-664878dfcc.18ee9142eb194b93",
+                "namespace": "astracode-app",
+                "resourceVersion": "720",
+                "uid": "3396ca86-508b-4547-9ff9-999650404be8"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "prometheus",
+                "namespace": "astracode-app",
+                "resourceVersion": "712",
+                "uid": "8b1b3c27-f472-48df-aa13-38d0d26fa517"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:57Z",
+            "message": "Scaled up replica set prometheus-664878dfcc from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "prometheus.18ee9142eaadb6e5",
+                "namespace": "astracode-app",
+                "resourceVersion": "717",
+                "uid": "3d941b78-50b1-458f-95a0-ac7ba68d3846"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 4,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:50Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "PersistentVolumeClaim",
+                "name": "redis-data",
+                "namespace": "astracode-app",
+                "resourceVersion": "516",
+                "uid": "d8e4e28b-fadf-4e68-9b7f-1cea42402ef9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:21Z",
+            "message": "waiting for first consumer to be created before binding",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:50Z",
+                "name": "redis-data.18ee91414b3a6a8a",
+                "namespace": "astracode-app",
+                "resourceVersion": "823",
+                "uid": "4ee41c79-1cb8-4128-8e8d-f2d55632a1a8"
+            },
+            "reason": "WaitForFirstConsumer",
+            "reportingComponent": "persistentvolume-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "persistentvolume-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:48.985268Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "submission-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "442",
+                "uid": "ac2c6455-9374-4393-a171-b58263eb92d7"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned astracode-app/submission-service to app",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:48Z",
+                "name": "submission-service.18ee9140d3d4ad4f",
+                "namespace": "astracode-app",
+                "resourceVersion": "444",
+                "uid": "b71067ea-c986-4832-98c4-5f2f7464d84b"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{submission-service}",
+                "kind": "Pod",
+                "name": "submission-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "443",
+                "uid": "ac2c6455-9374-4393-a171-b58263eb92d7"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container image \"offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "submission-service.18ee91425819173f",
+                "namespace": "astracode-app",
+                "resourceVersion": "656",
+                "uid": "7e150bd5-807c-456f-a441-836b745ec5b6"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{submission-service}",
+                "kind": "Pod",
+                "name": "submission-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "443",
+                "uid": "ac2c6455-9374-4393-a171-b58263eb92d7"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "submission-service.18ee91425ad5da0a",
+                "namespace": "astracode-app",
+                "resourceVersion": "658",
+                "uid": "002383b8-0105-43be-9c09-2edf74ded8a6"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{submission-service}",
+                "kind": "Pod",
+                "name": "submission-service",
+                "namespace": "astracode-app",
+                "resourceVersion": "443",
+                "uid": "ac2c6455-9374-4393-a171-b58263eb92d7"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:55Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:55Z",
+                "name": "submission-service.18ee914262d451a5",
+                "namespace": "astracode-app",
+                "resourceVersion": "659",
+                "uid": "b69513a0-7fcc-4d6b-9332-e169eb6a6b38"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:57.471731Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "victorialogs-ffc954c6-bmxnb",
+                "namespace": "astracode-app",
+                "resourceVersion": "696",
+                "uid": "e21bd29a-46f5-46bd-9d0a-76f01c53d43f"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned astracode-app/victorialogs-ffc954c6-bmxnb to app",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "victorialogs-ffc954c6-bmxnb.18ee9142cda9deea",
+                "namespace": "astracode-app",
+                "resourceVersion": "699",
+                "uid": "5158e673-1a09-4011-99ea-a26886c4e471"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 7,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "victorialogs-ffc954c6-bmxnb",
+                "namespace": "astracode-app",
+                "resourceVersion": "698",
+                "uid": "e21bd29a-46f5-46bd-9d0a-76f01c53d43f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:57:04Z",
+            "message": "Unable to retrieve some image pull secrets (release-pull); attempting to pull the image may not succeed.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "victorialogs-ffc954c6-bmxnb.18ee9142e04c1e85",
+                "namespace": "astracode-app",
+                "resourceVersion": "794",
+                "uid": "15a3504a-c438-4388-bb8d-7a9cfa29a9d7"
+            },
+            "reason": "FailedToRetrieveImagePullSecret",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{victorialogs}",
+                "kind": "Pod",
+                "name": "victorialogs-ffc954c6-bmxnb",
+                "namespace": "astracode-app",
+                "resourceVersion": "698",
+                "uid": "e21bd29a-46f5-46bd-9d0a-76f01c53d43f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:57Z",
+            "message": "Container image \"victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "victorialogs-ffc954c6-bmxnb.18ee9142e78f52b1",
+                "namespace": "astracode-app",
+                "resourceVersion": "709",
+                "uid": "192f0641-fb60-497f-a2f0-4aedbe41d036"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{victorialogs}",
+                "kind": "Pod",
+                "name": "victorialogs-ffc954c6-bmxnb",
+                "namespace": "astracode-app",
+                "resourceVersion": "698",
+                "uid": "e21bd29a-46f5-46bd-9d0a-76f01c53d43f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:57Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "victorialogs-ffc954c6-bmxnb.18ee9142e93fba9b",
+                "namespace": "astracode-app",
+                "resourceVersion": "710",
+                "uid": "16bb2ea5-a1d2-4b52-bff7-ce9d8cdd2a32"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{victorialogs}",
+                "kind": "Pod",
+                "name": "victorialogs-ffc954c6-bmxnb",
+                "namespace": "astracode-app",
+                "resourceVersion": "698",
+                "uid": "e21bd29a-46f5-46bd-9d0a-76f01c53d43f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:57Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "victorialogs-ffc954c6-bmxnb.18ee9142ed16fb32",
+                "namespace": "astracode-app",
+                "resourceVersion": "728",
+                "uid": "72bfbdc6-f20e-4c15-ad7f-62b424df8bf8"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "victorialogs-ffc954c6",
+                "namespace": "astracode-app",
+                "resourceVersion": "693",
+                "uid": "8533f9b7-3dee-4ef0-ba4c-a3f2c56b3e6b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:57Z",
+            "message": "Created pod: victorialogs-ffc954c6-bmxnb",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "victorialogs-ffc954c6.18ee9142cd6d8c25",
+                "namespace": "astracode-app",
+                "resourceVersion": "697",
+                "uid": "c6a2bc68-fc60-4396-a0da-da1fc1388c38"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:57Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "victorialogs",
+                "namespace": "astracode-app",
+                "resourceVersion": "692",
+                "uid": "eadd2897-23fe-4cc2-a3c5-8fa40ef6db32"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:57Z",
+            "message": "Scaled up replica set victorialogs-ffc954c6 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:57Z",
+                "name": "victorialogs.18ee9142cd119e10",
+                "namespace": "astracode-app",
+                "resourceVersion": "694",
+                "uid": "e4480dbb-6ab3-433f-a96f-bdbb3e04f21b"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:49.340681Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "judge-worker",
+                "namespace": "astracode-judge",
+                "resourceVersion": "450",
+                "uid": "93116539-9b11-4191-b36f-64d8b21b54b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned astracode-judge/judge-worker to judge",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:49Z",
+                "name": "judge-worker.18ee9140e903e314",
+                "namespace": "astracode-judge",
+                "resourceVersion": "452",
+                "uid": "8bb80ca2-d955-468c-83b1-39e34bc635ef"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:49Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{judge-worker}",
+                "kind": "Pod",
+                "name": "judge-worker",
+                "namespace": "astracode-judge",
+                "resourceVersion": "451",
+                "uid": "93116539-9b11-4191-b36f-64d8b21b54b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:49Z",
+            "message": "Container image \"offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:49Z",
+                "name": "judge-worker.18ee9141083431db",
+                "namespace": "astracode-judge",
+                "resourceVersion": "462",
+                "uid": "2c3b5c45-df98-4db1-9aa5-96c23657e4f6"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:49Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{judge-worker}",
+                "kind": "Pod",
+                "name": "judge-worker",
+                "namespace": "astracode-judge",
+                "resourceVersion": "451",
+                "uid": "93116539-9b11-4191-b36f-64d8b21b54b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:49Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:49Z",
+                "name": "judge-worker.18ee9141098d2674",
+                "namespace": "astracode-judge",
+                "resourceVersion": "467",
+                "uid": "7b26758d-c6f5-425f-a1d8-5ffdbd09c80e"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:49Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{judge-worker}",
+                "kind": "Pod",
+                "name": "judge-worker",
+                "namespace": "astracode-judge",
+                "resourceVersion": "451",
+                "uid": "93116539-9b11-4191-b36f-64d8b21b54b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:49Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:49Z",
+                "name": "judge-worker.18ee91410e674997",
+                "namespace": "astracode-judge",
+                "resourceVersion": "468",
+                "uid": "28ca2964-9612-48a1-a065-ebccd5d5d48c"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:16Z",
+            "involvedObject": {
+                "kind": "Node",
+                "name": "app",
+                "uid": "app"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:16Z",
+            "message": "Node and Certificate Authority certificates managed by k3s are OK",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:16Z",
+                "name": "app.18ee913953c564b9",
+                "namespace": "default",
+                "resourceVersion": "206",
+                "uid": "b291a7b4-cecf-4138-beb2-827c2c5f4832"
+            },
+            "reason": "CertificateExpirationOK",
+            "reportingComponent": "k3s-cert-monitor",
+            "reportingInstance": "app",
+            "source": {
+                "component": "k3s-cert-monitor",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:16Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "app"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:16Z",
+            "message": "Starting kubelet.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:16Z",
+                "name": "app.18ee913957fc1e68",
+                "namespace": "default",
+                "resourceVersion": "223",
+                "uid": "b1c86d34-a6c9-4bcf-9ab3-e39c651dacb4"
+            },
+            "reason": "Starting",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:16Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "app"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:16Z",
+            "message": "invalid capacity 0 on image filesystem",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:16Z",
+                "name": "app.18ee913958630786",
+                "namespace": "default",
+                "resourceVersion": "225",
+                "uid": "2fc022f4-adc4-4f52-b8a1-6bcd30e1a5b4"
+            },
+            "reason": "InvalidDiskCapacity",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:16Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "app"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:16Z",
+            "message": "Node app status is now: NodeHasSufficientMemory",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:16Z",
+                "name": "app.18ee913959112199",
+                "namespace": "default",
+                "resourceVersion": "241",
+                "uid": "cdf70aff-cd18-41f7-a139-e927be374cf7"
+            },
+            "reason": "NodeHasSufficientMemory",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:16Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "app"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:16Z",
+            "message": "Node app status is now: NodeHasNoDiskPressure",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:16Z",
+                "name": "app.18ee9139591175ff",
+                "namespace": "default",
+                "resourceVersion": "242",
+                "uid": "bdedd71c-a38c-48cc-86fb-6e2c58af30b6"
+            },
+            "reason": "NodeHasNoDiskPressure",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:16Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "app"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:16Z",
+            "message": "Node app status is now: NodeHasSufficientPID",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:16Z",
+                "name": "app.18ee913959118d08",
+                "namespace": "default",
+                "resourceVersion": "244",
+                "uid": "341dc783-4140-41b0-8b74-ba099b1e29f8"
+            },
+            "reason": "NodeHasSufficientPID",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:16Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "app"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:16Z",
+            "message": "Updated Node Allocatable limit across pods",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:16Z",
+                "name": "app.18ee913959a35e41",
+                "namespace": "default",
+                "resourceVersion": "237",
+                "uid": "48eced50-78e8-43ca-8a18-ea4c2a2a3629"
+            },
+            "reason": "NodeAllocatableEnforced",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:17Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "app"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:17Z",
+            "message": "Node app status is now: NodeReady",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:17Z",
+                "name": "app.18ee9139731a372a",
+                "namespace": "default",
+                "resourceVersion": "248",
+                "uid": "7440c13f-54f1-4c74-b1cb-4e1b160dd1f2"
+            },
+            "reason": "NodeReady",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "StartKubeProxy",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:18.002686Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "app"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "app.18ee91399d1ff94c",
+                "namespace": "default",
+                "resourceVersion": "255",
+                "uid": "56640cfe-9dba-45d8-8259-4fd00b96ad99"
+            },
+            "reason": "Starting",
+            "reportingComponent": "kube-proxy",
+            "reportingInstance": "kube-proxy-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:19Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "app",
+                "resourceVersion": "264",
+                "uid": "3f7eeb82-037f-4eae-b6d5-35659a59c374"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:19Z",
+            "message": "Node synced successfully",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:19Z",
+                "name": "app.18ee9139df52f669",
+                "namespace": "default",
+                "resourceVersion": "311",
+                "uid": "d5f6e24c-adfc-4d64-adfe-17c55890f39a"
+            },
+            "reason": "Synced",
+            "reportingComponent": "cloud-node-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "cloud-node-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:19Z",
+            "involvedObject": {
+                "kind": "Node",
+                "name": "app",
+                "uid": "app"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:19Z",
+            "message": "Deferred node password secret validation complete",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:19Z",
+                "name": "app.18ee9139f00b4eca",
+                "namespace": "default",
+                "resourceVersion": "316",
+                "uid": "4db1169a-e30b-4f3e-b739-6c17612ab8e3"
+            },
+            "reason": "NodePasswordValidationComplete",
+            "reportingComponent": "k3s-supervisor",
+            "reportingInstance": "app",
+            "source": {
+                "component": "k3s-supervisor",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:21Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "app",
+                "uid": "3f7eeb82-037f-4eae-b6d5-35659a59c374"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:21Z",
+            "message": "Node app event: Registered Node app in Controller",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:21Z",
+                "name": "app.18ee913a6b3649c0",
+                "namespace": "default",
+                "resourceVersion": "352",
+                "uid": "d24d1d34-c05e-4490-bc6c-b4a99eea5667"
+            },
+            "reason": "RegisteredNode",
+            "reportingComponent": "node-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "node-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:19Z",
+            "involvedObject": {
+                "kind": "Node",
+                "name": "judge",
+                "uid": "judge"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:19Z",
+            "message": "Node and Certificate Authority certificates managed by k3s are OK",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:19Z",
+                "name": "judge.18ee9139ee036719",
+                "namespace": "default",
+                "resourceVersion": "314",
+                "uid": "7a35238c-35c4-4325-a25a-087d00208f47"
+            },
+            "reason": "CertificateExpirationOK",
+            "reportingComponent": "k3s-cert-monitor",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "k3s-cert-monitor",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:20Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "judge"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:20Z",
+            "message": "Starting kubelet.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:20Z",
+                "name": "judge.18ee913a4ae93078",
+                "namespace": "default",
+                "resourceVersion": "327",
+                "uid": "560f2980-bcc2-419e-b6fe-a8768ce1d78c"
+            },
+            "reason": "Starting",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:20Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "judge"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:20Z",
+            "message": "invalid capacity 0 on image filesystem",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:20Z",
+                "name": "judge.18ee913a4b0cfc8d",
+                "namespace": "default",
+                "resourceVersion": "328",
+                "uid": "e9978905-4abb-493e-aa4d-ddbe7542d698"
+            },
+            "reason": "InvalidDiskCapacity",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:20Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "judge"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:21Z",
+            "message": "Node judge status is now: NodeHasSufficientMemory",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:20Z",
+                "name": "judge.18ee913a4b676850",
+                "namespace": "default",
+                "resourceVersion": "338",
+                "uid": "13b10a20-1c24-4c4c-9426-83253ea61596"
+            },
+            "reason": "NodeHasSufficientMemory",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:20Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "judge"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:21Z",
+            "message": "Node judge status is now: NodeHasNoDiskPressure",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:20Z",
+                "name": "judge.18ee913a4b679649",
+                "namespace": "default",
+                "resourceVersion": "341",
+                "uid": "b035e38b-bce1-49e9-a46e-bcd06e292c24"
+            },
+            "reason": "NodeHasNoDiskPressure",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:20Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "judge"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:21Z",
+            "message": "Node judge status is now: NodeHasSufficientPID",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:20Z",
+                "name": "judge.18ee913a4b67aa90",
+                "namespace": "default",
+                "resourceVersion": "344",
+                "uid": "2aecec2b-e881-45a4-acc7-7c719ab475c5"
+            },
+            "reason": "NodeHasSufficientPID",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:20Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "judge"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:20Z",
+            "message": "Updated Node Allocatable limit across pods",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:20Z",
+                "name": "judge.18ee913a4bc7b18d",
+                "namespace": "default",
+                "resourceVersion": "335",
+                "uid": "c50cb4bd-2cd3-4f0d-86a8-247a040fcb7b"
+            },
+            "reason": "NodeAllocatableEnforced",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:21Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "judge",
+                "resourceVersion": "340",
+                "uid": "3610ea30-4c5b-4f51-9fdd-e16ee596b72d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:21Z",
+            "message": "Node synced successfully",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:21Z",
+                "name": "judge.18ee913a52860d42",
+                "namespace": "default",
+                "resourceVersion": "345",
+                "uid": "58914f36-2f1c-48ef-a1e7-f6b40f37059c"
+            },
+            "reason": "Synced",
+            "reportingComponent": "cloud-node-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "cloud-node-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:21Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "judge"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:21Z",
+            "message": "Node judge status is now: NodeReady",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:21Z",
+                "name": "judge.18ee913a64b8684a",
+                "namespace": "default",
+                "resourceVersion": "350",
+                "uid": "fccd5ce8-021f-4041-a870-3a820f13847c"
+            },
+            "reason": "NodeReady",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:21Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "judge",
+                "uid": "3610ea30-4c5b-4f51-9fdd-e16ee596b72d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:21Z",
+            "message": "Node judge event: Registered Node judge in Controller",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:21Z",
+                "name": "judge.18ee913a6b373c39",
+                "namespace": "default",
+                "resourceVersion": "354",
+                "uid": "572fb25b-3b82-4a21-a71f-90a1716df7be"
+            },
+            "reason": "RegisteredNode",
+            "reportingComponent": "node-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "node-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "StartKubeProxy",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:21.678669Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Node",
+                "name": "judge"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:21Z",
+                "name": "judge.18ee913a783b05dd",
+                "namespace": "default",
+                "resourceVersion": "358",
+                "uid": "3201f0a2-c6de-4754-81a0-aeb106709929"
+            },
+            "reason": "Starting",
+            "reportingComponent": "kube-proxy",
+            "reportingInstance": "kube-proxy-judge",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:18Z",
+            "involvedObject": {
+                "apiVersion": "k3s.cattle.io/v1",
+                "kind": "Addon",
+                "name": "ccm",
+                "namespace": "kube-system",
+                "resourceVersion": "258",
+                "uid": "9ed0dbd3-67f7-4818-bcef-61977e7e6196"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:18Z",
+            "message": "Applying manifest at \"/var/lib/rancher/k3s/server/manifests/ccm.yaml\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "ccm.18ee9139b972590f",
+                "namespace": "kube-system",
+                "resourceVersion": "261",
+                "uid": "682fa32d-d317-474e-8c4d-a4a53f452fc1"
+            },
+            "reason": "ApplyingManifest",
+            "reportingComponent": "deploy",
+            "reportingInstance": "app",
+            "source": {
+                "component": "deploy",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:18Z",
+            "involvedObject": {
+                "apiVersion": "k3s.cattle.io/v1",
+                "kind": "Addon",
+                "name": "ccm",
+                "namespace": "kube-system",
+                "resourceVersion": "258",
+                "uid": "9ed0dbd3-67f7-4818-bcef-61977e7e6196"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:18Z",
+            "message": "Applied manifest at \"/var/lib/rancher/k3s/server/manifests/ccm.yaml\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "ccm.18ee9139c0565adb",
+                "namespace": "kube-system",
+                "resourceVersion": "268",
+                "uid": "6ce22469-a337-4a64-8941-ed4222b1184e"
+            },
+            "reason": "AppliedManifest",
+            "reportingComponent": "deploy",
+            "reportingInstance": "app",
+            "source": {
+                "component": "deploy",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-06T04:56:22.470856Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "coredns-b644fd95b-2s5zh",
+                "namespace": "kube-system",
+                "resourceVersion": "384",
+                "uid": "bbf3c9e6-af15-4eb4-b54a-10ec04a106dc"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned kube-system/coredns-b644fd95b-2s5zh to judge",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:22Z",
+                "name": "coredns-b644fd95b-2s5zh.18ee913aa7730101",
+                "namespace": "kube-system",
+                "resourceVersion": "388",
+                "uid": "1a26950a-b8f7-4dcd-b80f-60c9b1a8d9a8"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:29Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{coredns}",
+                "kind": "Pod",
+                "name": "coredns-b644fd95b-2s5zh",
+                "namespace": "kube-system",
+                "resourceVersion": "386",
+                "uid": "bbf3c9e6-af15-4eb4-b54a-10ec04a106dc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:29Z",
+            "message": "Pulling image \"rancher/mirrored-coredns-coredns:1.14.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:29Z",
+                "name": "coredns-b644fd95b-2s5zh.18ee913c3625bc3e",
+                "namespace": "kube-system",
+                "resourceVersion": "398",
+                "uid": "9a803826-71b2-4851-b29d-d5b4a00a3a66"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:39Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{coredns}",
+                "kind": "Pod",
+                "name": "coredns-b644fd95b-2s5zh",
+                "namespace": "kube-system",
+                "resourceVersion": "386",
+                "uid": "bbf3c9e6-af15-4eb4-b54a-10ec04a106dc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:39Z",
+            "message": "Successfully pulled image \"rancher/mirrored-coredns-coredns:1.14.7\" in 10.242s (10.242s including waiting). Image size: 24261571 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:39Z",
+                "name": "coredns-b644fd95b-2s5zh.18ee913e98a6ebb4",
+                "namespace": "kube-system",
+                "resourceVersion": "404",
+                "uid": "973d112f-e020-43f0-ace7-8969d27afdba"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:39Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{coredns}",
+                "kind": "Pod",
+                "name": "coredns-b644fd95b-2s5zh",
+                "namespace": "kube-system",
+                "resourceVersion": "386",
+                "uid": "bbf3c9e6-af15-4eb4-b54a-10ec04a106dc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:39Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:39Z",
+                "name": "coredns-b644fd95b-2s5zh.18ee913e9a6120e9",
+                "namespace": "kube-system",
+                "resourceVersion": "405",
+                "uid": "6d9a8090-4cab-44f9-a687-3a1155fb01c7"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:39Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{coredns}",
+                "kind": "Pod",
+                "name": "coredns-b644fd95b-2s5zh",
+                "namespace": "kube-system",
+                "resourceVersion": "386",
+                "uid": "bbf3c9e6-af15-4eb4-b54a-10ec04a106dc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:39Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:39Z",
+                "name": "coredns-b644fd95b-2s5zh.18ee913e9e1ef05f",
+                "namespace": "kube-system",
+                "resourceVersion": "406",
+                "uid": "fa83660b-328e-4a2a-8cfd-c2c5b99679da"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "judge",
+            "source": {
+                "component": "kubelet",
+                "host": "judge"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:22Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "coredns-b644fd95b",
+                "namespace": "kube-system",
+                "resourceVersion": "374",
+                "uid": "f007b4f3-09f9-404b-80a1-3f5d0182acf1"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:22Z",
+            "message": "Created pod: coredns-b644fd95b-2s5zh",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:22Z",
+                "name": "coredns-b644fd95b.18ee913aa715f6ec",
+                "namespace": "kube-system",
+                "resourceVersion": "385",
+                "uid": "1f802b7b-dedc-4989-83e3-cc447858d988"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:18Z",
+            "involvedObject": {
+                "apiVersion": "k3s.cattle.io/v1",
+                "kind": "Addon",
+                "name": "coredns",
+                "namespace": "kube-system",
+                "resourceVersion": "270",
+                "uid": "04d25507-9786-40df-9607-526080f46434"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:18Z",
+            "message": "Applying manifest at \"/var/lib/rancher/k3s/server/manifests/coredns.yaml\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "coredns.18ee9139c0b91348",
+                "namespace": "kube-system",
+                "resourceVersion": "272",
+                "uid": "6c05217d-1528-4bb5-890a-dea9ceb22bc2"
+            },
+            "reason": "ApplyingManifest",
+            "reportingComponent": "deploy",
+            "reportingInstance": "app",
+            "source": {
+                "component": "deploy",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:18Z",
+            "involvedObject": {
+                "apiVersion": "k3s.cattle.io/v1",
+                "kind": "Addon",
+                "name": "coredns",
+                "namespace": "kube-system",
+                "resourceVersion": "270",
+                "uid": "04d25507-9786-40df-9607-526080f46434"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:18Z",
+            "message": "Applied manifest at \"/var/lib/rancher/k3s/server/manifests/coredns.yaml\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "coredns.18ee9139c76a77ce",
+                "namespace": "kube-system",
+                "resourceVersion": "280",
+                "uid": "a59ffcb1-d566-402b-874d-510817b80c07"
+            },
+            "reason": "AppliedManifest",
+            "reportingComponent": "deploy",
+            "reportingInstance": "app",
+            "source": {
+                "component": "deploy",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:22Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "coredns",
+                "namespace": "kube-system",
+                "resourceVersion": "277",
+                "uid": "e0104db0-27ca-47da-9afb-1ad92317f0ae"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:22Z",
+            "message": "Scaled up replica set coredns-b644fd95b from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:22Z",
+                "name": "coredns.18ee913a9a8a6a31",
+                "namespace": "kube-system",
+                "resourceVersion": "375",
+                "uid": "8f034465-e56f-41e9-bbb2-036bede7c1fa"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:18Z",
+            "involvedObject": {
+                "apiVersion": "k3s.cattle.io/v1",
+                "kind": "Addon",
+                "name": "local-storage",
+                "namespace": "kube-system"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:18Z",
+            "message": "Deleting manifest at \"/var/lib/rancher/k3s/server/manifests/local-storage.yaml\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "local-storage.18ee9139cd790424",
+                "namespace": "kube-system",
+                "resourceVersion": "282",
+                "uid": "1dfe8bb1-3a52-44c8-9c81-5bf94bf04476"
+            },
+            "reason": "DeletingManifest",
+            "reportingComponent": "deploy",
+            "reportingInstance": "app",
+            "source": {
+                "component": "deploy",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:18Z",
+            "involvedObject": {
+                "apiVersion": "k3s.cattle.io/v1",
+                "kind": "Addon",
+                "name": "rolebindings",
+                "namespace": "kube-system",
+                "resourceVersion": "283",
+                "uid": "e5fad776-5bc5-4011-8807-db4fc1afc971"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:18Z",
+            "message": "Applying manifest at \"/var/lib/rancher/k3s/server/manifests/rolebindings.yaml\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "rolebindings.18ee9139cdcbcbae",
+                "namespace": "kube-system",
+                "resourceVersion": "284",
+                "uid": "f6d66058-1fe2-4454-9909-8454cf9875fe"
+            },
+            "reason": "ApplyingManifest",
+            "reportingComponent": "deploy",
+            "reportingInstance": "app",
+            "source": {
+                "component": "deploy",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:18Z",
+            "involvedObject": {
+                "apiVersion": "k3s.cattle.io/v1",
+                "kind": "Addon",
+                "name": "rolebindings",
+                "namespace": "kube-system",
+                "resourceVersion": "283",
+                "uid": "e5fad776-5bc5-4011-8807-db4fc1afc971"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:18Z",
+            "message": "Applied manifest at \"/var/lib/rancher/k3s/server/manifests/rolebindings.yaml\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "rolebindings.18ee9139d4296e26",
+                "namespace": "kube-system",
+                "resourceVersion": "292",
+                "uid": "5c26b790-39f1-4aef-b7bd-7b1aa38ade15"
+            },
+            "reason": "AppliedManifest",
+            "reportingComponent": "deploy",
+            "reportingInstance": "app",
+            "source": {
+                "component": "deploy",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:18Z",
+            "involvedObject": {
+                "apiVersion": "k3s.cattle.io/v1",
+                "kind": "Addon",
+                "name": "runtimes",
+                "namespace": "kube-system",
+                "resourceVersion": "293",
+                "uid": "08cfee24-fc57-4a48-a682-a8bc2a61c453"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:18Z",
+            "message": "Applying manifest at \"/var/lib/rancher/k3s/server/manifests/runtimes.yaml\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "runtimes.18ee9139d4704554",
+                "namespace": "kube-system",
+                "resourceVersion": "294",
+                "uid": "7914c0ee-5ba5-4d4c-bf25-898f5a238274"
+            },
+            "reason": "ApplyingManifest",
+            "reportingComponent": "deploy",
+            "reportingInstance": "app",
+            "source": {
+                "component": "deploy",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:18Z",
+            "involvedObject": {
+                "apiVersion": "k3s.cattle.io/v1",
+                "kind": "Addon",
+                "name": "runtimes",
+                "namespace": "kube-system",
+                "resourceVersion": "293",
+                "uid": "08cfee24-fc57-4a48-a682-a8bc2a61c453"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:18Z",
+            "message": "Applied manifest at \"/var/lib/rancher/k3s/server/manifests/runtimes.yaml\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "runtimes.18ee9139d5b991ac",
+                "namespace": "kube-system",
+                "resourceVersion": "307",
+                "uid": "b4e43133-1d77-482d-a38c-2b1b2356c393"
+            },
+            "reason": "AppliedManifest",
+            "reportingComponent": "deploy",
+            "reportingInstance": "app",
+            "source": {
+                "component": "deploy",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T04:56:18Z",
+            "involvedObject": {
+                "apiVersion": "k3s.cattle.io/v1",
+                "kind": "Addon",
+                "name": "traefik",
+                "namespace": "kube-system"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T04:56:18Z",
+            "message": "Deleting manifest at \"/var/lib/rancher/k3s/server/manifests/traefik.yaml\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T04:56:18Z",
+                "name": "traefik.18ee9139d60b63c9",
+                "namespace": "kube-system",
+                "resourceVersion": "308",
+                "uid": "9be32c99-72b6-4e3d-91f7-562ab01dc56a"
+            },
+            "reason": "DeletingManifest",
+            "reportingComponent": "deploy",
+            "reportingInstance": "app",
+            "source": {
+                "component": "deploy",
+                "host": "app"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"go-judge-system/workers/judge/internal/application/dispatch"
 
 	judgev1 "go-judge-system/pkg/pb/judge/v1"
 	"go-judge-system/workers/judge/internal/application/port/inbound"
@@ -12,7 +13,12 @@ import (
 )
 
 type RunCodeHandler struct {
+	pool    *dispatch.Pool
 	useCase inbound.RunCodeUseCase
+}
+
+func NewSharedRunCodeHandler(useCase inbound.RunCodeUseCase, pool *dispatch.Pool) *RunCodeHandler {
+	return &RunCodeHandler{useCase: useCase, pool: pool}
 }
 
 func NewRunCodeHandler(useCase inbound.RunCodeUseCase) *RunCodeHandler {
@@ -24,6 +30,15 @@ func (h *RunCodeHandler) Handle(ctx context.Context, req *judgev1.RunCodeRequest
 		return nil, status.Error(codes.InvalidArgument, "request is required")
 	}
 
+	if h.pool != nil {
+		if !h.pool.Acquire(ctx, false) {
+			return nil, status.FromContextError(ctx.Err()).Err()
+		}
+		defer h.pool.Release()
+		if ctx.Err() != nil {
+			return nil, status.FromContextError(ctx.Err()).Err()
+		}
+	}
 	testCases := make([]outbound.RunTestCase, 0, len(req.GetTestcases()))
 	for _, tc := range req.GetTestcases() {
 		testCases = append(testCases, outbound.RunTestCase{

@@ -1,0 +1,40 @@
+{
+  "run_id": "ec177983241b4155bd522eb14d4b5dad",
+  "state": "BLOCKED",
+  "parent": {
+    "pid": 997112,
+    "start_ticks": "2451616",
+    "command_sha256": "97477d76bfaa2d2723061f8948a96699daa42d7353b1562758b985c2ef884a35",
+    "state": "R"
+  },
+  "command": [
+    "tools/observability/native-acceptance.py",
+    "--tools",
+    "/var/tmp/m014-final-0a3ca44/tools",
+    "--grafana-oci",
+    "/var/tmp/m014-resume-grafana/grafana.oci.tar",
+    "--browser-module",
+    "/home/vantien/.cache/ms-playwright-go/1.57.0/package/index.mjs",
+    "--browser-executable",
+    "/home/vantien/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+    "--node-image",
+    "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "--preflight",
+    "/var/tmp/m014-final-0a3ca44/preflight.json",
+    "--output",
+    "/var/tmp/m014-final-0a3ca44/native",
+    "--repair-window-seconds",
+    "0"
+  ],
+  "clock": {
+    "boot_id": "225fef0a-1f5b-4fc1-a691-4ef0e2f5ffc3",
+    "time_namespace": "time:[4026531834]",
+    "source": "CLOCK_MONOTONIC"
+  },
+  "started_monotonic": 24522.62260787,
+  "started_utc": 1796552758.0392401,
+  "heartbeat_monotonic": 25042.591187695,
+  "heartbeat_utc": 1796553278.0078204,
+  "finished_monotonic": 25042.590958246,
+  "finished_utc": 1796553278.0075924
+}

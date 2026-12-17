@@ -1,0 +1,11 @@
+{
+  "status": "PREPARED; proposed future session only",
+  "observed_at": "2026-12-09T10:35:54.017121+00:00",
+  "operator_source_sha256": "a88475fa67057cd596c8c8a7ebc3e366b52bb569475a8772eeffc8cd69c4fed9",
+  "plan_sha256": "04e676941340a32d829b1987e43bb0a9f8126ebfb0225200aa3ca806706cf09d",
+  "current_owned_rule_absent": true,
+  "rule": "App-only TCP443 priority103, exact source/destination /32, all other rule-body fields unchanged",
+  "mutation": false,
+  "source_verified_by_two_https_endpoints": true,
+  "volatile": "Revalidate equality before authorized startup; changed binding is not automatically approved"
+}

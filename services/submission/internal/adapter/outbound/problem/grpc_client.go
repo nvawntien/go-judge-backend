@@ -2,6 +2,7 @@ package problem
 
 import (
 	"context"
+	"go-judge-system/pkg/contenttrack"
 	"strings"
 	"time"
 
@@ -34,12 +35,17 @@ func (r *grpcProblemReader) GetProblem(
 	callCtx, cancel := context.WithTimeout(ctx, r.timeout)
 	defer cancel()
 
+	var expiry int64
+	if !actor.PremiumUntil.IsZero() {
+		expiry = actor.PremiumUntil.Unix()
+	}
 	response, err := r.client.GetProblem(
 		callCtx,
 		&problemv1.GetProblemRequest{
-			ProblemId:   problemID,
-			ActorUserId: actor.UserID,
-			ActorRole:   string(actor.Role),
+			ProblemId:         problemID,
+			ActorUserId:       actor.UserID,
+			ActorRole:         string(actor.Role),
+			ActorPremiumUntil: &expiry,
 		},
 	)
 	if err != nil {
@@ -63,11 +69,21 @@ func (r *grpcProblemReader) GetProblem(
 			return dto.ProblemMetadata{}, domain.ErrProblemServiceUnavailable.Wrap(err)
 		}
 	}
-	if response == nil || response.GetProblemId() <= 0 || strings.TrimSpace(response.GetTitle()) == "" || strings.TrimSpace(response.GetSlug()) == "" {
+	if response == nil || response.GetProblemId() <= 0 || response.GetProblemId() != problemID || strings.TrimSpace(response.GetTitle()) == "" || strings.TrimSpace(response.GetSlug()) == "" {
 		return dto.ProblemMetadata{}, domain.ErrProblemServiceUnavailable
 	}
 
+	track, valid := contenttrack.Parse(response.GetTrack())
+	if !valid {
+		return dto.ProblemMetadata{}, domain.ErrProblemServiceUnavailable
+	}
+	if track == contenttrack.BeyondLeetcode && !response.GetPremiumAccessChecked() {
+		return dto.ProblemMetadata{}, domain.ErrProblemNotFound
+	}
+
 	return dto.ProblemMetadata{
+		Track:     track,
+		JudgeMode: response.GetJudgeMode(), ForbidIncludes: response.GetForbidIncludes(), PremiumAccessChecked: response.GetPremiumAccessChecked(),
 		ID:          response.GetProblemId(),
 		Title:       response.GetTitle(),
 		Slug:        response.GetSlug(),

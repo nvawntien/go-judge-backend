@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-3cdbc65f",
+    "nodes": {
+      "app": "m014-native-3cdbc65f-app",
+      "judge": "m014-native-3cdbc65f-judge"
+    },
+    "work": "/var/tmp/m014-native-6modaje9",
+    "ids": {
+      "app": "38cad5972ffa2738945db0058f0b28728f1fc136afd5d332386af884eb605eb9",
+      "judge": "10c3a39332b7d0f948d977494d264d9ae54bd7bef34980e4d0035859a7a6c8ad"
+    },
+    "host_pids": {
+      "app": 334429,
+      "judge": 335362
+    }
+  },
+  "owner": {
+    "pid": 334306,
+    "start_ticks": "992143",
+    "command_sha256": "f4e96368c81e52729f63694681dcfd40711a30ef48a462301c6ac8107c9f5068",
+    "state": "S"
+  },
+  "repair_number": 2,
+  "original_interruption": "orchestrator-interruption.json",
+  "regressions": "repair2-tests.txt",
+  "production_sources_unchanged": true,
+  "sigterm_sender_identified": false,
+  "script_sha256": "abbb23daa519586e0fa7699e5ad3a4cc33d0916b362cf77157175ee9a7ebe483"
+}

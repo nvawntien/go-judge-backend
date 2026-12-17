@@ -1,0 +1,39 @@
+{
+  "scope": "review-only compatibility candidate on existing private disposable nodes",
+  "checks": {
+    "viewer_explore_denied": "PASS"
+  },
+  "viewer": {
+    "isGrafanaAdmin": false,
+    "explorePermission": false,
+    "exploreRedirect": "/"
+  },
+  "editor": {
+    "isGrafanaAdmin": false,
+    "role": "Editor"
+  },
+  "status": "BLOCKED",
+  "error": "Error: No actual panel query data for system-overview",
+  "failures": [
+    {
+      "status": 404,
+      "path": "/apis/userstorage.grafana.app/v0alpha1/namespaces/default/user-storage/grafana-page-history:cg6cyu76i0tmod"
+    },
+    {
+      "status": 404,
+      "path": "/apis/userstorage.grafana.app/v0alpha1/namespaces/default/user-storage/grafana-page-history:cg6cyu76i0tmod"
+    },
+    {
+      "status": 429,
+      "path": "/public/build/81685.48f69f0492bf25df.js"
+    },
+    {
+      "status": 429,
+      "path": "/public/build/70458.ca9347e3543a02b6.js"
+    },
+    {
+      "status": 404,
+      "path": "/apis/userstorage.grafana.app/v0alpha1/namespaces/default/user-storage/grafana-page-history:cg6cyu76i0tmod"
+    }
+  ]
+}

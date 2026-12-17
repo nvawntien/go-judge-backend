@@ -1,0 +1,3626 @@
+openapi: 3.1.0
+info:
+  title: Problem catalog and Submission admission operations
+  version: 1.0.0
+  description: NON-BREAKING wire additions; BREAKING formerly ignored track input
+    semantics. Existing 15 catalog/admission operations retain compatible response and
+    diagnostic fields. NON-BREAKING contributor Quiz draft/review operations are
+    additionally specified below; their native registration remains default-off.
+x-planning-only: false
+paths:
+  /api/v1/problems:
+    get:
+      operationId: listPublicProblems
+      description: By default list published DSA only. Explicit beyond-leetcode
+        returns title-only teasers. Tag predicates return no premium matches.
+      security: []
+      parameters:
+      - &id001
+        name: track
+        in: query
+        schema:
+          $ref: '#/components/schemas/Track'
+        description: 'Omitted: all caller-eligible tracks. Empty, literal null, repeated
+          keys, whitespace/case variants and comma lists rejected. Malformed percent escapes
+          or unescaped semicolons anywhere in the raw query return 400/40000 before application
+          invocation; valid percent-encoded identifiers are decoded and validated exactly.'
+      - &id002
+        name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        description: Omitted/empty uses 1.
+      - &id003
+        name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        description: Omitted/empty uses 20.
+      - &id004
+        name: difficulty
+        in: query
+        schema:
+          type: string
+          enum:
+          - ''
+          - easy
+          - medium
+          - hard
+      - &id005
+        name: search
+        in: query
+        schema:
+          type: string
+        description: Trimmed case-insensitive literal title/slug substring; escape
+          %, _ and backslash.
+      - &id006
+        name: tag_slug
+        in: query
+        schema:
+          type: string
+        description: Trim/lowercase; public active tags, own/staff allow inactive
+          nondeleted tags.
+      responses:
+        '200':
+          description: Published DSA rows or explicit premium teasers, filtered before pagination.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          oneOf:
+                          - allOf:
+                            - $ref: '#/components/schemas/PublicProblem'
+                            - properties:
+                                track: {const: dsa}
+                          - $ref: '#/components/schemas/PremiumTeaser'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - limit
+                    additionalProperties: true
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/my/problems:
+    get:
+      operationId: listOwnProblems
+      description: Filter eligibility before count/pagination. Public/User exclude
+        premium; staff inspection permits supported premium fixtures. Staff list requires
+        Moderator/Admin; own list additionally restricts author.
+      security: &id007
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters:
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      responses:
+        '200':
+          description: 200/20000; Filter eligibility before count/pagination. Public/User
+            exclude premium; staff inspection permits supported premium fixtures.
+            Staff list requires Moderator/Admin; own list additionally restricts author.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OwnedProblem'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - limit
+                    additionalProperties: true
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/admin/problems:
+    get:
+      operationId: listStaffProblems
+      description: Filter eligibility before count/pagination. Public/User exclude
+        premium; staff inspection permits supported premium fixtures. Staff list requires
+        Moderator/Admin; own list additionally restricts author.
+      security: *id007
+      parameters:
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      responses:
+        '200':
+          description: 200/20000; Filter eligibility before count/pagination. Public/User
+            exclude premium; staff inspection permits supported premium fixtures.
+            Staff list requires Moderator/Admin; own list additionally restricts author.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OwnedProblem'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - limit
+                    additionalProperties: true
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    post:
+      operationId: createProblem
+      description: Omitted track→Hidden owned DSA; explicit Premium requires staff. Null/nonstring/unknown track→40000; all existing creation
+        validation remains.
+      security: *id007
+      parameters: []
+      responses:
+        '201':
+          description: 201/20100; Omitted track→Hidden owned DSA; explicit Premium requires staff. Null/nonstring/unknown track→40000; all existing
+            creation validation remains.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20100
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OwnedProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '409':
+          description: Immutable-track conflict or existing slug conflict.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProblem'
+  /api/v1/me/problems:
+    get:
+      operationId: personalProblemCatalog
+      description: |
+        NON-BREAKING authenticated catalog. Public DSA and teaser behavior
+        applies unless the requested track is beyond-leetcode and TrackAccess
+        grants full access. Only then include active tags and allow tag filters
+        on published premium exercises. Never include their statements or tests.
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters: [*id001, *id002, *id003, *id004, *id005, *id006]
+      responses:
+        '200':
+          description: Published catalog page for the authenticated actor
+          headers:
+            Cache-Control:
+              schema: {const: no-store}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, msg, data]
+                properties:
+                  status: {const: success}
+                  code: {const: 20000}
+                  msg: {type: string}
+                  data:
+                    type: object
+                    required: [items, total, page, limit]
+                    properties:
+                      total: {type: integer, minimum: 0}
+                      page: {type: integer, minimum: 1}
+                      limit: {type: integer, minimum: 1, maximum: 100}
+                      items:
+                        type: array
+                        items:
+                          oneOf:
+                          - allOf:
+                            - $ref: '#/components/schemas/PublicProblem'
+                            - properties:
+                                track: {const: dsa}
+                          - $ref: '#/components/schemas/PersonalPremiumSummary'
+        '400': {description: Invalid catalog query}
+        '401': {description: Authentication required}
+        '403': {description: Invalid role or expired during lookup}
+        '500': {description: Storage failure}
+  /api/v1/me/problems/{slug}:
+    get:
+      operationId: getPersonalProblem
+      description: Authenticated published detail with server-side track and expiry checks.
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: Authorized detail
+          headers:
+            Cache-Control:
+              schema: {const: no-store}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, msg, data]
+                properties:
+                  status: {const: success}
+                  code: {const: 20000}
+                  msg: {type: string}
+                  data:
+                    $ref: '#/components/schemas/PublicProblem'
+        '400':
+          description: Invalid identifier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Unavailable content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Dependency failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/me/quizzes/{quiz_id}:
+    get:
+      operationId: getPersonalQuiz
+      description: Authenticated published detail with server-side track and expiry checks.
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/CommunityQuizUUID'}
+      responses:
+        '200':
+          description: Authorized detail
+          headers:
+            Cache-Control:
+              schema: {const: no-store}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, msg, data]
+                properties:
+                  status: {const: success}
+                  code: {const: 20003}
+                  msg: {type: string}
+                  data:
+                    $ref: '#/components/schemas/PersonalQuiz'
+        '400':
+          description: Invalid identifier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Unavailable content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '503':
+          description: Dependency failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+  /api/v1/problems/{slug}:
+    get:
+      operationId: getPublicProblem
+      description: Published DSA only; premium any state and invalid classification
+        return 404.
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 200/20000; Published DSA only; premium any state and invalid
+            classification return 404.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PublicProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/admin/problems/{problem_id}:
+    get:
+      operationId: getPrivilegedProblem
+      description: 'DSA User owner or staff; DSA non-owner User 403. Premium fixture:
+        staff inspection only; User owner/non-owner × Hidden/Published uniformly 404.
+        Unsupported stored track 404.'
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: '200/20000; DSA User owner or staff; DSA non-owner User 403.
+            Premium fixture: staff inspection only; User owner/non-owner × Hidden/Published
+            uniformly 404. Unsupported stored track 404.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PrivilegedProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    put:
+      operationId: updateProblem
+      description: "Malformed track returns 40000. Under lock, authorize the current actor before comparing the immutable track. Premium requires staff. Authorized conflicts return 40900. Unauthorized mutations return 40300 regardless of supplied track."
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: 200/20000; authorized update after locked track and visibility checks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OwnedProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Immutable-track conflict or existing slug conflict.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProblem'
+    delete:
+      operationId: deleteProblem
+      description: Existing DSA hidden-owner or staff delete. Unauthorized Premium deletion leaves all state unchanged.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: 200/20000; Existing DSA hidden-owner or staff delete. Unauthorized Premium deletion leaves all state unchanged.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                required:
+                - status
+                - code
+                - msg
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/admin/problems/{problem_id}/publish:
+    patch:
+      operationId: publishProblem
+      description: Staff only; DSA nondeleted with active attached tags; inactive-tag
+        rejection 40000. Premium requires staff.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: 200/20000; Staff only; DSA nondeleted with active attached
+            tags; inactive-tag rejection 40000. Premium requires staff.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OwnedProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/admin/problems/{problem_id}/hidden:
+    patch:
+      operationId: hideProblem
+      description: Staff only; existing DSA hide/idempotence; Premium requires staff.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: 200/20000; Staff only; existing DSA hide/idempotence; Premium requires staff.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OwnedProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/moderation/interview-reviews:
+    get:
+      operationId: listInterviewReviews
+      description: Staff only. Verified submissions excluding the current actor's own exercises.
+      security: *id007
+      parameters:
+      - name: after
+        in: query
+        schema:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+      responses:
+        '200':
+          description: Review queue
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status, code, msg, data]
+                properties:
+                  status: {const: success}
+                  code: {const: 20003}
+                  msg: {type: string}
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [items, next]
+                    properties:
+                      next:
+                        oneOf:
+                        - const: ''
+                        - $ref: '#/components/schemas/CommunityQuizUUID'
+                      items:
+                        type: array
+                        maxItems: 10
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [review_id, revision_id, title, statement, input_format, output_format, difficulty, track, companies, time_limit, memory_limit, can_claim, can_decide]
+                          properties:
+                            review_id: {$ref: '#/components/schemas/CommunityQuizUUID'}
+                            revision_id: {$ref: '#/components/schemas/CommunityQuizUUID'}
+                            title: {type: string}
+                            statement: {type: string}
+                            input_format: {type: string}
+                            output_format: {type: string}
+                            difficulty: {type: string}
+                            track: {type: string}
+                            companies: {type: array, items: {type: string}}
+                            time_limit: {type: number}
+                            memory_limit: {type: integer}
+                            can_claim: {type: boolean}
+                            can_decide: {type: boolean}
+        '400':
+          description: Invalid input
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Authentication required
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Ineligible contributor
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '409':
+          description: Review conflict
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '503':
+          description: Queue unavailable
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+  /api/v1/admin/problems/{problem_id}/reviews:
+    post:
+      operationId: submitInterviewExercise
+      description: >-
+        Eligible current author of a hidden exercise with an active company tag and package.
+        Paid package management requires staff. Retry an uncertain response only with the exact
+        same command and payload. Returns an admission reference only. The reference program
+        is private and never included in a response. Maximum 262144 UTF-8 source bytes and
+        524288 request bytes. The private Judge determines review readiness asynchronously.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema: {type: integer, minimum: 1, format: int64}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [command_id, language, source]
+              properties:
+                command_id:
+                  $ref: '#/components/schemas/CommunityQuizUUID'
+                language:
+                  type: string
+                  enum: [GO, CPP, JAVA, PYTHON]
+                source: {type: string, minLength: 1, maxLength: 262144}
+      responses:
+        '200':
+          description: Review admitted
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityQuizReviewSubmitted'
+        '400':
+          description: Invalid input
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Authentication required
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Ineligible contributor
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '409':
+          description: Unavailable draft or conflicting command
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '503':
+          description: Unconfirmed admission
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+  /api/v1/admin/problems/{problem_id}/testcases:
+    get:
+      operationId: getTestcaseMetadata
+      description: 'DSA owner any visibility or staff. Premium supported fixture:
+        staff inspection only, User→404 before ownership errors. Missing package→40400.
+        No signed download URL, private inputs or expected outputs.'
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: '200/20000; DSA owner any visibility or staff. Premium supported
+            fixture: staff inspection only, User→404 before ownership errors. Missing
+            package→40400. No signed download URL, private inputs or expected outputs.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TestcaseMetadata'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    post:
+      operationId: uploadTestcase
+      description: DSA owner Hidden or staff; Premium uploads require staff
+        before MinIO staging and under lock. Missing/null file, bad ZIP/limits→40000.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '201':
+          description: 201/20100; DSA owner Hidden or staff; Premium uploads require staff
+            before MinIO staging and under lock. Missing/null file, bad ZIP/limits→40000.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20100
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TestcaseMetadata'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ZIP <=50 MiB compressed, <=100 MiB extracted, <=2000
+                    paired numeric .in/.out files; existing validation
+              required:
+              - file
+              additionalProperties: true
+    delete:
+      operationId: deleteTestcase
+      description: DSA owner Hidden or staff; Premium requires staff; missing package→40400;
+        preserve metadata-first deletion and physical object lifecycle.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: 200/20000; DSA owner Hidden or staff; Premium requires staff;
+            missing package→40400; preserve metadata-first deletion and physical object
+            lifecycle.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                required:
+                - status
+                - code
+                - msg
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/submissions:
+    post:
+      operationId: createSubmission
+      description: Existing DSA semantics. Premium any role/state→40400 before Submission/Attempt/Outbox/event;
+        invalid metadata track→50300. Request track is not an authority.
+      security: *id007
+      parameters: []
+      responses:
+        '201':
+          description: 201/20100; Existing DSA semantics. Premium any role/state→40400
+            before Submission/Attempt/Outbox/event; invalid metadata track→50300.
+            Request track is not an authority.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20100
+                  msg:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      problem_id:
+                        type: integer
+                      problem_title:
+                        type: string
+                      language:
+                        type: string
+                      status:
+                        type: string
+                      created_at:
+                        type: string
+                        format: date-time
+                    required:
+                    - id
+                    - problem_id
+                    - problem_title
+                    - language
+                    - status
+                    - created_at
+                    additionalProperties: true
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '429':
+          description: Existing rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error429'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '503':
+          description: Existing dependency unavailable; absent/unknown track response
+            is unusable metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSubmission'
+  /api/v1/submissions/run:
+    post:
+      operationId: runCode
+      description: Existing DSA limits/results. Premium any role/state→40400 with
+        zero Judge calls; invalid metadata track→50300. Response diagnostic details
+        unchanged.
+      security: *id007
+      parameters: []
+      responses:
+        '200':
+          description: 200/20000; Existing DSA limits/results. Premium any role/state→40400
+            with zero Judge calls; invalid metadata track→50300. Response diagnostic
+            details unchanged.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                      compile_output:
+                        type: string
+                      diagnostics:
+                        type: array
+                        items:
+                          type: object
+                      tests:
+                        type: array
+                        items:
+                          type: object
+                    required:
+                    - status
+                    - compile_output
+                    - diagnostics
+                    - tests
+                    additionalProperties: true
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role or ownership. Premium mutations require staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '413':
+          description: Existing Run payload size limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error413'
+        '422':
+          description: Existing unsupported Run language.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error422'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '503':
+          description: Existing dependency unavailable; absent/unknown track response
+            is unusable metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+        '504':
+          description: Existing Judge timeout on DSA Run.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error504'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunRequest'
+  /api/v1/quizzes/{quiz_id}/draft:
+    put:
+      operationId: saveCommunityQuizDraft
+      x-default-registration: false
+      description: 'Save an immutable Quiz draft through the owning writer. No admission or publication.
+        Current author, anchor, expected revision, replay payload and writable state are checked under
+        owning locks. Verified User/Moderator/Admin session required; the server checks entitlement and immutable track binding.
+        All responses use Cache-Control: no-store. Strict UTF8 JSON object, at most 131072 raw bytes,
+        rejects duplicate/unknown/null fields and trailing values. Retain exact command/revision IDs
+        and payload after uncertain failure; no automatic mutation replay. Examples are schema fixtures,
+        not published pilot content or demo evidence.'
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityQuizDraft'
+            example:
+              content_id: 10000000-0000-0000-0000-000000000010
+              revision_id: 10000000-0000-0000-0000-000000000011
+              revision_number: '1'
+              question: Which structure follows FIFO?
+              options:
+              - Queue
+              - Stack
+              - Heap
+              - Set
+              correct_option: 1
+              explanation: A queue removes items in arrival order.
+      responses:
+        '200':
+          description: 'Confirmed commit; reference-only success, no private Quiz payload. Cache-Control:
+            no-store.'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityQuizDraftSaved'
+              example:
+                status: success
+                code: 20000
+                msg: Success
+                data:
+                  quiz_id: 10000000-0000-0000-0000-000000000012
+                  revision_id: 10000000-0000-0000-0000-000000000011
+        '400':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Invalid request; shared recovery uses its existing registry response. Cache-Control:
+            no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Verified session required. Cache-Control: no-store; no private payload or driver
+            detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Current author or entitlement denied. Cache-Control: no-store; no private payload
+            or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Canonical Quiz/content absent. Cache-Control: no-store; no private payload or driver
+            detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Stale revision, changed command/payload, invalid state or review capacity reached.
+            Cache-Control: no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Existing session-store failure; no authority inferred. Cache-Control: no-store;
+            no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '503':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Authority unavailable or commit uncertain; preserve original request identity.
+            Cache-Control: no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+  /api/v1/quizzes/{quiz_id}/reviews:
+    post:
+      operationId: submitCommunityQuizReview
+      x-default-registration: false
+      description: 'Recover a committed admission before new external observations. Otherwise observe
+        verified account and distinct current Accepted Problems using community-eligibility-v1 (5s lifetime,
+        2s RPC bound), then recheck identity, DB time and three-slot capacity under owning locks. No
+        RPC inside the transaction. Resolve the exact current canonical review and run the frozen quiz-v1
+        structural precheck with separate stable IDs. Success requires confirmed admission and precheck/Pending
+        commits; approval is a separate moderator transaction. Deletion, replacement or changed caller
+        fails closed. Verified User/Moderator/Admin session required; actor and DSA track are server-owned.
+        All responses use Cache-Control: no-store. Strict UTF8 JSON object, at most 131072 raw bytes,
+        rejects duplicate/unknown/null fields and trailing values. Retain exact command/revision IDs
+        and payload after uncertain failure; no automatic mutation replay. Examples are schema fixtures,
+        not published pilot content or demo evidence.'
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityQuizReview'
+            example:
+              command_id: 10000000-0000-0000-0000-000000000001
+              request_id: 10000000-0000-0000-0000-000000000002
+              admission_id: 10000000-0000-0000-0000-000000000003
+              review_id: 10000000-0000-0000-0000-000000000004
+              revision_id: 10000000-0000-0000-0000-000000000005
+              precheck_command_id: 10000000-0000-0000-0000-000000000006
+              precheck_id: 10000000-0000-0000-0000-000000000007
+              precheck_attempt_id: 10000000-0000-0000-0000-000000000008
+      responses:
+        '200':
+          description: 'Confirmed commit; reference-only success, no private Quiz payload. Cache-Control:
+            no-store.'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityQuizReviewSubmitted'
+              example:
+                status: success
+                code: 20000
+                msg: Success
+                data:
+                  review_id: 10000000-0000-0000-0000-000000000004
+        '400':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Invalid request; shared recovery uses its existing registry response. Cache-Control:
+            no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Verified session required. Cache-Control: no-store; no private payload or driver
+            detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Current author or entitlement denied. Cache-Control: no-store; no private payload
+            or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Canonical review absent. Cache-Control: no-store; no private payload or driver
+            detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Stale revision, changed command/payload, invalid state or review capacity reached.
+            Cache-Control: no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Existing session-store failure; no authority inferred. Cache-Control: no-store;
+            no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '503':
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          description: 'Authority unavailable or commit uncertain; preserve original request identity.
+            Cache-Control: no-store; no private payload or driver detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+  /api/v1/content-reviews:
+    get:
+      operationId: listModeratorQuizReviews
+      description: 'NON-BREAKING additive reads under Community task8.5. Verified
+        Moderator/Admin through existing trusted gateway/session revocation. Caller-supplied
+        headers alone establish no identity. All service outcomes are no-store before
+        authentication. No body accepted. No author/actor/recipient override. Current
+        DSA containment is retained. Queue membership may change across requests;
+        refresh first page for new work. No retained traversal snapshot or total is
+        claimed. Actual PostgreSQL work is not bounded solely by LIMIT; owning migration/index
+        tuning remains separately coordinated. Current undeleted, independently unhidden
+        DSA Quiz Pending/Claimed only, ordered pending_at ASC then review_id ASC.
+        Queue omits question, answer, explanation and staff identity. limit+1 lookahead
+        determines next_cursor; exclusive keyset cursor retains exact timestamp precision.
+        Unsupported/repeated query keys, malformed query and any body rejected. No
+        kind/state filter: this slice supports Quiz only.'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_-]+$
+        description: Opaque canonical server cursor. Omit initially; do not synthesize
+          or reuse as authority.
+      responses:
+        '200':
+          description: One current primary observation. A read never authorizes a
+            mutation.
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorQueueResponse'
+        '400':
+          description: 40001 invalid canonical ID, bounded query, duplicate/unknown
+            key or body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '401':
+          description: 40100 missing verified session. Gateway may return an empty
+            body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '403':
+          description: 40300 authenticated nonstaff; User authors are denied too.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '404':
+          description: 40400 missing, deleted, independently hidden, non-DSA, superseded
+            or noncurrent review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '500':
+          description: Existing shared session validation outage behavior is preserved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '503':
+          description: 50300 unavailable/corrupt storage authority or cancellation.
+            No partial success or raw diagnostics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      x-default-registration: false
+      x-contract-impact: NON-BREAKING
+  /api/v1/content-reviews/{review_id}:
+    get:
+      operationId: getModeratorSubmittedQuizReview
+      description: 'NON-BREAKING additive reads under Community task8.5. Verified
+        Moderator/Admin through existing trusted gateway/session revocation. Caller-supplied
+        headers alone establish no identity. All service outcomes are no-store before
+        authentication. No body accepted. No author/actor/recipient override. Current
+        DSA containment is retained. Queue membership may change across requests;
+        refresh first page for new work. No retained traversal snapshot or total is
+        claimed. Actual PostgreSQL work is not bounded solely by LIMIT; owning migration/index
+        tuning remains separately coordinated. Current exact frozen submitted revision,
+        never latest mutable draft/public pointer. Pending/Claimed returns question/four
+        options/correct option/explanation only to verified staff; Decided returns
+        quiz=null and original committed decision_id. This is distinct from author-facing
+        historical decision detail. Retired404 after uncertain Decide does not prove
+        failure: retain original command/decision identity and recover through unchanged
+        command semantics. Fresh GET after Claim returns caller-relative mine/other.
+        Pending permits Claim; only caller-owned Claimed permits Decide; no Admin
+        takeover. Capabilities are advisory; existing commands recheck under owning
+        locks. No private decision text, receipt bytes, testcase material, storage
+        locations, reference source, author profile or staff UUID. Unknown query/body
+        rejected.'
+      parameters:
+      - name: review_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CommunityModeratorUUID'
+      responses:
+        '200':
+          description: One current primary observation. A read never authorizes a
+            mutation.
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorDetailResponse'
+        '400':
+          description: 40001 invalid canonical ID, bounded query, duplicate/unknown
+            key or body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '401':
+          description: 40100 missing verified session. Gateway may return an empty
+            body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '403':
+          description: 40300 authenticated nonstaff; User authors are denied too.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '404':
+          description: 40400 missing, deleted, independently hidden, non-DSA, superseded
+            or noncurrent review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '500':
+          description: Existing shared session validation outage behavior is preserved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '503':
+          description: 50300 unavailable/corrupt storage authority or cancellation.
+            No partial success or raw diagnostics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityModeratorError'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      x-default-registration: false
+      x-contract-impact: NON-BREAKING
+  /api/v1/content-reviews/{review_id}/claim:
+    post:
+      operationId: claimContentReview
+      parameters:
+      - $ref: '#/components/parameters/CommunityCommandReviewID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityCommandClaimInput'
+      responses:
+        '200':
+          description: Confirmed owning claim or same-command replay; reference only.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/CommunityCommandSuccess'
+                - properties:
+                    data:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - review_id
+                      properties:
+                        review_id:
+                          $ref: '#/components/schemas/CommunityCommandUUID'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '400':
+          $ref: '#/components/responses/CommunityCommandError'
+        '401':
+          $ref: '#/components/responses/CommunityCommandError'
+        '403':
+          $ref: '#/components/responses/CommunityCommandError'
+        '404':
+          $ref: '#/components/responses/CommunityCommandError'
+        '409':
+          $ref: '#/components/responses/CommunityCommandError'
+        '500':
+          $ref: '#/components/responses/CommunityCommandError'
+        '503':
+          $ref: '#/components/responses/CommunityCommandError'
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      x-default-registration: false
+      x-contract-impact: NON-BREAKING
+      description: 'NON-BREAKING additive source contract. Default production registration
+        stays inactive until owning schema, canonical lookup, UoW/publications and
+        relay are ready. Gateway verifies and sanitizes identity; services do not
+        accept public identity headers as independent authentication. Moderator/Admin
+        only. No body actor, author, recipient, content or frozen-input override.
+        All responses use Cache-Control no-store, including authentication denial.
+        Bodies are at most 16384 UTF8 bytes; duplicate/unknown fields and trailing
+        JSON are rejected. Preserve the same command, decision identity and logical
+        input after an uncertain503; do not mint a new identity to recover an uncertain
+        commit. Approved remains unavailable until the owning atomic canonical cutover.
+        Private decision detail GET remains in problem-moderation.openapi.yaml. '
+  /api/v1/content-reviews/{review_id}/decisions:
+    post:
+      operationId: decideContentReview
+      parameters:
+      - $ref: '#/components/parameters/CommunityCommandReviewID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityCommandDecisionInput'
+      responses:
+        '200':
+          description: Confirmed decision/publication commit or replay; no private
+            text.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/CommunityCommandSuccess'
+                - properties:
+                    data:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - review_id
+                      - decision_id
+                      properties:
+                        review_id:
+                          $ref: '#/components/schemas/CommunityCommandUUID'
+                        decision_id:
+                          $ref: '#/components/schemas/CommunityCommandUUID'
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+        '400':
+          $ref: '#/components/responses/CommunityCommandError'
+        '401':
+          $ref: '#/components/responses/CommunityCommandError'
+        '403':
+          $ref: '#/components/responses/CommunityCommandError'
+        '404':
+          $ref: '#/components/responses/CommunityCommandError'
+        '409':
+          $ref: '#/components/responses/CommunityCommandError'
+        '500':
+          $ref: '#/components/responses/CommunityCommandError'
+        '503':
+          $ref: '#/components/responses/CommunityCommandError'
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      x-default-registration: false
+      x-contract-impact: NON-BREAKING
+      description: 'NON-BREAKING additive source contract. Default production registration
+        stays inactive until owning schema, canonical lookup, UoW/publications and
+        relay are ready. Gateway verifies and sanitizes identity; services do not
+        accept public identity headers as independent authentication. Moderator/Admin
+        only. No body actor, author, recipient, content or frozen-input override.
+        All responses use Cache-Control no-store, including authentication denial.
+        Bodies are at most 16384 UTF8 bytes; duplicate/unknown fields and trailing
+        JSON are rejected. Preserve the same command, decision identity and logical
+        input after an uncertain503; do not mint a new identity to recover an uncertain
+        commit. Approved remains unavailable until the owning atomic canonical cutover.
+        Private decision detail GET remains in problem-moderation.openapi.yaml. '
+  /api/v1/content-reviews/{review_id}/decisions/{decision_id}:
+    get:
+      operationId: getAuthorizedModerationDecision
+      x-owner: Problem
+      x-compatibility: NON-BREAKING
+      security:
+      - gatewayCookie: []
+      - gatewayBearer: []
+      description: Default-off Community profile. Reject any body and query parameters. Current DSA only. No recipient override. Authenticated current author owning this
+        content OR authorized Moderator/Admin. Bind review/decision/content/history;
+        current visibility and supported-track entitlement checks remain independent.
+        Missing/foreign/invisible ->404; owner lacking required track access ->403.
+        Plain text reason/comment; no title/source/testcase. Same immutable historical
+        decision on repeated GET; no mutation. Gateway validates JWT, strips spoofed
+        headers; direct listener private. Errors safe; gateway may return non-JSON.
+      parameters:
+      - name: review_id
+        in: path
+        required: true
+        schema: &decisionUUID
+          type: string
+          format: uuid
+      - name: decision_id
+        in: path
+        required: true
+        schema: *decisionUUID
+      responses:
+        '200':
+          description: 200/20000 only after all owner/staff/visibility/TrackAccess
+            checks. Historical immutable decision, no content body or staff personal
+            data.
+          headers:
+            Cache-Control:
+              description: Never persist/cache details in Notification
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationDetailResponse'
+              example:
+                status: success
+                code: 20000
+                msg: ''
+                data:
+                  review_id: 22222222-2222-4222-8222-222222222222
+                  decision_id: 33333333-3333-4333-8333-333333333333
+                  content_kind: problem
+                  subject: '9223372036854775807'
+                  decision: rejected
+                  reason_category: quality
+                  reason: Needs a documented edge case.
+                  comment: null
+                  decided_at: '2026-12-06T02:00:00Z'
+        '400':
+          description: 400/40000. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationReadError'
+              example:
+                status: error
+                code: 40000
+                msg: invalid request
+        '401':
+          description: 401/40100. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationReadError'
+              example:
+                status: error
+                code: 40100
+                msg: authentication required
+        '403':
+          description: 403/40300. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationReadError'
+              example:
+                status: error
+                code: 40300
+                msg: forbidden
+        '404':
+          description: 404/40400. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationReadError'
+              example:
+                status: error
+                code: 40400
+                msg: review decision not found
+        '500':
+          description: 500/50000. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationReadError'
+              example:
+                status: error
+                code: 50000
+                msg: internal error
+        '503':
+          description: 503/50300. Service-produced errors omit data; gateway errors
+            may have empty/non-JSON bodies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationReadError'
+              example:
+                status: error
+                code: 50300
+                msg: temporarily unavailable
+      x-request-examples:
+        positive:
+          method: GET
+          path: /api/v1/content-reviews/22222222-2222-4222-8222-222222222222/decisions/33333333-3333-4333-8333-333333333333
+          actor: current owning author with required access or authorized staff
+        negative:
+          actor: foreign author, revoked staff or unsupported/inaccessible track
+          expected: no reason/comment disclosed; 404/403 as specified
+components:
+  securitySchemes:
+    gatewayCookie:
+      type: apiKey
+      in: cookie
+      name: access_token
+      description: Existing gateway JWT cookie validation
+    gatewayBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'Existing Authorization: Bearer JWT validation'
+  schemas:
+    ModerationReadError:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+        msg:
+          type: string
+          maxLength: 200
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: false
+    ModerationDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        review_id: *decisionUUID
+        decision_id: *decisionUUID
+        content_kind:
+          enum:
+          - problem
+          - quiz
+        subject:
+          type: string
+          minLength: 1
+        decision:
+          enum:
+          - approved
+          - changes_requested
+          - rejected
+        reason_category:
+          enum:
+          - broken
+          - quality
+          - duplicate
+          - policy
+          - other
+        reason:
+          type:
+          - string
+          - 'null'
+        comment:
+          type:
+          - string
+          - 'null'
+        decided_at:
+          type: string
+          format: date-time
+          pattern: Z$
+      required:
+      - review_id
+      - decision_id
+      - content_kind
+      - subject
+      - decision
+      - reason
+      - comment
+      - decided_at
+      allOf:
+      - if:
+          properties:
+            decision:
+              const: changes_requested
+        then:
+          properties:
+            comment:
+              type: string
+              minLength: 1
+      - if:
+          properties:
+            decision:
+              const: rejected
+        then:
+          properties:
+            reason:
+              type: string
+              minLength: 1
+          required:
+          - reason_category
+    ModerationDetailResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - msg
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20000
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/ModerationDetail'
+
+    Track:
+      type: string
+      enum:
+      - dsa
+      - beyond-leetcode
+    Example:
+      type: object
+      properties:
+        input:
+          type: string
+        expected_output:
+          type: string
+        output:
+          type: string
+          description: Legacy fallback when expected_output empty or absent
+        explanation:
+          type: string
+      required:
+      - input
+      additionalProperties: true
+      anyOf:
+      - required:
+        - expected_output
+      - required:
+        - output
+    CreateProblem:
+      description: Track must use the exact field name once; aliases and duplicate track members are invalid.
+      type: object
+      properties:
+        judge_mode:
+          type: string
+          enum: [cpp-queue-v1]
+          description: Staff-only creation. Omit for a standard complete program.
+        starter_code:
+          type: string
+          description: Required only for a component. At most 16384 UTF-8 bytes.
+        forbid_includes:
+          type: boolean
+          description: Forbid preprocessing markers throughout the component source.
+        title: &id008
+          type: string
+          minLength: 3
+        description: &id009
+          type: string
+          minLength: 3
+        input_format: &id010
+          type: string
+          minLength: 1
+        output_format: &id011
+          type: string
+          minLength: 1
+        difficulty: &id017
+          type: string
+          description: Creation normalizes existing difficulty spelling; edit requires
+            exact easy/medium/hard
+        tag_ids: &id012
+          type: array
+          maxItems: 20
+          items:
+            type: integer
+            minimum: 1
+        examples: &id013
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Example'
+        constraints: &id014
+          type: array
+          items:
+            type: string
+        hints: &id015
+          type: array
+          items:
+            type: string
+        time_limit: &id018
+          type: number
+          description: Existing configured numeric units; create defaults nonpositive/missing
+            to 1000; edit >0 and <=30
+        memory_limit: &id019
+          type: integer
+          description: Configured memory value; create defaults nonpositive/missing
+            to 256; edit 16..1024
+        track: &id016
+          $ref: '#/components/schemas/Track'
+      required:
+      - title
+      - description
+      - input_format
+      - output_format
+      - difficulty
+      - examples
+      additionalProperties: true
+    UpdateProblem:
+      description: Track must use the exact field name once; aliases and duplicate track members are invalid before stored-state checks.
+      type: object
+      properties:
+        title: *id008
+        description: *id009
+        input_format: *id010
+        output_format: *id011
+        difficulty:
+          type: string
+          enum:
+          - easy
+          - medium
+          - hard
+        tag_ids: *id012
+        examples: *id013
+        constraints: *id014
+        hints: *id015
+        time_limit:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 30
+        memory_limit:
+          type: integer
+          minimum: 16
+          maximum: 1024
+        track: *id016
+        slug:
+          type: string
+          minLength: 3
+      required: &id020 []
+      additionalProperties: true
+    PublicProblem:
+      type: object
+      properties:
+        judge_mode:
+          type: string
+          enum: [cpp-queue-v1]
+          description: Staff-only creation. Omit for a standard complete program.
+        starter_code:
+          type: string
+          description: Required only for a component. At most 16384 UTF-8 bytes.
+        forbid_includes:
+          type: boolean
+          description: Forbid preprocessing markers throughout the component source.
+        title: &id021
+          type: string
+        description: &id022
+          type: string
+        input_format: &id023
+          type: string
+        output_format: &id024
+          type: string
+        difficulty: *id017
+        examples: *id013
+        constraints: *id014
+        hints: *id015
+        time_limit: *id018
+        memory_limit: *id019
+        track: *id016
+        id: &id025
+          type: integer
+          format: int64
+          minimum: 1
+        slug: &id026
+          type: string
+        created_at: &id027
+          type: string
+          format: date-time
+        tags: &id028
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              slug:
+                type: string
+              description:
+                type: string
+            required: *id020
+            additionalProperties: true
+      required:
+      - id
+      - slug
+      - title
+      - track
+      - difficulty
+      - description
+      - input_format
+      - output_format
+      - time_limit
+      - memory_limit
+      - created_at
+      additionalProperties: true
+    PremiumTeaser:
+      type: object
+      additionalProperties: false
+      required: [id, slug, title, track, difficulty, description, input_format, output_format, time_limit, memory_limit, created_at]
+      properties:
+        id: *id025
+        slug: *id026
+        title: *id021
+        difficulty: *id017
+        track: {const: beyond-leetcode}
+        description: {const: ''}
+        input_format: {const: ''}
+        output_format: {const: ''}
+        created_at: {const: ''}
+        time_limit: {const: 0}
+        memory_limit: {const: 0}
+    PersonalPremiumSummary:
+      type: object
+      additionalProperties: false
+      required: [id, slug, title, track, difficulty, description, input_format, output_format, time_limit, memory_limit, created_at]
+      properties:
+        id: *id025
+        slug: *id026
+        title: *id021
+        difficulty: *id017
+        track: {const: beyond-leetcode}
+        description: {const: ''}
+        input_format: {const: ''}
+        output_format: {const: ''}
+        created_at: {const: ''}
+        time_limit: {const: 0}
+        memory_limit: {const: 0}
+        tags: *id028
+    PersonalQuiz:
+      type: object
+      additionalProperties: false
+      required: [quiz_id, revision_id, track, question, options]
+      properties:
+        quiz_id: {$ref: '#/components/schemas/CommunityQuizUUID'}
+        revision_id: {$ref: '#/components/schemas/CommunityQuizUUID'}
+        track: {$ref: '#/components/schemas/Track'}
+        question: {type: string, minLength: 1}
+        options:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items: {type: string, minLength: 1}
+    OwnedProblem:
+      type: object
+      properties:
+        judge_mode:
+          type: string
+          enum: [cpp-queue-v1]
+          description: Staff-only creation. Omit for a standard complete program.
+        starter_code:
+          type: string
+          description: Required only for a component. At most 16384 UTF-8 bytes.
+        forbid_includes:
+          type: boolean
+          description: Forbid preprocessing markers throughout the component source.
+        title: *id021
+        description: *id022
+        input_format: *id023
+        output_format: *id024
+        difficulty: *id017
+        examples: *id013
+        constraints: *id014
+        hints: *id015
+        time_limit: *id018
+        memory_limit: *id019
+        track: *id016
+        id: *id025
+        slug: *id026
+        created_at: *id027
+        tags: *id028
+        author_id: &id029
+          type: string
+        is_hidden: &id030
+          type: boolean
+      required:
+      - id
+      - slug
+      - title
+      - track
+      - difficulty
+      - description
+      - input_format
+      - output_format
+      - time_limit
+      - memory_limit
+      - created_at
+      - author_id
+      additionalProperties: true
+    PrivilegedProblem:
+      type: object
+      properties:
+        judge_mode:
+          type: string
+          enum: [cpp-queue-v1]
+          description: Staff-only creation. Omit for a standard complete program.
+        starter_code:
+          type: string
+          description: Required only for a component. At most 16384 UTF-8 bytes.
+        forbid_includes:
+          type: boolean
+          description: Forbid preprocessing markers throughout the component source.
+        title: *id021
+        description: *id022
+        input_format: *id023
+        output_format: *id024
+        difficulty: *id017
+        examples: *id013
+        constraints: *id014
+        hints: *id015
+        time_limit: *id018
+        memory_limit: *id019
+        track: *id016
+        id: *id025
+        slug: *id026
+        created_at: *id027
+        tags: *id028
+        author_id: *id029
+        is_hidden: *id030
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        testcase:
+          type: object
+          properties:
+            has_testcase:
+              type: boolean
+            id:
+              type: integer
+            problem_id:
+              type: integer
+            test_count:
+              type: integer
+            version:
+              type: integer
+            created_at:
+              type: string
+            updated_at:
+              type: string
+          required:
+          - has_testcase
+          additionalProperties: true
+      required:
+      - id
+      - slug
+      - title
+      - track
+      - difficulty
+      - description
+      - input_format
+      - output_format
+      - time_limit
+      - memory_limit
+      - created_at
+      - author_id
+      - is_hidden
+      - updated_at
+      - testcase
+      additionalProperties: true
+    TestcaseMetadata:
+      type: object
+      properties:
+        id:
+          type: integer
+        problem_id:
+          type: integer
+        test_count:
+          type: integer
+        version:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - problem_id
+      - test_count
+      - version
+      - created_at
+      - updated_at
+      additionalProperties: true
+    Error400:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 40000
+          - 40001
+          - 50001
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error401:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 40100
+          - 40101
+          - 40102
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error403:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 40300
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error404:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 40400
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error409:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 40900
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error422:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 42200
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error413:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 41300
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error429:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 42900
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error500:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 50000
+          - 50002
+          - 50003
+          - 50004
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error503:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 50300
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error504:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 50400
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    CreateSubmission:
+      type: object
+      properties:
+        problem_id: &id031
+          type: integer
+          minimum: 1
+          format: int64
+        language: &id032
+          type: string
+        source_code: &id033
+          type: string
+      required:
+      - problem_id
+      - language
+      - source_code
+      additionalProperties: true
+    RunRequest:
+      type: object
+      properties:
+        problem_id: *id031
+        language: *id032
+        source_code: *id033
+        testcases:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+              kind:
+                type: string
+                enum:
+                - sample
+                - custom
+              stdin:
+                type: string
+              expected_output:
+                type:
+                - string
+                - 'null'
+            required:
+            - id
+            - kind
+            additionalProperties: true
+      required:
+      - problem_id
+      - language
+      - source_code
+      - testcases
+      additionalProperties: true
+    CommunityQuizUUID:
+      type: string
+      pattern: ^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+    CommunityQuizDraft:
+      description: Structural schema constraints are necessary but not sufficient. The owning immutable
+        revision validator remains authoritative for normalized nonblank text and UTF8 byte limits.
+      x-runtime-validation: Unicode whitespace normalization, nonblank normalized text, normalized
+        option uniqueness, UTF8 byte limits (question 16384, each option 4096, explanation 65536),
+        and canonical int64 revision_number up to 9223372036854775807.
+      type: object
+      additionalProperties: false
+      required:
+      - content_id
+      - revision_id
+      - revision_number
+      - question
+      - options
+      - correct_option
+      - explanation
+      properties:
+        content_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        revision_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        revision_number:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          description: Canonical positive decimal int64 string; runtime also rejects values above 9223372036854775807.
+        track:
+          type: string
+          enum: [dsa, beyond-leetcode]
+          default: dsa
+          description: Immutable draft classification. Premium requires active membership or staff.
+        expected_revision_id:
+          oneOf:
+          - $ref: '#/components/schemas/CommunityQuizUUID'
+          - const: ''
+          description: Omitted or empty for revision 1; otherwise exact prior draft revision.
+        question:
+          type: string
+          minLength: 1
+          maxLength: 16384
+          description: Required nonblank text; normalized UTF8 byte limit is 16384, enforced by immutable
+            revision validator.
+        options:
+          type: array
+          minItems: 4
+          maxItems: 4
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 4096
+          description: Four ordered distinct nonblank options, each normalized to at most 4096 UTF8 bytes
+            by the owning validator.
+        correct_option:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: One-based index; runtime JSON decoder rejects fractional/exponent integer lexemes.
+        explanation:
+          type: string
+          minLength: 1
+          maxLength: 65536
+          description: Required nonblank text, normalized UTF8 byte limit 65536. Private until committed
+            answer feedback.
+    CommunityQuizReview:
+      type: object
+      additionalProperties: false
+      required:
+      - command_id
+      - request_id
+      - admission_id
+      - review_id
+      - revision_id
+      - precheck_command_id
+      - precheck_id
+      - precheck_attempt_id
+      properties:
+        command_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        request_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        admission_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        review_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        revision_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        precheck_command_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        precheck_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+        precheck_attempt_id:
+          $ref: '#/components/schemas/CommunityQuizUUID'
+      description: All IDs are stable across retries. precheck_command_id must differ from command_id
+        (application-enforced cross-field constraint). No actor, track, evidence, pass flag or binding
+        override is accepted.
+    CommunityQuizDraftSaved:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - msg
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20000
+        msg:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - quiz_id
+          - revision_id
+          properties:
+            quiz_id:
+              $ref: '#/components/schemas/CommunityQuizUUID'
+            revision_id:
+              $ref: '#/components/schemas/CommunityQuizUUID'
+    CommunityQuizReviewSubmitted:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - msg
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20000
+        msg:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - review_id
+          properties:
+            review_id:
+              $ref: '#/components/schemas/CommunityQuizUUID'
+    CommunityModeratorUUID:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      not:
+        const: 00000000-0000-0000-0000-000000000000
+    CommunityModeratorReview:
+      type: object
+      additionalProperties: false
+      required:
+      - review_id
+      - content_id
+      - revision_id
+      - quiz_id
+      - kind
+      - state
+      - pending_at
+      - claim_status
+      - can_claim
+      - can_decide
+      properties:
+        review_id:
+          $ref: '#/components/schemas/CommunityModeratorUUID'
+        content_id:
+          $ref: '#/components/schemas/CommunityModeratorUUID'
+        revision_id:
+          $ref: '#/components/schemas/CommunityModeratorUUID'
+        quiz_id:
+          $ref: '#/components/schemas/CommunityModeratorUUID'
+        kind:
+          const: quiz
+        state:
+          enum:
+          - pending
+          - claimed
+          - decided
+        pending_at:
+          type: string
+          format: date-time
+        claim_status:
+          enum:
+          - unclaimed
+          - mine
+          - other
+        can_claim:
+          type: boolean
+        can_decide:
+          type: boolean
+      allOf:
+      - if:
+          properties:
+            state:
+              const: pending
+        then:
+          properties:
+            claim_status:
+              const: unclaimed
+            can_claim:
+              const: true
+            can_decide:
+              const: false
+        else:
+          properties:
+            claim_status:
+              enum:
+              - mine
+              - other
+            can_claim:
+              const: false
+      - if:
+          properties:
+            state:
+              const: decided
+        then:
+          properties:
+            can_decide:
+              const: false
+      - if:
+          properties:
+            state:
+              const: claimed
+            claim_status:
+              const: mine
+        then:
+          properties:
+            can_decide:
+              const: true
+      - if:
+          properties:
+            claim_status:
+              const: other
+        then:
+          properties:
+            can_decide:
+              const: false
+    CommunityModeratorQuiz:
+      type: object
+      additionalProperties: false
+      required:
+      - question
+      - options
+      - correct_option
+      - explanation
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 16384
+        options:
+          type: array
+          minItems: 4
+          maxItems: 4
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 4096
+        correct_option:
+          type: integer
+          minimum: 1
+          maximum: 4
+        explanation:
+          type: string
+          minLength: 1
+          maxLength: 65536
+    CommunityModeratorQueue:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            allOf:
+            - $ref: '#/components/schemas/CommunityModeratorReview'
+            - properties:
+                state:
+                  enum:
+                  - pending
+                  - claimed
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_-]+$
+    CommunityModeratorDetail:
+      type: object
+      additionalProperties: false
+      required:
+      - review
+      - quiz
+      - decision_id
+      properties:
+        review:
+          $ref: '#/components/schemas/CommunityModeratorReview'
+        quiz:
+          oneOf:
+          - $ref: '#/components/schemas/CommunityModeratorQuiz'
+          - type: 'null'
+        decision_id:
+          oneOf:
+          - $ref: '#/components/schemas/CommunityModeratorUUID'
+          - type: 'null'
+      allOf:
+      - if:
+          properties:
+            review:
+              properties:
+                state:
+                  const: decided
+        then:
+          properties:
+            quiz:
+              type: 'null'
+            decision_id:
+              $ref: '#/components/schemas/CommunityModeratorUUID'
+        else:
+          properties:
+            quiz:
+              $ref: '#/components/schemas/CommunityModeratorQuiz'
+            decision_id:
+              type: 'null'
+    CommunityModeratorQueueResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20003
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/CommunityModeratorQueue'
+    CommunityModeratorDetailResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20003
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/CommunityModeratorDetail'
+    CommunityModeratorError:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - msg
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+        msg:
+          type: string
+    CommunityCommandUUID:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      not:
+        const: 00000000-0000-0000-0000-000000000000
+    CommunityCommandClaimInput:
+      type: object
+      additionalProperties: false
+      required:
+      - command_id
+      properties:
+        command_id:
+          $ref: '#/components/schemas/CommunityCommandUUID'
+    CommunityCommandDecisionInput:
+      type: object
+      additionalProperties: false
+      required:
+      - command_id
+      - decision_id
+      - decision
+      properties:
+        command_id:
+          $ref: '#/components/schemas/CommunityCommandUUID'
+        decision_id:
+          $ref: '#/components/schemas/CommunityCommandUUID'
+        decision:
+          type: string
+          enum:
+          - approved
+          - changes_requested
+          - rejected
+        reason_category:
+          type: string
+          enum:
+          - ''
+          - broken
+          - quality
+          - duplicate
+          - policy
+          - other
+        reason:
+          type:
+          - string
+          - 'null'
+          pattern: ^[^\u0000]*$
+        comment:
+          type:
+          - string
+          - 'null'
+          pattern: ^[^\u0000]*$
+      allOf:
+      - if:
+          properties:
+            decision:
+              const: rejected
+        then:
+          required:
+          - reason
+          - reason_category
+          properties:
+            reason:
+              type: string
+              pattern: \S
+            reason_category:
+              enum:
+              - broken
+              - quality
+              - duplicate
+              - policy
+              - other
+      - if:
+          properties:
+            decision:
+              const: changes_requested
+        then:
+          required:
+          - comment
+          properties:
+            comment:
+              type: string
+              pattern: \S
+            reason_category:
+              const: ''
+      - if:
+          properties:
+            decision:
+              const: approved
+        then:
+          properties:
+            reason_category:
+              const: ''
+    CommunityCommandSuccess:
+      type: object
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20000
+        msg:
+          type: string
+        data:
+          type: object
+  parameters:
+    CommunityCommandReviewID:
+      name: review_id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/CommunityCommandUUID'
+  responses:
+    CommunityCommandError:
+      description: Fixed registry error without private text or data. Codes40001 invalid,
+        40100 unauthenticated,40300 forbidden,40400 missing,40900 changed command, 50300
+        application/body-read unavailable/uncertain/canceled. Existing session middleware
+        failures (including cancellation during session lookup) use HTTP500/code50004
+        before business invocation. A timeout never proves rollback.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+            - status
+            - code
+            - msg
+            properties:
+              status:
+                const: error
+              code:
+                type: integer
+                enum:
+                - 40001
+                - 40100
+                - 40300
+                - 40400
+                - 40900
+                - 50004
+                - 50300
+              msg:
+                type: string
+      headers:
+        Cache-Control:
+          schema:
+            const: no-store

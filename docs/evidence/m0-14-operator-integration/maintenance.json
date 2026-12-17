@@ -1,0 +1,41 @@
+{
+  "base": "b58ebf414dcf399957d6abd69062488ea418393b",
+  "patch_sha256": "9a437f4cf5a945dcf932bae63ecb67cfcb18120591ccdad2378d27161889d108",
+  "files": [
+    "build/observability/Dockerfile",
+    "infra/azure/lifecycle/configuration.py",
+    "infra/azure/lifecycle/reader_install.py",
+    "infra/azure/lifecycle/reader_package.py",
+    "scripts/release/build.py",
+    "scripts/release/grafana.py",
+    "scripts/release/policy.py",
+    "scripts/release/test_reader_package.py",
+    "scripts/release/test_v2_compat.py",
+    "tools/observability/components.lock.json"
+  ],
+  "unchanged_delegating_readers": [
+    "scripts/release/catalog.py",
+    "scripts/release/transport.py",
+    "scripts/release/delivery.py",
+    "scripts/release/verify_receipts.py",
+    "scripts/release/promotion.py"
+  ],
+  "tests": "32 passing release/compatibility/package tests",
+  "status": "refreshed for separate independent review; no maintenance PR created or merged",
+  "previous_patch_sha256": "7347f48076f274f27011dd8e5d1d8aefd5b9b63e3194ec77abc3df95a94c82b6",
+  "format_note": "Canonical a/b path prefixes and whitespace-free blank context; resulting ten files byte-identical to prior candidate",
+  "feature_source": "4c069f6e35de1e85f754a986e8d2a71dc1059b8a",
+  "base_verified": "actual current main via GitHub connector on 2026-12-05",
+  "candidate_file_sha256": {
+    "build/observability/Dockerfile": "fb618a7e94c4e3434effd7b261bf7bffd5cb9f0334eb1cec996d0f7d295e9364",
+    "infra/azure/lifecycle/configuration.py": "6b4f87e5e58af2d91fb146b14c809685b758ec2821d85c52b4be274684d0cd7a",
+    "infra/azure/lifecycle/reader_install.py": "d32faca2a31a33d355d051c57d715d9fcbf2921cc8d77cd4e13e41cf7f59dba4",
+    "infra/azure/lifecycle/reader_package.py": "05f20e575d5072a2aa87c127ec61ed10908e7ecdf14ae728a4110618eda04665",
+    "scripts/release/build.py": "0722e899479203ed8c235687d65f3c2c23e4e59acf6dee264ded5fb0e77813f4",
+    "scripts/release/grafana.py": "b856402d35a3e7327b8b4e5f76f20f4de9cb814b268413089b3569f291725600",
+    "scripts/release/policy.py": "e7b77c975963d22b6608039309719af32a6c93b95810cf14444e2620da66b180",
+    "scripts/release/test_reader_package.py": "6755e76582f5da8d37d384d324c3f91d50e92bce9bc20ce1e1f7fed56459b5b1",
+    "scripts/release/test_v2_compat.py": "2f3a6d82b56602d74a008561f61d30c2ebbafd3663bcbc27d37f042e2820cac8",
+    "tools/observability/components.lock.json": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5"
+  }
+}

@@ -1,5 +1,5 @@
 /**
- * Types mirroring the Go backend DTOs exposed through the KrakenD gateway.
+ * Types mirroring the Go backend DTOs exposed through the Envoy gateway.
  *
  * auth service       services/auth/internal/application/dto
  * problem service    services/problem/internal/application/dto
@@ -16,7 +16,7 @@ export interface ApiEnvelope<T> {
 
 /* ------------------------------------------------------------------ auth */
 
-export type Role = 'user' | 'contributor' | 'moderator' | 'admin';
+export type Role = 'user' | 'moderator' | 'admin';
 
 export interface LoginRequest {
   identifier: string;
@@ -63,6 +63,8 @@ export interface Me {
 }
 
 export interface PublicProfile {
+  /** Required by the current Auth contract; older deployments omit it. */
+  id?: string;
   full_name: string;
   username: string;
   rating: number;
@@ -123,7 +125,13 @@ export interface ProblemExample {
   explanation?: string | null;
 }
 
+export type ContentTrack = 'dsa' | 'beyond-leetcode';
+
 export interface Problem {
+  judge_mode?: 'cpp-queue-v1';
+  starter_code?: string;
+  forbid_includes?: boolean;
+  track: ContentTrack;
   id: number;
   slug: string;
   title: string;
@@ -144,6 +152,7 @@ export interface Problem {
 }
 
 export interface ListProblemsParams {
+  track?: ContentTrack;
   page?: number;
   limit?: number;
   difficulty?: Difficulty | '';
@@ -169,6 +178,10 @@ export interface ProblemWriteExample {
 }
 
 export interface CreateAdminProblemRequest {
+  judge_mode?: 'cpp-queue-v1';
+  starter_code?: string;
+  forbid_includes?: boolean;
+  track?: ContentTrack;
   title: string;
   description: string;
   input_format: string;
@@ -183,6 +196,7 @@ export interface CreateAdminProblemRequest {
 }
 
 export interface UpdateAdminProblemRequest {
+  track?: ContentTrack;
   title?: string;
   slug?: string;
   description?: string;
@@ -207,17 +221,20 @@ export interface AdminTestCaseMetadata {
   updated_at?: string;
 }
 
-export interface AdminProblemDetail extends Required<Omit<Problem, 'tags' | 'examples' | 'constraints' | 'hints' | 'updated_at'>> {
+export interface AdminProblemDetail extends Required<Omit<Problem, 'judge_mode' | 'starter_code' | 'forbid_includes' | 'tags' | 'examples' | 'constraints' | 'hints' | 'updated_at'>> {
   tags: Tag[];
   examples: ProblemExample[];
   constraints: string[];
   hints: string[];
   updated_at: string;
   deleted_at?: string | null;
+  judge_mode?: 'cpp-queue-v1';
+  starter_code?: string;
+  forbid_includes?: boolean;
   testcase: AdminTestCaseMetadata;
 }
 
-export interface AdminListProblemsParams extends ListProblemsParams {}
+export type AdminListProblemsParams = ListProblemsParams;
 
 export interface AdminListProblemsResponse {
   items: Problem[];
@@ -438,7 +455,10 @@ export interface AdminUserListResponse {
   pagination: Pagination;
 }
 
-export type SubmissionDetail = Submission;
+export type SubmissionDetail = Submission & {
+  // Older servers may omit this. Legacy submissions can have no attempt ID.
+  attempt_id?: string | null;
+};
 
 export interface Pagination {
   page: number;

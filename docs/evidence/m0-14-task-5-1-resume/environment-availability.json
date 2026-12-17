@@ -1,0 +1,19 @@
+{
+  "virsh": true,
+  "qemu-system-x86_64": true,
+  "VBoxManage": false,
+  "multipass": false,
+  "limactl": false,
+  "lxc": false,
+  "kubectl": false,
+  "existing_vm_process_counts": {
+    "qemu": 0,
+    "virtualbox": 0,
+    "multipass": 0
+  },
+  "libvirt_images_directory_present": true,
+  "remote_native_runner": "No existing approved native runner identified in current repository or session; no remote runner was started.",
+  "scope": "Read-only local availability checks; no VM or service start, no credential/configuration dump.",
+  "libvirt_readonly_query_exit": 1,
+  "libvirt_query_result": "Unavailable: error: failed to connect to the hypervisor\nerror: Failed to connect socket to '/var/run/libvirt/virtqemud-sock-ro': No such file or directory"
+}

@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "resume_started_utc": 1796739148.7029233,
+  "observed_utc": 1796739182.1920052,
+  "target": {
+    "discoveredLabels": {
+      "__address__": "auth-service.astracode-app.svc:9400",
+      "__always_scrape_classic_histograms__": "false",
+      "__convert_classic_histograms_to_nhcb__": "false",
+      "__metrics_path__": "/metrics",
+      "__scheme__": "http",
+      "__scrape_interval__": "1m",
+      "__scrape_native_histograms__": "false",
+      "__scrape_timeout__": "5s",
+      "job": "applications",
+      "service": "auth-service"
+    },
+    "labels": {
+      "instance": "auth-service.astracode-app.svc:9400",
+      "job": "applications",
+      "service": "auth-service"
+    },
+    "scrapePool": "applications",
+    "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+    "globalUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+    "lastError": "",
+    "lastScrape": "2026-12-08T14:12:50.053949327Z",
+    "lastScrapeDuration": 0.004284959,
+    "health": "up",
+    "scrapeInterval": "1m",
+    "scrapeTimeout": "5s"
+  },
+  "samples_appended": 803.0
+}

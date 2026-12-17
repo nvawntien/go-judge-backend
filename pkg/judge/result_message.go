@@ -4,6 +4,7 @@ package judge
 // This typed struct replaces the previous untyped map[string]interface{} to ensure
 // compile-time safety and consistent contract between services.
 type ResultMessage struct {
+	CorrelationID   string               `json:"correlation_id,omitempty"`
 	SubmissionID    int64                `json:"submission_id"`
 	AttemptID       string               `json:"attempt_id"`
 	Status          string               `json:"status"`

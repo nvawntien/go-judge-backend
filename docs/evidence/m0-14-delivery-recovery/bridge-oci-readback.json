@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "authorization": "anonymous pull-only",
+  "source": "0855e6bb8cf66af1484294952048c0170c427dc7",
+  "bundle": "sha256:b79f0f041eb1a6d86015d546371cdd552c5c381e4a2ea63bfd9b040fecd3ad78",
+  "verified": [
+    {
+      "kind": "manifests",
+      "digest": "sha256:b79f0f041eb1a6d86015d546371cdd552c5c381e4a2ea63bfd9b040fecd3ad78",
+      "bytes": 452
+    },
+    {
+      "kind": "blobs",
+      "digest": "sha256:1becaa6ab8b00d642de90f919621074ecb7f46f169aa608446e7bc54e54419f3",
+      "bytes": 381453
+    },
+    {
+      "kind": "blobs",
+      "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bytes": 2
+    }
+  ],
+  "private_image_and_s4_credential_checks": "Publisher verification only; fresh App credential check remains live"
+}

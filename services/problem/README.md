@@ -66,19 +66,22 @@ graph TD
 
 ### Quick Start (Docker Compose)
 
-1. Configure the environment files under the project-level `environment/` directory.
-2. Start the service:
-   ```bash
-   docker compose up -d problem-service
-   ```
-3. Verify the service from inside the Docker network or through the gateway:
-   - Public API: `http://localhost:8080/api/v1/problems`
-   - Health check: use `docker compose exec problem-service wget -qO- http://localhost:8082/health`
+Prepare the local env files and Envoy JWK, then start the stack through the
+standard Compose command.
+
+```bash
+docker compose --profile dev --profile worker up -d --build
+```
+
+Problem verifies its versioned `problem_db` schema with runtime credentials before
+starting. The public catalog is at `http://localhost:8080/api/v1/problems`.
+[Local startup and direct Go](../../docs/codebase/DEVELOPMENT.md)
+
 
 ### Local Access Note
 
 Protected routes trust `X-User-ID`, `X-Username`, `X-Role`, and `X-Token-Iat`
-only because Envoy removes client-supplied identity headers and KrakenD recreates
+only because Envoy removes client-supplied identity headers and recreates
 them from a validated access token. For realistic local testing of authenticated
 endpoints, call the service through the gateway on `http://localhost:8080`.
 Supplying these headers directly is appropriate only for isolated middleware
@@ -137,7 +140,7 @@ The service uses a hybrid configuration model:
 
 1. `config/config.yaml` stores non-sensitive settings such as server mode, port, logger configuration, and database host/pool parameters.
 2. Environment variables override secret fields such as `database.password`.
-3. The application loads configuration from `/app/config` at runtime, so Docker Compose is the supported execution path without additional path remapping.
+3. Containers load `/app/config`. Set `ASTRACODE_LOCAL_CONFIG` to the service config directory for direct Go startup on loopback after running migrations.
 
 Current default runtime profile:
 
@@ -148,3 +151,25 @@ Current default runtime profile:
 
 ---
 Built for the Go Judge System.
+
+## Content tracks and safe transition
+
+Problem schema version 2 requires exact shared `dsa`/`beyond-leetcode` classification.
+Public/own/staff lists accept optional `track`, combined with existing filters before
+count/page. Omission selects all caller-eligible tracks; supplied empty/null/unknown,
+reserved `system-design` and repeated query values are invalid. Allowed problem
+representations include track. Slugs and numeric limit units are unchanged.
+
+Omitted creation defaults to DSA; track cannot change. Authorization/ownership and
+visibility plus premium denial precede stored-track conflict comparison. Runtime
+premium create/mutations/Run/Submit are denied for all roles; only independently
+authorized staff inspection of disposable premium fixtures is supported. Both Hidden
+and mistakenly Published fixtures remain unavailable publicly or to ordinary authors.
+No teasers or entitlement are implemented. [Contracts](../../docs/architecture/contracts/openapi/problem.yaml)
+
+Use `scripts/test-content-tracks-migration.sh` from root for isolated fresh/existing
+Goose/backfill/constraint/rollback evidence; `make test-db` also verifies real HTTP,
+gRPC and Redis containment in a dedicated fixture. Never run premium fixture SQL
+against an operational database. The temporary DSA-only CHECK cannot detect an old
+binary ignoring a track input: mandatory closed-ingress/drain/stop/server-first
+cutover and guarded rollback are documented in the approved change design.

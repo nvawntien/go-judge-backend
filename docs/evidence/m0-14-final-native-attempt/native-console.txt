@@ -1,0 +1,12 @@
+PHASE_FAILED_DIAGNOSTICS_HELD collector 1
+Traceback (most recent call last):
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-acceptance.py", line 140, in <module>
+    stage('collector','native-collector.py')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-acceptance.py", line 69, in stage
+    if not repair.exists():raise error
+                           ^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-acceptance.py", line 56, in stage
+    if code:raise RuntimeError('Native phase '+name+' failed: '+str(code))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Native phase collector failed: 1

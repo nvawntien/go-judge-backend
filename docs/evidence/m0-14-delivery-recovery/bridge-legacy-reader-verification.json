@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "scope": "actual new B receipt through hash-verified frozen historical V1 policy and host reader; no activation",
+  "source": "0855e6bb8cf66af1484294952048c0170c427dc7",
+  "bundle": "sha256:b79f0f041eb1a6d86015d546371cdd552c5c381e4a2ea63bfd9b040fecd3ad78",
+  "legacy_image_inventory": 13,
+  "legacy_owner_versions": {
+    "auth": 1,
+    "problem": 2,
+    "submission": 1
+  },
+  "reader_calls": [
+    "bundle"
+  ],
+  "historical_fixture_hashes": {
+    "policy.py": {
+      "source": "b58ebf414dcf399957d6abd69062488ea418393b",
+      "sha256": "ce5a5d7c3c8f60652784417708dfdf38c9a4d9e8c51d016b92d9bbd39a7730ad"
+    },
+    "release_catalog.py": {
+      "source": "8c377b0492ccf9b50d42ae322aea54d886661eaa",
+      "sha256": "dc64e552adee45fceb40646b2357ed3bd73b22a423320e279b906921db5ab5f2"
+    }
+  }
+}

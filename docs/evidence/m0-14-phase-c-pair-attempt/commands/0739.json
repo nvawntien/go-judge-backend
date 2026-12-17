@@ -1,0 +1,30 @@
+{
+  "index": 739,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "inspect",
+    "m014-focus-b6e82575bd3e"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "inspect",
+    "m014-focus-b6e82575bd3e"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-07T13:28:07.546324+00:00",
+  "started_monotonic": 2880.533846888,
+  "phase": null,
+  "enclosing_deadline_monotonic": 3300.273745225,
+  "exit_status": 1,
+  "stdout": "[]\n",
+  "stderr": "Error response from daemon: network m014-focus-b6e82575bd3e not found\n",
+  "finished_utc": "2026-12-07T13:28:07.557294+00:00",
+  "finished_monotonic": 2880.544836263,
+  "timely": true
+}

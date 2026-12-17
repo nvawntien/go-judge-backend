@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# Opt in only after on-demand and notification-moderation.
+resources:
+- service.yaml
+- network.yaml
+patches:
+- path: bindings.yaml
+- target:
+    kind: ValidatingAdmissionPolicy
+    name: astracode-workload-names
+  patch: |
+    - op: replace
+      path: /spec/validations/0/expression
+      value: >-
+        (object.metadata.namespace == "astracode-app" && variables.label in
+        ["auth-service", "envoy", "kafka", "minio", "kafka-init", "migrate", "postgres",
+        "problem-service", "redis", "submission-service", "website", "notification-service",
+        "contest-service", "alloy", "victorialogs", "prometheus", "grafana"] ||
+        object.metadata.namespace == "astracode-judge" && variables.label in ["judge-worker"])
+replacements:
+- path: approved.yaml

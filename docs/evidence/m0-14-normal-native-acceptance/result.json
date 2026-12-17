@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "operator": "PASS",
+    "native-lifecycle-rollback": "PASS",
+    "normal-observation": "PASS"
+  },
+  "scope": "one fresh private native fixture; synthetic core workloads, actual monitoring controls",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-944f5e9f",
+    "nodes": {
+      "app": "m014-native-944f5e9f-app",
+      "judge": "m014-native-944f5e9f-judge"
+    },
+    "ids": {
+      "app": "eaa2e031ff9d3ac3fd531849252ab6797f4f054b6a2847b93169fb1f0b7ab02a",
+      "judge": "20d7f60634d29082fa7a20af9a53903b35e2d3106449eb60da79671a10564002"
+    },
+    "host_pids": {
+      "app": 336664,
+      "judge": 337369
+    },
+    "work": "/var/tmp/m014-native-a06c2urp"
+  },
+  "status": "PASS"
+}

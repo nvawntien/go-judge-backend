@@ -1,0 +1,38 @@
+{
+  "index": 58,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "exec",
+    "-i",
+    "m014-executable-4433d31fba95-submission-service",
+    "/fixture",
+    "workload-control",
+    "submission-service"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "exec",
+    "-i",
+    "m014-executable-4433d31fba95-submission-service",
+    "/fixture",
+    "workload-control",
+    "submission-service"
+  ],
+  "timeout_seconds": 10.0,
+  "started_utc": "2026-12-06T14:49:49.918352+00:00",
+  "started_monotonic": 40354.501718375,
+  "phase": "archived-mode-submission-service",
+  "enclosing_deadline_monotonic": 40387.753802753,
+  "stdin": "{\"Samples\": 0, \"Burst\": 1, \"FailObservations\": false}",
+  "exit_status": 0,
+  "stdout": "{\"burst\":1,\"failed_observations\":false,\"samples\":0,\"sequence\":26,\"service\":\"submission-service\"}\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:50.273136+00:00",
+  "finished_monotonic": 40354.856526567,
+  "timely": true,
+  "original_record_sha256": "765deb456b939ed584eff52219fb6fe992abc73f99dcbcc0af29ec62fb865e0c"
+}

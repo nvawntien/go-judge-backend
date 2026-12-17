@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "image": "sha256:71ee71fa73f4351e50713fd0c94b149abafc8c99d28a275c6f81042d6f39ea3c",
+  "executable_probe": {
+    "elapsed_ms": 0,
+    "kind": "network_denial",
+    "reason": "refused",
+    "status": 0
+  },
+  "archive_sha256": "7e47ef58c6746a7493df4270ff673ff611809a453df86b04d227961fe96e61c8",
+  "source_sha256": "1870ec3f422832d9dae4318c22d17df1a62d4139e2315d5f6834c7b7e63f2987",
+  "binary_sha256": "4d73bfd0e5dfb400c70a8dfc76bc3d061edb5d24ebae2fd7cc454c5f89b40776",
+  "build_environment": {
+    "GOTOOLCHAIN": "go1.25.8",
+    "CGO_ENABLED": "0",
+    "GOOS": "linux",
+    "GOARCH": "amd64"
+  }
+}

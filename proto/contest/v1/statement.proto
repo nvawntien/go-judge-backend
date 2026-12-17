@@ -1,0 +1,21 @@
+syntax = "proto3";
+package contest.v1;
+option go_package = "go-judge-system/pkg/pb/contest/v1;contestv1";
+import "google/protobuf/timestamp.proto";
+service StatementAuthority {
+  rpc Authorize(StatementRequest) returns (StatementAccess);
+}
+message StatementRequest {
+  string contest_id = 1;
+  string user_id = 2;
+  int64 problem_id = 3;
+}
+message StatementAccess {
+  StatementRequest binding = 1;
+  string registration_id = 2;
+  int64 revision = 3;
+  string policy = 4;
+  google.protobuf.Timestamp starts_at = 5;
+  google.protobuf.Timestamp ends_at = 6;
+  google.protobuf.Timestamp observed_at = 7;
+}

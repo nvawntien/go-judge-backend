@@ -13,9 +13,9 @@
 ## Problem Service
 
 * **Entrypoint:** `services/problem/cmd/server/main.go`; Wire in `cmd/server/wire.go`.
-* **Responsibility:** problem catalogue, tags, Contributor authoring, Moderator/Admin publication and moderation, and testcase ZIP metadata/storage.
+* **Responsibility:** problem catalogue, tags, User draft authoring, Moderator/Admin publication and moderation, and testcase ZIP metadata/storage.
 * **Internal layout:** `domain/entity` contains Problem/TestCase/Tag; application ports and user/admin/worker use cases; Gin and gRPC inbound adapters; GORM and MinIO outbound adapters.
-* **HTTP:** public `GET /api/v1/problems`, `GET /api/v1/problems/:slug`, `GET /api/v1/tags`; Contributor own-list at `GET /api/v1/my/problems`; shared authoring handlers under `/api/v1/admin/problems` create hidden drafts and enforce Contributor ownership in their use cases. Publish/hide, arbitrary catalogue listing, and tag mutation require Moderator/Admin in both route and use-case layers. Testcase HTTP APIs expose metadata only and apply the same author-or-moderator boundary; no testcase object URL is exposed publicly. Exact service routes and role middleware are in its router.
+* **HTTP:** public `GET /api/v1/problems`, `GET /api/v1/problems/:slug`, `GET /api/v1/tags`; own-list for any authenticated User at `GET /api/v1/my/problems`; shared authoring handlers under `/api/v1/admin/problems` create hidden drafts and enforce User ownership and hidden-draft state in their use cases. Publish/hide, arbitrary catalogue listing, and tag mutation require Moderator/Admin in both route and use-case layers. Testcase HTTP APIs expose metadata only and apply the same author-or-moderator boundary; no testcase object URL is exposed publicly. Exact service routes and role middleware are in its router.
 * **gRPC:** `ProblemService.GetTestCase` and `GetProblem` (`proto/problem/v1/problem.proto`) on configured port 9092. `GetTestCase` is worker-facing and returns a presigned ZIP URL with count/version.
 * **Data/dependencies:** owns `problem_db` tables and MinIO bucket `testcases`. Problem create requests require separate description/input/output prose; legacy statement splitting is an explicit dry-run-first `cmd/backfill-problem-formats` command, not service startup. Redis is constructed by the container configuration but no Problem cache usage was found in the application/adapters.
 
@@ -41,4 +41,14 @@
 
 ## Edge and frontend
 
-`envoy/envoy.yaml` exposes Envoy on 8080 in front of KrakenD. Gateway definitions in `gateway/settings/` do JWT validation and pass `X-User-ID`, `X-Username`, `X-Role`, and `X-Token-Iat` downstream. `website/` is a Next.js application with API/SSE client code under `website/src/lib/`; it is not part of the Go workspace and its `.next`/`node_modules` are build/generated directories.
+`envoy/envoy.yaml` exposes the single Envoy gateway on 8080, routing directly to services. Gateway definitions in `envoy/routes.json` do JWT validation and pass `X-User-ID`, `X-Username`, `X-Role`, and `X-Token-Iat` downstream. `website/` is a Next.js application with API/SSE client code under `website/src/lib/`; it is not part of the Go workspace and its `.next`/`node_modules` are build/generated directories.
+
+## Shared observability boundary (M0-14)
+
+Each Go service/Worker constructs its own Zap logger and private Prometheus
+registry through existing DI. The dedicated metrics listener defaults to private
+port 9400 and is not an alternate public application/authentication route. Process
+identity and bounded route/RPC labels exclude correlation/user/submission/attempt
+dimensions. Scrape reachability, application health and authoritative readiness/
+drain are separate observations. See [baseline operations](../architecture/reliability-observability.md)
+for the four monitoring components, operator-only browser path and acceptance state.

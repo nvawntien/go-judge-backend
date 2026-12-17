@@ -2,6 +2,7 @@ package grpc
 
 import (
 	"context"
+	"go.uber.org/zap"
 	"testing"
 
 	"go-judge-system/pkg/config"
@@ -61,7 +62,7 @@ func TestNewServerRegistersProblemService(t *testing.T) {
 		handler.NewWorkerHandler(getTestCaseHandler),
 		handler.NewProblemHandler(nil),
 	)
-	server := NewServer(config.ServerConfig{GRPCPort: 9092}, problemServer)
+	server := NewServer(config.ServerConfig{GRPCPort: 9092}, problemServer, zap.NewNop())
 
 	if server.address != ":9092" {
 		t.Fatalf("server address = %q, want %q", server.address, ":9092")

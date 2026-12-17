@@ -1,0 +1,2228 @@
+{
+ "node": {
+  "nodeName": "app",
+  "systemContainers": [
+   {
+    "name": "kubelet",
+    "startTime": "2026-12-05T12:33:24Z",
+    "cpu": {
+     "time": "2026-12-05T13:05:16Z",
+     "usageNanoCores": 105156342,
+     "usageCoreNanoSeconds": 191961135000,
+     "psi": {
+      "full": {
+       "total": 3524100,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      },
+      "some": {
+       "total": 4179745,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      }
+     }
+    },
+    "memory": {
+     "time": "2026-12-05T13:05:16Z",
+     "usageBytes": 243724288,
+     "workingSetBytes": 214540288,
+     "rssBytes": 207699968,
+     "pageFaults": 563341,
+     "majorPageFaults": 18095,
+     "psi": {
+      "full": {
+       "total": 258694,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      },
+      "some": {
+       "total": 264018,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      }
+     }
+    },
+    "io": {
+     "time": "2026-12-05T13:05:16Z",
+     "psi": {
+      "full": {
+       "total": 1342407,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      },
+      "some": {
+       "total": 1384061,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      }
+     }
+    },
+    "swap": {
+     "time": "2026-12-05T13:05:16Z",
+     "swapUsageBytes": 15667200
+    }
+   },
+   {
+    "name": "runtime",
+    "startTime": "2026-12-05T12:33:24Z",
+    "cpu": {
+     "time": "2026-12-05T13:05:16Z",
+     "usageNanoCores": 105156342,
+     "usageCoreNanoSeconds": 191961135000,
+     "psi": {
+      "full": {
+       "total": 3524100,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      },
+      "some": {
+       "total": 4179745,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      }
+     }
+    },
+    "memory": {
+     "time": "2026-12-05T13:05:16Z",
+     "usageBytes": 243724288,
+     "workingSetBytes": 214540288,
+     "rssBytes": 207699968,
+     "pageFaults": 563341,
+     "majorPageFaults": 18095,
+     "psi": {
+      "full": {
+       "total": 258694,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      },
+      "some": {
+       "total": 264018,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      }
+     }
+    },
+    "io": {
+     "time": "2026-12-05T13:05:16Z",
+     "psi": {
+      "full": {
+       "total": 1342407,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      },
+      "some": {
+       "total": 1384061,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      }
+     }
+    },
+    "swap": {
+     "time": "2026-12-05T13:05:16Z",
+     "swapUsageBytes": 15667200
+    }
+   },
+   {
+    "name": "pods",
+    "startTime": "2026-12-05T12:33:24Z",
+    "cpu": {
+     "time": "2026-12-05T13:05:17Z",
+     "usageNanoCores": 55065428,
+     "usageCoreNanoSeconds": 119853650000,
+     "psi": {
+      "full": {
+       "total": 7713073,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0.06
+      },
+      "some": {
+       "total": 7939156,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0.06
+      }
+     }
+    },
+    "memory": {
+     "time": "2026-12-05T13:05:17Z",
+     "availableBytes": 11678244864,
+     "usageBytes": 813236224,
+     "workingSetBytes": 547745792,
+     "rssBytes": 446619648,
+     "pageFaults": 786417,
+     "majorPageFaults": 7603,
+     "psi": {
+      "full": {
+       "total": 601936,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      },
+      "some": {
+       "total": 604272,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      }
+     }
+    },
+    "io": {
+     "time": "2026-12-05T13:05:17Z",
+     "psi": {
+      "full": {
+       "total": 1676410,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      },
+      "some": {
+       "total": 1719389,
+       "avg10": 0,
+       "avg60": 0,
+       "avg300": 0
+      }
+     }
+    },
+    "swap": {
+     "time": "2026-12-05T13:05:17Z",
+     "swapUsageBytes": 0
+    }
+   }
+  ],
+  "startTime": "2026-12-05T03:02:18Z",
+  "cpu": {
+   "time": "2026-12-05T13:05:17Z",
+   "usageNanoCores": 2025053773,
+   "usageCoreNanoSeconds": 2570380151000,
+   "psi": {
+    "full": {
+     "total": 11603169,
+     "avg10": 0.02,
+     "avg60": 0.09,
+     "avg300": 0.12
+    },
+    "some": {
+     "total": 20069707,
+     "avg10": 0.52,
+     "avg60": 0.85,
+     "avg300": 0.85
+    }
+   }
+  },
+  "memory": {
+   "time": "2026-12-05T13:05:17Z",
+   "availableBytes": 11105988608,
+   "usageBytes": 1588269056,
+   "workingSetBytes": 1120002048,
+   "rssBytes": 947204096,
+   "pageFaults": 163890715,
+   "majorPageFaults": 46451,
+   "psi": {
+    "full": {
+     "total": 1196785,
+     "avg10": 0,
+     "avg60": 0,
+     "avg300": 0
+    },
+    "some": {
+     "total": 1252127,
+     "avg10": 0,
+     "avg60": 0,
+     "avg300": 0
+    }
+   }
+  },
+  "io": {
+   "time": "2026-12-05T13:05:17Z",
+   "psi": {
+    "full": {
+     "total": 3947728,
+     "avg10": 0,
+     "avg60": 0,
+     "avg300": 0
+    },
+    "some": {
+     "total": 4346572,
+     "avg10": 0,
+     "avg60": 0,
+     "avg300": 0
+    }
+   }
+  },
+  "network": {
+   "time": "2026-12-05T13:05:17Z",
+   "name": "eth0",
+   "rxBytes": 408008533,
+   "rxErrors": 0,
+   "txBytes": 7894913,
+   "txErrors": 0,
+   "interfaces": [
+    {
+     "name": "eth0",
+     "rxBytes": 408008533,
+     "rxErrors": 0,
+     "txBytes": 7894913,
+     "txErrors": 0
+    },
+    {
+     "name": "flannel.1",
+     "rxBytes": 87723,
+     "rxErrors": 0,
+     "txBytes": 20650,
+     "txErrors": 0
+    },
+    {
+     "name": "cni0",
+     "rxBytes": 5324450,
+     "rxErrors": 0,
+     "txBytes": 77155305,
+     "txErrors": 0
+    }
+   ]
+  },
+  "fs": {
+   "time": "2026-12-05T13:05:17Z",
+   "availableBytes": 320683077632,
+   "capacityBytes": 509943480320,
+   "usedBytes": 185797464064,
+   "inodesFree": 0,
+   "inodes": 0,
+   "inodesUsed": 0
+  },
+  "runtime": {
+   "imageFs": {
+    "time": "2026-12-05T13:05:12Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 3086286848,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 28330
+   },
+   "containerFs": {
+    "time": "2026-12-05T13:05:12Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 3086286848,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 28330
+   }
+  },
+  "rlimit": {
+   "time": "2026-12-05T13:05:17Z",
+   "maxpid": 91309,
+   "curproc": 3027
+  },
+  "swap": {
+   "time": "2026-12-05T13:05:17Z",
+   "swapAvailableBytes": 16447246336,
+   "swapUsageBytes": 76099584
+  }
+ },
+ "pods": [
+  {
+   "podRef": {
+    "name": "alloy-5b9784c9c-9gfsg",
+    "namespace": "astracode-app",
+    "uid": "17a32ad2-bdb3-48ed-896b-b8ccc5ac4f30"
+   },
+   "startTime": "2026-12-05T12:45:58Z",
+   "containers": [
+    {
+     "name": "alloy",
+     "startTime": "2026-12-05T12:45:59Z",
+     "cpu": {
+      "time": "2026-12-05T13:05:10Z",
+      "usageNanoCores": 24725675,
+      "usageCoreNanoSeconds": 32731347000,
+      "psi": {
+       "full": {
+        "total": 3031628,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 3129664,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "memory": {
+      "time": "2026-12-05T13:05:10Z",
+      "availableBytes": 184086528,
+      "usageBytes": 113299456,
+      "workingSetBytes": 84348928,
+      "rssBytes": 71471104,
+      "pageFaults": 31415,
+      "majorPageFaults": 1080,
+      "psi": {
+       "full": {
+        "total": 118900,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 118980,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "io": {
+      "time": "2026-12-05T13:05:10Z",
+      "psi": {
+       "full": {
+        "total": 255901,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 258209,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "rootfs": {
+      "time": "2026-12-05T13:05:12Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 0,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 9
+     },
+     "logs": {
+      "time": "2026-12-05T13:05:17Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 0,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 1
+     },
+     "swap": {
+      "time": "2026-12-05T13:05:10Z",
+      "swapAvailableBytes": 0,
+      "swapUsageBytes": 0
+     }
+    }
+   ],
+   "cpu": {
+    "time": "2026-12-05T13:05:11Z",
+    "usageNanoCores": 25279796,
+    "usageCoreNanoSeconds": 32790182000,
+    "psi": {
+     "full": {
+      "total": 3059409,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 3154431,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-05T13:05:11Z",
+    "availableBytes": 182501376,
+    "usageBytes": 114884608,
+    "workingSetBytes": 85934080,
+    "rssBytes": 71512064,
+    "pageFaults": 32793,
+    "majorPageFaults": 1081,
+    "psi": {
+     "full": {
+      "total": 116566,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 116665,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-05T13:05:11Z",
+    "psi": {
+     "full": {
+      "total": 260934,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 263607,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "network": {
+    "time": "2026-12-05T13:05:09Z",
+    "name": "eth0",
+    "rxBytes": 67933502,
+    "rxErrors": 0,
+    "txBytes": 20606908,
+    "txErrors": 0,
+    "interfaces": [
+     {
+      "name": "eth0",
+      "rxBytes": 67933502,
+      "rxErrors": 0,
+      "txBytes": 20606908,
+      "txErrors": 0
+     }
+    ]
+   },
+   "volume": [
+    {
+     "time": "2026-12-05T13:03:48Z",
+     "availableBytes": 320713781248,
+     "capacityBytes": 509943480320,
+     "usedBytes": 0,
+     "inodesFree": 0,
+     "inodes": 0,
+     "inodesUsed": 1,
+     "name": "tmp"
+    },
+    {
+     "time": "2026-12-05T13:03:48Z",
+     "availableBytes": 320713781248,
+     "capacityBytes": 509943480320,
+     "usedBytes": 12288,
+     "inodesFree": 0,
+     "inodes": 0,
+     "inodesUsed": 5,
+     "name": "config"
+    },
+    {
+     "time": "2026-12-05T13:03:48Z",
+     "availableBytes": 268423168,
+     "capacityBytes": 268435456,
+     "usedBytes": 12288,
+     "inodesFree": 1492421,
+     "inodes": 1492430,
+     "inodesUsed": 9,
+     "name": "api-token"
+    },
+    {
+     "time": "2026-12-05T13:03:48Z",
+     "availableBytes": 3877818368,
+     "capacityBytes": 4143677440,
+     "usedBytes": 249081856,
+     "inodesFree": 261912,
+     "inodes": 262144,
+     "inodesUsed": 232,
+     "name": "data",
+     "pvcRef": {
+      "name": "telemetry-alloy",
+      "namespace": "astracode-app"
+     }
+    }
+   ],
+   "ephemeral-storage": {
+    "time": "2026-12-05T13:05:17Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 16384,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 17
+   },
+   "process_stats": {
+    "process_count": 2
+   },
+   "swap": {
+    "time": "2026-12-05T13:05:11Z",
+    "swapUsageBytes": 0
+   }
+  },
+  {
+   "podRef": {
+    "name": "native-traefik-7d75f48b-tfsrk",
+    "namespace": "kube-system",
+    "uid": "2659ae6d-b8f9-40c5-8cae-7bc524649e0d"
+   },
+   "startTime": "2026-12-05T12:57:49Z",
+   "containers": [
+    {
+     "name": "traefik",
+     "startTime": "2026-12-05T12:57:49Z",
+     "cpu": {
+      "time": "2026-12-05T13:05:15Z",
+      "usageNanoCores": 56111,
+      "usageCoreNanoSeconds": 485554000,
+      "psi": {
+       "full": {
+        "total": 268757,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 272152,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "memory": {
+      "time": "2026-12-05T13:05:15Z",
+      "availableBytes": 110252032,
+      "usageBytes": 52432896,
+      "workingSetBytes": 23965696,
+      "rssBytes": 18071552,
+      "pageFaults": 12760,
+      "majorPageFaults": 93,
+      "psi": {
+       "full": {
+        "total": 3051,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 3216,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "io": {
+      "time": "2026-12-05T13:05:15Z",
+      "psi": {
+       "full": {
+        "total": 23928,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 24629,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "rootfs": {
+      "time": "2026-12-05T13:05:12Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 0,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 7
+     },
+     "logs": {
+      "time": "2026-12-05T13:05:17Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 4096,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 1
+     },
+     "swap": {
+      "time": "2026-12-05T13:05:15Z",
+      "swapAvailableBytes": 0,
+      "swapUsageBytes": 0
+     }
+    }
+   ],
+   "cpu": {
+    "time": "2026-12-05T13:05:14Z",
+    "usageNanoCores": 505052,
+    "usageCoreNanoSeconds": 520158000,
+    "psi": {
+     "full": {
+      "total": 259279,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 262182,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-05T13:05:14Z",
+    "availableBytes": 109838336,
+    "usageBytes": 52871168,
+    "workingSetBytes": 24379392,
+    "rssBytes": 18112512,
+    "pageFaults": 14143,
+    "majorPageFaults": 96,
+    "psi": {
+     "full": {
+      "total": 3052,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 3217,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-05T13:05:14Z",
+    "psi": {
+     "full": {
+      "total": 24643,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 25336,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "network": {
+    "time": "2026-12-05T13:05:03Z",
+    "name": "eth0",
+    "rxBytes": 687290,
+    "rxErrors": 0,
+    "txBytes": 132308,
+    "txErrors": 0,
+    "interfaces": [
+     {
+      "name": "eth0",
+      "rxBytes": 687290,
+      "rxErrors": 0,
+      "txBytes": 132308,
+      "txErrors": 0
+     }
+    ]
+   },
+   "volume": [
+    {
+     "time": "2026-12-05T13:04:28Z",
+     "availableBytes": 134205440,
+     "capacityBytes": 134217728,
+     "usedBytes": 12288,
+     "inodesFree": 1492421,
+     "inodes": 1492430,
+     "inodesUsed": 9,
+     "name": "kube-api-access-xs2hf"
+    }
+   ],
+   "ephemeral-storage": {
+    "time": "2026-12-05T13:05:17Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 8192,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 9
+   },
+   "process_stats": {
+    "process_count": 1
+   },
+   "swap": {
+    "time": "2026-12-05T13:05:14Z",
+    "swapUsageBytes": 0
+   }
+  },
+  {
+   "podRef": {
+    "name": "grafana-54885dfc8d-5jkw6",
+    "namespace": "astracode-app",
+    "uid": "d18ddcd6-5132-4fec-a813-b310cb270403"
+   },
+   "startTime": "2026-12-05T12:37:48Z",
+   "containers": [
+    {
+     "name": "grafana",
+     "startTime": "2026-12-05T12:44:47Z",
+     "cpu": {
+      "time": "2026-12-05T13:05:10Z",
+      "usageNanoCores": 17571942,
+      "usageCoreNanoSeconds": 17605759000,
+      "psi": {
+       "full": {
+        "total": 746933,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 770822,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "memory": {
+      "time": "2026-12-05T13:05:10Z",
+      "availableBytes": 532361216,
+      "usageBytes": 393560064,
+      "workingSetBytes": 272945152,
+      "rssBytes": 238084096,
+      "pageFaults": 86972,
+      "majorPageFaults": 1291,
+      "psi": {
+       "full": {
+        "total": 91442,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 91464,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "io": {
+      "time": "2026-12-05T13:05:10Z",
+      "psi": {
+       "full": {
+        "total": 376832,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 379339,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "rootfs": {
+      "time": "2026-12-05T13:05:12Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 0,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 16
+     },
+     "logs": {
+      "time": "2026-12-05T13:05:17Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 16384,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 2
+     },
+     "swap": {
+      "time": "2026-12-05T13:05:10Z",
+      "swapAvailableBytes": 0,
+      "swapUsageBytes": 0
+     }
+    }
+   ],
+   "cpu": {
+    "time": "2026-12-05T13:05:12Z",
+    "usageNanoCores": 9018978,
+    "usageCoreNanoSeconds": 41124267000,
+    "psi": {
+     "full": {
+      "total": 1153510,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 1187719,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-05T13:05:12Z",
+    "availableBytes": 524562432,
+    "usageBytes": 407138304,
+    "workingSetBytes": 280743936,
+    "rssBytes": 238120960,
+    "pageFaults": 513881,
+    "majorPageFaults": 4311,
+    "psi": {
+     "full": {
+      "total": 418199,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 418449,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-05T13:05:12Z",
+    "psi": {
+     "full": {
+      "total": 1227892,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 1232746,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "network": {
+    "time": "2026-12-05T13:05:12Z",
+    "name": "eth0",
+    "rxBytes": 127112,
+    "rxErrors": 0,
+    "txBytes": 1259017,
+    "txErrors": 0,
+    "interfaces": [
+     {
+      "name": "eth0",
+      "rxBytes": 127112,
+      "rxErrors": 0,
+      "txBytes": 1259017,
+      "txErrors": 0
+     }
+    ]
+   },
+   "volume": [
+    {
+     "time": "2026-12-05T13:05:05Z",
+     "availableBytes": 320683077632,
+     "capacityBytes": 509943480320,
+     "usedBytes": 65536,
+     "inodesFree": 0,
+     "inodes": 0,
+     "inodesUsed": 13,
+     "name": "config"
+    },
+    {
+     "time": "2026-12-05T13:05:05Z",
+     "availableBytes": 320683077632,
+     "capacityBytes": 509943480320,
+     "usedBytes": 0,
+     "inodesFree": 0,
+     "inodes": 0,
+     "inodesUsed": 91,
+     "name": "tmp"
+    },
+    {
+     "time": "2026-12-05T13:05:05Z",
+     "availableBytes": 3877203968,
+     "capacityBytes": 4143677440,
+     "usedBytes": 249696256,
+     "inodesFree": 261861,
+     "inodes": 262144,
+     "inodesUsed": 283,
+     "name": "data",
+     "pvcRef": {
+      "name": "telemetry-grafana",
+      "namespace": "astracode-app"
+     }
+    }
+   ],
+   "ephemeral-storage": {
+    "time": "2026-12-05T13:05:17Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 86016,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 123
+   },
+   "process_stats": {
+    "process_count": 17
+   },
+   "swap": {
+    "time": "2026-12-05T13:05:12Z",
+    "swapUsageBytes": 0
+   }
+  },
+  {
+   "podRef": {
+    "name": "victorialogs-ffc954c6-pqskq",
+    "namespace": "astracode-app",
+    "uid": "35004d6a-c867-4c69-8eb1-53bbc2d193e9"
+   },
+   "startTime": "2026-12-05T12:37:46Z",
+   "containers": [
+    {
+     "name": "victorialogs",
+     "startTime": "2026-12-05T12:44:49Z",
+     "cpu": {
+      "time": "2026-12-05T13:05:16Z",
+      "usageNanoCores": 4120417,
+      "usageCoreNanoSeconds": 6805857000,
+      "psi": {
+       "full": {
+        "total": 720979,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 735168,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "memory": {
+      "time": "2026-12-05T13:05:16Z",
+      "availableBytes": 352460800,
+      "usageBytes": 65658880,
+      "workingSetBytes": 50192384,
+      "rssBytes": 45019136,
+      "pageFaults": 20385,
+      "majorPageFaults": 12,
+      "psi": {
+       "full": {
+        "total": 0,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 0,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "io": {
+      "time": "2026-12-05T13:05:16Z",
+      "psi": {
+       "full": {
+        "total": 90641,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 92010,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "rootfs": {
+      "time": "2026-12-05T13:05:12Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 0,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 14
+     },
+     "logs": {
+      "time": "2026-12-05T13:05:17Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 8192,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 2
+     },
+     "swap": {
+      "time": "2026-12-05T13:05:16Z",
+      "swapAvailableBytes": 0,
+      "swapUsageBytes": 0
+     }
+    }
+   ],
+   "cpu": {
+    "time": "2026-12-05T13:05:07Z",
+    "usageNanoCores": 4494943,
+    "usageCoreNanoSeconds": 8173977000,
+    "psi": {
+     "full": {
+      "total": 765689,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 784552,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-05T13:05:07Z",
+    "availableBytes": 349687808,
+    "usageBytes": 75542528,
+    "workingSetBytes": 52965376,
+    "rssBytes": 45056000,
+    "pageFaults": 41699,
+    "majorPageFaults": 47,
+    "psi": {
+     "full": {
+      "total": 378,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 378,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-05T13:05:07Z",
+    "psi": {
+     "full": {
+      "total": 188334,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 190426,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "network": {
+    "time": "2026-12-05T13:05:09Z",
+    "name": "eth0",
+    "rxBytes": 17545289,
+    "rxErrors": 0,
+    "txBytes": 669274,
+    "txErrors": 0,
+    "interfaces": [
+     {
+      "name": "eth0",
+      "rxBytes": 17545289,
+      "rxErrors": 0,
+      "txBytes": 669274,
+      "txErrors": 0
+     }
+    ]
+   },
+   "volume": [
+    {
+     "time": "2026-12-05T13:03:37Z",
+     "availableBytes": 320713781248,
+     "capacityBytes": 509943480320,
+     "usedBytes": 0,
+     "inodesFree": 0,
+     "inodes": 0,
+     "inodesUsed": 1,
+     "name": "tmp"
+    },
+    {
+     "time": "2026-12-05T13:03:37Z",
+     "availableBytes": 320713781248,
+     "capacityBytes": 509943480320,
+     "usedBytes": 45056,
+     "inodesFree": 0,
+     "inodes": 0,
+     "inodesUsed": 13,
+     "name": "config"
+    },
+    {
+     "time": "2026-12-05T13:03:37Z",
+     "availableBytes": 3877957632,
+     "capacityBytes": 4143677440,
+     "usedBytes": 248942592,
+     "inodesFree": 261938,
+     "inodes": 262144,
+     "inodesUsed": 206,
+     "name": "data",
+     "pvcRef": {
+      "name": "telemetry-victorialogs",
+      "namespace": "astracode-app"
+     }
+    }
+   ],
+   "ephemeral-storage": {
+    "time": "2026-12-05T13:05:17Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 57344,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 31
+   },
+   "process_stats": {
+    "process_count": 2
+   },
+   "swap": {
+    "time": "2026-12-05T13:05:07Z",
+    "swapUsageBytes": 0
+   }
+  },
+  {
+   "podRef": {
+    "name": "coredns-b644fd95b-svb7g",
+    "namespace": "kube-system",
+    "uid": "32ec2862-dc07-4b4b-beb6-90cd228b76b7"
+   },
+   "startTime": "2026-12-05T12:33:37Z",
+   "containers": [
+    {
+     "name": "coredns",
+     "startTime": "2026-12-05T12:33:48Z",
+     "cpu": {
+      "time": "2026-12-05T13:05:09Z",
+      "usageNanoCores": 1330812,
+      "usageCoreNanoSeconds": 3375103000,
+      "psi": {
+       "full": {
+        "total": 239709,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 271983,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "memory": {
+      "time": "2026-12-05T13:05:09Z",
+      "availableBytes": 158347264,
+      "usageBytes": 27435008,
+      "workingSetBytes": 19910656,
+      "rssBytes": 14798848,
+      "pageFaults": 6686,
+      "majorPageFaults": 185,
+      "psi": {
+       "full": {
+        "total": 22963,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 22965,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "io": {
+      "time": "2026-12-05T13:05:09Z",
+      "psi": {
+       "full": {
+        "total": 161080,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 164134,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "rootfs": {
+      "time": "2026-12-05T13:05:12Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 0,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 11
+     },
+     "logs": {
+      "time": "2026-12-05T13:05:17Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 16384,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 1
+     },
+     "swap": {
+      "time": "2026-12-05T13:05:09Z",
+      "swapAvailableBytes": 0,
+      "swapUsageBytes": 0
+     }
+    }
+   ],
+   "cpu": {
+    "time": "2026-12-05T13:05:13Z",
+    "usageNanoCores": 1288848,
+    "usageCoreNanoSeconds": 3415237000,
+    "psi": {
+     "full": {
+      "total": 246081,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 277930,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-05T13:05:13Z",
+    "availableBytes": 157700096,
+    "usageBytes": 28082176,
+    "workingSetBytes": 20557824,
+    "rssBytes": 14839808,
+    "pageFaults": 8085,
+    "majorPageFaults": 185,
+    "psi": {
+     "full": {
+      "total": 24237,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 24239,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-05T13:05:13Z",
+    "psi": {
+     "full": {
+      "total": 163818,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 166951,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "network": {
+    "time": "2026-12-05T13:05:09Z",
+    "name": "eth0",
+    "rxBytes": 711228,
+    "rxErrors": 0,
+    "txBytes": 629627,
+    "txErrors": 0,
+    "interfaces": [
+     {
+      "name": "eth0",
+      "rxBytes": 711228,
+      "rxErrors": 0,
+      "txBytes": 629627,
+      "txErrors": 0
+     }
+    ]
+   },
+   "volume": [
+    {
+     "time": "2026-12-05T13:03:48Z",
+     "availableBytes": 320713781248,
+     "capacityBytes": 509943480320,
+     "usedBytes": 4096,
+     "inodesFree": 0,
+     "inodes": 0,
+     "inodesUsed": 3,
+     "name": "custom-config-volume"
+    },
+    {
+     "time": "2026-12-05T13:03:48Z",
+     "availableBytes": 320713781248,
+     "capacityBytes": 509943480320,
+     "usedBytes": 20480,
+     "inodesFree": 0,
+     "inodes": 0,
+     "inodesUsed": 8,
+     "name": "config-volume"
+    },
+    {
+     "time": "2026-12-05T13:03:48Z",
+     "availableBytes": 178245632,
+     "capacityBytes": 178257920,
+     "usedBytes": 12288,
+     "inodesFree": 1492421,
+     "inodes": 1492430,
+     "inodesUsed": 9,
+     "name": "kube-api-access-n68nm"
+    }
+   ],
+   "ephemeral-storage": {
+    "time": "2026-12-05T13:05:17Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 45056,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 24
+   },
+   "process_stats": {
+    "process_count": 1
+   },
+   "swap": {
+    "time": "2026-12-05T13:05:13Z",
+    "swapUsageBytes": 0
+   }
+  },
+  {
+   "podRef": {
+    "name": "auth-service",
+    "namespace": "astracode-app",
+    "uid": "4c54973d-14f6-4f36-95a8-ada1feca8cce"
+   },
+   "startTime": "2026-12-05T12:37:37Z",
+   "containers": [
+    {
+     "name": "auth-service",
+     "startTime": "2026-12-05T12:37:38Z",
+     "cpu": {
+      "time": "2026-12-05T13:05:15Z",
+      "usageNanoCores": 3503549,
+      "usageCoreNanoSeconds": 6532361000,
+      "psi": {
+       "full": {
+        "total": 761891,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 781282,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "memory": {
+      "time": "2026-12-05T13:05:15Z",
+      "availableBytes": 121511936,
+      "usageBytes": 15335424,
+      "workingSetBytes": 12705792,
+      "rssBytes": 6995968,
+      "pageFaults": 17418,
+      "majorPageFaults": 13,
+      "psi": {
+       "full": {
+        "total": 22,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 22,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "io": {
+      "time": "2026-12-05T13:05:15Z",
+      "psi": {
+       "full": {
+        "total": 1741,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 1752,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "rootfs": {
+      "time": "2026-12-05T13:05:12Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 0,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 8
+     },
+     "logs": {
+      "time": "2026-12-05T13:05:17Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 16424960,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 2
+     },
+     "swap": {
+      "time": "2026-12-05T13:05:15Z",
+      "swapAvailableBytes": 0,
+      "swapUsageBytes": 0
+     }
+    }
+   ],
+   "cpu": {
+    "time": "2026-12-05T13:05:10Z",
+    "usageNanoCores": 3586759,
+    "usageCoreNanoSeconds": 6553429000,
+    "psi": {
+     "full": {
+      "total": 758925,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 776871,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-05T13:05:10Z",
+    "availableBytes": 121143296,
+    "usageBytes": 15753216,
+    "workingSetBytes": 13074432,
+    "rssBytes": 6938624,
+    "pageFaults": 18666,
+    "majorPageFaults": 14,
+    "psi": {
+     "full": {
+      "total": 14,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 14,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-05T13:05:10Z",
+    "psi": {
+     "full": {
+      "total": 1089,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 1096,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "network": {
+    "time": "2026-12-05T13:05:05Z",
+    "name": "eth0",
+    "rxBytes": 34956,
+    "rxErrors": 0,
+    "txBytes": 81518,
+    "txErrors": 0,
+    "interfaces": [
+     {
+      "name": "eth0",
+      "rxBytes": 34956,
+      "rxErrors": 0,
+      "txBytes": 81518,
+      "txErrors": 0
+     }
+    ]
+   },
+   "ephemeral-storage": {
+    "time": "2026-12-05T13:05:17Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 16429056,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 11
+   },
+   "process_stats": {
+    "process_count": 1
+   },
+   "swap": {
+    "time": "2026-12-05T13:05:10Z",
+    "swapUsageBytes": 0
+   }
+  },
+  {
+   "podRef": {
+    "name": "problem-service",
+    "namespace": "astracode-app",
+    "uid": "62cf422c-9710-408e-89f2-91172b754abf"
+   },
+   "startTime": "2026-12-05T12:37:37Z",
+   "containers": [
+    {
+     "name": "problem-service",
+     "startTime": "2026-12-05T12:37:38Z",
+     "cpu": {
+      "time": "2026-12-05T13:05:14Z",
+      "usageNanoCores": 3611119,
+      "usageCoreNanoSeconds": 6669061000,
+      "psi": {
+       "full": {
+        "total": 669554,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 690999,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "memory": {
+      "time": "2026-12-05T13:05:14Z",
+      "availableBytes": 126894080,
+      "usageBytes": 7442432,
+      "workingSetBytes": 7323648,
+      "rssBytes": 6344704,
+      "pageFaults": 5799,
+      "majorPageFaults": 1,
+      "psi": {
+       "full": {
+        "total": 350,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 350,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "io": {
+      "time": "2026-12-05T13:05:14Z",
+      "psi": {
+       "full": {
+        "total": 322,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 322,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "rootfs": {
+      "time": "2026-12-05T13:05:12Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 0,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 8
+     },
+     "logs": {
+      "time": "2026-12-05T13:05:17Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 16523264,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 2
+     },
+     "swap": {
+      "time": "2026-12-05T13:05:14Z",
+      "swapAvailableBytes": 0,
+      "swapUsageBytes": 0
+     }
+    }
+   ],
+   "cpu": {
+    "time": "2026-12-05T13:05:15Z",
+    "usageNanoCores": 3584101,
+    "usageCoreNanoSeconds": 6708956000,
+    "psi": {
+     "full": {
+      "total": 710273,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 732950,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-05T13:05:15Z",
+    "availableBytes": 126517248,
+    "usageBytes": 7819264,
+    "workingSetBytes": 7700480,
+    "rssBytes": 6385664,
+    "pageFaults": 7130,
+    "majorPageFaults": 1,
+    "psi": {
+     "full": {
+      "total": 275,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 275,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-05T13:05:15Z",
+    "psi": {
+     "full": {
+      "total": 369,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 369,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "network": {
+    "time": "2026-12-05T13:05:11Z",
+    "name": "eth0",
+    "rxBytes": 34578,
+    "rxErrors": 0,
+    "txBytes": 83921,
+    "txErrors": 0,
+    "interfaces": [
+     {
+      "name": "eth0",
+      "rxBytes": 34578,
+      "rxErrors": 0,
+      "txBytes": 83921,
+      "txErrors": 0
+     }
+    ]
+   },
+   "ephemeral-storage": {
+    "time": "2026-12-05T13:05:17Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 16527360,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 11
+   },
+   "process_stats": {
+    "process_count": 1
+   },
+   "swap": {
+    "time": "2026-12-05T13:05:15Z",
+    "swapUsageBytes": 0
+   }
+  },
+  {
+   "podRef": {
+    "name": "submission-service",
+    "namespace": "astracode-app",
+    "uid": "708b3b16-9121-4b60-9340-7ef59791d5ac"
+   },
+   "startTime": "2026-12-05T12:37:38Z",
+   "containers": [
+    {
+     "name": "submission-service",
+     "startTime": "2026-12-05T12:37:38Z",
+     "cpu": {
+      "time": "2026-12-05T13:05:14Z",
+      "usageNanoCores": 3427727,
+      "usageCoreNanoSeconds": 6304745000,
+      "psi": {
+       "full": {
+        "total": 692620,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 709454,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "memory": {
+      "time": "2026-12-05T13:05:14Z",
+      "availableBytes": 124870656,
+      "usageBytes": 9818112,
+      "workingSetBytes": 9347072,
+      "rssBytes": 6754304,
+      "pageFaults": 5753,
+      "majorPageFaults": 7,
+      "psi": {
+       "full": {
+        "total": 979,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 979,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "io": {
+      "time": "2026-12-05T13:05:14Z",
+      "psi": {
+       "full": {
+        "total": 2709,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 2709,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "rootfs": {
+      "time": "2026-12-05T13:05:12Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 0,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 8
+     },
+     "logs": {
+      "time": "2026-12-05T13:05:17Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 16621568,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 2
+     },
+     "swap": {
+      "time": "2026-12-05T13:05:14Z",
+      "swapAvailableBytes": 0,
+      "swapUsageBytes": 0
+     }
+    }
+   ],
+   "cpu": {
+    "time": "2026-12-05T13:05:13Z",
+    "usageNanoCores": 3502443,
+    "usageCoreNanoSeconds": 6324665000,
+    "psi": {
+     "full": {
+      "total": 722914,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 739430,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-05T13:05:13Z",
+    "availableBytes": 124502016,
+    "usageBytes": 10186752,
+    "workingSetBytes": 9715712,
+    "rssBytes": 6791168,
+    "pageFaults": 6774,
+    "majorPageFaults": 7,
+    "psi": {
+     "full": {
+      "total": 1306,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 1306,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-05T13:05:13Z",
+    "psi": {
+     "full": {
+      "total": 2751,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 2751,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "network": {
+    "time": "2026-12-05T13:05:07Z",
+    "name": "eth0",
+    "rxBytes": 36574,
+    "rxErrors": 0,
+    "txBytes": 94238,
+    "txErrors": 0,
+    "interfaces": [
+     {
+      "name": "eth0",
+      "rxBytes": 36574,
+      "rxErrors": 0,
+      "txBytes": 94238,
+      "txErrors": 0
+     }
+    ]
+   },
+   "ephemeral-storage": {
+    "time": "2026-12-05T13:05:17Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 16625664,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 11
+   },
+   "process_stats": {
+    "process_count": 1
+   },
+   "swap": {
+    "time": "2026-12-05T13:05:13Z",
+    "swapUsageBytes": 0
+   }
+  },
+  {
+   "podRef": {
+    "name": "prometheus-664878dfcc-7n9xm",
+    "namespace": "astracode-app",
+    "uid": "8ac9dfc8-6eb9-466e-a79c-dce1f2dc9e3d"
+   },
+   "startTime": "2026-12-05T12:37:47Z",
+   "containers": [
+    {
+     "name": "prometheus",
+     "startTime": "2026-12-05T12:44:50Z",
+     "cpu": {
+      "time": "2026-12-05T13:05:12Z",
+      "usageNanoCores": 3538089,
+      "usageCoreNanoSeconds": 4703265000,
+      "psi": {
+       "full": {
+        "total": 377536,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 387092,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "memory": {
+      "time": "2026-12-05T13:05:12Z",
+      "availableBytes": 491044864,
+      "usageBytes": 63483904,
+      "workingSetBytes": 45826048,
+      "rssBytes": 38563840,
+      "pageFaults": 15637,
+      "majorPageFaults": 73,
+      "psi": {
+       "full": {
+        "total": 12647,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 12647,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "io": {
+      "time": "2026-12-05T13:05:12Z",
+      "psi": {
+       "full": {
+        "total": 76529,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       },
+       "some": {
+        "total": 76578,
+        "avg10": 0,
+        "avg60": 0,
+        "avg300": 0
+       }
+      }
+     },
+     "rootfs": {
+      "time": "2026-12-05T13:05:12Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 0,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 10
+     },
+     "logs": {
+      "time": "2026-12-05T13:05:17Z",
+      "availableBytes": 320683077632,
+      "capacityBytes": 509943480320,
+      "usedBytes": 16384,
+      "inodesFree": 0,
+      "inodes": 0,
+      "inodesUsed": 2
+     },
+     "swap": {
+      "time": "2026-12-05T13:05:12Z",
+      "swapAvailableBytes": 0,
+      "swapUsageBytes": 0
+     }
+    }
+   ],
+   "cpu": {
+    "time": "2026-12-05T13:05:17Z",
+    "usageNanoCores": 3488844,
+    "usageCoreNanoSeconds": 6874322000,
+    "psi": {
+     "full": {
+      "total": 598594,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 610132,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-05T13:05:17Z",
+    "availableBytes": 486252544,
+    "usageBytes": 73408512,
+    "workingSetBytes": 50618368,
+    "rssBytes": 38690816,
+    "pageFaults": 78671,
+    "majorPageFaults": 222,
+    "psi": {
+     "full": {
+      "total": 18989,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 18989,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-05T13:05:17Z",
+    "psi": {
+     "full": {
+      "total": 114912,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 115022,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "network": {
+    "time": "2026-12-05T13:05:07Z",
+    "name": "eth0",
+    "rxBytes": 2295833,
+    "rxErrors": 0,
+    "txBytes": 663175,
+    "txErrors": 0,
+    "interfaces": [
+     {
+      "name": "eth0",
+      "rxBytes": 2295833,
+      "rxErrors": 0,
+      "txBytes": 663175,
+      "txErrors": 0
+     }
+    ]
+   },
+   "volume": [
+    {
+     "time": "2026-12-05T13:03:58Z",
+     "availableBytes": 320704024576,
+     "capacityBytes": 509943480320,
+     "usedBytes": 0,
+     "inodesFree": 0,
+     "inodes": 0,
+     "inodesUsed": 1,
+     "name": "tmp"
+    },
+    {
+     "time": "2026-12-05T13:03:58Z",
+     "availableBytes": 320704024576,
+     "capacityBytes": 509943480320,
+     "usedBytes": 12288,
+     "inodesFree": 0,
+     "inodes": 0,
+     "inodesUsed": 5,
+     "name": "config"
+    },
+    {
+     "time": "2026-12-05T13:03:58Z",
+     "availableBytes": 3877675008,
+     "capacityBytes": 4143677440,
+     "usedBytes": 249225216,
+     "inodesFree": 261886,
+     "inodes": 262144,
+     "inodesUsed": 258,
+     "name": "data",
+     "pvcRef": {
+      "name": "telemetry-prometheus",
+      "namespace": "astracode-app"
+     }
+    }
+   ],
+   "ephemeral-storage": {
+    "time": "2026-12-05T13:05:17Z",
+    "availableBytes": 320683077632,
+    "capacityBytes": 509943480320,
+    "usedBytes": 32768,
+    "inodesFree": 0,
+    "inodes": 0,
+    "inodesUsed": 19
+   },
+   "process_stats": {
+    "process_count": 2
+   },
+   "swap": {
+    "time": "2026-12-05T13:05:17Z",
+    "swapUsageBytes": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "contracts": {
+    "notification-rest": {
+      "owner_change": "integrate-notifications-core",
+      "owner_role": "Notification central contract owner",
+      "state": "reviewed",
+      "draft_relative_path": "contracts/notification.openapi.yaml",
+      "canonical_path": "docs/architecture/contracts/openapi/notification.yaml",
+      "revision": "notification-rest-r3",
+      "sha256": "06e49b5dc1fbf6ae1101dacc4bf6d9924940ff125eeed5443b1e0eb1844073e9",
+      "operation_ids": [
+        "listMyNotifications",
+        "getMyNotificationUnreadCount",
+        "markMyNotificationRead",
+        "issueMyNotificationStreamTicket",
+        "streamMyNotificationChanges"
+      ],
+      "implementation_status": "not_started",
+      "publication_evidence": null,
+      "revisions": [
+        {
+          "id": "notification-rest-r1",
+          "sha256": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340",
+          "reason": "Explicit Orchestrator OpenAPI policy: move unchanged evolving REST draft to Final Integration; no operation semantics changed",
+          "compatibility": "NON-BREAKING location-only refinement",
+          "operation_ids": [
+            "listMyNotifications",
+            "getMyNotificationUnreadCount",
+            "markMyNotificationRead",
+            "issueMyNotificationStreamTicket",
+            "streamMyNotificationChanges"
+          ],
+          "affected_contributors": [
+            "A: Inbox/UI",
+            "C: Realtime",
+            "Central contract owner"
+          ],
+          "examples_and_cases": "docs/architecture/contracts/notification/api-cases.json",
+          "immutable_reference": "git:5d60b1f851f82958e49eba6fa1215951950cf720:docs/architecture/contracts/notification/notification.openapi.yaml",
+          "review_evidence": "foundation-rest-review"
+        },
+        {
+          "id": "notification-rest-r2",
+          "sha256": "87aae5d84856a9ec43476b0b4af4205b7373014c62fb8bbb59499fb90d2caf5a",
+          "reason": "F-12 adds a private Inbox item for new follows. Only listMyNotifications changes shape.",
+          "compatibility": "BREAKING closed kind enum. Roll out compatible readers before intake. Roll forward after the first follow item.",
+          "operation_ids": [
+            "listMyNotifications",
+            "getMyNotificationUnreadCount",
+            "markMyNotificationRead",
+            "issueMyNotificationStreamTicket",
+            "streamMyNotificationChanges"
+          ],
+          "affected_contributors": [
+            "A: Inbox/UI",
+            "C: Realtime",
+            "Central contract owner"
+          ],
+          "examples_and_cases": "services/notification/internal/adapter/inbound/http/handler/inbox/contract_test.go",
+          "immutable_reference": "git:094190788809c7714a67cee107876a80e9a9f09b:openspec/changes/integrate-notifications-core/contracts/notification.openapi.yaml",
+          "review_evidence": "follow-rest-review"
+        },
+        {
+          "id": "notification-rest-r3",
+          "sha256": "06e49b5dc1fbf6ae1101dacc4bf6d9924940ff125eeed5443b1e0eb1844073e9",
+          "reason": "Seven private Discussion Inbox kinds for listMyNotifications.",
+          "compatibility": "BREAKING closed enum. Deploy compatible readers before intake and roll forward after first delivery.",
+          "operation_ids": [
+            "listMyNotifications",
+            "getMyNotificationUnreadCount",
+            "markMyNotificationRead",
+            "issueMyNotificationStreamTicket",
+            "streamMyNotificationChanges"
+          ],
+          "affected_contributors": [
+            "A: Inbox/UI",
+            "C: Realtime",
+            "Central contract owner"
+          ],
+          "examples_and_cases": "services/notification/internal/adapter/inbound/http/handler/inbox/contract_test.go",
+          "immutable_reference": "git:4ed8cc81856984ed05feff60cbcd7a502eeb47f5:openspec/changes/integrate-notifications-core/contracts/notification.openapi.yaml",
+          "review_evidence": "discussion-rest-review"
+        }
+      ]
+    },
+    "problem-moderation": {
+      "owner_change": "integrate-notifications-core",
+      "owner_role": "Problem M1-07/M1-08 owner",
+      "state": "draft",
+      "draft_relative_path": "contracts/problem-moderation.openapi.yaml",
+      "canonical_path": "docs/architecture/contracts/openapi/problem.yaml",
+      "revision": "problem-moderation-r1",
+      "sha256": "904572ec9ae820d154b31c8d546da8e5e7c8df21d7279bf754d5bbabb203be59",
+      "operation_ids": [
+        "getAuthorizedModerationDecision"
+      ],
+      "implementation_status": "not_started",
+      "publication_evidence": null,
+      "revisions": [
+        {
+          "id": "problem-moderation-r1",
+          "sha256": "904572ec9ae820d154b31c8d546da8e5e7c8df21d7279bf754d5bbabb203be59",
+          "reason": "Explicit Orchestrator OpenAPI policy: move unchanged evolving REST draft to Final Integration; no operation semantics changed",
+          "compatibility": "NON-BREAKING location-only refinement",
+          "operation_ids": [
+            "getAuthorizedModerationDecision"
+          ],
+          "affected_contributors": [
+            "A: Inbox/UI",
+            "Problem M1-07/M1-08 owner"
+          ],
+          "examples_and_cases": "docs/architecture/contracts/notification/api-cases.json",
+          "immutable_reference": "git:5d60b1f851f82958e49eba6fa1215951950cf720:docs/architecture/contracts/notification/problem-moderation.openapi.yaml",
+          "review_evidence": null
+        }
+      ]
+    }
+  }
+}

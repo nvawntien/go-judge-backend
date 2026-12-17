@@ -1,0 +1,14 @@
+{
+  "status": "BLOCKED",
+  "operator_certificate_verified_by_traefik": true,
+  "operator_journal_grant": true,
+  "actual_request_http_status": 403,
+  "forward_auth_verified_certificate_header_missing": true,
+  "approved_setting": "trustForwardHeader: false",
+  "pinned_traefik": "v3.7.15",
+  "source": "https://raw.githubusercontent.com/traefik/traefik/v3.7.15/pkg/middlewares/auth/forward.go",
+  "source_sha256": "a39659da9f93c366c9879f17fea9c951b0cded66fdf34289c86d8d7527544dab",
+  "source_behavior": "writeHeader removes all X-Forwarded headers before applying authRequestHeaders whitelist",
+  "browser": "not run; prerequisite failed",
+  "resource_fixture": "not started; native prerequisites incomplete"
+}

@@ -1,0 +1,71 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+- target:
+    kind: Deployment
+    name: problem-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: QUIZ_DIFFICULTY_ENABLED
+        value: "true"
+- target:
+    kind: PodTemplate
+    name: approved-problem-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: QUIZ_DIFFICULTY_ENABLED
+        value: "true"
+- target:
+    kind: Deployment
+    name: submission-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: LEARNING_CONTEST_ACTIVITY_ENABLED
+        value: "true"
+- target:
+    kind: PodTemplate
+    name: approved-submission-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: LEARNING_CONTEST_ACTIVITY_ENABLED
+        value: "true"
+- target:
+    kind: Deployment
+    name: learning-service
+    namespace: astracode-app
+  patch: |
+    - op: test
+      path: /spec/template/spec/containers/0/env/2/name
+      value: LEARNING_SCHEMA_VERSION
+    - op: test
+      path: /spec/template/spec/containers/0/env/2/value
+      value: "2"
+    - op: replace
+      path: /spec/template/spec/containers/0/env/2/value
+      value: "3"
+- target:
+    kind: PodTemplate
+    name: approved-learning-service
+    namespace: astracode-app
+  patch: |
+    - op: test
+      path: /template/spec/containers/0/env/2/name
+      value: LEARNING_SCHEMA_VERSION
+    - op: test
+      path: /template/spec/containers/0/env/2/value
+      value: "2"
+    - op: replace
+      path: /template/spec/containers/0/env/2/value
+      value: "3"

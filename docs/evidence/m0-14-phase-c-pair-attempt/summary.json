@@ -1,0 +1,198 @@
+{
+  "status": "PHASE_C_FUNCTIONAL_VERIFICATION_PASS_FOR_INDEPENDENT_ACCEPTANCE",
+  "executed_source": "0117fddb05f1fde2bb357d7fc60fc9146899cf45",
+  "driver_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+  "plan_sha256": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8",
+  "owner": "b6e82575bd3e",
+  "owner_pid": 33470,
+  "output_directory": "/var/tmp/m014-pair-cdc2d31d43a2",
+  "runtime_cli_invocations": 1,
+  "exit_status": 0,
+  "retries": 0,
+  "replacements": 0,
+  "started_utc": "2026-12-07T13:25:08.286225+00:00",
+  "finished_utc": "2026-12-07T13:28:07.654800+00:00",
+  "duration_seconds": 179.368588928,
+  "maximum_seconds": 600,
+  "cleanup_seconds": 1.0618644229998608,
+  "cleanup_reserve_seconds": 30,
+  "cleanup_reserve_available_at_start": 421.70031924099976,
+  "source_bound_work_ended_before_deadline": true,
+  "process_receipts": 57,
+  "http_receipts": 685,
+  "original_output_files": 758,
+  "baseline_state_counts": {
+    "WAITING_FOR_TARGET": 19,
+    "WAITING_FOR_FIRST_SCRAPE": 192,
+    "ACCEPTED": 1
+  },
+  "scrapes": {
+    "baseline": {
+      "lastScrape": "2026-12-07T13:26:06.130558824Z",
+      "lastError": "",
+      "health": "up",
+      "up": [
+        1796649966.371,
+        "1"
+      ],
+      "sample_timestamp": [
+        1796649966.371,
+        "1796649966.13"
+      ],
+      "accepted_synthetic_samples": []
+    },
+    "rejection": {
+      "lastScrape": "2026-12-07T13:27:06.130558824Z",
+      "lastError": "sample limit exceeded",
+      "health": "down",
+      "up": [
+        1796650026.273,
+        "0"
+      ],
+      "sample_timestamp": [
+        1796650026.273,
+        "1796650026.13"
+      ],
+      "accepted_synthetic_samples": []
+    },
+    "recovery": {
+      "lastScrape": "2026-12-07T13:28:06.130558824Z",
+      "lastError": "",
+      "health": "up",
+      "up": [
+        1796650086.3,
+        "1"
+      ],
+      "sample_timestamp": [
+        1796650086.3,
+        "1796650086.13"
+      ],
+      "accepted_synthetic_samples": []
+    }
+  },
+  "controls": {
+    "oversized_control": {
+      "readback": {
+        "burst": 1,
+        "failed_observations": false,
+        "samples": 3100,
+        "sequence": 1142,
+        "service": "auth-service"
+      },
+      "completed_wall": 1796649966.8383226,
+      "completed_monotonic": 2759.825846954,
+      "utc": "2026-12-07T13:26:06.838325+00:00"
+    },
+    "reset_control": {
+      "readback": {
+        "burst": 1,
+        "failed_observations": false,
+        "samples": 0,
+        "sequence": 2334,
+        "service": "auth-service"
+      },
+      "completed_wall": 1796650026.4377575,
+      "completed_monotonic": 2819.425281693,
+      "utc": "2026-12-07T13:27:06.437759+00:00"
+    }
+  },
+  "source_sample_counts": {
+    "pair_initial": 0,
+    "baseline_source": 0,
+    "valid_oversized_exposition": 3100,
+    "valid_reset_exposition": 0,
+    "recovered_source": 0
+  },
+  "prometheus_version": "prometheus, version 3.16.0 (branch: HEAD, revision: e2e28adeee2c5883d000fc82aca6008cfbf7e96d)\n  build user:       root@880187fc0808\n  build date:       20261105-15:13:16\n  go version:       go1.27.3\n  platform:         linux/amd64\n  tags:             netgo,builtinassets\n",
+  "prometheus_image": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+  "focused_config_sha256": "69c973d8e5473392d2ed77593f35d81125880714539be4558858b0a482022897",
+  "source_container_id": "86e55e3e7da08f5ffec3b7aaf6c24c9e2114e2a27ee1286b7a7b4cf0c9e9f3a7",
+  "prometheus_container_id": "cc40d1f024e967a63eead896eda7b5f894521653887321eab4e24dca718aaa40",
+  "network": "m014-focus-b6e82575bd3e",
+  "limits": {
+    "source": {
+      "Memory": 134217728,
+      "NanoCpus": 100000000,
+      "PidsLimit": 128,
+      "ReadonlyRootfs": true,
+      "CapDrop": [
+        "ALL"
+      ],
+      "NetworkMode": "m014-focus-b6e82575bd3e",
+      "PortBindings": {},
+      "Tmpfs": null,
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "2",
+          "max-size": "5m"
+        }
+      },
+      "SecurityOpt": [
+        "no-new-privileges:true"
+      ]
+    },
+    "prometheus": {
+      "Memory": 536870912,
+      "NanoCpus": 500000000,
+      "PidsLimit": 128,
+      "ReadonlyRootfs": true,
+      "CapDrop": [
+        "ALL"
+      ],
+      "NetworkMode": "m014-focus-b6e82575bd3e",
+      "PortBindings": {},
+      "Tmpfs": {
+        "/prometheus": "rw,nosuid,nodev,noexec,size=1073741824,uid=65534,gid=65534",
+        "/tmp": "rw,nosuid,nodev,noexec,size=33554432,uid=65534,gid=65534"
+      },
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "2",
+          "max-size": "5m"
+        }
+      },
+      "SecurityOpt": [
+        "no-new-privileges:true"
+      ]
+    }
+  },
+  "restart_oom_observations": {
+    "source": {
+      "restart_count": 0,
+      "oom_killed": false
+    },
+    "prometheus": {
+      "restart_count": 0,
+      "oom_killed": false
+    }
+  },
+  "five_modes": {
+    "source": "ffdbc419eeee9699fab0def1c7c5132c8e99e776",
+    "modes": [
+      "auth-service",
+      "problem-service",
+      "submission-service",
+      "judge-worker",
+      "envoy"
+    ],
+    "fresh_execution": false
+  },
+  "five_mode_fresh_execution": false,
+  "build_stage_entered": false,
+  "reconciliation_receipt": "docs/evidence/m0-14-focused-phase-c/verified-reconciliation.json",
+  "reconciliation_receipt_sha256": "def58f00d9515e7b25b5f7a3a9c3a4c172b52943584520977721b1f847b419de",
+  "independent_cleanup_status": "VERIFIED",
+  "independent_cleanup_verified_utc": "2026-12-07T13:28:17.211413+00:00",
+  "lock_released": true,
+  "independent_lock_reacquired_and_released": true,
+  "image_references_preserved": true,
+  "other_agent_acknowledgements": "UNVERIFIED; requirement withdrawn for this functional verification only",
+  "exclusive_host_occupancy": "NOT GUARANTEED",
+  "exclusive_resource_measurements": false,
+  "accepted_native_resource_seconds": 0,
+  "accepted_native_resource_samples": 0,
+  "progress": "5/8",
+  "phase_d_authorized": false
+}

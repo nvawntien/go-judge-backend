@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Draft Notification ticket payload; temporal relations enforced by shared policy",
+  "type": "object",
+  "properties": {
+    "session_iat": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "session_exp": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "iat": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "exp": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "iss": {
+      "const": "astracode/notification-service"
+    },
+    "aud": {
+      "const": "notification-stream"
+    },
+    "purpose": {
+      "const": "notification_stream"
+    },
+    "sub": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "role": {
+      "enum": [
+        "user",
+        "moderator",
+        "admin"
+      ]
+    }
+  },
+  "required": [
+    "session_iat",
+    "session_exp",
+    "iat",
+    "exp",
+    "iss",
+    "aud",
+    "purpose",
+    "sub",
+    "role"
+  ],
+  "additionalProperties": false
+}

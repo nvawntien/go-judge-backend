@@ -1,0 +1,36 @@
+time="2026-12-05T11:26:39Z" level=warning msg="Failed to load kernel module iptable_nat with modprobe"
+time="2026-12-05T11:26:39Z" level=warning msg="Failed to load kernel module iptable_filter with modprobe"
+time="2026-12-05T11:26:39Z" level=warning msg="Failed to load kernel module nft-expr-counter with modprobe"
+time="2026-12-05T11:26:39Z" level=warning msg="Failed to load kernel module nfnetlink-subsys-11 with modprobe"
+time="2026-12-05T11:26:39Z" level=warning msg="Failed to load kernel module nft-chain-2-nat with modprobe"
+time="2026-12-05T11:26:39Z" level=error msg="Failed to set sysctl: open /proc/sys/net/netfilter/nf_conntrack_max: permission denied"
+time="2026-12-05T11:26:41Z" level=info msg="Running kubelet --cloud-provider=external --config-dir=/var/lib/rancher/k3s/agent/etc/kubelet.conf.d --containerd=/run/k3s/containerd/containerd.sock --hostname-override=judge --kubeconfig=/var/lib/rancher/k3s/agent/kubelet.kubeconfig --node-ip=172.26.0.3 --node-labels=astracode.io/node-role=judge --read-only-port=0 --runtime-cgroups=/k3s"
+I1205 11:26:41.407561      54 dynamic_cafile_content.go:161] "Starting controller" name="client-ca-bundle::/var/lib/rancher/k3s/agent/client-ca.crt"
+I1205 11:26:41.411959      54 server.go:1414] "Using cgroup driver setting received from the CRI runtime" cgroupDriver="cgroupfs"
+W1205 11:26:41.412975      54 fs.go:218] stat failed on /dev/mapper/root with error: no such file or directory
+I1205 11:26:41.439747      54 server.go:771] "--cgroups-per-qos enabled, but --cgroup-root was not specified.  Defaulting to /"
+I1205 11:26:41.440760      54 container_manager_linux.go:272] "Container manager verified user specified cgroup-root exists" cgroupRoot=[]
+I1205 11:26:41.440805      54 container_manager_linux.go:277] "Creating Container Manager object based on Node Config" nodeConfig={"NodeName":"judge","RuntimeCgroupsName":"/k3s","SystemCgroupsName":"","KubeletCgroupsName":"/k3s","KubeletOOMScoreAdj":-999,"ContainerRuntime":"","CgroupsPerQOS":true,"CgroupRoot":"/","CgroupDriver":"cgroupfs","KubeletRootDir":"/var/lib/kubelet","ProtectKernelDefaults":false,"KubeReservedCgroupName":"","SystemReservedCgroupName":"","ReservedSystemCPUs":{},"EnforceNodeAllocatable":{"pods":{}},"KubeReserved":null,"SystemReserved":null,"HardEvictionThresholds":[{"Signal":"imagefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null},{"Signal":"nodefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null}],"QOSReserved":{},"CPUManagerPolicy":"none","CPUManagerPolicyOptions":null,"TopologyManagerScope":"container","CPUManagerReconcilePeriod":10000000000,"MemoryManagerPolicy":"None","MemoryManagerReservedMemory":null,"PodPidsLimit":-1,"EnforceCPULimits":true,"CPUCFSQuotaPeriod":100000000,"TopologyManagerPolicy":"none","TopologyManagerPolicyOptions":null,"CgroupVersion":2}
+W1205 11:26:41.452901      54 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+E1205 11:26:41.452982      54 kubelet.go:1661] "Image garbage collection failed once. Stats initialization may not have completed yet" err="invalid capacity 0 on image filesystem"
+I1205 11:26:41.452976      54 dynamic_serving_content.go:135] "Starting controller" name="kubelet-server-cert-files::/var/lib/rancher/k3s/agent/serving-kubelet.crt::/var/lib/rancher/k3s/agent/serving-kubelet.key"
+E1205 11:26:41.453205      54 kubelet_node_status.go:392] "Error getting the current node from lister" err="node \"judge\" not found"
+I1205 11:26:41.455970      54 factory.go:221] Registration of the crio container factory failed: Get "http://%2Fvar%2Frun%2Fcrio%2Fcrio.sock/info": dial unix /var/run/crio/crio.sock: connect: no such file or directory
+E1205 11:26:41.463081      54 nodelease.go:50] "Failed to get node when trying to set owner ref to the node lease" err="nodes \"judge\" not found" node="judge"
+E1205 11:26:41.478537      54 manager.go:525] "Failed to read data from checkpoint" err="checkpoint is not found" checkpoint="kubelet_internal_checkpoint"
+W1205 11:26:41.499959      54 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+E1205 11:26:41.500009      54 eviction_manager.go:272] "eviction manager: failed to check if we have separate container filesystem. Ignoring." err="no imagefs label for configured runtime"
+E1205 11:26:41.500059      54 eviction_manager.go:297] "Eviction manager: failed to get summary stats" err="failed to get node info: node \"judge\" not found"
+I1205 11:26:41.870407      54 kube.go:139] Waiting 10m0s for node controller to sync
+I1205 11:26:42.216187      54 config.go:200] "Starting service config controller"
+I1205 11:26:42.216220      54 shared_informer.go:349] "Waiting for caches to sync" controller="service config"
+I1205 11:26:42.216223      54 config.go:403] "Starting serviceCIDR config controller"
+I1205 11:26:42.216254      54 shared_informer.go:349] "Waiting for caches to sync" controller="serviceCIDR config"
+I1205 11:26:42.216283      54 config.go:106] "Starting endpoint slice config controller"
+I1205 11:26:42.216326      54 shared_informer.go:349] "Waiting for caches to sync" controller="endpoint slice config"
+I1205 11:26:42.216304      54 config.go:309] "Starting node config controller"
+I1205 11:26:42.216357      54 shared_informer.go:349] "Waiting for caches to sync" controller="node config"
+I1205 11:26:42.216373      54 shared_informer.go:356] "Caches are synced" controller="node config"
+I1205 11:26:42.316738      54 shared_informer.go:356] "Caches are synced" controller="endpoint slice config"
+I1205 11:26:42.316753      54 shared_informer.go:356] "Caches are synced" controller="service config"
+I1205 11:26:42.316749      54 shared_informer.go:356] "Caches are synced" controller="serviceCIDR config"

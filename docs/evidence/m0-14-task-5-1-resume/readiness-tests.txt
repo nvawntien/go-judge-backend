@@ -1,0 +1,9 @@
+test_current_owned_revision_is_accepted (test_native_readiness.NativeReadiness.test_current_owned_revision_is_accepted) ... ok
+test_old_terminating_pod_or_foreign_owner_is_rejected (test_native_readiness.NativeReadiness.test_old_terminating_pod_or_foreign_owner_is_rejected) ... ok
+test_original_blocker_old_ready_replica_is_rejected (test_native_readiness.NativeReadiness.test_original_blocker_old_ready_replica_is_rejected) ... ok
+test_stale_expected_revision_wrong_configuration_or_unavailable_replica_is_rejected (test_native_readiness.NativeReadiness.test_stale_expected_revision_wrong_configuration_or_unavailable_replica_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK

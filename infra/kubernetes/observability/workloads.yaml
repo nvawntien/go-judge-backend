@@ -1,0 +1,1397 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: alloy
+  namespace: astracode-app
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alloy
+  namespace: astracode-app
+  labels:
+    astracode.io/template: alloy
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: alloy
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: alloy
+        astracode.io/template: alloy
+    spec:
+      serviceAccountName: alloy
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 10
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: astracode.io/node-role
+                operator: In
+                values:
+                - app
+      containers:
+      - name: alloy
+        image: grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
+        command:
+        - /platform/launch-guard
+        args:
+        - alloy
+        - --
+        - /bin/alloy
+        - run
+        - --server.http.listen-addr=0.0.0.0:12345
+        - --storage.path=/var/lib/alloy
+        - /etc/alloy/config.alloy
+        ports:
+        - name: http
+          containerPort: 12345
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+            ephemeral-storage: 32Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+            ephemeral-storage: 64Mi
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 0
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - name: guard
+          mountPath: /platform/launch-guard
+          readOnly: true
+        - name: alloy-permits
+          mountPath: /run/astra/permits
+          readOnly: true
+        - name: data
+          mountPath: /var/lib/alloy
+        - name: config
+          mountPath: /etc/alloy
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        - name: api-token
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          readOnly: true
+        env:
+        - name: ASTRA_POD_UID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+        readinessProbe:
+          httpGet:
+            path: /-/ready
+            port: 12345
+          periodSeconds: 10
+          timeoutSeconds: 5
+        startupProbe:
+          httpGet:
+            path: /-/ready
+            port: 12345
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 24
+      volumes:
+      - name: guard
+        hostPath:
+          path: /usr/local/libexec/astra/launch-guard
+          type: File
+      - name: alloy-permits
+        hostPath:
+          path: /run/astracode/permits/alloy
+          type: Directory
+      - name: data
+        persistentVolumeClaim:
+          claimName: telemetry-alloy
+      - name: config
+        configMap:
+          name: alloy-config
+      - name: tmp
+        emptyDir:
+          sizeLimit: 32Mi
+      - name: api-token
+        projected:
+          defaultMode: 292
+          sources:
+          - serviceAccountToken:
+              path: token
+              expirationSeconds: 3600
+          - configMap:
+              name: kube-root-ca.crt
+              items:
+              - key: ca.crt
+                path: ca.crt
+          - downwardAPI:
+              items:
+              - path: namespace
+                fieldRef:
+                  fieldPath: metadata.namespace
+      imagePullSecrets:
+      - name: release-pull
+      tolerations:
+      - key: node.kubernetes.io/not-ready
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 300
+      - key: node.kubernetes.io/unreachable
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 300
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alloy
+  namespace: astracode-app
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: alloy
+  ports:
+  - name: http
+    port: 12345
+    targetPort: http
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-alloy
+  namespace: astracode-app
+  annotations:
+    astracode.io/activation: closed
+template:
+  metadata:
+    labels:
+      app.kubernetes.io/name: alloy
+      astracode.io/template: alloy
+  spec:
+    serviceAccountName: alloy
+    automountServiceAccountToken: false
+    enableServiceLinks: false
+    terminationGracePeriodSeconds: 10
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: astracode.io/node-role
+              operator: In
+              values:
+              - app
+    containers:
+    - name: alloy
+      image: grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
+      command:
+      - /platform/launch-guard
+      args:
+      - alloy
+      - --
+      - /bin/alloy
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy
+      - /etc/alloy/config.alloy
+      ports:
+      - name: http
+        containerPort: 12345
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+          ephemeral-storage: 32Mi
+        limits:
+          cpu: 200m
+          memory: 256Mi
+          ephemeral-storage: 64Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 0
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        seccompProfile:
+          type: RuntimeDefault
+      volumeMounts:
+      - name: guard
+        mountPath: /platform/launch-guard
+        readOnly: true
+      - name: alloy-permits
+        mountPath: /run/astra/permits
+        readOnly: true
+      - name: data
+        mountPath: /var/lib/alloy
+      - name: config
+        mountPath: /etc/alloy
+        readOnly: true
+      - name: tmp
+        mountPath: /tmp
+      - name: api-token
+        mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        readOnly: true
+      env:
+      - name: ASTRA_POD_UID
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.uid
+      readinessProbe:
+        httpGet:
+          path: /-/ready
+          port: 12345
+        periodSeconds: 10
+        timeoutSeconds: 5
+      startupProbe:
+        httpGet:
+          path: /-/ready
+          port: 12345
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 24
+    volumes:
+    - name: guard
+      hostPath:
+        path: /usr/local/libexec/astra/launch-guard
+        type: File
+    - name: alloy-permits
+      hostPath:
+        path: /run/astracode/permits/alloy
+        type: Directory
+    - name: data
+      persistentVolumeClaim:
+        claimName: telemetry-alloy
+    - name: config
+      configMap:
+        name: alloy-config
+    - name: tmp
+      emptyDir:
+        sizeLimit: 32Mi
+    - name: api-token
+      projected:
+        defaultMode: 292
+        sources:
+        - serviceAccountToken:
+            path: token
+            expirationSeconds: 3600
+        - configMap:
+            name: kube-root-ca.crt
+            items:
+            - key: ca.crt
+              path: ca.crt
+        - downwardAPI:
+            items:
+            - path: namespace
+              fieldRef:
+                fieldPath: metadata.namespace
+    imagePullSecrets:
+    - name: release-pull
+    tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 300
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 300
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: astracode-workloads-alloy
+spec:
+  policyName: astracode-workloads
+  validationActions:
+  - Deny
+  paramRef:
+    name: approved-alloy
+    namespace: astracode-app
+    parameterNotFoundAction: Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: astracode-app
+    objectSelector:
+      matchLabels:
+        astracode.io/template: alloy
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: victorialogs
+  namespace: astracode-app
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victorialogs
+  namespace: astracode-app
+  labels:
+    astracode.io/template: victorialogs
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: victorialogs
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: victorialogs
+        astracode.io/template: victorialogs
+    spec:
+      serviceAccountName: victorialogs
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 10
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: astracode.io/node-role
+                operator: In
+                values:
+                - app
+      containers:
+      - name: victorialogs
+        image: victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1
+        command:
+        - /platform/launch-guard
+        args:
+        - victorialogs
+        - --
+        - /victoria-logs-prod
+        - -envflag.enable=true
+        - -envflag.prefix=VL_
+        ports:
+        - name: http
+          containerPort: 9428
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+            ephemeral-storage: 32Mi
+          limits:
+            cpu: 300m
+            memory: 384Mi
+            ephemeral-storage: 64Mi
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 0
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - name: guard
+          mountPath: /platform/launch-guard
+          readOnly: true
+        - name: victorialogs-permits
+          mountPath: /run/astra/permits
+          readOnly: true
+        - name: data
+          mountPath: /var/lib/victoria-logs
+        - name: config
+          mountPath: /etc/victorialogs
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        env:
+        - name: ASTRA_POD_UID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 9428
+          periodSeconds: 10
+          timeoutSeconds: 5
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 9428
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 24
+        envFrom:
+        - configMapRef:
+            name: victorialogs-config
+      volumes:
+      - name: guard
+        hostPath:
+          path: /usr/local/libexec/astra/launch-guard
+          type: File
+      - name: victorialogs-permits
+        hostPath:
+          path: /run/astracode/permits/victorialogs
+          type: Directory
+      - name: data
+        persistentVolumeClaim:
+          claimName: telemetry-victorialogs
+      - name: config
+        configMap:
+          name: victorialogs-config
+      - name: tmp
+        emptyDir:
+          sizeLimit: 32Mi
+      imagePullSecrets:
+      - name: release-pull
+      tolerations:
+      - key: node.kubernetes.io/not-ready
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 300
+      - key: node.kubernetes.io/unreachable
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 300
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: victorialogs
+  namespace: astracode-app
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: victorialogs
+  ports:
+  - name: http
+    port: 9428
+    targetPort: http
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-victorialogs
+  namespace: astracode-app
+  annotations:
+    astracode.io/activation: closed
+template:
+  metadata:
+    labels:
+      app.kubernetes.io/name: victorialogs
+      astracode.io/template: victorialogs
+  spec:
+    serviceAccountName: victorialogs
+    automountServiceAccountToken: false
+    enableServiceLinks: false
+    terminationGracePeriodSeconds: 10
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: astracode.io/node-role
+              operator: In
+              values:
+              - app
+    containers:
+    - name: victorialogs
+      image: victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1
+      command:
+      - /platform/launch-guard
+      args:
+      - victorialogs
+      - --
+      - /victoria-logs-prod
+      - -envflag.enable=true
+      - -envflag.prefix=VL_
+      ports:
+      - name: http
+        containerPort: 9428
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+          ephemeral-storage: 32Mi
+        limits:
+          cpu: 300m
+          memory: 384Mi
+          ephemeral-storage: 64Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 0
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        seccompProfile:
+          type: RuntimeDefault
+      volumeMounts:
+      - name: guard
+        mountPath: /platform/launch-guard
+        readOnly: true
+      - name: victorialogs-permits
+        mountPath: /run/astra/permits
+        readOnly: true
+      - name: data
+        mountPath: /var/lib/victoria-logs
+      - name: config
+        mountPath: /etc/victorialogs
+        readOnly: true
+      - name: tmp
+        mountPath: /tmp
+      env:
+      - name: ASTRA_POD_UID
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.uid
+      readinessProbe:
+        httpGet:
+          path: /health
+          port: 9428
+        periodSeconds: 10
+        timeoutSeconds: 5
+      startupProbe:
+        httpGet:
+          path: /health
+          port: 9428
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 24
+      envFrom:
+      - configMapRef:
+          name: victorialogs-config
+    volumes:
+    - name: guard
+      hostPath:
+        path: /usr/local/libexec/astra/launch-guard
+        type: File
+    - name: victorialogs-permits
+      hostPath:
+        path: /run/astracode/permits/victorialogs
+        type: Directory
+    - name: data
+      persistentVolumeClaim:
+        claimName: telemetry-victorialogs
+    - name: config
+      configMap:
+        name: victorialogs-config
+    - name: tmp
+      emptyDir:
+        sizeLimit: 32Mi
+    imagePullSecrets:
+    - name: release-pull
+    tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 300
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 300
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: astracode-workloads-victorialogs
+spec:
+  policyName: astracode-workloads
+  validationActions:
+  - Deny
+  paramRef:
+    name: approved-victorialogs
+    namespace: astracode-app
+    parameterNotFoundAction: Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: astracode-app
+    objectSelector:
+      matchLabels:
+        astracode.io/template: victorialogs
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus
+  namespace: astracode-app
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: astracode-app
+  labels:
+    astracode.io/template: prometheus
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: prometheus
+        astracode.io/template: prometheus
+    spec:
+      serviceAccountName: prometheus
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 10
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: astracode.io/node-role
+                operator: In
+                values:
+                - app
+      containers:
+      - name: prometheus
+        image: prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+        command:
+        - /platform/launch-guard
+        args:
+        - prometheus
+        - --
+        - /bin/prometheus
+        - --config.file=/etc/prometheus/prometheus.yml
+        - --storage.tsdb.path=/prometheus
+        - --storage.tsdb.retention.time=3d
+        - --storage.tsdb.retention.size=1073741824B
+        - --web.listen-address=0.0.0.0:9090
+        ports:
+        - name: http
+          containerPort: 9090
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+            ephemeral-storage: 32Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+            ephemeral-storage: 64Mi
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65534
+          runAsGroup: 0
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - name: guard
+          mountPath: /platform/launch-guard
+          readOnly: true
+        - name: prometheus-permits
+          mountPath: /run/astra/permits
+          readOnly: true
+        - name: data
+          mountPath: /prometheus
+        - name: config
+          mountPath: /etc/prometheus
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        env:
+        - name: ASTRA_POD_UID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+        readinessProbe:
+          httpGet:
+            path: /-/ready
+            port: 9090
+          periodSeconds: 10
+          timeoutSeconds: 5
+        startupProbe:
+          httpGet:
+            path: /-/ready
+            port: 9090
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 24
+      volumes:
+      - name: guard
+        hostPath:
+          path: /usr/local/libexec/astra/launch-guard
+          type: File
+      - name: prometheus-permits
+        hostPath:
+          path: /run/astracode/permits/prometheus
+          type: Directory
+      - name: data
+        persistentVolumeClaim:
+          claimName: telemetry-prometheus
+      - name: config
+        configMap:
+          name: prometheus-config
+      - name: tmp
+        emptyDir:
+          sizeLimit: 32Mi
+      imagePullSecrets:
+      - name: release-pull
+      tolerations:
+      - key: node.kubernetes.io/not-ready
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 300
+      - key: node.kubernetes.io/unreachable
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 300
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: astracode-app
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: prometheus
+  ports:
+  - name: http
+    port: 9090
+    targetPort: http
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-prometheus
+  namespace: astracode-app
+  annotations:
+    astracode.io/activation: closed
+template:
+  metadata:
+    labels:
+      app.kubernetes.io/name: prometheus
+      astracode.io/template: prometheus
+  spec:
+    serviceAccountName: prometheus
+    automountServiceAccountToken: false
+    enableServiceLinks: false
+    terminationGracePeriodSeconds: 10
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: astracode.io/node-role
+              operator: In
+              values:
+              - app
+    containers:
+    - name: prometheus
+      image: prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+      command:
+      - /platform/launch-guard
+      args:
+      - prometheus
+      - --
+      - /bin/prometheus
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=3d
+      - --storage.tsdb.retention.size=1073741824B
+      - --web.listen-address=0.0.0.0:9090
+      ports:
+      - name: http
+        containerPort: 9090
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+          ephemeral-storage: 32Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+          ephemeral-storage: 64Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 0
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        seccompProfile:
+          type: RuntimeDefault
+      volumeMounts:
+      - name: guard
+        mountPath: /platform/launch-guard
+        readOnly: true
+      - name: prometheus-permits
+        mountPath: /run/astra/permits
+        readOnly: true
+      - name: data
+        mountPath: /prometheus
+      - name: config
+        mountPath: /etc/prometheus
+        readOnly: true
+      - name: tmp
+        mountPath: /tmp
+      env:
+      - name: ASTRA_POD_UID
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.uid
+      readinessProbe:
+        httpGet:
+          path: /-/ready
+          port: 9090
+        periodSeconds: 10
+        timeoutSeconds: 5
+      startupProbe:
+        httpGet:
+          path: /-/ready
+          port: 9090
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 24
+    volumes:
+    - name: guard
+      hostPath:
+        path: /usr/local/libexec/astra/launch-guard
+        type: File
+    - name: prometheus-permits
+      hostPath:
+        path: /run/astracode/permits/prometheus
+        type: Directory
+    - name: data
+      persistentVolumeClaim:
+        claimName: telemetry-prometheus
+    - name: config
+      configMap:
+        name: prometheus-config
+    - name: tmp
+      emptyDir:
+        sizeLimit: 32Mi
+    imagePullSecrets:
+    - name: release-pull
+    tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 300
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 300
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: astracode-workloads-prometheus
+spec:
+  policyName: astracode-workloads
+  validationActions:
+  - Deny
+  paramRef:
+    name: approved-prometheus
+    namespace: astracode-app
+    parameterNotFoundAction: Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: astracode-app
+    objectSelector:
+      matchLabels:
+        astracode.io/template: prometheus
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: grafana
+  namespace: astracode-app
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: astracode-app
+  labels:
+    astracode.io/template: grafana
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: grafana
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: grafana
+        astracode.io/template: grafana
+    spec:
+      serviceAccountName: grafana
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 10
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: astracode.io/node-role
+                operator: In
+                values:
+                - app
+      containers:
+      - name: grafana
+        image: offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99
+        command:
+        - /platform/launch-guard
+        args:
+        - grafana
+        - --
+        - /run.sh
+        ports:
+        - name: http
+          containerPort: 3000
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+            ephemeral-storage: 32Mi
+          limits:
+            cpu: 1000m
+            memory: 768Mi
+            ephemeral-storage: 64Mi
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 472
+          runAsGroup: 0
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - name: guard
+          mountPath: /platform/launch-guard
+          readOnly: true
+        - name: grafana-permits
+          mountPath: /run/astra/permits
+          readOnly: true
+        - name: data
+          mountPath: /var/lib/grafana
+        - name: config
+          mountPath: /etc/astracode/grafana
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        - name: config
+          mountPath: /etc/grafana/grafana.ini
+          subPath: grafana.ini
+          readOnly: true
+        - name: config
+          mountPath: /etc/grafana/provisioning/datasources/default.yaml
+          subPath: datasources.yaml
+          readOnly: true
+        - name: config
+          mountPath: /etc/grafana/provisioning/dashboards/default.yaml
+          subPath: dashboards.yaml
+          readOnly: true
+        - name: config
+          mountPath: /var/lib/grafana/dashboards/system-overview.json
+          subPath: system-overview.json
+          readOnly: true
+        - name: config
+          mountPath: /var/lib/grafana/dashboards/judging-overview.json
+          subPath: judging-overview.json
+          readOnly: true
+        - name: data
+          mountPath: /var/lib/grafana/plugins
+          subPath: plugins
+          readOnly: true
+        env:
+        - name: ASTRA_POD_UID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+        - name: GF_SERVER_DOMAIN
+          value: grafana.inactive.invalid
+        - name: GF_SERVER_ROOT_URL
+          value: https://grafana.inactive.invalid/
+        - name: GF_SECURITY_ADMIN_USER
+          valueFrom:
+            secretKeyRef:
+              name: grafana-runtime
+              key: GF_SECURITY_ADMIN_USER
+        - name: GF_SECURITY_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: grafana-runtime
+              key: GF_SECURITY_ADMIN_PASSWORD
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 3000
+          periodSeconds: 10
+          timeoutSeconds: 5
+        startupProbe:
+          httpGet:
+            path: /api/health
+            port: 3000
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 24
+      volumes:
+      - name: guard
+        hostPath:
+          path: /usr/local/libexec/astra/launch-guard
+          type: File
+      - name: grafana-permits
+        hostPath:
+          path: /run/astracode/permits/grafana
+          type: Directory
+      - name: data
+        persistentVolumeClaim:
+          claimName: telemetry-grafana
+      - name: config
+        configMap:
+          name: grafana-config
+      - name: tmp
+        emptyDir:
+          sizeLimit: 32Mi
+      initContainers:
+      - name: grafana-plugin
+        image: offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99
+        command:
+        - /platform/launch-guard
+        args:
+        - grafana
+        - --
+        - /bin/sh
+        - -ec
+        - if test -d /target/plugins; then diff -qr /var/lib/grafana/plugins /target/plugins;
+          else test ! -e /target/.plugins.initializing; cp -a /var/lib/grafana/plugins
+          /target/.plugins.initializing; diff -qr /var/lib/grafana/plugins /target/.plugins.initializing;
+          mv /target/.plugins.initializing /target/plugins; fi; mkdir -p /target/dashboards
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 472
+          runAsGroup: 0
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+            ephemeral-storage: 32Mi
+          limits:
+            cpu: 1000m
+            memory: 768Mi
+            ephemeral-storage: 64Mi
+        volumeMounts:
+        - name: data
+          mountPath: /target
+        - name: guard
+          mountPath: /platform/launch-guard
+          readOnly: true
+        - name: grafana-permits
+          mountPath: /run/astra/permits
+          readOnly: true
+        - name: config
+          mountPath: /etc/astracode/grafana
+          readOnly: true
+        env:
+        - name: ASTRA_POD_UID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+      imagePullSecrets:
+      - name: release-pull
+      tolerations:
+      - key: node.kubernetes.io/not-ready
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 300
+      - key: node.kubernetes.io/unreachable
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 300
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: astracode-app
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: grafana
+  ports:
+  - name: http
+    port: 3000
+    targetPort: http
+---
+apiVersion: v1
+kind: PodTemplate
+metadata:
+  name: approved-grafana
+  namespace: astracode-app
+  annotations:
+    astracode.io/activation: closed
+template:
+  metadata:
+    labels:
+      app.kubernetes.io/name: grafana
+      astracode.io/template: grafana
+  spec:
+    serviceAccountName: grafana
+    automountServiceAccountToken: false
+    enableServiceLinks: false
+    terminationGracePeriodSeconds: 10
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: astracode.io/node-role
+              operator: In
+              values:
+              - app
+    containers:
+    - name: grafana
+      image: offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99
+      command:
+      - /platform/launch-guard
+      args:
+      - grafana
+      - --
+      - /run.sh
+      ports:
+      - name: http
+        containerPort: 3000
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+          ephemeral-storage: 32Mi
+        limits:
+          cpu: 1000m
+          memory: 768Mi
+          ephemeral-storage: 64Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 472
+        runAsGroup: 0
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        seccompProfile:
+          type: RuntimeDefault
+      volumeMounts:
+      - name: guard
+        mountPath: /platform/launch-guard
+        readOnly: true
+      - name: grafana-permits
+        mountPath: /run/astra/permits
+        readOnly: true
+      - name: data
+        mountPath: /var/lib/grafana
+      - name: config
+        mountPath: /etc/astracode/grafana
+        readOnly: true
+      - name: tmp
+        mountPath: /tmp
+      - name: config
+        mountPath: /etc/grafana/grafana.ini
+        subPath: grafana.ini
+        readOnly: true
+      - name: config
+        mountPath: /etc/grafana/provisioning/datasources/default.yaml
+        subPath: datasources.yaml
+        readOnly: true
+      - name: config
+        mountPath: /etc/grafana/provisioning/dashboards/default.yaml
+        subPath: dashboards.yaml
+        readOnly: true
+      - name: config
+        mountPath: /var/lib/grafana/dashboards/system-overview.json
+        subPath: system-overview.json
+        readOnly: true
+      - name: config
+        mountPath: /var/lib/grafana/dashboards/judging-overview.json
+        subPath: judging-overview.json
+        readOnly: true
+      - name: data
+        mountPath: /var/lib/grafana/plugins
+        subPath: plugins
+        readOnly: true
+      env:
+      - name: ASTRA_POD_UID
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.uid
+      - name: GF_SERVER_DOMAIN
+        value: grafana.inactive.invalid
+      - name: GF_SERVER_ROOT_URL
+        value: https://grafana.inactive.invalid/
+      - name: GF_SECURITY_ADMIN_USER
+        valueFrom:
+          secretKeyRef:
+            name: grafana-runtime
+            key: GF_SECURITY_ADMIN_USER
+      - name: GF_SECURITY_ADMIN_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: grafana-runtime
+            key: GF_SECURITY_ADMIN_PASSWORD
+      readinessProbe:
+        httpGet:
+          path: /api/health
+          port: 3000
+        periodSeconds: 10
+        timeoutSeconds: 5
+      startupProbe:
+        httpGet:
+          path: /api/health
+          port: 3000
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 24
+    volumes:
+    - name: guard
+      hostPath:
+        path: /usr/local/libexec/astra/launch-guard
+        type: File
+    - name: grafana-permits
+      hostPath:
+        path: /run/astracode/permits/grafana
+        type: Directory
+    - name: data
+      persistentVolumeClaim:
+        claimName: telemetry-grafana
+    - name: config
+      configMap:
+        name: grafana-config
+    - name: tmp
+      emptyDir:
+        sizeLimit: 32Mi
+    initContainers:
+    - name: grafana-plugin
+      image: offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99
+      command:
+      - /platform/launch-guard
+      args:
+      - grafana
+      - --
+      - /bin/sh
+      - -ec
+      - if test -d /target/plugins; then diff -qr /var/lib/grafana/plugins /target/plugins;
+        else test ! -e /target/.plugins.initializing; cp -a /var/lib/grafana/plugins
+        /target/.plugins.initializing; diff -qr /var/lib/grafana/plugins /target/.plugins.initializing;
+        mv /target/.plugins.initializing /target/plugins; fi; mkdir -p /target/dashboards
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 472
+        runAsGroup: 0
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+          - ALL
+        seccompProfile:
+          type: RuntimeDefault
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+          ephemeral-storage: 32Mi
+        limits:
+          cpu: 1000m
+          memory: 768Mi
+          ephemeral-storage: 64Mi
+      volumeMounts:
+      - name: data
+        mountPath: /target
+      - name: guard
+        mountPath: /platform/launch-guard
+        readOnly: true
+      - name: grafana-permits
+        mountPath: /run/astra/permits
+        readOnly: true
+      - name: config
+        mountPath: /etc/astracode/grafana
+        readOnly: true
+      env:
+      - name: ASTRA_POD_UID
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.uid
+    imagePullSecrets:
+    - name: release-pull
+    tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 300
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 300
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: astracode-workloads-grafana
+spec:
+  policyName: astracode-workloads
+  validationActions:
+  - Deny
+  paramRef:
+    name: approved-grafana
+    namespace: astracode-app
+    parameterNotFoundAction: Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: astracode-app
+    objectSelector:
+      matchLabels:
+        astracode.io/template: grafana

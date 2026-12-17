@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"go.uber.org/zap"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -174,7 +175,7 @@ func TestRejudgeAdminSubmissionCreatesNewAttemptAndJob(t *testing.T) {
 		publisher,
 		fakeRejudgeAttemptIDs{next: "attempt-rejudge"},
 		fakeRejudgeProblemReader{},
-	)
+		zap.NewNop())
 
 	got, err := uc.Execute(context.Background(), auth.Claims{UserID: "moderator-1", Role: rbac.RoleModerator}, dto.RejudgeAdminSubmissionRequest{SubmissionID: 77})
 	if err != nil {
@@ -222,7 +223,7 @@ func TestRejudgeAdminSubmissionAttemptInsertFailureRollsBack(t *testing.T) {
 		publisher,
 		fakeRejudgeAttemptIDs{next: "attempt-rejudge"},
 		fakeRejudgeProblemReader{},
-	)
+		zap.NewNop())
 
 	_, err := uc.Execute(context.Background(), auth.Claims{UserID: "moderator-1", Role: rbac.RoleModerator}, dto.RejudgeAdminSubmissionRequest{SubmissionID: 77})
 	if !errors.Is(err, domain.ErrInternalServer) {
@@ -244,7 +245,7 @@ func TestRejudgeAdminSubmissionUpdateFailureRollsBack(t *testing.T) {
 		publisher,
 		fakeRejudgeAttemptIDs{next: "attempt-rejudge"},
 		fakeRejudgeProblemReader{},
-	)
+		zap.NewNop())
 
 	_, err := uc.Execute(context.Background(), auth.Claims{UserID: "moderator-1", Role: rbac.RoleModerator}, dto.RejudgeAdminSubmissionRequest{SubmissionID: 77})
 	if !errors.Is(err, domain.ErrInternalServer) {
@@ -266,7 +267,7 @@ func TestRejudgeAdminSubmissionOutboxFailureRollsBack(t *testing.T) {
 		publisher,
 		fakeRejudgeAttemptIDs{next: "attempt-rejudge"},
 		fakeRejudgeProblemReader{},
-	)
+		zap.NewNop())
 
 	_, err := uc.Execute(context.Background(), auth.Claims{UserID: "moderator-1", Role: rbac.RoleModerator}, dto.RejudgeAdminSubmissionRequest{SubmissionID: 77})
 	if !errors.Is(err, domain.ErrInternalServer) {
@@ -288,7 +289,7 @@ func TestRejudgeAdminSubmissionAllowsModeratorAndAdmin(t *testing.T) {
 				&fakeRejudgePublisher{},
 				fakeRejudgeAttemptIDs{next: "attempt-rejudge"},
 				fakeRejudgeProblemReader{},
-			)
+				zap.NewNop())
 			if _, err := uc.Execute(context.Background(), claims, dto.RejudgeAdminSubmissionRequest{SubmissionID: 77}); err != nil {
 				t.Fatalf("Execute() error = %v", err)
 			}
@@ -297,7 +298,7 @@ func TestRejudgeAdminSubmissionAllowsModeratorAndAdmin(t *testing.T) {
 }
 
 func TestRejudgeAdminSubmissionRejectsForbiddenRole(t *testing.T) {
-	for _, role := range []rbac.Role{rbac.RoleUser, rbac.RoleContributor} {
+	for _, role := range []rbac.Role{rbac.RoleUser, "contributor"} {
 		t.Run(string(role), func(t *testing.T) {
 			uc := NewRejudgeAdminSubmissionUseCase(
 				&fakeRejudgeSubmissionRepo{submission: rejudgeSubmissionFixture(entity.StatusAccepted)},
@@ -306,7 +307,7 @@ func TestRejudgeAdminSubmissionRejectsForbiddenRole(t *testing.T) {
 				&fakeRejudgePublisher{},
 				fakeRejudgeAttemptIDs{next: "attempt-rejudge"},
 				fakeRejudgeProblemReader{},
-			)
+				zap.NewNop())
 			_, err := uc.Execute(context.Background(), auth.Claims{UserID: "user-1", Role: role}, dto.RejudgeAdminSubmissionRequest{SubmissionID: 77})
 			if !errors.Is(err, domain.ErrSubmissionForbidden) {
 				t.Fatalf("Execute() error = %v, want forbidden", err)
@@ -352,7 +353,7 @@ func TestRejudgeAdminSubmissionRejectsActiveSubmissionWithoutSideEffects(t *test
 					publisher,
 					fakeRejudgeAttemptIDs{next: "attempt-rejudge"},
 					fakeRejudgeProblemReader{},
-				)
+					zap.NewNop())
 				_, err := uc.Execute(context.Background(), claims, dto.RejudgeAdminSubmissionRequest{SubmissionID: 77})
 				if !errors.Is(err, domain.ErrSubmissionRejudgeConflict) {
 					t.Fatalf("Execute() error = %v, want conflict", err)
@@ -377,7 +378,7 @@ func TestRejudgeAdminSubmissionAllowsRejudgeAfterTerminalCompletion(t *testing.T
 		publisher,
 		fakeRejudgeAttemptIDs{next: "attempt-rejudge"},
 		fakeRejudgeProblemReader{},
-	)
+		zap.NewNop())
 	claims := auth.Claims{UserID: "moderator-1", Role: rbac.RoleModerator}
 	req := dto.RejudgeAdminSubmissionRequest{SubmissionID: submission.ID}
 
@@ -408,7 +409,7 @@ func TestRejudgeAdminSubmissionDifferentSubmissionsRemainIndependent(t *testing.
 				publisher,
 				fakeRejudgeAttemptIDs{next: fmt.Sprintf("attempt-%d", submissionID)},
 				fakeRejudgeProblemReader{},
-			)
+				zap.NewNop())
 			if _, err := uc.Execute(context.Background(), claims, dto.RejudgeAdminSubmissionRequest{SubmissionID: submissionID}); err != nil {
 				t.Fatalf("Execute() error = %v", err)
 			}
@@ -524,7 +525,7 @@ func TestRejudgeAdminSubmissionConcurrentRequestsCreateOneAttemptAndOutboxJob(t 
 		publisher,
 		&concurrentRejudgeAttemptIDs{},
 		fakeRejudgeProblemReader{},
-	)
+		zap.NewNop())
 
 	start := make(chan struct{})
 	errs := make(chan error, requests)
@@ -588,7 +589,7 @@ func TestRejudgeAdminSubmissionRejectsMissingTestcase(t *testing.T) {
 		&fakeRejudgePublisher{},
 		fakeRejudgeAttemptIDs{next: "attempt-rejudge"},
 		fakeRejudgeProblemReader{err: domain.ErrSubmissionTestCaseRequired},
-	)
+		zap.NewNop())
 	_, err := uc.Execute(context.Background(), auth.Claims{UserID: "mod-1", Role: rbac.RoleModerator}, dto.RejudgeAdminSubmissionRequest{SubmissionID: 77})
 	if !errors.Is(err, domain.ErrSubmissionTestCaseRequired) {
 		t.Fatalf("Execute() error = %v, want testcase required", err)

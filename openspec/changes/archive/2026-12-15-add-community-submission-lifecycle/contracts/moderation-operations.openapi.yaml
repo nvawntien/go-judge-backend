@@ -1,0 +1,160 @@
+openapi: 3.1.0
+info:
+  title: Community moderation commands
+  version: 0.1.0
+  description: >-
+    NON-BREAKING additive source contract. Default production registration stays
+    inactive until owning schema, canonical lookup, UoW/publications and relay are
+    ready. Gateway verifies and sanitizes identity; services do not accept public
+    identity headers as independent authentication. Moderator/Admin only. No body
+    actor, author, recipient, content or frozen-input override. All responses use
+    Cache-Control no-store, including authentication denial. Bodies are at most
+    16384 UTF8 bytes; duplicate/unknown fields and trailing JSON are rejected.
+    Preserve the same command, decision identity and logical input after an
+    uncertain503; do not mint a new identity to recover an uncertain commit.
+    Approved remains unavailable until the owning atomic canonical cutover.
+    Private decision detail GET remains in problem-moderation.openapi.yaml.
+x-contract-impact: NON-BREAKING
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/content-reviews/{review_id}/claim:
+    post:
+      operationId: claimContentReview
+      parameters:
+        - $ref: '#/components/parameters/ReviewID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ClaimInput'}
+      responses:
+        '200':
+          description: Confirmed owning claim or same-command replay; reference only.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - properties:
+                      data:
+                        type: object
+                        additionalProperties: false
+                        required: [review_id]
+                        properties:
+                          review_id: {$ref: '#/components/schemas/UUID'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /api/v1/content-reviews/{review_id}/decisions:
+    post:
+      operationId: decideContentReview
+      parameters:
+        - $ref: '#/components/parameters/ReviewID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DecisionInput'}
+      responses:
+        '200':
+          description: Confirmed decision/publication commit or replay; no private text.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - properties:
+                      data:
+                        type: object
+                        additionalProperties: false
+                        required: [review_id, decision_id]
+                        properties:
+                          review_id: {$ref: '#/components/schemas/UUID'}
+                          decision_id: {$ref: '#/components/schemas/UUID'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    ReviewID:
+      name: review_id
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/UUID'}
+  responses:
+    Error:
+      description: >-
+        Fixed registry error without private text or data. Codes40001 invalid,
+        40100 unauthenticated,40300 forbidden,40400 missing,40900 changed command,
+        50300 application/body-read unavailable/uncertain/canceled. Existing session
+        middleware failures (including cancellation during session lookup) use
+        HTTP500/code50004 before business invocation. A timeout never proves rollback.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [status, code, msg]
+            properties:
+              status: {const: error}
+              code: {type: integer, enum: [40001, 40100, 40300, 40400, 40900, 50004, 50300]}
+              msg: {type: string}
+  schemas:
+    UUID:
+      type: string
+      format: uuid
+      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      not: {const: '00000000-0000-0000-0000-000000000000'}
+    ClaimInput:
+      type: object
+      additionalProperties: false
+      required: [command_id]
+      properties:
+        command_id: {$ref: '#/components/schemas/UUID'}
+    DecisionInput:
+      type: object
+      additionalProperties: false
+      required: [command_id, decision_id, decision]
+      properties:
+        command_id: {$ref: '#/components/schemas/UUID'}
+        decision_id: {$ref: '#/components/schemas/UUID'}
+        decision: {type: string, enum: [approved, changes_requested, rejected]}
+        reason_category: {type: string, enum: ['', broken, quality, duplicate, policy, other]}
+        reason: {type: [string, 'null'], pattern: '^[^\u0000]*$'}
+        comment: {type: [string, 'null'], pattern: '^[^\u0000]*$'}
+      allOf:
+        - if: {properties: {decision: {const: rejected}}}
+          then:
+            required: [reason, reason_category]
+            properties:
+              reason: {type: string, pattern: '\S'}
+              reason_category: {enum: [broken, quality, duplicate, policy, other]}
+        - if: {properties: {decision: {const: changes_requested}}}
+          then:
+            required: [comment]
+            properties:
+              comment: {type: string, pattern: '\S'}
+              reason_category: {const: ''}
+        - if: {properties: {decision: {const: approved}}}
+          then:
+            properties:
+              reason_category: {const: ''}
+    Success:
+      type: object
+      required: [status, code, data]
+      properties:
+        status: {const: success}
+        code: {const: 20000}
+        msg: {type: string}
+        data: {type: object}

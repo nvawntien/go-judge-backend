@@ -1,0 +1,17 @@
+{
+  "name": "astracode-m1-06-contract-checks",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "test": "node --test *.test.mjs",
+    "test:archive": "node --test archive.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.18.0",
+    "ajv-formats": "3.0.1"
+  }
+}

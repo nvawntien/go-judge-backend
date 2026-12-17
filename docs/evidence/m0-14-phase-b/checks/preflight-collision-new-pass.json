@@ -1,0 +1,21 @@
+{
+  "name": "preflight-collision-new-pass",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "test_native_preflight.OwnedCleanup",
+    "-v"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+  "started_at_utc": "2026-12-06T12:25:08.657504+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 0,
+  "elapsed_seconds": 0.09298532400134718,
+  "finished_at_utc": "2026-12-06T12:25:08.748457+00:00",
+  "log": "preflight-collision-new-pass.log",
+  "raw_output_sha256": "6840afcad0071fd0131d056c30d47ca4ac1559f75ee5a26b2ba4f2a6bc17a44b",
+  "output_utf8": "test_name_collision_never_removes_an_existing_container (test_native_preflight.OwnedCleanup.test_name_collision_never_removes_an_existing_container) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nOK\n"
+}

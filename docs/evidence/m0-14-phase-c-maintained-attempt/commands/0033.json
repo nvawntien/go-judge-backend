@@ -1,0 +1,31 @@
+{
+  "index": 33,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "rm",
+    "-f",
+    "55d8a198d242468bff7e7c955ff90db3e78fbb173b11fd803f6ddefad78ae89c"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "rm",
+    "-f",
+    "55d8a198d242468bff7e7c955ff90db3e78fbb173b11fd803f6ddefad78ae89c"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T14:49:42.815692+00:00",
+  "started_monotonic": 40347.39906001,
+  "phase": "archived-mode-auth-service",
+  "enclosing_deadline_monotonic": 40376.689839319,
+  "exit_status": 0,
+  "stdout": "55d8a198d242468bff7e7c955ff90db3e78fbb173b11fd803f6ddefad78ae89c\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:42.874079+00:00",
+  "finished_monotonic": 40347.457487376,
+  "timely": true,
+  "original_record_sha256": "467acaac3e151de2798e9d8803d6b7d4eaa4e4590e8adc7c2bebdd90812c955c"
+}

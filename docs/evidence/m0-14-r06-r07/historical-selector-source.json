@@ -1,0 +1,8 @@
+{
+  "commit": "ffdbc419eeee9699fab0def1c7c5132c8e99e776",
+  "path": "tools/observability/native_samples.py",
+  "function": "target",
+  "retained_fixture": "tools/observability/fixtures/r06-target.py.txt",
+  "sha256": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496",
+  "scope": "Exact historical function; inert text fixture so shallow hosted checkouts need no unavailable ancestor object"
+}

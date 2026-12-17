@@ -1,0 +1,8 @@
+{
+  "containerLogMaxSize": "10Mi",
+  "containerLogMaxFiles": 5,
+  "containerLogMonitorInterval": "10s",
+  "containerLogMaxWorkers": 1,
+  "scope": "native disposable default, no Azure read",
+  "fixture_image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c"
+}

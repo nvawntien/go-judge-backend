@@ -1,0 +1,22 @@
+{
+  "name": "preflight-collision-old-fail",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "test_native_preflight.OwnedCleanup",
+    "-v"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+  "started_at_utc": "2026-12-06T12:24:48.216130+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 1,
+  "elapsed_seconds": 0.09448035300010815,
+  "finished_at_utc": "2026-12-06T12:24:48.307426+00:00",
+  "log": "preflight-collision-old-fail.log",
+  "raw_output_sha256": "586fbe974538a62cff93245d9c1acf8daf0f5befe529703b9b9c706a9186bd95",
+  "output_utf8": "test_name_collision_never_removes_an_existing_container (test_native_preflight.OwnedCleanup.test_name_collision_never_removes_an_existing_container) ... FAIL\n\n======================================================================\nFAIL: test_name_collision_never_removes_an_existing_container (test_native_preflight.OwnedCleanup.test_name_collision_never_removes_an_existing_container)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/vantien/Projects/go/go-judge-system/tools/observability/test_native_preflight.py\", line 105, in test_name_collision_never_removes_an_existing_container\n    self.assertFalse(any(c[0]=='rm' for c in commands),'No returned owned ID: must preserve the colliding container')\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false : No returned owned ID: must preserve the colliding container\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=1)\n",
+  "interpretation": "expected negative regression: original implementation failed; corrected run retained separately"
+}

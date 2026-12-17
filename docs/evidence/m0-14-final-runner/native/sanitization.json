@@ -1,0 +1,7 @@
+{
+  "scope": "synthetic join instructions redacted; no operator phase/credentials created",
+  "redacted_lines": {
+    "stack/app-node.txt": 0,
+    "stack/judge-node.txt": 1
+  }
+}

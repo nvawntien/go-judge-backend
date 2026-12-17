@@ -1,0 +1,10 @@
+{
+  "kind": "actual-private-http",
+  "url": "http://172.26.0.3:9090/-/ready",
+  "started_monotonic": 40372.433125199,
+  "finished_monotonic": 40372.434779101,
+  "observed_utc": "2026-12-06T14:50:07.851416+00:00",
+  "status": 200,
+  "body": "Prometheus Server is Ready.\n",
+  "original_record_sha256": "0bebb05d96974fddbff45d8f0fa028a1ce94e0ea039924f7dfdf28c2a42a53ac"
+}

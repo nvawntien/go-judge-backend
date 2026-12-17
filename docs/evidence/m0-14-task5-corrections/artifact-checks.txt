@@ -1,0 +1,6 @@
+PASS deterministic archive from exact committed source
+PASS all source/per-file hashes
+PASS exact App/Judge installation, roles, formats and idempotency
+PASS six protected reader/interruption regressions
+PASS current-main patch applicability, identical candidate bytes and 32 tests
+Native acceptance INCOMPLETE; resource window NOT STARTED

@@ -1,0 +1,24 @@
+{
+  "status": "BLOCKED",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-3cdbc65f",
+    "nodes": {
+      "app": "m014-native-3cdbc65f-app",
+      "judge": "m014-native-3cdbc65f-judge"
+    },
+    "ids": {
+      "app": "38cad5972ffa2738945db0058f0b28728f1fc136afd5d332386af884eb605eb9",
+      "judge": "10c3a39332b7d0f948d977494d264d9ae54bd7bef34980e4d0035859a7a6c8ad"
+    },
+    "host_pids": {
+      "app": 334429,
+      "judge": 335362
+    },
+    "work": "/var/tmp/m014-native-6modaje9"
+  },
+  "targeted_repairs_used": 2,
+  "owner_exit_code": null,
+  "orphan_collector_exit_code": null,
+  "error": "AssertionError: Authorization HTTP observation exceeded assertion deadline"
+}

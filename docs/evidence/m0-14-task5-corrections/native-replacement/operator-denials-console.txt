@@ -1,0 +1,3 @@
+usage: native-operator-denials.py [-h] --public PUBLIC --output OUTPUT
+                                  --audit AUDIT
+native-operator-denials.py: error: unrecognized arguments: --handoff /tmp/m014-resume/native-replacement/stack/healthy-cluster.json

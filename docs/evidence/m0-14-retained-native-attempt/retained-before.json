@@ -1,0 +1,468 @@
+{
+  "status": "PASS",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-91051044",
+    "nodes": {
+      "app": "m014-native-91051044-app",
+      "judge": "m014-native-91051044-judge"
+    },
+    "ids": {
+      "app": "557704db15a5b62745adcb5b823030dac43ac92b87470a0300f4eb0770892c9d",
+      "judge": "3d45a716391fdd0ec1ee76bc720c0213aa182297311b8924ef6adc1dae450b82"
+    },
+    "host_pids": {
+      "app": 244585,
+      "judge": 245308
+    },
+    "work": "/var/tmp/m014-native-kmgqhhhg"
+  },
+  "observations": [
+    {
+      "service": "grafana",
+      "path": "/api/ds/query",
+      "request": {
+        "from": "now-5m",
+        "to": "now",
+        "queries": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "victoriametrics-logs-datasource",
+              "uid": "victorialogs"
+            },
+            "expr": "service:\"submission-service\" collector:\"alloy\" _time:5m | limit 1",
+            "queryType": "instant",
+            "maxLines": 2,
+            "intervalMs": 1000,
+            "maxDataPoints": 100
+          }
+        ]
+      },
+      "response": {
+        "results": {
+          "A": {
+            "status": 200,
+            "frames": [
+              {
+                "schema": {
+                  "refId": "A",
+                  "meta": {
+                    "typeVersion": [
+                      0,
+                      0
+                    ],
+                    "preferredVisualisationType": "logs"
+                  },
+                  "fields": [
+                    {
+                      "name": "Time",
+                      "type": "time",
+                      "typeInfo": {
+                        "frame": "time.Time"
+                      }
+                    },
+                    {
+                      "name": "Line",
+                      "type": "string",
+                      "typeInfo": {
+                        "frame": "string"
+                      }
+                    },
+                    {
+                      "name": "id",
+                      "type": "string",
+                      "typeInfo": {
+                        "frame": "string"
+                      }
+                    },
+                    {
+                      "name": "labels",
+                      "type": "other",
+                      "typeInfo": {
+                        "frame": "json.RawMessage"
+                      }
+                    },
+                    {
+                      "name": "streams",
+                      "type": "other",
+                      "typeInfo": {
+                        "frame": "json.RawMessage",
+                        "nullable": true
+                      },
+                      "config": {
+                        "custom": {
+                          "hidden": true
+                        }
+                      }
+                    },
+                    {
+                      "name": "streamId",
+                      "type": "string",
+                      "typeInfo": {
+                        "frame": "string"
+                      },
+                      "config": {
+                        "custom": {
+                          "hidden": true
+                        }
+                      }
+                    }
+                  ]
+                },
+                "data": {
+                  "values": [
+                    [
+                      1796737930537
+                    ],
+                    [
+                      "Synthetic fixture verdict"
+                    ],
+                    [
+                      "6beafe5be03c42c2"
+                    ],
+                    [
+                      {
+                        "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                        "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                        "attempt_id": "e08cb249-ac29-4e02-b646-1a7a1634ce39",
+                        "caller": "load-fixture/main.go:211",
+                        "collector": "alloy",
+                        "correlation_id": "4571fc1c-336e-4f51-839b-51e5b935c85e",
+                        "correlation_source": "propagated",
+                        "environment": "s3",
+                        "event": "submission.verdict.persisted",
+                        "level": "info",
+                        "service": "submission-service",
+                        "submission_id": "1",
+                        "timestamp": "2026-12-08T13:52:10.537241591Z",
+                        "verdict": "ACCEPTED",
+                        "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                      }
+                    ],
+                    [
+                      {
+                        "environment": "s3",
+                        "service": "submission-service"
+                      }
+                    ],
+                    [
+                      "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99"
+                    ]
+                  ],
+                  "nanos": [
+                    [
+                      241591
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "service": "grafana",
+      "path": "/api/ds/query",
+      "request": {
+        "from": "1796737929537",
+        "to": "1796737931537",
+        "queries": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "victoriametrics-logs-datasource",
+              "uid": "victorialogs"
+            },
+            "expr": "environment:\"s3\" service:\"submission-service\" collector:\"alloy\" event:\"submission.verdict.persisted\" timestamp:\"2026-12-08T13:52:10.537241591Z\" submission_id:\"1\" correlation_id:\"4571fc1c-336e-4f51-839b-51e5b935c85e\" attempt_id:\"e08cb249-ac29-4e02-b646-1a7a1634ce39\" | limit 2",
+            "queryType": "instant",
+            "maxLines": 2,
+            "intervalMs": 1000,
+            "maxDataPoints": 100
+          }
+        ]
+      },
+      "response": {
+        "results": {
+          "A": {
+            "status": 200,
+            "frames": [
+              {
+                "schema": {
+                  "refId": "A",
+                  "meta": {
+                    "typeVersion": [
+                      0,
+                      0
+                    ],
+                    "preferredVisualisationType": "logs"
+                  },
+                  "fields": [
+                    {
+                      "name": "Time",
+                      "type": "time",
+                      "typeInfo": {
+                        "frame": "time.Time"
+                      }
+                    },
+                    {
+                      "name": "Line",
+                      "type": "string",
+                      "typeInfo": {
+                        "frame": "string"
+                      }
+                    },
+                    {
+                      "name": "id",
+                      "type": "string",
+                      "typeInfo": {
+                        "frame": "string"
+                      }
+                    },
+                    {
+                      "name": "labels",
+                      "type": "other",
+                      "typeInfo": {
+                        "frame": "json.RawMessage"
+                      }
+                    },
+                    {
+                      "name": "streams",
+                      "type": "other",
+                      "typeInfo": {
+                        "frame": "json.RawMessage",
+                        "nullable": true
+                      },
+                      "config": {
+                        "custom": {
+                          "hidden": true
+                        }
+                      }
+                    },
+                    {
+                      "name": "streamId",
+                      "type": "string",
+                      "typeInfo": {
+                        "frame": "string"
+                      },
+                      "config": {
+                        "custom": {
+                          "hidden": true
+                        }
+                      }
+                    }
+                  ]
+                },
+                "data": {
+                  "values": [
+                    [
+                      1796737930537
+                    ],
+                    [
+                      "Synthetic fixture verdict"
+                    ],
+                    [
+                      "6beafe5be03c42c2"
+                    ],
+                    [
+                      {
+                        "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+                        "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+                        "attempt_id": "e08cb249-ac29-4e02-b646-1a7a1634ce39",
+                        "caller": "load-fixture/main.go:211",
+                        "collector": "alloy",
+                        "correlation_id": "4571fc1c-336e-4f51-839b-51e5b935c85e",
+                        "correlation_source": "propagated",
+                        "environment": "s3",
+                        "event": "submission.verdict.persisted",
+                        "level": "info",
+                        "service": "submission-service",
+                        "submission_id": "1",
+                        "timestamp": "2026-12-08T13:52:10.537241591Z",
+                        "verdict": "ACCEPTED",
+                        "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                      }
+                    ],
+                    [
+                      {
+                        "environment": "s3",
+                        "service": "submission-service"
+                      }
+                    ],
+                    [
+                      "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99"
+                    ]
+                  ],
+                  "nanos": [
+                    [
+                      241591
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "service": "prometheus",
+      "path": "/api/v1/query?query=up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1796738007.5724652",
+      "expression": "up{job=\"applications\",service=\"auth-service\",instance=\"auth-service.astracode-app.svc:9400\"}",
+      "evaluation_time": 1796738007.5724652,
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {
+                "__name__": "up",
+                "instance": "auth-service.astracode-app.svc:9400",
+                "job": "applications",
+                "service": "auth-service"
+              },
+              "value": [
+                1796738007.572,
+                "1"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "service": "prometheus",
+      "path": "/api/v1/query?query=timestamp%28up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D%29&time=1796738007.5724652",
+      "expression": "timestamp(up{job=\"applications\",service=\"auth-service\",instance=\"auth-service.astracode-app.svc:9400\"})",
+      "evaluation_time": 1796738007.5724652,
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {
+                "instance": "auth-service.astracode-app.svc:9400",
+                "job": "applications",
+                "service": "auth-service"
+              },
+              "value": [
+                1796738007.572,
+                "1796738004.831"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "log": {
+    "record": {
+      "time_ms": 1796737930537.0,
+      "message": "Synthetic fixture verdict",
+      "labels": {
+        "_stream": "{environment=\"s3\",service=\"submission-service\"}",
+        "_stream_id": "000000000000000054b3f09ddd8dcff65f5e89c3ed62dd99",
+        "attempt_id": "e08cb249-ac29-4e02-b646-1a7a1634ce39",
+        "caller": "load-fixture/main.go:211",
+        "collector": "alloy",
+        "correlation_id": "4571fc1c-336e-4f51-839b-51e5b935c85e",
+        "correlation_source": "propagated",
+        "environment": "s3",
+        "event": "submission.verdict.persisted",
+        "level": "info",
+        "service": "submission-service",
+        "submission_id": "1",
+        "timestamp": "2026-12-08T13:52:10.537241591Z",
+        "verdict": "ACCEPTED",
+        "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+      }
+    },
+    "exact_query": {
+      "from": "1796737929537",
+      "to": "1796737931537",
+      "queries": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "victorialogs"
+          },
+          "expr": "environment:\"s3\" service:\"submission-service\" collector:\"alloy\" event:\"submission.verdict.persisted\" timestamp:\"2026-12-08T13:52:10.537241591Z\" submission_id:\"1\" correlation_id:\"4571fc1c-336e-4f51-839b-51e5b935c85e\" attempt_id:\"e08cb249-ac29-4e02-b646-1a7a1634ce39\" | limit 2",
+          "queryType": "instant",
+          "maxLines": 2,
+          "intervalMs": 1000,
+          "maxDataPoints": 100
+        }
+      ]
+    }
+  },
+  "prometheus": {
+    "evaluation_time": 1796738007.5724652,
+    "target": {
+      "discoveredLabels": {
+        "__address__": "auth-service.astracode-app.svc:9400",
+        "__always_scrape_classic_histograms__": "false",
+        "__convert_classic_histograms_to_nhcb__": "false",
+        "__metrics_path__": "/metrics",
+        "__scheme__": "http",
+        "__scrape_interval__": "1m",
+        "__scrape_native_histograms__": "false",
+        "__scrape_timeout__": "5s",
+        "job": "applications",
+        "service": "auth-service"
+      },
+      "labels": {
+        "instance": "auth-service.astracode-app.svc:9400",
+        "job": "applications",
+        "service": "auth-service"
+      },
+      "scrapePool": "applications",
+      "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+      "globalUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+      "lastError": "",
+      "lastScrape": "2026-12-08T13:53:24.831179432Z",
+      "lastScrapeDuration": 0.006165031,
+      "health": "up",
+      "scrapeInterval": "1m",
+      "scrapeTimeout": "5s"
+    },
+    "up": {
+      "metric": {
+        "__name__": "up",
+        "instance": "auth-service.astracode-app.svc:9400",
+        "job": "applications",
+        "service": "auth-service"
+      },
+      "value": [
+        1796738007.572,
+        "1"
+      ]
+    },
+    "sample_timestamp": {
+      "metric": {
+        "instance": "auth-service.astracode-app.svc:9400",
+        "job": "applications",
+        "service": "auth-service"
+      },
+      "value": [
+        1796738007.572,
+        "1796738004.831"
+      ]
+    }
+  },
+  "captured_wall_time": 1796738007.9938266,
+  "scope": "Actual pre-retirement log record and historical metric; no sentinel/fresh-data substitution"
+}

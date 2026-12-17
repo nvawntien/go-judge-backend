@@ -1,0 +1,9 @@
+{
+  "scope": "disposable local native control-plane diagnostic; no monitoring acceptance",
+  "started": "2026-12-05T11:26:30.584511+00:00",
+  "checks": {},
+  "attempts": 1,
+  "status": "BLOCKED",
+  "error": "RuntimeError: Nodes do not have distinct private workload cgroup roots",
+  "finished": "2026-12-05T11:26:46.675499+00:00"
+}

@@ -69,15 +69,53 @@ graph TD
 
 ### Quick Start (Docker Compose)
 
-1. Configure the environment files under the project-level `environment/` directory.
-2. Start the service and its dependencies:
-   ```bash
-   docker compose up -d auth-service
-   ```
-3. Verify the service from inside the Docker network or through the gateway:
-   - Public API: `http://localhost:8080/api/v1/auth/...`
-   - Health check: use `docker compose exec auth-service wget -qO- http://localhost:8081/health`
-   - MailHog UI (dev profile): `http://localhost:8025`
+Prepare the local env files and Envoy JWK, then start the stack through the
+standard Compose command.
+
+```bash
+docker compose --profile dev --profile worker up -d --build
+```
+
+Auth verifies its versioned `auth_db` schema with runtime credentials before
+starting. Public API requests go through Envoy at `http://localhost:8080/api/v1/auth/…`.
+[Local startup and direct Go](../../docs/codebase/DEVELOPMENT.md)
+
+### Simulated Membership
+
+Auth owns membership in migration `00002_membership.sql` (expected version 2).
+The Membership use case implements fixed 30-day/720-hour grant, renewal and revoke
+without a payment provider. Renewal starts from the later of now and current
+expiry. Target account locking and an atomic append-only audit prevent lost
+renewals; an actor-scoped request UUID prevents retrying one checkout from adding
+another duration. Admin-only grant/revoke authorization is enforced in the backend.
+Grant/checkout refuse inactive or suspended targets; Admin revoke remains allowed.
+
+The Auth router registers own status and confirmed mock checkout under
+`/api/v1/me/membership`, plus Admin status/grant/revoke under
+`/api/v1/admin/users/{user_id}/membership`. Checkout returns fresh credentials and
+sets the existing HttpOnly cookies. Login/refresh credentials contain the current
+account expiry, while refresh role semantics and logout-all/suspension checks stay
+unchanged. Replaying an old checkout after revoke does not restore its old expiry.
+
+See the [API and retry contract](../../openspec/changes/archive/2026-12-15-add-premium-entitlement/contracts/membership.md)
+and [OpenAPI draft](../../openspec/changes/archive/2026-12-15-add-premium-entitlement/contracts/membership.openapi.yaml).
+The [gateway patch](../../openspec/changes/archive/2026-12-15-add-premium-entitlement/contracts/gateway-membership.patch)
+is a separately owned Codex2 integration requirement before gateway/UI rollout;
+it is prepared and generation-checked but is not applied by this branch.
+Current Problem premium guards remain active: Membership implementation alone
+does not enable premium content.
+
+Run the existing disposable PostgreSQL suite with:
+
+```sh
+GOTOOLCHAIN=go1.25.8 bash scripts/test-postgres-integration.sh TestMembershipPostgresFlow
+```
+
+This verifies schema 2, retry/concurrency, transactional rollback, append-only audit,
+existing-account preservation, repeat migration and guarded downgrade. The suite
+skips without its enrolled local fixture; a skipped unit-test invocation is not
+PostgreSQL acceptance.
+
 
 ---
 
@@ -98,8 +136,8 @@ graph TD
 
 ### Authenticated Endpoints
 
-Protected routes are expected to be called through Envoy and the gateway. Envoy
-removes client-supplied `X-User-*` headers, then KrakenD validates the access
+Protected routes are expected to be called through Envoy. Envoy
+removes client-supplied identity headers, validates the access
 token and injects claim-derived identity for the Auth service. Direct service
 requests with manually supplied identity headers are valid only in isolated
 middleware unit tests, not as an authentication integration test.
@@ -196,7 +234,7 @@ The service uses a hybrid configuration model:
 
 1. `config/config.yaml` contains non-sensitive runtime configuration such as server settings, logging, database host, Redis host, SMTP host, and JWT TTLs.
 2. Environment variables override secret fields such as `database.password`, `redis.password`, `jwt.access_secret`, and `jwt.refresh_secret`.
-3. The application loads configuration from `/app/config` at runtime, so Docker Compose is the supported execution path without additional path remapping.
+3. Containers load `/app/config`. Set `ASTRACODE_LOCAL_CONFIG` to the service config directory for direct Go startup on loopback after running migrations.
 
 Current default runtime profile:
 
@@ -238,3 +276,50 @@ bounded soft delay so they cannot lock an account globally.
 
 ---
 Built for the Go Judge System.
+
+## Private Notification recipient listener
+
+The public Auth HTTP/gRPC API is unchanged. Empty `AUTH_PRIVATE_ENABLE_FEATURES`
+(the default) constructs no private listener/pool and reads no private credentials.
+Set it to exactly `email-recipient` to compose the existing recipient reader,
+use case and generated `NotificationRecipientService` on a **separate** mTLS listener.
+No private method is registered on PublicUserService or exposed through Envoy.
+
+Required enabled-mode configuration:
+
+| Variable | Purpose |
+| --- | --- |
+| `AUTH_PRIVATE_LISTEN_ADDRESS` | Dedicated TCP address, recommended `:9092`; no public gateway route |
+| `AUTH_PRIVATE_DATABASE_URL` | `auth_db` URL for a dedicated read-only private role, distinct from and not a member of the public Auth runtime role |
+| `AUTH_PRIVATE_TLS_CERT_FILE` / `AUTH_PRIVATE_TLS_KEY_FILE` | Private Auth server certificate/key; certificate DNS SAN must match the Notification client's verified server name |
+| `AUTH_PRIVATE_CLIENT_CA_FILE` | Trust roots for Notification client certificates |
+| `AUTH_PRIVATE_NOTIFICATION_URI` | Exact authorized Notification SPIFFE URI SAN; never supplied by an RPC header |
+
+The owning database must already be at Auth schema2 (Membership); no new migration
+is needed for recipient lookup. The private role needs CONNECT, schema USAGE,
+SELECT on `goose_db_version`, and SELECT on `users(id,email,is_active,is_suspended)`.
+It must have neither superuser nor BYPASSRLS nor public-runtime-role membership.
+The private pool has two connections, a two-second statement/connect bound,
+one-second lock timeout, and read-only transactions. Each connection pins
+`search_path=pg_catalog,public`; DSN options cannot override these session controls.
+Startup verifies schema,
+role separation and required columns without reading a user's data. The server
+binds before public startup, uses verified mTLS and exact caller identity, applies
+bounded non-queuing admission/deadlines and drains on the Auth lifecycle with a
+forced-stop fallback. Raw connection/credential/SQL diagnostics are not logged.
+
+This does **not** enable Email delivery, Digest or any Notification worker.
+ModeratorDirectory's existing handler remains unregistered in production until
+its allocated Auth00003 owning migration, startup version and grants are accepted.
+The historical candidate00002 is not a substitute for the active Membership00002.
+Disable this listener by removing `AUTH_PRIVATE_ENABLE_FEATURES` and restarting
+Auth; do not downgrade the database or change public Auth credentials. Deployment
+Secret objects and certificate issuance belong to Codex2; these file-path variables
+do not imply that any Secret has been provisioned.
+
+### Simulated receipts
+
+The membership page uses two fixed demo cards. Card details stay in the browser.
+The authenticated self read returns up to 50 recent checkout receipts from
+membership_audit. Checkout returns its original receipt even on a retry after
+revocation. Use current membership and TrackAccess for authorization.

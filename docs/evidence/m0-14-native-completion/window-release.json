@@ -1,0 +1,8 @@
+{
+  "status": "OWNER_WINDOW_RELEASED_AFTER_FAILED_CAMPAIGN_AND_VERIFIED_CLEANUP",
+  "released_utc": "2026-12-07T14:25:26.991570+00:00",
+  "remaining_runtime_automatic_retry_authorized": false,
+  "reason": "Native retirement clock proof failed before physical restart/resource window; independent cleanup PASS",
+  "native_resource_seconds": 0,
+  "native_resource_samples": 0
+}

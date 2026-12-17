@@ -5,6 +5,7 @@ import (
 	"errors"
 	pkgauth "go-judge-system/pkg/auth"
 	"go-judge-system/pkg/config"
+	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/auth/internal/application/dto"
 	"go-judge-system/services/auth/internal/application/port/inbound"
 	"go-judge-system/services/auth/internal/application/port/outbound"
@@ -37,7 +38,7 @@ func (uc *refreshTokenUseCase) Execute(ctx context.Context, refreshToken string)
 		}
 	}
 	id, username, role, refreshTokenIAT, err := uc.jwt.VerifyRefreshToken(ctx, refreshToken)
-	if err != nil {
+	if err != nil || !role.AtLeast(rbac.RoleUser) {
 		return &dto.LoginResponse{}, domain.ErrInvalidOrExpiredToken
 	}
 
@@ -64,20 +65,19 @@ func (uc *refreshTokenUseCase) Execute(ctx context.Context, refreshToken string)
 		return &dto.LoginResponse{}, domain.ErrUserSuspended
 	}
 
-	accessToken, accessExpire, err := uc.jwt.GenerateAccessToken(ctx, id, username, role)
+	credentials, err := IssueCredentials(ctx, uc.jwt, id, username, role, user.PremiumExpiry(), refreshTokenIAT)
 	if err != nil {
-		return &dto.LoginResponse{}, domain.ErrInternalServer.Wrap(err)
+		return nil, err
 	}
-
-	newRefreshToken, refreshExpire, err := uc.jwt.GenerateRefreshToken(ctx, id, username, role)
+	// A refresh that waited must not mint a new session after logout-all. Keep
+	// its original iat and check again after signing both credentials.
+	cutoff, err := uc.logoutAllStore.GetLogoutAllIAT(ctx, id)
 	if err != nil {
-		return &dto.LoginResponse{}, domain.ErrInternalServer.Wrap(err)
+		return nil, domain.ErrInternalServer
 	}
+	if cutoff > 0 && refreshTokenIAT <= cutoff {
+		return nil, domain.ErrInvalidOrExpiredToken
+	}
+	return credentials, nil
 
-	return &dto.LoginResponse{
-		AccessToken:   accessToken,
-		AccessExpire:  accessExpire,
-		RefreshToken:  newRefreshToken,
-		RefreshExpire: refreshExpire,
-	}, nil
 }

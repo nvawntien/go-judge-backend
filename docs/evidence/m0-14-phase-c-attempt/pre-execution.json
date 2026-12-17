@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "memory": {
+    "MemTotal": 12225986560,
+    "MemAvailable": 3983867904
+  },
+  "free_bytes": 322372272128,
+  "cpus": 12,
+  "load": [
+    2.15478515625,
+    1.8251953125,
+    1.72119140625
+  ],
+  "conflicts": [],
+  "reservations": [],
+  "unrelated_running_containers": [
+    "buildx_buildkit_m013-s3-rehearsal0"
+  ],
+  "old_tag_image": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+  "prometheus_cached_id": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+}

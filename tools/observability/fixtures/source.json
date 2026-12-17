@@ -1,0 +1,7 @@
+{
+  "revision": "8c377b0492ccf9b50d42ae322aea54d886661eaa",
+  "sha256": {
+    "pkg/judge/job_message.go": "65b44ecd490b7cc3aefa157bde4cf1e3500282498f401bedf313903de546744d",
+    "pkg/judge/result_message.go": "2a30a9ceaabd1575d93bd38948130f23947d4eebd0f3d620eb3a3ee82dfb43d9"
+  }
+}

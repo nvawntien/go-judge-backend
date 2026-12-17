@@ -1,0 +1,1 @@
+{"kernel": "7.2.3-arch1-3", "loop_module": true, "loop_control": true, "loop_devices": ["loop0", "loop-control"], "kernel_modules_directory": false}

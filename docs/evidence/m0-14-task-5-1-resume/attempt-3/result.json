@@ -1,0 +1,9 @@
+{
+  "scope": "disposable local native control-plane diagnostic; no monitoring acceptance",
+  "started": "2026-12-05T11:39:29.243905+00:00",
+  "checks": {},
+  "attempts": 1,
+  "status": "BLOCKED",
+  "error": "RuntimeError: Native node exited: m014-native-be0a6d90-app",
+  "finished": "2026-12-05T11:39:35.456029+00:00"
+}

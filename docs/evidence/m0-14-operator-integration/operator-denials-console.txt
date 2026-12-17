@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-operator-denials.py", line 101, in <module>
+    result[role+'_epoch_denial_seconds']=until_status(403,timeout=3)
+                                         ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-operator-denials.py", line 27, in until_status
+    raise AssertionError('authorization transition exceeded '+str(timeout)+' seconds')
+AssertionError: authorization transition exceeded 3 seconds

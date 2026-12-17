@@ -1,0 +1,11 @@
+{
+  "source": "5d97847a7737b0efd108a277fc4000dcd665f8a1",
+  "actual_tested_merge": "723f9cd1d3e6d3398df6098bb26aaa31188d03c2",
+  "job": "https://github.com/nvawntien/astracode/actions/runs/47668757174/job/146142703293",
+  "conclusion": "failure",
+  "failures": 2,
+  "reason": "Input inventory loop reused historical evidence directory variable, causing pair evidence lookup under source/",
+  "local_check_also_failed": "checks/ci-composition-before-correction.json",
+  "reporting_correction": "Initial validation.json reflected an earlier passing revision; failed rerun receipt was overlooked. Superseded by the consistent final validation package, not a passing claim for 5d97847.",
+  "log_sha256": "4d455464014a793a4ab4e157da879b234696f06587e8c859c983181f1674afe5"
+}

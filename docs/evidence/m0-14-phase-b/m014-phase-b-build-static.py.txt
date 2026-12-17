@@ -1,0 +1,10 @@
+import hashlib,json,os,pathlib,subprocess
+root=pathlib.Path('/var/tmp/m014-phase-b-20261206T121213Z');binary=root/'load-fixture'
+env=dict(os.environ,GOTOOLCHAIN='go1.25.8',CGO_ENABLED='0',GOOS='linux',GOARCH='amd64')
+subprocess.run(['go','build','-o',str(binary),'tools/observability/load-fixture/main.go'],env=env,check=True)
+info=subprocess.check_output(['go','version','-m',str(binary)],env=env,text=True)
+elf=subprocess.check_output(['readelf','-h','-l',str(binary)],text=True)
+assert 'go1.25.8' in info and 'CGO_ENABLED=0' in info and 'GOARCH=amd64' in info and 'GOOS=linux' in info
+assert 'INTERP' not in elf and 'Advanced Micro Devices X86-64' in elf
+value=dict(binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),bytes=binary.stat().st_size,go_version=info,elf_headers=elf,executed=False,container_built=False,environment={k:env[k] for k in ('GOTOOLCHAIN','CGO_ENABLED','GOOS','GOARCH')})
+(root/'static-build-result.json').write_text(json.dumps(value,indent=2)+'\n');print(json.dumps(value))

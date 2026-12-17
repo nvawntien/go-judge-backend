@@ -6,6 +6,8 @@ import (
 	"fmt"
 
 	"go-judge-system/pkg/config"
+	pkglogger "go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
 	"go-judge-system/services/submission/internal/adapter/inbound/http"
 	resultconsumer "go-judge-system/services/submission/internal/adapter/inbound/kafka"
 	"go-judge-system/services/submission/internal/adapter/outbound/outbox"
@@ -13,6 +15,7 @@ import (
 	nethttp "net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
@@ -23,17 +26,24 @@ import (
 )
 
 type App struct {
-	Config         *config.Config
-	Database       *gorm.DB
-	Router         *http.Router
-	OutboxRelay    *outbox.OutboxRelay
-	ResultConsumer *resultconsumer.JudgeResultConsumer
-	Logger         *zap.Logger
-	KafkaProducer  sarama.SyncProducer
-	KafkaConsumer  sarama.ConsumerGroup
-	ProblemConn    *googlegrpc.ClientConn
-	AuthConn       AuthClientConn
-	JudgeConn      JudgeClientConn
+	judgedRelay       func(context.Context) error
+	registry          *metrics.Registry
+	reviewSolves      *reviewSolveRuntime
+	bootMu            sync.Mutex
+	started           bool
+	contestConfigured bool
+	Metrics           *metrics.Server
+	Config            *config.Config
+	Database          *gorm.DB
+	Router            *http.Router
+	OutboxRelay       *outbox.OutboxRelay
+	ResultConsumer    *resultconsumer.JudgeResultConsumer
+	Logger            *zap.Logger
+	KafkaProducer     sarama.SyncProducer
+	KafkaConsumer     sarama.ConsumerGroup
+	ProblemConn       *googlegrpc.ClientConn
+	AuthConn          AuthClientConn
+	JudgeConn         JudgeClientConn
 }
 
 func NewApp(
@@ -47,9 +57,11 @@ func NewApp(
 	consumer sarama.ConsumerGroup,
 	problemConn *googlegrpc.ClientConn,
 	authConn AuthClientConn,
-	judgeConn JudgeClientConn,
+	judgeConn JudgeClientConn, metricsServer *metrics.Server, registry *metrics.Registry,
 ) *App {
 	return &App{
+		registry:       registry,
+		Metrics:        metricsServer,
 		Config:         cfg,
 		Database:       database,
 		Router:         router,
@@ -64,14 +76,40 @@ func NewApp(
 	}
 }
 
-func (a *App) Run() error {
+func (a *App) Run() (runErr error) {
+	if a == nil {
+		return fmt.Errorf("submission app is nil")
+	}
+	a.bootMu.Lock()
+	if a.started {
+		a.bootMu.Unlock()
+		return fmt.Errorf("submission app already started")
+	}
+	a.started = true
+	a.bootMu.Unlock()
+	var privateErrCh <-chan error
+	if private := a.reviewSolves; private != nil {
+		exit := make(chan error, 1)
+		privateErrCh = exit
+		go func() { exit <- private.server.Serve(private.socket) }()
+		defer func() {
+			if private.close() != nil {
+				runErr = errors.Join(runErr, errReviewSolveRuntime)
+			}
+		}()
+	}
+	startupCtx, startupCancel := context.WithCancel(context.Background())
+	defer startupCancel()
+	metrics.Start(startupCtx, a.Metrics, a.Logger)
+	defer a.Metrics.Close()
+	pkglogger.ServiceStarted(startupCtx, a.Logger, a.Router.Ready(), a.OutboxRelay.Ready(), a.ResultConsumer.Ready())
 	a.Router.SetupRoutes()
 	port := fmt.Sprintf("%d", a.Config.Server.Port)
 	a.Logger.Info("Starting Submission Service", zap.String("port", port))
 
 	serverErrCh := make(chan error, 1)
 	go func() {
-		serverErrCh <- a.Router.Start(port)
+		serverErrCh <- a.Router.Start(a.Config.Server.ListenAddress(a.Config.Server.Port))
 	}()
 
 	workerCtx, workerCancel := context.WithCancel(context.Background())
@@ -87,6 +125,13 @@ func (a *App) Run() error {
 		resultErrCh <- a.ResultConsumer.Start(workerCtx)
 	}()
 
+	var judgedErr <-chan error
+	if a.judgedRelay != nil {
+		done := make(chan error, 1)
+		judgedErr = done
+		go func() { done <- a.judgedRelay(workerCtx); close(done) }()
+		defer func() { workerCancel(); <-done }()
+	}
 	signalCh := make(chan os.Signal, 1)
 	signal.Notify(signalCh, syscall.SIGINT, syscall.SIGTERM)
 	defer signal.Stop(signalCh)
@@ -110,6 +155,14 @@ func (a *App) Run() error {
 			err = errors.New("judge result consumer stopped unexpectedly")
 		}
 		return a.shutdownGracefully(err, serverErrCh, workerCancel, outboxErrCh)
+	case <-judgedErr:
+		err := a.shutdownGracefully(errors.New("judged publication relay stopped"), serverErrCh, workerCancel, outboxErrCh)
+		<-resultErrCh
+		return err
+	case <-privateErrCh:
+		err := a.shutdownGracefully(errReviewSolveRuntime, serverErrCh, workerCancel, outboxErrCh)
+		<-resultErrCh
+		return err
 	case sig := <-signalCh:
 		a.Logger.Info("shutdown signal received", zap.String("signal", sig.String()))
 	}
@@ -154,6 +207,12 @@ func (a *App) shutdownGracefully(cause error, serverErrCh <-chan error, workerCa
 
 func (a *App) Close() error {
 	var closeErr error
+
+	if a.reviewSolves != nil {
+		if a.reviewSolves.close() != nil {
+			closeErr = errReviewSolveRuntime
+		}
+	}
 
 	if a.ProblemConn != nil {
 		if err := a.ProblemConn.Close(); err != nil {

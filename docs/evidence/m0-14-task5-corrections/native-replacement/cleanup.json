@@ -1,0 +1,14 @@
+{
+  "nodes": {
+    "app": "m014-native-ba83b065-app",
+    "judge": "m014-native-ba83b065-judge"
+  },
+  "node_ids": {
+    "app": "14fe9d24ee964fe4784a33bbd0d949933a67868a66b9f331e7c9cb923517fcbd",
+    "judge": "f30431321b04a082dbac376ba2bf12762886b2638eba5ad875919676392c5cd1"
+  },
+  "private_work_removed": true,
+  "cgroup_scopes_absent": true,
+  "containers_absent": true,
+  "owned_loops_absent": true
+}

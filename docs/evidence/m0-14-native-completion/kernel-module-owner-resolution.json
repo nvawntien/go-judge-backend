@@ -1,0 +1,11 @@
+{
+  "status": "PASS_OWNER_RESOLVED_MODULE_PREREQUISITE",
+  "verified_utc": "2026-12-07T14:13:02.654821+00:00",
+  "stock_module_manually_loaded_by_host_owner": true,
+  "sys_module_loop_exists": true,
+  "kernel": "7.2.3-arch1-3",
+  "vermagic": "7.2.3-arch1-3 SMP preempt mod_unload",
+  "additional_privileged_commands_by_agent": 0,
+  "original_failed_attempt": "kernel-module.json",
+  "window_expiry_utc": "2026-12-07T17:22:16Z"
+}

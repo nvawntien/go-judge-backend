@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"strconv"
+	"time"
 
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/rbac"
@@ -10,13 +11,24 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// NewAuthMiddleware creates a middleware that trusts the KrakenD API Gateway.
+// NewAuthMiddleware creates a middleware that trusts the Envoy API Gateway.
 // It extracts the user identity from X-User-* headers set by the gateway's JWT validator.
 func NewAuthMiddleware(logoutAllStore auth.LogoutAllIATStore) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userID := c.GetHeader("X-User-ID")
 		if userID == "" {
 			response.Error(c, response.CodeUnauthorized, "unauthorized: missing identity headers from gateway")
+			return
+		}
+
+		roleHeader := c.GetHeader("X-Role")
+		if roleHeader == "" {
+			response.Error(c, response.CodeUnauthorized, "unauthorized: missing role from gateway")
+			return
+		}
+		role, ok := rbac.ParseRole(roleHeader)
+		if !ok {
+			response.Error(c, response.CodeForbidden, "forbidden: unsupported role")
 			return
 		}
 
@@ -40,12 +52,21 @@ func NewAuthMiddleware(logoutAllStore auth.LogoutAllIATStore) gin.HandlerFunc {
 		auth.SetClaims(c, auth.Claims{
 			UserID:        userID,
 			Username:      c.GetHeader("X-Username"),
-			Role:          rbac.Role(c.GetHeader("X-Role")),
+			Role:          role,
 			TokenIssuedAt: tokenIAT,
+			PremiumUntil:  premiumUntil(c),
 		})
 
 		c.Next()
 	}
+}
+
+func premiumUntil(c *gin.Context) time.Time {
+	values := c.Request.Header.Values("X-User-Premium-Until")
+	if len(values) != 1 {
+		return time.Time{}
+	}
+	return auth.ParsePremiumUntil(values[0])
 }
 
 func parseTokenIAT(raw string) (int64, bool) {

@@ -1,0 +1,10 @@
+import ast,hashlib,json,pathlib,subprocess
+root=pathlib.Path.cwd()
+for directory in ('tools/observability','infra/azure/lifecycle','scripts/release'):
+ for p in (root/directory).glob('*.py'):ast.parse(p.read_text(),filename=str(p))
+for p in (root/'docs/evidence/m0-14-phase-b').rglob('*.json'):json.loads(p.read_text())
+assert not subprocess.check_output(['gofmt','-l','tools/observability/load-fixture/main.go','tools/observability/load-fixture/main_test.go'],text=True)
+subprocess.run(['git','diff','--check'],check=True)
+bind=json.loads((root/'docs/evidence/m0-14-phase-b/source-bindings.json').read_text())
+assert all(hashlib.sha256((root/p).read_bytes()).hexdigest()==h for p,h in bind['files'].items())
+print('PASS: Python syntax, JSON artifacts, Go formatting, source bindings and diff checks')

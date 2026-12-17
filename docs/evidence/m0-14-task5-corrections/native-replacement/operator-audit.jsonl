@@ -1,0 +1,2 @@
+{"kind": "authorization", "utc": "2026-12-06T05:07:09.479891+00:00", "monotonic": 5394.063270183, "accepted": true, "peer": "10.42.0.13", "scope": true, "peer_matches": true, "certificate_parsed": true, "certificate_matches": true, "host": "grafana.testing.invalid", "proto": "https", "method": "GET", "uri": "/login", "client": "172.26.0.1"}
+{"kind": "lease-decision", "utc": "2026-12-06T05:07:09.479964+00:00", "monotonic": 5394.063338699, "accepted": true, "uri": "/login"}

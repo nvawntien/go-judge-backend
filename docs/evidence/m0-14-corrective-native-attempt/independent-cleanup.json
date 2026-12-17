@@ -1,0 +1,86 @@
+{
+  "status": "UNVERIFIED",
+  "commands": [
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "ps",
+        "-aq",
+        "--filter",
+        "label=astracode.fixture=m014-task51"
+      ],
+      "timeout_seconds": 15,
+      "started_utc": "2026-12-08T13:21:48.444621+00:00",
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "ls",
+        "-q",
+        "--filter",
+        "name=m014-native"
+      ],
+      "timeout_seconds": 15,
+      "started_utc": "2026-12-08T13:21:48.468935+00:00",
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "losetup",
+        "--list",
+        "--noheadings"
+      ],
+      "timeout_seconds": 15,
+      "started_utc": "2026-12-08T13:21:48.490554+00:00",
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "timeout_seconds": 15,
+      "started_utc": "2026-12-08T13:21:48.496449+00:00",
+      "exit_status": 0,
+      "stdout": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601"
+      ],
+      "timeout_seconds": 15,
+      "started_utc": "2026-12-08T13:21:48.567701+00:00",
+      "exit_status": 0,
+      "stdout": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\n",
+      "stderr": ""
+    }
+  ],
+  "error": "AssertionError: ",
+  "verified_utc": "2026-12-08T13:21:48.652523+00:00"
+}

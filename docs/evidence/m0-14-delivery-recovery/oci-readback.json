@@ -1,0 +1,48 @@
+[
+  {
+    "source": "a72fb5ba40162e6bdba34276846125b90d73c131",
+    "bundle": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179",
+    "status": "PASS",
+    "verified": [
+      {
+        "type": "manifests",
+        "digest": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179",
+        "bytes": 452
+      },
+      {
+        "type": "blobs",
+        "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "bytes": 2
+      },
+      {
+        "type": "blobs",
+        "digest": "sha256:7238c53ee3831dcd2dbdcdde74f7c7e3dd5da44546273952bff5a0150787e6e2",
+        "bytes": 380226
+      }
+    ],
+    "authorization": "anonymous pull-only registry token; no image layers or runtime execution"
+  },
+  {
+    "source": "55d867396df0a3d3a1d5d6f961d7ed1f860d9214",
+    "bundle": "sha256:21ed38e2b8d33414d1edabed2b19f3bc169e4f69ead6fdcae486d436da1bdb6e",
+    "status": "PASS",
+    "verified": [
+      {
+        "type": "manifests",
+        "digest": "sha256:21ed38e2b8d33414d1edabed2b19f3bc169e4f69ead6fdcae486d436da1bdb6e",
+        "bytes": 452
+      },
+      {
+        "type": "blobs",
+        "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "bytes": 2
+      },
+      {
+        "type": "blobs",
+        "digest": "sha256:ea937c8414cb0f263a93d8507f391ebd457ab42763431c101645cab4114a5dcc",
+        "bytes": 460864
+      }
+    ],
+    "authorization": "anonymous pull-only registry token; no image layers or runtime execution"
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "index": 124,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "container",
+    "inspect",
+    "m014-executable-4433d31fba95-submission-service"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "container",
+    "inspect",
+    "m014-executable-4433d31fba95-submission-service"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:50:08.960062+00:00",
+  "started_monotonic": 40373.543429695,
+  "phase": null,
+  "enclosing_deadline_monotonic": 40937.86937843,
+  "exit_status": 1,
+  "stdout": "[]\n",
+  "stderr": "Error response from daemon: No such container: m014-executable-4433d31fba95-submission-service\n",
+  "finished_utc": "2026-12-06T14:50:08.974205+00:00",
+  "finished_monotonic": 40373.557596715,
+  "timely": true,
+  "original_record_sha256": "31a81e27add67d0158eba734f3722c3a0d4aedf3933f91ccece0a680e342f01c"
+}

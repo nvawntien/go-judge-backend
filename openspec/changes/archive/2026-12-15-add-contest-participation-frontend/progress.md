@@ -1,0 +1,15 @@
+# progress.md — add-contest-participation-frontend
+## Verified state
+- Owner-supplied ChatGPT PASS exacte8f0db8fdc204b34b13f6db1c993c078ce230ebb; original required CI/OpenSpec green. Standard merge adopts current develop59fb48df/accepted Staff164 and source-equivalent ratings173132c1aeb;173 must merge first. Only README append conflicts, all sections preserved. Every reviewed participation route/client/component/test/shared-helper/page-guide path remains byte-identical toe8f0db8f.
+- Consolidated Go1.25.8/Node22.24.0 make test PASS912frontend/47files/build, Go/vet/race/contracts/Compose/OpenSpec35/35. Log /home/vantien/.cache/astracode/codex3-participation-consolidated-full.log. Prior90focused integration/22participation cases, typecheck/format/tooling/lint0errors6existing warnings/whitespace PASS.
+- Original production-fixture10captures1440/1024/768/390 light/dark, no viewport overflow/runtime/protocol errors; real Auth foreground hide/reauthorize and uncertain→identical explicit retry→Accepted with exact numeric wire identity verified. Artifacts /home/vantien/.cache/astracode/codex3-participation-visual/. These are source evidence only.
+## Last session
+- Existing UI/UX Pro Max master/tokens/fonts/components retained; no redesign. Existing CodeEditor/toolbar/preferences/account drafts/RichText/verdict helpers and Auth-bound coordinator reused. Default API/cookie locks/refresh and numeric practice draft keys unchanged.
+- Existing selected registered owning statement→paired official Submit→receipt-bound server verdict retained. Frozen operation/source/language, explicit post-end original retry, authoritative new-attempt capability; no practice/RunCode/priority fallback or browser judging.
+- Actual staging browser without interception: Library/Contests200, owning catalogs404;1440/390 have honest unavailable states/no viewport overflow/runtime exceptions. Artifacts /home/vantien/.cache/astracode/codex3-staging-demo/. Runtime/test-inventory blockers sent1297646539433; Learning1357646445653.
+## Broken or unverified
+- Fresh hosted checks needed for source-equivalent integration; original PASS remains attributed to actual reviewede8f0db8f, no material delta or repeated source approval requested.173 source integration must land before184.
+- Backend parent/native/schema/gateway/Judge/finalization/rating activation stays Codex1/2/5/8/9-owned. Official capability remains backend-controlled/default unavailable. Frozen operation remains mounted-session-only; separate owner-requested navigation warning increment underway, not silently added to this accepted source.
+- No new frontend env/flag/dependency/migration/service. Notification unchanged/default-off; no cloud/S3/production operation or deployed demo acceptance.
+## Next action
+- Record supplied PASS/source equivalence, push refreshed integration/CI then authorized merge after173.147 missing exact-head source review remains independent. Execute real two-learner demo once owners activate catalogs/registration/statement/Submit/Judge/finality/rating and supply actual inventory/identities.

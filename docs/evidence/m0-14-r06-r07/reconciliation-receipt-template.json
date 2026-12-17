@@ -1,0 +1,10 @@
+{
+  "status": "NOT_EXECUTED_DO_NOT_USE",
+  "independent_verification": false,
+  "old_archive_sha256": "9587ae012a663056ab50a8c5ffcf9613236e5e2f94719e322fb2246feb944d07",
+  "shared_reference": "offline.invalid/astracode/observability-load:fixture",
+  "restored_root_digest": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+  "preserved_root_digest": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+  "preserved_reference": "offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601",
+  "notice": "Template only. A new independently verified operational receipt and its explicitly approved SHA256 are required; this template must fail execution guards."
+}

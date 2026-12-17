@@ -1,0 +1,72 @@
+{
+  "id": "559ee23944a1a35fa6efae4e79d8758c14adf59745f7c86e7d1b7673dff4c415",
+  "name": "/m014-executable-4433d31fba95-envoy",
+  "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+  "created": "2026-12-06T14:50:00.802520746Z",
+  "state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-06T14:50:00.915734448Z",
+    "FinishedAt": "2026-12-06T14:50:06.138719628Z"
+  },
+  "restart_count": 0,
+  "labels": {
+    "astracode.fixture.owner": "4433d31fba95",
+    "astracode.fixture.scope": "m014-phase-c"
+  },
+  "entrypoint": [
+    "/fixture"
+  ],
+  "cmd": [
+    "envoy"
+  ],
+  "user": "65532:65532",
+  "limits": {
+    "Memory": 134217728,
+    "NanoCpus": 100000000,
+    "PidsLimit": null,
+    "ReadonlyRootfs": true,
+    "CapDrop": [
+      "ALL"
+    ],
+    "NetworkMode": "none",
+    "PortBindings": {},
+    "Tmpfs": null,
+    "LogConfig": {
+      "Type": "json-file",
+      "Config": {
+        "max-file": "5",
+        "max-size": "10m"
+      }
+    },
+    "SecurityOpt": null
+  },
+  "mounts": [],
+  "networks": {
+    "none": {
+      "IPAMConfig": null,
+      "Links": null,
+      "Aliases": null,
+      "DriverOpts": null,
+      "GwPriority": 0,
+      "NetworkID": "f6f58c66d1e969c943d32ecc24d61b3af02fd2b8af181d444da2b020315802e9",
+      "EndpointID": "",
+      "Gateway": "",
+      "IPAddress": "",
+      "MacAddress": "",
+      "IPPrefixLen": 0,
+      "IPv6Gateway": "",
+      "GlobalIPv6Address": "",
+      "GlobalIPv6PrefixLen": 0,
+      "DNSNames": null
+    }
+  },
+  "published_ports": {}
+}

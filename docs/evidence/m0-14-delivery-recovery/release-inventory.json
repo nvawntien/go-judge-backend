@@ -1,0 +1,235 @@
+{
+  "checked_at": "2026-12-09T10:10:43.190700+00:00",
+  "canonical_push_and_manual_callers": [
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-08T16:26:51Z",
+      "databaseId": 48106027206,
+      "event": "push",
+      "headSha": "93dd209ebc9eef85680711887c3d43d8b678e8b8",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-08T14:45:12Z",
+      "databaseId": 48085145151,
+      "event": "push",
+      "headSha": "55d867396df0a3d3a1d5d6f961d7ed1f860d9214",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-06T12:40:26Z",
+      "databaseId": 47650595178,
+      "event": "push",
+      "headSha": "0855e6bb8cf66af1484294952048c0170c427dc7",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-06T12:26:03Z",
+      "databaseId": 47649226476,
+      "event": "push",
+      "headSha": "c7a56ee341887652702c9eeed287a7920b60ad08",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-06T12:25:41Z",
+      "databaseId": 47649195344,
+      "event": "push",
+      "headSha": "8128b61797069a0832064fa1832e2b8023feb436",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-06T10:20:53Z",
+      "databaseId": 47637954873,
+      "event": "push",
+      "headSha": "eff1bd491e5ac03d76248430652f09997cba9dbc",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-06T05:58:40Z",
+      "databaseId": 47615603593,
+      "event": "push",
+      "headSha": "a395294d89933c96354ab38512609b1d08178a39",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-06T05:23:42Z",
+      "databaseId": 47612864464,
+      "event": "push",
+      "headSha": "2c557509c460717bf43b08d9a63942b4fd3c906b",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-03T18:23:06Z",
+      "databaseId": 47173169049,
+      "event": "push",
+      "headSha": "8c377b0492ccf9b50d42ae322aea54d886661eaa",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-03T18:00:59Z",
+      "databaseId": 47168956732,
+      "event": "push",
+      "headSha": "492458ffe3999908988c80696284bcf57866211d",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-30T13:28:05Z",
+      "databaseId": 46428688345,
+      "event": "workflow_dispatch",
+      "headSha": "28ff641164098d541ae5e4ea4619ebb9b0f06048",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "cancelled",
+      "createdAt": "2026-11-30T13:25:23Z",
+      "databaseId": 46428227349,
+      "event": "workflow_dispatch",
+      "headSha": "28ff641164098d541ae5e4ea4619ebb9b0f06048",
+      "publication": []
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-30T13:23:59Z",
+      "databaseId": 46427990952,
+      "event": "push",
+      "headSha": "28ff641164098d541ae5e4ea4619ebb9b0f06048",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-11-30T13:12:41Z",
+      "databaseId": 46426095499,
+      "event": "push",
+      "headSha": "a72fb5ba40162e6bdba34276846125b90d73c131",
+      "publication": [
+        {
+          "name": "candidate / Publish verified revision",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "earliest_successful_reconcile": {
+    "run": 46216147993,
+    "actual_jobs": [
+      {
+        "name": "probe-publisher / probe-receipt",
+        "conclusion": "success"
+      },
+      {
+        "name": "discover",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "probe-publisher / strict",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "candidate",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "probe-publisher / context",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "probe-publisher / verify",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "probe-publisher / Publish verified revision",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "probe-reader",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "scope": "GitHub emitted publication inventory; S4 absence is not inferred from skipped jobs; digest-only OCI publication has no source-tag enumeration",
+  "bridge_source": "0855e6bb8cf66af1484294952048c0170c427dc7",
+  "bridge_receipt_status": "NOT_FOUND_IN_AUTHORIZED_INVENTORY; S4 read requires protected publisher; adopt-or-publish pending owner approval"
+}

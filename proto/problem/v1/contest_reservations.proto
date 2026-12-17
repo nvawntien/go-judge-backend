@@ -1,0 +1,26 @@
+syntax = "proto3";
+package problem.v1;
+option go_package = "go-judge-system/pkg/pb/problem/v1;problemv1";
+import "google/protobuf/timestamp.proto";
+
+// Only the mTLS-authenticated Contest workload may delegate a verified administrator.
+service ContestReservations {
+  rpc Confirm(ReservationRequest) returns (ReservationEvidence);
+}
+message ReservationRequest {
+  string operation_id = 1;
+  string contest_id = 2;
+  int64 expected_revision = 3;
+  repeated int64 problem_ids = 4;
+  google.protobuf.Timestamp starts_at = 5;
+  google.protobuf.Timestamp ends_at = 6;
+  string admin_id = 7;
+}
+message ReservationEvidence {
+  string operation_id = 1;
+  string contest_id = 2;
+  int64 revision = 3;
+  repeated int64 confirmed_problem_ids = 4;
+  google.protobuf.Timestamp starts_at = 5;
+  google.protobuf.Timestamp ends_at = 6;
+}

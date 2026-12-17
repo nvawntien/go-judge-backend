@@ -1,0 +1,214 @@
+{
+  "phase-c-prometheus.yml": {
+    "bytes": 389,
+    "sha256": "69c973d8e5473392d2ed77593f35d81125880714539be4558858b0a482022897"
+  },
+  "phase-c-plan.json": {
+    "bytes": 3254,
+    "sha256": "cd5a88fd3f17c759716affd5313af4d67a08aa5c499557a28d9b2a2d4fc576f8"
+  },
+  "phase-c-plan.md": {
+    "bytes": 11026,
+    "sha256": "446c57bd4ed03bdd0699d19eae1cbea27bab46faedefbfd7dfc1cbd6bd2e430a"
+  },
+  "source-bindings.json": {
+    "bytes": 3172,
+    "sha256": "d6a1af0d571db2e387d61c6aa688805f709fca39e5e37e35e0df4c7329733624"
+  },
+  "integration-provenance.json": {
+    "bytes": 9863,
+    "sha256": "4d8ece6c94af5b2e1f80ca0514598aa486e4d79c93a493758aad7e1065a8b5e9"
+  },
+  "host-release.json": {
+    "bytes": 675,
+    "sha256": "8a65060e8c62cc3703a530cd57506cce558c14245ad5597be5c5289a1c7f7e94"
+  },
+  "static-build-result.json": {
+    "bytes": 5127,
+    "sha256": "895cf8b85242906e195f2cfb86c1f50ca1a42aac19e29462a0981ad76db2180e"
+  },
+  "wire-mutation-result.json": {
+    "bytes": 12896,
+    "sha256": "42303383a3688b904bde6c5111f0644e2e3a1edf3b9062a95765547c4b8f5f15"
+  },
+  "cleanup-mutation-result.json": {
+    "bytes": 1557,
+    "sha256": "9579ddb1690321b8abb94571e66ae1b69a861c4284d3dec2b1bae6e5ea4a5510"
+  },
+  "reader-provenance-result.json": {
+    "bytes": 5332,
+    "sha256": "6fd5037ee92109033ca694dd81cbcae7ef2eeba32c7b1c295d046ebeb4a651ad"
+  },
+  "m014-phase-b-check.py.txt": {
+    "bytes": 1452,
+    "sha256": "979b1478f99f5eada07079cd6426e23d7ecbb85aaab595cfc35847cf8856f177"
+  },
+  "m014-phase-b-lock.py.txt": {
+    "bytes": 516,
+    "sha256": "f8a240974162924361fba7241556d513737e128fabd3f537e0a3cb0778d4863c"
+  },
+  "m014-phase-b-render.py.txt": {
+    "bytes": 555,
+    "sha256": "2d4dcf75d0b5739e3c2caca34b3c0054e881e533ead71903c6dd2a9d10dcb718"
+  },
+  "m014-phase-b-plan-check.py.txt": {
+    "bytes": 4088,
+    "sha256": "01ff692e346bc2919bfaa2b420a02f00ff71ba17c6180289ff7b5d147c669d30"
+  },
+  "m014-phase-b-build-static.py.txt": {
+    "bytes": 1010,
+    "sha256": "526ca396394018957c5b4c88a4edcec9bcf0b4f6505f32533154dc63e45d3197"
+  },
+  "m014-phase-b-provenance.py.txt": {
+    "bytes": 1645,
+    "sha256": "75a16b670f66a7d1bd525b3852b8841094b109c97511dd90ed17f93dc0fb2522"
+  },
+  "m014-phase-b-mutation-cleanup.py.txt": {
+    "bytes": 1891,
+    "sha256": "c65b7f99fcde257dadbd3b717e15539939f583f4d898cd8dd916740cba1e6833"
+  },
+  "m014-phase-b-source-check.py.txt": {
+    "bytes": 802,
+    "sha256": "53ec6077c57d479c009d6d5b36cfb832f1b64a243c81e28830eef7cdac4ef027"
+  },
+  "command-results.json": {
+    "bytes": 13219,
+    "sha256": "021e870052f288bb2a3f318afc2b446b060797540c4c60794ef0061e6b1182b7"
+  },
+  "checks/cleanup-mutation.json": {
+    "bytes": 2172,
+    "sha256": "d67b9524e6097d69750a5a9eda915268b2a9e4fea96427b8e0a88961f6815bb5"
+  },
+  "checks/contracts.json": {
+    "bytes": 1575,
+    "sha256": "53efa9a90f92d33c73bb2f698eff5932a9ba652daad711ce416e3cf001fe8889"
+  },
+  "checks/full-repository-final.json": {
+    "bytes": 32686,
+    "sha256": "9f2c86db60139111bf7c9b71dc05759a7e3ad732bdc474068aa06c8d333e13c5"
+  },
+  "checks/full-repository-integrated.json": {
+    "bytes": 32697,
+    "sha256": "6d6cd69ce1b8eff1f024996bace6ca0bc2b5b52700580cd086fa68b58ec96e0e"
+  },
+  "checks/full-repository.json": {
+    "bytes": 32555,
+    "sha256": "7d0db57ed6405515558c62c2e6bee0abbf2451e5f9e6e58e9758c28a798bbd83"
+  },
+  "checks/incoming-contract-install.json": {
+    "bytes": 762,
+    "sha256": "e7ac5af07bad5ddf122b0e5dda7ea0b7d056275c07a526cb1f4abb56a6592125"
+  },
+  "checks/incoming-contract-tests.json": {
+    "bytes": 16927,
+    "sha256": "289a5dfcf15f41ec49fbb54259cc5a8759ce90a2fbbe362376e5739336fddcd7"
+  },
+  "checks/legacy-wire-invocation-error.json": {
+    "bytes": 857,
+    "sha256": "18ed0521f10820923315d447ba92092916196d8b38551ceb6816fbb40cb4a904"
+  },
+  "checks/legacy-wire.json": {
+    "bytes": 1904,
+    "sha256": "25ebf99e3e3c4f3763c0e6feab6782ae3365dd4bba03c381ba2f229a56789f00"
+  },
+  "checks/lifecycle.json": {
+    "bytes": 14755,
+    "sha256": "a5405a28953ecb499b43b85e6cdcf25df806f8ff6209cd41758de9c8ef6890fd"
+  },
+  "checks/observability-before.json": {
+    "bytes": 12748,
+    "sha256": "e0e5a5d9f3aa640e65b4049aeeff91bd1b1e7811ad304b123767f4e6cfc035de"
+  },
+  "checks/observability-complete.json": {
+    "bytes": 13238,
+    "sha256": "e19d3ee88aedf081856f07facce6375332a221b9418346e5e2598c0ff91ca5bd"
+  },
+  "checks/observability-final.json": {
+    "bytes": 13076,
+    "sha256": "9804e19f0bd3153952bcc18483af73526c13284bf6d308d13e3041bcbdf50a3d"
+  },
+  "checks/observability-plan.json": {
+    "bytes": 13073,
+    "sha256": "0f15854025d29153720132379c4977dbb0f241ff40af80bbc4d072199266af26"
+  },
+  "checks/observability.json": {
+    "bytes": 12898,
+    "sha256": "aeb4aa2513b4c25d8e63f4ef9f988e751ca7f1cf0e02ac819ba496278f296522"
+  },
+  "checks/openspec-integrated.json": {
+    "bytes": 3606,
+    "sha256": "68c396817a548783c826617666df4a854e91ee92d09ed429185d1647f156d05c"
+  },
+  "checks/openspec-strict.json": {
+    "bytes": 3551,
+    "sha256": "892e16ad5e9c66dfc1553d4db6d73dec26fc6743e5d3e82932708a245fc47bcc"
+  },
+  "checks/phase-c-plan-final.json": {
+    "bytes": 1006,
+    "sha256": "23bdcba547a066ea69ffb933172d617062b5c30ba19d8628fe86f86ca4c6b0c6"
+  },
+  "checks/phase-c-plan.json": {
+    "bytes": 995,
+    "sha256": "aac8dbd14c8c59fdaeaa82a6c1ea4ed14c5356e0578a14e79fb17d48114c48b1"
+  },
+  "checks/preflight-collision-new-pass.json": {
+    "bytes": 897,
+    "sha256": "55538711d81786c59a328653bba18e0f67def14b06db2974ffd9953a367fa045"
+  },
+  "checks/preflight-collision-old-fail.json": {
+    "bytes": 1877,
+    "sha256": "35b75871978317e4fcda04241c6a5c3a0c668d7e22ee5cbf94556fecfb9c1eb3"
+  },
+  "checks/preflight-final.json": {
+    "bytes": 3230,
+    "sha256": "11f906f5405a9507a5c72019239bd5f4a34e19f345cbc4c9e179891209f9fcf6"
+  },
+  "checks/preflight-timeout-new-pass.json": {
+    "bytes": 963,
+    "sha256": "7bec5d9995f389980d5db7e6f233862fd33c5f28821d155e51e37cfd1477845d"
+  },
+  "checks/preflight-timeout-old-fail.json": {
+    "bytes": 4260,
+    "sha256": "1d54fe27d0f0440e8655a1806a5bafea2bcbbc289230feb48c749c14c93a7cfc"
+  },
+  "checks/quick-baseline.json": {
+    "bytes": 13929,
+    "sha256": "7d6ab6bc3ceed25439715291c7ed791e3b97ffb996a071257430bfac76434bf1"
+  },
+  "checks/reader-provenance.json": {
+    "bytes": 5917,
+    "sha256": "0996ce1f51ef28471b94a8426141002d427463866edf3d58178cedbf96802827"
+  },
+  "checks/release.json": {
+    "bytes": 7235,
+    "sha256": "21792330dd63278deb00873900e28df28c8bfe8c03558f704c5a4118388f2fa3"
+  },
+  "checks/source-artifact-checks.json": {
+    "bytes": 676,
+    "sha256": "3371a97fbfcece1f853e9501f23d46b537db61e8bba5c72d8fd49714ed11f7ab"
+  },
+  "checks/static-build.json": {
+    "bytes": 5892,
+    "sha256": "f6a81473c40b4ade575da05aac455521e5b02f5d7693a34d8b5de311a894702c"
+  },
+  "checks/strict-render.json": {
+    "bytes": 694,
+    "sha256": "ff754e2bc42737d62e1862e4aa55d53a268b8e6dc6bf4f8736d593f0ca2c419f"
+  },
+  "checks/submission-focused.json": {
+    "bytes": 951,
+    "sha256": "6f74100798550e781290de24e28d35a54b39bd92dd253ec62ed021ec965c6255"
+  },
+  "checks/wire-mutation.json": {
+    "bytes": 13618,
+    "sha256": "c370b1d5d587a41035d96718ec75532ce1d523dc894e5bc9f391d98af508960c"
+  },
+  "checks/wire-race.json": {
+    "bytes": 11060,
+    "sha256": "9c0c3316f9e43d7cf13b1166ca4968b16fccfaf414f1073ebaf747004c8606ba"
+  },
+  "checks/wire-vet.json": {
+    "bytes": 617,
+    "sha256": "a892fd43e4ccbd560dc2769bff5e70e842145b3b484a67d21519f94fba11ebfa"
+  }
+}

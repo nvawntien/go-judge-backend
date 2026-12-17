@@ -1,4 +1,5 @@
 server:
+  mode: debug
   port: 0  # not used, judge worker is event-driven
   grpc_port: 9093
 

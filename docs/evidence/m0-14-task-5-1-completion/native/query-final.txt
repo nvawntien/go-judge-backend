@@ -1,0 +1,1 @@
+{"service": "submission-service", "actual_rows": 10, "line": "Synthetic fixture verdict", "normalized_stream": true, "timestamp_matches_application": true, "anonymous_query_denied": true, "submission_id_present": true}

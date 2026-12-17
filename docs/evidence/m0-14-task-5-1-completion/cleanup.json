@@ -1,0 +1,9 @@
+{
+  "owned_containers_remaining": [],
+  "owned_networks_remaining": [],
+  "owned_cgroup_scopes_remaining": {},
+  "fixture_parent_loops_remaining": [],
+  "private_fixture_work_removed": true,
+  "private_keys_passwords_and_retained_fixture_images_removed": true,
+  "cached_tool_component_images_retained": "local reproducibility cache only; no running resources"
+}

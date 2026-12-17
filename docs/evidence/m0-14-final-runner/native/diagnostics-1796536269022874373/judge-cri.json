@@ -1,0 +1,35 @@
+{
+  "containers":  [
+    {
+      "id":  "a21c40dbce857396a1adf58db363b22f38f5f7a31c2e658cf67bb6031a54838b",
+      "podSandboxId":  "36fe10e6cdc530612ea29daa6c82ade0bae56b8722b4c46d986d6ef57be6ab9f",
+      "metadata":  {
+        "name":  "judge-worker",
+        "attempt":  4
+      },
+      "image":  {
+        "image":  "sha256:b22110ec32262127b64547075081e35b226a8035af019306d94b0a347df6bce0",
+        "annotations":  {},
+        "userSpecifiedImage":  "offline.invalid/astracode/observability-load@sha256:830dca75cb069f35f27d5cab59b0d8a9a6238c1f7dcd403ffacd2e16efda1c96",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:b22110ec32262127b64547075081e35b226a8035af019306d94b0a347df6bce0",
+      "state":  "CONTAINER_EXITED",
+      "createdAt":  "1796536231646947520",
+      "labels":  {
+        "io.kubernetes.container.name":  "judge-worker",
+        "io.kubernetes.pod.name":  "judge-worker",
+        "io.kubernetes.pod.namespace":  "astracode-judge",
+        "io.kubernetes.pod.uid":  "9f5fa8f9-3431-4373-8c8b-e2f56060df9b"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "eec7c521",
+        "io.kubernetes.container.restartCount":  "4",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "30"
+      },
+      "imageId":  ""
+    }
+  ]
+}

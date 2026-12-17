@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "dedicated_scoped_secret_loader": true,
+  "public_services": false,
+  "grant_issued": false,
+  "roster_installed": true
+}

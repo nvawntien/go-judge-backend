@@ -1,0 +1,16 @@
+{
+  "observed_at_utc": "2026-12-06T11:36:54.010036+00:00",
+  "reservation_start": "2026-12-06T11:07:00Z",
+  "reservation_end": "2026-12-06T11:17:00Z",
+  "lock": "/var/tmp/m014-native-measurement.lock",
+  "available_at_observation": true,
+  "held_by_m014": false,
+  "resource_processes": [],
+  "running_container_names": [
+    "buildx_buildkit_m013-s3-rehearsal0"
+  ],
+  "m014_sensitive_execution_started": false,
+  "m014_sensitive_execution_scheduled": false,
+  "codex2_explicit_release_confirmation_received": false,
+  "disposition": "Continue withholding local resource-sensitive validation; reservation expiry and available lock are not confirmation"
+}

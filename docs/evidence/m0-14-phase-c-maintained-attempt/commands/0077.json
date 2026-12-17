@@ -1,0 +1,38 @@
+{
+  "index": 77,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "exec",
+    "-i",
+    "m014-executable-4433d31fba95-judge-worker",
+    "/fixture",
+    "workload-control",
+    "judge-worker"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "exec",
+    "-i",
+    "m014-executable-4433d31fba95-judge-worker",
+    "/fixture",
+    "workload-control",
+    "judge-worker"
+  ],
+  "timeout_seconds": 10.0,
+  "started_utc": "2026-12-06T14:49:56.787796+00:00",
+  "started_monotonic": 40361.371163452,
+  "phase": "archived-mode-judge-worker",
+  "enclosing_deadline_monotonic": 40394.150795685,
+  "stdin": "{\"Samples\": 3100, \"Burst\": 1, \"FailObservations\": false}",
+  "exit_status": 0,
+  "stdout": "{\"burst\":1,\"failed_observations\":false,\"samples\":3100,\"sequence\":43,\"service\":\"judge-worker\"}\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:57.676107+00:00",
+  "finished_monotonic": 40362.259514581,
+  "timely": true,
+  "original_record_sha256": "724ffaa0496bfe41e14ac372d65c4a2791ac822d51c233a5339feb664af32daa"
+}

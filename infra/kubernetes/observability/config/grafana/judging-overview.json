@@ -1,0 +1,467 @@
+{
+  "uid": "judging-overview",
+  "title": "Judging Overview",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "refresh": "60s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "tags": [
+    "astracode",
+    "m0-14"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "type": "custom",
+        "query": "auth-service,problem-service,submission-service,judge-worker",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Execution attempt throughput",
+      "type": "timeseries",
+      "description": "One overall executor call; retries are separate attempts.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(service)(rate(astra_judge_executions_total{service=~\"$service\"}[5m])) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Execution p95",
+      "type": "timeseries",
+      "description": "Overall execution wall time, not individual testcase RPCs.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by(service,le)(rate(astra_judge_execution_duration_seconds_bucket{service=~\"$service\"}[5m]))) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Execution verdict distribution",
+      "type": "timeseries",
+      "description": "User verdicts are normal business outcomes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(service,verdict)(increase(astra_judge_executions_total{service=~\"$service\"}[$__range])) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Platform processing failures",
+      "type": "timeseries",
+      "description": "Diagnostic boundary counters can overlap across components; do not interpret as unique failed submissions.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(service,component,operation,reason)(rate(astra_platform_failures_total{service=~\"$service\"}[5m])) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Committed verdict throughput",
+      "type": "timeseries",
+      "description": "Current-attempt state transitions after commit; no stale/duplicate/rollback increment.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(service,verdict)(rate(astra_submission_verdicts_persisted_total{service=~\"$service\"}[5m])) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Outbox pending",
+      "type": "timeseries",
+      "description": "Read-only owning database aggregate; unknown on failure or age >=180s.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(astra_outbox_pending{service=~\"$service\"}) and on(service) (astra_observation_success{source=\"outbox\"} == 1) and on(service) (time() - astra_observation_last_success_timestamp_seconds{source=\"outbox\"} < 180) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Oldest pending age",
+      "type": "timeseries",
+      "description": "Measured zero only after successful empty-backlog observation.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(astra_outbox_oldest_pending_age_seconds{service=~\"$service\"}) and on(service) (astra_observation_success{source=\"outbox\"} == 1) and on(service) (time() - astra_observation_last_success_timestamp_seconds{source=\"outbox\"} < 180) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Exhausted pending",
+      "type": "timeseries",
+      "description": "Existing retry threshold >=5, still pending.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(astra_outbox_exhausted{service=~\"$service\"}) and on(service) (astra_observation_success{source=\"outbox\"} == 1) and on(service) (time() - astra_observation_last_success_timestamp_seconds{source=\"outbox\"} < 180) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Committed consumer lag",
+      "type": "timeseries",
+      "description": "Read-only owning group, latest log end minus committed offset; missing offsets are unknown.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(astra_kafka_consumer_lag{service=~\"$service\"}) and on(service) (astra_observation_success{source=\"kafka_lag\"} == 1) and on(service) (time() - astra_observation_last_success_timestamp_seconds{source=\"kafka_lag\"} < 180) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Observation success",
+      "type": "timeseries",
+      "description": "Source failure is zero; missing scrape is unknown.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "astra_observation_success{service=~\"$service\"} and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Age of last successful observation",
+      "type": "timeseries",
+      "description": "Older than 180 seconds is stale; source data panels mask it.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - astra_observation_last_success_timestamp_seconds{service=~\"$service\"} and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 35
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Judge in-flight",
+      "type": "timeseries",
+      "description": "Overall active executor calls.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "astra_judge_in_flight{service=~\"$service\"} and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 35
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    }
+  ]
+}

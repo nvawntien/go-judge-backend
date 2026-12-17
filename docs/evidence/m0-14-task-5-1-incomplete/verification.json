@@ -1,0 +1,54 @@
+{
+  "scope": "incomplete Task 5.1 checkpoint; all successful checks below are bounded offline evidence",
+  "base": "76d83322aebe6cb6312653f9e96ccfcba6cc95a8",
+  "status": "BLOCKED - native rollout and required acceptance missing",
+  "tasks_complete": 5,
+  "total_tasks": 8,
+  "checks": {
+    "make_test": "PASS",
+    "lifecycle_tests": {
+      "passed": 74
+    },
+    "release_tests": {
+      "passed": 40
+    },
+    "native_storage": {
+      "passed": 21
+    },
+    "strict_render": {
+      "passed": true,
+      "resources_per_slot": 175,
+      "images": 17
+    },
+    "alloy_parser": "PASS",
+    "terraform_mock": {
+      "status": "pass",
+      "passed": 11,
+      "failed": 0,
+      "errored": 0,
+      "skipped": 0
+    },
+    "cloud_host_tests": {
+      "passed": 11
+    },
+    "cloud_init_schemas": "PASS - App and Judge",
+    "openspec_all": {
+      "passed": 12,
+      "failed": 0
+    },
+    "diff": "PASS"
+  },
+  "missing": [
+    "final central mapping and required fields/timestamp",
+    "native full security matrix",
+    "authenticated operator dashboards and Explore",
+    "accepted 30-minute resource/query measurement",
+    "hash-bound host installer and upgrade/rollback verification",
+    "protected-main maintenance package",
+    "Task 6.1 scenario matrix and independent review handoff",
+    "Task 6.2 exact operational runbook and separately authorized live evidence"
+  ],
+  "live_operations": false,
+  "canonical_publication": false,
+  "enable_flags_changed": false
+}

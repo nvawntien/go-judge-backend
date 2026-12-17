@@ -1,0 +1,169 @@
+openapi: 3.1.0
+info:
+  title: Learning design studio
+  version: 1.0.0
+  description: Premium learners and staff only. The gateway supplies verified identity. Responses are private and never cached.
+x-contract-change: NON-BREAKING
+security: [{session: []}]
+paths:
+  /api/v1/me/learning/designs:
+    get:
+      operationId: browseDesigns
+      description: Published and own challenges, or private answers. Staff also see pending work. Ascending UUID pages of 20 challenges or 10 answers.
+      parameters:
+        - {in: query, name: view, schema: {type: string, enum: [challenges, answers], default: challenges}}
+        - {in: query, name: after, schema: {$ref: '#/components/schemas/Id'}}
+      responses:
+        '200':
+          description: Shared response envelope with a studio page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, data]
+                properties:
+                  code: {type: integer}
+                  data:
+                    type: object
+                    required: [staff, can_propose, challenges, answers]
+                    properties:
+                      staff: {type: boolean}
+                      can_propose: {type: boolean}
+                      next: {$ref: '#/components/schemas/Id'}
+                      challenges: {type: array, items: {$ref: '#/components/schemas/Challenge'}}
+                      answers: {type: array, items: {$ref: '#/components/schemas/Answer'}}
+        default: {description: Invalid request or access denied}
+    post:
+      operationId: executeDesignCommand
+      description: One final answer per learner and challenge. Replay the same payload and ID. Only independent staff may decide or grade.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, action]
+              properties:
+                id: {$ref: '#/components/schemas/Id'}
+              oneOf:
+                - properties:
+                    action: {const: propose}
+                    brief: {$ref: '#/components/schemas/Brief'}
+                  required: [brief]
+                - properties:
+                    action: {const: approve}
+                    rubric: {$ref: '#/components/schemas/Rubric'}
+                  required: [rubric]
+                - properties:
+                    action: {const: reject}
+                    reason: {type: string, minLength: 5, maxLength: 1000}
+                  required: [reason]
+                - properties:
+                    action: {const: submit}
+                    challenge_id: {$ref: '#/components/schemas/Id'}
+                    drawing: {$ref: '#/components/schemas/Drawing'}
+                  required: [challenge_id, drawing]
+                - properties:
+                    action: {const: grade}
+                    grade: {$ref: '#/components/schemas/Grade'}
+                  required: [grade]
+              unevaluatedProperties: false
+      responses:
+        '200':
+          description: Committed or replayed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, data]
+                properties:
+                  code: {type: integer}
+                  data:
+                    type: object
+                    required: [id]
+                    properties:
+                      id: {$ref: '#/components/schemas/Id'}
+        '409': {description: Conflicting submission or decision}
+        default: {description: Invalid input, unavailable record or access denied}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: access_token}
+  schemas:
+    Id: {type: string, format: uuid, description: Canonical lowercase nonzero UUID}
+    Rubric:
+      type: array
+      minItems: 5
+      maxItems: 5
+      uniqueItems: true
+      items: {type: string, minLength: 3, maxLength: 180}
+    Brief:
+      type: object
+      required: [title, prompt, reference, rubric]
+      additionalProperties: false
+      properties:
+        title: {type: string, minLength: 4, maxLength: 100}
+        prompt: {type: string, minLength: 30, maxLength: 4000}
+        reference: {type: string, minLength: 30, maxLength: 4000}
+        rubric: {$ref: '#/components/schemas/Rubric'}
+    Challenge:
+      type: object
+      required: [id, title, prompt, rubric, status]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        own: {type: boolean}
+        title: {type: string}
+        prompt: {type: string}
+        reference: {type: string, description: Only staff and author}
+        rubric: {$ref: '#/components/schemas/Rubric'}
+        reason: {type: string}
+        status: {enum: [pending, published, rejected]}
+    Answer:
+      type: object
+      required: [id, challenge_id, drawing]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        challenge_id: {$ref: '#/components/schemas/Id'}
+        drawing: {$ref: '#/components/schemas/Drawing'}
+        grade: {$ref: '#/components/schemas/Grade'}
+    Drawing:
+      type: object
+      required: [nodes, edges, explanation]
+      additionalProperties: false
+      properties:
+        nodes:
+          type: array
+          minItems: 2
+          maxItems: 32
+          items:
+            type: object
+            required: [id, label, x, y]
+            additionalProperties: false
+            properties:
+              id: {type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$'}
+              label: {type: string, minLength: 1, maxLength: 40}
+              x: {type: integer, minimum: 0, maximum: 840}
+              y: {type: integer, minimum: 0, maximum: 550}
+        edges:
+          type: array
+          minItems: 1
+          maxItems: 96
+          items:
+            type: object
+            required: [from, to, label]
+            additionalProperties: false
+            properties:
+              from: {type: string}
+              to: {type: string}
+              label: {type: string, maxLength: 48}
+        explanation: {type: string, minLength: 20, maxLength: 6000}
+    Grade:
+      type: object
+      additionalProperties: false
+      required: [scores, feedback]
+      properties:
+        scores:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items: {type: integer, minimum: 0, maximum: 20}
+        feedback: {type: string, minLength: 10, maxLength: 2000}

@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+- target:
+    kind: Deployment
+    name: (problem|submission)-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: PREMIUM_PRACTICE_ENABLED
+        value: "true"
+- target:
+    kind: PodTemplate
+    name: approved-(problem|submission)-service
+    namespace: astracode-app
+  patch: |
+    - op: add
+      path: /template/spec/containers/0/env/-
+      value:
+        name: PREMIUM_PRACTICE_ENABLED
+        value: "true"

@@ -2,101 +2,138 @@ package middleware
 
 import (
 	"errors"
-	"go-judge-system/pkg/response"
-	"runtime/debug"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
+	"go-judge-system/pkg/response"
 	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
 )
 
-func UnifiedLogger(logger *zap.Logger) gin.HandlerFunc {
-	sugar := logger.WithOptions(zap.WithCaller(false)).Sugar()
-
+func UnifiedLogger(base *zap.Logger, registries ...*metrics.Registry) gin.HandlerFunc {
+	var registry *metrics.Registry
+	if len(registries) > 0 {
+		registry = registries[0]
+	}
 	return func(c *gin.Context) {
-		start := time.Now()
-		path := c.Request.URL.Path
-		method := c.Request.Method
-
+		started := time.Now()
+		request := registry.BeginHTTP()
+		defer request.Balance()
+		response.OnStreamEstablished(c, request.EstablishStream)
 		c.Next()
-
-		if path == "/health" {
-			return
-		}
-
 		status := c.Writer.Status()
-		latency := time.Since(start)
-
-		userTag := ""
-		if userID := c.GetHeader("X-User-ID"); userID != "" {
-			userTag = "[User:" + userID + "] "
-		}
-
-		coloredMethod := colorMethod(method)
-
-		if len(c.Errors) > 0 {
-			err := c.Errors[0].Err
-			var appErr *response.AppError
-
-			if errors.As(err, &appErr) {
-				if status >= 500 {
-					sugar.Errorf("%s %-25s | %3d | %s\n    ↳ ROOT:   %v\n    ↳ ORIGIN: %s",
-						coloredMethod, path, status, userTag, appErr.Err, appErr.Stack)
-				} else {
-					sugar.Warnf("%s %-25s | %3d | %s\n    ↳ CAUSE:   %v",
-						coloredMethod, path, status, userTag, appErr.Message)
-				}
-			} else {
-				if status >= 500 {
-					sugar.Errorf("%s %-25s | %3d | %s\n    ↳ UNHANDLED: %v",
-						coloredMethod, path, status, userTag, err)
-				} else {
-					sugar.Warnf("%s %-25s | %3d | %s\n    ↳ UNHANDLED: %v",
-						coloredMethod, path, status, userTag, err)
-				}
+		// Gin writes its default 404/405 body after middleware returns. Complete
+		// that same fallback here so the record observes actual bytes written.
+		if c.FullPath() == "" && !c.Writer.Written() {
+			switch status {
+			case 404:
+				c.Writer.Header()["Content-Type"] = []string{gin.MIMEPlain}
+				_, _ = c.Writer.WriteString("404 page not found")
+			case 405:
+				c.Writer.Header()["Content-Type"] = []string{gin.MIMEPlain}
+				_, _ = c.Writer.WriteString("405 method not allowed")
 			}
+		}
+		metadata := response.Metadata(c)
+		metricOutcome, _, _ := classifyCompletion(c, status, metadata)
+		streamOutcome := metadata.StreamOutcome
+		if metadata.Panicked {
+			streamOutcome = "panic"
+		}
+		request.Finish(c.FullPath(), c.Request.Method, status, metricOutcome, streamOutcome, time.Since(started))
+		if c.FullPath() == "/health" && status < 400 && !metadata.Panicked {
 			return
 		}
-
-		sugar.Infof("%s %-25s | %3d | %s%v", coloredMethod, path, status, userTag, latency)
+		route := c.FullPath()
+		if route == "" {
+			route = "unmatched"
+		}
+		outcome, level, errorType := classifyCompletion(c, status, metadata)
+		event, message := "http.request.completed", "HTTP request completed"
+		if metadata.Stream {
+			event, message = "sse.connection.closed", "Stream connection closed"
+			outcome = metadata.StreamOutcome
+			if outcome == "" {
+				outcome = "shutdown"
+			}
+			if outcome == "write_failed" {
+				level, errorType = zap.WarnLevel, "stream_write"
+			}
+			if metadata.Panicked {
+				outcome = "panic"
+			}
+		}
+		size := c.Writer.Size()
+		if size < 0 {
+			size = 0
+		}
+		fields := []zap.Field{
+			zap.String("event", event), zap.String("http_method", boundedMethod(c.Request.Method)),
+			zap.String("http_route", route), zap.Int("http_status", status),
+			zap.Float64("duration_ms", float64(time.Since(started))/float64(time.Millisecond)),
+			zap.Int("response_bytes", size), zap.String("outcome", outcome),
+		}
+		if metadata.AppCode != 0 {
+			fields = append(fields, zap.Int("app_code", metadata.AppCode))
+		}
+		if errorType != "" {
+			fields = append(fields, zap.String("error_type", errorType))
+		}
+		if metadata.Panicked {
+			fields = append(fields, zap.String("error_code", "panic"))
+		} else if metadata.AppCode != 0 && outcome != "success" {
+			fields = append(fields, zap.String("error_code", strconv.Itoa(metadata.AppCode)))
+		}
+		logger.FromContext(c.Request.Context(), base).Log(level, message, fields...)
 	}
 }
 
-func Recovery(logger *zap.Logger) gin.HandlerFunc {
+func classifyCompletion(c *gin.Context, status int, metadata *response.ResponseMetadata) (string, zapcore.Level, string) {
+	if metadata.Panicked {
+		return "panic", zap.ErrorLevel, "panic"
+	}
+	// Raw errors are classified by type only. Their values never enter logs.
+	for _, ginError := range c.Errors {
+		var appError *response.AppError
+		if !errors.As(ginError.Err, &appError) {
+			return "platform_failure", zap.ErrorLevel, "unclassified"
+		}
+	}
+	if metadata.AppCode >= 50000 || status >= 500 {
+		return "platform_failure", zap.ErrorLevel, "application"
+	}
+	if status == 429 {
+		return "throttled", zap.WarnLevel, "rate_limit"
+	}
+	if status >= 400 {
+		return "rejected", zap.InfoLevel, "client"
+	}
+	return "success", zap.InfoLevel, ""
+}
+
+func boundedMethod(value string) string {
+	switch value {
+	case "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "CONNECT", "TRACE":
+		return value
+	default:
+		return "unknown"
+	}
+}
+
+func Recovery(_ *zap.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		defer func() {
-			if r := recover(); r != nil {
-				logger.Error("panic recovered",
-					zap.Any("error", r),
-					zap.String("path", c.Request.URL.Path),
-					zap.String("stack", string(debug.Stack())),
-				)
-				response.Error(c, response.CodeInternalServer, "internal server error")
+			if value := recover(); value != nil {
+				response.Metadata(c).Panicked = true
+				if !c.Writer.Written() {
+					response.Error(c, response.CodeInternalServer, "internal server error")
+				}
 				c.Abort()
 			}
 		}()
 		c.Next()
-	}
-}
-
-func colorMethod(method string) string {
-	padded := method
-	for len(padded) < 6 {
-		padded += " "
-	}
-
-	switch method {
-	case "GET":
-		return "\033[34m" + padded + "\033[0m"
-	case "POST":
-		return "\033[32m" + padded + "\033[0m"
-	case "PUT":
-		return "\033[33m" + padded + "\033[0m"
-	case "DELETE":
-		return "\033[31m" + padded + "\033[0m" 
-	case "PATCH":
-		return "\033[36m" + padded + "\033[0m" 
-	default:
-		return padded 
 	}
 }

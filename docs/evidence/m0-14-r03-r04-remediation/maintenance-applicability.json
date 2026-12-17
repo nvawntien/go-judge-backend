@@ -1,0 +1,8 @@
+{
+  "protected_main": "b58ebf414dcf399957d6abd69062488ea418393b",
+  "patch_sha256": "9a437f4cf5a945dcf932bae63ecb67cfcb18120591ccdad2378d27161889d108",
+  "check": "git apply --cached --check with separate temporary main index",
+  "result": "PASS",
+  "main_worktree_mutated": false,
+  "tests": "not rerun; pending coordinated Phase B"
+}

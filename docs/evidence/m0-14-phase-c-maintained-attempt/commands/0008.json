@@ -1,0 +1,31 @@
+{
+  "index": 8,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "inspect",
+    "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "inspect",
+    "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:49:34.702840+00:00",
+  "started_monotonic": 40339.286207406,
+  "phase": "pre-execution-prerequisites",
+  "enclosing_deadline_monotonic": 40353.872207369,
+  "exit_status": 0,
+  "stdout": "[{\"Id\": \"sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06\", \"RepoTags\": [\"prom/prometheus:v3.16.0\"], \"RepoDigests\": [\"prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06\"], \"Comment\": \"buildkit.dockerfile.v0\", \"Created\": \"2026-11-05T15:43:10.325824601Z\", \"Author\": \"The Prometheus Authors <prometheus-developers@googlegroups.com>\", \"Config\": {\"User\": \"nobody\", \"ExposedPorts\": {\"9090/tcp\": {}}, \"Env\": [\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"], \"Entrypoint\": [\"/bin/prometheus\"], \"Cmd\": [\"--config.file=/etc/prometheus/prometheus.yml\", \"--storage.tsdb.path=/prometheus\"], \"Volumes\": {\"/prometheus\": {}}, \"WorkingDir\": \"/prometheus\", \"Labels\": {\"io.prometheus.image.variant\": \"busybox\", \"maintainer\": \"[public maintainer metadata omitted]\", \"org.opencontainers.image.authors\": \"[public maintainer metadata omitted]\", \"org.opencontainers.image.description\": \"The Prometheus monitoring system and time series database\", \"org.opencontainers.image.documentation\": \"https://prometheus.io/docs\", \"org.opencontainers.image.licenses\": \"Apache License 2.0\", \"org.opencontainers.image.source\": \"https://github.com/prometheus/prometheus\", \"org.opencontainers.image.title\": \"Prometheus\", \"org.opencontainers.image.url\": \"https://github.com/prometheus/prometheus\", \"org.opencontainers.image.vendor\": \"Prometheus\"}, \"ArgsEscaped\": true}, \"Architecture\": \"amd64\", \"Os\": \"linux\", \"Size\": 116090172, \"RootFS\": {\"Type\": \"layers\", \"Layers\": [\"sha256:aa34e3131bf0650960e1ec314a32f7295b019a881db18dda84d319e96c3d68df\", \"sha256:58edf90fd8b3580d1bdfb1819eb4baef9e6479a78a9fdf23bf53d634f8d0d866\", \"sha256:48804710e3403fd374593543467d1a1563381ac448049111c3c36392530a9126\", \"sha256:f4f1ddcda2500e563adb5346175a4dc1fca5bee979d101e5289361b720615137\", \"sha256:9132bf4d95337ae7e3c31b57e3eed4108aac1ece21b7c3b26ce0b0fe1a70ae58\", \"sha256:9e825231a4e5bfdee599a1a68a3369467897b36b38d1d67070e72a8c4fb80aec\", \"sha256:487790aedeae30cca6edc1f6382741cbd732645dc93a995426044f8200c09166\", \"sha256:9030730bba4670614a18c96b596581b7476ee8f3d41ab46154dbccdfa06215b6\", \"sha256:48d396b611a4c4fa4567db9e662bc30f72e49b49805d9e5557c17ae13dff6e2c\"]}, \"Metadata\": {\"LastTagTime\": \"2026-12-04T03:10:13.373060361Z\"}, \"Descriptor\": {\"mediaType\": \"application/vnd.oci.image.index.v1+json\", \"digest\": \"sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06\", \"size\": 4648}, \"Identity\": {\"Pull\": [{\"Repository\": \"docker.io/prom/prometheus\"}]}}]",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:34.779665+00:00",
+  "finished_monotonic": 40339.363056077,
+  "timely": true,
+  "original_record_sha256": "1bc6aedd6bc7e5d5dfeb8b78acd80dd4e7969c9a03a09f1e37f482cad08ecada"
+}

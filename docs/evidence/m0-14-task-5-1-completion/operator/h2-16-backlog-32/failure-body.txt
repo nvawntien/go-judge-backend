@@ -1,0 +1,46 @@
+Skip to main content
+Grafana
+
+Bookmarks
+
+Starred
+
+Dashboards
+
+Explore
+
+Alerting
+
+Administration
+
+Dashboards
+Operations
+System Overview
+Search...
+ctrl+k
+Last 5 minutes
+UTC
+Refresh
+Make editable
+service
+All
+Application private probe
+Unknown
+Scrape health
+Unknown
+HTTP traffic
+Unknown
+HTTP p95
+Unknown
+RPC traffic
+Unknown
+RPC p95
+Unknown
+HTTP platform failure rate
+Unknown
+HTTP in-flight
+Unknown
+RPC in-flight
+SSE connections
+Process CPU
+Process resident memory

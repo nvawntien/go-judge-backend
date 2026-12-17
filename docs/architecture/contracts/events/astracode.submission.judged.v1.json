@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astracode:event:astracode.submission.judged.v1",
+  "title": "astracode.submission.judged.v1",
+  "description": "The current attempt's final verdict committed.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "submission_id",
+    "problem_id",
+    "attempt_id",
+    "submitted_at",
+    "verdict",
+    "attempt_revision",
+    "completed_at",
+    "track"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "submission_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "problem_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "attempt_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Identity of the current attempt whose terminal verdict was committed."
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "Original submission time, preserved across rejudges."
+    },
+    "contest_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "accepted",
+        "wrong_answer",
+        "time_limit_exceeded",
+        "memory_limit_exceeded",
+        "output_limit_exceeded",
+        "runtime_error",
+        "compilation_error",
+        "system_error"
+      ],
+      "description": "The existing Submission terminal verdict in lower_snake_case."
+    },
+    "attempt_revision": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$",
+      "description": "Positive signed-int64 decimal revision; compare numerically, never lexically."
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "track": {
+      "enum": [
+        "dsa",
+        "beyond-leetcode"
+      ]
+    },
+    "admitted_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    }
+  },
+  "additionalProperties": true,
+  "dependentRequired": {
+    "contest_id": [
+      "admitted_at"
+    ],
+    "admitted_at": [
+      "contest_id"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "contest_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "track": {
+            "const": "dsa"
+          }
+        }
+      }
+    }
+  ]
+}

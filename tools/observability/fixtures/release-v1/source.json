@@ -1,0 +1,12 @@
+{
+  "files": {
+    "policy.py": {
+      "source": "b58ebf414dcf399957d6abd69062488ea418393b",
+      "sha256": "ce5a5d7c3c8f60652784417708dfdf38c9a4d9e8c51d016b92d9bbd39a7730ad"
+    },
+    "release_catalog.py": {
+      "source": "8c377b0492ccf9b50d42ae322aea54d886661eaa",
+      "sha256": "dc64e552adee45fceb40646b2357ed3bd73b22a423320e279b906921db5ab5f2"
+    }
+  }
+}

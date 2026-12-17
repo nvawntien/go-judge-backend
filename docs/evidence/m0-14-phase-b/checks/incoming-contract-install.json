@@ -1,0 +1,18 @@
+{
+  "name": "incoming-contract-install",
+  "command": [
+    "npm",
+    "ci",
+    "--ignore-scripts"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system/docs/architecture/contracts/events/checks",
+  "source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+  "started_at_utc": "2026-12-06T12:28:00.985982+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 0,
+  "elapsed_seconds": 0.599130814000091,
+  "finished_at_utc": "2026-12-06T12:28:01.583033+00:00",
+  "log": "incoming-contract-install.log",
+  "raw_output_sha256": "4a3deb5f4e5ceefa6e0b076482392d00cb52b95f823e37357983ee0c9131f3b9",
+  "output_utf8": "\nadded 6 packages, and audited 7 packages in 528ms\n\n2 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n"
+}

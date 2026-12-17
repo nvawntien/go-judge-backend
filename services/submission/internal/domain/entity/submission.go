@@ -1,6 +1,10 @@
 package entity
 
-import "time"
+import (
+	"time"
+
+	"go-judge-system/pkg/contenttrack"
+)
 
 type Language string
 
@@ -73,6 +77,7 @@ func IsTerminalStatus(status Status) bool {
 }
 
 type Submission struct {
+	PracticeTrack    *contenttrack.Track `json:"-"`
 	ID               int64
 	ProblemID        int64
 	ProblemName      string

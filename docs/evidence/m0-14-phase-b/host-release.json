@@ -1,0 +1,18 @@
+{
+  "confirmed_m113_evidence": "f0d191aeb74f118ba9f61dafdff358164c10d306",
+  "m113_cleanup_verified_utc": "2026-12-06T11:11:00.389343Z",
+  "m014_lock_acquired_utc": "2026-12-06T12:12:13.080891Z",
+  "m014_lock_owner_pid": 1297102,
+  "released": true,
+  "independent_lock_reacquired_and_released": true,
+  "verified_at_utc": "2026-12-06T12:30:44.427876+00:00",
+  "owned_containers_remaining": [],
+  "containers_created_in_phase_b": 0,
+  "networks_created_in_phase_b": 0,
+  "volumes_created_in_phase_b": 0,
+  "loop_devices_created_in_phase_b": 0,
+  "phase_c_executed": false,
+  "native_executed": false,
+  "unrelated_containers_total": 31,
+  "unrelated_running_containers": 1
+}

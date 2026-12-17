@@ -1,0 +1,85 @@
+{
+  "indexes": {
+    "index.json": {
+      "schemaVersion": 2,
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "manifests": [
+        {
+          "mediaType": "application/vnd.oci.image.index.v1+json",
+          "digest": "sha256:f185eb4d09529ca8ead19298784d86b747cb7dc9ce69716c2364ebbeaf51b522",
+          "size": 855,
+          "annotations": {
+            "io.containerd.image.name": "offline.invalid/astracode/observability-load:fixture",
+            "org.opencontainers.image.ref.name": "fixture"
+          }
+        }
+      ]
+    },
+    "manifest.json": [
+      {
+        "Config": "blobs/sha256/6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+        "RepoTags": [
+          "offline.invalid/astracode/observability-load:fixture"
+        ],
+        "Layers": [
+          "blobs/sha256/034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4"
+        ]
+      }
+    ],
+    "oci-layout": {
+      "imageLayoutVersion": "1.0.0"
+    }
+  },
+  "blob_inventory": [
+    {
+      "path": "blobs/sha256/034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4",
+      "bytes": 7683935,
+      "sha256": "034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4",
+      "computed_sha256": "034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4"
+    },
+    {
+      "path": "blobs/sha256/3c667da516881aaed5df4b3b620ec47e81e922728f81ec2cab49f81fa799e205",
+      "bytes": 836,
+      "sha256": "3c667da516881aaed5df4b3b620ec47e81e922728f81ec2cab49f81fa799e205",
+      "computed_sha256": "3c667da516881aaed5df4b3b620ec47e81e922728f81ec2cab49f81fa799e205"
+    },
+    {
+      "path": "blobs/sha256/44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "computed_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "path": "blobs/sha256/6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+      "bytes": 624,
+      "sha256": "6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+      "computed_sha256": "6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759"
+    },
+    {
+      "path": "blobs/sha256/b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+      "bytes": 480,
+      "sha256": "b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+      "computed_sha256": "b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987"
+    },
+    {
+      "path": "blobs/sha256/d4aa8e19321a38bcb742ae360e92acd6c02fb00e1226391d64c18d5bc1311cc2",
+      "bytes": 1102,
+      "sha256": "d4aa8e19321a38bcb742ae360e92acd6c02fb00e1226391d64c18d5bc1311cc2",
+      "computed_sha256": "d4aa8e19321a38bcb742ae360e92acd6c02fb00e1226391d64c18d5bc1311cc2"
+    },
+    {
+      "path": "blobs/sha256/f185eb4d09529ca8ead19298784d86b747cb7dc9ce69716c2364ebbeaf51b522",
+      "bytes": 855,
+      "sha256": "f185eb4d09529ca8ead19298784d86b747cb7dc9ce69716c2364ebbeaf51b522",
+      "computed_sha256": "f185eb4d09529ca8ead19298784d86b747cb7dc9ce69716c2364ebbeaf51b522"
+    }
+  ],
+  "raw_archive_retained": "/var/tmp/m014-phase-c-947b16a29c84/load-fixture.tar",
+  "binary_retained": "/var/tmp/m014-phase-c-947b16a29c84/load-fixture",
+  "archive_loaded": false,
+  "executable_modes_executed": false,
+  "blob_verification": {
+    "scope": "read-only retained archive bytes after cleanup; no load or executable invocation",
+    "verified_utc": "2026-12-06T13:11:36.081204+00:00"
+  }
+}

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	pkgjudge "go-judge-system/pkg/judge"
+	"go-judge-system/pkg/requestctx"
 	"go-judge-system/workers/judge/internal/application/port/outbound"
 	workerdomain "go-judge-system/workers/judge/internal/domain"
 
@@ -81,7 +82,9 @@ func TestProcessJudgeJobUsesOfficialLoaderSharedExecutorAndSanitizesResult(t *te
 	useCase := NewProcessJudgeJobUseCase(
 		executor,
 		publisher,
-		&fakeMetadataReader{metadata: outbound.ProblemTestCaseMetadata{ProblemID: 42, TestCount: 1, Version: 1}},
+		&fakeMetadataReader{metadata: outbound.ProblemTestCaseMetadata{
+			ProblemID: 42, TestCount: 1, Version: 1, TimeLimitMS: 1_000, MemoryLimitKB: 524_288,
+		}},
 		&fakeOfficialLoader{testCases: []outbound.ExecutionTestCase{{Index: 1, Stdin: input, ExpectedOutput: &expected}}},
 		zap.NewNop(),
 	)
@@ -102,11 +105,42 @@ func TestProcessJudgeJobUsesOfficialLoaderSharedExecutorAndSanitizesResult(t *te
 	if !executor.req.StopOnFirstFailure {
 		t.Fatal("StopOnFirstFailure = false, want true for submission")
 	}
+	wantLimits := outbound.ExecutionLimits{TimeLimitMS: 1_000, MemoryLimitKB: 524_288}
+	if executor.req.Limits != wantLimits {
+		t.Errorf("execution limits = %+v, want %+v", executor.req.Limits, wantLimits)
+	}
 	if executor.req.TestcaseDataset == nil || executor.req.TestcaseDataset.ProblemID != 42 || executor.req.TestcaseDataset.Version != 1 || executor.req.TestcaseDataset.DatasetChecksum != "checksum-test" {
 		t.Fatalf("testcase dataset identity = %#v, want authoritative loader provenance", executor.req.TestcaseDataset)
 	}
 	if publisher.result.TestCases[0].Input != nil || publisher.result.TestCases[0].ExpectedOutput != nil {
 		t.Fatalf("hidden testcase data leaked in result: %#v", publisher.result.TestCases[0])
+	}
+}
+
+func TestProcessJudgeJobDoesNotExecuteWithoutOfficialLimits(t *testing.T) {
+	t.Parallel()
+
+	executor := &fakeExecutor{result: &outbound.ExecutionResult{Status: "ACCEPTED"}}
+	publisher := &fakeResultPublisher{}
+	useCase := NewProcessJudgeJobUseCase(
+		executor,
+		publisher,
+		&fakeMetadataReader{metadata: outbound.ProblemTestCaseMetadata{ProblemID: 42, TestCount: 1, Version: 1}},
+		&fakeOfficialLoader{testCases: []outbound.ExecutionTestCase{{Index: 1}}},
+		zap.NewNop(),
+	)
+
+	err := useCase.Execute(context.Background(), &pkgjudge.JobMessage{
+		SubmissionID: 99, ProblemID: 42, AttemptID: "attempt-a", Language: "CPP",
+	})
+	if err == nil || workerdomain.IsNonRetryable(err) {
+		t.Errorf("Execute() error = %v, want retryable missing-limit error", err)
+	}
+	if len(executor.req.TestCases) != 0 {
+		t.Error("executor was called without official limits")
+	}
+	if publisher.result != nil {
+		t.Errorf("published %s without official limits", publisher.result.Status)
 	}
 }
 
@@ -180,7 +214,9 @@ func TestProcessJudgeJobPublishesUserCodeVerdictsWithoutSystemError(t *testing.T
 			useCase := NewProcessJudgeJobUseCase(
 				&fakeExecutor{result: tt.result},
 				publisher,
-				&fakeMetadataReader{metadata: outbound.ProblemTestCaseMetadata{ProblemID: 42, TestCount: 1, Version: 1}},
+				&fakeMetadataReader{metadata: outbound.ProblemTestCaseMetadata{
+					ProblemID: 42, TestCount: 1, Version: 1, TimeLimitMS: 2_000, MemoryLimitKB: 262_144,
+				}},
 				&fakeOfficialLoader{testCases: []outbound.ExecutionTestCase{{Index: 1, Stdin: "1\n"}}},
 				zap.NewNop(),
 			)
@@ -238,4 +274,52 @@ func sameStringPtr(a, b *string) bool {
 		return a == b
 	}
 	return *a == *b
+}
+
+type diagnosticResultPublisher struct {
+	id, source string
+	result     *outbound.ExecutionResult
+}
+
+func (p *diagnosticResultPublisher) PublishResult(ctx context.Context, _ int64, _ string, result *outbound.ExecutionResult) error {
+	p.id, p.source = requestctx.Correlation(ctx)
+	p.result = result
+	return nil
+}
+func TestFailureResultRetainsHistoricalCorrelation(t *testing.T) {
+	const attempt = "22345678-1234-4234-8234-123456789abc"
+	publisher := &diagnosticResultPublisher{}
+	uc := NewProcessJudgeJobUseCase(&fakeExecutor{}, publisher, &fakeMetadataReader{err: workerdomain.MarkNonRetryable(errors.New("SHORT_DEPENDENCY_SENTINEL"))}, &fakeOfficialLoader{}, zap.NewNop())
+	if err := uc.Execute(context.Background(), &pkgjudge.JobMessage{SubmissionID: 1, AttemptID: attempt}); err != nil {
+		t.Fatal(err)
+	}
+	if publisher.id != attempt || publisher.source != "legacy_attempt" || publisher.result.Status != "SYSTEM_ERROR" {
+		t.Fatal("failure result lost durable diagnostics")
+	}
+}
+
+func TestQueueDriverStaysInsideExecutor(t *testing.T) {
+	secret := "private driver text"
+	for _, mode := range []string{pkgjudge.QueueCPP, "unknown"} {
+		publisher := &fakeResultPublisher{}
+		executor := &fakeExecutor{result: &outbound.ExecutionResult{Status: "COMPILATION_ERROR", CompileOutput: &secret, ErrorMessage: &secret, Diagnostics: []outbound.CodeDiagnostic{{Message: secret}}, TestCases: []outbound.TestCaseResult{{Stderr: &secret, ActualOutput: &secret}}}}
+		uc := NewProcessJudgeJobUseCase(executor, publisher, &fakeMetadataReader{metadata: outbound.ProblemTestCaseMetadata{JudgeMode: mode, ProblemID: 42, TestCount: 1, Version: 1, TimeLimitMS: 1000, MemoryLimitKB: 65536}}, &fakeOfficialLoader{testCases: []outbound.ExecutionTestCase{{Index: 1}}}, zap.NewNop())
+		msg := &pkgjudge.JobMessage{SubmissionID: 99, ProblemID: 42, AttemptID: "attempt", Language: "CPP", SourceCode: "void queue_push(int) {}"}
+		if err := uc.Execute(context.Background(), msg); err != nil {
+			t.Fatal(err)
+		}
+		if publisher.attemptID != msg.AttemptID || publisher.submissionID != 99 {
+			t.Fatal("lost correlation")
+		}
+		r := publisher.result
+		if mode == "unknown" {
+			if executor.req.SourceCode != "" || r.Status != "SYSTEM_ERROR" {
+				t.Fatal("unknown mode executed")
+			}
+			continue
+		}
+		if len(executor.req.SourceCode) <= len(msg.SourceCode) || executor.req.Limits.MemoryLimitKB != 65536 || r.CompileOutput == nil || *r.CompileOutput == secret || r.ErrorMessage != nil || len(r.Diagnostics) != 0 || r.TestCases[0].Stderr != nil || r.TestCases[0].ActualOutput != nil {
+			t.Fatal("driver or privacy mismatch")
+		}
+	}
 }

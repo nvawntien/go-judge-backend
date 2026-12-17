@@ -1,0 +1,82 @@
+{
+  "status": "FAILED",
+  "commands": [
+    {
+      "command": [
+        "uname",
+        "-r"
+      ],
+      "started_utc": "2026-12-07T14:07:42.002402+00:00",
+      "exit_status": 0,
+      "stdout": "7.2.3-arch1-3\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "modinfo",
+        "-F",
+        "filename",
+        "loop"
+      ],
+      "started_utc": "2026-12-07T14:07:42.003630+00:00",
+      "exit_status": 0,
+      "stdout": "/lib/modules/7.2.3-arch1-3/kernel/drivers/block/loop.ko.zst\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "modinfo",
+        "-F",
+        "vermagic",
+        "loop"
+      ],
+      "started_utc": "2026-12-07T14:07:42.008098+00:00",
+      "exit_status": 0,
+      "stdout": "7.2.3-arch1-3 SMP preempt mod_unload \n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "modinfo",
+        "-F",
+        "name",
+        "loop"
+      ],
+      "started_utc": "2026-12-07T14:07:42.010758+00:00",
+      "exit_status": 0,
+      "stdout": "loop\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "pacman",
+        "-Qo",
+        "/usr/lib/modules/7.2.3-arch1-3/kernel/drivers/block/loop.ko.zst"
+      ],
+      "started_utc": "2026-12-07T14:07:42.013092+00:00",
+      "exit_status": 0,
+      "stdout": "/usr/lib/modules/7.2.3-arch1-3/kernel/drivers/block/loop.ko.zst is owned by linux 7.2.3.arch1-3\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "modprobe",
+        "loop"
+      ],
+      "started_utc": "2026-12-07T14:07:42.351815+00:00",
+      "exit_status": 1,
+      "stdout": "",
+      "stderr": "sudo: a password is required\n"
+    }
+  ],
+  "kernel": "7.2.3-arch1-3",
+  "module": "/usr/lib/modules/7.2.3-arch1-3/kernel/drivers/block/loop.ko.zst",
+  "vermagic": "7.2.3-arch1-3 SMP preempt mod_unload",
+  "package_owner": "/usr/lib/modules/7.2.3-arch1-3/kernel/drivers/block/loop.ko.zst is owned by linux 7.2.3.arch1-3",
+  "module_sha256": "1bfeb96ff500cb03d3a9deb3f47616a0e59c833f1aa3887557ca1e8cab6b5c99",
+  "initially_loaded": false,
+  "error": "AssertionError: (['sudo', '-n', 'modprobe', 'loop'], 1, 'sudo: a password is required\\n')",
+  "verified_utc": "2026-12-07T14:07:42.373640+00:00"
+}

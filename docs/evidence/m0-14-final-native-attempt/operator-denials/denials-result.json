@@ -1,0 +1,115 @@
+{
+  "scope": "integrated production configuration; real TLS, ingress, source policy, journal/RPC/lease; synthetic credentials and prior core record",
+  "checks": {
+    "no_certificate_denied": "PASS",
+    "tester_ca_denied": "PASS",
+    "smoke_ca_denied": "PASS",
+    "ordinary_tester_grant_does_not_admit_operator": "PASS",
+    "grafana_login_separate_from_operator_admission": "PASS",
+    "forged_identity_and_request_metadata_do_not_bypass_grafana": "PASS",
+    "actual_regenerated_metadata_at_authorizer": "PASS",
+    "upgrade_denied__api_live_ws": "PASS",
+    "upgrade_denied__api_ds_query": "PASS",
+    "wrong_http_host_denied": "PASS",
+    "wrong_sni_host_denied": "PASS",
+    "unrostered_leaf_cannot_forge_verified_certificate": "PASS",
+    "duplicate_case_variant_browser_headers_stripped": "PASS",
+    "unrostered_duplicate_case_variant_spoof_denied": "PASS",
+    "browser_bad_evidence_stripped_0": "PASS",
+    "browser_bad_evidence_stripped_4": "PASS",
+    "browser_bad_evidence_stripped_2145": "PASS",
+    "browser_bad_evidence_stripped_16385": "PASS",
+    "actual_tls_four_entry_chain_leaf_identity": "PASS",
+    "actual_tls_rostered_nonleaf_never_identity": "PASS",
+    "unauthorized_source_with_valid_mtls_denied": "PASS",
+    "stale_release_closes_authorization": "PASS",
+    "request_body_remains_bounded_1mib": "PASS",
+    "authority_outage_fails_closed": "PASS",
+    "actual_native_app_epoch_change_closes_authorization": "PASS",
+    "actual_native_judge_epoch_change_closes_authorization": "PASS",
+    "closing_window_denies_operator": "PASS"
+  },
+  "revoke_seconds": 1.656506988001638,
+  "regenerated_metadata": {
+    "kind": "authorization",
+    "utc": "2026-12-06T10:29:05.201797+00:00",
+    "monotonic": 24709.785177896,
+    "accepted": true,
+    "peer": "10.42.0.13",
+    "scope": true,
+    "peer_matches": true,
+    "certificate_parsed": true,
+    "certificate_matches": true,
+    "host": "grafana.testing.invalid",
+    "proto": "https",
+    "method": "GET",
+    "uri": "/api/user?fixture_metadata=1",
+    "client": "172.26.0.1"
+  },
+  "release_change_seconds": 0.7276016469986644,
+  "authority_outage_denial_seconds": 2.858806372001709,
+  "app_epoch_observation": {
+    "status": {
+      "phase": "draining",
+      "generation": "3a5921e1-7860-46cd-8e3d-61c3dd85ec1a",
+      "submission_uid": null,
+      "in_flight": null,
+      "epochs": {
+        "app": "synthetic-app-epoch",
+        "judge": "synthetic-judge-epoch"
+      },
+      "window_boots": {}
+    },
+    "observed_at": "2026-12-06T10:29:11.457993+00:00",
+    "observed_epochs": {
+      "app": "synthetic-app-epoch-changed",
+      "judge": "synthetic-judge-epoch"
+    },
+    "reported_at": {
+      "app": 1796552950.9220328,
+      "judge": 1796552951.387338
+    },
+    "monotonic": 24716.060610219,
+    "utc": 1796552951.4772425
+  },
+  "app_epoch_mutation": {
+    "actual": "synthetic-app-epoch-changed",
+    "observation_received_monotonic": 24716.071955539,
+    "authorization_cache_bound_seconds": 2,
+    "http_observation_bound_seconds": 3
+  },
+  "app_epoch_denial_seconds": 0.8947260899985849,
+  "judge_epoch_observation": {
+    "status": {
+      "phase": "draining",
+      "generation": "3a5921e1-7860-46cd-8e3d-61c3dd85ec1a",
+      "submission_uid": null,
+      "in_flight": null,
+      "epochs": {
+        "app": "synthetic-app-epoch",
+        "judge": "synthetic-judge-epoch"
+      },
+      "window_boots": {}
+    },
+    "observed_at": "2026-12-06T10:29:15.540196+00:00",
+    "observed_epochs": {
+      "app": "synthetic-app-epoch",
+      "judge": "synthetic-judge-epoch-changed"
+    },
+    "reported_at": {
+      "app": 1796552954.9406543,
+      "judge": 1796552955.4020948
+    },
+    "monotonic": 24720.139543816,
+    "utc": 1796552955.556176
+  },
+  "judge_epoch_mutation": {
+    "actual": "synthetic-judge-epoch-changed",
+    "observation_received_monotonic": 24720.15419212,
+    "authorization_cache_bound_seconds": 2,
+    "http_observation_bound_seconds": 3
+  },
+  "judge_epoch_denial_seconds": 0.5755295369999658,
+  "closure_seconds": 1.919826285000454,
+  "status": "PASS"
+}

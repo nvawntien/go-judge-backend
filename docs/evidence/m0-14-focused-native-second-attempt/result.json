@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "operator": "PASS"
+  },
+  "scope": "one fresh private native fixture; synthetic core workloads, actual monitoring controls",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-0e2546b6",
+    "nodes": {
+      "app": "m014-native-0e2546b6-app",
+      "judge": "m014-native-0e2546b6-judge"
+    },
+    "ids": {
+      "app": "8e1ab9466010dc66e12859ead96d3122aeb90aa5fda0bbd4f5bba0e5129c3665",
+      "judge": "ac2900f0f17a7455ec93a66c2b779f23f54a0079cc8f9cd4ca63b87a39d3068d"
+    },
+    "host_pids": {
+      "app": 60257,
+      "judge": 61143
+    },
+    "work": "/var/tmp/m014-native-6d82kgqa"
+  },
+  "status": "BLOCKED",
+  "error": "AssertionError: Protected route and backend must be available"
+}

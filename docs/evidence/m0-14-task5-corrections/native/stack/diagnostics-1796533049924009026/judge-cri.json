@@ -1,0 +1,67 @@
+{
+  "containers":  [
+    {
+      "id":  "b122085e2d2ecfedd6b4a81dac0e3a9b739b88eccbb97028481e4764f769e1b9",
+      "podSandboxId":  "3e382f45498d992dfc5034d360522362d50c5a2f77f73f068d0978f90244417d",
+      "metadata":  {
+        "name":  "judge-worker",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:0718e23e1e36bdaa5cff87cc81ee2a0ecc7c5c77918d9c97e722e964a9db1c75",
+        "annotations":  {},
+        "userSpecifiedImage":  "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:0718e23e1e36bdaa5cff87cc81ee2a0ecc7c5c77918d9c97e722e964a9db1c75",
+      "state":  "CONTAINER_RUNNING",
+      "createdAt":  "1796533009883881889",
+      "labels":  {
+        "io.kubernetes.container.name":  "judge-worker",
+        "io.kubernetes.pod.name":  "judge-worker",
+        "io.kubernetes.pod.namespace":  "astracode-judge",
+        "io.kubernetes.pod.uid":  "93116539-9b11-4191-b36f-64d8b21b54b6"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "38385d1d",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "30"
+      },
+      "imageId":  ""
+    },
+    {
+      "id":  "c0175df1935e9aba17d2bf560d808e76e9933d70f3dc09b0e708d33d312dff24",
+      "podSandboxId":  "1021a091a24afbfbc679278f5133a09aaa7d1f21bef7670533b305b3c6d18b53",
+      "metadata":  {
+        "name":  "coredns",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:97efff2babf85310d6f87bd969ac64d7006bbbadb147c90579d68d57634750f4",
+        "annotations":  {},
+        "userSpecifiedImage":  "rancher/mirrored-coredns-coredns:1.14.7",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:97efff2babf85310d6f87bd969ac64d7006bbbadb147c90579d68d57634750f4",
+      "state":  "CONTAINER_RUNNING",
+      "createdAt":  "1796532999427372131",
+      "labels":  {
+        "io.kubernetes.container.name":  "coredns",
+        "io.kubernetes.pod.name":  "coredns-b644fd95b-2s5zh",
+        "io.kubernetes.pod.namespace":  "kube-system",
+        "io.kubernetes.pod.uid":  "bbf3c9e6-af15-4eb4-b54a-10ec04a106dc"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "da1f0ee5",
+        "io.kubernetes.container.ports":  "[{\"name\":\"dns\",\"containerPort\":53,\"protocol\":\"UDP\"},{\"name\":\"dns-tcp\",\"containerPort\":53,\"protocol\":\"TCP\"},{\"name\":\"metrics\",\"containerPort\":9153,\"protocol\":\"TCP\"}]",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "30"
+      },
+      "imageId":  ""
+    }
+  ]
+}

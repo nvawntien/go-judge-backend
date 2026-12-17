@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "observed_monotonic": 25257.900666885,
+  "exclusive_lock_released": true,
+  "owned_containers": [],
+  "owned_networks": [],
+  "loop_devices": [],
+  "owned_cgroups": {
+    "app": false,
+    "judge": false
+  },
+  "private_work_present": false,
+  "resource_prerequisites_present": false,
+  "resource_start_present": false
+}

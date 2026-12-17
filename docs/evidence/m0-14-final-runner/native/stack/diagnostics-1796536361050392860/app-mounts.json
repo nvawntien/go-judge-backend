@@ -1,0 +1,351 @@
+{
+   "filesystems": [
+      {
+         "target": "/",
+         "source": "overlay",
+         "fstype": "overlay",
+         "options": "rw,relatime,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7740/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7512/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7511/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7510/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7509/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7508/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7507/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7506/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7505/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7482/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7481/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7480/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7457/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6291/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6265/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/work,index=off",
+         "children": [
+            {
+               "target": "/var/lib/kubelet",
+               "source": "overlay[/var/lib/kubelet]",
+               "fstype": "overlay",
+               "options": "rw,relatime,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7740/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7512/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7511/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7510/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7509/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7508/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7507/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7506/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7505/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7482/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7481/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7480/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7457/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6291/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6265/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/work,index=off",
+               "children": [
+                  {
+                     "target": "/var/lib/kubelet/pods/66aabe69-bf3e-4fc5-ab8d-4003361312af/volumes/kubernetes.io~projected/kube-api-access-wg64z",
+                     "source": "tmpfs",
+                     "fstype": "tmpfs",
+                     "options": "rw,relatime,size=174080k,inode64,huge=advise,noswap"
+                  },{
+                     "target": "/var/lib/kubelet/pods/fa108e29-d30a-468e-89b8-df7473560312/volumes/kubernetes.io~local-volume/telemetry-victorialogs",
+                     "source": "/dev/loop1[/victorialogs]",
+                     "fstype": "ext4",
+                     "options": "rw,nosuid,nodev,relatime"
+                  },{
+                     "target": "/var/lib/kubelet/pods/b2c89773-b87b-487d-bbe3-fb902b2a4abb/volumes/kubernetes.io~local-volume/telemetry-alloy",
+                     "source": "/dev/loop1[/alloy]",
+                     "fstype": "ext4",
+                     "options": "rw,nosuid,nodev,relatime"
+                  },{
+                     "target": "/var/lib/kubelet/pods/b2c89773-b87b-487d-bbe3-fb902b2a4abb/volumes/kubernetes.io~projected/api-token",
+                     "source": "tmpfs",
+                     "fstype": "tmpfs",
+                     "options": "rw,relatime,size=262144k,inode64,huge=advise,noswap"
+                  },{
+                     "target": "/var/lib/kubelet/pods/cfa5007b-9aa2-48d5-8c0f-070a4df3503e/volumes/kubernetes.io~local-volume/telemetry-prometheus",
+                     "source": "/dev/loop1[/prometheus]",
+                     "fstype": "ext4",
+                     "options": "rw,nosuid,nodev,relatime"
+                  },{
+                     "target": "/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volumes/kubernetes.io~local-volume/telemetry-grafana",
+                     "source": "/dev/loop1[/grafana]",
+                     "fstype": "ext4",
+                     "options": "rw,nosuid,nodev,relatime"
+                  },{
+                     "target": "/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volume-subpaths/config/grafana/5",
+                     "source": "overlay[/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volumes/kubernetes.io~configmap/config/..2026_12_06_05_49_17.1871102724/grafana.ini]",
+                     "fstype": "overlay",
+                     "options": "rw,relatime,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7740/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7512/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7511/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7510/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7509/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7508/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7507/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7506/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7505/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7482/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7481/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7480/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7457/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6291/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6265/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/work,index=off"
+                  },{
+                     "target": "/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volume-subpaths/config/grafana/6",
+                     "source": "overlay[/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volumes/kubernetes.io~configmap/config/..2026_12_06_05_49_17.1871102724/datasources.yaml]",
+                     "fstype": "overlay",
+                     "options": "rw,relatime,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7740/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7512/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7511/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7510/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7509/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7508/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7507/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7506/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7505/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7482/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7481/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7480/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7457/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6291/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6265/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/work,index=off"
+                  },{
+                     "target": "/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volume-subpaths/config/grafana/7",
+                     "source": "overlay[/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volumes/kubernetes.io~configmap/config/..2026_12_06_05_49_17.1871102724/dashboards.yaml]",
+                     "fstype": "overlay",
+                     "options": "rw,relatime,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7740/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7512/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7511/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7510/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7509/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7508/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7507/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7506/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7505/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7482/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7481/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7480/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7457/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6291/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6265/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/work,index=off"
+                  },{
+                     "target": "/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volume-subpaths/config/grafana/8",
+                     "source": "overlay[/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volumes/kubernetes.io~configmap/config/..2026_12_06_05_49_17.1871102724/system-overview.json]",
+                     "fstype": "overlay",
+                     "options": "rw,relatime,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7740/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7512/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7511/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7510/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7509/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7508/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7507/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7506/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7505/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7482/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7481/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7480/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7457/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6291/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6265/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/work,index=off"
+                  },{
+                     "target": "/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volume-subpaths/config/grafana/9",
+                     "source": "overlay[/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volumes/kubernetes.io~configmap/config/..2026_12_06_05_49_17.1871102724/judging-overview.json]",
+                     "fstype": "overlay",
+                     "options": "rw,relatime,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7740/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7512/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7511/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7510/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7509/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7508/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7507/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7506/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7505/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7482/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7481/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7480/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7457/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6291/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6265/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7741/work,index=off"
+                  },{
+                     "target": "/var/lib/kubelet/pods/f29ab663-dd24-43f5-b38d-521daafb7961/volume-subpaths/telemetry-grafana/grafana/10",
+                     "source": "/dev/loop1[/grafana/plugins]",
+                     "fstype": "ext4",
+                     "options": "rw,nosuid,nodev,relatime"
+                  }
+               ]
+            },{
+               "target": "/proc",
+               "source": "proc",
+               "fstype": "proc",
+               "options": "rw,nosuid,nodev,noexec,relatime"
+            },{
+               "target": "/dev",
+               "source": "tmpfs",
+               "fstype": "tmpfs",
+               "options": "rw,nosuid,size=65536k,mode=755,inode64,huge=advise",
+               "children": [
+                  {
+                     "target": "/dev/pts",
+                     "source": "devpts",
+                     "fstype": "devpts",
+                     "options": "rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=666"
+                  },{
+                     "target": "/dev/mqueue",
+                     "source": "mqueue",
+                     "fstype": "mqueue",
+                     "options": "rw,nosuid,nodev,noexec,relatime"
+                  },{
+                     "target": "/dev/shm",
+                     "source": "shm",
+                     "fstype": "tmpfs",
+                     "options": "rw,nosuid,nodev,noexec,relatime,size=65536k,inode64,huge=advise"
+                  }
+               ]
+            },{
+               "target": "/sys",
+               "source": "sysfs",
+               "fstype": "sysfs",
+               "options": "rw,nosuid,nodev,noexec,relatime",
+               "children": [
+                  {
+                     "target": "/sys/fs/cgroup",
+                     "source": "cgroup",
+                     "fstype": "cgroup2",
+                     "options": "rw,nosuid,nodev,noexec,relatime"
+                  }
+               ]
+            },{
+               "target": "/run",
+               "source": "tmpfs",
+               "fstype": "tmpfs",
+               "options": "rw,nosuid,nodev,noexec,relatime,mode=755,inode64,huge=advise",
+               "children": [
+                  {
+                     "target": "/run",
+                     "source": "tmpfs",
+                     "fstype": "tmpfs",
+                     "options": "rw,nosuid,nodev,noexec,relatime,mode=755,inode64,huge=advise",
+                     "children": [
+                        {
+                           "target": "/run/netns/cni-0f1cc063-90cc-6f8b-6ece-dfbeeced652d",
+                           "source": "nsfs[net:[4026533384]]",
+                           "fstype": "nsfs",
+                           "options": "rw"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/b19353818576fc66600e2fc35f01d31623e39820fea1f3e2da7cd3c011845b24/shm",
+                           "source": "shm",
+                           "fstype": "tmpfs",
+                           "options": "rw,nosuid,nodev,noexec,relatime,size=65536k,inode64,huge=advise"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/b19353818576fc66600e2fc35f01d31623e39820fea1f3e2da7cd3c011845b24/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/22/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/22/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/24d2c9fa3f407037518b4234c024c04e6830886cb47ede8db7dc677b56a34552/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/45/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/44/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/43/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/42/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/41/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/40/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/39/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/38/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/37/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/36/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/35/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/34/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/33/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/46/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/46/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/netns/cni-9a91960c-c85a-2a1b-b13b-ac03385b286b",
+                           "source": "nsfs[net:[4026533457]]",
+                           "fstype": "nsfs",
+                           "options": "rw"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/f688d8f3d86656cf146538fe7ef951658a770bdb4f77683d943fe39c7bf2dd2e/shm",
+                           "source": "shm",
+                           "fstype": "tmpfs",
+                           "options": "rw,nosuid,nodev,noexec,relatime,size=65536k,inode64,huge=advise"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/f688d8f3d86656cf146538fe7ef951658a770bdb4f77683d943fe39c7bf2dd2e/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/60/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/60/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/netns/cni-00569f18-cdeb-d0e1-0323-1ee7da1d077d",
+                           "source": "nsfs[net:[4026533586]]",
+                           "fstype": "nsfs",
+                           "options": "rw"
+                        },{
+                           "target": "/run/netns/cni-1617edec-e7fa-fdbf-166b-3920d8b55a56",
+                           "source": "nsfs[net:[4026533701]]",
+                           "fstype": "nsfs",
+                           "options": "rw"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/6f3a8a77a49a8b6c340c1efcc3b51cf2314249ee5d02f01f75d2ad53f12b7f79/shm",
+                           "source": "shm",
+                           "fstype": "tmpfs",
+                           "options": "rw,nosuid,nodev,noexec,relatime,size=65536k,inode64,huge=advise"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/73f481b5738683026f166c519c655ac20d1129c497029d004610cf3176747657/shm",
+                           "source": "shm",
+                           "fstype": "tmpfs",
+                           "options": "rw,nosuid,nodev,noexec,relatime,size=65536k,inode64,huge=advise"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/73f481b5738683026f166c519c655ac20d1129c497029d004610cf3176747657/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/62/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/62/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/netns/cni-2aac0776-4178-6ea5-3707-8769ee53f2bb",
+                           "source": "nsfs[net:[4026533526]]",
+                           "fstype": "nsfs",
+                           "options": "rw"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/f64fe3be3d8f909f092407dee7c34d15ea932a32575d4051d20eecaf0ea8d3da/shm",
+                           "source": "shm",
+                           "fstype": "tmpfs",
+                           "options": "rw,nosuid,nodev,noexec,relatime,size=65536k,inode64,huge=advise"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/6f3a8a77a49a8b6c340c1efcc3b51cf2314249ee5d02f01f75d2ad53f12b7f79/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/68/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/68/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/netns/cni-44938159-2bcc-dbdf-24a2-678b0152eaec",
+                           "source": "nsfs[net:[4026533767]]",
+                           "fstype": "nsfs",
+                           "options": "rw"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/f107130e308ccc07ae93cca7c2935def878095976c70ae6c7e495dd061677177/shm",
+                           "source": "shm",
+                           "fstype": "tmpfs",
+                           "options": "rw,nosuid,nodev,noexec,relatime,size=65536k,inode64,huge=advise"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/f64fe3be3d8f909f092407dee7c34d15ea932a32575d4051d20eecaf0ea8d3da/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/64/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/64/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/f107130e308ccc07ae93cca7c2935def878095976c70ae6c7e495dd061677177/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/72/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/72/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/netns/cni-14580722-5d01-1be7-82db-313bf13301c3",
+                           "source": "nsfs[net:[4026533827]]",
+                           "fstype": "nsfs",
+                           "options": "rw"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/6308c0dde70e0178ef82612bb9bdda1fba5cdf1c32429bd39c67375e2d4e4900/shm",
+                           "source": "shm",
+                           "fstype": "tmpfs",
+                           "options": "rw,nosuid,nodev,noexec,relatime,size=65536k,inode64,huge=advise"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/6308c0dde70e0178ef82612bb9bdda1fba5cdf1c32429bd39c67375e2d4e4900/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/92/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/92/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/netns/cni-5f74327b-117b-f335-18cf-9c68ba8f0a80",
+                           "source": "nsfs[net:[4026533191]]",
+                           "fstype": "nsfs",
+                           "options": "rw"
+                        },{
+                           "target": "/run/netns/cni-17a2ccd7-a60d-d84e-88cf-3d88f310e06f",
+                           "source": "nsfs[net:[4026533937]]",
+                           "fstype": "nsfs",
+                           "options": "rw"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/5830b089b8fac18d6f7d116bd0473ead557e5d9d4b6bc3f9674932642f624a12/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/58/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/57/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/56/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/55/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/54/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/53/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/52/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/51/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/50/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/49/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/48/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/47/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/93/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/93/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/32d371d5e48532d0f7e2a8f0e30169c33cb4d59310795d2b9807280becc4781b/shm",
+                           "source": "shm",
+                           "fstype": "tmpfs",
+                           "options": "rw,nosuid,nodev,noexec,relatime,size=65536k,inode64,huge=advise"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/4d7e4f481812aba7f74ffc7701ead878d09982c533bde58d4b2e3814e9c60124/shm",
+                           "source": "shm",
+                           "fstype": "tmpfs",
+                           "options": "rw,nosuid,nodev,noexec,relatime,size=65536k,inode64,huge=advise"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/052a4d5f158bea2fa955ef8f1f92b35e5346cc385d025d316c1ef569ba2b4046/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/32/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/31/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/30/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/29/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/23/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/20/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/94/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/94/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/4d7e4f481812aba7f74ffc7701ead878d09982c533bde58d4b2e3814e9c60124/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/77/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/77/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/32d371d5e48532d0f7e2a8f0e30169c33cb4d59310795d2b9807280becc4781b/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/19/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/76/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/76/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/af26e0bd6b07faff03090540b61ae5eed7042cbb640abe8109545367d2a5054d/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/18/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/17/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/16/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/15/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/14/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/13/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/12/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/11/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/10/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/9/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/7/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/5/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/4/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/2/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/98/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/98/work,index=off,uuid=on"
+                        },{
+                           "target": "/run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/2e4695658dc0d58c6c70dc393500f5f82a2b38b0f7d1038a216a8d851d0f060a/rootfs",
+                           "source": "overlay",
+                           "fstype": "overlay",
+                           "options": "rw,relatime,lowerdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/28/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/27/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/26/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/25/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/24/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/21/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/8/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/6/fs:/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3/fs,upperdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/100/fs,workdir=/var/lib/rancher/k3s/agent/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/100/work,index=off,uuid=on"
+                        }
+                     ]
+                  }
+               ]
+            },{
+               "target": "/fixture",
+               "source": "/dev/mapper/root[/@/var/tmp/m014-native-ynphj7j_]",
+               "fstype": "btrfs",
+               "options": "rw,relatime,compress=zstd:3,ssd,space_cache=v2,subvolid=256,subvol=/@"
+            },{
+               "target": "/src",
+               "source": "/dev/mapper/root[/@home/vantien/Projects/go/go-judge-system]",
+               "fstype": "btrfs",
+               "options": "ro,relatime,compress=zstd:3,ssd,space_cache=v2,subvolid=257,subvol=/@home"
+            },{
+               "target": "/etc/astracode",
+               "source": "tmpfs",
+               "fstype": "tmpfs",
+               "options": "rw,nosuid,nodev,noexec,relatime,inode64,huge=advise"
+            },{
+               "target": "/srv/astracode",
+               "source": "tmpfs",
+               "fstype": "tmpfs",
+               "options": "rw,nosuid,nodev,noexec,relatime,inode64,huge=advise",
+               "children": [
+                  {
+                     "target": "/srv/astracode/data",
+                     "source": "/dev/loop0",
+                     "fstype": "ext4",
+                     "options": "rw,nosuid,nodev,relatime"
+                  },{
+                     "target": "/srv/astracode/telemetry",
+                     "source": "/dev/loop1",
+                     "fstype": "ext4",
+                     "options": "rw,nosuid,nodev,relatime"
+                  }
+               ]
+            },{
+               "target": "/etc/resolv.conf",
+               "source": "/dev/mapper/root[/@/var/lib/docker/containers/12a861accb60db7f03b320f3b273503ff36a1a037fdfc77fd890c9fff5f68ddc/resolv.conf]",
+               "fstype": "btrfs",
+               "options": "rw,relatime,compress=zstd:3,ssd,space_cache=v2,subvolid=256,subvol=/@"
+            },{
+               "target": "/etc/hostname",
+               "source": "/dev/mapper/root[/@/var/lib/docker/containers/12a861accb60db7f03b320f3b273503ff36a1a037fdfc77fd890c9fff5f68ddc/hostname]",
+               "fstype": "btrfs",
+               "options": "rw,relatime,compress=zstd:3,ssd,space_cache=v2,subvolid=256,subvol=/@"
+            },{
+               "target": "/etc/hosts",
+               "source": "/dev/mapper/root[/@/var/lib/docker/containers/12a861accb60db7f03b320f3b273503ff36a1a037fdfc77fd890c9fff5f68ddc/hosts]",
+               "fstype": "btrfs",
+               "options": "rw,relatime,compress=zstd:3,ssd,space_cache=v2,subvolid=256,subvol=/@"
+            },{
+               "target": "/var/lib/rancher/k3s",
+               "source": "/dev/mapper/root[/@/var/lib/docker/volumes/8db14c5879f38a2f2318a7c489f322232d1be58ae022cd13897d4e7ecd26932a/_data]",
+               "fstype": "btrfs",
+               "options": "rw,relatime,compress=zstd:3,ssd,space_cache=v2,subvolid=256,subvol=/@"
+            }
+         ]
+      }
+   ]
+}

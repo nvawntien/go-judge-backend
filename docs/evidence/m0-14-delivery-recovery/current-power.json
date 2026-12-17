@@ -1,0 +1,10 @@
+{
+  "observed_at": "2026-12-09T10:08:16.360367+00:00",
+  "scope": "read-only ARM current power; continuous off-time/activity must be rechecked before authorized start",
+  "power": {
+    "app": "VM deallocated",
+    "judge": "VM deallocated"
+  },
+  "next_earliest_start_from_last_verified_stop": "2026-12-09T16:48:53.359347Z",
+  "startup_authorized": false
+}

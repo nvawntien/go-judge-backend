@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "operator": "PASS"
+  },
+  "scope": "one fresh private native fixture; synthetic core workloads, actual monitoring controls",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-73a27920",
+    "nodes": {
+      "app": "m014-native-73a27920-app",
+      "judge": "m014-native-73a27920-judge"
+    },
+    "ids": {
+      "app": "42bacf96f330e205f5ebe5fbd07c96e1356a621fab65d97c05d2141c6f2cc5aa",
+      "judge": "46f5721320cafa08de01305378197625c4dc0d548b3e612d084b9f210d4042f6"
+    },
+    "host_pids": {
+      "app": 115996,
+      "judge": 116942
+    },
+    "work": "/var/tmp/m014-native-re1sjfjw"
+  },
+  "status": "BLOCKED",
+  "error": "AssertionError: Route/backend unavailable before authorization proof: 502"
+}

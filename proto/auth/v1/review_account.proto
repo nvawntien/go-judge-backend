@@ -1,0 +1,21 @@
+syntax = "proto3";
+package auth.v1;
+option go_package = "go-judge-system/pkg/pb/auth/v1;authv1";
+import "google/protobuf/timestamp.proto";
+// NON-BREAKING private owner observation. Verified Problem mTLS identity only;
+// never register on public Auth/gateway. Identifiers are bindings, not authority.
+service ReviewAccountService {
+  rpc ObserveAccount(ReviewAccountRequest) returns (ReviewAccountResponse);
+}
+message ReviewAccountRequest {
+  string request_id = 1;
+  string author_id = 2;
+  string review_id = 3;
+  string revision_id = 4;
+  string purpose = 5; // review-admission-v1; all four IDs are canonical nonzero UUIDs
+}
+message ReviewAccountResponse {
+  ReviewAccountRequest original_request = 1;
+  bool eligible = 2; // only a successful owning observation can deny eligibility
+  google.protobuf.Timestamp observed_at = 3; // original seconds AND nanos
+}

@@ -1,0 +1,24 @@
+{
+  "index": 1,
+  "requested_command": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "effective_command": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "timeout_seconds": 14.998359218000132,
+  "started_utc": "2026-12-07T13:25:08.290981+00:00",
+  "started_monotonic": 2701.278503975,
+  "phase": "pre-execution-prerequisites",
+  "enclosing_deadline_monotonic": 2716.276865618,
+  "exit_status": 0,
+  "stdout": "0117fddb05f1fde2bb357d7fc60fc9146899cf45\n",
+  "stderr": "",
+  "finished_utc": "2026-12-07T13:25:08.292830+00:00",
+  "finished_monotonic": 2701.280360322,
+  "timely": true
+}

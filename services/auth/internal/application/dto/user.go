@@ -2,6 +2,7 @@ package dto
 
 import (
 	"go-judge-system/pkg/rbac"
+	"io"
 	"mime/multipart"
 )
 
@@ -35,15 +36,20 @@ type GetProfileRequest struct {
 // ResolvePublicUserRequest is an internal service-to-service request. The
 // resolver intentionally returns only stable identity fields for public data.
 type ResolvePublicUserRequest struct {
-	Username string
+	Usernames []string
+	Username  string
 }
 
+type VisibleIdentity struct{ UserID, Username string }
+
 type ResolvePublicUserResponse struct {
+	Visible  []VisibleIdentity
 	UserID   string
 	Username string
 }
 
 type GetProfileResponse struct {
+	ID          string  `json:"id"`
 	FullName    string  `json:"full_name"`
 	Username    string  `json:"username"`
 	Rating      int     `json:"rating"`
@@ -100,4 +106,10 @@ type UploadAvatarRequest struct {
 
 type UploadAvatarResponse struct {
 	AvatarURL string `json:"avatarUrl"`
+}
+
+type AvatarContent struct {
+	Reader      io.ReadCloser
+	ContentType string
+	Size        int64
 }

@@ -1,0 +1,6 @@
+{
+  "status": "RELEASED_AFTER_VERIFIED_CLEANUP",
+  "released_utc": "2026-12-08T13:54:35.745498+00:00",
+  "reason": "missing Prometheus self-metric in sampler after actual retained restart",
+  "no_automatic_retry": true
+}

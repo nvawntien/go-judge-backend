@@ -1,0 +1,200 @@
+W1205 13:27:40.231904      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:27:40.240787      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:27:42.111975      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/victorialogs-ffc954c6-pqskq" secret="" err="secret \"release-pull\" not found"
+W1205 13:27:50.243700      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:27:50.255224      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:28:00.270898      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:28:00.281781      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:28:10.285417      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:28:10.294956      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:28:12.111883      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/alloy-5b9784c9c-9gfsg" secret="" err="secret \"release-pull\" not found"
+W1205 13:28:20.298386      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:28:20.309457      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+time="2026-12-05T13:28:22Z" level=info msg="COMPACT compactRev=1779 targetCompactRev=1909 currentRev=2909"
+time="2026-12-05T13:28:22Z" level=info msg="COMPACT deleted 117 rows from 130 revisions in 42.049289ms - compacted to 1909/2909"
+time="2026-12-05T13:28:22Z" level=info msg="COMPACT compacted from 1779 to 1909 in 1 transactions over 42ms"
+W1205 13:28:24.206267      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:28:30.315395      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:28:30.343657      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:28:40.347933      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:28:40.360732      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:28:44.111910      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/prometheus-664878dfcc-7n9xm" secret="" err="secret \"release-pull\" not found"
+I1205 13:28:46.113044      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/victorialogs-ffc954c6-pqskq" secret="" err="secret \"release-pull\" not found"
+W1205 13:28:50.364248      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:28:50.382541      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:28:55.112281      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/grafana-54885dfc8d-5jkw6" secret="" err="secret \"release-pull\" not found"
+W1205 13:29:00.386327      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:29:00.401987      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:29:10.406093      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:29:10.426824      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:29:20.431729      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:29:20.449461      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:29:30.112314      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/alloy-5b9784c9c-9gfsg" secret="" err="secret \"release-pull\" not found"
+W1205 13:29:30.455437      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:29:30.470010      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:29:40.482962      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:29:40.495219      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:29:47.111999      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/victorialogs-ffc954c6-pqskq" secret="" err="secret \"release-pull\" not found"
+W1205 13:29:50.500823      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:29:50.510163      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:29:57.129421      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/prometheus-664878dfcc-7n9xm" secret="" err="secret \"release-pull\" not found"
+W1205 13:30:00.514528      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:30:00.529010      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:30:10.533884      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:30:10.551999      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:30:16.112684      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/grafana-54885dfc8d-5jkw6" secret="" err="secret \"release-pull\" not found"
+W1205 13:30:20.554777      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:30:20.567171      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:30:30.570353      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:30:30.591740      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:30:40.595392      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:30:40.611123      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:30:50.613729      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:30:50.629922      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:30:51.112089      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/alloy-5b9784c9c-9gfsg" secret="" err="secret \"release-pull\" not found"
+I1205 13:30:58.111986      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/victorialogs-ffc954c6-pqskq" secret="" err="secret \"release-pull\" not found"
+W1205 13:31:00.632810      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:31:00.656434      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:31:10.661776      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:31:10.687676      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:31:15.111263      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/prometheus-664878dfcc-7n9xm" secret="" err="secret \"release-pull\" not found"
+W1205 13:31:20.691135      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:31:20.717122      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:31:28.112100      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/grafana-54885dfc8d-5jkw6" secret="" err="secret \"release-pull\" not found"
+W1205 13:31:30.720778      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:31:30.747296      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:31:40.751365      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:31:40.766326      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:31:50.770263      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:31:50.780995      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:31:53.111769      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/alloy-5b9784c9c-9gfsg" secret="" err="secret \"release-pull\" not found"
+W1205 13:32:00.783713      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:32:00.793113      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:32:03.111994      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/victorialogs-ffc954c6-pqskq" secret="" err="secret \"release-pull\" not found"
+W1205 13:32:10.797060      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:32:10.808278      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:32:20.811873      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:32:20.824629      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:32:27.111366      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/prometheus-664878dfcc-7n9xm" secret="" err="secret \"release-pull\" not found"
+W1205 13:32:30.827575      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:32:30.839082      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:32:40.842991      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:32:40.851539      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:32:43.112112      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/grafana-54885dfc8d-5jkw6" secret="" err="secret \"release-pull\" not found"
+W1205 13:32:50.853881      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:32:50.863248      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:33:00.867011      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:33:00.883466      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:33:03.112062      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/alloy-5b9784c9c-9gfsg" secret="" err="secret \"release-pull\" not found"
+W1205 13:33:10.890369      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:33:10.905357      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:33:20.908423      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:33:20.918668      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:33:21.111941      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/victorialogs-ffc954c6-pqskq" secret="" err="secret \"release-pull\" not found"
+I1205 13:33:22.352553      42 policy_source.go:248] refreshing policies
+I1205 13:33:22.353271      42 cidrallocator.go:278] updated ClusterIP allocator for Service CIDR 10.43.0.0/16
+time="2026-12-05T13:33:22Z" level=info msg="COMPACT compactRev=1909 targetCompactRev=2040 currentRev=3040"
+time="2026-12-05T13:33:22Z" level=info msg="COMPACT deleted 105 rows from 131 revisions in 22.720321ms - compacted to 2040/3040"
+time="2026-12-05T13:33:22Z" level=info msg="COMPACT compacted from 1909 to 2040 in 1 transactions over 23ms"
+W1205 13:33:24.229816      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:33:30.922146      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:33:30.939755      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:33:40.944943      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:33:40.956670      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:33:50.112315      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/prometheus-664878dfcc-7n9xm" secret="" err="secret \"release-pull\" not found"
+W1205 13:33:50.961388      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:33:50.974522      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:34:00.978128      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:34:00.987081      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:34:10.989910      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:34:11.003751      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:34:11.111715      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/grafana-54885dfc8d-5jkw6" secret="" err="secret \"release-pull\" not found"
+W1205 13:34:21.006965      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:34:21.017399      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:34:31.022511      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:34:31.045484      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:34:33.111423      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/alloy-5b9784c9c-9gfsg" secret="" err="secret \"release-pull\" not found"
+W1205 13:34:41.050137      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:34:41.062108      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:34:50.117779      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/victorialogs-ffc954c6-pqskq" secret="" err="secret \"release-pull\" not found"
+W1205 13:34:51.065018      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:34:51.073565      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:34:53.112396      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/prometheus-664878dfcc-7n9xm" secret="" err="secret \"release-pull\" not found"
+W1205 13:35:01.076107      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:35:01.085201      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:35:11.088654      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:35:11.098088      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:35:21.101320      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:35:21.114226      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:35:24.112941      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/grafana-54885dfc8d-5jkw6" secret="" err="secret \"release-pull\" not found"
+W1205 13:35:31.117205      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:35:31.126258      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:35:41.128860      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:35:41.140525      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:35:51.143153      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:35:51.152512      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:35:53.112246      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/alloy-5b9784c9c-9gfsg" secret="" err="secret \"release-pull\" not found"
+W1205 13:36:01.155213      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:36:01.163113      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:36:08.111986      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/victorialogs-ffc954c6-pqskq" secret="" err="secret \"release-pull\" not found"
+I1205 13:36:10.111468      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/prometheus-664878dfcc-7n9xm" secret="" err="secret \"release-pull\" not found"
+W1205 13:36:11.167165      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:36:11.183934      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:36:21.186846      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:36:21.195311      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:36:31.200617      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:36:31.218384      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:36:41.223500      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:36:41.247660      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:36:43.112550      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/grafana-54885dfc8d-5jkw6" secret="" err="secret \"release-pull\" not found"
+W1205 13:36:51.251264      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:36:51.274998      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:37:01.278836      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:37:01.289315      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:37:11.294548      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:37:11.316554      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:37:18.112321      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/alloy-5b9784c9c-9gfsg" secret="" err="secret \"release-pull\" not found"
+W1205 13:37:21.319855      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:37:21.331482      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:37:23.111629      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/victorialogs-ffc954c6-pqskq" secret="" err="secret \"release-pull\" not found"
+W1205 13:37:31.335583      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:37:31.346451      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:37:36.113348      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/prometheus-664878dfcc-7n9xm" secret="" err="secret \"release-pull\" not found"
+W1205 13:37:41.348971      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:37:41.360637      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:37:51.366907      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:37:51.387259      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:38:01.392815      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:38:01.415282      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:38:04.111603      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/grafana-54885dfc8d-5jkw6" secret="" err="secret \"release-pull\" not found"
+W1205 13:38:11.419458      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:38:11.428697      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:38:21.432058      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:38:21.440608      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+time="2026-12-05T13:38:22Z" level=info msg="COMPACT compactRev=2040 targetCompactRev=2211 currentRev=3211"
+time="2026-12-05T13:38:22Z" level=info msg="COMPACT deleted 159 rows from 171 revisions in 8.066704ms - compacted to 2211/3211"
+time="2026-12-05T13:38:22Z" level=info msg="COMPACT compacted from 2040 to 2211 in 1 transactions over 8ms"
+W1205 13:38:24.237608      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:38:31.444281      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:38:31.461654      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1205 13:38:34.111680      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/alloy-5b9784c9c-9gfsg" secret="" err="secret \"release-pull\" not found"
+I1205 13:38:38.112331      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/prometheus-664878dfcc-7n9xm" secret="" err="secret \"release-pull\" not found"
+W1205 13:38:41.464158      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:38:41.475713      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:38:51.478561      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 13:38:51.489861      42 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+time="2026-12-05T13:38:51Z" level=info msg="error in remotedialer server [400]: websocket: close 1006 (abnormal closure): unexpected EOF"
+time="2026-12-05T13:38:51Z" level=warning msg="Proxy error: tunnel disconnect"
+time="2026-12-05T13:38:51Z" level=error msg="Sending HTTP/1.1 502 response to 127.0.0.1:60334: failed to find Session for client judge"
+E1205 13:38:51.661626      42 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &url.Error{Op:\"Get\", URL:\"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\", Err:(*errors.errorString)(0x164a75912c10)}: Get \"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\": proxy error from 127.0.0.1:6443 while dialing 172.26.0.3:10250, code 502: 502 Bad Gateway" logger="UnhandledError"
+time="2026-12-05T13:38:51Z" level=error msg="Sending HTTP/1.1 502 response to 127.0.0.1:46262: failed to find Session for client judge"
+E1205 13:38:51.746051      42 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &url.Error{Op:\"Get\", URL:\"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\", Err:(*errors.errorString)(0x164a72ea4e10)}: Get \"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\": proxy error from 127.0.0.1:6443 while dialing 172.26.0.3:10250, code 502: 502 Bad Gateway" logger="UnhandledError"
+time="2026-12-05T13:38:51Z" level=error msg="Sending HTTP/1.1 502 response to 127.0.0.1:46270: failed to find Session for client judge"
+E1205 13:38:51.801813      42 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &url.Error{Op:\"Get\", URL:\"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\", Err:(*errors.errorString)(0x164a6550b620)}: Get \"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\": proxy error from 127.0.0.1:6443 while dialing 172.26.0.3:10250, code 502: 502 Bad Gateway" logger="UnhandledError"
+time="2026-12-05T13:38:51Z" level=error msg="Sending HTTP/1.1 502 response to 127.0.0.1:46274: failed to find Session for client judge"
+E1205 13:38:51.897744      42 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &url.Error{Op:\"Get\", URL:\"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\", Err:(*errors.errorString)(0x164a715cf4f0)}: Get \"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\": proxy error from 127.0.0.1:6443 while dialing 172.26.0.3:10250, code 502: 502 Bad Gateway" logger="UnhandledError"
+time="2026-12-05T13:38:52Z" level=error msg="Sending HTTP/1.1 502 response to 127.0.0.1:46284: failed to find Session for client judge"
+E1205 13:38:52.186207      42 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &url.Error{Op:\"Get\", URL:\"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\", Err:(*errors.errorString)(0x164a746e8e20)}: Get \"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\": proxy error from 127.0.0.1:6443 while dialing 172.26.0.3:10250, code 502: 502 Bad Gateway" logger="UnhandledError"
+time="2026-12-05T13:38:52Z" level=error msg="Sending HTTP/1.1 502 response to 127.0.0.1:46292: failed to find Session for client judge"
+E1205 13:38:52.801821      42 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &url.Error{Op:\"Get\", URL:\"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\", Err:(*errors.errorString)(0x164a730950e0)}: Get \"https://172.26.0.3:10250/containerLogs/astracode-judge/judge-worker/judge-worker?follow=true&sinceTime=2026-12-05T13%3A38%3A51Z&timestamps=true\": proxy error from 127.0.0.1:6443 while dialing 172.26.0.3:10250, code 502: 502 Bad Gateway" logger="UnhandledError"
+I1205 13:38:53.111891      42 kubelet_pods.go:1082] "Unable to retrieve pull secret, the image pull may not succeed." pod="astracode-app/victorialogs-ffc954c6-pqskq" secret="" err="secret \"release-pull\" not found"

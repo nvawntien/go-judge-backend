@@ -1,0 +1,167 @@
+{
+  "scope": "offline Task 2.2 and focused T2-01 correction",
+  "reviewed_predecessor": "d3aa57d105d7a64620a9a1a96de915d9f4052664",
+  "checks": [
+    {
+      "command": "GOTOOLCHAIN=go1.25.8 make test-quick",
+      "result": "PASS",
+      "log_sha256": "e6f713cb0a72a642888d032fae029d224425ebab718444f8561440aed1aa88ad",
+      "tail": [
+        "  \u2139 [INFO] requirements[21]: Requirement text is very long (>500 characters). Consider breaking it down.",
+        "\u2713 spec/user-profile",
+        "Totals: 12 passed, 0 failed (12 items)",
+        "",
+        "==> All checks passed"
+      ]
+    },
+    {
+      "command": "GOTOOLCHAIN=go1.25.8 make test",
+      "result": "PASS",
+      "log_sha256": "272325c4776268e1b0c3e7c53c482801b201a86c585c2ee9aefe1060f111a00f",
+      "tail": [
+        "  \u2139 [INFO] requirements[21]: Requirement text is very long (>500 characters). Consider breaking it down.",
+        "\u2713 spec/user-profile",
+        "Totals: 12 passed, 0 failed (12 items)",
+        "",
+        "==> All checks passed"
+      ]
+    },
+    {
+      "command": "GOTOOLCHAIN=go1.25.8 go -C pkg test -race ./logger ./middleware ./grpc ./requestctx",
+      "result": "PASS",
+      "log_sha256": "7c4634a59e007dc0e9e62383d536a4d2dd3f645d3411460436c1b836c7bbd5b5",
+      "tail": [
+        "ok  \tgo-judge-system/pkg/logger\t1.083s",
+        "ok  \tgo-judge-system/pkg/middleware\t1.026s",
+        "ok  \tgo-judge-system/pkg/grpc\t1.236s",
+        "ok  \tgo-judge-system/pkg/requestctx\t(cached)"
+      ]
+    },
+    {
+      "command": "GOTOOLCHAIN=go1.25.8 go -C services/auth test -race ./...",
+      "result": "PASS",
+      "log_sha256": "bc4faf609a17933eea35ec1596f01e94432f358a923c1f355187a651aab92d47",
+      "tail": [
+        "ok  \tgo-judge-system/services/auth/internal/application/usecase/user\t(cached)",
+        "?   \tgo-judge-system/services/auth/internal/container\t[no test files]",
+        "?   \tgo-judge-system/services/auth/internal/domain\t[no test files]",
+        "ok  \tgo-judge-system/services/auth/internal/domain/entity\t(cached)",
+        "?   \tgo-judge-system/services/auth/internal/domain/valueobject\t[no test files]"
+      ]
+    },
+    {
+      "command": "GOTOOLCHAIN=go1.25.8 go -C services/problem test -race ./...",
+      "result": "PASS",
+      "log_sha256": "dfdb83c249863649dff4e6ec6d54532b0714969f59226591a28003dc96b1f758",
+      "tail": [
+        "ok  \tgo-judge-system/services/problem/internal/application/usecase/worker/testcase\t(cached)",
+        "?   \tgo-judge-system/services/problem/internal/container\t[no test files]",
+        "?   \tgo-judge-system/services/problem/internal/domain\t[no test files]",
+        "?   \tgo-judge-system/services/problem/internal/domain/entity\t[no test files]",
+        "ok  \tgo-judge-system/services/problem/internal/seed/tags\t(cached)"
+      ]
+    },
+    {
+      "command": "GOTOOLCHAIN=go1.25.8 go -C services/submission test -race ./...",
+      "result": "PASS",
+      "log_sha256": "28a21dafed634e5232b78271b1158cda36949084cbf2288886d7fdd941d40c0c",
+      "tail": [
+        "ok  \tgo-judge-system/services/submission/internal/application/usecase/result\t(cached)",
+        "ok  \tgo-judge-system/services/submission/internal/application/usecase/user\t(cached)",
+        "ok  \tgo-judge-system/services/submission/internal/container\t2.705s",
+        "?   \tgo-judge-system/services/submission/internal/domain\t[no test files]",
+        "?   \tgo-judge-system/services/submission/internal/domain/entity\t[no test files]"
+      ]
+    },
+    {
+      "command": "GOTOOLCHAIN=go1.25.8 go -C workers/judge test -race ./...",
+      "result": "PASS",
+      "log_sha256": "4eae27139e40cfeb19fc0f768cb6aa0903fc5267b9c51485271937779f05bee1",
+      "tail": [
+        "?   \tgo-judge-system/workers/judge/internal/application/port/outbound\t[no test files]",
+        "ok  \tgo-judge-system/workers/judge/internal/application/usecase/judge\t(cached)",
+        "ok  \tgo-judge-system/workers/judge/internal/container\t1.029s",
+        "ok  \tgo-judge-system/workers/judge/internal/domain\t(cached)",
+        "?   \tgo-judge-system/workers/judge/internal/domain/entity\t[no test files]"
+      ]
+    },
+    {
+      "command": "python envoy/tests/integration.py",
+      "result": "PASS",
+      "log_sha256": "f3643647ee4827b261989d45521637e74e2a7eef72d269d5f03c1cf27977c7bb",
+      "tail": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 14 tests in 45.327s",
+        "",
+        "OK (skipped=1)"
+      ]
+    },
+    {
+      "command": "python envoy/tests/deployment.py",
+      "result": "PASS",
+      "log_sha256": "8d6f23cdf86e1607528fcf1705e4974ff8203bf64eab54d7da233bd270029531",
+      "tail": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 1 test in 121.903s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "python envoy/tests/route_parity.py",
+      "result": "PASS",
+      "log_sha256": "158d62182b3449ff921a5b3ad0f4e5a7268f59c94b1ed87626b4d83a65fac5d0",
+      "tail": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 1 test in 0.433s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "python tools/observability/test-contracts.py",
+      "result": "PASS",
+      "log_sha256": "a870db5a8422f1c0c633dcc302e4ee6bc08787138650042fff88bccb10de52fd",
+      "tail": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 9 tests in 0.008s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "openspec validate observability-baseline --strict",
+      "result": "PASS",
+      "log_sha256": "be0d39a419f0d9209f6d83fa341ae23a1bef62c02036239e24961de76edfa013",
+      "tail": [
+        "Change 'observability-baseline' is valid"
+      ]
+    },
+    {
+      "command": "openspec validate --all --strict",
+      "result": "PASS",
+      "log_sha256": "dbfb2b83443f170f492d8c5d69f6f8a1a577a83b3f725317802da945661341ad",
+      "tail": [
+        "  \u2139 [INFO] requirements[12]: Requirement text is very long (>500 characters). Consider breaking it down.",
+        "  \u2139 [INFO] requirements[13]: Requirement text is very long (>500 characters). Consider breaking it down.",
+        "  \u2139 [INFO] requirements[21]: Requirement text is very long (>500 characters). Consider breaking it down.",
+        "\u2713 spec/user-profile",
+        "Totals: 12 passed, 0 failed (12 items)"
+      ]
+    }
+  ],
+  "additional_checks": [
+    "python envoy/generate.py --check: PASS",
+    "OpenSpec artifact status: 4/4",
+    "git diff --check: PASS"
+  ],
+  "limitations": [
+    "No live S2/CRD/Azure acceptance",
+    "No sustained capacity measurement",
+    "New-head hosted CI is separate"
+  ]
+}

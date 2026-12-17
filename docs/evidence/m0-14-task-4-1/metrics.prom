@@ -1,0 +1,188 @@
+# HELP astra_http_in_flight astra_http_in_flight
+# TYPE astra_http_in_flight gauge
+astra_http_in_flight{service="submission-service"} 0
+# HELP astra_http_request_duration_seconds astra_http_request_duration_seconds
+# TYPE astra_http_request_duration_seconds histogram
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="0.005"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="0.01"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="0.025"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="0.05"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="0.1"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="0.25"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="0.5"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="1"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="2.5"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="5"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="10"} 1
+astra_http_request_duration_seconds_bucket{method="POST",route="/api/v1/submissions",service="submission-service",le="+Inf"} 1
+astra_http_request_duration_seconds_sum{method="POST",route="/api/v1/submissions",service="submission-service"} 0.004546209
+astra_http_request_duration_seconds_count{method="POST",route="/api/v1/submissions",service="submission-service"} 1
+# HELP astra_http_requests_total astra_http_requests_total
+# TYPE astra_http_requests_total counter
+astra_http_requests_total{method="POST",outcome="success",route="/api/v1/submissions",service="submission-service",status_class="2xx"} 1
+# HELP astra_judge_execution_duration_seconds astra_judge_execution_duration_seconds
+# TYPE astra_judge_execution_duration_seconds histogram
+astra_judge_execution_duration_seconds_bucket{service="submission-service",le="0.1"} 0
+astra_judge_execution_duration_seconds_bucket{service="submission-service",le="0.5"} 0
+astra_judge_execution_duration_seconds_bucket{service="submission-service",le="1"} 0
+astra_judge_execution_duration_seconds_bucket{service="submission-service",le="2.5"} 0
+astra_judge_execution_duration_seconds_bucket{service="submission-service",le="5"} 0
+astra_judge_execution_duration_seconds_bucket{service="submission-service",le="10"} 0
+astra_judge_execution_duration_seconds_bucket{service="submission-service",le="30"} 0
+astra_judge_execution_duration_seconds_bucket{service="submission-service",le="60"} 0
+astra_judge_execution_duration_seconds_bucket{service="submission-service",le="120"} 0
+astra_judge_execution_duration_seconds_bucket{service="submission-service",le="+Inf"} 0
+astra_judge_execution_duration_seconds_sum{service="submission-service"} 0
+astra_judge_execution_duration_seconds_count{service="submission-service"} 0
+# HELP astra_judge_in_flight astra_judge_in_flight
+# TYPE astra_judge_in_flight gauge
+astra_judge_in_flight{service="submission-service"} 0
+# HELP astra_kafka_consumer_lag astra_kafka_consumer_lag
+# TYPE astra_kafka_consumer_lag gauge
+astra_kafka_consumer_lag{consumer_group="unknown",service="submission-service",topic="judge.submission.results"} 1
+# HELP astra_observation_last_success_timestamp_seconds astra_observation_last_success_timestamp_seconds
+# TYPE astra_observation_last_success_timestamp_seconds gauge
+astra_observation_last_success_timestamp_seconds{service="submission-service",source="kafka_lag"} 1.7964474569168026e+09
+astra_observation_last_success_timestamp_seconds{service="submission-service",source="outbox"} 1.7964474569168494e+09
+# HELP astra_observation_success astra_observation_success
+# TYPE astra_observation_success gauge
+astra_observation_success{service="submission-service",source="kafka_lag"} 1
+astra_observation_success{service="submission-service",source="outbox"} 1
+# HELP astra_outbox_exhausted astra_outbox_exhausted
+# TYPE astra_outbox_exhausted gauge
+astra_outbox_exhausted{service="submission-service"} 1
+# HELP astra_outbox_oldest_pending_age_seconds astra_outbox_oldest_pending_age_seconds
+# TYPE astra_outbox_oldest_pending_age_seconds gauge
+astra_outbox_oldest_pending_age_seconds{service="submission-service"} 120.005117956
+# HELP astra_outbox_pending astra_outbox_pending
+# TYPE astra_outbox_pending gauge
+astra_outbox_pending{service="submission-service"} 2
+# HELP astra_platform_failures_total astra_platform_failures_total
+# TYPE astra_platform_failures_total counter
+astra_platform_failures_total{component="result",operation="persist",reason="dependency",service="submission-service"} 1
+# HELP astra_sse_connections astra_sse_connections
+# TYPE astra_sse_connections gauge
+astra_sse_connections{service="submission-service"} 0
+# HELP astra_submission_verdicts_persisted_total astra_submission_verdicts_persisted_total
+# TYPE astra_submission_verdicts_persisted_total counter
+astra_submission_verdicts_persisted_total{service="submission-service",verdict="ACCEPTED"} 2
+# HELP go_gc_duration_seconds A summary of the wall-time pause (stop-the-world) duration in garbage collection cycles.
+# TYPE go_gc_duration_seconds summary
+go_gc_duration_seconds{service="submission-service",quantile="0"} 2.1103e-05
+go_gc_duration_seconds{service="submission-service",quantile="0.25"} 3.4505e-05
+go_gc_duration_seconds{service="submission-service",quantile="0.5"} 5.7982e-05
+go_gc_duration_seconds{service="submission-service",quantile="0.75"} 6.4407e-05
+go_gc_duration_seconds{service="submission-service",quantile="1"} 8.5349e-05
+go_gc_duration_seconds_sum{service="submission-service"} 0.000319067
+go_gc_duration_seconds_count{service="submission-service"} 6
+# HELP go_gc_gogc_percent Heap size target percentage configured by the user, otherwise 100. This value is set by the GOGC environment variable, and the runtime/debug.SetGCPercent function. Sourced from /gc/gogc:percent.
+# TYPE go_gc_gogc_percent gauge
+go_gc_gogc_percent{service="submission-service"} 100
+# HELP go_gc_gomemlimit_bytes Go runtime memory limit configured by the user, otherwise math.MaxInt64. This value is set by the GOMEMLIMIT environment variable, and the runtime/debug.SetMemoryLimit function. Sourced from /gc/gomemlimit:bytes.
+# TYPE go_gc_gomemlimit_bytes gauge
+go_gc_gomemlimit_bytes{service="submission-service"} 9.223372036854776e+18
+# HELP go_goroutines Number of goroutines that currently exist.
+# TYPE go_goroutines gauge
+go_goroutines{service="submission-service"} 31
+# HELP go_info Information about the Go environment.
+# TYPE go_info gauge
+go_info{service="submission-service",version="go1.25.8"} 1
+# HELP go_memstats_alloc_bytes Number of bytes allocated in heap and currently in use. Equals to /memory/classes/heap/objects:bytes.
+# TYPE go_memstats_alloc_bytes gauge
+go_memstats_alloc_bytes{service="submission-service"} 3.389704e+06
+# HELP go_memstats_alloc_bytes_total Total number of bytes allocated in heap until now, even if released already. Equals to /gc/heap/allocs:bytes.
+# TYPE go_memstats_alloc_bytes_total counter
+go_memstats_alloc_bytes_total{service="submission-service"} 1.1399704e+07
+# HELP go_memstats_buck_hash_sys_bytes Number of bytes used by the profiling bucket hash table. Equals to /memory/classes/profiling/buckets:bytes.
+# TYPE go_memstats_buck_hash_sys_bytes gauge
+go_memstats_buck_hash_sys_bytes{service="submission-service"} 1.453259e+06
+# HELP go_memstats_frees_total Total number of heap objects frees. Equals to /gc/heap/frees:objects + /gc/heap/tiny/allocs:objects.
+# TYPE go_memstats_frees_total counter
+go_memstats_frees_total{service="submission-service"} 35524
+# HELP go_memstats_gc_sys_bytes Number of bytes used for garbage collection system metadata. Equals to /memory/classes/metadata/other:bytes.
+# TYPE go_memstats_gc_sys_bytes gauge
+go_memstats_gc_sys_bytes{service="submission-service"} 3.229456e+06
+# HELP go_memstats_heap_alloc_bytes Number of heap bytes allocated and currently in use, same as go_memstats_alloc_bytes. Equals to /memory/classes/heap/objects:bytes.
+# TYPE go_memstats_heap_alloc_bytes gauge
+go_memstats_heap_alloc_bytes{service="submission-service"} 3.389704e+06
+# HELP go_memstats_heap_idle_bytes Number of heap bytes waiting to be used. Equals to /memory/classes/heap/released:bytes + /memory/classes/heap/free:bytes.
+# TYPE go_memstats_heap_idle_bytes gauge
+go_memstats_heap_idle_bytes{service="submission-service"} 5.308416e+06
+# HELP go_memstats_heap_inuse_bytes Number of heap bytes that are in use. Equals to /memory/classes/heap/objects:bytes + /memory/classes/heap/unused:bytes
+# TYPE go_memstats_heap_inuse_bytes gauge
+go_memstats_heap_inuse_bytes{service="submission-service"} 6.06208e+06
+# HELP go_memstats_heap_objects Number of currently allocated objects. Equals to /gc/heap/objects:objects.
+# TYPE go_memstats_heap_objects gauge
+go_memstats_heap_objects{service="submission-service"} 14491
+# HELP go_memstats_heap_released_bytes Number of heap bytes released to OS. Equals to /memory/classes/heap/released:bytes.
+# TYPE go_memstats_heap_released_bytes gauge
+go_memstats_heap_released_bytes{service="submission-service"} 4.489216e+06
+# HELP go_memstats_heap_sys_bytes Number of heap bytes obtained from system. Equals to /memory/classes/heap/objects:bytes + /memory/classes/heap/unused:bytes + /memory/classes/heap/released:bytes + /memory/classes/heap/free:bytes.
+# TYPE go_memstats_heap_sys_bytes gauge
+go_memstats_heap_sys_bytes{service="submission-service"} 1.1370496e+07
+# HELP go_memstats_last_gc_time_seconds Number of seconds since 1970 of last garbage collection.
+# TYPE go_memstats_last_gc_time_seconds gauge
+go_memstats_last_gc_time_seconds{service="submission-service"} 1.7964474563161607e+09
+# HELP go_memstats_mallocs_total Total number of heap objects allocated, both live and gc-ed. Semantically a counter version for go_memstats_heap_objects gauge. Equals to /gc/heap/allocs:objects + /gc/heap/tiny/allocs:objects.
+# TYPE go_memstats_mallocs_total counter
+go_memstats_mallocs_total{service="submission-service"} 50015
+# HELP go_memstats_mcache_inuse_bytes Number of bytes in use by mcache structures. Equals to /memory/classes/metadata/mcache/inuse:bytes.
+# TYPE go_memstats_mcache_inuse_bytes gauge
+go_memstats_mcache_inuse_bytes{service="submission-service"} 14496
+# HELP go_memstats_mcache_sys_bytes Number of bytes used for mcache structures obtained from system. Equals to /memory/classes/metadata/mcache/inuse:bytes + /memory/classes/metadata/mcache/free:bytes.
+# TYPE go_memstats_mcache_sys_bytes gauge
+go_memstats_mcache_sys_bytes{service="submission-service"} 15704
+# HELP go_memstats_mspan_inuse_bytes Number of bytes in use by mspan structures. Equals to /memory/classes/metadata/mspan/inuse:bytes.
+# TYPE go_memstats_mspan_inuse_bytes gauge
+go_memstats_mspan_inuse_bytes{service="submission-service"} 188480
+# HELP go_memstats_mspan_sys_bytes Number of bytes used for mspan structures obtained from system. Equals to /memory/classes/metadata/mspan/inuse:bytes + /memory/classes/metadata/mspan/free:bytes.
+# TYPE go_memstats_mspan_sys_bytes gauge
+go_memstats_mspan_sys_bytes{service="submission-service"} 195840
+# HELP go_memstats_next_gc_bytes Number of heap bytes when next garbage collection will take place. Equals to /gc/heap/goal:bytes.
+# TYPE go_memstats_next_gc_bytes gauge
+go_memstats_next_gc_bytes{service="submission-service"} 5.508026e+06
+# HELP go_memstats_other_sys_bytes Number of bytes used for other system allocations. Equals to /memory/classes/other:bytes.
+# TYPE go_memstats_other_sys_bytes gauge
+go_memstats_other_sys_bytes{service="submission-service"} 2.337493e+06
+# HELP go_memstats_stack_inuse_bytes Number of bytes obtained from system for stack allocator in non-CGO environments. Equals to /memory/classes/heap/stacks:bytes.
+# TYPE go_memstats_stack_inuse_bytes gauge
+go_memstats_stack_inuse_bytes{service="submission-service"} 1.212416e+06
+# HELP go_memstats_stack_sys_bytes Number of bytes obtained from system for stack allocator. Equals to /memory/classes/heap/stacks:bytes + /memory/classes/os-stacks:bytes.
+# TYPE go_memstats_stack_sys_bytes gauge
+go_memstats_stack_sys_bytes{service="submission-service"} 1.212416e+06
+# HELP go_memstats_sys_bytes Number of bytes obtained from system. Equals to /memory/classes/total:byte.
+# TYPE go_memstats_sys_bytes gauge
+go_memstats_sys_bytes{service="submission-service"} 1.9814664e+07
+# HELP go_sched_gomaxprocs_threads The current runtime.GOMAXPROCS setting, or the number of operating system threads that can execute user-level Go code simultaneously. Sourced from /sched/gomaxprocs:threads.
+# TYPE go_sched_gomaxprocs_threads gauge
+go_sched_gomaxprocs_threads{service="submission-service"} 12
+# HELP go_threads Number of OS threads created.
+# TYPE go_threads gauge
+go_threads{service="submission-service"} 16
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total{service="submission-service"} 0.41
+# HELP process_max_fds Maximum number of open file descriptors.
+# TYPE process_max_fds gauge
+process_max_fds{service="submission-service"} 524288
+# HELP process_network_receive_bytes_total Number of bytes received by the process over the network.
+# TYPE process_network_receive_bytes_total counter
+process_network_receive_bytes_total{service="submission-service"} 9.66093239e+08
+# HELP process_network_transmit_bytes_total Number of bytes sent by the process over the network.
+# TYPE process_network_transmit_bytes_total counter
+process_network_transmit_bytes_total{service="submission-service"} 8.8049041e+07
+# HELP process_open_fds Number of open file descriptors.
+# TYPE process_open_fds gauge
+process_open_fds{service="submission-service"} 14
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes{service="submission-service"} 8.6822912e+07
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds{service="submission-service"} 1.79644745021e+09
+# HELP process_virtual_memory_bytes Virtual memory size in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes{service="submission-service"} 2.43195904e+09
+# HELP process_virtual_memory_max_bytes Maximum amount of virtual memory available in bytes.
+# TYPE process_virtual_memory_max_bytes gauge
+process_virtual_memory_max_bytes{service="submission-service"} 1.8446744073709552e+19

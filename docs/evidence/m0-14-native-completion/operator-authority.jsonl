@@ -1,0 +1,28 @@
+{"kind": "grant", "utc": "2026-12-07T14:15:42.216588+00:00", "monotonic": 5735.204131035, "expires": "2026-12-07T14:16:42.208861+00:00"}
+{"kind": "grant", "utc": "2026-12-07T14:15:42.449412+00:00", "monotonic": 5735.436952888, "expires": "2026-12-07T14:16:42.443705+00:00"}
+{"kind": "revoke", "utc": "2026-12-07T14:15:42.570855+00:00", "monotonic": 5735.558393842}
+{"kind": "grant", "utc": "2026-12-07T14:15:44.433958+00:00", "monotonic": 5737.421504126, "expires": "2026-12-07T14:16:44.427935+00:00"}
+{"kind": "mutation", "utc": "2026-12-07T14:15:46.254183+00:00", "monotonic": 5739.24172555, "mutation": "release"}
+{"kind": "mutation", "utc": "2026-12-07T14:15:46.539313+00:00", "monotonic": 5739.526869002, "mutation": "restore"}
+Protected RPC refused operator: BrokenPipeError at local_rpc.py:39
+{"kind": "phase-transition", "utc": "2026-12-07T14:15:50.602248+00:00", "monotonic": 5743.589799241, "before": "ready", "after": "draining", "observed_epochs": {"app": "synthetic-app-epoch-changed", "judge": "synthetic-judge-epoch"}}
+{"kind": "new-synthetic-core-precondition", "utc": "2026-12-07T14:15:52.074297+00:00", "monotonic": 5745.061841238, "operation": "91aedfc1-47e0-4de9-b1a3-cb81c5df32c5"}
+{"kind": "grant", "utc": "2026-12-07T14:15:52.774709+00:00", "monotonic": 5745.762247367, "expires": "2026-12-07T14:16:52.769397+00:00"}
+{"kind": "phase-transition", "utc": "2026-12-07T14:15:53.571051+00:00", "monotonic": 5746.558593324, "before": "ready", "after": "draining", "observed_epochs": {"app": "synthetic-app-epoch", "judge": "synthetic-judge-epoch-changed"}}
+{"kind": "new-synthetic-core-precondition", "utc": "2026-12-07T14:15:55.556142+00:00", "monotonic": 5748.543681872, "operation": "86b6ccce-bcb5-429d-968e-e3b958dace5b"}
+{"kind": "grant", "utc": "2026-12-07T14:15:56.269119+00:00", "monotonic": 5749.256658639, "expires": "2026-12-07T14:16:56.262595+00:00"}
+{"kind": "mutation", "utc": "2026-12-07T14:15:56.377756+00:00", "monotonic": 5749.365297238, "mutation": "close"}
+{"kind": "new-synthetic-core-precondition", "utc": "2026-12-07T14:15:58.896180+00:00", "monotonic": 5751.883719918, "operation": "90a5a1a7-9e36-4d57-873b-ec144f97140f"}
+{"kind": "grant", "utc": "2026-12-07T14:15:59.602646+00:00", "monotonic": 5752.590185291, "expires": "2026-12-07T14:16:59.596925+00:00"}
+{"kind": "grant", "utc": "2026-12-07T14:17:30.637764+00:00", "monotonic": 5843.625296636, "expires": "2026-12-07T14:18:30.632805+00:00"}
+{"kind": "grant", "utc": "2026-12-07T14:17:32.869182+00:00", "monotonic": 5845.856723803, "expires": "2026-12-07T14:17:34.863039+00:00"}
+{"kind": "grant", "utc": "2026-12-07T14:17:38.341088+00:00", "monotonic": 5851.32863377, "expires": "2026-12-07T14:18:08.334867+00:00"}
+{"kind": "mutation", "utc": "2026-12-07T14:17:38.765069+00:00", "monotonic": 5851.752609871, "mutation": "close"}
+{"kind": "new-synthetic-core-precondition", "utc": "2026-12-07T14:17:44.737035+00:00", "monotonic": 5857.724574784, "operation": "5507eb1a-284c-4cff-98f9-39a466b36ca7"}
+{"kind": "grant", "utc": "2026-12-07T14:17:45.531956+00:00", "monotonic": 5858.519496306, "expires": "2026-12-07T14:18:45.526128+00:00"}
+{"kind": "grant", "utc": "2026-12-07T14:17:46.789385+00:00", "monotonic": 5859.776927255, "expires": "2026-12-07T14:22:46.784354+00:00"}
+{"kind": "revoke", "utc": "2026-12-07T14:17:57.173183+00:00", "monotonic": 5870.16072982}
+{"kind": "grant", "utc": "2026-12-07T14:17:57.551021+00:00", "monotonic": 5870.538562963, "expires": "2026-12-07T14:17:59.545658+00:00"}
+{"kind": "telemetry-container-unavailable", "utc": "2026-12-07T14:18:14.847681+00:00", "monotonic": 5887.835217663, "error_type": "FileNotFoundError", "path": "/var/lib/kubelet/pods/30f894e0-9d89-4076-bbec-f2434bb23b93/volumes/kubernetes.io~configmap/config", "frames": [{"file": "native-operator-node.py", "line": 72, "function": "observation"}, {"file": "configuration.py", "line": 46, "function": "mounted_config"}, {"file": "pathlib.py", "line": 1242, "function": "resolve"}, {"file": "<frozen posixpath>", "line": 432, "function": "realpath"}, {"file": "<frozen posixpath>", "line": 476, "function": "_joinrealpath"}]}
+{"kind": "grant", "utc": "2026-12-07T14:22:31.997506+00:00", "monotonic": 6144.985040488, "expires": "2026-12-07T14:23:31.992233+00:00"}
+{"kind": "authoritative-retirement", "utc": "2026-12-07T14:22:32.327095+00:00", "monotonic": 6145.314633683, "clock": {"boot_id": "68f4ceaa-c7e0-4875-b607-80d3965dcee1", "time_namespace": "time:[4026533250]", "source": "CLOCK_MONOTONIC"}, "started_monotonic": 6145.307094538, "committed_monotonic": 6145.314610389, "before": {"operation": "5507eb1a-284c-4cff-98f9-39a466b36ca7", "monitoring": "ready", "operator_present": true}, "after": {"operation": "5507eb1a-284c-4cff-98f9-39a466b36ca7", "monitoring": "retired", "operator_present": false}}

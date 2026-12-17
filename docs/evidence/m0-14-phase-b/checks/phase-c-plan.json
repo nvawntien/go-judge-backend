@@ -1,0 +1,18 @@
+{
+  "name": "phase-c-plan",
+  "command": [
+    "/var/tmp/m014-resume-tools/python/bin/python",
+    "-B",
+    "/var/tmp/m014-phase-b-plan-check.py"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+  "started_at_utc": "2026-12-06T12:25:52.617529+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 0,
+  "elapsed_seconds": 0.4379808400008187,
+  "finished_at_utc": "2026-12-06T12:25:53.053697+00:00",
+  "log": "phase-c-plan.log",
+  "raw_output_sha256": "cc1aab69ed13295392c9761d15cc16558bc5adab9e7ed230d687808646595b58",
+  "output_utf8": "{\"status\": \"PASS\", \"scope\": \"offline source/config/CLI compatibility only; no runtime execution\", \"source_inputs\": 28, \"parser_contracts\": 9, \"docker_help_contracts\": 4, \"modes\": [\"auth-service\", \"problem-service\", \"submission-service\", \"judge-worker\", \"envoy\"], \"sample_limit\": 3000, \"preflight_signature\": \"(image, mode, *, name=None, cpu_limit=None)\"}\n"
+}

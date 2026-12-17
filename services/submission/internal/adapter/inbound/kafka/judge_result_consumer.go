@@ -5,10 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+	"sync"
 	"time"
 
 	"go-judge-system/pkg/config"
 	pkgjudge "go-judge-system/pkg/judge"
+	"go-judge-system/pkg/logger"
+	"go-judge-system/pkg/requestctx"
 	inbound "go-judge-system/services/submission/internal/application/port/inbound/result"
 	"go-judge-system/services/submission/internal/domain"
 
@@ -22,6 +25,8 @@ const (
 )
 
 type JudgeResultConsumer struct {
+	ready        chan struct{}
+	readyOnce    sync.Once
 	group        sarama.ConsumerGroup
 	topic        string
 	useCase      inbound.ApplyJudgeResultUseCase
@@ -43,6 +48,7 @@ func NewJudgeResultConsumer(
 	}
 
 	return &JudgeResultConsumer{
+		ready:        make(chan struct{}),
 		group:        group,
 		topic:        topic,
 		useCase:      useCase,
@@ -54,12 +60,21 @@ func NewJudgeResultConsumer(
 
 func (c *JudgeResultConsumer) Start(ctx context.Context) error {
 	handler := &judgeResultHandler{
-		useCase:      c.useCase,
-		dltPublisher: c.dltPublisher,
-		maxRetries:   c.maxRetries,
-		logger:       c.logger,
+		onReady: func() {
+			c.readyOnce.Do(func() {
+				if c.ready != nil {
+					close(c.ready)
+				}
+			})
+		},
+		useCase:    c.useCase,
+		maxRetries: c.maxRetries,
+		logger:     c.logger,
 	}
 
+	if c.dltPublisher != nil {
+		handler.dltPublisher = c.dltPublisher
+	}
 	for {
 		if err := c.group.Consume(ctx, []string{c.topic}, handler); err != nil {
 			if errors.Is(err, context.Canceled) {
@@ -81,14 +96,24 @@ func (c *JudgeResultConsumer) Close() error {
 	return c.group.Close()
 }
 
+type judgeResultDLT interface {
+	Publish(context.Context, *sarama.ConsumerMessage, string, int) error
+}
+
 type judgeResultHandler struct {
+	onReady      func()
 	useCase      inbound.ApplyJudgeResultUseCase
-	dltPublisher *DLTPublisher
+	dltPublisher judgeResultDLT
 	maxRetries   int
 	logger       *zap.Logger
 }
 
-func (h *judgeResultHandler) Setup(_ sarama.ConsumerGroupSession) error   { return nil }
+func (h *judgeResultHandler) Setup(_ sarama.ConsumerGroupSession) error {
+	if h.onReady != nil {
+		h.onReady()
+	}
+	return nil
+}
 func (h *judgeResultHandler) Cleanup(_ sarama.ConsumerGroupSession) error { return nil }
 
 func (h *judgeResultHandler) ConsumeClaim(session sarama.ConsumerGroupSession, claim sarama.ConsumerGroupClaim) error {
@@ -97,51 +122,64 @@ func (h *judgeResultHandler) ConsumeClaim(session sarama.ConsumerGroupSession, c
 		case <-session.Context().Done():
 			return nil
 		default:
-			h.handleMessage(session, msg)
+			if err := h.handleMessage(session, msg); err != nil {
+				// Marking a later message would acknowledge this failed offset too.
+				return err
+			}
 		}
 	}
 	return nil
 }
 
-func (h *judgeResultHandler) handleMessage(session sarama.ConsumerGroupSession, msg *sarama.ConsumerMessage) {
+func (h *judgeResultHandler) handleMessage(session sarama.ConsumerGroupSession, msg *sarama.ConsumerMessage) error {
 	var payload pkgjudge.ResultMessage
 	if err := json.Unmarshal(msg.Value, &payload); err != nil {
 		h.logger.Error("invalid judge result message - forwarding to DLT", zap.Int64("offset", msg.Offset), zap.Error(err))
-		h.sendToDLT(session.Context(), msg, err.Error(), 0)
+		if err := h.sendToDLT(session.Context(), msg, err.Error(), 0); err != nil {
+			return err
+		}
 		session.MarkMessage(msg, "invalid_payload_dlt")
-		return
+		return nil
+	}
+
+	ctx := pkgjudge.AttemptContext(session.Context(), payload.CorrelationID, payload.AttemptID)
+	log := logger.FromAttempt(ctx, h.logger, payload.AttemptID).With(zap.String("topic", msg.Topic), zap.Int32("partition", msg.Partition), zap.Int64("offset", msg.Offset))
+	if id, _ := requestctx.Correlation(ctx); id == "" {
+		log.Warn("Durable correlation unavailable", zap.String("error_type", "invalid_metadata"))
 	}
 
 	var lastErr error
 	for attempt := 1; attempt <= h.maxRetries; attempt++ {
-		lastErr = h.useCase.Execute(session.Context(), payload)
+		lastErr = h.useCase.Execute(ctx, payload)
 		if lastErr == nil {
 			session.MarkMessage(msg, "processed")
-			return
+			return nil
 		}
 
 		if isNonRetryableJudgeResultError(lastErr) {
-			h.logger.Warn(
+			log.Warn(
 				"non-retryable judge result message - forwarding to DLT",
 				zap.Int64("submission_id", payload.SubmissionID),
 				zap.String("attempt_id", payload.AttemptID),
 				zap.Error(lastErr),
 			)
-			h.sendToDLT(session.Context(), msg, lastErr.Error(), attempt-1)
+			if err := h.sendToDLT(session.Context(), msg, lastErr.Error(), attempt-1); err != nil {
+				return err
+			}
 			session.MarkMessage(msg, "non_retryable_dlt")
-			return
+			return nil
 		}
 
 		if session.Context().Err() != nil {
-			h.logger.Warn("context cancelled during judge result retry, not committing offset", zap.Int64("submission_id", payload.SubmissionID))
-			return
+			log.Warn("context cancelled during judge result retry, not committing offset", zap.Int64("submission_id", payload.SubmissionID))
+			return nil
 		}
 
-		h.logger.Warn(
+		log.Warn(
 			"judge result processing failed, retrying",
 			zap.Int64("submission_id", payload.SubmissionID),
 			zap.String("attempt_id", payload.AttemptID),
-			zap.Int("attempt", attempt),
+			zap.Int("retry_count", attempt),
 			zap.Int("max_retries", h.maxRetries),
 			zap.Error(lastErr),
 		)
@@ -151,31 +189,34 @@ func (h *judgeResultHandler) handleMessage(session sarama.ConsumerGroupSession, 
 			select {
 			case <-time.After(backoff):
 			case <-session.Context().Done():
-				return
+				return nil
 			}
 		}
 	}
 
-	h.logger.Error(
+	log.Error(
 		"judge result exceeded max retries - forwarding to DLT",
 		zap.Int64("submission_id", payload.SubmissionID),
 		zap.String("attempt_id", payload.AttemptID),
 		zap.Int("max_retries", h.maxRetries),
 		zap.Error(lastErr),
 	)
-	h.sendToDLT(session.Context(), msg, lastErr.Error(), h.maxRetries)
+	if err := h.sendToDLT(session.Context(), msg, lastErr.Error(), h.maxRetries); err != nil {
+		return err
+	}
 	session.MarkMessage(msg, "dlt_forwarded")
+	return nil
 }
 
-func (h *judgeResultHandler) sendToDLT(ctx context.Context, msg *sarama.ConsumerMessage, errMsg string, retryCount int) {
+func (h *judgeResultHandler) sendToDLT(ctx context.Context, msg *sarama.ConsumerMessage, errMsg string, retryCount int) error {
 	if h.dltPublisher == nil {
-		h.logger.Error("DLT publisher not configured, judge result message will be lost", zap.Int64("offset", msg.Offset))
-		return
+		return errors.New("judge result DLT publisher not configured")
 	}
-
 	if err := h.dltPublisher.Publish(ctx, msg, errMsg, retryCount); err != nil {
-		h.logger.Error("failed to publish judge result to DLT - message may be re-processed", zap.Int64("offset", msg.Offset), zap.Error(err))
+		h.logger.Error("judge result DLT publish failed; stopping partition consumption", zap.Int64("offset", msg.Offset), zap.Error(err))
+		return err
 	}
+	return nil
 }
 
 func isNonRetryableJudgeResultError(err error) bool {
@@ -183,3 +224,5 @@ func isNonRetryableJudgeResultError(err error) bool {
 		errors.Is(err, domain.ErrInvalidSubmissionStatus) ||
 		errors.Is(err, domain.ErrSubmissionNotFound)
 }
+
+func (c *JudgeResultConsumer) Ready() <-chan struct{} { return c.ready }

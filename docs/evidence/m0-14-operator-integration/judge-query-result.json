@@ -1,0 +1,361 @@
+{
+  "results": {
+    "A": {
+      "status": 200,
+      "frames": [
+        {
+          "schema": {
+            "refId": "A",
+            "meta": {
+              "typeVersion": [
+                0,
+                0
+              ],
+              "preferredVisualisationType": "logs"
+            },
+            "fields": [
+              {
+                "name": "Time",
+                "type": "time",
+                "typeInfo": {
+                  "frame": "time.Time"
+                }
+              },
+              {
+                "name": "Line",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                }
+              },
+              {
+                "name": "id",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                }
+              },
+              {
+                "name": "labels",
+                "type": "other",
+                "typeInfo": {
+                  "frame": "json.RawMessage"
+                }
+              },
+              {
+                "name": "streams",
+                "type": "other",
+                "typeInfo": {
+                  "frame": "json.RawMessage",
+                  "nullable": true
+                },
+                "config": {
+                  "custom": {
+                    "hidden": true
+                  }
+                }
+              },
+              {
+                "name": "streamId",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                },
+                "config": {
+                  "custom": {
+                    "hidden": true
+                  }
+                }
+              }
+            ]
+          },
+          "data": {
+            "values": [
+              [
+                1796480535517,
+                1796480535567,
+                1796480535617,
+                1796480535666,
+                1796480535717,
+                1796480535767,
+                1796480535817,
+                1796480535867,
+                1796480535917,
+                1796480535967
+              ],
+              [
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict",
+                "Synthetic fixture verdict"
+              ],
+              [
+                "d9fad14c40b18036",
+                "a0e3fa9ea7850edf",
+                "213f9e8d3a4fc858",
+                "2f0cb2f6c968bb26",
+                "a4678e13fffd1a27",
+                "8f26c8fb9c1df296",
+                "840eb0915a4a1352",
+                "56798ddc9f4e6971",
+                "9469db5f6be7a2fb",
+                "f1344674e1dad976"
+              ],
+              [
+                {
+                  "_stream": "{environment=\"s3\",service=\"judge-worker\"}",
+                  "_stream_id": "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                  "attempt_id": "76e90875-b0cb-476a-a6d3-c170196eef0a",
+                  "caller": "load-fixture/main.go:115",
+                  "collector": "alloy",
+                  "correlation_id": "2e70e7a1-2954-4741-a601-a3ecd3cdfdff",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "judge-worker",
+                  "submission_id": "2389",
+                  "timestamp": "2026-12-05T14:22:15.517469191Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"judge-worker\"}",
+                  "_stream_id": "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                  "attempt_id": "c315caaa-93f9-4ea8-8e1e-9cf6bd92f562",
+                  "caller": "load-fixture/main.go:115",
+                  "collector": "alloy",
+                  "correlation_id": "f2eaf268-9a4c-4a64-8616-5010d19669c4",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "judge-worker",
+                  "submission_id": "2390",
+                  "timestamp": "2026-12-05T14:22:15.567666144Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"judge-worker\"}",
+                  "_stream_id": "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                  "attempt_id": "52dbb633-c219-4151-a7ba-123518fe636f",
+                  "caller": "load-fixture/main.go:115",
+                  "collector": "alloy",
+                  "correlation_id": "3c6cee6a-5fdc-48e9-81a3-d8bbac701b2b",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "judge-worker",
+                  "submission_id": "2391",
+                  "timestamp": "2026-12-05T14:22:15.61781208Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"judge-worker\"}",
+                  "_stream_id": "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                  "attempt_id": "aa6115c1-03db-42d3-9ea5-f7313762546b",
+                  "caller": "load-fixture/main.go:115",
+                  "collector": "alloy",
+                  "correlation_id": "13208310-a4dd-469f-ad24-4c4adad07e14",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "judge-worker",
+                  "submission_id": "2392",
+                  "timestamp": "2026-12-05T14:22:15.666888133Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"judge-worker\"}",
+                  "_stream_id": "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                  "attempt_id": "fb2cd4a3-d500-4903-b06d-d1bd54ba56e8",
+                  "caller": "load-fixture/main.go:115",
+                  "collector": "alloy",
+                  "correlation_id": "b6570c14-a3d8-499f-8d9d-ede8628cf254",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "judge-worker",
+                  "submission_id": "2393",
+                  "timestamp": "2026-12-05T14:22:15.7170586Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"judge-worker\"}",
+                  "_stream_id": "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                  "attempt_id": "2d3627ed-1917-4ec0-850a-0573ac02b144",
+                  "caller": "load-fixture/main.go:115",
+                  "collector": "alloy",
+                  "correlation_id": "c2832c04-5ad3-4bb2-90ec-447d773f629e",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "judge-worker",
+                  "submission_id": "2394",
+                  "timestamp": "2026-12-05T14:22:15.767202418Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"judge-worker\"}",
+                  "_stream_id": "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                  "attempt_id": "cdf84573-ce87-457f-b7da-3c8761335550",
+                  "caller": "load-fixture/main.go:115",
+                  "collector": "alloy",
+                  "correlation_id": "9d7c10d9-a33d-49b5-a3ca-6971b7c7fa0b",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "judge-worker",
+                  "submission_id": "2395",
+                  "timestamp": "2026-12-05T14:22:15.817413013Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"judge-worker\"}",
+                  "_stream_id": "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                  "attempt_id": "197b3449-aac8-49ea-8124-667f39612118",
+                  "caller": "load-fixture/main.go:115",
+                  "collector": "alloy",
+                  "correlation_id": "367398bf-aa1f-4abd-b94b-2139a7d11daf",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "judge-worker",
+                  "submission_id": "2396",
+                  "timestamp": "2026-12-05T14:22:15.86753723Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"judge-worker\"}",
+                  "_stream_id": "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                  "attempt_id": "23cd2782-4fed-402f-8ed5-4dc62353a552",
+                  "caller": "load-fixture/main.go:115",
+                  "collector": "alloy",
+                  "correlation_id": "2a488447-7a87-498c-9159-207d7d846204",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "judge-worker",
+                  "submission_id": "2397",
+                  "timestamp": "2026-12-05T14:22:15.917659607Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                },
+                {
+                  "_stream": "{environment=\"s3\",service=\"judge-worker\"}",
+                  "_stream_id": "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                  "attempt_id": "bdc544a4-0275-45ba-9312-3c836e015489",
+                  "caller": "load-fixture/main.go:115",
+                  "collector": "alloy",
+                  "correlation_id": "51e280c3-038a-4d1d-88f1-771e27984534",
+                  "correlation_source": "propagated",
+                  "environment": "s3",
+                  "event": "submission.verdict.persisted",
+                  "level": "info",
+                  "service": "judge-worker",
+                  "submission_id": "2398",
+                  "timestamp": "2026-12-05T14:22:15.967823871Z",
+                  "verdict": "ACCEPTED",
+                  "version": "sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8"
+                }
+              ],
+              [
+                {
+                  "environment": "s3",
+                  "service": "judge-worker"
+                },
+                {
+                  "environment": "s3",
+                  "service": "judge-worker"
+                },
+                {
+                  "environment": "s3",
+                  "service": "judge-worker"
+                },
+                {
+                  "environment": "s3",
+                  "service": "judge-worker"
+                },
+                {
+                  "environment": "s3",
+                  "service": "judge-worker"
+                },
+                {
+                  "environment": "s3",
+                  "service": "judge-worker"
+                },
+                {
+                  "environment": "s3",
+                  "service": "judge-worker"
+                },
+                {
+                  "environment": "s3",
+                  "service": "judge-worker"
+                },
+                {
+                  "environment": "s3",
+                  "service": "judge-worker"
+                },
+                {
+                  "environment": "s3",
+                  "service": "judge-worker"
+                }
+              ],
+              [
+                "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313",
+                "0000000000000000e712c5dd941ed11c9a8acbc4f0cd3313"
+              ]
+            ],
+            "nanos": [
+              [
+                469191,
+                666144,
+                812080,
+                888133,
+                58600,
+                202418,
+                413013,
+                537230,
+                659607,
+                823871
+              ],
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "change_id": "add-notifications-core",
+  "tasks": {
+    "F01": {
+      "status": "complete",
+      "evidence": "foundation.F01.b67b4c102454"
+    },
+    "F02": {
+      "status": "complete",
+      "evidence": "foundation.F02.db6e41d04a65",
+      "history": [
+        {
+          "status": "complete",
+          "evidence": "foundation.F02.b67b4c102454",
+          "superseded_by": "R09 corrected schema unexecuted",
+          "reviewed_sha": "83bea89e4ce665e4c3da39a97599ce6cb419320d"
+        },
+        {
+          "status": "complete",
+          "evidence": "foundation.F02.df327d26828d",
+          "superseded_by": "Focused ChatGPT P2: later INSERT target ambiguity; corrective acceptance pending",
+          "reviewed_sha": "49c510288c2febb0ce2744d32c7ace3dd31f5ef2"
+        }
+      ]
+    },
+    "F03": {
+      "status": "complete",
+      "evidence": "foundation.F03.b67b4c102454"
+    },
+    "F04": {
+      "status": "complete",
+      "evidence": "foundation.F04.df327d26828d",
+      "history": [
+        {
+          "status": "complete",
+          "evidence": "foundation.F04.b67b4c102454",
+          "superseded_by": "R09 changed owning transaction invariants require renewed SQL acceptance",
+          "reviewed_sha": "83bea89e4ce665e4c3da39a97599ce6cb419320d"
+        }
+      ]
+    },
+    "F05": {
+      "status": "complete",
+      "evidence": "foundation.F05.b67b4c102454"
+    },
+    "F06": {
+      "status": "complete",
+      "evidence": "foundation.F06.b67b4c102454"
+    },
+    "F07": {
+      "status": "complete",
+      "evidence": "foundation.F07.df327d26828d",
+      "history": [
+        {
+          "status": "complete",
+          "evidence": "foundation.F07.b67b4c102454",
+          "superseded_by": "R11 corrected fixture requires separately authorized run",
+          "reviewed_sha": "83bea89e4ce665e4c3da39a97599ce6cb419320d"
+        }
+      ]
+    },
+    "F08": {
+      "status": "complete",
+      "evidence": "foundation.F08.8467bacae6f6"
+    },
+    "F09": {
+      "status": "complete",
+      "evidence": "foundation.F09.8467bacae6f6"
+    }
+  },
+  "evidence": {
+    "foundation.F01.b67b4c102454": {
+      "kind": "task_acceptance",
+      "task_id": "F01",
+      "change_id": "add-notifications-core",
+      "subject_sha": "b67b4c102454e74628715ee74a60874becea0eda",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/verification.md",
+      "verified_by": "Codex 4 executing and inspecting the recorded acceptance evidence",
+      "verified_at": "2026-12-06T16:07:47.744445Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation contract/runtime foundation only; no feature/remote/managed acceptance",
+      "commands": [
+        "GOTOOLCHAIN=go1.25.8 make test-quick",
+        "GOTOOLCHAIN=go1.25.8 make test",
+        "Hosted Go checks (services/notification) at b67b4c102454e74628715ee74a60874becea0eda"
+      ],
+      "synthetic": false
+    },
+    "foundation.F02.b67b4c102454": {
+      "kind": "task_acceptance",
+      "task_id": "F02",
+      "change_id": "add-notifications-core",
+      "subject_sha": "b67b4c102454e74628715ee74a60874becea0eda",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/verification.md",
+      "verified_by": "Codex 4 executing and inspecting the recorded acceptance evidence",
+      "verified_at": "2026-12-06T16:07:47.744445Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation contract/runtime foundation only; no feature/remote/managed acceptance",
+      "commands": [
+        "Authorized owning SQL command at source 1d3f8835b0936c28ca100489fd1b678a68f7d393; see owning-sql.json",
+        "Current DB/harness SHA256 equality with actual tested source: PASS"
+      ],
+      "synthetic": false,
+      "sql_evidence_ref": "foundation-owning-sql"
+    },
+    "foundation.F03.b67b4c102454": {
+      "kind": "task_acceptance",
+      "task_id": "F03",
+      "change_id": "add-notifications-core",
+      "subject_sha": "b67b4c102454e74628715ee74a60874becea0eda",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/verification.md",
+      "verified_by": "Codex 4 executing and inspecting the recorded acceptance evidence",
+      "verified_at": "2026-12-06T16:07:47.744445Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation contract/runtime foundation only; no feature/remote/managed acceptance",
+      "commands": [
+        "GOTOOLCHAIN=go1.25.8 make test (shared Actor/ticket/ingress race tests)",
+        "python envoy/tests/notification_exp.py; envoy/generate.py --check; route parity",
+        "Hosted real Envoy expiry/auth/routing regressions: PASS"
+      ],
+      "synthetic": false,
+      "platform_evidence_ref": "foundation-platform-ingress"
+    },
+    "foundation.F04.b67b4c102454": {
+      "kind": "task_acceptance",
+      "task_id": "F04",
+      "change_id": "add-notifications-core",
+      "subject_sha": "b67b4c102454e74628715ee74a60874becea0eda",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/verification.md",
+      "verified_by": "Codex 4 executing and inspecting the recorded acceptance evidence",
+      "verified_at": "2026-12-06T16:07:47.744445Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation contract/runtime foundation only; no feature/remote/managed acceptance",
+      "commands": [
+        "Notification event decoder/frontier race tests through make test",
+        "Locked permanent event npm test: 206/206",
+        "Real owning atomicity/duplicate/rollback subcases at 1d3f883"
+      ],
+      "synthetic": false,
+      "sql_evidence_ref": "foundation-owning-sql"
+    },
+    "foundation.F05.b67b4c102454": {
+      "kind": "task_acceptance",
+      "task_id": "F05",
+      "change_id": "add-notifications-core",
+      "subject_sha": "b67b4c102454e74628715ee74a60874becea0eda",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/verification.md",
+      "verified_by": "Codex 4 executing and inspecting the recorded acceptance evidence",
+      "verified_at": "2026-12-06T16:07:47.744445Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation contract/runtime foundation only; no feature/remote/managed acceptance",
+      "commands": [
+        "make test-notification-contracts: frozen manifest, descriptor syntax, deterministic synthetic codegen/compile and unapproved-generation rejection"
+      ],
+      "synthetic": false
+    },
+    "foundation.F06.b67b4c102454": {
+      "kind": "task_acceptance",
+      "task_id": "F06",
+      "change_id": "add-notifications-core",
+      "subject_sha": "b67b4c102454e74628715ee74a60874becea0eda",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/verification.md",
+      "verified_by": "Codex 4 executing and inspecting the recorded acceptance evidence",
+      "verified_at": "2026-12-06T16:07:47.744445Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation contract/runtime foundation only; no feature/remote/managed acceptance",
+      "commands": [
+        "GOTOOLCHAIN=go1.25.8 make test-notification-unit SLICE=inbox",
+        "GOTOOLCHAIN=go1.25.8 make test-notification-unit SLICE=moderation",
+        "GOTOOLCHAIN=go1.25.8 make test-notification-unit SLICE=realtime"
+      ],
+      "synthetic": false
+    },
+    "foundation.F07.b67b4c102454": {
+      "kind": "task_acceptance",
+      "task_id": "F07",
+      "change_id": "add-notifications-core",
+      "subject_sha": "b67b4c102454e74628715ee74a60874becea0eda",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/verification.md",
+      "verified_by": "Codex 4 executing and inspecting the recorded acceptance evidence",
+      "verified_at": "2026-12-06T16:07:47.744445Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation contract/runtime foundation only; no feature/remote/managed acceptance",
+      "commands": [
+        "Guard rejects missing authorization: PASS",
+        "Authorized real SQL source1d3f883: two owning tests + migration up/down/up, cleanup verified"
+      ],
+      "synthetic": false,
+      "sql_evidence_ref": "foundation-owning-sql"
+    },
+    "foundation.F08.b67b4c102454": {
+      "kind": "task_acceptance",
+      "task_id": "F08",
+      "change_id": "add-notifications-core",
+      "subject_sha": "b67b4c102454e74628715ee74a60874becea0eda",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/verification.md",
+      "verified_by": "Codex 4 executing and inspecting the recorded acceptance evidence",
+      "verified_at": "2026-12-06T16:07:47.744445Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation contract/runtime foundation only; no feature/remote/managed acceptance",
+      "commands": [
+        "TestNoWorkersUnderDefaultFlags",
+        "55 lifecycle/repository-shaped tests through make test-notification-contracts",
+        "Hosted Notification foundation contracts: PASS; actionlint/bash syntax PASS"
+      ],
+      "synthetic": false
+    },
+    "foundation.F09.b67b4c102454": {
+      "kind": "task_acceptance",
+      "task_id": "F09",
+      "change_id": "add-notifications-core",
+      "subject_sha": "b67b4c102454e74628715ee74a60874becea0eda",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/verification.md",
+      "verified_by": "Codex 4 executing and inspecting the recorded acceptance evidence",
+      "verified_at": "2026-12-06T16:07:47.744445Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation contract/runtime foundation only; no feature/remote/managed acceptance",
+      "commands": [
+        "GOTOOLCHAIN=go1.25.8 make test-quick; make test: PASS",
+        "Pinned contract/codegen, three probes and actual authorized SQL proof PASS",
+        "Exact source CI/OpenSpec: 21 successful, three intentional skips; F-READY unpublished"
+      ],
+      "synthetic": false,
+      "sql_evidence_ref": "foundation-owning-sql"
+    },
+    "foundation.F02.df327d26828d": {
+      "kind": "task_acceptance",
+      "task_id": "F02",
+      "change_id": "add-notifications-core",
+      "subject_sha": "df327d26828dee69b9206d44ab3bd3ea1ae5343c",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/owning-sql-corrected.json",
+      "verified_by": "Codex 4 executing and inspecting separately authorized owning SQL and cleanup",
+      "verified_at": "2026-12-06T16:54:50.052799Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation owning DB only; no feature/server/staging/managed acceptance",
+      "commands": [
+        "NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=docs/architecture/notification/evidence/add-notifications-core/focused-corrections.md GOTOOLCHAIN=go1.25.8 make test-notification-db SLICE=foundation",
+        "TestFoundationSchemaInvariants, TestFoundationInvariantBindings, TestFoundationEffectOrigins, TestFoundationVersionMismatch: PASS",
+        "Goose up/down/reapply and catalog: PASS; measured 14.813992s; observed 1CPU/512MiB/tmpfs; cleanup independently verified"
+      ]
+    },
+    "foundation.F04.df327d26828d": {
+      "kind": "task_acceptance",
+      "task_id": "F04",
+      "change_id": "add-notifications-core",
+      "subject_sha": "df327d26828dee69b9206d44ab3bd3ea1ae5343c",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/owning-sql-corrected.json",
+      "verified_by": "Codex 4 executing and inspecting separately authorized owning SQL and cleanup",
+      "verified_at": "2026-12-06T16:54:50.052799Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation owning DB only; no feature/server/staging/managed acceptance",
+      "commands": [
+        "NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=docs/architecture/notification/evidence/add-notifications-core/focused-corrections.md GOTOOLCHAIN=go1.25.8 make test-notification-db SLICE=foundation",
+        "TestFoundationSchemaInvariants, TestFoundationInvariantBindings, TestFoundationEffectOrigins, TestFoundationVersionMismatch: PASS",
+        "Goose up/down/reapply and catalog: PASS; measured 14.813992s; observed 1CPU/512MiB/tmpfs; cleanup independently verified"
+      ]
+    },
+    "foundation.F07.df327d26828d": {
+      "kind": "task_acceptance",
+      "task_id": "F07",
+      "change_id": "add-notifications-core",
+      "subject_sha": "df327d26828dee69b9206d44ab3bd3ea1ae5343c",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/owning-sql-corrected.json",
+      "verified_by": "Codex 4 executing and inspecting separately authorized owning SQL and cleanup",
+      "verified_at": "2026-12-06T16:54:50.052799Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation owning DB only; no feature/server/staging/managed acceptance",
+      "commands": [
+        "NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=docs/architecture/notification/evidence/add-notifications-core/focused-corrections.md GOTOOLCHAIN=go1.25.8 make test-notification-db SLICE=foundation",
+        "TestFoundationSchemaInvariants, TestFoundationInvariantBindings, TestFoundationEffectOrigins, TestFoundationVersionMismatch: PASS",
+        "Goose up/down/reapply and catalog: PASS; measured 14.813992s; observed 1CPU/512MiB/tmpfs; cleanup independently verified"
+      ]
+    },
+    "foundation.F08.8467bacae6f6": {
+      "kind": "task_acceptance",
+      "task_id": "F08",
+      "change_id": "add-notifications-core",
+      "subject_sha": "8467bacae6f60e6bd3000b54562e14c5ece3877a",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/focused-corrections.md",
+      "verified_by": "Codex4 executing and independently inspecting the explicitly authorized Foundation runs and source checks",
+      "verified_at": "2026-12-08T07:55:44Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation source/contract acceptance only; no feature, remote/managed staging acceptance or F-READY publication",
+      "commands": [
+        "Go1.25.8 make test-quick and make test: PASS; strict OpenSpec21/21,206 event tests and lifecycle/archive checks",
+        "Three explicit make test-notification-unit SLICE=inbox/moderation/realtime race probes: PASS",
+        "Source8467baca SLICE=managed:13 cases PASS,25.676989s, observed1CPU/512MiB/tmpfs and independently verified cleanup",
+        "Source8467baca managed migration-image one build/OCI inspection: PASS,95s, observed1CPU/1GiB, exact SQL/catalogs, independently verified cleanup",
+        "Source8467baca exact hosted CI:22 successful/3 intentional skips; no runtime source changed when recording these receipts"
+      ],
+      "synthetic": false
+    },
+    "foundation.F09.8467bacae6f6": {
+      "kind": "task_acceptance",
+      "task_id": "F09",
+      "change_id": "add-notifications-core",
+      "subject_sha": "8467bacae6f60e6bd3000b54562e14c5ece3877a",
+      "reference": "docs/architecture/notification/evidence/add-notifications-core/focused-corrections.md",
+      "verified_by": "Codex4 executing and independently inspecting the explicitly authorized Foundation runs and source checks",
+      "verified_at": "2026-12-08T07:55:44Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation source/contract acceptance only; no feature, remote/managed staging acceptance or F-READY publication",
+      "commands": [
+        "Go1.25.8 make test-quick and make test: PASS; strict OpenSpec21/21,206 event tests and lifecycle/archive checks",
+        "Three explicit make test-notification-unit SLICE=inbox/moderation/realtime race probes: PASS",
+        "Source8467baca SLICE=managed:13 cases PASS,25.676989s, observed1CPU/512MiB/tmpfs and independently verified cleanup",
+        "Source8467baca managed migration-image one build/OCI inspection: PASS,95s, observed1CPU/1GiB, exact SQL/catalogs, independently verified cleanup",
+        "Source8467baca exact hosted CI:22 successful/3 intentional skips; no runtime source changed when recording these receipts"
+      ],
+      "synthetic": false
+    },
+    "foundation.F02.52b1250eed1e": {
+      "kind": "task_acceptance",
+      "task_id": "F02",
+      "change_id": "add-notifications-core",
+      "subject_sha": "52b1250eed1e65e3162188e51f2d95ed5c142178",
+      "reference": "https://github.com/nvawntien/astracode/issues/94#issuecomment-7624044878",
+      "verified_by": "Codex1 executing and inspecting user-authorized local owning SQL; active independent Codex scoped source review PASS",
+      "verified_at": "2026-12-11T14:46:44.526617Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation owning DB/source promotion only; managed grants/release/profile, protected review/staging/archive and activation remain unaccepted",
+      "commands": [
+        "Go1.25.8 NODE_OPTIONS=--no-experimental-webstorage make test: PASS",
+        "TestFoundationEffectTargetBaselineAmbiguityReproduction: both histories PASS; dirty Up23514 and full schema/data/ledger dump unchanged",
+        "TestFoundationEffectTargetInsertCandidate / InsertConcurrencyCandidate / GuardPermissionsCandidate: PASS,12 concurrency histories; Down refused unchanged, Up no-op",
+        "TestEffectTargetGuardStartupACL:18 cases PASS",
+        "TestFoundationSchemaInvariants / InvariantBindings / EffectOrigins / VersionMismatch: promoted schema3 PASS; version4 rejected",
+        "All5 local fixture invocations removed containers and verified absence; intermediate legacy mismatch harness failure retained, corrected source52b1250e PASS"
+      ]
+    },
+    "foundation.F02.db6e41d04a65": {
+      "kind": "task_acceptance",
+      "task_id": "F02",
+      "change_id": "add-notifications-core",
+      "subject_sha": "db6e41d04a6546253cd4097b07c909610aa47fa6",
+      "reference": "https://github.com/nvawntien/astracode/issues/94#issuecomment-7624044878",
+      "verified_by": "Codex1 executing and inspecting user-authorized local owning SQL; active independent Codex scoped source review PASS",
+      "verified_at": "2026-12-11T14:52:59.039540Z",
+      "verification_method": "owner_verified_artifact",
+      "result": "passed",
+      "scope": "Foundation owning DB/source promotion only; managed grants/release/profile, protected review/staging/archive and activation remain unaccepted",
+      "commands": [
+        "Go1.25.8 NODE_OPTIONS=--no-experimental-webstorage make test: PASS",
+        "TestFoundationEffectTargetBaselineAmbiguityReproduction: both histories PASS; dirty Up23514 and full schema/data/ledger dump unchanged",
+        "TestFoundationEffectTargetInsertCandidate / InsertConcurrencyCandidate / GuardPermissionsCandidate: PASS,12 concurrency histories; Down refused unchanged, Up no-op",
+        "TestEffectTargetGuardStartupACL:18 cases PASS",
+        "TestFoundationSchemaInvariants / InvariantBindings / EffectOrigins / VersionMismatch: promoted schema3 PASS; version4 rejected",
+        "All5 local fixture invocations removed containers and verified absence; intermediate legacy mismatch harness failure retained, corrected source52b1250e PASS",
+        "Source db6e41d0 TestManagedRuntimeRoleSQL PASS13subcases with real owner.sql grant reconciliation; local fixture cleanup/absence verified"
+      ]
+    }
+  }
+}

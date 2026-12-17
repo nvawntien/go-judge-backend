@@ -222,3 +222,9 @@ func newVerifyTestUser(t *testing.T, id string, active bool) *entity.User {
 	user.IsActive = active
 	return user
 }
+
+func (r *verifyUserRepository) ActivateVerified(ctx context.Context, id string) error {
+	u := r.users[id]
+	u.Activate()
+	return r.UpdateUser(ctx, u)
+}

@@ -14,7 +14,7 @@ func provideServerMode(cfg config.ServerConfig) string {
 	return cfg.Mode
 }
 
-func InitializeApp(cfg *config.Config) (*container.App, error) {
+func InitializeApp(cfg *config.Config) (*container.Runtime, error) {
 	wire.Build(
 		wire.FieldsOf(new(*config.Config), "Server", "Database", "Redis", "Logger", "JWT", "Kafka", "Submission"),
 
@@ -26,7 +26,7 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 		container.UseCaseProviderSet,
 		container.InboundProviderSet,
 
-		container.NewApp,
+		container.NewApp, container.WithParticipationPorts,
 	)
-	return &container.App{}, nil
+	return &container.Runtime{}, nil
 }

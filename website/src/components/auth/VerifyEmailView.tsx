@@ -258,49 +258,26 @@ export function VerifyEmailView() {
 
   const statusIcon = useMemo(() => {
     if (state.status === 'checking') return <Spinner size={22} color="currentColor" />;
-    return <span aria-hidden="true">{copy.icon}</span>;
-  }, [copy.icon, state.status]);
+    if (copy.tone === 'success') return <Icon.Check size={24} />;
+    return <Icon.Alert size={22} />;
+  }, [copy.tone, state.status]);
 
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 24,
-        animation: 'acFadeUp .3s ease',
-        position: 'relative',
-      }}
-    >
+    <main className="ac-auth-page">
       <button
         type="button"
         onClick={toggle}
         aria-label={resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-        className="ac-hover-surface2"
-        style={{
-          position: 'absolute',
-          top: 18,
-          right: 18,
-          ...buttonStyles.iconButton(36),
-        }}
+        className="ac-icon-button ac-auth-theme-toggle"
       >
         {resolved === 'dark' ? <Icon.Sun /> : <Icon.Moon />}
       </button>
 
-      <div style={{ width: '100%', maxWidth: 430 }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 9,
-            marginBottom: 22,
-          }}
-        >
-          <Logo size={30} />
+      <div className="ac-auth-layout" style={{ width: 'min(100%, 430px)' }}>
+        <Link href="/" className="ac-auth-brand" aria-label="AstraCode home">
+          <Logo size={28} />
           <Wordmark fontSize={20} />
-        </div>
+        </Link>
 
         <section
           aria-labelledby="verify-email-title"

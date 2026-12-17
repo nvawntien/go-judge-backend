@@ -1,0 +1,5 @@
+{"event": "lock-acquired", "utc": "2026-12-06T13:00:17.385919+00:00", "monotonic": 33781.969300497, "maximum_seconds": 600}
+{"event": "phase-start", "utc": "2026-12-06T13:00:17.387377+00:00", "monotonic": 33781.970751915, "name": "pre-execution-prerequisites", "budget_seconds": 15}
+{"event": "phase-start", "utc": "2026-12-06T13:00:18.018339+00:00", "monotonic": 33782.601733715, "name": "fresh-static-image-archive", "budget_seconds": 120}
+{"event": "mandatory-failure", "utc": "2026-12-06T13:00:20.572348+00:00", "monotonic": 33785.155725797, "error_type": "KeyError", "message": "'layers'"}
+{"event": "cleanup-start", "utc": "2026-12-06T13:00:20.573605+00:00", "monotonic": 33785.156980417}

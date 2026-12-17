@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AdminApiError, AdminDialog, AdminForbiddenState, AdminLoadingState, AdminPageHeader, adminCard } from '@/components/admin/AdminStates';
+import { AdminApiError, AdminForbiddenState, AdminLoadingState, AdminPageHeader, adminCard } from '@/components/admin/AdminStates';
 import { DateText, LanguageText, StatusPill, adminTd, adminTh } from '@/components/admin/AdminData';
 import { AdminIcon } from '@/components/admin/AdminIcons';
+import { CopyableId, Modal } from '@/components/primitives';
 import { buttonStyles } from '@/components/ui';
 import { formatDateTime } from '@/lib/format';
 import { ApiError, NetworkError, adminSubmissionApi } from '@/lib/api';
@@ -33,11 +34,6 @@ function errorFromUnknown(err: unknown): LoadError {
 function formatNumber(value: number | null | undefined, suffix = '') {
   if (typeof value !== 'number') return '-';
   return `${value.toLocaleString()}${suffix}`;
-}
-
-function shortAttempt(value: string) {
-  if (!value) return '-';
-  return value.length > 18 ? `${value.slice(0, 8)}...${value.slice(-6)}` : value;
 }
 
 function totalText(detail: AdminSubmissionDetail) {
@@ -112,18 +108,28 @@ function ProvenanceSection({ detail }: { detail: AdminSubmissionDetail }) {
   return (
     <DetailSection title="Attempt provenance">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(178px, 1fr))', gap: 10 }}>
-        <JudgeMetric label="Attempt ID" value={<span style={{ fontFamily: 'var(--font-mono)' }}>{shortAttempt(detail.current_attempt_id)}</span>} />
+        <JudgeMetric
+          label="Attempt ID"
+          value={detail.current_attempt_id ? <CopyableId value={detail.current_attempt_id} chars={8} /> : 'unknown'}
+        />
         <JudgeMetric label="Trigger" value={detail.attempt_trigger ?? 'unknown'} />
-        <JudgeMetric label="Triggered by" value={<span style={{ fontFamily: 'var(--font-mono)' }}>{detail.attempt_triggered_by_user_id ?? 'unknown'}</span>} />
+        <JudgeMetric
+          label="Triggered by"
+          value={
+            detail.attempt_triggered_by_user_id ? (
+              <CopyableId value={detail.attempt_triggered_by_user_id} chars={8} />
+            ) : (
+              'unknown'
+            )
+          }
+        />
         <JudgeMetric label="Attempt created" value={detail.attempt_created_at ? formatDateTime(detail.attempt_created_at) : 'unknown'} />
         <JudgeMetric label="Testcase version" value={detail.testcase_version === null ? 'unknown' : `v${detail.testcase_version}`} />
         <JudgeMetric
           label="Dataset checksum"
           value={
             detail.dataset_checksum ? (
-              <span title={detail.dataset_checksum} style={{ fontFamily: 'var(--font-mono)' }}>
-                {shortAttempt(detail.dataset_checksum)}
-              </span>
+              <CopyableId value={detail.dataset_checksum} chars={8} />
             ) : (
               'unknown'
             )
@@ -406,7 +412,9 @@ export default function AdminSubmissionDetailPage() {
   return (
     <>
       <AdminPageHeader
+        eyebrow="Judge Telemetry"
         title={`Submission #${detail.id}`}
+        icon={<AdminIcon.Submissions size={19} />}
         description={
           <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
             <span>Admin submission detail</span>
@@ -456,10 +464,15 @@ export default function AdminSubmissionDetailPage() {
             <div style={{ marginTop: 2, color: 'var(--text3)', fontFamily: 'var(--font-mono)', fontSize: 11 }}>#{detail.problem_id}</div>
           </DetailStat>
           <DetailStat label="User">
-            <span>{detail.username || '-'}</span>
-            <div style={{ marginTop: 2, color: 'var(--text3)', fontFamily: 'var(--font-mono)', fontSize: 11 }}>{detail.user_id}</div>
+            <span>{detail.username ? `@${detail.username}` : 'Account'}</span>
+            <div style={{ marginTop: 4 }}>
+              <CopyableId value={detail.user_id} chars={8} />
+            </div>
           </DetailStat>
-          <DetailStat label="Attempt" value={<span style={{ fontFamily: 'var(--font-mono)' }}>{shortAttempt(detail.current_attempt_id)}</span>} />
+          <DetailStat
+            label="Attempt"
+            value={detail.current_attempt_id ? <CopyableId value={detail.current_attempt_id} chars={8} /> : '-'}
+          />
           <DetailStat label="Created" value={<DateText value={detail.created_at} />} />
           <DetailStat label="Updated" value={<span style={{ color: 'var(--text2)', fontSize: 12 }}>{formatDateTime(detail.updated_at)}</span>} />
         </div>
@@ -481,35 +494,19 @@ export default function AdminSubmissionDetailPage() {
         <TestResults detail={detail} />
       </div>
 
-      {rejudgeDialogOpen && (
-        <AdminDialog title={`Rejudge submission #${detail.id}?`} onClose={() => (rejudgePending ? undefined : setRejudgeDialogOpen(false))}>
-          <p style={{ margin: '0 0 12px', color: 'var(--text2)', fontSize: 13.5, lineHeight: 1.55 }}>
-            This creates a new judge attempt for the stored source code and language. The rejudge will use the currently active testcase
-            dataset for problem #{detail.problem_id}; historical attempt results remain preserved.
-          </p>
-          {rejudgeError && (
-            <div
-              role="alert"
-              style={{
-                marginBottom: 12,
-                border: '1px solid var(--danger)',
-                borderRadius: 8,
-                background: 'var(--danger-bg)',
-                color: 'var(--danger)',
-                padding: '9px 10px',
-                fontSize: 12.5,
-              }}
-            >
-              {rejudgeError}
-            </div>
-          )}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+      <Modal
+        open={rejudgeDialogOpen}
+        title={`Rejudge submission #${detail.id}?`}
+        description={`Enqueue a fresh judge attempt for problem #${detail.problem_id}.`}
+        onClose={() => (rejudgePending ? undefined : setRejudgeDialogOpen(false))}
+        footer={
+          <>
             <button
               type="button"
               disabled={rejudgePending}
               onClick={() => setRejudgeDialogOpen(false)}
               className="ac-hover-surface2"
-              style={{ ...buttonStyles.secondary(38), opacity: rejudgePending ? 0.55 : 1 }}
+              style={{ ...buttonStyles.secondary(36), opacity: rejudgePending ? 0.55 : 1 }}
             >
               Cancel
             </button>
@@ -518,14 +515,35 @@ export default function AdminSubmissionDetailPage() {
               disabled={rejudgePending}
               onClick={handleRejudge}
               className="ac-hover-accent"
-              style={{ ...buttonStyles.primary(38), gap: 7, opacity: rejudgePending ? 0.65 : 1 }}
+              style={{ ...buttonStyles.primary(36), gap: 7, opacity: rejudgePending ? 0.65 : 1 }}
             >
               <AdminIcon.Rejudge size={15} />
-              {rejudgePending ? 'Enqueuing...' : 'Create attempt'}
+              {rejudgePending ? 'Enqueuing…' : 'Create attempt'}
             </button>
+          </>
+        }
+      >
+        <p style={{ margin: 0, color: 'var(--text2)', fontSize: 13.5, lineHeight: 1.55 }}>
+          This creates a new judge attempt for the stored source code and language using the active testcase dataset for problem #{detail.problem_id}. Historical attempt records remain preserved.
+        </p>
+        {rejudgeError && (
+          <div
+            role="alert"
+            style={{
+              marginTop: 12,
+              border: '1px solid rgba(239, 68, 68, 0.35)',
+              borderRadius: 8,
+              background: 'var(--error-bg)',
+              color: 'var(--error)',
+              padding: '9px 12px',
+              fontSize: 12.5,
+              fontWeight: 600,
+            }}
+          >
+            {rejudgeError}
           </div>
-        </AdminDialog>
-      )}
+        )}
+      </Modal>
     </>
   );
 }

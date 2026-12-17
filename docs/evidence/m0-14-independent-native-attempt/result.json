@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "operator": "PASS"
+  },
+  "scope": "one fresh private native fixture; synthetic core workloads, actual monitoring controls",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-855bf3fc",
+    "nodes": {
+      "app": "m014-native-855bf3fc-app",
+      "judge": "m014-native-855bf3fc-judge"
+    },
+    "ids": {
+      "app": "f31f74cda62d143eebbece9654716d74dfb72470eb7714f51f145f3ddaaef0c9",
+      "judge": "0ce04b1bbae1340766e18c64af058fd4efbda563328b2b7869ecb699ce6979b6"
+    },
+    "host_pids": {
+      "app": 161622,
+      "judge": 162606
+    },
+    "work": "/var/tmp/m014-native-gca0ge92"
+  },
+  "status": "BLOCKED",
+  "error": "TypeError: 'NoneType' object is not iterable"
+}

@@ -386,7 +386,7 @@ func judgeCoreCapacityRunSubmission(ctx context.Context, client *GoJudgeClient, 
 
 func judgeCoreCapacityCleanup(t *testing.T, rpc *judgeCoreCapacityRPC, client *GoJudgeClient, executableFileID string) {
 	t.Helper()
-	client.cleanupExecutableFile(executableFileID)
+	client.cleanupExecutableFile(context.Background(), executableFileID)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	for _, fileID := range rpc.ownedFiles() {

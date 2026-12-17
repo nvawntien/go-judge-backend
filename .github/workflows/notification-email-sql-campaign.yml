@@ -1,0 +1,292 @@
+name: Email candidate SQL campaign
+
+on:
+  push:
+    branches:
+      - campaign/notification-email-sql-47786188-https-once
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  campaign:
+    name: Frozen Email candidate PostgreSQL acceptance
+    if: >-
+      github.repository == 'nvawntien/astracode' &&
+      github.ref == 'refs/heads/campaign/notification-email-sql-47786188-https-once' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SOURCE_SHA: 4778618820f1cbfd9f14a2cdd4c07239e901b032
+      INPUT_MANIFEST_SHA256: 3f2dbcdf03586dfd32a8d61bef7e5085d9025b87f3b653f0d8050df25b5ca29a
+      GOMAXPROCS: '1'
+      GOMEMLIMIT: '256MiB'
+      GOFLAGS: '-p=1'
+    steps:
+      - name: Check out frozen SQL candidate
+        timeout-minutes: 1
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 4778618820f1cbfd9f14a2cdd4c07239e901b032
+          persist-credentials: false
+
+      - name: Verify exact inputs and actual recorded approval before prefetch
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CREATION_MESSAGE: ${{ github.event.head_commit.message }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+          cat > "$RUNNER_TEMP/email-inputs.sha256" <<'HASHES'
+          7f314b733c8875f7be51fed0a1cbb085b938e3384e6226deb8332aaaa5a27630  scripts/notification/postgres_fixture.py
+          dfb401b9f263abf963b8cf9611109ba46518a7f71ba22f11ce1c15287d26c7cc  scripts/notification/prepare-goose.py
+          056b22b66c834e9a50f0fcbf612ab099750c862d316c3acd2b3f0835b7071304  scripts/notification/fixture-roles.sql
+          e8129b378aadc48d6f7e960ad646d4e5526033ea14884967b167941337d0ea4a  services/notification/migrations/00001_initial_schema.sql
+          c724c3e7ef0a3df34e23d6f3a5c6ce37cc4b23ba3c7dbf8f062eedbac49d534e  services/notification/migrations/00002_enforce_authoritative_bindings.sql
+          3edee7f20271638a31dedb14e5f9d1a38dac546a9ce06b6b8e755bff856d6a51  openspec/changes/add-notification-email-delivery/contracts/email-delivery.candidate.sql
+          c2ecda2fbe7a090c51ceae35197f9ff6acf8089bab06d09486868e95e790e3a4  openspec/changes/add-notification-email-delivery/contracts/email-fixture-grants.candidate.sql
+          3b4b9a4ab038ba210dd6afe3e96f3408cbaea50a2022663d28c6093b718c63db  services/notification/internal/adapter/outbound/persistence/postgres/email_delivery_candidate.go
+          f887c69b6ddabe9c1c1757de830db34aa1df7b06ec28f16e79dec52e4522ec7f  services/notification/internal/adapter/outbound/persistence/postgres/email_delivery_candidate_sql_test.go
+          03cc4c1f7bc0be75c2ff5993f886df4d93bca9ad04a73b579e143c67ada5d033  services/notification/internal/adapter/outbound/persistence/postgres/email_delivery_campaign_sql_test.go
+          cf2d833ffe575957fe16457e37f0934e747c07cf19ed95c63fd8b5fc56f6843c  services/notification/go.mod
+          d60c00ef1a2dd5d5fb64ec47376e64116ee1108c7df2b20c23a58946ec4c83d7  services/notification/go.sum
+          d285411e77b7d1bf27bc8f44b26049063c8ef5092b5e1041fe9a0aaf940ed19a  go.work
+          0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff  go.work.sum
+          HASHES
+          sha256sum --check "$RUNNER_TEMP/email-inputs.sha256"
+          test "$(sha256sum "$RUNNER_TEMP/email-inputs.sha256" | cut -d' ' -f1)" = "$INPUT_MANIFEST_SHA256"
+          python3 - <<'PYCODE'
+          import os,re
+          from pathlib import Path
+          matches=re.findall(r'^Notification-Email-SQL-Authorization: (https://github[.]com/nvawntien/astracode/pull/108#issuecomment-([0-9]+))$',os.environ['CREATION_MESSAGE'],re.MULTILINE)
+          if len(matches)!=1:raise SystemExit('Exactly one actual PR108 authorization trailer is required')
+          Path(os.environ['RUNNER_TEMP'],'email-auth-ref').write_text(matches[0][0])
+          Path(os.environ['RUNNER_TEMP'],'email-auth-id').write_text(matches[0][1])
+          PYCODE
+          gh api "repos/nvawntien/astracode/issues/comments/$(cat "$RUNNER_TEMP/email-auth-id")" > "$RUNNER_TEMP/email-approval.json"
+          gh api "repos/nvawntien/astracode/contents/.github/workflows/notification-email-sql-campaign.yml?ref=$WORKFLOW_SHA" --jq .content | base64 --decode > "$RUNNER_TEMP/email-reviewed-workflow.yml"
+          python3 - <<'PYCODE'
+          import hashlib,json,os
+          from pathlib import Path
+          folder=Path(os.environ['RUNNER_TEMP']);approval=json.loads((folder/'email-approval.json').read_text())
+          workflow_hash=hashlib.sha256((folder/'email-reviewed-workflow.yml').read_bytes()).hexdigest()
+          required=['NOTIFICATION_EMAIL_SQL_APPROVED','source='+os.environ['SOURCE_SHA'],'workflow_sha256='+workflow_hash,'input_manifest_sha256='+os.environ['INPUT_MANIFEST_SHA256']]
+          if approval['html_url']!=(folder/'email-auth-ref').read_text() or approval['user']['login']!='nvawntien' or approval.get('author_association')!='OWNER':raise SystemExit('Actual accountable owner approval record is required')
+          if not approval['body'].splitlines() or approval['body'].splitlines()[0].strip()!=required[0]:raise SystemExit('A request, quoted example or technical review is not execution approval')
+          if any(value not in approval['body'] for value in required):raise SystemExit('Approval does not bind the exact source/workflow/input manifest')
+          with open(os.environ['GITHUB_ENV'],'a') as stream:stream.write('NOTIFICATION_RESOURCE_AUTH_REF='+approval['html_url']+'\n')
+          print('Exact source/workflow/inputs bound to actual owner approval; no runtime readiness inferred')
+          PYCODE
+
+      - name: Prefetch approved Go toolchain
+        timeout-minutes: 2
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.25.8'
+          cache: false
+
+      - name: Prefetch pinned artifacts and dependencies without compiling
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=5s 55s bash -euo pipefail <<'PREFETCH'
+          mkdir -m 700 "$RUNNER_TEMP/email-fixture"
+          # Bound redirects and prohibit HTTPS downgrade; curl errors stay numeric.
+          : > "$RUNNER_TEMP/email-fixture/goose"
+          set +e
+          curl --fail --silent --location --max-redirs 3 --proto '=https' --proto-redir '=https' --retry 0 --connect-timeout 10 --max-time 25 --max-filesize 43765920 \
+            https://github.com/pressly/goose/releases/download/v3.30.0/goose_linux_x86_64 \
+            --output "$RUNNER_TEMP/email-fixture/goose" --write-out '%{http_code} %{num_redirects} %{size_download}\n' > "$RUNNER_TEMP/email-goose-response.raw"
+          download_exit=$?
+          set -e
+          # Preserve digest/size on checksum failure without retaining or executing the binary.
+          sha256sum "$RUNNER_TEMP/email-fixture/goose" > "$RUNNER_TEMP/email-goose-observed.sha256"
+          wc -c < "$RUNNER_TEMP/email-fixture/goose" > "$RUNNER_TEMP/email-goose-observed.bytes"
+          python3 - "$download_exit" <<'PYCODE'
+          import json,os,sys
+          from pathlib import Path
+          folder=Path(os.environ['RUNNER_TEMP'])
+          status,redirects,transferred=map(int,(folder/'email-goose-response.raw').read_text().split())
+          observed={'curl_exit_code':int(sys.argv[1]),'http_status':status,'redirect_count':redirects,'downloaded_bytes':transferred,
+                    'observed_bytes':int((folder/'email-goose-observed.bytes').read_text()),
+                    'sha256':(folder/'email-goose-observed.sha256').read_text().split()[0]}
+          (folder/'email-goose-response.json').write_text(json.dumps(observed,sort_keys=True)+'\n')
+          print(json.dumps(observed,sort_keys=True))
+          if observed['curl_exit_code']!=0 or status!=200 or not 0<=redirects<=3 or transferred!=43765920 or observed['observed_bytes']!=43765920:
+              raise SystemExit('Incomplete or unsuccessful Goose download; binary execution denied')
+          PYCODE
+          printf '%s  %s\n' cce6e6371670f0654adc0ece407b81a22e53ba51e24e17a80ff7a0e25cda8548 "$RUNNER_TEMP/email-fixture/goose" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/email-fixture/goose"
+          test "$(go env GOVERSION)" = go1.25.8
+          (cd services/notification; GOWORK=off GOTOOLCHAIN=local go mod download)
+          docker --context default pull --platform linux/amd64 postgres@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec
+          docker --context default tag postgres@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec postgres:15.6-alpine
+          docker --context default image inspect postgres:15.6-alpine > "$RUNNER_TEMP/email-image.json"
+          python3 - <<'PYCODE'
+          import json,os
+          from pathlib import Path
+          image=json.loads(Path(os.environ['RUNNER_TEMP'],'email-image.json').read_text())[0]
+          if image['Id']!='sha256:555a3df232f5944f0ba21fe76ed49c731e34fd8510325d0c4cb41d3c965685fe' or image['Architecture']!='amd64' or image['Os']!='linux':raise SystemExit('Pinned PostgreSQL platform/config differs')
+          PYCODE
+          PREFETCH
+
+      - name: Execute exactly once and independently verify cleanup
+        timeout-minutes: 5
+        env:
+          GOPROXY: 'off'
+          GOSUMDB: 'off'
+          GOTOOLCHAIN: go1.25.8
+          NOTIFICATION_FIXTURE_ALLOW: '1'
+          NOTIFICATION_EMAIL_CANDIDATE_ALLOW: '1'
+          SLICE: email-candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NOTIFICATION_EMAIL_SOURCE_SHA="$SOURCE_SHA"
+          export NOTIFICATION_EMAIL_RESOURCE_AUTH_REF="$NOTIFICATION_RESOURCE_AUTH_REF"
+          started=$SECONDS
+          campaign_token="email-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cleanup_check() {
+            local stage=$1
+            timeout 8s python3 - "$stage" "$campaign_token" <<'PYCODE'
+          import json,os,subprocess,sys
+          from pathlib import Path
+          raw=subprocess.check_output(['docker','--context','default','ps','--all','--quiet','--filter','label=astracode.notification.fixture='+os.environ['SOURCE_SHA']],text=True,timeout=4)
+          def invocation_processes(rows,read_environment,token,session,uid,checker,final_census,read_identity):
+              # Match the entire invocation, irrespective of executable name or argv.
+              parsed={}
+              uncertain=False
+              for row in rows:
+                  fields=row.split(None,6)
+                  if len(fields)<6:raise ValueError('Incomplete process observation')
+                  pid,parent,group,sid,owner=map(int,fields[:5])
+                  if pid!=checker and not fields[5].startswith('Z'):
+                      parsed[pid]=(parent,group,sid,owner)
+              found={pid for pid,(_,group,sid,_) in parsed.items() if session and (group==session or sid==session)}
+              initial={}
+              marker=('NOTIFICATION_EMAIL_CAMPAIGN_TOKEN='+token).encode()
+              for pid,(_,_,_,owner) in parsed.items():
+                  if owner!=uid:continue
+                  try:
+                      before=read_identity(pid)
+                      environment=read_environment(pid)
+                      after=read_identity(pid)
+                      initial[pid]=before
+                      if before!=after:uncertain=True
+                      if marker in environment.split(b'\0'):found.add(pid)
+                  except FileNotFoundError:uncertain=True
+                  except OSError:uncertain=True
+              # Also follow live ancestry if a child has detached or cleared its environment.
+              while True:
+                  children={pid for pid,(parent,_,_,_) in parsed.items() if parent in found}
+                  expanded=found|children
+                  if expanded==found:break
+                  found=expanded
+              # A changed final census is uncertainty, even if its new identity
+              # would disappear before inspection. Never retry toward a clean view.
+              final={}
+              for row in final_census():
+                  fields=row.split(None,6)
+                  if len(fields)<6:raise ValueError('Incomplete final process observation')
+                  pid,parent,group,sid,owner=map(int,fields[:5])
+                  if pid!=checker and owner==uid and not fields[5].startswith('Z'):
+                      try:final[pid]=read_identity(pid)
+                      except OSError:uncertain=True
+              if final!=initial:uncertain=True
+              return found,uncertain
+          def census():
+              # Exclude only this known ps child, not arbitrary executable names.
+              child=subprocess.Popen(['ps','-eo','pid=,ppid=,pgid=,sid=,uid=,stat=,args='],stdout=subprocess.PIPE,text=True)
+              try:output,_=child.communicate(timeout=2)
+              except BaseException:
+                  child.kill();child.communicate(timeout=1);raise
+              if child.returncode:raise RuntimeError('Process census failed')
+              return [row for row in output.splitlines() if row.split(None,1)[0]!=str(child.pid)]
+          def process_identity(pid):
+              # Kernel starttime (field22) distinguishes numeric PID reuse.
+              fields=Path('/proc',str(pid),'stat').read_text().rsplit(')',1)[1].split()
+              return (pid,int(fields[19]))
+          rows=census()
+          session_file=Path(os.environ['RUNNER_TEMP'],'email-session-id')
+          session=int(session_file.read_text()) if session_file.exists() else 0
+          processes,uncertain=invocation_processes(rows,lambda pid:Path('/proc',str(pid),'environ').read_bytes(),sys.argv[2],session,os.geteuid(),os.getpid(),census,process_identity)
+          if sys.argv[1]=='postflight' and session<=0:uncertain=True
+          status={'stage':sys.argv[1],'containers':len(raw.split()),'fixture_processes':len(processes),'process_observation_uncertain':uncertain}
+          if sys.argv[1]=='preflight':
+              available=int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:')))*1024
+              disk=os.statvfs(os.environ['RUNNER_TEMP']);status.update(available_memory_bytes=available,available_disk_bytes=disk.f_bavail*disk.f_frsize,cpu_count=os.cpu_count(),compiler_memory='GOMEMLIMIT is soft; RSS recorded separately')
+              if available<3*1024**3 or status['available_disk_bytes']<4*1024**3 or (os.cpu_count() or 0)<1:raise SystemExit('Insufficient independent hosted runner capacity')
+          print(json.dumps(status));(Path(os.environ['RUNNER_TEMP'])/('email-'+sys.argv[1]+'-cleanup.json')).write_text(json.dumps(status,indent=2)+'\n')
+          if raw.strip() or processes or uncertain:raise SystemExit('Independent process/container cleanup not verified')
+          PYCODE
+          }
+          cleanup_check preflight
+          set +e
+          NOTIFICATION_EMAIL_CAMPAIGN_TOKEN="$campaign_token" /usr/bin/time -v -o "$RUNNER_TEMP/email-process-usage.txt"             setsid timeout --signal=TERM --kill-after=25s 250s python3 - <<'PYCODE' > "$RUNNER_TEMP/email-campaign.log" 2>&1
+          import importlib.util,os,signal,sys
+          from pathlib import Path
+          Path(os.environ['RUNNER_TEMP'],'email-session-id').write_text(str(os.getsid(0)))
+          path=Path('scripts/notification/postgres_fixture.py').resolve()
+          spec=importlib.util.spec_from_file_location('email_fixture',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+          def stop(signum,frame):raise KeyboardInterrupt()
+          signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)
+          supervisor=module.Supervisor(os.environ,state=Path(os.environ['RUNNER_TEMP'],'email-fixture'))
+          raise SystemExit(supervisor.run())
+          PYCODE
+          result=$?
+          set -e
+          # Complete available output stays in the artifact even if console printing is slow.
+          timeout 2s cat "$RUNNER_TEMP/email-campaign.log" || result=1
+          cleanup_check postflight || result=1
+          elapsed=$((SECONDS-started))
+          printf 'Email fixture elapsed_seconds=%s result=%s\n' "$elapsed" "$result"
+          test "$elapsed" -le 300 || result=1
+          timeout 4s python3 - <<'PYCODE' || result=1
+          import json,os
+          from pathlib import Path
+          state=Path(os.environ['RUNNER_TEMP'],'email-fixture')
+          receipt=json.loads((state/'receipt.json').read_text())
+          required={'TestEmailCandidateSQLPostLockDeadline':['claim','launch'],'TestEmailCandidateSQLDurableInvariants':['runtime_privileges','concurrent_claim_and_stale_owner','relay_accepted','indeterminate','transient_not_accepted']}
+          # Frozen supervisor reports process cleanup only after command exceptions.
+          # A normal success omits that key; the independent postflight supplies proof.
+          independent=json.loads(Path(os.environ['RUNNER_TEMP'],'email-postflight-cleanup.json').read_text())
+          if receipt.get('result')!='passed' or receipt.get('cleanup_verified') is not True or ('process_cleanup_verified' in receipt and receipt['process_cleanup_verified'] is not True):raise SystemExit('Incomplete fixture or cleanup evidence')
+          if independent.get('stage')!='postflight' or independent.get('containers')!=0 or independent.get('fixture_processes')!=0 or independent.get('process_observation_uncertain') is not False:raise SystemExit('Independent cleanup evidence missing or uncertain')
+          for name,subtests in required.items():
+              text=(state/(name+'.log')).read_text()
+              if '--- SKIP:' in text or any('--- PASS: '+item+' (' not in text for item in [name,*[name+'/'+sub for sub in subtests]]):raise SystemExit('Missing real non-skipped SQL acceptance')
+          print('Both real SQL groups and all seven subtests passed; no SMTP or production acceptance inferred')
+          PYCODE
+          exit "$result"
+
+      - name: Retain complete available sanitized campaign evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: notification-email-sql-47786188-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/email-inputs.sha256
+            ${{ runner.temp }}/email-image.json
+            ${{ runner.temp }}/email-goose-observed.sha256
+            ${{ runner.temp }}/email-goose-observed.bytes
+            ${{ runner.temp }}/email-goose-response.json
+            ${{ runner.temp }}/email-reviewed-workflow.yml
+            ${{ runner.temp }}/email-approval.json
+            ${{ runner.temp }}/email-preflight-cleanup.json
+            ${{ runner.temp }}/email-postflight-cleanup.json
+            ${{ runner.temp }}/email-process-usage.txt
+            ${{ runner.temp }}/email-session-id
+            ${{ runner.temp }}/email-campaign.log
+            ${{ runner.temp }}/email-fixture/receipt.json
+            ${{ runner.temp }}/email-fixture/intent.json
+            ${{ runner.temp }}/email-fixture/*.log
+          if-no-files-found: warn

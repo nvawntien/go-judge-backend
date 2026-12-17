@@ -1,0 +1,31 @@
+{
+  "index": 5,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "ps",
+    "--format",
+    "{{.Names}}"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "ps",
+    "--format",
+    "{{.Names}}"
+  ],
+  "timeout_seconds": 14.716611194002326,
+  "started_utc": "2026-12-06T14:49:34.572226+00:00",
+  "started_monotonic": 40339.155593947,
+  "phase": "pre-execution-prerequisites",
+  "enclosing_deadline_monotonic": 40353.872207369,
+  "exit_status": 0,
+  "stdout": "buildx_buildkit_m013-s3-rehearsal0\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:34.599564+00:00",
+  "finished_monotonic": 40339.182962301,
+  "timely": true,
+  "original_record_sha256": "aeaddff1b841486ecf821692738c6db9e702a567bfd67c12cb3393443afc9528"
+}

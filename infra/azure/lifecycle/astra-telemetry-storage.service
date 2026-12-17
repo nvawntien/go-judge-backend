@@ -1,0 +1,16 @@
+[Unit]
+Description=AstraCode retained telemetry mount gate
+After=srv-astracode-data.mount
+Requires=srv-astracode-data.mount
+ConditionPathExists=/etc/astracode/observability-storage.json
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStart=/usr/bin/python3 -B /usr/local/libexec/astra/app/telemetry_storage.py mount
+NoNewPrivileges=yes
+# Keep the host mount namespace. Core k3s/application units do not require this unit.
+
+[Install]
+WantedBy=multi-user.target

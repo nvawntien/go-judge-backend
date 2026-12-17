@@ -1,0 +1,19 @@
+{
+  "name": "contracts",
+  "command": [
+    "python3",
+    "-B",
+    "tools/observability/test-contracts.py",
+    "-v"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+  "started_at_utc": "2026-12-06T12:15:23.919730+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 0,
+  "elapsed_seconds": 0.20632563899926026,
+  "finished_at_utc": "2026-12-06T12:15:24.124249+00:00",
+  "log": "contracts.log",
+  "raw_output_sha256": "46c2bce8c288496b9aa72d3cb0d38cd4c0b23e8b893f91b483da06cfa10d115c",
+  "output_utf8": "test_additive_producer_schema (__main__.FrozenContracts.test_additive_producer_schema) ... ok\ntest_bounded_metric_and_record_contract (__main__.FrozenContracts.test_bounded_metric_and_record_contract) ... ok\ntest_candidate_v2_and_v1_rollback (__main__.FrozenContracts.test_candidate_v2_and_v1_rollback) ... ok\ntest_candidate_v2_tampering (__main__.FrozenContracts.test_candidate_v2_tampering) ... ok\ntest_legacy_wire_sources_frozen (__main__.FrozenContracts.test_legacy_wire_sources_frozen) ... ok\ntest_pins_and_plugin (__main__.FrozenContracts.test_pins_and_plugin) ... ok\ntest_resources_and_storage (__main__.FrozenContracts.test_resources_and_storage) ... ok\ntest_strict_v1_roundtrip_and_v2_refusal (__main__.FrozenContracts.test_strict_v1_roundtrip_and_v2_refusal) ... ok\ntest_v2_envelope_binding_and_mutation (__main__.FrozenContracts.test_v2_envelope_binding_and_mutation) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.012s\n\nOK\n"
+}

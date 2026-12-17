@@ -1,0 +1,22 @@
+{
+  "name": "legacy-wire",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "-v",
+    "tools/observability/fixtures/wire_contract_test.go",
+    "tools/observability/fixtures/wire_fixtures.go"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+  "started_at_utc": "2026-12-06T12:15:24.191419+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 1,
+  "elapsed_seconds": 0.010809734001668403,
+  "finished_at_utc": "2026-12-06T12:15:24.200471+00:00",
+  "log": "legacy-wire.log",
+  "raw_output_sha256": "9b30be08b9c51009653bea90f367dc565da8c376ed527a4c200c0df45dbf3063",
+  "output_utf8": "stat tools/observability/fixtures/wire_fixtures.go: no such file or directory\n",
+  "interpretation": "operator invocation referenced a nonexistent file; corrected explicit source inventory passed"
+}

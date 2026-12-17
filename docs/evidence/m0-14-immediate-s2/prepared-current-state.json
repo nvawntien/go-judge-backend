@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "versions": {
+    "auth": 1,
+    "problem": 1,
+    "submission": 1
+  },
+  "histories": {
+    "auth": [
+      [
+        0,
+        true
+      ],
+      [
+        1,
+        true
+      ]
+    ],
+    "problem": [
+      [
+        0,
+        true
+      ],
+      [
+        1,
+        true
+      ]
+    ],
+    "submission": [
+      [
+        0,
+        true
+      ],
+      [
+        1,
+        true
+      ]
+    ]
+  },
+  "operation": "aff6bb4c-0b5f-4104-9877-c0769d10f66a",
+  "in_flight": null,
+  "phase": "draining",
+  "clean_drain": false
+}

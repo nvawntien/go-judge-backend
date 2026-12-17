@@ -1,0 +1,64 @@
+time="2026-12-05T11:27:56Z" level=warning msg="Failed to load kernel module iptable_nat with modprobe"
+time="2026-12-05T11:27:56Z" level=warning msg="Failed to load kernel module iptable_filter with modprobe"
+time="2026-12-05T11:27:56Z" level=warning msg="Failed to load kernel module nft-expr-counter with modprobe"
+time="2026-12-05T11:27:56Z" level=warning msg="Failed to load kernel module nfnetlink-subsys-11 with modprobe"
+time="2026-12-05T11:27:56Z" level=warning msg="Failed to load kernel module nft-chain-2-nat with modprobe"
+time="2026-12-05T11:27:56Z" level=error msg="Failed to set sysctl: open /proc/sys/net/netfilter/nf_conntrack_max: permission denied"
+time="2026-12-05T11:27:56Z" level=info msg="Warning: watch ended with error" err="very short watch: k8s.io/client-go@v1.35.10-k3s1/tools/cache/reflector.go:289: Unexpected watch close - watch lasted less than a second and no items received" logger=k3s reflector="k8s.io/client-go@v1.35.10-k3s1/tools/cache/reflector.go:289" type="*v1.Node"
+time="2026-12-05T11:27:57Z" level=info msg="Running kubelet --cloud-provider=external --config-dir=/var/lib/rancher/k3s/agent/etc/kubelet.conf.d --containerd=/run/k3s/containerd/containerd.sock --hostname-override=judge --kubeconfig=/var/lib/rancher/k3s/agent/kubelet.kubeconfig --node-ip=172.26.0.3 --node-labels=astracode.io/node-role=judge --read-only-port=0 --runtime-cgroups=/k3s"
+I1205 11:27:57.953178      53 dynamic_cafile_content.go:161] "Starting controller" name="client-ca-bundle::/var/lib/rancher/k3s/agent/client-ca.crt"
+I1205 11:27:57.957208      53 server.go:1414] "Using cgroup driver setting received from the CRI runtime" cgroupDriver="cgroupfs"
+W1205 11:27:57.957861      53 fs.go:218] stat failed on /dev/mapper/root with error: no such file or directory
+I1205 11:27:57.964501      53 server.go:771] "--cgroups-per-qos enabled, but --cgroup-root was not specified.  Defaulting to /"
+I1205 11:27:57.964990      53 container_manager_linux.go:272] "Container manager verified user specified cgroup-root exists" cgroupRoot=[]
+I1205 11:27:57.965030      53 container_manager_linux.go:277] "Creating Container Manager object based on Node Config" nodeConfig={"NodeName":"judge","RuntimeCgroupsName":"/k3s","SystemCgroupsName":"","KubeletCgroupsName":"/k3s","KubeletOOMScoreAdj":-999,"ContainerRuntime":"","CgroupsPerQOS":true,"CgroupRoot":"/","CgroupDriver":"cgroupfs","KubeletRootDir":"/var/lib/kubelet","ProtectKernelDefaults":false,"KubeReservedCgroupName":"","SystemReservedCgroupName":"","ReservedSystemCPUs":{},"EnforceNodeAllocatable":{"pods":{}},"KubeReserved":null,"SystemReserved":null,"HardEvictionThresholds":[{"Signal":"imagefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null},{"Signal":"nodefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null}],"QOSReserved":{},"CPUManagerPolicy":"none","CPUManagerPolicyOptions":null,"TopologyManagerScope":"container","CPUManagerReconcilePeriod":10000000000,"MemoryManagerPolicy":"None","MemoryManagerReservedMemory":null,"PodPidsLimit":-1,"EnforceCPULimits":true,"CPUCFSQuotaPeriod":100000000,"TopologyManagerPolicy":"none","TopologyManagerPolicyOptions":null,"CgroupVersion":2}
+I1205 11:27:57.977349      53 dynamic_serving_content.go:135] "Starting controller" name="kubelet-server-cert-files::/var/lib/rancher/k3s/agent/serving-kubelet.crt::/var/lib/rancher/k3s/agent/serving-kubelet.key"
+E1205 11:27:57.981272      53 kubelet_node_status.go:392] "Error getting the current node from lister" err="node \"judge\" not found"
+W1205 11:27:57.981813      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+E1205 11:27:57.982418      53 kubelet.go:1661] "Image garbage collection failed once. Stats initialization may not have completed yet" err="invalid capacity 0 on image filesystem"
+I1205 11:27:57.986208      53 factory.go:221] Registration of the crio container factory failed: Get "http://%2Fvar%2Frun%2Fcrio%2Fcrio.sock/info": dial unix /var/run/crio/crio.sock: connect: no such file or directory
+E1205 11:27:57.994936      53 nodelease.go:50] "Failed to get node when trying to set owner ref to the node lease" err="nodes \"judge\" not found" node="judge"
+E1205 11:27:58.009045      53 manager.go:525] "Failed to read data from checkpoint" err="checkpoint is not found" checkpoint="kubelet_internal_checkpoint"
+W1205 11:27:58.010629      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+E1205 11:27:58.010686      53 eviction_manager.go:272] "eviction manager: failed to check if we have separate container filesystem. Ignoring." err="no imagefs label for configured runtime"
+E1205 11:27:58.010758      53 eviction_manager.go:297] "Eviction manager: failed to get summary stats" err="failed to get node info: node \"judge\" not found"
+E1205 11:27:58.116909      53 kubelet_node_status.go:474] "Error updating node status, will retry" err="error getting node \"judge\": node \"judge\" not found"
+I1205 11:27:58.605525      53 kube.go:139] Waiting 10m0s for node controller to sync
+time="2026-12-05T11:27:58Z" level=info msg="Network policy controller waiting for removal of node.cloudprovider.kubernetes.io/uninitialized taint"
+I1205 11:27:58.747646      53 config.go:403] "Starting serviceCIDR config controller"
+I1205 11:27:58.747666      53 shared_informer.go:349] "Waiting for caches to sync" controller="serviceCIDR config"
+I1205 11:27:58.747667      53 config.go:106] "Starting endpoint slice config controller"
+I1205 11:27:58.747674      53 shared_informer.go:349] "Waiting for caches to sync" controller="endpoint slice config"
+I1205 11:27:58.747646      53 config.go:200] "Starting service config controller"
+I1205 11:27:58.747686      53 shared_informer.go:349] "Waiting for caches to sync" controller="service config"
+I1205 11:27:58.747730      53 config.go:309] "Starting node config controller"
+I1205 11:27:58.747741      53 shared_informer.go:349] "Waiting for caches to sync" controller="node config"
+I1205 11:27:58.848534      53 shared_informer.go:356] "Caches are synced" controller="node config"
+I1205 11:27:58.848534      53 shared_informer.go:356] "Caches are synced" controller="endpoint slice config"
+I1205 11:27:58.848559      53 shared_informer.go:356] "Caches are synced" controller="serviceCIDR config"
+I1205 11:27:58.848559      53 shared_informer.go:356] "Caches are synced" controller="service config"
+I1205 11:27:59.606039      53 kube.go:163] Node controller sync successful
+I1205 11:27:59.609220      53 kube.go:710] List of node(judge) annotations: map[string]string{"alpha.kubernetes.io/provided-node-ip":"172.26.0.3", "k3s.io/hostname":"judge", "k3s.io/internal-ip":"172.26.0.3", "k3s.io/node-args":"[\"agent\",\"--prefer-bundled-bin\",\"--node-name\",\"judge\",\"--node-label\",\"astracode.io/node-role=judge\",\"--server\",\"https://app:6443\",\"--token-file\",\"/etc/rancher/k3s/fixture-token\"]", "k3s.io/node-config-hash":"LPZLFGINMAJHJ3MP4XG6V64T7YP43DJINP3N2OVELQYU2WW3ZORQ====", "k3s.io/node-env":"{}", "node.alpha.kubernetes.io/ttl":"0", "volumes.kubernetes.io/controller-managed-attach-detach":"true"}
+I1205 11:27:59.693664      53 reconciler_common.go:251] "operationExecutor.VerifyControllerAttachedVolume started for volume \"custom-config-volume\" (UniqueName: \"kubernetes.io/configmap/5fc4cb65-a22e-4fc7-8940-57a4c619edf4-custom-config-volume\") pod \"coredns-b644fd95b-27spk\" (UID: \"5fc4cb65-a22e-4fc7-8940-57a4c619edf4\") " pod="kube-system/coredns-b644fd95b-27spk"
+I1205 11:27:59.693697      53 reconciler_common.go:251] "operationExecutor.VerifyControllerAttachedVolume started for volume \"kube-api-access-x577z\" (UniqueName: \"kubernetes.io/projected/5fc4cb65-a22e-4fc7-8940-57a4c619edf4-kube-api-access-x577z\") pod \"coredns-b644fd95b-27spk\" (UID: \"5fc4cb65-a22e-4fc7-8940-57a4c619edf4\") " pod="kube-system/coredns-b644fd95b-27spk"
+I1205 11:27:59.693714      53 reconciler_common.go:251] "operationExecutor.VerifyControllerAttachedVolume started for volume \"config-volume\" (UniqueName: \"kubernetes.io/configmap/5fc4cb65-a22e-4fc7-8940-57a4c619edf4-config-volume\") pod \"coredns-b644fd95b-27spk\" (UID: \"5fc4cb65-a22e-4fc7-8940-57a4c619edf4\") " pod="kube-system/coredns-b644fd95b-27spk"
+I1205 11:28:00.712677      53 npc_nftables.go:1561] Cleaning up NetworkPolicyController nftables configurations...
+I1205 11:28:00.792988      53 npc_nftables.go:1586] Successfully cleaned the NetworkPolicyController nftables configurations done by kube-router
+time="2026-12-05T11:28:00Z" level=info msg="Starting network policy controller version v2.11.1-k3s2, built on 2026-11-03T17:21:59Z, go1.26.10"
+I1205 11:28:00.793056      53 npc_iptables.go:43] Starting network policy controller
+I1205 11:28:00.823182      53 npc_iptables.go:63] Starting network policy controller full sync goroutine
+W1205 11:28:08.013881      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:28:18.022077      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:28:18.028687      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:28:28.031256      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:28:28.034094      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:28:38.037183      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:28:38.040505      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:28:48.043732      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:28:48.047326      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:28:58.051461      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:28:58.055972      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:29:08.058796      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:29:08.063067      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:29:18.065685      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1205 11:29:18.067983      53 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory

@@ -1,0 +1,25 @@
+{
+  "owner": "4433d31fba95",
+  "containers": [
+    "m014-executable-4433d31fba95-auth-service",
+    "m014-executable-4433d31fba95-problem-service",
+    "m014-executable-4433d31fba95-submission-service",
+    "m014-executable-4433d31fba95-judge-worker",
+    "m014-executable-4433d31fba95-envoy",
+    "m014-focus-4433d31fba95-source",
+    "m014-focus-4433d31fba95-prometheus"
+  ],
+  "network": "m014-focus-4433d31fba95",
+  "volumes": [],
+  "published_ports": [],
+  "label": {
+    "astracode.fixture.owner": "4433d31fba95",
+    "astracode.fixture.scope": "m014-phase-c"
+  },
+  "approved_source": "ffdbc419eeee9699fab0def1c7c5132c8e99e776",
+  "driver_sha256": "2868c45dbc707a78c75f6aa6927f6cc5c81931192e5e7e147af78fed0d2cc511",
+  "plan_sha256": "d799f062502607c1307c28ba9f39e826db7cc42e26394a08f24eb12a12991227",
+  "maximum_seconds": 600,
+  "cleanup_reserve_seconds": 30,
+  "orchestration_headroom_seconds": 10
+}

@@ -1,0 +1,3 @@
+Protected RPC refused operator: BrokenPipeError at local_rpc.py:39
+Native observation unavailable: FileNotFoundError
+Native observation unavailable: FileNotFoundError

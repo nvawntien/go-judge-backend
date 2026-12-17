@@ -1,0 +1,1823 @@
+openapi: 3.1.0
+info:
+  title: M1-03 affected Problem and admission operations — Round 3 draft
+  version: 0.2.0
+  description: NON-BREAKING wire additions; BREAKING formerly ignored track input
+    semantics. All 15 affected operations included. Extended existing response/diagnostic
+    fields remain compatible; no new routes.
+x-planning-only: true
+paths:
+  /api/v1/problems:
+    get:
+      operationId: listPublicProblems
+      description: Filter eligibility before count/pagination. Public/User exclude
+        premium; staff inspection permits supported premium fixtures. Staff list requires
+        Moderator/Admin; own list additionally restricts author.
+      security: []
+      parameters:
+      - &id001
+        name: track
+        in: query
+        schema:
+          $ref: '#/components/schemas/Track'
+        description: 'Omitted: all caller-eligible tracks. Empty, literal null, repeated
+          keys, whitespace/case variants and comma lists rejected. Malformed percent escapes
+          or unescaped semicolons anywhere in the raw query return 400/40000 before application
+          invocation; valid percent-encoded identifiers are decoded and validated exactly.'
+      - &id002
+        name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        description: Omitted/empty uses 1.
+      - &id003
+        name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        description: Omitted/empty uses 20.
+      - &id004
+        name: difficulty
+        in: query
+        schema:
+          type: string
+          enum:
+          - ''
+          - easy
+          - medium
+          - hard
+      - &id005
+        name: search
+        in: query
+        schema:
+          type: string
+        description: Trimmed case-insensitive literal title/slug substring; escape
+          %, _ and backslash.
+      - &id006
+        name: tag_slug
+        in: query
+        schema:
+          type: string
+        description: Trim/lowercase; public active tags, own/staff allow inactive
+          nondeleted tags.
+      responses:
+        '200':
+          description: 200/20000; Filter eligibility before count/pagination. Public/User
+            exclude premium; staff inspection permits supported premium fixtures.
+            Staff list requires Moderator/Admin; own list additionally restricts author.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/PublicProblem'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - limit
+                    additionalProperties: true
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/my/problems:
+    get:
+      operationId: listOwnProblems
+      description: Filter eligibility before count/pagination. Public/User exclude
+        premium; staff inspection permits supported premium fixtures. Staff list requires
+        Moderator/Admin; own list additionally restricts author.
+      security: &id007
+      - gatewayCookie: []
+      - gatewayBearer: []
+      parameters:
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      responses:
+        '200':
+          description: 200/20000; Filter eligibility before count/pagination. Public/User
+            exclude premium; staff inspection permits supported premium fixtures.
+            Staff list requires Moderator/Admin; own list additionally restricts author.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OwnedProblem'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - limit
+                    additionalProperties: true
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/admin/problems:
+    get:
+      operationId: listStaffProblems
+      description: Filter eligibility before count/pagination. Public/User exclude
+        premium; staff inspection permits supported premium fixtures. Staff list requires
+        Moderator/Admin; own list additionally restricts author.
+      security: *id007
+      parameters:
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      responses:
+        '200':
+          description: 200/20000; Filter eligibility before count/pagination. Public/User
+            exclude premium; staff inspection permits supported premium fixtures.
+            Staff list requires Moderator/Admin; own list additionally restricts author.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OwnedProblem'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      limit:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - limit
+                    additionalProperties: true
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    post:
+      operationId: createProblem
+      description: Omitted track→Hidden owned DSA; explicit premium→403 for every
+        role, no writes. Null/nonstring/unknown track→40000; all existing creation
+        validation remains.
+      security: *id007
+      parameters: []
+      responses:
+        '201':
+          description: 201/20100; Omitted track→Hidden owned DSA; explicit premium→403
+            for every role, no writes. Null/nonstring/unknown track→40000; all existing
+            creation validation remains.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20100
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OwnedProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '409':
+          description: Immutable-track conflict or existing slug conflict.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProblem'
+  /api/v1/problems/{slug}:
+    get:
+      operationId: getPublicProblem
+      description: Published DSA only; premium any state and invalid classification
+        return 404.
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 200/20000; Published DSA only; premium any state and invalid
+            classification return 404.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PublicProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/admin/problems/{problem_id}:
+    get:
+      operationId: getPrivilegedProblem
+      description: 'DSA User owner or staff; DSA non-owner User 403. Premium fixture:
+        staff inspection only; User owner/non-owner × Hidden/Published uniformly 404.
+        Unsupported stored track 404.'
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: '200/20000; DSA User owner or staff; DSA non-owner User 403.
+            Premium fixture: staff inspection only; User owner/non-owner × Hidden/Published
+            uniformly 404. Unsupported stored track 404.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PrivilegedProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    put:
+      operationId: updateProblem
+      description: "Authenticate and validate supplied syntax independently of stored state (invalid/null/malformed/unsupported track: 40000). Load under the existing row lock, validate stored classification and enforce existing authorization/ownership/visibility, then apply premium mutation denial. Only otherwise authorized DSA updates compare track: omitted/same preserves, conflicting supported input returns atomic 40900. Unauthorized DSA updates keep existing 40300 for every valid supplied track. Premium updates by owner/non-owner/staff are uniformly 40300 for omitted/same/conflicting valid track; never expose stored equality through 40900."
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: 200/20000; otherwise authorized DSA update only, after syntax, locked target authorization/visibility and premium denial.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OwnedProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Immutable-track conflict or existing slug conflict.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProblem'
+    delete:
+      operationId: deleteProblem
+      description: Existing DSA hidden-owner or staff delete. Premium target→403 all
+        roles; no metadata/object/state mutation.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: 200/20000; Existing DSA hidden-owner or staff delete. Premium
+            target→403 all roles; no metadata/object/state mutation.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                required:
+                - status
+                - code
+                - msg
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/admin/problems/{problem_id}/publish:
+    patch:
+      operationId: publishProblem
+      description: Staff only; DSA nondeleted with active attached tags; inactive-tag
+        rejection 40000. Premium→403 all roles.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: 200/20000; Staff only; DSA nondeleted with active attached
+            tags; inactive-tag rejection 40000. Premium→403 all roles.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OwnedProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/admin/problems/{problem_id}/hidden:
+    patch:
+      operationId: hideProblem
+      description: Staff only; existing DSA hide/idempotence; premium→403 all roles.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: 200/20000; Staff only; existing DSA hide/idempotence; premium→403
+            all roles.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OwnedProblem'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/admin/problems/{problem_id}/testcases:
+    get:
+      operationId: getTestcaseMetadata
+      description: 'DSA owner any visibility or staff. Premium supported fixture:
+        staff inspection only, User→404 before ownership errors. Missing package→40400.
+        No signed download URL, private inputs or expected outputs.'
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: '200/20000; DSA owner any visibility or staff. Premium supported
+            fixture: staff inspection only, User→404 before ownership errors. Missing
+            package→40400. No signed download URL, private inputs or expected outputs.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TestcaseMetadata'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    post:
+      operationId: uploadTestcase
+      description: DSA owner Hidden or staff; all premium uploads/replacements→403
+        before MinIO staging and under lock. Missing/null file, bad ZIP/limits→40000.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '201':
+          description: 201/20100; DSA owner Hidden or staff; all premium uploads/replacements→403
+            before MinIO staging and under lock. Missing/null file, bad ZIP/limits→40000.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20100
+                  msg:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TestcaseMetadata'
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ZIP <=50 MiB compressed, <=100 MiB extracted, <=2000
+                    paired numeric .in/.out files; existing validation
+              required:
+              - file
+              additionalProperties: true
+    delete:
+      operationId: deleteTestcase
+      description: DSA owner Hidden or staff; premium→403 all roles; missing package→40400;
+        preserve metadata-first deletion and physical object lifecycle.
+      security: *id007
+      parameters:
+      - name: problem_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      responses:
+        '200':
+          description: 200/20000; DSA owner Hidden or staff; premium→403 all roles;
+            missing package→40400; preserve metadata-first deletion and physical object
+            lifecycle.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                required:
+                - status
+                - code
+                - msg
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /api/v1/submissions:
+    post:
+      operationId: createSubmission
+      description: Existing DSA semantics. Premium any role/state→40400 before Submission/Attempt/Outbox/event;
+        invalid metadata track→50300. Request track is not an authority.
+      security: *id007
+      parameters: []
+      responses:
+        '201':
+          description: 201/20100; Existing DSA semantics. Premium any role/state→40400
+            before Submission/Attempt/Outbox/event; invalid metadata track→50300.
+            Request track is not an authority.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20100
+                  msg:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      problem_id:
+                        type: integer
+                      problem_title:
+                        type: string
+                      language:
+                        type: string
+                      status:
+                        type: string
+                      created_at:
+                        type: string
+                        format: date-time
+                    required:
+                    - id
+                    - problem_id
+                    - problem_title
+                    - language
+                    - status
+                    - created_at
+                    additionalProperties: true
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '429':
+          description: Existing rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error429'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '503':
+          description: Existing dependency unavailable; absent/unknown track response
+            is unusable metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSubmission'
+  /api/v1/submissions/run:
+    post:
+      operationId: runCode
+      description: Existing DSA limits/results. Premium any role/state→40400 with
+        zero Judge calls; invalid metadata track→50300. Response diagnostic details
+        unchanged.
+      security: *id007
+      parameters: []
+      responses:
+        '200':
+          description: 200/20000; Existing DSA limits/results. Premium any role/state→40400
+            with zero Judge calls; invalid metadata track→50300. Response diagnostic
+            details unchanged.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: success
+                  code:
+                    const: 20000
+                  msg:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                      compile_output:
+                        type: string
+                      diagnostics:
+                        type: array
+                        items:
+                          type: object
+                      tests:
+                        type: array
+                        items:
+                          type: object
+                    required:
+                    - status
+                    - compile_output
+                    - diagnostics
+                    - tests
+                    additionalProperties: true
+                required:
+                - status
+                - code
+                - msg
+                - data
+                additionalProperties: true
+        '400':
+          description: 40000 malformed JSON/form or track/query/domain validation;
+            40001 malformed URI (existing param binder); preserve legacy 50001→400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Missing/invalid/expired or session-invalidated credentials;
+            gateway may return empty/non-JSON 401. JSON content is service form only;
+            gateway body is not guaranteed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden role, DSA ownership/mutation rule, or any premium
+            mutation before M1-04.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Problem/package missing, deleted, invalid stored track or disallowed
+            premium read/admission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '413':
+          description: Existing Run payload size limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error413'
+        '422':
+          description: Existing unsupported Run language.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error422'
+        '500':
+          description: Existing internal/storage error mappings; no payload details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '503':
+          description: Existing dependency unavailable; absent/unknown track response
+            is unusable metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
+        '504':
+          description: Existing Judge timeout on DSA Run.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error504'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunRequest'
+components:
+  securitySchemes:
+    gatewayCookie:
+      type: apiKey
+      in: cookie
+      name: access_token
+      description: Existing gateway JWT cookie validation
+    gatewayBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'Existing Authorization: Bearer JWT validation'
+  schemas:
+    Track:
+      type: string
+      enum:
+      - dsa
+      - beyond-leetcode
+    Example:
+      type: object
+      properties:
+        input:
+          type: string
+        expected_output:
+          type: string
+        output:
+          type: string
+          description: Legacy fallback when expected_output empty or absent
+        explanation:
+          type: string
+      required:
+      - input
+      additionalProperties: true
+      anyOf:
+      - required:
+        - expected_output
+      - required:
+        - output
+    CreateProblem:
+      description: Track must use the exact field name once; aliases and duplicate track members are invalid.
+      type: object
+      properties:
+        title: &id008
+          type: string
+          minLength: 3
+        description: &id009
+          type: string
+          minLength: 3
+        input_format: &id010
+          type: string
+          minLength: 1
+        output_format: &id011
+          type: string
+          minLength: 1
+        difficulty: &id017
+          type: string
+          description: Creation normalizes existing difficulty spelling; edit requires
+            exact easy/medium/hard
+        tag_ids: &id012
+          type: array
+          maxItems: 20
+          items:
+            type: integer
+            minimum: 1
+        examples: &id013
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Example'
+        constraints: &id014
+          type: array
+          items:
+            type: string
+        hints: &id015
+          type: array
+          items:
+            type: string
+        time_limit: &id018
+          type: number
+          description: Existing configured numeric units; create defaults nonpositive/missing
+            to 1000; edit >0 and <=30
+        memory_limit: &id019
+          type: integer
+          description: Configured memory value; create defaults nonpositive/missing
+            to 256; edit 16..1024
+        track: &id016
+          $ref: '#/components/schemas/Track'
+      required:
+      - title
+      - description
+      - input_format
+      - output_format
+      - difficulty
+      - examples
+      additionalProperties: true
+    UpdateProblem:
+      description: Track must use the exact field name once; aliases and duplicate track members are invalid before stored-state checks.
+      type: object
+      properties:
+        title: *id008
+        description: *id009
+        input_format: *id010
+        output_format: *id011
+        difficulty:
+          type: string
+          enum:
+          - easy
+          - medium
+          - hard
+        tag_ids: *id012
+        examples: *id013
+        constraints: *id014
+        hints: *id015
+        time_limit:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 30
+        memory_limit:
+          type: integer
+          minimum: 16
+          maximum: 1024
+        track: *id016
+        slug:
+          type: string
+          minLength: 3
+      required: &id020 []
+      additionalProperties: true
+    PublicProblem:
+      type: object
+      properties:
+        title: &id021
+          type: string
+        description: &id022
+          type: string
+        input_format: &id023
+          type: string
+        output_format: &id024
+          type: string
+        difficulty: *id017
+        examples: *id013
+        constraints: *id014
+        hints: *id015
+        time_limit: *id018
+        memory_limit: *id019
+        track: *id016
+        id: &id025
+          type: integer
+          format: int64
+          minimum: 1
+        slug: &id026
+          type: string
+        created_at: &id027
+          type: string
+          format: date-time
+        tags: &id028
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              slug:
+                type: string
+              description:
+                type: string
+            required: *id020
+            additionalProperties: true
+      required:
+      - id
+      - slug
+      - title
+      - track
+      - difficulty
+      - description
+      - input_format
+      - output_format
+      - time_limit
+      - memory_limit
+      - created_at
+      additionalProperties: true
+    OwnedProblem:
+      type: object
+      properties:
+        title: *id021
+        description: *id022
+        input_format: *id023
+        output_format: *id024
+        difficulty: *id017
+        examples: *id013
+        constraints: *id014
+        hints: *id015
+        time_limit: *id018
+        memory_limit: *id019
+        track: *id016
+        id: *id025
+        slug: *id026
+        created_at: *id027
+        tags: *id028
+        author_id: &id029
+          type: string
+        is_hidden: &id030
+          type: boolean
+      required:
+      - id
+      - slug
+      - title
+      - track
+      - difficulty
+      - description
+      - input_format
+      - output_format
+      - time_limit
+      - memory_limit
+      - created_at
+      - author_id
+      additionalProperties: true
+    PrivilegedProblem:
+      type: object
+      properties:
+        title: *id021
+        description: *id022
+        input_format: *id023
+        output_format: *id024
+        difficulty: *id017
+        examples: *id013
+        constraints: *id014
+        hints: *id015
+        time_limit: *id018
+        memory_limit: *id019
+        track: *id016
+        id: *id025
+        slug: *id026
+        created_at: *id027
+        tags: *id028
+        author_id: *id029
+        is_hidden: *id030
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        testcase:
+          type: object
+          properties:
+            has_testcase:
+              type: boolean
+            id:
+              type: integer
+            problem_id:
+              type: integer
+            test_count:
+              type: integer
+            version:
+              type: integer
+            created_at:
+              type: string
+            updated_at:
+              type: string
+          required:
+          - has_testcase
+          additionalProperties: true
+      required:
+      - id
+      - slug
+      - title
+      - track
+      - difficulty
+      - description
+      - input_format
+      - output_format
+      - time_limit
+      - memory_limit
+      - created_at
+      - author_id
+      - is_hidden
+      - updated_at
+      - testcase
+      additionalProperties: true
+    TestcaseMetadata:
+      type: object
+      properties:
+        id:
+          type: integer
+        problem_id:
+          type: integer
+        test_count:
+          type: integer
+        version:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - problem_id
+      - test_count
+      - version
+      - created_at
+      - updated_at
+      additionalProperties: true
+    Error400:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 40000
+          - 40001
+          - 50001
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error401:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 40100
+          - 40101
+          - 40102
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error403:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 40300
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error404:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 40400
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error409:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 40900
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error422:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 42200
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error413:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 41300
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error429:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 42900
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error500:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 50000
+          - 50002
+          - 50003
+          - 50004
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error503:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 50300
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    Error504:
+      type: object
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+          enum:
+          - 50400
+        msg:
+          type: string
+      required:
+      - status
+      - code
+      - msg
+      additionalProperties: true
+      not:
+        required:
+        - data
+    CreateSubmission:
+      type: object
+      properties:
+        problem_id: &id031
+          type: integer
+          minimum: 1
+          format: int64
+        language: &id032
+          type: string
+        source_code: &id033
+          type: string
+      required:
+      - problem_id
+      - language
+      - source_code
+      additionalProperties: true
+    RunRequest:
+      type: object
+      properties:
+        problem_id: *id031
+        language: *id032
+        source_code: *id033
+        testcases:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+              kind:
+                type: string
+                enum:
+                - sample
+                - custom
+              stdin:
+                type: string
+              expected_output:
+                type:
+                - string
+                - 'null'
+            required:
+            - id
+            - kind
+            additionalProperties: true
+      required:
+      - problem_id
+      - language
+      - source_code
+      - testcases
+      additionalProperties: true

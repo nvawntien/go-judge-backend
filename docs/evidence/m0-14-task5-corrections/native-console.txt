@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-acceptance.py", line 33, in <module>
+    wait_for(handoff.exists,'four-component startup',360);f=Fixture(handoff,a.output/'initial-verification')
+                                                            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_support.py", line 9, in __init__
+    self.meta=json.loads(handoff.read_text());self.c=Cluster.reuse(handoff,self.meta['image'],output);self.work=self.c.work
+                                                     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 163, in reuse
+    result=cls(image,output,judge=True)
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 14, in __init__
+    raise RuntimeError('Native acceptance harness is blocked; see docs/evidence/m0-14-task-5-1-incomplete.md. Diagnostic use requires M014_NATIVE_DIAGNOSTIC=1.')
+RuntimeError: Native acceptance harness is blocked; see docs/evidence/m0-14-task-5-1-incomplete.md. Diagnostic use requires M014_NATIVE_DIAGNOSTIC=1.

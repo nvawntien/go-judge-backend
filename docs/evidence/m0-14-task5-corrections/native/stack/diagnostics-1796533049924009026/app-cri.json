@@ -1,0 +1,287 @@
+{
+  "containers":  [
+    {
+      "id":  "7d5ab577c257f5d41b316a78550ea8be144d6c694558e5cb0329a7c52351df8a",
+      "podSandboxId":  "af354e35b0c8eaa92164c0fb131735267f7001788ce199cf19033f10e04fecfb",
+      "metadata":  {
+        "name":  "grafana",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:fbe91a3a9f66e57d2872ed480a992ee3b6d18e46829fe8f7faa00588baf4dd7d",
+        "annotations":  {},
+        "userSpecifiedImage":  "offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:fbe91a3a9f66e57d2872ed480a992ee3b6d18e46829fe8f7faa00588baf4dd7d",
+      "state":  "CONTAINER_RUNNING",
+      "createdAt":  "1796533022016475092",
+      "labels":  {
+        "io.kubernetes.container.name":  "grafana",
+        "io.kubernetes.pod.name":  "grafana-54885dfc8d-gh4dh",
+        "io.kubernetes.pod.namespace":  "astracode-app",
+        "io.kubernetes.pod.uid":  "a183f848-c02a-4e70-b47d-d06d109a7c46"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "6b1912f9",
+        "io.kubernetes.container.ports":  "[{\"name\":\"http\",\"containerPort\":3000,\"protocol\":\"TCP\"}]",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "10"
+      },
+      "imageId":  ""
+    },
+    {
+      "id":  "015ad26ae790e4156c0a723974d24591aef5e29226938b1a01a60e124edac6ad",
+      "podSandboxId":  "af354e35b0c8eaa92164c0fb131735267f7001788ce199cf19033f10e04fecfb",
+      "metadata":  {
+        "name":  "grafana-plugin",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:fbe91a3a9f66e57d2872ed480a992ee3b6d18e46829fe8f7faa00588baf4dd7d",
+        "annotations":  {},
+        "userSpecifiedImage":  "offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:fbe91a3a9f66e57d2872ed480a992ee3b6d18e46829fe8f7faa00588baf4dd7d",
+      "state":  "CONTAINER_EXITED",
+      "createdAt":  "1796533019193528281",
+      "labels":  {
+        "io.kubernetes.container.name":  "grafana-plugin",
+        "io.kubernetes.pod.name":  "grafana-54885dfc8d-gh4dh",
+        "io.kubernetes.pod.namespace":  "astracode-app",
+        "io.kubernetes.pod.uid":  "a183f848-c02a-4e70-b47d-d06d109a7c46"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "86924f2c",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "10"
+      },
+      "imageId":  ""
+    },
+    {
+      "id":  "a46fafa94fbafa18ac8104a391dc5d617df7193ab63ad6e83b7395391c1f68f8",
+      "podSandboxId":  "7ca7f21b396f916eaba1a9bfb2c6722b47d34a128f6abeb4217a239d28ee0e26",
+      "metadata":  {
+        "name":  "prometheus",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:9bd9cbec4bd4f33bb6ccedf8c25a5132f8e7b2fb158c9a223a54485e4332e962",
+        "annotations":  {},
+        "userSpecifiedImage":  "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:9bd9cbec4bd4f33bb6ccedf8c25a5132f8e7b2fb158c9a223a54485e4332e962",
+      "state":  "CONTAINER_RUNNING",
+      "createdAt":  "1796533018542629370",
+      "labels":  {
+        "io.kubernetes.container.name":  "prometheus",
+        "io.kubernetes.pod.name":  "prometheus-664878dfcc-l5md7",
+        "io.kubernetes.pod.namespace":  "astracode-app",
+        "io.kubernetes.pod.uid":  "4703c85b-eef8-48e1-b856-4a0c201f547d"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "cf17b23f",
+        "io.kubernetes.container.ports":  "[{\"name\":\"http\",\"containerPort\":9090,\"protocol\":\"TCP\"}]",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "10"
+      },
+      "imageId":  ""
+    },
+    {
+      "id":  "c26a9b7138a78d95a9e6e950707c0f91510a9bfd9ba3e25fd5883c87e71bbbb6",
+      "podSandboxId":  "c72cec2907d1009b9ae1f1a89cf406c162830f5fc75eb2feb5b80ac7a912ad42",
+      "metadata":  {
+        "name":  "victorialogs",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:141261329d1eeea9e5ea98638bab575ccd0dff4e75b70c9589a93dc9f369d063",
+        "annotations":  {},
+        "userSpecifiedImage":  "victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:141261329d1eeea9e5ea98638bab575ccd0dff4e75b70c9589a93dc9f369d063",
+      "state":  "CONTAINER_RUNNING",
+      "createdAt":  "1796533017930858612",
+      "labels":  {
+        "io.kubernetes.container.name":  "victorialogs",
+        "io.kubernetes.pod.name":  "victorialogs-ffc954c6-bmxnb",
+        "io.kubernetes.pod.namespace":  "astracode-app",
+        "io.kubernetes.pod.uid":  "e21bd29a-46f5-46bd-9d0a-76f01c53d43f"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "e1ad483b",
+        "io.kubernetes.container.ports":  "[{\"name\":\"http\",\"containerPort\":9428,\"protocol\":\"TCP\"}]",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "10"
+      },
+      "imageId":  ""
+    },
+    {
+      "id":  "c3e03fac89d3ce2218d7e88c35912fdcf1317ccfe9f36262a7aecb936b813279",
+      "podSandboxId":  "4fad7800fa6f8713ba16f3d9b1a23aed403c76876173fb4be29937ca0550d1c2",
+      "metadata":  {
+        "name":  "alloy",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:cfc0490b734a80d8622fd0305d7835470e2b404c886c5ffe1698ef454de3739c",
+        "annotations":  {},
+        "userSpecifiedImage":  "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:cfc0490b734a80d8622fd0305d7835470e2b404c886c5ffe1698ef454de3739c",
+      "state":  "CONTAINER_RUNNING",
+      "createdAt":  "1796533017439382470",
+      "labels":  {
+        "io.kubernetes.container.name":  "alloy",
+        "io.kubernetes.pod.name":  "alloy-597cf6d877-8jxkg",
+        "io.kubernetes.pod.namespace":  "astracode-app",
+        "io.kubernetes.pod.uid":  "b0985998-4f96-492b-a34a-a02d303810ee"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "17ab7516",
+        "io.kubernetes.container.ports":  "[{\"name\":\"http\",\"containerPort\":12345,\"protocol\":\"TCP\"}]",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "10"
+      },
+      "imageId":  ""
+    },
+    {
+      "id":  "7cb549c83a414dc18de05144bc7bccd0d8563643d049e6878ba531fa133e3bb7",
+      "podSandboxId":  "b0ba7459e2c92c0e766a49b01fd7622c90e1cb6b3e557dc99ab54570627650a4",
+      "metadata":  {
+        "name":  "submission-service",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:0718e23e1e36bdaa5cff87cc81ee2a0ecc7c5c77918d9c97e722e964a9db1c75",
+        "annotations":  {},
+        "userSpecifiedImage":  "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:0718e23e1e36bdaa5cff87cc81ee2a0ecc7c5c77918d9c97e722e964a9db1c75",
+      "state":  "CONTAINER_RUNNING",
+      "createdAt":  "1796533015541605452",
+      "labels":  {
+        "io.kubernetes.container.name":  "submission-service",
+        "io.kubernetes.pod.name":  "submission-service",
+        "io.kubernetes.pod.namespace":  "astracode-app",
+        "io.kubernetes.pod.uid":  "ac2c6455-9374-4393-a171-b58263eb92d7"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "61be8b5",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "30"
+      },
+      "imageId":  ""
+    },
+    {
+      "id":  "e8039704218490f0092d326c9a24beb5928eb2ddda12ff3fc0e1537fa1fef746",
+      "podSandboxId":  "07a7b554383c006564785db562993ad1fff36c633d4022b0d06e5db3762edd8b",
+      "metadata":  {
+        "name":  "envoy",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:0718e23e1e36bdaa5cff87cc81ee2a0ecc7c5c77918d9c97e722e964a9db1c75",
+        "annotations":  {},
+        "userSpecifiedImage":  "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:0718e23e1e36bdaa5cff87cc81ee2a0ecc7c5c77918d9c97e722e964a9db1c75",
+      "state":  "CONTAINER_RUNNING",
+      "createdAt":  "1796533015434891113",
+      "labels":  {
+        "io.kubernetes.container.name":  "envoy",
+        "io.kubernetes.pod.name":  "envoy",
+        "io.kubernetes.pod.namespace":  "astracode-app",
+        "io.kubernetes.pod.uid":  "c9289af7-d935-44cb-b8eb-b88f7c4f0262"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "cd66c664",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "30"
+      },
+      "imageId":  ""
+    },
+    {
+      "id":  "1ed0e6e3bee09dcbc08fb640828078815e2ae094d78a52e73b58cd9dfd4e9db6",
+      "podSandboxId":  "36787c2748a8617190f6c979980f65e642525a74d9dff9ea626b0f74b2801add",
+      "metadata":  {
+        "name":  "problem-service",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:0718e23e1e36bdaa5cff87cc81ee2a0ecc7c5c77918d9c97e722e964a9db1c75",
+        "annotations":  {},
+        "userSpecifiedImage":  "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:0718e23e1e36bdaa5cff87cc81ee2a0ecc7c5c77918d9c97e722e964a9db1c75",
+      "state":  "CONTAINER_RUNNING",
+      "createdAt":  "1796533015430015381",
+      "labels":  {
+        "io.kubernetes.container.name":  "problem-service",
+        "io.kubernetes.pod.name":  "problem-service",
+        "io.kubernetes.pod.namespace":  "astracode-app",
+        "io.kubernetes.pod.uid":  "8cedb7f9-8d38-4cec-a54a-7f4054acb2b9"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "88747c4e",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "30"
+      },
+      "imageId":  ""
+    },
+    {
+      "id":  "e6414b3bc84f38c07b145925e2c900c42d7aac331844e1ac2c85e2f5d499a0ed",
+      "podSandboxId":  "896a62d7a7ef96e2dc3c66e19f896416c33a7b83089390e199559dd6b0173a5f",
+      "metadata":  {
+        "name":  "auth-service",
+        "attempt":  0
+      },
+      "image":  {
+        "image":  "sha256:0718e23e1e36bdaa5cff87cc81ee2a0ecc7c5c77918d9c97e722e964a9db1c75",
+        "annotations":  {},
+        "userSpecifiedImage":  "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+        "runtimeHandler":  ""
+      },
+      "imageRef":  "sha256:0718e23e1e36bdaa5cff87cc81ee2a0ecc7c5c77918d9c97e722e964a9db1c75",
+      "state":  "CONTAINER_RUNNING",
+      "createdAt":  "1796533015341262259",
+      "labels":  {
+        "io.kubernetes.container.name":  "auth-service",
+        "io.kubernetes.pod.name":  "auth-service",
+        "io.kubernetes.pod.namespace":  "astracode-app",
+        "io.kubernetes.pod.uid":  "4b581611-502c-411c-860f-850bcdd95362"
+      },
+      "annotations":  {
+        "io.kubernetes.container.hash":  "630f59bd",
+        "io.kubernetes.container.restartCount":  "0",
+        "io.kubernetes.container.terminationMessagePath":  "/dev/termination-log",
+        "io.kubernetes.container.terminationMessagePolicy":  "File",
+        "io.kubernetes.pod.terminationGracePeriod":  "30"
+      },
+      "imageId":  ""
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "change_id": "add-notification-inbox",
+  "tasks": {
+    "A01": {
+      "status": "complete",
+      "evidence": "inbox.A01.d4c5c012e63f"
+    },
+    "A02": {
+      "status": "complete",
+      "evidence": "inbox.A02.c176d5591967"
+    },
+    "A03": {
+      "status": "complete",
+      "evidence": "inbox.A03.d4c5c012e63f"
+    },
+    "A04": {
+      "status": "pending",
+      "evidence": null
+    },
+    "A05": {
+      "status": "pending",
+      "evidence": null
+    },
+    "A06": {
+      "status": "pending",
+      "evidence": null
+    }
+  },
+  "evidence": {
+    "inbox.A02.c176d5591967": {
+      "kind": "task_acceptance",
+      "task_id": "A02",
+      "change_id": "add-notification-inbox",
+      "subject_sha": "c176d5591967aa07251095506c12d282228a9342",
+      "result": "passed",
+      "verified_by": "Inbox accountable implementation owner (Codex3)",
+      "verification_method": "owner_verified_artifact",
+      "verified_at": "2026-12-08T15:01:52.429075Z",
+      "scope": "A02 three isolated REST operations and application usecases; shared Actor policy; r1 envelopes/no-store; strict parsing/visibility/error/no-mutation matrix. Production registration and A01/A03 SQL acceptance excluded.",
+      "reference": "https://github.com/nvawntien/astracode/pull/99#issuecomment-7521026365",
+      "commands": [
+        "cd services/notification && GOTOOLCHAIN=go1.25.8 GOMAXPROCS=2 go test -p=1 -count=1 -timeout=60s ./internal/application/usecase/inbox ./internal/adapter/inbound/http/handler/inbox"
+      ],
+      "results": {
+        "usecase": "PASS 0.006s",
+        "handler": "PASS 0.009s"
+      },
+      "scenario_refs": [
+        "API-01",
+        "API-02",
+        "API-03",
+        "API-04",
+        "API-05",
+        "API-10",
+        "API-11",
+        "API-14",
+        "NC-02 Anonymous foreign or invalid input",
+        "INBOX-04"
+      ],
+      "test_names": [
+        "TestHandlersPositiveEnvelopesAndAllNotificationKinds",
+        "TestHandlersAuthVisibilityAndStrictParsing",
+        "TestServiceAuthorizationAndNoPortMutationOnInvalidInput",
+        "TestServiceOperationsAndErrorPropagation",
+        "TestServiceMarkReadIdempotencyRetryAndValidation"
+      ]
+    },
+    "inbox.A01.d4c5c012e63f": {
+      "kind": "task_acceptance",
+      "change_id": "add-notification-inbox",
+      "subject_sha": "d4c5c012e63f9db9aaed6d3b8885d6035270ba1c",
+      "result": "passed",
+      "verified_by": "Inbox accountable implementation owner (Codex3)",
+      "verification_method": "owner_verified_artifact",
+      "verified_at": "2026-12-08T15:14:48.320907Z",
+      "reference": "openspec/changes/archive/2026-12-13-add-notification-inbox/evidence/postgres-d4c5c012/README.md",
+      "resource_evidence": "openspec/changes/archive/2026-12-13-add-notification-inbox/evidence/postgres-d4c5c012/receipt.json",
+      "cleanup_evidence": "openspec/changes/archive/2026-12-13-add-notification-inbox/evidence/postgres-d4c5c012/independent-cleanup.json",
+      "resource_authorization": "https://github.com/nvawntien/astracode/pull/99#issuecomment-7521352537",
+      "elapsed_seconds": 11.798272,
+      "commands": [
+        "cd services/notification && GOTOOLCHAIN=go1.25.8 GOMAXPROCS=2 go test -p=1 -count=1 -timeout=60s ./internal/adapter/outbound/persistence/postgres -run '^(TestInboxStore|TestInboxWorkerCleanup|TestMarkReadOwned|TestReadRecipientVersion)'",
+        "NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=https://github.com/nvawntien/astracode/pull/99#issuecomment-7521352537 GOTOOLCHAIN=go1.25.8 GOMAXPROCS=2 GOFLAGS=-p=1 make test-notification-db SLICE=inbox"
+      ],
+      "task_id": "A01",
+      "scope": "One-snapshot list and unread-count SQL; shared owner/digest predicate, missing state, pagination/ties/int64; concurrent atomic insert/read writers; malformed/overflow pagination and unavailable/cancel/rollback unit paths. Actual owning PostgreSQL source passed without skips.",
+      "test_names": [
+        "TestInboxSnapshotConsistency",
+        "TestInboxStoreValidationBeforeSQL",
+        "TestInboxStoreRepeatableReadSnapshotAndMissingRecipient",
+        "TestInboxStoreMappingFilterAndMaxInt64Values",
+        "TestInboxStoreErrorAndRollbackPaths"
+      ]
+    },
+    "inbox.A03.d4c5c012e63f": {
+      "kind": "task_acceptance",
+      "change_id": "add-notification-inbox",
+      "subject_sha": "d4c5c012e63f9db9aaed6d3b8885d6035270ba1c",
+      "result": "passed",
+      "verified_by": "Inbox accountable implementation owner (Codex3)",
+      "verification_method": "owner_verified_artifact",
+      "verified_at": "2026-12-08T15:14:48.320907Z",
+      "reference": "openspec/changes/archive/2026-12-13-add-notification-inbox/evidence/postgres-d4c5c012/README.md",
+      "resource_evidence": "openspec/changes/archive/2026-12-13-add-notification-inbox/evidence/postgres-d4c5c012/receipt.json",
+      "cleanup_evidence": "openspec/changes/archive/2026-12-13-add-notification-inbox/evidence/postgres-d4c5c012/independent-cleanup.json",
+      "resource_authorization": "https://github.com/nvawntien/astracode/pull/99#issuecomment-7521352537",
+      "elapsed_seconds": 11.798272,
+      "commands": [
+        "cd services/notification && GOTOOLCHAIN=go1.25.8 GOMAXPROCS=2 go test -p=1 -count=1 -timeout=60s ./internal/adapter/outbound/persistence/postgres -run '^(TestInboxStore|TestInboxWorkerCleanup|TestMarkReadOwned|TestReadRecipientVersion)'",
+        "NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=https://github.com/nvawntien/astracode/pull/99#issuecomment-7521352537 GOTOOLCHAIN=go1.25.8 GOMAXPROCS=2 GOFLAGS=-p=1 make test-notification-db SLICE=inbox"
+      ],
+      "task_id": "A03",
+      "scope": "Recipient-locked idempotent read; first read_at preserved; one version increment; intervening mutation/current count/version; real lock contention; cancellation/rollback and durable uncertain-COMMIT retry; invisible/foreign and expired identity rejection. Actual owning PostgreSQL source passed without skips.",
+      "test_names": [
+        "TestReadRetryAfterMutation",
+        "TestMarkReadOwnedLockOrderAndFirstTransition",
+        "TestMarkReadOwnedIdempotentRetryAndInterveningMutation",
+        "TestMarkReadOwnedOwnershipAndVisibility",
+        "TestMarkReadOwnedRollbackAndUncertainCommit",
+        "TestServiceMarkReadIdempotencyRetryAndValidation"
+      ]
+    }
+  },
+  "implementation_base": "b058120a8845833122b91b5f9778e4873cd7ba8a"
+}

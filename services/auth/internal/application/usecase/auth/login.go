@@ -5,6 +5,7 @@ import (
 	"errors"
 	pkgauth "go-judge-system/pkg/auth"
 	"go-judge-system/pkg/config"
+	"go-judge-system/pkg/rbac"
 	"go-judge-system/pkg/response"
 	"go-judge-system/services/auth/internal/application/dto"
 	"go-judge-system/services/auth/internal/application/port/inbound"
@@ -96,22 +97,11 @@ func (uc *loginUseCase) Execute(ctx context.Context, req dto.LoginRequest) (*dto
 		}
 	}
 
-	accessToken, accessExpire, err := uc.jwtProvider.GenerateAccessToken(ctx, user.ID, user.Username, user.Role)
-	if err != nil {
-		return nil, domain.ErrInternalServer.Wrap(err)
+	if !user.Role.AtLeast(rbac.RoleUser) {
+		return nil, domain.ErrInvalidCredentials
 	}
 
-	refreshToken, refreshExpire, err := uc.jwtProvider.GenerateRefreshToken(ctx, user.ID, user.Username, user.Role)
-	if err != nil {
-		return nil, domain.ErrInternalServer.Wrap(err)
-	}
-
-	return &dto.LoginResponse{
-		AccessToken:   accessToken,
-		AccessExpire:  accessExpire,
-		RefreshToken:  refreshToken,
-		RefreshExpire: refreshExpire,
-	}, nil
+	return IssueCredentials(ctx, uc.jwtProvider, user.ID, user.Username, user.Role, user.PremiumExpiry())
 
 }
 

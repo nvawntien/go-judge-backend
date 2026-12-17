@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/var/tmp/m014-resume-tools/python/bin/python",
+    "-B",
+    "infra/kubernetes/tests/check-render.py",
+    "/var/tmp/m014-resume-tools/kubernetes.json",
+    "/var/tmp/m014-accepted-tools/traefik-crds.yaml",
+    "/var/tmp/m014-final-checks/testing.yaml",
+    "/var/tmp/m014-final-checks/staging.yaml"
+  ],
+  "exit_status": 0,
+  "stdout": "s3: 175 resources passed strict schemas, 17 pinned containers\ns2: 175 resources passed strict schemas, 17 pinned containers\n",
+  "stderr": ""
+}

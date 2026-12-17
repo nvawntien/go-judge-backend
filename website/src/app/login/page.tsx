@@ -1,11 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { useTheme } from '@/components/ThemeProvider';
 import { useToast } from '@/components/ToastProvider';
-import { ApiError, NetworkError, authApi } from '@/lib/api';
+import { ApiError, NetworkError, SessionCoordinationError, authApi } from '@/lib/api';
 import { Icon, Logo, Spinner, Wordmark } from '@/components/ui';
 
 type Mode = 'login' | 'register' | 'forgot';
@@ -50,6 +51,7 @@ function AuthCard() {
   const { showToast } = useToast();
 
   const nextPath = searchParams.get('next') || '/';
+  const passwordChanged = searchParams.get('password_changed') === '1';
   const [mode, setMode] = useState<Mode>(
     searchParams.get('mode') === 'register' ? 'register' : 'login',
   );
@@ -118,6 +120,8 @@ function AuthCard() {
     } catch (err) {
       if (err instanceof NetworkError) {
         showToast('AstraCode is temporarily unreachable. Check your connection and try again.', 'error');
+      } else if (err instanceof SessionCoordinationError) {
+        showToast(err.message, 'error');
       } else if (err instanceof ApiError) {
         const message = err.message || 'Request failed';
         if (mode === 'login' && err.httpStatus === 401) {
@@ -179,10 +183,10 @@ function AuthCard() {
       </button>
 
       <div className="ac-auth-layout">
-        <div className="ac-auth-brand">
-          <Logo size={30} />
+        <Link href="/" className="ac-auth-brand" aria-label="AstraCode home">
+          <Logo size={28} />
           <Wordmark fontSize={20} />
-        </div>
+        </Link>
 
         <section className="ac-auth-card">
           <div
@@ -222,11 +226,17 @@ function AuthCard() {
             className="ac-auth-form"
           >
             <div>
-              <h1 style={{ margin: '0 0 2px', fontSize: 17, fontWeight: 650, letterSpacing: '-0.01em' }}>
+              <h1 style={{ margin: '0 0 4px', fontSize: 19, fontWeight: 620, letterSpacing: '-0.015em' }}>
                 {copy.title}
               </h1>
-              <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text3)' }}>{copy.sub}</p>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--text2)' }}>{copy.sub}</p>
             </div>
+
+            {mode === 'login' && passwordChanged && !registeredEmail && (
+              <div role="status" className="ac-inline-message ac-inline-message-success">
+                Password updated. Sign in with your new password to start a fresh session.
+              </div>
+            )}
 
             {mode === 'login' && registeredEmail && (
               <div
@@ -276,6 +286,7 @@ function AuthCard() {
                   onChange={(event) => setIdentifier(event.target.value)}
                   type="text"
                   autoComplete="username"
+                  spellCheck={false}
                   placeholder="you@example.com"
                   aria-invalid={Boolean(errors.identifier)}
                   className="ac-field"
@@ -314,6 +325,7 @@ function AuthCard() {
                     value={username}
                     onChange={(event) => setUsername(event.target.value)}
                     autoComplete="username"
+                    spellCheck={false}
                     placeholder="alex_codes"
                     aria-invalid={Boolean(errors.username)}
                     className="ac-field"
@@ -336,6 +348,7 @@ function AuthCard() {
                   onChange={(event) => setEmail(event.target.value)}
                   type="email"
                   autoComplete="email"
+                  spellCheck={false}
                   placeholder="you@example.com"
                   aria-invalid={Boolean(errors.email)}
                   className="ac-field"

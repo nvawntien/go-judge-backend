@@ -1,0 +1,35 @@
+{
+  "index": 14,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "save",
+    "--output",
+    "/var/tmp/m014-phase-c-856d9a31c914/load-fixture.tar",
+    "offline.invalid/astracode/observability-load:fixture"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "save",
+    "--output",
+    "/var/tmp/m014-phase-c-856d9a31c914/load-fixture.tar",
+    "offline.invalid/astracode/observability-load:fixture"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T14:49:36.313535+00:00",
+  "started_monotonic": 40340.896902507,
+  "phase": "fresh-static-image-archive",
+  "enclosing_deadline_monotonic": 40459.370153303,
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:36.652802+00:00",
+  "finished_monotonic": 40341.236185238,
+  "timely": true,
+  "original_record_sha256": "2e10732f8621d43e3494e03e94524adc0d53bf7ecc1aff98564083a3f834b79e"
+}

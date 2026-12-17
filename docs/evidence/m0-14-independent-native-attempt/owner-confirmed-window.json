@@ -1,0 +1,23 @@
+{
+  "start_utc": "2026-12-08T13:29:03.284478+00:00",
+  "end_utc": "2026-12-08T14:14:03.284478+00:00",
+  "duration_seconds": 2700,
+  "source": "7bec9eea80ec25320142bd70da6c777bbc7650f2",
+  "host": {
+    "memory": {
+      "MemTotal": 12225982464,
+      "MemAvailable": 5557370880
+    },
+    "free_bytes": 321262895104,
+    "cpus": 12,
+    "load": [
+      0.94287109375,
+      1.74169921875,
+      1.91162109375
+    ],
+    "conflicts": [],
+    "reservations": []
+  },
+  "coordination": "Owner accepted correction and renewed priority with Codex4",
+  "scope": "one baseline-only validation including independent cleanup"
+}

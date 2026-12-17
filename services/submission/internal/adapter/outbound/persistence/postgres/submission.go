@@ -2,10 +2,12 @@ package postgres
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"time"
 
+	"go-judge-system/pkg/contenttrack"
 	"go-judge-system/services/submission/internal/application/port/outbound"
 	"go-judge-system/services/submission/internal/domain"
 	"go-judge-system/services/submission/internal/domain/entity"
@@ -15,6 +17,8 @@ import (
 )
 
 type SubmissionDAO struct {
+	PracticeTrack *contenttrack.Track `gorm:"column:practice_track;type:text;<-:create"`
+
 	ID               int64     `gorm:"primaryKey;autoIncrement"`
 	ProblemID        int64     `gorm:"not null;index"`
 	ProblemName      string    `gorm:"not null;size:500"`
@@ -35,16 +39,26 @@ type SubmissionDAO struct {
 func (SubmissionDAO) TableName() string { return "submissions" }
 
 type submissionRepository struct {
-	db *gorm.DB
+	capturePracticeTrack bool
+	db                   *gorm.DB
 }
 
 func NewSubmissionRepository(db *gorm.DB) outbound.SubmissionRepository {
-	db.AutoMigrate(&SubmissionDAO{})
 	return &submissionRepository{db: db}
+}
+
+// NewSubmissionRepositoryWithPracticeTrack enables practice evidence after the
+// nullable column is installed and the Problem metadata source is authenticated.
+func NewSubmissionRepositoryWithPracticeTrack(db *gorm.DB) outbound.SubmissionRepository {
+	return &submissionRepository{db: db, capturePracticeTrack: true}
 }
 
 func NewProfileStatsRepository(db *gorm.DB) outbound.ProfileStatsRepository {
 	return &submissionRepository{db: db}
+}
+
+func NewPracticeStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStreamSnapshotRepository {
+	return &submissionRepository{db: db, capturePracticeTrack: true}
 }
 
 func NewSubmissionStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStreamSnapshotRepository {
@@ -54,6 +68,11 @@ func NewSubmissionStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStrea
 func (r *submissionRepository) Create(ctx context.Context, submission *entity.Submission) error {
 	dao := toSubmissionDAO(submission)
 	db := getDB(ctx, r.db)
+	if !r.capturePracticeTrack || dao.PracticeTrack == nil {
+		db = db.Omit("PracticeTrack")
+	} else if !dao.PracticeTrack.Valid() {
+		return errors.New("invalid practice track")
+	}
 	if err := db.Create(dao).Error; err != nil {
 		return fmt.Errorf("create submission: %w", err)
 	}
@@ -75,10 +94,11 @@ func (r *submissionRepository) GetStreamSnapshot(
 	submissionID int64,
 ) (*entity.SubmissionStreamSnapshot, error) {
 	var dao SubmissionDAO
-	if err := r.db.WithContext(ctx).
-		Model(&SubmissionDAO{}).
-		Select("id", "user_id", "current_attempt_id", "status", "updated_at").
-		First(&dao, submissionID).Error; err != nil {
+	fields := []string{"id", "user_id", "current_attempt_id", "status", "updated_at"}
+	if r.capturePracticeTrack {
+		fields = append(fields, "practice_track")
+	}
+	if err := r.db.WithContext(ctx).Model(&SubmissionDAO{}).Select(fields).First(&dao, submissionID).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, domain.ErrSubmissionNotFound
 		}
@@ -86,11 +106,12 @@ func (r *submissionRepository) GetStreamSnapshot(
 	}
 
 	return &entity.SubmissionStreamSnapshot{
-		SubmissionID: dao.ID,
-		UserID:       dao.UserID,
-		AttemptID:    dao.CurrentAttemptID,
-		Status:       entity.Status(dao.Status),
-		UpdatedAt:    dao.UpdatedAt,
+		SubmissionID:  dao.ID,
+		PracticeTrack: dao.PracticeTrack,
+		UserID:        dao.UserID,
+		AttemptID:     dao.CurrentAttemptID,
+		Status:        entity.Status(dao.Status),
+		UpdatedAt:     dao.UpdatedAt,
 	}, nil
 }
 
@@ -138,6 +159,20 @@ func (r *submissionRepository) GetUserProfileStats(
 	userID string,
 	activitySince time.Time,
 ) (outbound.UserProfileStats, error) {
+	if err := ctx.Err(); err != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("get user profile stats snapshot: %w", err)
+	}
+	// A nested GORM transaction may be only a savepoint and cannot establish
+	// repeatable-read isolation. Never reuse an unverified caller transaction.
+	if ctx.Value(txKey{}) != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("get user profile stats snapshot: enclosing transaction is not supported")
+	}
+	tx := r.db.WithContext(ctx).Begin(&sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	if tx.Error != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("begin user profile stats snapshot: %w", tx.Error)
+	}
+	defer tx.Rollback()
+
 	type summaryRow struct {
 		TotalSubmissions    int64
 		AttemptedProblems   int64
@@ -169,7 +204,7 @@ func (r *submissionRepository) GetUserProfileStats(
 	}
 
 	var summary summaryRow
-	if err := getDB(ctx, r.db).Model(&SubmissionDAO{}).Select(
+	if err := tx.Model(&SubmissionDAO{}).Select(
 		"COUNT(*) AS total_submissions, "+
 			"COUNT(DISTINCT problem_id) AS attempted_problems, "+
 			"COUNT(*) FILTER (WHERE status = ?) AS accepted_submissions, "+
@@ -181,7 +216,7 @@ func (r *submissionRepository) GetUserProfileStats(
 	}
 
 	var verdictRows []verdictRow
-	if err := getDB(ctx, r.db).Model(&SubmissionDAO{}).Select("status AS verdict, COUNT(*) AS count").
+	if err := tx.Model(&SubmissionDAO{}).Select("status AS verdict, COUNT(*) AS count").
 		Where("user_id = ? AND status IN ?", userID, terminalStatuses).
 		Group("status").
 		Order("count DESC, status ASC").
@@ -190,7 +225,7 @@ func (r *submissionRepository) GetUserProfileStats(
 	}
 
 	var languageRows []languageRow
-	if err := getDB(ctx, r.db).Model(&SubmissionDAO{}).Select("language, COUNT(*) AS count").
+	if err := tx.Model(&SubmissionDAO{}).Select("language, COUNT(*) AS count").
 		Where("user_id = ?", userID).
 		Group("language").
 		Order("count DESC, language ASC").
@@ -200,7 +235,7 @@ func (r *submissionRepository) GetUserProfileStats(
 
 	const utcDay = "(created_at AT TIME ZONE 'UTC')::date"
 	var activityRows []activityRow
-	if err := getDB(ctx, r.db).Model(&SubmissionDAO{}).Select("TO_CHAR("+utcDay+", 'YYYY-MM-DD') AS date, COUNT(*) AS count").
+	if err := tx.Model(&SubmissionDAO{}).Select("TO_CHAR("+utcDay+", 'YYYY-MM-DD') AS date, COUNT(*) AS count").
 		Where("user_id = ? AND created_at >= ?", userID, activitySince).
 		Group(utcDay).
 		Order(utcDay + " ASC").
@@ -226,6 +261,15 @@ func (r *submissionRepository) GetUserProfileStats(
 	for _, row := range activityRows {
 		stats.Activity = append(stats.Activity, outbound.ProfileStatsActivity{Date: row.Date, Count: row.Count})
 	}
+	if err := ctx.Err(); err != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("get user profile stats snapshot: %w", err)
+	}
+	if err := tx.Commit().Error; err != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("commit user profile stats snapshot: %w", err)
+	}
+	if err := ctx.Err(); err != nil {
+		return outbound.UserProfileStats{}, fmt.Errorf("get user profile stats snapshot: %w", err)
+	}
 	return stats, nil
 }
 
@@ -234,7 +278,7 @@ func (r *submissionRepository) List(
 	filter outbound.ListSubmissionsFilter,
 ) (outbound.ListSubmissionsResult, error) {
 	var total int64
-	countQuery := applyListFilters(
+	countQuery := r.applyListFilters(
 		r.db.WithContext(ctx).Model(&SubmissionDAO{}),
 		filter,
 	)
@@ -243,12 +287,15 @@ func (r *submissionRepository) List(
 	}
 
 	var daos []SubmissionDAO
-	itemQuery := applyListFilters(
+	itemQuery := r.applyListFilters(
 		r.db.WithContext(ctx).Model(&SubmissionDAO{}),
 		filter,
 	)
-	if err := itemQuery.
-		Select("id", "problem_id", "problem_name", "user_id", "username", "language", "status", "execution_time", "memory_used", "created_at").
+	fields := []string{"id", "problem_id", "problem_name", "user_id", "username", "language", "status", "execution_time", "memory_used", "created_at"}
+	if r.capturePracticeTrack {
+		fields = append(fields, "practice_track")
+	}
+	if err := itemQuery.Select(fields).
 		Order("created_at DESC, id DESC").
 		Offset(filter.Offset).
 		Limit(filter.Limit).
@@ -303,10 +350,13 @@ func (r *submissionRepository) ResultSummaries(
 	return summaries, nil
 }
 
-func applyListFilters(
+func (r *submissionRepository) applyListFilters(
 	query *gorm.DB,
 	filter outbound.ListSubmissionsFilter,
 ) *gorm.DB {
+	if r.capturePracticeTrack && !filter.IncludePremium {
+		query = query.Where("(practice_track IS NULL OR practice_track=?)", contenttrack.DSA)
+	}
 	if filter.UserID != nil {
 		query = query.Where("user_id = ?", *filter.UserID)
 	}
@@ -324,6 +374,7 @@ func applyListFilters(
 
 func toSubmissionDAO(s *entity.Submission) *SubmissionDAO {
 	return &SubmissionDAO{
+		PracticeTrack:    s.PracticeTrack,
 		ID:               s.ID,
 		ProblemID:        s.ProblemID,
 		ProblemName:      s.ProblemName,
@@ -344,6 +395,7 @@ func toSubmissionDAO(s *entity.Submission) *SubmissionDAO {
 
 func toSubmissionEntity(dao *SubmissionDAO) *entity.Submission {
 	return &entity.Submission{
+		PracticeTrack:    dao.PracticeTrack,
 		ID:               dao.ID,
 		ProblemID:        dao.ProblemID,
 		ProblemName:      dao.ProblemName,

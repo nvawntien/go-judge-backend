@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astracode:event:astracode.problem.content-submitted.v1",
+  "title": "astracode.problem.content-submitted.v1",
+  "description": "Content entered review.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "review_id",
+    "content_kind",
+    "content_id"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "review_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "content_kind": {
+      "type": "string",
+      "enum": [
+        "problem",
+        "quiz"
+      ]
+    },
+    "content_id": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        {
+          "type": "string",
+          "format": "uuid"
+        }
+      ]
+    }
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "content_kind"
+        ],
+        "properties": {
+          "content_kind": {
+            "const": "problem"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "content_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854775807
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "content_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  ]
+}

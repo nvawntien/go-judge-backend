@@ -1,0 +1,514 @@
+{
+  "checks": {
+    "steady_ingestion": "PASS",
+    "rotation_reconnect_bounded_loss_replay": "PASS",
+    "backpressure_recovers_with_bounded_retries": "PASS",
+    "sample_limit_3000_failure_preserves_source_health": "PASS",
+    "failed_observations_masked_unknown": "PASS",
+    "freshness_recovers": "PASS"
+  },
+  "phases": [
+    {
+      "kind": "baseline",
+      "produced": 124,
+      "rows": 124,
+      "unique": 124
+    },
+    {
+      "kind": "rotation_disconnected",
+      "produced": 20060,
+      "loss": 18000,
+      "duplicates": 0,
+      "rotation_files": [
+        {
+          "name": "/var/log/pods/astracode-app_submission-service_f377047b-b624-4de9-b8d8-72383d703e3a/submission-service/0.log.20261207-141900",
+          "bytes": 6081336
+        },
+        {
+          "name": "/var/log/pods/astracode-app_submission-service_f377047b-b624-4de9-b8d8-72383d703e3a/submission-service/0.log",
+          "bytes": 1044413
+        }
+      ],
+      "rows": 2060,
+      "unique": 2060
+    },
+    {
+      "kind": "backpressure",
+      "produced": 16100,
+      "loss": 619,
+      "duplicates": 0,
+      "write_counters": [
+        "loki_write_batch_retries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\"} 7",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"batch_too_large\"} 0",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"ingester_error\"} 386512",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"queue_is_full\"} 0",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"rate_limited\"} 0",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"stream_limited\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"batch_too_large\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"ingester_error\"} 810",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"queue_is_full\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"rate_limited\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"stream_limited\"} 0",
+        "loki_write_sent_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\"} 27386"
+      ],
+      "rows": 15481,
+      "unique": 15481
+    }
+  ],
+  "sample_limit": {
+    "source_baseline": {
+      "uid": "b1059916-7d8a-4b04-b924-4628b9d971e1",
+      "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "node": "app",
+      "container_id": "c09d05d90813c353fd9211c79f77d257a6c4d194e8472d38958961ea881e33a8",
+      "ready": true,
+      "restarts": 0,
+      "health_status": 200,
+      "metrics_status": 200,
+      "probe": {
+        "status": "PASS",
+        "mode": "auth-service",
+        "metrics_service": "auth-service",
+        "health_status": 200,
+        "metrics_status": 200,
+        "endpoints": [
+          {
+            "endpoint": "health",
+            "http_status": 200,
+            "auto_decompressed": false,
+            "elapsed_ms": 0,
+            "fixture_sample_count": 0,
+            "unique_slots": 0,
+            "body_bytes": 0,
+            "observed_at": "2026-12-07T14:20:16.075984447Z",
+            "required_families": false,
+            "identity_verified": false,
+            "valid_exposition": false
+          },
+          {
+            "endpoint": "metrics",
+            "http_status": 200,
+            "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+            "auto_decompressed": true,
+            "elapsed_ms": 2,
+            "fixture_sample_count": 0,
+            "unique_slots": 0,
+            "body_bytes": 19420,
+            "observed_at": "2026-12-07T14:20:16.076319526Z",
+            "required_families": true,
+            "identity_verified": true,
+            "valid_exposition": true
+          }
+        ]
+      }
+    },
+    "target_baseline": {
+      "discoveredLabels": {
+        "__address__": "auth-service.astracode-app.svc:9400",
+        "__always_scrape_classic_histograms__": "false",
+        "__convert_classic_histograms_to_nhcb__": "false",
+        "__metrics_path__": "/metrics",
+        "__scheme__": "http",
+        "__scrape_interval__": "1m",
+        "__scrape_native_histograms__": "false",
+        "__scrape_timeout__": "5s",
+        "job": "applications",
+        "service": "auth-service"
+      },
+      "labels": {
+        "instance": "auth-service.astracode-app.svc:9400",
+        "job": "applications",
+        "service": "auth-service"
+      },
+      "scrapePool": "applications",
+      "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+      "globalUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+      "lastError": "",
+      "lastScrape": "2026-12-07T14:19:27.475755935Z",
+      "lastScrapeDuration": 0.001810596,
+      "health": "up",
+      "scrapeInterval": "1m",
+      "scrapeTimeout": "5s"
+    },
+    "oversized_control": {
+      "readback": {
+        "burst": 1,
+        "failed_observations": false,
+        "samples": 3100,
+        "sequence": 7981,
+        "service": "auth-service"
+      },
+      "completed_at_utc": 1796653216.957689,
+      "completed_monotonic": 6009.945213527
+    },
+    "source_oversized": {
+      "uid": "b1059916-7d8a-4b04-b924-4628b9d971e1",
+      "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "node": "app",
+      "container_id": "c09d05d90813c353fd9211c79f77d257a6c4d194e8472d38958961ea881e33a8",
+      "ready": true,
+      "restarts": 0,
+      "health_status": 200,
+      "metrics_status": 200,
+      "probe": {
+        "status": "PASS",
+        "mode": "auth-service",
+        "metrics_service": "auth-service",
+        "health_status": 200,
+        "metrics_status": 200,
+        "endpoints": [
+          {
+            "endpoint": "health",
+            "http_status": 200,
+            "auto_decompressed": false,
+            "elapsed_ms": 0,
+            "fixture_sample_count": 0,
+            "unique_slots": 0,
+            "body_bytes": 0,
+            "observed_at": "2026-12-07T14:20:17.173886532Z",
+            "required_families": false,
+            "identity_verified": false,
+            "valid_exposition": false
+          },
+          {
+            "endpoint": "metrics",
+            "http_status": 200,
+            "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+            "auto_decompressed": true,
+            "elapsed_ms": 82,
+            "fixture_sample_count": 3100,
+            "unique_slots": 3100,
+            "body_bytes": 130029,
+            "observed_at": "2026-12-07T14:20:17.174204493Z",
+            "required_families": true,
+            "identity_verified": true,
+            "valid_exposition": true
+          }
+        ]
+      }
+    },
+    "target_rejection_observed": {
+      "discoveredLabels": {
+        "__address__": "auth-service.astracode-app.svc:9400",
+        "__always_scrape_classic_histograms__": "false",
+        "__convert_classic_histograms_to_nhcb__": "false",
+        "__metrics_path__": "/metrics",
+        "__scheme__": "http",
+        "__scrape_interval__": "1m",
+        "__scrape_native_histograms__": "false",
+        "__scrape_timeout__": "5s",
+        "job": "applications",
+        "service": "auth-service"
+      },
+      "labels": {
+        "instance": "auth-service.astracode-app.svc:9400",
+        "job": "applications",
+        "service": "auth-service"
+      },
+      "scrapePool": "applications",
+      "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+      "globalUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+      "lastError": "sample limit exceeded",
+      "lastScrape": "2026-12-07T14:20:27.475755935Z",
+      "lastScrapeDuration": 0.013602618,
+      "health": "down",
+      "scrapeInterval": "1m",
+      "scrapeTimeout": "5s"
+    },
+    "rejection": {
+      "target": {
+        "discoveredLabels": {
+          "__address__": "auth-service.astracode-app.svc:9400",
+          "__always_scrape_classic_histograms__": "false",
+          "__convert_classic_histograms_to_nhcb__": "false",
+          "__metrics_path__": "/metrics",
+          "__scheme__": "http",
+          "__scrape_interval__": "1m",
+          "__scrape_native_histograms__": "false",
+          "__scrape_timeout__": "5s",
+          "job": "applications",
+          "service": "auth-service"
+        },
+        "labels": {
+          "instance": "auth-service.astracode-app.svc:9400",
+          "job": "applications",
+          "service": "auth-service"
+        },
+        "scrapePool": "applications",
+        "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+        "globalUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+        "lastError": "sample limit exceeded",
+        "lastScrape": "2026-12-07T14:20:27.475755935Z",
+        "lastScrapeDuration": 0.013602618,
+        "health": "down",
+        "scrapeInterval": "1m",
+        "scrapeTimeout": "5s"
+      },
+      "query": {
+        "up": {
+          "metric": {
+            "__name__": "up",
+            "instance": "auth-service.astracode-app.svc:9400",
+            "job": "applications",
+            "service": "auth-service"
+          },
+          "value": [
+            1796653228.017,
+            "0"
+          ]
+        },
+        "sample_timestamp": {
+          "metric": {
+            "instance": "auth-service.astracode-app.svc:9400",
+            "job": "applications",
+            "service": "auth-service"
+          },
+          "value": [
+            1796653228.171,
+            "1796653227.475"
+          ]
+        },
+        "synthetic_samples": [],
+        "evaluation_time": null
+      }
+    },
+    "reset_control": {
+      "readback": {
+        "burst": 1,
+        "failed_observations": false,
+        "samples": 0,
+        "sequence": 8213,
+        "service": "auth-service"
+      },
+      "completed_at_utc": 1796653228.5695229,
+      "completed_monotonic": 6021.557047587
+    },
+    "source_reset": {
+      "uid": "b1059916-7d8a-4b04-b924-4628b9d971e1",
+      "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "node": "app",
+      "container_id": "c09d05d90813c353fd9211c79f77d257a6c4d194e8472d38958961ea881e33a8",
+      "ready": true,
+      "restarts": 0,
+      "health_status": 200,
+      "metrics_status": 200,
+      "probe": {
+        "status": "PASS",
+        "mode": "auth-service",
+        "metrics_service": "auth-service",
+        "health_status": 200,
+        "metrics_status": 200,
+        "endpoints": [
+          {
+            "endpoint": "health",
+            "http_status": 200,
+            "auto_decompressed": false,
+            "elapsed_ms": 0,
+            "fixture_sample_count": 0,
+            "unique_slots": 0,
+            "body_bytes": 0,
+            "observed_at": "2026-12-07T14:20:28.820518046Z",
+            "required_families": false,
+            "identity_verified": false,
+            "valid_exposition": false
+          },
+          {
+            "endpoint": "metrics",
+            "http_status": 200,
+            "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+            "auto_decompressed": true,
+            "elapsed_ms": 2,
+            "fixture_sample_count": 0,
+            "unique_slots": 0,
+            "body_bytes": 19419,
+            "observed_at": "2026-12-07T14:20:28.820828875Z",
+            "required_families": true,
+            "identity_verified": true,
+            "valid_exposition": true
+          }
+        ]
+      }
+    },
+    "target_recovery_observed": {
+      "discoveredLabels": {
+        "__address__": "auth-service.astracode-app.svc:9400",
+        "__always_scrape_classic_histograms__": "false",
+        "__convert_classic_histograms_to_nhcb__": "false",
+        "__metrics_path__": "/metrics",
+        "__scheme__": "http",
+        "__scrape_interval__": "1m",
+        "__scrape_native_histograms__": "false",
+        "__scrape_timeout__": "5s",
+        "job": "applications",
+        "service": "auth-service"
+      },
+      "labels": {
+        "instance": "auth-service.astracode-app.svc:9400",
+        "job": "applications",
+        "service": "auth-service"
+      },
+      "scrapePool": "applications",
+      "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+      "globalUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+      "lastError": "",
+      "lastScrape": "2026-12-07T14:21:27.475755935Z",
+      "lastScrapeDuration": 0.00335782,
+      "health": "up",
+      "scrapeInterval": "1m",
+      "scrapeTimeout": "5s"
+    },
+    "recovery": {
+      "target": {
+        "discoveredLabels": {
+          "__address__": "auth-service.astracode-app.svc:9400",
+          "__always_scrape_classic_histograms__": "false",
+          "__convert_classic_histograms_to_nhcb__": "false",
+          "__metrics_path__": "/metrics",
+          "__scheme__": "http",
+          "__scrape_interval__": "1m",
+          "__scrape_native_histograms__": "false",
+          "__scrape_timeout__": "5s",
+          "job": "applications",
+          "service": "auth-service"
+        },
+        "labels": {
+          "instance": "auth-service.astracode-app.svc:9400",
+          "job": "applications",
+          "service": "auth-service"
+        },
+        "scrapePool": "applications",
+        "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+        "globalUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+        "lastError": "",
+        "lastScrape": "2026-12-07T14:21:27.475755935Z",
+        "lastScrapeDuration": 0.00335782,
+        "health": "up",
+        "scrapeInterval": "1m",
+        "scrapeTimeout": "5s"
+      },
+      "query": {
+        "up": {
+          "metric": {
+            "__name__": "up",
+            "instance": "auth-service.astracode-app.svc:9400",
+            "job": "applications",
+            "service": "auth-service"
+          },
+          "value": [
+            1796653288.031,
+            "1"
+          ]
+        },
+        "sample_timestamp": {
+          "metric": {
+            "instance": "auth-service.astracode-app.svc:9400",
+            "job": "applications",
+            "service": "auth-service"
+          },
+          "value": [
+            1796653288.187,
+            "1796653287.475"
+          ]
+        },
+        "synthetic_samples": [],
+        "evaluation_time": null
+      }
+    },
+    "source_recovered": {
+      "uid": "b1059916-7d8a-4b04-b924-4628b9d971e1",
+      "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "node": "app",
+      "container_id": "c09d05d90813c353fd9211c79f77d257a6c4d194e8472d38958961ea881e33a8",
+      "ready": true,
+      "restarts": 0,
+      "health_status": 200,
+      "metrics_status": 200,
+      "probe": {
+        "status": "PASS",
+        "mode": "auth-service",
+        "metrics_service": "auth-service",
+        "health_status": 200,
+        "metrics_status": 200,
+        "endpoints": [
+          {
+            "endpoint": "health",
+            "http_status": 200,
+            "auto_decompressed": false,
+            "elapsed_ms": 0,
+            "fixture_sample_count": 0,
+            "unique_slots": 0,
+            "body_bytes": 0,
+            "observed_at": "2026-12-07T14:21:28.627500914Z",
+            "required_families": false,
+            "identity_verified": false,
+            "valid_exposition": false
+          },
+          {
+            "endpoint": "metrics",
+            "http_status": 200,
+            "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+            "auto_decompressed": true,
+            "elapsed_ms": 21,
+            "fixture_sample_count": 0,
+            "unique_slots": 0,
+            "body_bytes": 19416,
+            "observed_at": "2026-12-07T14:21:28.627954549Z",
+            "required_families": true,
+            "identity_verified": true,
+            "valid_exposition": true
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  "sample_limit_source_health": {
+    "auth-service": {
+      "uid": "b1059916-7d8a-4b04-b924-4628b9d971e1",
+      "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "node": "app",
+      "container_id": "c09d05d90813c353fd9211c79f77d257a6c4d194e8472d38958961ea881e33a8",
+      "ready": true,
+      "restarts": 0,
+      "health_status": 200,
+      "metrics_status": 200,
+      "probe": {
+        "status": "PASS",
+        "mode": "auth-service",
+        "metrics_service": "auth-service",
+        "health_status": 200,
+        "metrics_status": 200,
+        "endpoints": [
+          {
+            "endpoint": "health",
+            "http_status": 200,
+            "auto_decompressed": false,
+            "elapsed_ms": 0,
+            "fixture_sample_count": 0,
+            "unique_slots": 0,
+            "body_bytes": 0,
+            "observed_at": "2026-12-07T14:20:17.173886532Z",
+            "required_families": false,
+            "identity_verified": false,
+            "valid_exposition": false
+          },
+          {
+            "endpoint": "metrics",
+            "http_status": 200,
+            "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+            "auto_decompressed": true,
+            "elapsed_ms": 82,
+            "fixture_sample_count": 3100,
+            "unique_slots": 3100,
+            "body_bytes": 130029,
+            "observed_at": "2026-12-07T14:20:17.174204493Z",
+            "required_families": true,
+            "identity_verified": true,
+            "valid_exposition": true
+          }
+        ]
+      }
+    }
+  },
+  "status": "PASS"
+}

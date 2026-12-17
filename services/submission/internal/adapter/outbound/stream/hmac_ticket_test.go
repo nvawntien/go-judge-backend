@@ -20,7 +20,7 @@ func TestHMACSubmissionStreamTicketIssueAndVerify(t *testing.T) {
 		TicketTTL:    2 * time.Minute,
 	}, func() time.Time { return now })
 
-	ticket, expiresAt, err := service.Issue("user-123", 77)
+	ticket, expiresAt, err := service.Issue("user-123", 77, 0)
 	if err != nil {
 		t.Fatalf("Issue() error = %v", err)
 	}
@@ -45,7 +45,7 @@ func TestHMACSubmissionStreamTicketRejectsInvalidTickets(t *testing.T) {
 	now := time.Date(2026, 7, 30, 9, 0, 0, 0, time.UTC)
 	cfg := config.SSEConfig{TicketSecret: "test-secret", TicketTTL: time.Minute}
 	service := newHMACSubmissionStreamTicketService(cfg, func() time.Time { return now }).(*hmacSubmissionStreamTicketService)
-	ticket, _, err := service.Issue("user-123", 77)
+	ticket, _, err := service.Issue("user-123", 77, 0)
 	if err != nil {
 		t.Fatalf("Issue() error = %v", err)
 	}
@@ -96,7 +96,7 @@ func TestHMACSubmissionStreamTicketRejectsExpiredTicket(t *testing.T) {
 		TicketTTL:    time.Minute,
 	}, func() time.Time { return current })
 
-	ticket, _, err := service.Issue("user-123", 77)
+	ticket, _, err := service.Issue("user-123", 77, 0)
 	if err != nil {
 		t.Fatalf("Issue() error = %v", err)
 	}
@@ -123,10 +123,31 @@ func TestHMACSubmissionStreamTicketRejectsInvalidConfigAndInput(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			service := newHMACSubmissionStreamTicketService(tt.cfg, time.Now)
-			_, _, err := service.Issue(tt.userID, tt.submissionID)
+			_, _, err := service.Issue(tt.userID, tt.submissionID, 0)
 			if !errors.Is(err, domain.ErrInvalidStreamTicket) {
 				t.Fatalf("Issue() error = %v, want invalid stream ticket", err)
 			}
 		})
+	}
+}
+
+func TestPaidStreamExpiry(t *testing.T) {
+	now := time.Unix(1900000000, 0).UTC()
+	svc := newHMACSubmissionStreamTicketService(config.SSEConfig{TicketSecret: "fixture", TicketTTL: time.Minute}, func() time.Time { return now })
+	end := now.Add(time.Second)
+	ticket, exp, err := svc.Issue("learner", 42, end.Unix())
+	if err != nil || exp != end {
+		t.Fatal("unbounded ticket")
+	}
+	claims, err := svc.Verify(ticket)
+	if err != nil || claims.AccessExpired(now) || !claims.AccessExpired(end) {
+		t.Fatal("missing signed access deadline")
+	}
+	now = end
+	if _, err = svc.Verify(ticket); !errors.Is(err, domain.ErrExpiredStreamTicket) {
+		t.Fatal("ticket still usable")
+	}
+	if _, _, err = svc.Issue("learner", 42, end.Unix()); !errors.Is(err, domain.ErrExpiredStreamTicket) {
+		t.Fatal("ticket renewed at expiry")
 	}
 }

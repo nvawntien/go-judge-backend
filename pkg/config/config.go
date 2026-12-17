@@ -1,6 +1,9 @@
 package config
 
 import (
+	"net"
+	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -9,6 +12,7 @@ import (
 
 type Config struct {
 	App           AppConfig           `mapstructure:"app"`
+	Metrics       MetricsConfig       `mapstructure:"metrics"`
 	Server        ServerConfig        `mapstructure:"server"`
 	Database      DatabaseConfig      `mapstructure:"database"`
 	Redis         RedisConfig         `mapstructure:"redis"`
@@ -57,6 +61,10 @@ type AuthAbuseConfig struct {
 	RefreshWindow              time.Duration `mapstructure:"refresh_window"`
 }
 
+type MetricsConfig struct {
+	Port int `mapstructure:"port"`
+}
+
 type AppConfig struct {
 	FrontendURL string `mapstructure:"frontend_url"`
 }
@@ -66,6 +74,11 @@ type ServerConfig struct {
 	Port     int    `mapstructure:"port"`
 	GRPCPort int    `mapstructure:"grpc_port"`
 	Mode     string `mapstructure:"mode"`
+	bindHost string
+}
+
+func (s ServerConfig) ListenAddress(port int) string {
+	return net.JoinHostPort(s.bindHost, strconv.Itoa(port))
 }
 
 type DatabaseConfig struct {
@@ -81,6 +94,7 @@ type DatabaseConfig struct {
 }
 
 type RedisConfig struct {
+	Username     string        `mapstructure:"username"`
 	Host         string        `mapstructure:"host"`
 	Port         int           `mapstructure:"port"`
 	Password     string        `mapstructure:"password"`
@@ -93,20 +107,32 @@ type RedisConfig struct {
 }
 
 type LoggerConfig struct {
-	Level      string `mapstructure:"level"`
-	Filename   string `mapstructure:"filename"`
-	MaxSize    int    `mapstructure:"max_size"`
-	MaxBackups int    `mapstructure:"max_backups"`
-	MaxAge     int    `mapstructure:"max_age"`
-	Compress   bool   `mapstructure:"compress"`
+	Service     string `mapstructure:"-"`
+	Version     string `mapstructure:"-"`
+	Environment string `mapstructure:"environment"`
+	Level       string `mapstructure:"level"`
+	Filename    string `mapstructure:"filename"`
+	MaxSize     int    `mapstructure:"max_size"`
+	MaxBackups  int    `mapstructure:"max_backups"`
+	MaxAge      int    `mapstructure:"max_age"`
+	Compress    bool   `mapstructure:"compress"`
 }
 
 type KafkaConfig struct {
-	Brokers       string `mapstructure:"brokers"`
-	JobTopic      string `mapstructure:"job_topic"`
-	ResultTopic   string `mapstructure:"result_topic"`
-	DLTTopic      string `mapstructure:"dlt_topic"`
-	ConsumerGroup string `mapstructure:"consumer_group"`
+	Brokers       string         `mapstructure:"brokers"`
+	JobTopic      string         `mapstructure:"job_topic"`
+	ResultTopic   string         `mapstructure:"result_topic"`
+	DLTTopic      string         `mapstructure:"dlt_topic"`
+	ConsumerGroup string         `mapstructure:"consumer_group"`
+	TLS           KafkaTLSConfig `mapstructure:"tls"`
+}
+
+type KafkaTLSConfig struct {
+	Enabled    bool   `mapstructure:"enabled"`
+	CAFile     string `mapstructure:"ca_file"`
+	CertFile   string `mapstructure:"cert_file"`
+	KeyFile    string `mapstructure:"key_file"`
+	ServerName string `mapstructure:"server_name"`
 }
 
 type MinIOConfig struct {
@@ -196,8 +222,22 @@ func LoadConfig(path string) (*Config, error) {
 	v.SetConfigName("config")
 	v.SetConfigType("yaml")
 
+	v.SetDefault("logger.environment", "unknown")
+	v.SetDefault("metrics.port", 9400)
 	v.AutomaticEnv()
 	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	for _, key := range []string{
+		"kafka.brokers",
+		"kafka.tls.enabled",
+		"kafka.tls.ca_file",
+		"kafka.tls.cert_file",
+		"kafka.tls.key_file",
+		"kafka.tls.server_name",
+	} {
+		if err := v.BindEnv(key); err != nil {
+			return nil, err
+		}
+	}
 
 	if err := v.ReadInConfig(); err != nil {
 		return nil, err
@@ -209,4 +249,18 @@ func LoadConfig(path string) (*Config, error) {
 	}
 
 	return &cfg, nil
+}
+
+// LoadServerConfig keeps host-side development listeners on loopback.
+func LoadServerConfig() (*Config, error) {
+	local := os.Getenv("ASTRACODE_LOCAL_CONFIG")
+	if local == "" {
+		return LoadConfig("/app/config")
+	}
+	cfg, err := LoadConfig(local)
+	if err != nil {
+		return nil, err
+	}
+	cfg.Server.bindHost = "127.0.0.1"
+	return cfg, nil
 }

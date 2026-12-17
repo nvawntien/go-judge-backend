@@ -1,0 +1,30 @@
+{
+  "index": 5,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "ps",
+    "--format",
+    "{{.Names}}"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "ps",
+    "--format",
+    "{{.Names}}"
+  ],
+  "timeout_seconds": 14.847223648000181,
+  "started_utc": "2026-12-07T13:25:08.442114+00:00",
+  "started_monotonic": 2701.429637171,
+  "phase": "pre-execution-prerequisites",
+  "enclosing_deadline_monotonic": 2716.276865618,
+  "exit_status": 0,
+  "stdout": "buildx_buildkit_m013-s3-rehearsal0\n",
+  "stderr": "",
+  "finished_utc": "2026-12-07T13:25:08.459045+00:00",
+  "finished_monotonic": 2701.446588615,
+  "timely": true
+}

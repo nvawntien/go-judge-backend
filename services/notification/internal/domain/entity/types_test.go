@@ -1,0 +1,3 @@
+package entity_test
+import("testing";"go-judge-system/services/notification/internal/domain/entity")
+func TestChannelOutcomeBoundaries(t *testing.T){for _,c:=range []entity.Channel{entity.Email,entity.InApp,"unknown"}{for _,o:=range []entity.Outcome{entity.NotStarted,entity.TransientNotAccepted,entity.PermanentNotAccepted,entity.RelayAccepted,entity.Indeterminate,entity.EffectCommitted,entity.EffectNotCommitted,"unknown"}{expected:=(c==entity.Email && (o==entity.NotStarted||o==entity.TransientNotAccepted||o==entity.PermanentNotAccepted||o==entity.RelayAccepted||o==entity.Indeterminate))||(c==entity.InApp&&(o==entity.NotStarted||o==entity.EffectCommitted||o==entity.EffectNotCommitted));if o.ValidFor(c)!=expected{t.Fatal(c,o)}}}}

@@ -1,0 +1,80 @@
+I1205 11:39:31.699744      85 dynamic_cafile_content.go:161] "Starting controller" name="request-header::/var/lib/rancher/k3s/server/tls/request-header-ca.crt"
+I1205 11:39:31.699827      85 dynamic_cafile_content.go:161] "Starting controller" name="client-ca-bundle::/var/lib/rancher/k3s/server/tls/client-ca.crt"
+I1205 11:39:31.699831      85 dynamic_serving_content.go:135] "Starting controller" name="serving-cert::/var/lib/rancher/k3s/server/tls/serving-kube-apiserver.crt::/var/lib/rancher/k3s/server/tls/serving-kube-apiserver.key"
+I1205 11:39:31.700051      85 tlsconfig.go:243] "Starting DynamicServingCertificateController"
+I1205 11:39:31.700151      85 cluster_authentication_trust_controller.go:459] Starting cluster_authentication_trust_controller controller
+I1205 11:39:31.700158      85 apiservice_controller.go:100] Starting APIServiceRegistrationController
+I1205 11:39:31.700170      85 cache.go:32] Waiting for caches to sync for APIServiceRegistrationController controller
+I1205 11:39:31.700190      85 system_namespaces_controller.go:66] Starting system namespaces controller
+I1205 11:39:31.700190      85 controller.go:113] "Deleting old lease on startup" lease="kube-system/apiserver-7rqpzkyb6nqpmrsigxvyueg7ky"
+I1205 11:39:31.700223      85 controller.go:97] "Starting controller" name="encryption-provider-config-automatic-reload-controller"
+I1205 11:39:31.700242      85 controller.go:78] Starting OpenAPI AggregationController
+I1205 11:39:31.700251      85 dynamic_serving_content.go:135] "Starting controller" name="aggregator-proxy-cert::/var/lib/rancher/k3s/server/tls/client-auth-proxy.crt::/var/lib/rancher/k3s/server/tls/client-auth-proxy.key"
+I1205 11:39:31.700270      85 controller.go:142] Starting OpenAPI controller
+time="2026-12-05T11:39:31Z" level=info msg="Starting legacy_token_tracking_controller" logger=k3s
+I1205 11:39:31.700293      85 dynamic_cafile_content.go:161] "Starting controller" name="request-header::/var/lib/rancher/k3s/server/tls/request-header-ca.crt"
+I1205 11:39:31.700310      85 controller.go:90] Starting OpenAPI V3 controller
+I1205 11:39:31.700326      85 naming_controller.go:305] Starting NamingConditionController
+I1205 11:39:31.700379      85 repairip.go:210] Starting ipallocator-repair-controller
+I1205 11:39:31.700384      85 shared_informer.go:349] "Waiting for caches to sync" controller="ipallocator-repair-controller"
+I1205 11:39:31.700414      85 default_servicecidr_controller.go:110] Starting kubernetes-service-cidr-controller
+I1205 11:39:31.700425      85 shared_informer.go:349] "Waiting for caches to sync" controller="kubernetes-service-cidr-controller"
+I1205 11:39:31.700457      85 nonstructuralschema_controller.go:202] Starting NonStructuralSchemaConditionController
+I1205 11:39:31.700283      85 dynamic_cafile_content.go:161] "Starting controller" name="client-ca-bundle::/var/lib/rancher/k3s/server/tls/client-ca.crt"
+I1205 11:39:31.700464      85 apiapproval_controller.go:196] Starting KubernetesAPIApprovalPolicyConformantConditionController
+I1205 11:39:31.700161      85 customresource_discovery_controller.go:294] Starting DiscoveryController
+I1205 11:39:31.700476      85 crdregistration_controller.go:114] Starting crd-autoregister controller
+I1205 11:39:31.700872      85 shared_informer.go:349] "Waiting for caches to sync" controller="crd-autoregister"
+I1205 11:39:31.700548      85 local_available_controller.go:156] Starting LocalAvailability controller
+I1205 11:39:31.700886      85 cache.go:32] Waiting for caches to sync for LocalAvailability controller
+I1205 11:39:31.700750      85 remote_available_controller.go:425] Starting RemoteAvailability controller
+I1205 11:39:31.700894      85 cache.go:32] Waiting for caches to sync for RemoteAvailability controller
+I1205 11:39:31.700760      85 controller.go:80] Starting OpenAPI V3 AggregationController
+I1205 11:39:31.700771      85 apf_controller.go:377] Starting API Priority and Fairness config controller
+I1205 11:39:31.744555      85 shared_informer.go:356] "Caches are synced" controller="node_authorizer"
+E1205 11:39:31.764817      85 controller.go:201] "Failed to ensure lease exists, will retry" err="namespaces \"kube-system\" not found" interval="200ms"
+I1205 11:39:31.801053      85 cache.go:39] Caches are synced for APIServiceRegistrationController controller
+I1205 11:39:31.801157      85 shared_informer.go:356] "Caches are synced" controller="ipallocator-repair-controller"
+I1205 11:39:31.801191      85 shared_informer.go:356] "Caches are synced" controller="kubernetes-service-cidr-controller"
+I1205 11:39:31.801224      85 default_servicecidr_controller.go:169] Creating default ServiceCIDR with CIDRs: [10.43.0.0/16]
+I1205 11:39:31.801228      85 apf_controller.go:382] Running API Priority and Fairness config worker
+I1205 11:39:31.801252      85 apf_controller.go:385] Running API Priority and Fairness periodic rebalancing process
+I1205 11:39:31.801278      85 cache.go:39] Caches are synced for LocalAvailability controller
+I1205 11:39:31.801375      85 shared_informer.go:356] "Caches are synced" controller="crd-autoregister"
+I1205 11:39:31.801394      85 cache.go:39] Caches are synced for RemoteAvailability controller
+I1205 11:39:31.801442      85 autoregister_controller.go:144] Starting autoregister controller
+I1205 11:39:31.801450      85 cache.go:32] Waiting for caches to sync for autoregister controller
+I1205 11:39:31.801458      85 cache.go:39] Caches are synced for autoregister controller
+I1205 11:39:31.803811      85 controller.go:667] quota admission added evaluator for: namespaces
+I1205 11:39:31.813328      85 default_servicecidr_controller.go:231] Setting default ServiceCIDR condition Ready to True
+I1205 11:39:31.864298      85 controller.go:667] quota admission added evaluator for: endpoints
+I1205 11:39:31.866926      85 controller.go:667] quota admission added evaluator for: endpointslices.discovery.k8s.io
+E1205 11:39:31.874793      85 controller.go:102] Error removing old endpoints from kubernetes service: no API server IP addresses were listed in storage, refusing to erase all endpoints for the kubernetes Service
+I1205 11:39:31.970075      85 controller.go:667] quota admission added evaluator for: leases.coordination.k8s.io
+time="2026-12-05T11:39:32Z" level=info msg="Running kubelet --cloud-provider=external --config-dir=/var/lib/rancher/k3s/agent/etc/kubelet.conf.d --containerd=/run/k3s/containerd/containerd.sock --hostname-override=app --kubeconfig=/var/lib/rancher/k3s/agent/kubelet.kubeconfig --node-ip=172.26.0.2 --node-labels=astracode.io/node-role=app --read-only-port=0 --runtime-cgroups=/k3s"
+I1205 11:39:33.029829      85 controller.go:667] quota admission added evaluator for: roles.rbac.authorization.k8s.io
+I1205 11:39:33.052937      85 controller.go:667] quota admission added evaluator for: rolebindings.rbac.authorization.k8s.io
+I1205 11:39:33.243628      85 dynamic_cafile_content.go:161] "Starting controller" name="client-ca-bundle::/var/lib/rancher/k3s/agent/client-ca.crt"
+I1205 11:39:33.243664      85 controllermanager.go:189] "Starting" version="v1.35.10+k3s1"
+I1205 11:39:33.243678      85 controllermanager.go:191] "Golang settings" GOGC="" GOMAXPROCS="" GOTRACEBACK=""
+I1205 11:39:33.246667      85 server.go:1414] "Using cgroup driver setting received from the CRI runtime" cgroupDriver="cgroupfs"
+W1205 11:39:33.247763      85 fs.go:218] stat failed on /dev/mapper/root with error: no such file or directory
+I1205 11:39:33.249134      85 requestheader_controller.go:180] Starting RequestHeaderAuthRequestController
+I1205 11:39:33.249135      85 configmap_cafile_content.go:205] "Starting controller" name="client-ca::kube-system::extension-apiserver-authentication::client-ca-file"
+I1205 11:39:33.249144      85 configmap_cafile_content.go:205] "Starting controller" name="client-ca::kube-system::extension-apiserver-authentication::requestheader-client-ca-file"
+I1205 11:39:33.249526      85 dynamic_serving_content.go:135] "Starting controller" name="serving-cert::/var/lib/rancher/k3s/server/tls/kube-controller-manager/kube-controller-manager.crt::/var/lib/rancher/k3s/server/tls/kube-controller-manager/kube-controller-manager.key"
+I1205 11:39:33.250039      85 tlsconfig.go:243] "Starting DynamicServingCertificateController"
+time="2026-12-05T11:39:33Z" level=info msg="Creating embedded CRD etcdsnapshotfiles.k3s.cattle.io"
+I1205 11:39:33.263791      85 server.go:771] "--cgroups-per-qos enabled, but --cgroup-root was not specified.  Defaulting to /"
+I1205 11:39:33.264530      85 container_manager_linux.go:272] "Container manager verified user specified cgroup-root exists" cgroupRoot=[]
+I1205 11:39:33.264609      85 container_manager_linux.go:277] "Creating Container Manager object based on Node Config" nodeConfig={"NodeName":"app","RuntimeCgroupsName":"/k3s","SystemCgroupsName":"","KubeletCgroupsName":"/k3s","KubeletOOMScoreAdj":-999,"ContainerRuntime":"","CgroupsPerQOS":true,"CgroupRoot":"/","CgroupDriver":"cgroupfs","KubeletRootDir":"/var/lib/kubelet","ProtectKernelDefaults":false,"KubeReservedCgroupName":"","SystemReservedCgroupName":"","ReservedSystemCPUs":{},"EnforceNodeAllocatable":{"pods":{}},"KubeReserved":null,"SystemReserved":null,"HardEvictionThresholds":[{"Signal":"imagefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null},{"Signal":"nodefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null}],"QOSReserved":{},"CPUManagerPolicy":"none","CPUManagerPolicyOptions":null,"TopologyManagerScope":"container","CPUManagerReconcilePeriod":10000000000,"MemoryManagerPolicy":"None","MemoryManagerReservedMemory":null,"PodPidsLimit":-1,"EnforceCPULimits":true,"CPUCFSQuotaPeriod":100000000,"TopologyManagerPolicy":"none","TopologyManagerPolicyOptions":null,"CgroupVersion":2}
+I1205 11:39:33.273883      85 controller.go:667] quota admission added evaluator for: serviceaccounts
+E1205 11:39:33.284743      85 kubelet_node_status.go:392] "Error getting the current node from lister" err="node \"app\" not found"
+W1205 11:39:33.285165      85 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+E1205 11:39:33.285250      85 kubelet.go:1661] "Image garbage collection failed once. Stats initialization may not have completed yet" err="invalid capacity 0 on image filesystem"
+I1205 11:39:33.285826      85 dynamic_serving_content.go:135] "Starting controller" name="kubelet-server-cert-files::/var/lib/rancher/k3s/agent/serving-kubelet.crt::/var/lib/rancher/k3s/agent/serving-kubelet.key"
+I1205 11:39:33.290566      85 factory.go:221] Registration of the crio container factory failed: Get "http://%2Fvar%2Frun%2Fcrio%2Fcrio.sock/info": dial unix /var/run/crio/crio.sock: connect: no such file or directory
+E1205 11:39:33.304048      85 nodelease.go:50] "Failed to get node when trying to set owner ref to the node lease" err="nodes \"app\" not found" node="app"
+E1205 11:39:33.388227      85 kubelet_node_status.go:392] "Error getting the current node from lister" err="node \"app\" not found"
+E1205 11:39:33.391975      85 cgroup_manager_linux.go:406] "Unhandled Error" err="cgroup manager.Set failed: openat2 /sys/fs/cgroup/kubepods/pids.max: no such file or directory" logger="UnhandledError"
+E1205 11:39:33.392268      85 kubelet.go:1750] "Failed to start ContainerManager" err="failed to initialize top level QOS containers: error validating root container [kubepods] : cgroup [\"kubepods\"] has some missing controllers: cpu, cpuset, hugetlb, memory, pids"

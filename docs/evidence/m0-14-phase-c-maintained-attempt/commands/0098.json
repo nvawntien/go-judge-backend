@@ -1,0 +1,38 @@
+{
+  "index": 98,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "exec",
+    "-i",
+    "m014-executable-4433d31fba95-envoy",
+    "/fixture",
+    "workload-control",
+    "envoy"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "exec",
+    "-i",
+    "m014-executable-4433d31fba95-envoy",
+    "/fixture",
+    "workload-control",
+    "envoy"
+  ],
+  "timeout_seconds": 10.0,
+  "started_utc": "2026-12-06T14:50:04.823937+00:00",
+  "started_monotonic": 40369.40730486,
+  "phase": "archived-mode-envoy",
+  "enclosing_deadline_monotonic": 40400.351235183,
+  "stdin": "{\"Samples\": 0, \"Burst\": 1, \"FailObservations\": false}",
+  "exit_status": 0,
+  "stdout": "{\"burst\":1,\"failed_observations\":false,\"samples\":0,\"sequence\":72,\"service\":\"envoy\"}\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:50:05.192176+00:00",
+  "finished_monotonic": 40369.775565639,
+  "timely": true,
+  "original_record_sha256": "94f2d351b063349c92eb0584939850e17521eb807b27914e9160451458592750"
+}

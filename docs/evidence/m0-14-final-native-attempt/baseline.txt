@@ -1,0 +1,187 @@
+QUICK=1 bash scripts/verify.sh
+
+==> Tool versions
+v25.9.0
+1.13.0
+
+==> Local env files (copied from templates if missing; all git-ignored)
+
+==> Go modules
+--- pkg
+?   	go-judge-system/pkg/auth	[no test files]
+?   	go-judge-system/pkg/cache	[no test files]
+ok  	go-judge-system/pkg/cmd/astra-launch-guard	(cached)
+ok  	go-judge-system/pkg/cmd/judge-rollout-probe	(cached)
+ok  	go-judge-system/pkg/config	(cached)
+?   	go-judge-system/pkg/database	[no test files]
+ok  	go-judge-system/pkg/gojudge	(cached)
+ok  	go-judge-system/pkg/grpc	(cached)
+ok  	go-judge-system/pkg/judge	(cached)
+?   	go-judge-system/pkg/judge/internal/legacy	[no test files]
+ok  	go-judge-system/pkg/kafka	(cached)
+ok  	go-judge-system/pkg/logger	(cached)
+ok  	go-judge-system/pkg/metrics	(cached)
+ok  	go-judge-system/pkg/middleware	(cached)
+?   	go-judge-system/pkg/minio	[no test files]
+?   	go-judge-system/pkg/pb/auth/v1	[no test files]
+?   	go-judge-system/pkg/pb/judge/v1	[no test files]
+?   	go-judge-system/pkg/pb/problem/v1	[no test files]
+ok  	go-judge-system/pkg/rbac	(cached)
+ok  	go-judge-system/pkg/requestctx	(cached)
+ok  	go-judge-system/pkg/response	(cached)
+?   	go-judge-system/pkg/schema	[no test files]
+--- services/auth
+ok  	go-judge-system/services/auth/cmd/provision-benchmark-users	(cached)
+?   	go-judge-system/services/auth/cmd/server	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/inbound/grpc	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/inbound/grpc/handler	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/inbound/http	(cached)
+?   	go-judge-system/services/auth/internal/adapter/inbound/http/handler	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/inbound/http/handler/admin	(cached)
+?   	go-judge-system/services/auth/internal/adapter/inbound/http/handler/auth	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/inbound/http/handler/user	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/outbound/cache/redis	(cached)
+?   	go-judge-system/services/auth/internal/adapter/outbound/crypto	[no test files]
+?   	go-judge-system/services/auth/internal/adapter/outbound/jwt	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/outbound/mail	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/outbound/persistence/postgres	(cached)
+?   	go-judge-system/services/auth/internal/adapter/outbound/security	[no test files]
+?   	go-judge-system/services/auth/internal/adapter/outbound/storage/minio	[no test files]
+ok  	go-judge-system/services/auth/internal/application/dto	(cached)
+?   	go-judge-system/services/auth/internal/application/port/inbound	[no test files]
+?   	go-judge-system/services/auth/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/services/auth/internal/application/usecase/admin	(cached)
+ok  	go-judge-system/services/auth/internal/application/usecase/auth	(cached)
+ok  	go-judge-system/services/auth/internal/application/usecase/benchmark	(cached)
+ok  	go-judge-system/services/auth/internal/application/usecase/user	(cached)
+?   	go-judge-system/services/auth/internal/container	[no test files]
+?   	go-judge-system/services/auth/internal/domain	[no test files]
+ok  	go-judge-system/services/auth/internal/domain/entity	(cached)
+?   	go-judge-system/services/auth/internal/domain/valueobject	[no test files]
+--- services/problem
+?   	go-judge-system/services/problem/cmd/backfill-problem-formats	[no test files]
+?   	go-judge-system/services/problem/cmd/reconcile-testcase-objects	[no test files]
+?   	go-judge-system/services/problem/cmd/seed-tags	[no test files]
+?   	go-judge-system/services/problem/cmd/server	[no test files]
+ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc	(cached)
+?   	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler	[no test files]
+ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/problem	(cached)
+ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/worker/testcase	(cached)
+ok  	go-judge-system/services/problem/internal/adapter/inbound/http	(cached)
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/problem	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/tag	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/testcase	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/user/problem	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/user/tag	[no test files]
+ok  	go-judge-system/services/problem/internal/adapter/outbound/cache	(cached)
+ok  	go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres	(cached)
+?   	go-judge-system/services/problem/internal/adapter/outbound/storage/minio	[no test files]
+ok  	go-judge-system/services/problem/internal/application/backfill	(cached)
+?   	go-judge-system/services/problem/internal/application/dto	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound/admin	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound/user	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound/worker	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/services/problem/internal/application/usecase	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/admin/problem	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/admin/tag	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/admin/testcase	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/problem	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/user/problem	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/user/tag	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/worker/testcase	(cached)
+?   	go-judge-system/services/problem/internal/container	[no test files]
+?   	go-judge-system/services/problem/internal/domain	[no test files]
+?   	go-judge-system/services/problem/internal/domain/entity	[no test files]
+ok  	go-judge-system/services/problem/internal/seed/tags	(cached)
+--- services/submission
+?   	go-judge-system/services/submission/cmd/server	[no test files]
+ok  	go-judge-system/services/submission/internal/adapter/inbound/http	(cached)
+?   	go-judge-system/services/submission/internal/adapter/inbound/http/handler	[no test files]
+ok  	go-judge-system/services/submission/internal/adapter/inbound/http/handler/admin	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/inbound/http/handler/user	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/inbound/kafka	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/auth	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/cooldown	(cached)
+?   	go-judge-system/services/submission/internal/adapter/outbound/id	[no test files]
+ok  	go-judge-system/services/submission/internal/adapter/outbound/judge	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/outbox	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/persistence/postgres	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/problem	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/stream	(cached)
+?   	go-judge-system/services/submission/internal/application/dto	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/inbound/admin	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/inbound/result	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/inbound/user	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/services/submission/internal/application/usecase/admin	(cached)
+ok  	go-judge-system/services/submission/internal/application/usecase/result	(cached)
+ok  	go-judge-system/services/submission/internal/application/usecase/user	(cached)
+ok  	go-judge-system/services/submission/internal/container	(cached)
+?   	go-judge-system/services/submission/internal/domain	[no test files]
+?   	go-judge-system/services/submission/internal/domain/entity	[no test files]
+--- workers/judge
+?   	go-judge-system/workers/judge/cmd/server	[no test files]
+ok  	go-judge-system/workers/judge/internal/adapter/inbound/grpc	(cached)
+?   	go-judge-system/workers/judge/internal/adapter/inbound/grpc/handler	[no test files]
+ok  	go-judge-system/workers/judge/internal/adapter/inbound/kafka	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/execute	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/judge	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/problem	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/testcase	(cached)
+?   	go-judge-system/workers/judge/internal/application/port/inbound	[no test files]
+?   	go-judge-system/workers/judge/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/workers/judge/internal/application/usecase/judge	(cached)
+ok  	go-judge-system/workers/judge/internal/container	(cached)
+ok  	go-judge-system/workers/judge/internal/domain	(cached)
+?   	go-judge-system/workers/judge/internal/domain/entity	[no test files]
+
+==> Website
+
+> astracode-website@0.1.0 typecheck
+> tsc --noEmit
+
+
+==> Compose configuration
+
+==> OpenSpec
+✓ spec/code-run
+  ℹ [INFO] requirements[7]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[17]: Requirement text is very long (>500 characters). Consider breaking it down.
+✓ spec/content-moderation
+✓ spec/database-schema-migrations
+✓ spec/environment-delivery
+  ℹ [INFO] requirements[1]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[2]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[3]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[4]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[5]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[7]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[9]: Requirement text is very long (>500 characters). Consider breaking it down.
+✓ spec/identity-session
+✓ spec/judging
+  ℹ [INFO] requirements[4]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[5]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[6]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[7]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[11]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[12]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[14]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[15]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[16]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[18]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[23]: Requirement text is very long (>500 characters). Consider breaking it down.
+✓ change/observability-baseline
+✓ spec/problem-catalog
+✓ spec/realtime-updates
+✓ spec/statistics
+✓ spec/submission
+  ℹ [INFO] requirements[12]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[13]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[21]: Requirement text is very long (>500 characters). Consider breaking it down.
+✓ spec/user-profile
+Totals: 12 passed, 0 failed (12 items)
+
+==> All checks passed

@@ -13,6 +13,7 @@ import (
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/application/usecase"
 	"go-judge-system/services/problem/internal/domain"
+	"go-judge-system/services/problem/internal/domain/entity"
 )
 
 type updateProblemUseCase struct {
@@ -38,28 +39,45 @@ func newUpdateProblemUseCase(problemRepo outbound.ProblemRepository, tagRepo out
 }
 
 func (uc *updateProblemUseCase) Execute(ctx context.Context, claims auth.Claims, params dto.ProblemIDRequest, req dto.UpdateProblemRequest) (dto.ProblemDetailResponse, error) {
-	if !claims.Role.AtLeast(rbac.RoleContributor) {
+	if strings.TrimSpace(claims.UserID) == "" || !claims.Role.AtLeast(rbac.RoleUser) {
 		return dto.ProblemDetailResponse{}, domain.ErrForbidden
 	}
 
-	problem, err := uc.problemRepo.GetByID(ctx, params.ID)
+	if req.Track != nil && !req.Track.Valid() {
+		return dto.ProblemDetailResponse{}, domain.ErrInvalidInput
+	}
+	var updated *entity.Problem
+	err := uc.problemRepo.WithLockedProblem(ctx, params.ID, func(txCtx context.Context, locked *entity.Problem) error {
+		if err := usecase.ValidateStoredTrack(locked); err != nil {
+			return err
+		}
+		if !claims.Role.AtLeast(rbac.RoleModerator) && (locked.AuthorID != claims.UserID || !locked.IsHidden) {
+			return domain.ErrForbidden
+		}
+		if err := usecase.AuthorizeProblemMutation(locked.Track, claims.Role); err != nil {
+			return err
+		}
+		if req.Track != nil && *req.Track != locked.Track {
+			return response.NewAppError(response.CodeConflict, "track is immutable", nil)
+		}
+		updated = locked
+		return uc.updateDraft(txCtx, locked, req)
+	})
 	if err != nil {
-		if errors.Is(err, domain.ErrProblemNotFound) {
-			return dto.ProblemDetailResponse{}, domain.ErrProblemNotFound
-		}
-		return dto.ProblemDetailResponse{}, domain.ErrInternalServer.Wrap(err)
+		return dto.ProblemDetailResponse{}, err
 	}
+	invalidateSubmissionProblemCache(ctx, uc.cache, params.ID)
 
-	if !claims.Role.AtLeast(rbac.RoleModerator) {
-		if problem.AuthorID != claims.UserID || !problem.IsHidden {
-			return dto.ProblemDetailResponse{}, domain.ErrForbidden
-		}
-	}
+	return dto.ProblemDetailResponse{
+		ProblemResponse: usecase.MapProblemToResponse(updated, true),
+	}, nil
+}
 
+func (uc *updateProblemUseCase) updateDraft(ctx context.Context, problem *entity.Problem, req dto.UpdateProblemRequest) error {
 	if req.Title != nil {
 		title := strings.TrimSpace(*req.Title)
 		if title == "" {
-			return dto.ProblemDetailResponse{}, response.NewAppError(response.CodeBadRequest, "title is required", nil)
+			return response.NewAppError(response.CodeBadRequest, "title is required", nil)
 		}
 		problem.Title = title
 	}
@@ -68,10 +86,10 @@ func (uc *updateProblemUseCase) Execute(ctx context.Context, claims auth.Claims,
 		slug := slugify(*req.NewSlug)
 		existing, err := uc.problemRepo.GetBySlug(ctx, slug)
 		if err == nil && existing.ID != problem.ID {
-			return dto.ProblemDetailResponse{}, domain.ErrProblemAlreadyExists
+			return domain.ErrProblemAlreadyExists
 		}
 		if err != nil && !errors.Is(err, domain.ErrProblemNotFound) {
-			return dto.ProblemDetailResponse{}, domain.ErrInternalServer.Wrap(err)
+			return domain.ErrInternalServer.Wrap(err)
 		}
 		problem.TitleSlug = slug
 	}
@@ -79,21 +97,21 @@ func (uc *updateProblemUseCase) Execute(ctx context.Context, claims auth.Claims,
 	if req.Description != nil {
 		description := strings.TrimSpace(*req.Description)
 		if description == "" {
-			return dto.ProblemDetailResponse{}, response.NewAppError(response.CodeBadRequest, "description is required", nil)
+			return response.NewAppError(response.CodeBadRequest, "description is required", nil)
 		}
 		problem.Description = description
 	}
 	if req.InputFormat != nil {
 		inputFormat := strings.TrimSpace(*req.InputFormat)
 		if inputFormat == "" {
-			return dto.ProblemDetailResponse{}, response.NewAppError(response.CodeBadRequest, "input_format is required", nil)
+			return response.NewAppError(response.CodeBadRequest, "input_format is required", nil)
 		}
 		problem.InputFormat = inputFormat
 	}
 	if req.OutputFormat != nil {
 		outputFormat := strings.TrimSpace(*req.OutputFormat)
 		if outputFormat == "" {
-			return dto.ProblemDetailResponse{}, response.NewAppError(response.CodeBadRequest, "output_format is required", nil)
+			return response.NewAppError(response.CodeBadRequest, "output_format is required", nil)
 		}
 		problem.OutputFormat = outputFormat
 	}
@@ -101,7 +119,7 @@ func (uc *updateProblemUseCase) Execute(ctx context.Context, claims auth.Claims,
 	if req.Difficulty != nil {
 		difficulty, err := normalizeDifficulty(*req.Difficulty)
 		if err != nil {
-			return dto.ProblemDetailResponse{}, err
+			return err
 		}
 		problem.Difficulty = difficulty
 	}
@@ -109,7 +127,7 @@ func (uc *updateProblemUseCase) Execute(ctx context.Context, claims auth.Claims,
 	if req.TagIDs != nil {
 		tags, err := resolveProblemTags(ctx, uc.tagRepo, *req.TagIDs)
 		if err != nil {
-			return dto.ProblemDetailResponse{}, err
+			return err
 		}
 		problem.Tags = tags
 	}
@@ -132,13 +150,9 @@ func (uc *updateProblemUseCase) Execute(ctx context.Context, claims auth.Claims,
 
 	if err := uc.problemRepo.Update(ctx, problem); err != nil {
 		if errors.Is(err, domain.ErrProblemAlreadyExists) {
-			return dto.ProblemDetailResponse{}, domain.ErrProblemAlreadyExists
+			return domain.ErrProblemAlreadyExists
 		}
-		return dto.ProblemDetailResponse{}, domain.ErrInternalServer.Wrap(err)
+		return domain.ErrInternalServer.Wrap(err)
 	}
-	invalidateSubmissionProblemCache(ctx, uc.cache, problem.ID)
-
-	return dto.ProblemDetailResponse{
-		ProblemResponse: usecase.MapProblemToResponse(problem, true),
-	}, nil
+	return nil
 }

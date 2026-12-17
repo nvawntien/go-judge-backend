@@ -1,0 +1,90 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+- service.yaml
+- network.yaml
+patches:
+- path: bindings.yaml
+- target:
+    kind: ValidatingAdmissionPolicy
+    name: astracode-workload-names
+  patch: |
+    - op: replace
+      path: /spec/validations/0/expression
+      value: >-
+        (object.metadata.namespace == "astracode-app" && variables.label in
+        ["auth-service", "envoy", "kafka", "minio", "kafka-init", "migrate", "postgres",
+        "problem-service", "redis", "submission-service", "website", "notification-service",
+        "contest-service", "learning-service", "alloy", "victorialogs", "prometheus", "grafana"] ||
+        object.metadata.namespace == "astracode-judge" && variables.label in ["judge-worker"])
+replacements:
+- source:
+    kind: Deployment
+    name: problem-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=problem-service].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-problem-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=problem-service].env
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: submission-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=submission-service].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-submission-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=submission-service].env
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: envoy
+    namespace: astracode-app
+    fieldPath: spec.template.spec.volumes
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-envoy
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.volumes
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: envoy
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=envoy].volumeMounts
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-envoy
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=envoy].volumeMounts
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: envoy
+    namespace: astracode-app
+    fieldPath: spec.template.spec.securityContext
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-envoy
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.securityContext
+    options:
+      create: true

@@ -11,11 +11,17 @@ All four Go runtime components follow the same directional dependency pattern: i
 | Submission | Submission lifecycle and client result delivery | Gin HTTP/SSE, Kafka result consumer | PostgreSQL, Kafka, Auth gRPC, Problem gRPC, Judge gRPC |
 | Judge Worker | Durable judging and synchronous run-code service | Kafka job consumer, gRPC `JudgeService` | Problem gRPC, unary go-judge gRPC executor, Kafka results, local testcase cache |
 
+Auth, Problem, and Submission verify their owning PostgreSQL schema at the
+composition root before constructing components that serve traffic or run
+background work. A dedicated Goose runner manages SQL versions using a
+dedicated database login and history per service. Judge Worker continues to access
+Problem metadata through gRPC. [Data ownership](DATA.md)
+
 ## Communication graph
 
 ```mermaid
 flowchart TB
-  gateway[Envoy -> KrakenD]
+  gateway[Envoy]
   auth[Auth]
   problem[Problem]
   submission[Submission]
@@ -43,7 +49,7 @@ flowchart TB
 
 ### Synchronous paths
 
-* Client -> gateway -> Gin services: KrakenD endpoint JSON is authoritative for public exposure. Service routers may contain endpoints that are not necessarily routed publicly; compare `gateway/settings/` with router files before changing an API.
+* Client -> gateway -> Gin services: The explicit Envoy route inventory is authoritative for public exposure. Service routers may contain endpoints that are not necessarily routed publicly; compare `envoy/routes.json` with router files before changing an API.
 * Submission -> Problem gRPC `GetProblem`: verifies canonical problem metadata/access before persisting a submission (`services/submission/internal/adapter/outbound/problem/grpc_client.go`).
 * Submission -> Auth gRPC `ResolvePublicUser`: resolves an active, non-suspended username to a stable user ID before serving public competitive aggregates. Auth owns this visibility decision; Submission then reads only its own database.
 * Submission -> Judge Worker gRPC `RunCode`: serves the interactive `/api/v1/submissions/run` feature, with request validation/limits in the Submission use case and worker execution adapter.
@@ -72,10 +78,59 @@ Kafka messages are keyed by submission ID. `AttemptID` is carried as the attempt
 
 ### Problem authoring and testcase delivery
 
-Problem authoring handlers enforce gateway-derived claims plus role middleware. A Contributor creates hidden Problems whose authoritative `author_id` comes from the authenticated claims, lists and reads only their own records, and may update/delete only an owned hidden draft. Moderator/Admin roles retain arbitrary catalogue moderation and the publish/hide transitions. Testcase upload remains a separate owned-hidden-draft permission for Contributors rather than an automatic grant to administrative testcase data. Use cases persist Problem/Tag records to `problem_db`; testcase upload stores a ZIP in MinIO and upserts one testcase metadata row per problem. The worker-facing gRPC handler turns the object key into a presigned download URL.
+Problem authoring handlers enforce gateway-derived claims plus role middleware. The supported roles are `user`, `moderator` and `admin`; Envoy and the shared auth middleware reject any other role claim, including the retired `contributor`. Any authenticated User creates hidden Problems whose authoritative `author_id` comes from the authenticated claims, lists and reads only their own records (hidden or Published), and may update/delete only an owned hidden draft; a Published contribution is read-only for its author until a Moderator/Admin hides it. Moderator/Admin roles retain arbitrary catalogue moderation and the publish/hide transitions. Testcase metadata is readable by the owner, while upload, replace and delete require an owned hidden draft for Users and are open to Moderator/Admin for any undeleted Problem. Problem edit, soft delete, publish, hide and testcase metadata mutations run in one Problem-owned PostgreSQL transaction at READ COMMITTED that first locks the Problem row with `SELECT … FOR UPDATE` (`ProblemRepository.WithLockedProblem`), so every permission check sees the latest committed visibility. Use cases persist Problem/Tag records to `problem_db`. Testcase upload validates the ZIP and stages it in MinIO under a fresh immutable key (`problems/<id>/testcases/<random>.zip`) outside the transaction, then attaches or replaces the one metadata row per problem under the lock; package deletion removes only the metadata row and leaves the object for manual reconciliation (see [DATA.md](DATA.md)). The worker-facing gRPC handler turns the object key into a presigned download URL.
 
 ## Lifecycle
 
 All services load `/app/config/config.yaml` with Viper and environment overrides (`pkg/config/config.go`). Auth and Problem run HTTP and gRPC concurrently; Auth gracefully stops both listeners on a signal. Submission runs HTTP plus signal-driven graceful shutdown and starts two background activities: outbox relay and Kafka result consumer. Judge Worker runs Kafka consumption and gRPC concurrently. Connection/database/producer cleanup is explicit in Submission and Worker `Close`; Auth/Problem resource close behavior is provided through Wire cleanups and needs verification before lifecycle changes.
 
-The Compose deployment is the operational source of truth: `docker-compose.yml` defines dependencies, health checks, profiles and ports. No Kubernetes deployment layer was found.
+Compose defines the complete local development stack, dependencies, health checks, profiles and ports. Managed S2/S3 delivery also has versioned Kustomize templates in `infra/kubernetes/` and protected host/release lifecycle machinery in `infra/azure/lifecycle/` and `scripts/release/`. Their existence does not establish installation or live acceptance. M0-14 adds the private observability baseline through those existing controls; see [baseline operations](../architecture/reliability-observability.md) and its actual evidence boundaries.
+
+## Content classification and access
+
+Problem owns the immutable `dsa` or `beyond-leetcode` classification. Auth owns
+membership and issues the verified expiry. The shared `pkg/contenttrack` decision
+requires an unexpired User membership or a supported staff role for full Premium
+access. It never replaces visibility, ownership, moderation or Contest checks.
+Role-independent metadata may be cached. Entitlement decisions must be made for
+the current caller on each request.
+
+The v5 storage profile still limits Problem and Submission practice to DSA.
+The isolated Premium profile requires authenticated Practice History, compatible
+readers and both owning schema advances. Problem must serve verified track
+metadata before strict Submission consumers start. An old reader cannot safely
+replace an upgraded reader after Premium content exists.
+
+## Standalone Contest runtime
+
+`services/contest/cmd/server` composes the Contest-owned application, PostgreSQL,
+HTTP and Sarama adapters. This optional service is not yet registered in root
+Compose/gateway/deployment configuration. It requires owning Goose00001 in
+`contest_db` before startup; runtime verifies the ledger read-only. Configuration
+is environment-based; see [Contest runtime](../../services/contest/README.md).
+
+Public list/detail/standings and trusted-gateway registration/Admin handlers reuse
+the existing response, claims and Redis revocation contracts. Actual peer CIDRs
+bound header trust; forwarded identity alone cannot authenticate a direct caller.
+Management also checks Admin role in the application. Configured Kafka uses the
+existing shared supervised Outbox and durable judged-fact projection; no new bus,
+ranking store or scheduler framework. A bounded ticker reconciles ended contests.
+
+Problem/Submission native adapters are injected at the runtime composition seam.
+The standalone binary supplies neither pending adapter: scheduling returns503,
+admitted finalization stays pending, and submission/reminder capabilities remain
+disabled. Every finalization, including an empty admitted set, requires one
+Submission-owned immutable complete snapshot after durable admission closure.
+The matching frontend is independently owned by Codex3; gateway/native deployment
+registration remains with Codex1/Codex2. No cross-service table access is added.
+
+## Learning local runtime
+
+The opt-in Learning profile uses the standard service images. Envoy sends the
+thirteen Learning operations to a private TLS listener on port 8086. The
+personal and staff routes require the gateway certificate URI and verified
+claims. Learning checks revocation and TrackAccess on the server. Public reads
+use Guest. Wire binds Gin handlers to application ports and the owning
+PostgreSQL store. Schema 2 also runs a Sarama group and shared completion
+relay. The Submission and Problem history listeners use separate workload
+identities and authorize only Learning. Managed rollout remains separate.

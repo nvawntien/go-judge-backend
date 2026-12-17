@@ -1,0 +1,254 @@
+[
+  {
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "TLSOption",
+    "metadata": {
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"TLSOption\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator-mtls\",\"namespace\":\"astracode-app\"},\"spec\":{\"alpnProtocols\":[\"http/1.1\"],\"clientAuth\":{\"clientAuthType\":\"RequireAndVerifyClientCert\",\"secretNames\":[\"observability-operator-ca\"]},\"minVersion\":\"VersionTLS12\",\"sniStrict\":true}}\n"
+      },
+      "creationTimestamp": "2026-12-05T14:23:25Z",
+      "generation": 1,
+      "name": "observability-operator-mtls",
+      "namespace": "astracode-app",
+      "resourceVersion": "1129",
+      "uid": "fd7ef38d-febe-426f-867a-924db421cc18"
+    },
+    "spec": {
+      "alpnProtocols": [
+        "http/1.1"
+      ],
+      "clientAuth": {
+        "clientAuthType": "RequireAndVerifyClientCert",
+        "secretNames": [
+          "observability-operator-ca"
+        ]
+      },
+      "minVersion": "VersionTLS12",
+      "sniStrict": true
+    }
+  },
+  {
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "Middleware",
+    "metadata": {
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"Middleware\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator-headers\",\"namespace\":\"astracode-app\"},\"spec\":{\"headers\":{\"customRequestHeaders\":{\"X-Forwarded-Host\":\"\",\"X-Forwarded-Method\":\"\",\"X-Forwarded-Proto\":\"\",\"X-Forwarded-Tls-Client-Cert\":\"\",\"X-Forwarded-Tls-Client-Cert-Info\":\"\",\"X-Forwarded-Uri\":\"\",\"X-Forwarded-User\":\"\",\"X-Role\":\"\",\"X-Token-Iat\":\"\",\"X-User-ID\":\"\",\"X-Username\":\"\",\"X-WEBAUTH-USER\":\"\"}}}}\n"
+      },
+      "creationTimestamp": "2026-12-05T14:23:25Z",
+      "generation": 1,
+      "name": "observability-operator-headers",
+      "namespace": "astracode-app",
+      "resourceVersion": "1130",
+      "uid": "bb7860de-7a4f-486b-ba45-aaa476fe1687"
+    },
+    "spec": {
+      "headers": {
+        "customRequestHeaders": {
+          "X-Forwarded-Host": "",
+          "X-Forwarded-Method": "",
+          "X-Forwarded-Proto": "",
+          "X-Forwarded-Tls-Client-Cert": "",
+          "X-Forwarded-Tls-Client-Cert-Info": "",
+          "X-Forwarded-Uri": "",
+          "X-Forwarded-User": "",
+          "X-Role": "",
+          "X-Token-Iat": "",
+          "X-User-ID": "",
+          "X-Username": "",
+          "X-WEBAUTH-USER": ""
+        }
+      }
+    }
+  },
+  {
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "Middleware",
+    "metadata": {
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"Middleware\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator-source\",\"namespace\":\"astracode-app\"},\"spec\":{\"ipAllowList\":{\"sourceRange\":[\"172.26.0.1/32\"]}}}\n"
+      },
+      "creationTimestamp": "2026-12-05T14:23:25Z",
+      "generation": 1,
+      "name": "observability-operator-source",
+      "namespace": "astracode-app",
+      "resourceVersion": "1131",
+      "uid": "0a6e9963-f95f-4201-836a-ae5ff8201a4e"
+    },
+    "spec": {
+      "ipAllowList": {
+        "sourceRange": [
+          "172.26.0.1/32"
+        ]
+      }
+    }
+  },
+  {
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "Middleware",
+    "metadata": {
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"Middleware\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator-certificate\",\"namespace\":\"astracode-app\"},\"spec\":{\"passTLSClientCert\":{\"pem\":true}}}\n"
+      },
+      "creationTimestamp": "2026-12-05T14:23:25Z",
+      "generation": 1,
+      "name": "observability-operator-certificate",
+      "namespace": "astracode-app",
+      "resourceVersion": "1132",
+      "uid": "4057d606-f5cd-42a1-b01f-74a3e76cbf7f"
+    },
+    "spec": {
+      "passTLSClientCert": {
+        "pem": true
+      }
+    }
+  },
+  {
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "Middleware",
+    "metadata": {
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"Middleware\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator-session\",\"namespace\":\"astracode-app\"},\"spec\":{\"forwardAuth\":{\"address\":\"http://tester-lease.astracode-app.svc:8080/observability-operator\",\"authRequestHeaders\":[\"X-Forwarded-Tls-Client-Cert\"],\"maxResponseBodySize\":4096}}}\n"
+      },
+      "creationTimestamp": "2026-12-05T14:23:25Z",
+      "generation": 1,
+      "name": "observability-operator-session",
+      "namespace": "astracode-app",
+      "resourceVersion": "1133",
+      "uid": "9a22664a-3ebf-473e-a29d-312be4e15e51"
+    },
+    "spec": {
+      "forwardAuth": {
+        "address": "http://tester-lease.astracode-app.svc:8080/observability-operator",
+        "authRequestHeaders": [
+          "X-Forwarded-Tls-Client-Cert"
+        ],
+        "maxResponseBodySize": 4096
+      }
+    }
+  },
+  {
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "Middleware",
+    "metadata": {
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"Middleware\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator-concurrency\",\"namespace\":\"astracode-app\"},\"spec\":{\"inFlightReq\":{\"amount\":8}}}\n"
+      },
+      "creationTimestamp": "2026-12-05T14:23:26Z",
+      "generation": 1,
+      "name": "observability-operator-concurrency",
+      "namespace": "astracode-app",
+      "resourceVersion": "1137",
+      "uid": "0e7b3310-4607-4fba-9975-d112f6eab063"
+    },
+    "spec": {
+      "inFlightReq": {
+        "amount": 8
+      }
+    }
+  },
+  {
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "Middleware",
+    "metadata": {
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"Middleware\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator-buffer\",\"namespace\":\"astracode-app\"},\"spec\":{\"buffering\":{\"maxRequestBodyBytes\":1048576,\"maxResponseBodyBytes\":4194304,\"memRequestBodyBytes\":1048576,\"memResponseBodyBytes\":4194304}}}\n"
+      },
+      "creationTimestamp": "2026-12-05T14:23:26Z",
+      "generation": 1,
+      "name": "observability-operator-buffer",
+      "namespace": "astracode-app",
+      "resourceVersion": "1138",
+      "uid": "937f770b-5a1d-47fd-a548-27ea34d7c595"
+    },
+    "spec": {
+      "buffering": {
+        "maxRequestBodyBytes": 1048576,
+        "maxResponseBodyBytes": 4194304,
+        "memRequestBodyBytes": 1048576,
+        "memResponseBodyBytes": 4194304
+      }
+    }
+  },
+  {
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "ServersTransport",
+    "metadata": {
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"ServersTransport\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator-timeouts\",\"namespace\":\"astracode-app\"},\"spec\":{\"forwardingTimeouts\":{\"dialTimeout\":\"2s\",\"idleConnTimeout\":\"5s\",\"responseHeaderTimeout\":\"5s\"}}}\n"
+      },
+      "creationTimestamp": "2026-12-05T14:23:26Z",
+      "generation": 1,
+      "name": "observability-operator-timeouts",
+      "namespace": "astracode-app",
+      "resourceVersion": "1139",
+      "uid": "0cd6ecc3-e960-49f6-91d5-43f5c1bbf1e8"
+    },
+    "spec": {
+      "forwardingTimeouts": {
+        "dialTimeout": "2s",
+        "idleConnTimeout": "5s",
+        "responseHeaderTimeout": "5s"
+      }
+    }
+  },
+  {
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "IngressRoute",
+    "metadata": {
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"IngressRoute\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator\",\"namespace\":\"astracode-app\"},\"spec\":{\"entryPoints\":[\"websecure\"],\"routes\":[{\"kind\":\"Rule\",\"match\":\"Host(`grafana.testing.invalid`) \\u0026\\u0026 !PathPrefix(`/api/live`) \\u0026\\u0026 !HeaderRegexp(`Upgrade`, `.+`) \\u0026\\u0026 !HeaderRegexp(`Connection`, `(?i)upgrade`)\",\"middlewares\":[{\"name\":\"observability-operator-headers\"},{\"name\":\"observability-operator-source\"},{\"name\":\"observability-operator-certificate\"},{\"name\":\"observability-operator-concurrency\"},{\"name\":\"observability-operator-session\"},{\"name\":\"observability-operator-buffer\"}],\"services\":[{\"name\":\"grafana\",\"port\":3000,\"serversTransport\":\"observability-operator-timeouts\"}]}],\"tls\":{\"options\":{\"name\":\"observability-operator-mtls\",\"namespace\":\"astracode-app\"},\"secretName\":\"observability-operator-tls\"}}}\n"
+      },
+      "creationTimestamp": "2026-12-05T14:23:26Z",
+      "generation": 1,
+      "name": "observability-operator",
+      "namespace": "astracode-app",
+      "resourceVersion": "1140",
+      "uid": "64b1d370-c8b7-400f-82d7-ffcfba88609d"
+    },
+    "spec": {
+      "entryPoints": [
+        "websecure"
+      ],
+      "routes": [
+        {
+          "kind": "Rule",
+          "match": "Host(`grafana.testing.invalid`) && !PathPrefix(`/api/live`) && !HeaderRegexp(`Upgrade`, `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`)",
+          "middlewares": [
+            {
+              "name": "observability-operator-headers"
+            },
+            {
+              "name": "observability-operator-source"
+            },
+            {
+              "name": "observability-operator-certificate"
+            },
+            {
+              "name": "observability-operator-concurrency"
+            },
+            {
+              "name": "observability-operator-session"
+            },
+            {
+              "name": "observability-operator-buffer"
+            }
+          ],
+          "services": [
+            {
+              "name": "grafana",
+              "port": 3000,
+              "serversTransport": "observability-operator-timeouts"
+            }
+          ]
+        }
+      ],
+      "tls": {
+        "options": {
+          "name": "observability-operator-mtls",
+          "namespace": "astracode-app"
+        },
+        "secretName": "observability-operator-tls"
+      }
+    }
+  }
+]

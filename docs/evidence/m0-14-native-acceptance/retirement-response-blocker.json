@@ -1,0 +1,15 @@
+{
+  "status": "BLOCKED",
+  "expected": "403",
+  "observed_status_counts": {
+    "200": 3,
+    "502": 22,
+    "404": 34
+  },
+  "last_200_seconds": 0.11663669100016705,
+  "first_502_seconds": 0.1766197769993596,
+  "first_404_seconds": 1.7565586780001468,
+  "all_transport_exit_zero": true,
+  "all_requests_timely": true,
+  "scope": "three-second assertion from retirement helper launch; exact authoritative retirement instant not captured; no assertion/threshold changed"
+}

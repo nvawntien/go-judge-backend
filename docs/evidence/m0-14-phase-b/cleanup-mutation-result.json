@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "scope": "offline mutation with subprocess doubles only; no Docker execution",
+  "actual_source_sha256": "2cb41d0c4c81e0fd3e07ac69ff4b8f44200b9d6d219d259a9cae17121e2ea749",
+  "restored_name_cleanup_sha256": "3cd0c2fed0552e27f70d040964b4c7ccb1d3ad61a86a262801673fb15d717c15",
+  "test_source_sha256": "c14456dab25e5962788a3d3548e7fbe1a6a4a7f8f78731d1513e0b93b1cf7979",
+  "restored_exit_status": 1,
+  "output": "test_name_collision_never_removes_an_existing_container (test_native_preflight.OwnedCleanup.test_name_collision_never_removes_an_existing_container) ... FAIL\n\n======================================================================\nFAIL: test_name_collision_never_removes_an_existing_container (test_native_preflight.OwnedCleanup.test_name_collision_never_removes_an_existing_container)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/vantien/Projects/go/go-judge-system/tools/observability/test_native_preflight.py\", line 105, in test_name_collision_never_removes_an_existing_container\n    self.assertFalse(any(c[0]=='rm' for c in commands),'No returned owned ID: must preserve the colliding container')\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false : No returned owned ID: must preserve the colliding container\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nFAILED (failures=1)\n"
+}

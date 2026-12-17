@@ -1,0 +1,6 @@
+{
+  "status": "RELEASED_AFTER_VERIFIED_CLEANUP",
+  "released_utc": "2026-12-08T13:24:45.125360+00:00",
+  "cleanup": "independent-cleanup-after-log-recovery.json",
+  "no_automatic_retry": true
+}

@@ -9,9 +9,12 @@ import (
 	"time"
 
 	"go-judge-system/pkg/config"
+	pkglogger "go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
 	grpcin "go-judge-system/workers/judge/internal/adapter/inbound/grpc"
 	kafkain "go-judge-system/workers/judge/internal/adapter/inbound/kafka"
 	"go-judge-system/workers/judge/internal/adapter/outbound/execute"
+	"go-judge-system/workers/judge/internal/adapter/outbound/testcase"
 
 	"github.com/IBM/sarama"
 	"go.uber.org/zap"
@@ -19,6 +22,8 @@ import (
 )
 
 type App struct {
+	OfficialLoader  *testcase.OfficialLoader
+	Metrics         *metrics.Server
 	Config          *config.Config
 	JobConsumer     *kafkain.JudgeJobConsumer
 	GRPC            *grpcin.Server
@@ -27,6 +32,7 @@ type App struct {
 	ProblemConn     *googlegrpc.ClientConn
 	SandboxConn     *SandboxClientConn
 	SandboxExecutor *execute.GoJudgeClient
+	shutdownClean   bool
 	closeHooks      *appCloseHooks // test-only seam; nil in production.
 }
 
@@ -35,6 +41,7 @@ type appCloseHooks struct {
 }
 
 func NewApp(
+	officialLoader *testcase.OfficialLoader,
 	cfg *config.Config,
 	jobConsumer *kafkain.JudgeJobConsumer,
 	grpcServer *grpcin.Server,
@@ -42,9 +49,11 @@ func NewApp(
 	producer sarama.SyncProducer,
 	problemConn *googlegrpc.ClientConn,
 	sandboxConn *SandboxClientConn,
-	sandboxExecutor *execute.GoJudgeClient,
+	sandboxExecutor *execute.GoJudgeClient, metricsServer *metrics.Server,
 ) *App {
 	return &App{
+		OfficialLoader:  officialLoader,
+		Metrics:         metricsServer,
 		Config:          cfg,
 		JobConsumer:     jobConsumer,
 		GRPC:            grpcServer,
@@ -57,10 +66,20 @@ func NewApp(
 }
 
 func (a *App) Run() error {
+	startupCtx, startupCancel := context.WithCancel(context.Background())
+	defer startupCancel()
+	metrics.Start(startupCtx, a.Metrics, a.Logger)
+	defer a.Metrics.Close()
+	pkglogger.ServiceStarted(startupCtx, a.Logger, a.GRPC.Ready(), a.JobConsumer.Ready())
 	a.Logger.Info("Starting Judge Worker Service")
 
 	consumerCtx, consumerCancel := context.WithCancel(context.Background())
 	defer consumerCancel()
+	stopReferences, err := a.startReferences(consumerCtx)
+	if err != nil {
+		return err
+	}
+	defer stopReferences()
 
 	consumerErrCh := make(chan error, 1)
 	go func() {
@@ -96,17 +115,24 @@ func (a *App) Run() error {
 	a.GRPC.Stop()
 
 	// Wait for consumer to finish with timeout
-	consumerDone := make(chan struct{})
+	consumerDone := make(chan bool, 1)
 	go func() {
-		if err := <-consumerErrCh; err != nil && !errors.Is(err, context.Canceled) {
+		err := <-consumerErrCh
+		clean := err == nil || errors.Is(err, context.Canceled)
+		if !clean {
 			a.Logger.Warn("consumer error during shutdown", zap.Error(err))
 		}
-		close(consumerDone)
+		consumerDone <- clean
 	}()
 
 	select {
-	case <-consumerDone:
-		a.Logger.Info("consumer gracefully shutdown")
+	case clean := <-consumerDone:
+		a.shutdownClean = clean
+		if clean {
+			a.Logger.Info("consumer gracefully shutdown")
+		} else {
+			a.Logger.Warn("Consumer stopped with failure", zap.String("error_type", "shutdown"))
+		}
 	case <-time.After(10 * time.Second):
 		a.Logger.Warn("consumer shutdown timeout")
 	}
@@ -173,3 +199,5 @@ func (a *App) Close() error {
 
 	return closeErr
 }
+
+func (a *App) ShutdownClean() bool { return a.shutdownClean }

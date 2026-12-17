@@ -1,0 +1,256 @@
+{
+  "status": "VERIFIED",
+  "scope": "Independent resource/reference cleanup only; does not establish runtime acceptance",
+  "verified_utc": "2026-12-07T13:28:17.211413+00:00",
+  "owner_process_absent": true,
+  "all_planned_and_returned_containers_absent": true,
+  "owned_networks_absent": true,
+  "owned_volumes_absent": true,
+  "owned_published_ports_absent": true,
+  "references_preserved": true,
+  "measurement_lock_independently_reacquired_and_released": true,
+  "checks": {
+    "container:m014-focus-b6e82575bd3e-source": {
+      "state": "ABSENT",
+      "error": ""
+    },
+    "container:m014-focus-b6e82575bd3e-prometheus": {
+      "state": "ABSENT",
+      "error": ""
+    },
+    "container:86e55e3e7da08f5ffec3b7aaf6c24c9e2114e2a27ee1286b7a7b4cf0c9e9f3a7": {
+      "state": "ABSENT",
+      "error": ""
+    },
+    "container:cc40d1f024e967a63eead896eda7b5f894521653887321eab4e24dca718aaa40": {
+      "state": "ABSENT",
+      "error": ""
+    },
+    "network:m014-focus-b6e82575bd3e": {
+      "state": "ABSENT",
+      "error": ""
+    },
+    "network:f529f979703d05fc86cfccc02e971fe57503fdbb5d9ad453da5acc3083414efc": {
+      "state": "ABSENT",
+      "error": ""
+    },
+    "image:offline.invalid/astracode/observability-load:fixture": {
+      "state": "PRESENT",
+      "expected": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+      "actual": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de"
+    },
+    "image:offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601": {
+      "state": "PRESENT",
+      "expected": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "actual": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b"
+    },
+    "image:sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b": {
+      "state": "PRESENT",
+      "expected": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "actual": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b"
+    }
+  },
+  "commands": [
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-b6e82575bd3e-source"
+      ],
+      "started_utc": "2026-12-07T13:28:17.056670+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: m014-focus-b6e82575bd3e-source\n",
+      "finished_utc": "2026-12-07T13:28:17.065736+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-b6e82575bd3e-prometheus"
+      ],
+      "started_utc": "2026-12-07T13:28:17.065969+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: m014-focus-b6e82575bd3e-prometheus\n",
+      "finished_utc": "2026-12-07T13:28:17.074887+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "86e55e3e7da08f5ffec3b7aaf6c24c9e2114e2a27ee1286b7a7b4cf0c9e9f3a7"
+      ],
+      "started_utc": "2026-12-07T13:28:17.075128+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: 86e55e3e7da08f5ffec3b7aaf6c24c9e2114e2a27ee1286b7a7b4cf0c9e9f3a7\n",
+      "finished_utc": "2026-12-07T13:28:17.084240+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "cc40d1f024e967a63eead896eda7b5f894521653887321eab4e24dca718aaa40"
+      ],
+      "started_utc": "2026-12-07T13:28:17.084385+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: cc40d1f024e967a63eead896eda7b5f894521653887321eab4e24dca718aaa40\n",
+      "finished_utc": "2026-12-07T13:28:17.092438+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "ps",
+        "-a",
+        "--filter",
+        "label=astracode.fixture.owner=b6e82575bd3e",
+        "--format",
+        "{{.ID}}"
+      ],
+      "started_utc": "2026-12-07T13:28:17.092596+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": "",
+      "finished_utc": "2026-12-07T13:28:17.100843+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "inspect",
+        "m014-focus-b6e82575bd3e"
+      ],
+      "started_utc": "2026-12-07T13:28:17.100862+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: network m014-focus-b6e82575bd3e not found\n",
+      "finished_utc": "2026-12-07T13:28:17.110838+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "inspect",
+        "f529f979703d05fc86cfccc02e971fe57503fdbb5d9ad453da5acc3083414efc"
+      ],
+      "started_utc": "2026-12-07T13:28:17.111175+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: network f529f979703d05fc86cfccc02e971fe57503fdbb5d9ad453da5acc3083414efc not found\n",
+      "finished_utc": "2026-12-07T13:28:17.124609+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "ls",
+        "--filter",
+        "label=astracode.fixture.owner=b6e82575bd3e",
+        "--format",
+        "{{.ID}}"
+      ],
+      "started_utc": "2026-12-07T13:28:17.125094+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": "",
+      "finished_utc": "2026-12-07T13:28:17.139110+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "volume",
+        "ls",
+        "--filter",
+        "label=astracode.fixture.owner=b6e82575bd3e",
+        "--format",
+        "{{.Name}}"
+      ],
+      "started_utc": "2026-12-07T13:28:17.139144+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": "",
+      "finished_utc": "2026-12-07T13:28:17.149416+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "started_utc": "2026-12-07T13:28:17.149457+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\",\n        \"RepoTags\": [\n            \"offline.invalid/astracode/observability-load:fixture\"\n        ],\n        \"RepoDigests\": [\n            \"offline.invalid/astracode/observability-load@sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-12-06T17:25:38.813476283+07:00\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Entrypoint\": [\n                \"/fixture\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"amd64\",\n        \"Os\": \"linux\",\n        \"Size\": 7631748,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:e05a643313834a5d818c7db880a74c985722ec1b9828d098c67af0de1701eaa1\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-12-06T15:57:49.437145129Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\",\n            \"size\": 855,\n            \"annotations\": {\n                \"io.containerd.image.name\": \"offline.invalid/astracode/observability-load:fixture\",\n                \"org.opencontainers.image.ref.name\": \"fixture\"\n            }\n        }\n    }\n]\n",
+      "stderr": "",
+      "finished_utc": "2026-12-07T13:28:17.168058+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601"
+      ],
+      "started_utc": "2026-12-07T13:28:17.168200+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n        \"RepoTags\": [\n            \"offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601\"\n        ],\n        \"RepoDigests\": [\n            \"offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-12-06T20:00:19.182774907+07:00\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Entrypoint\": [\n                \"/fixture\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"amd64\",\n        \"Os\": \"linux\",\n        \"Size\": 7685894,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:2d5fcd757d8cb0df78af4d665a7bcbb4cd8d0563d49fdb31cf865ddb6582a45f\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-12-06T15:57:49.395876873Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n            \"size\": 855\n        },\n        \"Identity\": {\n            \"Build\": [\n                {\n                    \"Ref\": \"6biuttzu2rmjirdwecgycyv1w\",\n                    \"CreatedAt\": \"2026-12-06T21:49:36.105331637+07:00\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": "",
+      "finished_utc": "2026-12-07T13:28:17.187861+00:00"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b"
+      ],
+      "started_utc": "2026-12-07T13:28:17.187948+00:00",
+      "timeout_seconds": 3,
+      "exit_status": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n        \"RepoTags\": [\n            \"offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601\"\n        ],\n        \"RepoDigests\": [\n            \"offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-12-06T20:00:19.182774907+07:00\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Entrypoint\": [\n                \"/fixture\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"amd64\",\n        \"Os\": \"linux\",\n        \"Size\": 7685894,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:2d5fcd757d8cb0df78af4d665a7bcbb4cd8d0563d49fdb31cf865ddb6582a45f\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-12-06T15:57:49.395876873Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n            \"size\": 855,\n            \"annotations\": {\n                \"io.containerd.image.name\": \"offline.invalid/astracode/observability-load:fixture\",\n                \"org.opencontainers.image.ref.name\": \"fixture\"\n            }\n        },\n        \"Identity\": {\n            \"Build\": [\n                {\n                    \"Ref\": \"6biuttzu2rmjirdwecgycyv1w\",\n                    \"CreatedAt\": \"2026-12-06T21:49:36.105331637+07:00\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": "",
+      "finished_utc": "2026-12-07T13:28:17.211253+00:00"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+## Contracts and ownership
+Use Codex5 PR1560e0a0942 exact pending/applied/current/history DTOs. UUIDs canonical, revisions decimal strings, rating/delta JSON integers. Applied empty pools succeed. Rating state is independent of server finalized. A separate result section fetches ratings and, only for a nonempty applied pool, joins entries to matching-revision public standings by user UUID in public row order; PR147 controller/source stays untouched. Refresh is explicit; no inferred finality or frontend calculation.
+
+Personal/profile reads use existing Auth-bound credential source/coordinator when signed in, Guest requests when signed out, and never fallback from a denied personal request. Retire account/route responses and remove hidden/unavailable data; query/page and current-user scope gate results. Own /profile uses verified Me.id. Canonical-ID page is linked from rating rows; /u/{username} waits Codex9's actual canonical identity contract (issue129), never guessed from a username or legacy rating field.
+
+## Design
+Installed ui-ux-pro-max generation plus Next.js/UX table/focus searches applied. Reuse existing AppShell/Profile panel, buttons/ErrorState/EmptyState/Skeleton, violet theme and native semantic tables with captions, exact ID wrapping, scoped horizontal scroll and44px navigation controls. No graph/extra chart dependency. Staff increment owns the single shared master guidance; this change adds only a page override referencing that guide. Capture actual local Next render at1440/1024/768/390px with fixture responses clearly separate from runtime acceptance.
+
+## Verification
+Focused tests cover independent pending/finality, applied empty pool, canonical joins/public order, signed/zero deltas, exact revisions, pagination, hidden/unavailable and account/route retirement. Run baseline quick/full and existing typecheck/lint/format/build; publish separate develop PR/exact review and issue129 handoff. Backend/native/schema/visibility/participation remain existing owners.

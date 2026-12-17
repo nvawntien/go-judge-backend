@@ -1,0 +1,4 @@
+{
+  "status": "BLOCKED",
+  "error": "RuntimeError: Native fixture timed out: intended immutable Alloy configuration revision ()"
+}

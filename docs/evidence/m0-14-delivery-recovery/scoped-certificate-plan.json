@@ -1,0 +1,61 @@
+{
+  "status": "PREPARED; fresh operational authority and UTC expiry required; no issuance or host execution",
+  "targets": [
+    {
+      "role": "app",
+      "path": "/etc/astracode/rollout.kubeconfig",
+      "identity_cn": "astra-poller",
+      "old_certificate_sha256": "15fe8aca97e2e02254dbd40e883a50bf887b1860d76a99e3a80259084a4d2b63",
+      "mode": "0o640",
+      "uid": 0,
+      "gid": 988
+    },
+    {
+      "role": "app",
+      "path": "/etc/astracode/node-observer.kubeconfig",
+      "identity_cn": "astra-node-app",
+      "old_certificate_sha256": "ca975c85343578af9185605ed41e25ea95a228fa02c41f29288b87b315dbc008",
+      "mode": "0o600",
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "role": "app",
+      "path": "/etc/astracode/secret-loader.kubeconfig",
+      "identity_cn": "astra-secret-loader",
+      "old_certificate_sha256": "a76ee37e6cb5d006b598ec5b4b25a38b2ed5624feffd0cd939a8e5eb0aa9b471",
+      "mode": "0o640",
+      "uid": 0,
+      "gid": 987
+    },
+    {
+      "role": "app",
+      "path": "/etc/astracode/activation.kubeconfig",
+      "identity_cn": "astra-activation",
+      "old_certificate_sha256": "821337ab6d6d6e03cc1a28b21ef44bd1b3046e161c051a75eae7aa07de7b82d5",
+      "mode": "0o640",
+      "uid": 0,
+      "gid": 986
+    },
+    {
+      "role": "judge",
+      "path": "/etc/astracode/node-observer.kubeconfig",
+      "identity_cn": "astra-node-judge",
+      "old_certificate_sha256": "a250cd95873c1ca33e2a19d945a1d60c5878f7bb8f917d93e1f773c24d373525",
+      "mode": "0o600",
+      "uid": 0,
+      "gid": 0
+    }
+  ],
+  "window": null,
+  "certificate_not_after_max": null,
+  "method": "Same existing Kubernetes CSR signer on App; reuse each exact private key only on its owning host. Preserve the entire original X.509 subject, CN and all organizations/groups, client-auth usage, issuer/CA, endpoint/context and kubeconfig ownership/mode. Verify CSR key/subject against original, issued chain/EKU/actual expiry before installation, then all scoped positive and negative API checks. No CA/private key transport.",
+  "ordering": "Maintain named poller GET on the two release-rollout Roles under explicit authority before asserting node-observation positives. Freeze RBAC before certificate renewal; certificate issuance changes no Role or binding. Keep clients valid through authoritative drain, then restore originals and remove only owned uniquely named CSRs.",
+  "excluded": [
+    "new identities or privileges",
+    "new RoleBindings or IAM",
+    "administrative credentials in scoped clients",
+    "expired/stale observation acceptance",
+    "automatic retries or extra startup"
+  ]
+}

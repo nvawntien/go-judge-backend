@@ -1,0 +1,30 @@
+{
+  "index": 25,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "tag",
+    "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+    "offline.invalid/astracode/observability-load:fixture"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "tag",
+    "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+    "offline.invalid/astracode/observability-load:fixture"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T13:00:20.763887+00:00",
+  "started_monotonic": 33785.347248687,
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "",
+  "finished_utc": "2026-12-06T13:00:20.835525+00:00",
+  "finished_monotonic": 33785.418909379,
+  "original_record_sha256": "ea8f164f149ee00f87fc27411f88c11a645decd3cbde999b8d49dbd2cf5109ec"
+}

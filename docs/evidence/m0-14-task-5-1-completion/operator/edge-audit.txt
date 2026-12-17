@@ -1,0 +1,3 @@
+{"accepted": false, "certificate_matches": false, "certificate_parsed": false, "host": "grafana.testing.invalid", "method": "GET", "peer": "10.42.0.14", "peer_matches": true, "proto": "https", "scope": true, "uri_present": true}
+{"accepted": false, "certificate_matches": false, "certificate_parsed": false, "host": "grafana.testing.invalid", "method": "GET", "peer": "10.42.0.14", "peer_matches": true, "proto": "https", "scope": true, "uri_present": true}
+{"accepted": false, "certificate_matches": false, "certificate_parsed": false, "host": "grafana.testing.invalid", "method": "GET", "peer": "10.42.0.14", "peer_matches": true, "proto": "https", "scope": true, "uri_present": true}

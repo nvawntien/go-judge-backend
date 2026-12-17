@@ -1,0 +1,118 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "apps/v1",
+            "kind": "ReplicaSet",
+            "metadata": {
+                "annotations": {
+                    "deployment.kubernetes.io/desired-replicas": "1",
+                    "deployment.kubernetes.io/max-replicas": "1",
+                    "deployment.kubernetes.io/revision": "1"
+                },
+                "creationTimestamp": "2026-12-05T12:33:41Z",
+                "generation": 2,
+                "labels": {
+                    "app": "ordinary",
+                    "pod-template-hash": "c6989768d"
+                },
+                "name": "ordinary-c6989768d",
+                "namespace": "m014-reconcile",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "Deployment",
+                        "name": "ordinary",
+                        "uid": "397c3048-b03a-48cf-87f2-53832e4e2e4b"
+                    }
+                ],
+                "resourceVersion": "432",
+                "uid": "8863e788-0ca9-4dc7-b567-2723f7dc0227"
+            },
+            "spec": {
+                "replicas": 0,
+                "selector": {
+                    "matchLabels": {
+                        "app": "ordinary",
+                        "pod-template-hash": "c6989768d"
+                    }
+                },
+                "template": {
+                    "metadata": {
+                        "labels": {
+                            "app": "ordinary",
+                            "pod-template-hash": "c6989768d"
+                        }
+                    },
+                    "spec": {
+                        "automountServiceAccountToken": false,
+                        "containers": [
+                            {
+                                "command": [
+                                    "sh",
+                                    "-ec",
+                                    "trap \"exit 0\" TERM INT; echo \"$PHASE\" \u003e /tmp/ready; while :; do sleep 1 \u0026 wait \"$!\"; done"
+                                ],
+                                "env": [
+                                    {
+                                        "name": "PHASE",
+                                        "value": "first"
+                                    }
+                                ],
+                                "image": "docker.io/library/busybox@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec",
+                                "imagePullPolicy": "IfNotPresent",
+                                "name": "probe",
+                                "readinessProbe": {
+                                    "exec": {
+                                        "command": [
+                                            "test",
+                                            "-s",
+                                            "/tmp/ready"
+                                        ]
+                                    },
+                                    "failureThreshold": 3,
+                                    "periodSeconds": 1,
+                                    "successThreshold": 1,
+                                    "timeoutSeconds": 1
+                                },
+                                "resources": {
+                                    "limits": {
+                                        "cpu": "100m",
+                                        "memory": "32Mi"
+                                    },
+                                    "requests": {
+                                        "cpu": "10m",
+                                        "memory": "8Mi"
+                                    }
+                                },
+                                "terminationMessagePath": "/dev/termination-log",
+                                "terminationMessagePolicy": "File"
+                            }
+                        ],
+                        "dnsPolicy": "ClusterFirst",
+                        "nodeSelector": {
+                            "astracode.io/node-role": "app"
+                        },
+                        "restartPolicy": "Always",
+                        "schedulerName": "default-scheduler",
+                        "securityContext": {},
+                        "serviceAccount": "default",
+                        "serviceAccountName": "default",
+                        "terminationGracePeriodSeconds": 5
+                    }
+                }
+            },
+            "status": {
+                "observedGeneration": 2,
+                "replicas": 0,
+                "terminatingReplicas": 1
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

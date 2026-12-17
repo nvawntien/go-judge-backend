@@ -1,0 +1,126 @@
+[
+  {
+    "component": "prometheus",
+    "container_id": "c774a7a8f4f02e0ab5e14391ca9e56f7101f2582e83f0b9e0aa3c8d066237fa8",
+    "pod_uid": "93940dc4-1a47-4bcc-8d70-0d68dd1150b7",
+    "attempt": 0,
+    "guard_stop_utc": "2026-12-08T13:21:15.863396429Z",
+    "last_renewal": {
+      "kind": "permit-renewed",
+      "utc": 1796736071.1315851,
+      "workload": "prometheus",
+      "container": "c774a7a8f4f02e0ab5e14391ca9e56f7101f2582e83f0b9e0aa3c8d066237fa8",
+      "pod_uid": "93940dc4-1a47-4bcc-8d70-0d68dd1150b7",
+      "pid": 6768,
+      "pid_namespace": "pid:[4026533718]",
+      "attestation_expires": 1796736075.6092129
+    },
+    "late_replacements": [
+      {
+        "previous": {
+          "kind": "permit-renewed",
+          "utc": 1796736044.1888573,
+          "workload": "prometheus",
+          "container": "c774a7a8f4f02e0ab5e14391ca9e56f7101f2582e83f0b9e0aa3c8d066237fa8",
+          "pod_uid": "93940dc4-1a47-4bcc-8d70-0d68dd1150b7",
+          "pid": 6768,
+          "pid_namespace": "pid:[4026533718]",
+          "attestation_expires": 1796736048.943607
+        },
+        "next": {
+          "kind": "permit-renewed",
+          "utc": 1796736048.947567,
+          "workload": "prometheus",
+          "container": "c774a7a8f4f02e0ab5e14391ca9e56f7101f2582e83f0b9e0aa3c8d066237fa8",
+          "pod_uid": "93940dc4-1a47-4bcc-8d70-0d68dd1150b7",
+          "pid": 6768,
+          "pid_namespace": "pid:[4026533718]",
+          "attestation_expires": 1796736053.27656
+        },
+        "lapse_seconds": 0.0039598941802978516
+      }
+    ],
+    "stop_after_last_attestation_expiry_seconds": 0.2541830539703369
+  },
+  {
+    "component": "alloy",
+    "container_id": "9e9d935f553ed82faa4252066ae335252eaeab53ad15ad769b1ff7d1e6db4620",
+    "pod_uid": "890bdb69-b7ec-4428-b4fc-6038c033d9d8",
+    "attempt": 0,
+    "guard_stop_utc": "2026-12-08T13:21:13.124269123Z",
+    "last_renewal": {
+      "kind": "permit-renewed",
+      "utc": 1796736073.0988915,
+      "workload": "alloy",
+      "container": "9e9d935f553ed82faa4252066ae335252eaeab53ad15ad769b1ff7d1e6db4620",
+      "pod_uid": "890bdb69-b7ec-4428-b4fc-6038c033d9d8",
+      "pid": 8084,
+      "pid_namespace": "pid:[4026533907]",
+      "attestation_expires": 1796736077.3978102
+    },
+    "late_replacements": [
+      {
+        "previous": {
+          "kind": "permit-renewed",
+          "utc": 1796736068.2416854,
+          "workload": "alloy",
+          "container": "9e9d935f553ed82faa4252066ae335252eaeab53ad15ad769b1ff7d1e6db4620",
+          "pod_uid": "890bdb69-b7ec-4428-b4fc-6038c033d9d8",
+          "pid": 8084,
+          "pid_namespace": "pid:[4026533907]",
+          "attestation_expires": 1796736072.9969838
+        },
+        "next": {
+          "kind": "permit-renewed",
+          "utc": 1796736073.0988915,
+          "workload": "alloy",
+          "container": "9e9d935f553ed82faa4252066ae335252eaeab53ad15ad769b1ff7d1e6db4620",
+          "pod_uid": "890bdb69-b7ec-4428-b4fc-6038c033d9d8",
+          "pid": 8084,
+          "pid_namespace": "pid:[4026533907]",
+          "attestation_expires": 1796736077.3978102
+        },
+        "lapse_seconds": 0.10190773010253906
+      }
+    ],
+    "stop_after_last_attestation_expiry_seconds": -4.273541212081909
+  },
+  {
+    "component": "victorialogs",
+    "container_id": "df218ba4a3f0f5021552ea43ac3f5f9fa500712a744b56153e2b6ea38bb588e3",
+    "pod_uid": "b148b77c-1ec5-42b0-a5bf-34df61d78768",
+    "attempt": 0,
+    "guard_stop_utc": "2026-12-08T13:21:13.920105384Z",
+    "last_renewal": {
+      "kind": "permit-renewed",
+      "utc": 1796736069.1395319,
+      "workload": "victorialogs",
+      "container": "df218ba4a3f0f5021552ea43ac3f5f9fa500712a744b56153e2b6ea38bb588e3",
+      "pod_uid": "b148b77c-1ec5-42b0-a5bf-34df61d78768",
+      "pid": 8057,
+      "pid_namespace": "pid:[4026533904]",
+      "attestation_expires": 1796736073.6782806
+    },
+    "late_replacements": [],
+    "stop_after_last_attestation_expiry_seconds": 0.24182438850402832
+  },
+  {
+    "component": "grafana",
+    "container_id": "7bbdf5165c8113f5ea5c6aa98633bed91e987189a5e548b6346a485ff759da1e",
+    "pod_uid": "12fd1064-89d1-4b47-8c1e-c1669c6cfd88",
+    "attempt": 0,
+    "guard_stop_utc": "2026-12-08T13:21:14.800500744Z",
+    "last_renewal": {
+      "kind": "permit-renewed",
+      "utc": 1796736069.9258604,
+      "workload": "grafana",
+      "container": "7bbdf5165c8113f5ea5c6aa98633bed91e987189a5e548b6346a485ff759da1e",
+      "pod_uid": "12fd1064-89d1-4b47-8c1e-c1669c6cfd88",
+      "pid": 8001,
+      "pid_namespace": "pid:[4026533901]",
+      "attestation_expires": 1796736074.6525018
+    },
+    "late_replacements": [],
+    "stop_after_last_attestation_expiry_seconds": 0.14799809455871582
+  }
+]

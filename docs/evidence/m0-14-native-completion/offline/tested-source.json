@@ -1,0 +1,24 @@
+{
+  "status": "PASS_FOCUSED_NATIVE_PREREQUISITES",
+  "utc": "2026-12-07T13:52:08.758581+00:00",
+  "baseline_tests": 119,
+  "focused_tests": 18,
+  "complete_fixture_tests": 132,
+  "actual_ci_composition_tests": 79,
+  "strict_openspec_items": 14,
+  "files": {
+    ".github/workflows/ci.yml": "408363c920a90afa66f525616d5d4534d5b6d58b6b8bc20b66197b625b16c36e",
+    "tools/observability/native_preflight.py": "3799aaf0bc0f5b5e04afb88240c2bd9be486e397d72fc14345f225eeb369c12c",
+    "tools/observability/native-acceptance.py": "6d4f29ded61301b6609368a7719e1d29d6f731ba86b151329cea39e8ea25862d",
+    "tools/observability/native-stack.py": "6682c0b49c3398cef1c5d5f63ff988781567c64a1484f2fd9d0135018175f76d",
+    "tools/observability/native_retained.py": "1e514a673d8c12595616baf2c010df80dc5fe5b748282f1d508e01881d644aa3",
+    "tools/observability/test_native_reuse.py": "80c1148f564bab32392c69dfe1f3ded1488ff3ec5efe850a7352190e7ddfac8b",
+    "tools/observability/test_native_retained.py": "f1aec126d97eaf04f4330e4a175cc46df2247799943461c95de107c895e07249",
+    "tools/observability/test_native_runner.py": "793bb9601fe9941ec2e58cab19a8eee61ba71222d8c6cf00b3877b00847811b7",
+    "tools/observability/phase-c-bindings.json": "5391cc2960e92a052e96f64f70664de4ca1482c9a63c260dfd454ee730989770",
+    "tools/observability/README.md": "70b7f1d29d7178cf4102a0fa085d3b83e46d03f9df241260054db3054e400700"
+  },
+  "native_execution": false,
+  "remaining_host_prerequisite": "Existing stock loop kernel module not loaded; owner-confirmed exclusive campaign window and permission to load it required before native start",
+  "accepted_executable_inputs_unchanged": 93
+}

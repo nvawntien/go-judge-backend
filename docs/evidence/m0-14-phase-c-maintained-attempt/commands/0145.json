@@ -1,0 +1,33 @@
+{
+  "index": 145,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "tag",
+    "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+    "offline.invalid/astracode/observability-load:fixture"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "tag",
+    "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+    "offline.invalid/astracode/observability-load:fixture"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:50:10.079023+00:00",
+  "started_monotonic": 40374.662390671,
+  "phase": null,
+  "enclosing_deadline_monotonic": 40937.86937843,
+  "exit_status": 1,
+  "stdout": "",
+  "stderr": "Error response from daemon: No such image: sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\n",
+  "finished_utc": "2026-12-06T14:50:10.093686+00:00",
+  "finished_monotonic": 40374.677070664,
+  "timely": true,
+  "original_record_sha256": "7780e19e93e64fd376052ed3ddb51e743ba222f9c9d913af987fb20115be11f4"
+}

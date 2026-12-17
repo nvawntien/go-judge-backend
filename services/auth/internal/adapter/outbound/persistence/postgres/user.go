@@ -15,26 +15,27 @@ import (
 )
 
 type UserDAO struct {
-	ID              string    `gorm:"primaryKey;type:uuid"`
-	FullName        string    `gorm:"size:255"`
-	Username        string    `gorm:"uniqueIndex;not null;size:100"`
-	Email           string    `gorm:"uniqueIndex;not null;size:255"`
-	Password        string    `gorm:"not null"`
-	Role            rbac.Role `gorm:"default:'user';size:20"`
-	Rating          int       `gorm:"default:0"`
-	IsActive        bool      `gorm:"default:false"`
-	IsSuspended     bool      `gorm:"default:false"`
-	AvatarURL       *string   `gorm:"size:500"`
-	AvatarObjectKey *string   `gorm:"column:avatar_object_key;type:text"`
-	Bio             *string   `gorm:"size:500"`
-	Country         *string   `gorm:"size:100"`
-	School          *string   `gorm:"size:255"`
-	Company         *string   `gorm:"size:255"`
-	GithubURL       *string   `gorm:"size:500"`
-	WebsiteURL      *string   `gorm:"size:500"`
-	LinkedinURL     *string   `gorm:"size:500"`
-	CreatedAt       time.Time `gorm:"autoCreateTime"`
-	UpdatedAt       time.Time `gorm:"autoUpdateTime"`
+	ID              string     `gorm:"primaryKey;type:uuid"`
+	FullName        string     `gorm:"size:255"`
+	Username        string     `gorm:"uniqueIndex;not null;size:100"`
+	Email           string     `gorm:"uniqueIndex;not null;size:255"`
+	Password        string     `gorm:"not null"`
+	Role            rbac.Role  `gorm:"default:'user';size:20"`
+	Rating          int        `gorm:"default:0"`
+	IsActive        bool       `gorm:"default:false"`
+	IsSuspended     bool       `gorm:"default:false"`
+	PremiumUntil    *time.Time `gorm:"column:premium_until"`
+	AvatarURL       *string    `gorm:"size:500"`
+	AvatarObjectKey *string    `gorm:"column:avatar_object_key;type:text"`
+	Bio             *string    `gorm:"size:500"`
+	Country         *string    `gorm:"size:100"`
+	School          *string    `gorm:"size:255"`
+	Company         *string    `gorm:"size:255"`
+	GithubURL       *string    `gorm:"size:500"`
+	WebsiteURL      *string    `gorm:"size:500"`
+	LinkedinURL     *string    `gorm:"size:500"`
+	CreatedAt       time.Time  `gorm:"autoCreateTime"`
+	UpdatedAt       time.Time  `gorm:"autoUpdateTime"`
 }
 
 func (UserDAO) TableName() string {
@@ -46,13 +47,11 @@ type userRepository struct {
 }
 
 func NewUserRepository(db *gorm.DB) outbound.UserRepository {
-	db.AutoMigrate(&UserDAO{})
 	return newUserRepository(db)
 }
 
 // NewUserRepositoryForManagedSchema constructs the normal user repository
-// without changing the database schema. Operator commands use it after the
-// deployed Auth service has already managed the schema.
+// for operator commands after they verify the existing Auth schema.
 func NewUserRepositoryForManagedSchema(db *gorm.DB) outbound.UserRepository {
 	return newUserRepository(db)
 }
@@ -149,6 +148,19 @@ func (r *userRepository) ListUsers(ctx context.Context, filter outbound.ListUser
 // Keep this separate from ListUsers: admin search intentionally includes email
 // and account-state filters that must never become public discovery behavior.
 func (r *userRepository) SearchPublicUsers(ctx context.Context, filter outbound.SearchPublicUsersFilter) (outbound.SearchPublicUsersResult, error) {
+	if len(filter.ExactUsernames) > 0 {
+		var rows []UserDAO
+		err := r.db.WithContext(ctx).Model(&UserDAO{}).Select("id", "username", "is_active", "is_suspended").
+			Where("is_active AND NOT is_suspended AND username IN ?", filter.ExactUsernames).Limit(filter.Limit).Find(&rows).Error
+		if err != nil {
+			return outbound.SearchPublicUsersResult{}, err
+		}
+		results := outbound.SearchPublicUsersResult{Total: int64(len(rows))}
+		for i := range rows {
+			results.Items = append(results.Items, toUserEntity(&rows[i]))
+		}
+		return results, nil
+	}
 	pattern := "%" + escapeLikePattern(strings.TrimSpace(filter.Query)) + "%"
 	query := r.db.WithContext(ctx).Model(&UserDAO{}).
 		Where("is_active = ? AND is_suspended = ?", true, false).
@@ -292,6 +304,7 @@ func toUserDAO(user *entity.User) *UserDAO {
 		Rating:          user.Rating,
 		IsActive:        user.IsActive,
 		IsSuspended:     user.IsSuspended,
+		PremiumUntil:    user.PremiumUntil,
 		AvatarURL:       user.AvatarURL,
 		AvatarObjectKey: user.AvatarObjectKey,
 		Bio:             user.Bio,
@@ -318,6 +331,7 @@ func toUserEntity(dao *UserDAO) *entity.User {
 		Rating:          dao.Rating,
 		IsActive:        dao.IsActive,
 		IsSuspended:     dao.IsSuspended,
+		PremiumUntil:    dao.PremiumUntil,
 		AvatarURL:       dao.AvatarURL,
 		AvatarObjectKey: dao.AvatarObjectKey,
 		Bio:             dao.Bio,

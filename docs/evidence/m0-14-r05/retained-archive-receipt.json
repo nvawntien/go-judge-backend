@@ -1,0 +1,56 @@
+{
+  "archive_sha256": "65a6e03d311e084aaf1a5a4a6b01a352112120bdc2fcfc485db40947cc4f9054",
+  "root_digest": "sha256:f185eb4d09529ca8ead19298784d86b747cb7dc9ce69716c2364ebbeaf51b522",
+  "selected_manifest_digest": "sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+  "config_digest": "sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+  "layer_digests": [
+    "sha256:034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4"
+  ],
+  "attestation_digests": [
+    "sha256:3c667da516881aaed5df4b3b620ec47e81e922728f81ec2cab49f81fa799e205"
+  ],
+  "embedded_executable_sha256": "ee60ad10094fe4ffeaab83e52b570d0fca603f31f5b80e0a5c9fb1da3b2e5e2a",
+  "platform": {
+    "os": "linux",
+    "architecture": "amd64"
+  },
+  "verified_blobs": [
+    {
+      "digest": "sha256:034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4",
+      "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "bytes": 7683935
+    },
+    {
+      "digest": "sha256:3c667da516881aaed5df4b3b620ec47e81e922728f81ec2cab49f81fa799e205",
+      "media_type": "application/vnd.oci.image.manifest.v1+json",
+      "bytes": 836
+    },
+    {
+      "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "media_type": "application/vnd.oci.empty.v1+json",
+      "bytes": 2
+    },
+    {
+      "digest": "sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+      "media_type": "application/vnd.oci.image.config.v1+json",
+      "bytes": 624
+    },
+    {
+      "digest": "sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+      "media_type": "application/vnd.oci.image.manifest.v1+json",
+      "bytes": 480
+    },
+    {
+      "digest": "sha256:d4aa8e19321a38bcb742ae360e92acd6c02fb00e1226391d64c18d5bc1311cc2",
+      "media_type": "application/vnd.in-toto+json",
+      "bytes": 1102
+    },
+    {
+      "digest": "sha256:f185eb4d09529ca8ead19298784d86b747cb7dc9ce69716c2364ebbeaf51b522",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "bytes": 855
+    }
+  ],
+  "docker_image_identity": null,
+  "docker_identity_status": "NOT LOADED; separately authorized runtime required"
+}

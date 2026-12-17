@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useTheme } from '@/components/ThemeProvider';
 import { Icon, Logo, Spinner, Wordmark } from '@/components/ui';
-import { ApiError, NetworkError, authApi } from '@/lib/api';
+import { ApiError, NetworkError, SessionCoordinationError, authApi } from '@/lib/api';
 
 function ResetPasswordView() {
   const searchParams = useSearchParams();
@@ -39,7 +39,7 @@ function ResetPasswordView() {
       setConfirm('');
     } catch (cause) {
       if (cause instanceof NetworkError) setError('AstraCode is temporarily unreachable. Check your connection and try again.');
-      else if (cause instanceof ApiError) setError(cause.message || 'This reset link is invalid or has expired.');
+      else if (cause instanceof ApiError || cause instanceof SessionCoordinationError) setError(cause.message || 'This reset link is invalid or has expired.');
       else setError('Could not reset your password. Try again.');
     } finally {
       setBusy(false);

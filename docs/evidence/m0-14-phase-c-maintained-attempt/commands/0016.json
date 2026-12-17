@@ -1,0 +1,31 @@
+{
+  "index": 16,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "inspect",
+    "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "inspect",
+    "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:49:37.045134+00:00",
+  "started_monotonic": 40341.628499993,
+  "phase": "fresh-static-image-archive",
+  "enclosing_deadline_monotonic": 40459.370153303,
+  "exit_status": 0,
+  "stdout": "[\n    {\n        \"Id\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n        \"RepoTags\": [\n            \"offline.invalid/astracode/observability-load:fixture\"\n        ],\n        \"RepoDigests\": [\n            \"offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-12-06T20:00:19.182774907+07:00\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Entrypoint\": [\n                \"/fixture\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"amd64\",\n        \"Os\": \"linux\",\n        \"Size\": 7685894,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:2d5fcd757d8cb0df78af4d665a7bcbb4cd8d0563d49fdb31cf865ddb6582a45f\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-12-06T14:49:37.004271594Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n            \"size\": 855\n        },\n        \"Identity\": {\n            \"Build\": [\n                {\n                    \"Ref\": \"6biuttzu2rmjirdwecgycyv1w\",\n                    \"CreatedAt\": \"2026-12-06T21:49:36.105331637+07:00\"\n                }\n            ]\n        }\n    }\n]\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:37.092235+00:00",
+  "finished_monotonic": 40341.675625068,
+  "timely": true,
+  "original_record_sha256": "0f99781b8b65c5a8808d40718c6cbe2c9a5757d90e6c05f3aac71ac0ed96d195"
+}

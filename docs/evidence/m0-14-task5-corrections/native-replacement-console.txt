@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-acceptance.py", line 65, in <module>
+    stage('operator-denials','native-operator-denials.py','--public',public,'--audit',audit)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-acceptance.py", line 22, in stage
+    if code:raise RuntimeError('Native phase '+name+' failed: '+str(code))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Native phase operator-denials failed: 2

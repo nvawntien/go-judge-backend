@@ -12,9 +12,17 @@ service PublicUserService {
 
 message ResolvePublicUserRequest {
   string username = 1;
+  // Mutually exclusive with username. At most 20 distinct public handles.
+  repeated string usernames = 2;
 }
 
 message ResolvePublicUserResponse {
+  string user_id = 1;
+  string username = 2;
+  repeated VisibleIdentity visible = 3;
+}
+
+message VisibleIdentity {
   string user_id = 1;
   string username = 2;
 }

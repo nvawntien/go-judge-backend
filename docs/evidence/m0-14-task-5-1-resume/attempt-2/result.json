@@ -1,0 +1,27 @@
+{
+  "scope": "disposable local native control-plane diagnostic; no monitoring acceptance",
+  "started": "2026-12-05T11:27:49.934580+00:00",
+  "checks": {
+    "distinct_private_node_namespaces_and_cgroup_roots": "PASS",
+    "api_and_both_nodes_ready": "PASS",
+    "ordinary_initial_rollout": "PASS",
+    "ordinary_updated_rollout_and_actual_loaded_configuration": "PASS"
+  },
+  "attempts": 1,
+  "initial": {
+    "generation": 1,
+    "pod_uid": "b3abfcfd-829f-45e9-8588-f7e5e5924082",
+    "seconds": 9.095369834001758
+  },
+  "updated": {
+    "generation": 2,
+    "observed_generation": 2,
+    "pod_uid": "def2de97-5bd8-421e-8598-196ee13b110e",
+    "template_sha256": "38d8d57fefc4516ab29175df225963083daa86387d514196973daef8e15fbe31",
+    "loaded_value": "second",
+    "seconds": 33.9426170379993
+  },
+  "status": "BLOCKED",
+  "error": "RuntimeError: Native fixture timed out: ordinary owned Pod deletion ()",
+  "finished": "2026-12-05T11:29:27.112330+00:00"
+}

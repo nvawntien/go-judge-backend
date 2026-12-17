@@ -1,0 +1,19 @@
+{"event": "lock-acquired", "utc": "2026-12-06T14:49:34.287495+00:00", "monotonic": 40338.87087166, "maximum_seconds": 600}
+{"event": "phase-start", "utc": "2026-12-06T14:49:34.288847+00:00", "monotonic": 40338.87222714, "name": "pre-execution-prerequisites", "budget_seconds": 15}
+{"event": "phase-start", "utc": "2026-12-06T14:49:34.786806+00:00", "monotonic": 40339.370210533, "name": "fresh-static-image-archive", "budget_seconds": 120}
+{"event": "artifact-verified", "utc": "2026-12-06T14:49:37.104808+00:00", "monotonic": 40341.688200631, "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b"}
+{"event": "phase-start", "utc": "2026-12-06T14:49:37.106480+00:00", "monotonic": 40341.689865366, "name": "archived-mode-auth-service", "budget_seconds": 35}
+{"event": "archived-mode-pass", "utc": "2026-12-06T14:49:42.899532+00:00", "monotonic": 40347.482922517, "mode": "auth-service"}
+{"event": "phase-start", "utc": "2026-12-06T14:49:42.900907+00:00", "monotonic": 40347.484287849, "name": "archived-mode-problem-service", "budget_seconds": 35}
+{"event": "archived-mode-pass", "utc": "2026-12-06T14:49:48.168996+00:00", "monotonic": 40352.752380758, "mode": "problem-service"}
+{"event": "phase-start", "utc": "2026-12-06T14:49:48.170441+00:00", "monotonic": 40352.753817882, "name": "archived-mode-submission-service", "budget_seconds": 35}
+{"event": "archived-mode-pass", "utc": "2026-12-06T14:49:54.565837+00:00", "monotonic": 40359.149231854, "mode": "submission-service"}
+{"event": "phase-start", "utc": "2026-12-06T14:49:54.567439+00:00", "monotonic": 40359.15082782, "name": "archived-mode-judge-worker", "budget_seconds": 35}
+{"event": "archived-mode-pass", "utc": "2026-12-06T14:50:00.765854+00:00", "monotonic": 40365.349251705, "mode": "judge-worker"}
+{"event": "phase-start", "utc": "2026-12-06T14:50:00.767880+00:00", "monotonic": 40365.351271804, "name": "archived-mode-envoy", "budget_seconds": 35}
+{"event": "archived-mode-pass", "utc": "2026-12-06T14:50:06.429708+00:00", "monotonic": 40371.013101137, "mode": "envoy"}
+{"event": "phase-start", "utc": "2026-12-06T14:50:06.431199+00:00", "monotonic": 40371.014580841, "name": "isolated-pair-readiness", "budget_seconds": 30}
+{"event": "isolated-pair-ready", "utc": "2026-12-06T14:50:08.872619+00:00", "monotonic": 40373.456023503, "private_api": "http://172.26.0.3:9090"}
+{"event": "phase-start", "utc": "2026-12-06T14:50:08.874200+00:00", "monotonic": 40373.457582659, "name": "real-prometheus-baseline", "budget_seconds": 70}
+{"event": "mandatory-failure", "utc": "2026-12-06T14:50:08.890207+00:00", "monotonic": 40373.47360485, "error_type": "AssertionError", "message": "Exact single original Auth target required"}
+{"event": "cleanup-start", "utc": "2026-12-06T14:50:08.891889+00:00", "monotonic": 40373.475275026}

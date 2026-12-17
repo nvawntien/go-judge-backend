@@ -1,0 +1,214 @@
+{
+  "kubeletconfig": {
+    "enableServer": true,
+    "staticPodPath": "/var/lib/rancher/k3s/agent/pod-manifests",
+    "podLogsDir": "/var/log/pods",
+    "syncFrequency": "1m0s",
+    "fileCheckFrequency": "20s",
+    "httpCheckFrequency": "20s",
+    "address": "0.0.0.0",
+    "port": 10250,
+    "tlsCertFile": "/var/lib/rancher/k3s/agent/serving-kubelet.crt",
+    "tlsPrivateKeyFile": "/var/lib/rancher/k3s/agent/serving-kubelet.key",
+    "authentication": {
+      "x509": {
+        "clientCAFile": "/var/lib/rancher/k3s/agent/client-ca.crt"
+      },
+      "webhook": {
+        "enabled": true,
+        "cacheTTL": "2m0s"
+      },
+      "anonymous": {
+        "enabled": false
+      }
+    },
+    "authorization": {
+      "mode": "Webhook",
+      "webhook": {
+        "cacheAuthorizedTTL": "5m0s",
+        "cacheUnauthorizedTTL": "30s"
+      }
+    },
+    "registryPullQPS": 5,
+    "registryBurst": 10,
+    "imagePullCredentialsVerificationPolicy": "NeverVerifyPreloadedImages",
+    "eventRecordQPS": 50,
+    "eventBurst": 100,
+    "enableDebuggingHandlers": true,
+    "healthzPort": 10248,
+    "healthzBindAddress": "127.0.0.1",
+    "oomScoreAdj": -999,
+    "clusterDomain": "cluster.local",
+    "clusterDNS": [
+      "10.43.0.10"
+    ],
+    "streamingConnectionIdleTimeout": "4h0m0s",
+    "nodeStatusUpdateFrequency": "10s",
+    "nodeStatusReportFrequency": "5m0s",
+    "nodeLeaseDurationSeconds": 40,
+    "imageMinimumGCAge": "2m0s",
+    "imageMaximumGCAge": "0s",
+    "imageGCHighThresholdPercent": 85,
+    "imageGCLowThresholdPercent": 80,
+    "volumeStatsAggPeriod": "1m0s",
+    "kubeletCgroups": "/k3s",
+    "cgroupsPerQOS": true,
+    "cgroupDriver": "cgroupfs",
+    "cpuManagerPolicy": "none",
+    "cpuManagerReconcilePeriod": "10s",
+    "memoryManagerPolicy": "None",
+    "topologyManagerPolicy": "none",
+    "topologyManagerScope": "container",
+    "runtimeRequestTimeout": "2m0s",
+    "hairpinMode": "promiscuous-bridge",
+    "maxPods": 110,
+    "podPidsLimit": -1,
+    "resolvConf": "/var/lib/rancher/k3s/agent/etc/resolv.conf",
+    "cpuCFSQuota": true,
+    "cpuCFSQuotaPeriod": "100ms",
+    "nodeStatusMaxImages": 50,
+    "maxOpenFiles": 1000000,
+    "contentType": "application/vnd.kubernetes.protobuf",
+    "kubeAPIQPS": 50,
+    "kubeAPIBurst": 100,
+    "serializeImagePulls": false,
+    "evictionHard": {
+      "imagefs.available": "5%",
+      "nodefs.available": "5%"
+    },
+    "evictionPressureTransitionPeriod": "5m0s",
+    "evictionMinimumReclaim": {
+      "imagefs.available": "10%",
+      "nodefs.available": "10%"
+    },
+    "mergeDefaultEvictionSettings": false,
+    "enableControllerAttachDetach": true,
+    "makeIPTablesUtilChains": true,
+    "iptablesMasqueradeBit": 14,
+    "iptablesDropBit": 15,
+    "failSwapOn": false,
+    "memorySwap": {},
+    "containerLogMaxSize": "5Mi",
+    "containerLogMaxFiles": 2,
+    "containerLogMaxWorkers": 1,
+    "containerLogMonitorInterval": "10s",
+    "configMapAndSecretChangeDetectionStrategy": "Watch",
+    "enforceNodeAllocatable": [
+      "pods"
+    ],
+    "allowedUnsafeSysctls": [
+      "net.ipv4.ip_forward",
+      "net.ipv6.conf.all.forwarding"
+    ],
+    "volumePluginDir": "/usr/libexec/kubernetes/kubelet-plugins/volume/exec/",
+    "logging": {
+      "format": "text",
+      "flushFrequency": "5s",
+      "verbosity": 0,
+      "options": {
+        "text": {
+          "infoBufferSize": "0"
+        },
+        "json": {
+          "infoBufferSize": "0"
+        }
+      }
+    },
+    "enableSystemLogHandler": true,
+    "enableSystemLogQuery": false,
+    "shutdownGracePeriod": "0s",
+    "shutdownGracePeriodCriticalPods": "0s",
+    "crashLoopBackOff": {
+      "maxContainerRestartPeriod": "5m0s"
+    },
+    "enableProfilingHandler": true,
+    "enableDebugFlagsHandler": true,
+    "seccompDefault": false,
+    "memoryThrottlingFactor": 0.9,
+    "registerNode": true,
+    "localStorageCapacityIsolation": true,
+    "containerRuntimeEndpoint": "unix:///run/k3s/containerd/containerd.sock",
+    "failCgroupV1": true
+  },
+  "kubeproxy.config.k8s.io": {
+    "Linux": {
+      "Conntrack": {
+        "MaxPerCore": 0,
+        "Min": 131072,
+        "TCPEstablishedTimeout": "0s",
+        "TCPCloseWaitTimeout": "0s",
+        "TCPBeLiberal": false,
+        "UDPTimeout": "0s",
+        "UDPStreamTimeout": "0s"
+      },
+      "MasqueradeAll": false,
+      "OOMScoreAdj": -999
+    },
+    "Windows": {
+      "RunAsService": false
+    },
+    "FeatureGates": {},
+    "ClientConnection": {
+      "Kubeconfig": "/var/lib/rancher/k3s/agent/kubeproxy.kubeconfig",
+      "AcceptContentTypes": "",
+      "ContentType": "application/vnd.kubernetes.protobuf",
+      "QPS": 5,
+      "Burst": 10
+    },
+    "Logging": {
+      "format": "text",
+      "flushFrequency": "5s",
+      "verbosity": 0,
+      "options": {
+        "text": {
+          "infoBufferSize": "0"
+        },
+        "json": {
+          "infoBufferSize": "0"
+        }
+      }
+    },
+    "HostnameOverride": "judge",
+    "BindAddress": "0.0.0.0",
+    "HealthzBindAddress": "127.0.0.1:10256",
+    "MetricsBindAddress": "127.0.0.1:10249",
+    "BindAddressHardFail": false,
+    "EnableProfiling": false,
+    "ShowHiddenMetricsForVersion": "",
+    "Mode": "iptables",
+    "IPTables": {
+      "MasqueradeBit": 14,
+      "LocalhostNodePorts": true
+    },
+    "IPVS": {
+      "Scheduler": "",
+      "ExcludeCIDRs": null,
+      "StrictARP": false,
+      "TCPTimeout": "0s",
+      "TCPFinTimeout": "0s",
+      "UDPTimeout": "0s"
+    },
+    "Winkernel": {
+      "NetworkName": "",
+      "SourceVip": "",
+      "EnableDSR": false,
+      "RootHnsEndpointName": "",
+      "ForwardHealthCheckVip": false
+    },
+    "NFTables": {
+      "MasqueradeBit": 14
+    },
+    "DetectLocalMode": "ClusterCIDR",
+    "DetectLocal": {
+      "BridgeInterface": "",
+      "ClusterCIDRs": [
+        "10.42.0.0/16"
+      ],
+      "InterfaceNamePrefix": ""
+    },
+    "NodePortAddresses": null,
+    "SyncPeriod": "30s",
+    "MinSyncPeriod": "1s",
+    "ConfigSyncPeriod": "15m0s"
+  }
+}

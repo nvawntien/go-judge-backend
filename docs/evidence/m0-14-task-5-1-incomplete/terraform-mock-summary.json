@@ -1,0 +1,14 @@
+{
+  "summary": {
+    "status": "pass",
+    "passed": 11,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0
+  },
+  "scope": "provider mocked; no Azure operation",
+  "cloud_init_bytes": {
+    "app": 61554,
+    "judge": 53613
+  }
+}

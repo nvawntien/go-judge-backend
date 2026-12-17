@@ -1,0 +1,397 @@
+{
+  "contract_version": 1,
+  "log": {
+    "encoding": "one UTF-8 JSON object per line",
+    "timestamp": "RFC3339Nano UTC",
+    "required": {
+      "timestamp": "string",
+      "level": "string",
+      "service": "string",
+      "environment": "string",
+      "version": "string",
+      "event": "string",
+      "message": "string"
+    },
+    "optional": {
+      "correlation_id": "canonical UUID string",
+      "correlation_source": "string",
+      "caller": "string",
+      "http_method": "bounded string",
+      "http_route": "bounded template string",
+      "http_status": "integer",
+      "app_code": "integer",
+      "duration_ms": "number",
+      "response_bytes": "integer",
+      "outcome": "bounded string",
+      "error_code": "bounded string",
+      "error_type": "bounded string",
+      "rpc_method": "bounded string",
+      "rpc_direction": "client or server",
+      "destination_service": "bounded string",
+      "grpc_code": "canonical status string",
+      "submission_id": "integer",
+      "attempt_id": "canonical UUID string",
+      "problem_id": "integer",
+      "outbox_message_id": "integer",
+      "topic": "bounded string",
+      "partition": "integer",
+      "offset": "integer",
+      "retry_count": "integer",
+      "verdict": "bounded enum string",
+      "execution_duration_ms": "number",
+      "dependency": "bounded string",
+      "details_truncated": "boolean",
+      "suppressed_count": "integer"
+    },
+    "services": [
+      "auth-service",
+      "problem-service",
+      "submission-service",
+      "judge-worker",
+      "envoy"
+    ],
+    "levels": [
+      "debug",
+      "info",
+      "warn",
+      "error"
+    ],
+    "managed_min_level": "info",
+    "max_record_bytes": 16384,
+    "max_optional_text_bytes": 512,
+    "unmatched_route": "unmatched",
+    "repeat_policy": {
+      "key": [
+        "service",
+        "event",
+        "dependency"
+      ],
+      "burst": 5,
+      "interval_seconds": 30,
+      "health_failure_burst": 1,
+      "ordinary_completion_sampled": false
+    },
+    "forbidden": [
+      "credentials",
+      "JWT",
+      "authorization headers",
+      "cookies",
+      "tickets",
+      "passwords",
+      "OTP",
+      "reset tokens",
+      "request or response bodies",
+      "source code",
+      "private testcase content",
+      "compiler output",
+      "sandbox output",
+      "Kafka payload",
+      "SQL parameters",
+      "connection strings",
+      "uncontrolled panic or dependency text",
+      "user identity or client IP by default"
+    ],
+    "severity": {
+      "debug": "optional bounded diagnostics",
+      "info": "ordinary request and user-code outcomes, committed business success",
+      "warn": "throttling, retryable failures, recoverable degradation",
+      "error": "platform, dependency and infrastructure failure"
+    },
+    "http_status_policy": "actual committed status, classified outcome independently recorded, existing 50001 mapping preserved",
+    "sse_policy": "one connection completion, separate lifetime histogram, no event or heartbeat records",
+    "identity": "service DI constant, embedded main.version, verified environment configuration, local/unknown explicitly declared"
+  },
+  "correlation": {
+    "format": "canonical lowercase UUID, exactly 36 bytes",
+    "http_header": "X-Request-ID",
+    "grpc_metadata": "x-request-id",
+    "judge_property": "correlation_id",
+    "duplicate_policy": "unusable",
+    "fallback": "canonical valid AttemptID",
+    "fallback_source": "legacy_attempt",
+    "provenance": "canonical correlation equal to canonical AttemptID reconstructs legacy_attempt at every attempt boundary",
+    "rpc_origin_without_attempt": "propagated, origin unasserted",
+    "invalid_both": "omit identifier, retain safe broker/outbox coordinates",
+    "authority": "diagnostic only",
+    "additional_event_properties": []
+  },
+  "events": {
+    "http.request.completed": "ordinary request completion after recovery",
+    "grpc.request.completed": "terminal RPC completion",
+    "submission.created": "successful creation transaction commit",
+    "submission.rejudge.requested": "successful rejudge transaction commit",
+    "outbox.message.broker_acknowledged": "broker SendMessage acknowledgement",
+    "outbox.message.published": "MarkPublished succeeds after acknowledgement",
+    "outbox.message.publish_failed": "broker publish failed",
+    "outbox.message.status_update_failed": "acknowledged but status persistence failed",
+    "judge.execution.started": "overall execution starts",
+    "judge.execution.completed": "overall execution result exists",
+    "judge.result.published": "result broker acknowledgement",
+    "submission.verdict.persisted": "actual matching-attempt transition committed",
+    "service.started": "owned listeners/workers ready",
+    "service.shutdown.completed": "owned resources stopped successfully",
+    "sse.connection.opened": "stream established",
+    "sse.connection.closed": "stream terminated"
+  },
+  "metrics": {
+    "scrape_seconds": 60,
+    "timeout_seconds": 5,
+    "stale_after_seconds": 180,
+    "estimated_series_ceiling": 6000,
+    "sample_limit_per_target": 3000,
+    "http_duration_buckets_seconds": [
+      0.005,
+      0.01,
+      0.025,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2.5,
+      5,
+      10
+    ],
+    "judge_duration_buckets_seconds": [
+      0.1,
+      0.5,
+      1,
+      2.5,
+      5,
+      10,
+      30,
+      60,
+      120
+    ],
+    "forbidden_labels": [
+      "correlation_id",
+      "user_id",
+      "submission_id",
+      "attempt_id",
+      "raw_path",
+      "error_message"
+    ],
+    "missing": "unknown, omit invalid value and record source success/last success",
+    "families": {
+      "astra_http_requests_total": [
+        "service",
+        "route",
+        "method",
+        "status_class",
+        "outcome"
+      ],
+      "astra_http_request_duration_seconds": [
+        "service",
+        "route",
+        "method"
+      ],
+      "astra_http_in_flight": [
+        "service"
+      ],
+      "astra_grpc_requests_total": [
+        "service",
+        "rpc_method",
+        "rpc_direction",
+        "destination_service",
+        "grpc_code"
+      ],
+      "astra_grpc_request_duration_seconds": [
+        "service",
+        "rpc_method",
+        "rpc_direction",
+        "destination_service"
+      ],
+      "astra_grpc_in_flight": [
+        "service",
+        "rpc_direction"
+      ],
+      "astra_sse_connections": [
+        "service"
+      ],
+      "astra_sse_connection_duration_seconds": [
+        "service",
+        "outcome"
+      ],
+      "astra_judge_executions_total": [
+        "service",
+        "verdict"
+      ],
+      "astra_judge_execution_duration_seconds": [
+        "service"
+      ],
+      "astra_judge_in_flight": [
+        "service"
+      ],
+      "astra_submission_verdicts_persisted_total": [
+        "service",
+        "verdict"
+      ],
+      "astra_platform_failures_total": [
+        "service",
+        "component",
+        "operation",
+        "reason"
+      ],
+      "astra_outbox_pending": [
+        "service"
+      ],
+      "astra_outbox_oldest_pending_age_seconds": [
+        "service"
+      ],
+      "astra_outbox_exhausted": [
+        "service"
+      ],
+      "astra_kafka_consumer_lag": [
+        "service",
+        "consumer_group",
+        "topic"
+      ],
+      "astra_observation_success": [
+        "service",
+        "source"
+      ],
+      "astra_observation_last_success_timestamp_seconds": [
+        "service",
+        "source"
+      ]
+    }
+  },
+  "resources": {
+    "alloy": {
+      "cpu_request_m": 50,
+      "cpu_limit_m": 200,
+      "memory_request_mib": 64,
+      "memory_limit_mib": 256
+    },
+    "victorialogs": {
+      "cpu_request_m": 100,
+      "cpu_limit_m": 300,
+      "memory_request_mib": 128,
+      "memory_limit_mib": 384
+    },
+    "prometheus": {
+      "cpu_request_m": 100,
+      "cpu_limit_m": 500,
+      "memory_request_mib": 128,
+      "memory_limit_mib": 512
+    },
+    "grafana": {
+      "cpu_request_m": 100,
+      "cpu_limit_m": 1000,
+      "memory_request_mib": 256,
+      "memory_limit_mib": 768
+    }
+  },
+  "storage": {
+    "parent": "/srv/astracode/data",
+    "image": "/srv/astracode/data/observability/telemetry.ext4",
+    "mount": "/srv/astracode/telemetry",
+    "identity_record": "/etc/astracode/observability-storage.json",
+    "image_bytes": 4294967296,
+    "minimum_parent_free_after_bytes": 8589934592,
+    "storage_class": "astracode-telemetry-static",
+    "dynamic_provisioning": false,
+    "reformat_existing": false,
+    "fallback": false,
+    "retention_days": 3,
+    "victorialogs_size_target_bytes": 1610612736,
+    "prometheus_size_target_bytes": 1073741824,
+    "ephemeral_limit_mib": 64,
+    "tmp_limit_mib": 32,
+    "container_log_max_mib": 5,
+    "container_log_files": 2,
+    "volumes": {
+      "alloy": {
+        "local_path": "/srv/astracode/telemetry/alloy",
+        "container_path": "/var/lib/alloy"
+      },
+      "victorialogs": {
+        "local_path": "/srv/astracode/telemetry/victorialogs",
+        "container_path": "/var/lib/victoria-logs"
+      },
+      "prometheus": {
+        "local_path": "/srv/astracode/telemetry/prometheus",
+        "container_path": "/prometheus"
+      },
+      "grafana": {
+        "local_path": "/srv/astracode/telemetry/grafana",
+        "container_path": "/var/lib/grafana"
+      }
+    },
+    "identity_checks": [
+      "verified Azure App LUN ext4 UUID",
+      "exact parent mountpoint",
+      "regular fully allocated image",
+      "expected telemetry ext4 UUID",
+      "loop backing file",
+      "exact telemetry mountpoint",
+      "static PV prebinding and App affinity"
+    ]
+  },
+  "release": {
+    "v1_media_type": "application/vnd.astracode.release.v1+json",
+    "v2_media_type": "application/vnd.astracode.release.v2+json",
+    "v2_additional_images": [
+      "alloy",
+      "victorialogs",
+      "prometheus",
+      "grafana"
+    ],
+    "grafana_plugin_binding": [
+      "base_image_digest",
+      "plugin_version",
+      "plugin_sha256",
+      "derived_image_digest",
+      "provisioning_digest"
+    ],
+    "transition_order": [
+      "offline_compatibility",
+      "protected_main_compatibility",
+      "gate2",
+      "implementation_merge",
+      "canonical_v2_publication",
+      "protected_host_install",
+      "exact_v2_deployment",
+      "task_6_2_acceptance"
+    ],
+    "v1_validation": "unchanged exact inventory and receipt bytes",
+    "unknown_versions": "reject before mutation",
+    "v1_exact_image_names": [
+      "auth-service",
+      "envoy",
+      "go-judge",
+      "judge-worker",
+      "kafka",
+      "kafka-init",
+      "migrate",
+      "minio",
+      "postgres",
+      "problem-service",
+      "redis",
+      "submission-service",
+      "website"
+    ],
+    "v1_exact_workload_configuration_names": [
+      "auth-service",
+      "envoy",
+      "go-judge",
+      "judge-worker",
+      "migrate",
+      "problem-service",
+      "submission-service",
+      "website"
+    ],
+    "v1_exact_file_configuration_names": [
+      "auth-service",
+      "envoy",
+      "judge-worker",
+      "problem-service",
+      "submission-service"
+    ],
+    "v2_observability_binding": {
+      "plugin": "exact complete plugin lock entry",
+      "grafana_base": "exact pinned Grafana base image reference"
+    },
+    "serialization": "policy.canonical UTF-8 JSON, exact v1 envelope keys, OCI artifactType and single layer mediaType both v2 discriminator"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "status": "PASS OFFLINE CHECKS; S2 ACCEPTANCE FAILED",
+  "observed_at": "2026-12-09T13:17:56.132972+00:00",
+  "checks": [
+    {
+      "command": "GOMAXPROCS=2 nice -n10 make test-quick",
+      "exit": 0,
+      "scope": "Session baseline, unchanged reviewed merge tree"
+    },
+    {
+      "command": "python3 -B docs/evidence/m0-14-immediate-s2/verify_selection.py <actual canonical C public partition> -v",
+      "exit": 0,
+      "tests": 5
+    },
+    {
+      "command": "PATH=/var/tmp/m014-final-tools:$PATH python3 -B docs/evidence/m0-14-immediate-s2/prepare_retained_restoration.py <exact A receipt> <new offline output>; cmp <committed plan> <new output>",
+      "exit": 0,
+      "scope": "Exactseven-reference plan reproduced from actual canonical A receipt/Git source/render, no S2 contact"
+    },
+    {
+      "command": "Offline changed-A-receipt rejection before rendering",
+      "exit": 0
+    },
+    {
+      "command": "openspec validate --all --strict",
+      "exit": 0,
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "command": "Python AST / JSON parse / credential-pattern checks",
+      "exit": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  ],
+  "hosted_delivery": {
+    "run": 48306264555,
+    "attempt": 1,
+    "conclusion": "failure",
+    "cause": "Retained Judge Deployment cannot scale down against prematurely replaced unbound C approved template"
+  },
+  "production_changes": false,
+  "live_corrective_retry": false,
+  "full_native_or_capacity_campaign_repeated": false
+}

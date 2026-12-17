@@ -1,0 +1,172 @@
+{
+  "kafkaKey": "subject",
+  "maxValueBytes": 65536,
+  "producers": {
+    "problem": {
+      "source": "astracode/problem-service",
+      "topic": "astracode.problem.events"
+    },
+    "submission": {
+      "source": "astracode/submission-service",
+      "topic": "astracode.submission.events"
+    },
+    "contest": {
+      "source": "astracode/contest-service",
+      "topic": "astracode.contest.events"
+    },
+    "learning": {
+      "source": "astracode/learning-service",
+      "topic": "astracode.learning.events"
+    },
+    "auth": {
+      "source": "astracode/auth-service",
+      "topic": "astracode.auth.events"
+    }
+  },
+  "events": {
+    "astracode.problem.content-submitted.v1": {
+      "schema": "astracode.problem.content-submitted.v1.json",
+      "producer": "problem",
+      "subjectField": "content_id",
+      "correlation": "by-origin",
+      "aggregateKindField": "content_kind",
+      "aggregateKinds": [
+        "problem",
+        "quiz"
+      ],
+      "orderingCohort": "content-review"
+    },
+    "astracode.problem.pre-check-completed.v1": {
+      "schema": "astracode.problem.pre-check-completed.v1.json",
+      "producer": "problem",
+      "subjectField": "content_id",
+      "correlation": "by-origin",
+      "aggregateKindField": "content_kind",
+      "aggregateKinds": [
+        "problem",
+        "quiz"
+      ],
+      "orderingCohort": "content-review"
+    },
+    "astracode.problem.moderation-decided.v1": {
+      "schema": "astracode.problem.moderation-decided.v1.json",
+      "producer": "problem",
+      "subjectField": "content_id",
+      "correlation": "by-origin",
+      "aggregateKindField": "content_kind",
+      "aggregateKinds": [
+        "problem",
+        "quiz"
+      ],
+      "orderingCohort": "content-review"
+    },
+    "astracode.quiz.answered.v1": {
+      "schema": "astracode.quiz.answered.v1.json",
+      "producer": "problem",
+      "subjectField": "quiz_attempt_id",
+      "correlation": "by-origin",
+      "aggregateKind": "quiz-attempt",
+      "orderingCohort": "quiz-evaluation"
+    },
+    "astracode.submission.judged.v1": {
+      "schema": "astracode.submission.judged.v1.json",
+      "producer": "submission",
+      "subjectField": "submission_id",
+      "correlation": "by-origin",
+      "aggregateKind": "submission",
+      "orderingCohort": "submission-verdict"
+    },
+    "astracode.contest.registered.v1": {
+      "schema": "astracode.contest.registered.v1.json",
+      "producer": "contest",
+      "subjectField": "contest_id",
+      "correlation": "by-origin",
+      "aggregateKind": "contest",
+      "orderingCohort": "contest-lifecycle"
+    },
+    "astracode.contest.starting-soon.v1": {
+      "schema": "astracode.contest.starting-soon.v1.json",
+      "producer": "contest",
+      "subjectField": "contest_id",
+      "correlation": "scheduled-only",
+      "aggregateKind": "contest",
+      "orderingCohort": "contest-lifecycle"
+    },
+    "astracode.contest.finished.v1": {
+      "schema": "astracode.contest.finished.v1.json",
+      "producer": "contest",
+      "subjectField": "contest_id",
+      "correlation": "by-origin",
+      "aggregateKind": "contest",
+      "orderingCohort": "contest-lifecycle"
+    },
+    "astracode.learning.node-completed.v1": {
+      "schema": "astracode.learning.node-completed.v1.json",
+      "producer": "learning",
+      "subjectField": "node_id",
+      "correlation": "by-origin",
+      "aggregateKind": "roadmap-node",
+      "orderingCohort": "node-progress"
+    },
+    "astracode.auth.user-registered.v1": {
+      "schema": "astracode.auth.user-registered.v1.json",
+      "producer": "auth",
+      "subjectField": "user_id",
+      "correlation": "by-origin",
+      "aggregateKind": "user",
+      "orderingCohort": "account-lifecycle"
+    },
+    "astracode.auth.user-verified.v1": {
+      "schema": "astracode.auth.user-verified.v1.json",
+      "producer": "auth",
+      "subjectField": "user_id",
+      "correlation": "by-origin",
+      "aggregateKind": "user",
+      "orderingCohort": "account-lifecycle"
+    },
+    "astracode.auth.entitlement-changed.v1": {
+      "schema": "astracode.auth.entitlement-changed.v1.json",
+      "producer": "auth",
+      "subjectField": "user_id",
+      "correlation": "by-origin",
+      "aggregateKind": "user",
+      "orderingCohort": "account-lifecycle"
+    },
+    "astracode.contest.standings-finalized.v1": {
+      "schema": "astracode.contest.standings-finalized.v1.json",
+      "producer": "contest",
+      "subjectField": "contest_id",
+      "correlation": "by-origin",
+      "aggregateKind": "contest",
+      "orderingCohort": "contest-lifecycle"
+    },
+    "astracode.problem.review-pending.v1": {
+      "schema": "astracode.problem.review-pending.v1.json",
+      "producer": "problem",
+      "subjectField": "content_id",
+      "correlation": "by-origin",
+      "aggregateKindField": "content_kind",
+      "aggregateKinds": [
+        "problem",
+        "quiz"
+      ],
+      "orderingCohort": "content-review"
+    },
+    "astracode.auth.user-followed.v1": {
+      "schema": "astracode.auth.user-followed.v1.json",
+      "producer": "auth",
+      "subjectField": "user_id",
+      "correlation": "by-origin",
+      "aggregateKind": "user",
+      "orderingCohort": "user-follow"
+    },
+    "astracode.auth.premium-notice.v1": {
+      "schema": "astracode.auth.premium-notice.v1.json",
+      "producer": "auth",
+      "subjectField": "user_id",
+      "correlation": "by-origin",
+      "aggregateKind": "user",
+      "orderingCohort": "account-lifecycle"
+    }
+  }
+}

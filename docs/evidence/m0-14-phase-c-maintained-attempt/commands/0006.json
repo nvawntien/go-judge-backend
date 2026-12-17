@@ -1,0 +1,33 @@
+{
+  "index": 6,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "ls",
+    "--format",
+    "{{.Name}}"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "ls",
+    "--format",
+    "{{.Name}}"
+  ],
+  "timeout_seconds": 14.687069330000668,
+  "started_utc": "2026-12-06T14:49:34.601761+00:00",
+  "started_monotonic": 40339.185127486,
+  "phase": "pre-execution-prerequisites",
+  "enclosing_deadline_monotonic": 40353.872207369,
+  "exit_status": 0,
+  "stdout": "[unrelated inventory names omitted; precondition collision checks and independent comparisons retained]",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:34.634026+00:00",
+  "finished_monotonic": 40339.21741821,
+  "timely": true,
+  "original_record_sha256": "6f2f6806e42712783f473cc4ca2c65547ad56d426ad278b9354ef91bbaa422b0"
+}

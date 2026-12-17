@@ -1,0 +1,7 @@
+{
+  "scope": "static binary build only; not an image/runtime preflight",
+  "source_sha256": "257aba988526188d31bf79db8f79c01082ffd23d6d2825fe834dac3a2db3c387",
+  "binary_sha256": "58ca08dc27430369b6a635ac7ff4b2e5bc10b5c710991672d6ddce398b4d8de8",
+  "command": "cd pkg && GOTOOLCHAIN=go1.25.8 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o /tmp/m014-retirement/load-fixture ../tools/observability/load-fixture/main.go",
+  "runtime_preflight": "NOT RUN; separately authorized future execution required"
+}

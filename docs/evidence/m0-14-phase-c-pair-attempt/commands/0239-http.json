@@ -1,0 +1,9 @@
+{
+  "kind": "actual-private-http",
+  "url": "http://172.26.0.3:9090/api/v1/query?query=astra_fixture_sample%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1796649966.371065140",
+  "started_monotonic": 2759.362949146,
+  "finished_monotonic": 2759.363258741,
+  "observed_utc": "2026-12-07T13:26:06.375736+00:00",
+  "status": 200,
+  "body": "{\"status\":\"success\",\"data\":{\"resultType\":\"vector\",\"result\":[]}}"
+}

@@ -1,0 +1,33 @@
+{
+  "index": 15,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "load",
+    "--input",
+    "/var/tmp/m014-phase-c-856d9a31c914/load-fixture.tar"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "load",
+    "--input",
+    "/var/tmp/m014-phase-c-856d9a31c914/load-fixture.tar"
+  ],
+  "timeout_seconds": 30.0,
+  "started_utc": "2026-12-06T14:49:36.787058+00:00",
+  "started_monotonic": 40341.370425679,
+  "phase": "fresh-static-image-archive",
+  "enclosing_deadline_monotonic": 40459.370153303,
+  "exit_status": 0,
+  "stdout": "Loaded image: offline.invalid/astracode/observability-load:fixture\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:37.042391+00:00",
+  "finished_monotonic": 40341.62578298,
+  "timely": true,
+  "original_record_sha256": "fb57fdf15156ec1a895455925b3487a64fcb6be8427cadfecb14877dfc280cab"
+}

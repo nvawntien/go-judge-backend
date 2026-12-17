@@ -1,0 +1,27 @@
+{
+  "scope": "native root filesystem mirrors; service quiescence callback is a fixture; no live host installation",
+  "roles": {
+    "app": {
+      "source": "22995b84fd84764eb60d9dddb3c12b5241389116",
+      "package_sha256": "624712204824abde1dfdfb6b9ac15fec54f056de364f1767cbeda5744fb7099b",
+      "verified_files": 66,
+      "formats": [
+        "application/vnd.astracode.release.v1+json",
+        "application/vnd.astracode.release.v2+json"
+      ],
+      "idempotent": true,
+      "core_settings_preserved": true
+    },
+    "judge": {
+      "source": "22995b84fd84764eb60d9dddb3c12b5241389116",
+      "package_sha256": "624712204824abde1dfdfb6b9ac15fec54f056de364f1767cbeda5744fb7099b",
+      "verified_files": 21,
+      "formats": [
+        "application/vnd.astracode.release.v1+json",
+        "application/vnd.astracode.release.v2+json"
+      ],
+      "idempotent": true,
+      "core_settings_preserved": true
+    }
+  }
+}

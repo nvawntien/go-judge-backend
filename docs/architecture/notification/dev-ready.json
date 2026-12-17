@@ -1,0 +1,42 @@
+{
+  "status": "APPROVED limited local baseline; not F-READY",
+  "candidate_sha": "b058120a8845833122b91b5f9778e4873cd7ba8a",
+  "foundation_lifecycle": "Original b058120 receipt7/9; current central F01-F09 source acceptance9/9; normal lifecycle and F-READY publication still pending",
+  "contract_revision": "notification-rest-r1",
+  "rest_sha256": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340",
+  "sha256": {
+    "services/notification/internal/application/port/outbound/ports.go": "55fc3996169d5b2dfea24b337c8580ed0f50331c106f316e82fb57f93fa0cd64",
+    "services/notification/internal/domain/entity/types.go": "6d18dedbc4458d07a5a12ecd6e9052bd5b6bae08f4443638546fc5e0206dfe49",
+    "services/notification/internal/domain/auth/actor.go": "62ef2f8c6d3efbe6d6f873432b30f5dd44405c9604e749310c038fe187f23460",
+    "services/notification/internal/domain/auth/ticket.go": "a1b9a1c92d7a259059d5d766b911054c481a6255d2455f16c3acd860f674bab5",
+    "services/notification/internal/adapter/inbound/http/trust/gateway.go": "8411564309210e77c70638838efb8418ca3b770e99d8368c12d869e814aa8d1a",
+    "services/notification/migrations/00001_initial_schema.sql": "e8129b378aadc48d6f7e960ad646d4e5526033ea14884967b167941337d0ea4a",
+    "services/notification/migrations/00002_enforce_authoritative_bindings.sql": "c724c3e7ef0a3df34e23d6f3a5c6ce37cc4b23ba3c7dbf8f062eedbac49d534e",
+    "openspec/changes/integrate-notifications-core/contracts/notification.openapi.yaml": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340"
+  },
+  "sql_source": "df327d26828dee69b9206d44ab3bd3ea1ae5343c",
+  "sql_evidence": "docs/architecture/notification/evidence/add-notifications-core/owning-sql-corrected.json",
+  "ci": "https://github.com/nvawntien/astracode/actions/runs/47676091860",
+  "openspec_ci": "https://github.com/nvawntien/astracode/actions/runs/47676091858",
+  "review_evidence": "Orchestrator session recovery: independently reviewed R09/R11 PASS and R10 scope PASS at b058120",
+  "approval": "dev-ready-orchestrator",
+  "allowed_after_separate_approval": [
+    "Historical limited subset superseded by member-standing-local-development for already Gate1-approved children: A01-A06, B01-B07, C01-C06 local feature/test work only; see program.md standing authority",
+    "B04 local adapters use only the exact approved digest r2 clients; live owning servers/security are separate",
+    "Registered own-machine fixtures use the standing bounded envelope; shared host still needs explicit current coordination/window"
+  ],
+  "prohibitions": [
+    "No unapproved child Gate1/Apply or invented owner/acceptance evidence",
+    "No feature merge/staging/archive/managed activation before required Foundation lifecycle",
+    "No member-owned changes to central migrations/interfaces/wiring; adopt only reviewed scoped shared commits",
+    "No unapproved native generation or adapters; two digest r2 sets are approved, Auth-email/Contest/Problem-detail are not",
+    "No shared-host resource execution under the independent-machine standing policy"
+  ],
+  "remaining_r10_surfaces": [
+    "release profiles and immutable packaging",
+    "managed role/TLS verification and migration coordinator",
+    "guarded staging workload, secrets, smoke/rollback"
+  ],
+  "remaining_r10_member_impact": "No schema2/REST r1/shared-interface byte changes authorized by R10; managed-role verification affects disabled composition only. Central owner must compare pins before integration and escalate any incompatible change.",
+  "standing_authorization": "member-standing-local-development"
+}

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-acceptance.py", line 144, in <module>
+    authorize_retirement(f,public,audit,a.output/'retirement-authorization.json',subprocess.run)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_retirement.py", line 102, in authorize_retirement
+    proof=verify_closure(probe,lambda:fixture.control('retire'),available,audit)
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_retirement.py", line 44, in verify_closure
+    assert transition['clock'] == clock_id, 'Unproven monotonic clock domain'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Unproven monotonic clock domain

@@ -1,0 +1,80 @@
+{
+  "id": "258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309",
+  "name": "/m014-focus-4433d31fba95-source",
+  "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+  "created": "2026-12-06T14:50:06.61581769Z",
+  "state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-06T14:50:06.939534333Z",
+    "FinishedAt": "2026-12-06T14:50:09.13775729Z"
+  },
+  "restart_count": 0,
+  "labels": {
+    "astracode.fixture.owner": "4433d31fba95",
+    "astracode.fixture.scope": "m014-phase-c"
+  },
+  "entrypoint": [
+    "/fixture"
+  ],
+  "cmd": [
+    "auth-service"
+  ],
+  "user": "65532:65532",
+  "limits": {
+    "Memory": 134217728,
+    "NanoCpus": 100000000,
+    "PidsLimit": 128,
+    "ReadonlyRootfs": true,
+    "CapDrop": [
+      "ALL"
+    ],
+    "NetworkMode": "m014-focus-4433d31fba95",
+    "PortBindings": {},
+    "Tmpfs": null,
+    "LogConfig": {
+      "Type": "json-file",
+      "Config": {
+        "max-file": "2",
+        "max-size": "5m"
+      }
+    },
+    "SecurityOpt": [
+      "no-new-privileges:true"
+    ]
+  },
+  "mounts": [],
+  "networks": {
+    "m014-focus-4433d31fba95": {
+      "IPAMConfig": null,
+      "Links": null,
+      "Aliases": [
+        "auth-service.astracode-app.svc"
+      ],
+      "DriverOpts": null,
+      "GwPriority": 0,
+      "NetworkID": "d1c0c7cb0c56fc56c57ed7f11c6fcc993ef50327417d11b7b10a0ca58d18beef",
+      "EndpointID": "",
+      "Gateway": "",
+      "IPAddress": "",
+      "MacAddress": "",
+      "IPPrefixLen": 0,
+      "IPv6Gateway": "",
+      "GlobalIPv6Address": "",
+      "GlobalIPv6PrefixLen": 0,
+      "DNSNames": [
+        "m014-focus-4433d31fba95-source",
+        "auth-service.astracode-app.svc",
+        "258582670f76"
+      ]
+    }
+  },
+  "published_ports": {}
+}

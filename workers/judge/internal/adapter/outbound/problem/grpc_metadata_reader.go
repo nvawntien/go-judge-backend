@@ -3,6 +3,7 @@ package problem
 import (
 	"context"
 	"fmt"
+	logctx "go-judge-system/pkg/logger"
 	"strings"
 	"time"
 
@@ -60,6 +61,9 @@ func (r *GRPCMetadataReader) GetTestCaseMetadata(ctx context.Context, problemID 
 		ZipDownloadURL: strings.TrimSpace(resp.GetZipDownloadUrl()),
 		TestCount:      int(resp.GetTestCount()),
 		Version:        int(resp.GetVersion()),
+		TimeLimitMS:    resp.GetTimeLimitMs(),
+		MemoryLimitKB:  resp.GetMemoryLimitKb(),
+		JudgeMode:      resp.GetJudgeMode(), ForbidIncludes: resp.GetForbidIncludes(),
 	}
 	if metadata.ZipDownloadURL == "" {
 		return outbound.ProblemTestCaseMetadata{}, workerdomain.MarkNonRetryable(
@@ -76,8 +80,11 @@ func (r *GRPCMetadataReader) GetTestCaseMetadata(ctx context.Context, problemID 
 			fmt.Errorf("problem-service returned invalid version=%d for problem_id=%d", metadata.Version, problemID),
 		)
 	}
+	if err := workerdomain.ValidateOfficialExecutionLimits(metadata.TimeLimitMS, metadata.MemoryLimitKB); err != nil {
+		return outbound.ProblemTestCaseMetadata{}, fmt.Errorf("problem_id=%d: %w", problemID, err)
+	}
 
-	r.logger.Debug(
+	logctx.FromContext(ctx, r.logger).Debug(
 		"loaded testcase metadata from problem-service gRPC",
 		zap.Int64("problem_id", problemID),
 		zap.Int("test_count", metadata.TestCount),

@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 	"errors"
+	"go.uber.org/zap"
 	"net/http"
 	"strings"
 	"testing"
@@ -180,6 +181,7 @@ func (r *fakeProblemReader) GetTestCaseMetadata(context.Context, int64) (dto.Pro
 
 func validProblemReader(problemID int64) *fakeProblemReader {
 	return &fakeProblemReader{problem: dto.ProblemMetadata{
+		Track: "dsa",
 		ID:    problemID,
 		Title: "Two Sum",
 		Slug:  "two-sum",
@@ -194,7 +196,7 @@ func executeSubmission(
 	publisher *fakeJudgePublisher,
 ) (dto.CreateSubmissionResponse, error) {
 	t.Helper()
-	uc := NewCreateSubmissionUseCase(repo, tx, publisher, fakeAttemptIDGenerator{}, validProblemReader(req.ProblemID), &fakeSubmissionCooldown{})
+	uc := NewCreateSubmissionUseCase(repo, tx, publisher, fakeAttemptIDGenerator{}, validProblemReader(req.ProblemID), &fakeSubmissionCooldown{}, zap.NewNop())
 	return uc.Execute(context.Background(), auth.Claims{UserID: "user-1", Username: "alice", Role: rbac.RoleUser}, req)
 }
 
@@ -255,21 +257,24 @@ func TestCreateSubmission_Validation(t *testing.T) {
 		wantErr error
 	}{
 		{name: "missing authenticated user", req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "GO", SourceCode: "x"}, wantErr: response.NewAppError(response.CodeUnauthorized, "unauthorized", nil)},
-		{name: "invalid problem ID", claims: auth.Claims{UserID: "u"}, req: dto.CreateSubmissionRequest{Language: "GO", SourceCode: "x"}, wantErr: domain.ErrInvalidProblemID},
-		{name: "empty source", claims: auth.Claims{UserID: "u"}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "GO"}, wantErr: domain.ErrInvalidSourceCode},
-		{name: "whitespace source", claims: auth.Claims{UserID: "u"}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "GO", SourceCode: " \n\t"}, wantErr: domain.ErrInvalidSourceCode},
-		{name: "source over limit", claims: auth.Claims{UserID: "u"}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "GO", SourceCode: strings.Repeat("x", entity.MaxSourceCodeBytes+1)}, wantErr: domain.ErrSourceCodeTooLarge},
-		{name: "C unsupported", claims: auth.Claims{UserID: "u"}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "C", SourceCode: "x"}, wantErr: domain.ErrInvalidLanguage},
-		{name: "JavaScript unsupported", claims: auth.Claims{UserID: "u"}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "JAVASCRIPT", SourceCode: "x"}, wantErr: domain.ErrInvalidLanguage},
-		{name: "lowercase alias unsupported", claims: auth.Claims{UserID: "u"}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "go", SourceCode: "x"}, wantErr: domain.ErrInvalidLanguage},
-		{name: "unknown language", claims: auth.Claims{UserID: "u"}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "RUST", SourceCode: "x"}, wantErr: domain.ErrInvalidLanguage},
+		{name: "missing authenticated role", claims: auth.Claims{UserID: "u"}, wantErr: response.NewAppError(response.CodeUnauthorized, "unauthorized", nil)},
+		{name: "retired actor role", claims: auth.Claims{UserID: "u", Role: "contributor"}, wantErr: domain.ErrProblemActorForbidden},
+		{name: "unknown actor role", claims: auth.Claims{UserID: "u", Role: "owner"}, wantErr: domain.ErrProblemActorForbidden},
+		{name: "invalid problem ID", claims: auth.Claims{UserID: "u", Role: rbac.RoleUser}, req: dto.CreateSubmissionRequest{Language: "GO", SourceCode: "x"}, wantErr: domain.ErrInvalidProblemID},
+		{name: "empty source", claims: auth.Claims{UserID: "u", Role: rbac.RoleUser}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "GO"}, wantErr: domain.ErrInvalidSourceCode},
+		{name: "whitespace source", claims: auth.Claims{UserID: "u", Role: rbac.RoleUser}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "GO", SourceCode: " \n\t"}, wantErr: domain.ErrInvalidSourceCode},
+		{name: "source over limit", claims: auth.Claims{UserID: "u", Role: rbac.RoleUser}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "GO", SourceCode: strings.Repeat("x", entity.MaxSourceCodeBytes+1)}, wantErr: domain.ErrSourceCodeTooLarge},
+		{name: "C unsupported", claims: auth.Claims{UserID: "u", Role: rbac.RoleUser}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "C", SourceCode: "x"}, wantErr: domain.ErrInvalidLanguage},
+		{name: "JavaScript unsupported", claims: auth.Claims{UserID: "u", Role: rbac.RoleUser}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "JAVASCRIPT", SourceCode: "x"}, wantErr: domain.ErrInvalidLanguage},
+		{name: "lowercase alias unsupported", claims: auth.Claims{UserID: "u", Role: rbac.RoleUser}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "go", SourceCode: "x"}, wantErr: domain.ErrInvalidLanguage},
+		{name: "unknown language", claims: auth.Claims{UserID: "u", Role: rbac.RoleUser}, req: dto.CreateSubmissionRequest{ProblemID: 1, Language: "RUST", SourceCode: "x"}, wantErr: domain.ErrInvalidLanguage},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tx := &fakeTransactionManager{}
 			problemReader := validProblemReader(tt.req.ProblemID)
-			uc := NewCreateSubmissionUseCase(&fakeSubmissionRepository{}, tx, &fakeJudgePublisher{}, fakeAttemptIDGenerator{}, problemReader, &fakeSubmissionCooldown{})
+			uc := NewCreateSubmissionUseCase(&fakeSubmissionRepository{}, tx, &fakeJudgePublisher{}, fakeAttemptIDGenerator{}, problemReader, &fakeSubmissionCooldown{}, zap.NewNop())
 			_, err := uc.Execute(context.Background(), tt.claims, tt.req)
 			if !errors.Is(err, tt.wantErr) {
 				t.Fatalf("Execute() error = %v, want %v", err, tt.wantErr)
@@ -292,7 +297,7 @@ func TestCreateSubmissionValidatesProblemBeforeTransaction(t *testing.T) {
 	repo := &fakeSubmissionRepository{}
 	publisher := &fakeJudgePublisher{}
 	cooldown := &fakeSubmissionCooldown{order: &order}
-	uc := NewCreateSubmissionUseCase(repo, tx, publisher, fakeAttemptIDGenerator{next: "attempt-before-tx"}, problemReader, cooldown)
+	uc := NewCreateSubmissionUseCase(repo, tx, publisher, fakeAttemptIDGenerator{next: "attempt-before-tx"}, problemReader, cooldown, zap.NewNop())
 
 	got, err := uc.Execute(
 		context.Background(),
@@ -313,6 +318,9 @@ func TestCreateSubmissionValidatesProblemBeforeTransaction(t *testing.T) {
 	}
 	if len(cooldown.calls) != 1 || cooldown.calls[0] != (cooldownCall{userID: "trusted-user", problemID: 84}) {
 		t.Fatalf("cooldown calls = %+v", cooldown.calls)
+	}
+	if track := tx.committedSubmission.PracticeTrack; track == nil || *track != problemReader.problem.Track {
+		t.Fatal("practice submission lost the verified Problem track")
 	}
 	if got.ProblemID != 84 || repo.created.ProblemID != 84 {
 		t.Fatalf("canonical problem ID response/stored = %d/%d, want 84", got.ProblemID, repo.created.ProblemID)
@@ -347,7 +355,8 @@ func TestCreateSubmissionProblemValidationFailureStartsNoTransaction(t *testing.
 			tx := &fakeTransactionManager{}
 			repo := &fakeSubmissionRepository{}
 			publisher := &fakeJudgePublisher{}
-			uc := NewCreateSubmissionUseCase(repo, tx, publisher, fakeAttemptIDGenerator{}, problemReader, &fakeSubmissionCooldown{})
+			cooldown := &fakeSubmissionCooldown{}
+			uc := NewCreateSubmissionUseCase(repo, tx, publisher, fakeAttemptIDGenerator{}, problemReader, cooldown, zap.NewNop())
 
 			_, err := uc.Execute(
 				context.Background(),
@@ -357,8 +366,8 @@ func TestCreateSubmissionProblemValidationFailureStartsNoTransaction(t *testing.
 			if !errors.Is(err, wantErr) {
 				t.Fatalf("Execute() error = %v, want %v", err, wantErr)
 			}
-			if problemReader.calls != 1 || tx.called || repo.created != nil || publisher.called {
-				t.Fatalf("calls: problem=%d transaction=%t repository=%t publisher=%t", problemReader.calls, tx.called, repo.created != nil, publisher.called)
+			if problemReader.calls != 1 || len(cooldown.calls) != 0 || tx.called || repo.created != nil || publisher.called {
+				t.Fatalf("calls: problem=%d cooldown=%d transaction=%t repository=%t publisher=%t", problemReader.calls, len(cooldown.calls), tx.called, repo.created != nil, publisher.called)
 			}
 		})
 	}
@@ -372,7 +381,7 @@ func TestCreateSubmissionCooldownDenialPreventsAllSideEffects(t *testing.T) {
 		{Allowed: true},
 		{RetryAfter: 2 * time.Second},
 	}}
-	uc := NewCreateSubmissionUseCase(repo, tx, publisher, fakeAttemptIDGenerator{}, validProblemReader(42), cooldown)
+	uc := NewCreateSubmissionUseCase(repo, tx, publisher, fakeAttemptIDGenerator{}, validProblemReader(42), cooldown, zap.NewNop())
 	claims := auth.Claims{UserID: "user-a", Username: "alice", Role: rbac.RoleUser}
 	req := dto.CreateSubmissionRequest{ProblemID: 42, Language: "GO", SourceCode: "package main"}
 
@@ -406,7 +415,7 @@ func TestCreateSubmissionCooldownIsScopedToUserAndCanonicalProblem(t *testing.T)
 			fakeAttemptIDGenerator{},
 			validProblemReader(problemID),
 			cooldown,
-		)
+			zap.NewNop())
 	}
 	problemOneUseCase := newUseCase(100)
 	problemTwoUseCase := newUseCase(200)
@@ -451,7 +460,7 @@ func TestCreateSubmissionCooldownFailurePreventsAllSideEffects(t *testing.T) {
 		fakeAttemptIDGenerator{},
 		validProblemReader(42),
 		&fakeSubmissionCooldown{err: errors.New("redis unavailable")},
-	)
+		zap.NewNop())
 
 	_, err := uc.Execute(
 		context.Background(),
@@ -475,7 +484,7 @@ func TestCreateSubmissionPropagatesActorRoleForHiddenProblemAccess(t *testing.T)
 		name string
 		role rbac.Role
 	}{
-		{name: "contributor own hidden", role: rbac.RoleContributor},
+		{name: "user own hidden", role: rbac.RoleUser},
 		{name: "moderator hidden", role: rbac.RoleModerator},
 		{name: "admin hidden", role: rbac.RoleAdmin},
 	}
@@ -490,7 +499,7 @@ func TestCreateSubmissionPropagatesActorRoleForHiddenProblemAccess(t *testing.T)
 				fakeAttemptIDGenerator{},
 				problemReader,
 				&fakeSubmissionCooldown{},
-			)
+				zap.NewNop())
 			_, err := uc.Execute(
 				context.Background(),
 				auth.Claims{UserID: "actor-1", Username: "actor", Role: tt.role},
@@ -550,5 +559,19 @@ func TestCreateSubmission_PublisherFailureRollsBack(t *testing.T) {
 	}
 	if !tx.rolledBack || tx.committedSubmission != nil || tx.committedOutbox {
 		t.Fatal("outbox failure must roll back the submission and outbox")
+	}
+}
+
+func TestTemplateDenialPrecedesAdmission(t *testing.T) {
+	for _, language := range []string{"GO", "CPP"} {
+		reader := validProblemReader(42)
+		reader.problem.JudgeMode = "cpp-queue-v1"
+		reader.problem.ForbidIncludes = true
+		tx, repo, publisher, cooldown := &fakeTransactionManager{}, &fakeSubmissionRepository{}, &fakeJudgePublisher{}, &fakeSubmissionCooldown{}
+		uc := NewCreateSubmissionUseCase(repo, tx, publisher, fakeAttemptIDGenerator{}, reader, cooldown, zap.NewNop())
+		_, err := uc.Execute(t.Context(), auth.Claims{UserID: "user-1", Role: rbac.RoleUser}, dto.CreateSubmissionRequest{ProblemID: 42, Language: language, SourceCode: "#include <queue>"})
+		if !errors.Is(err, domain.ErrInvalidSourceCode) || len(cooldown.calls) != 0 || tx.called || repo.created != nil || publisher.called {
+			t.Fatal("unexpected admission", err)
+		}
 	}
 }

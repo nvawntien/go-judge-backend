@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-06T09:41:22.313626+00:00",
+  "scope": "read-only current host inspection; no new fixture",
+  "owned_containers": [],
+  "owned_networks": [],
+  "loop_devices": [],
+  "previous_owned_cgroups_present": {
+    "app": false,
+    "judge": false
+  },
+  "previous_private_work_present": false,
+  "status": "PASS"
+}

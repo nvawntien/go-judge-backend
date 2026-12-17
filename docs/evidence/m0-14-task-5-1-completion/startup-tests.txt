@@ -1,0 +1,15 @@
+test_current_owned_revision_is_accepted (test_native_readiness.NativeReadiness.test_current_owned_revision_is_accepted) ... ok
+test_old_terminating_pod_or_foreign_owner_is_rejected (test_native_readiness.NativeReadiness.test_old_terminating_pod_or_foreign_owner_is_rejected) ... ok
+test_original_blocker_old_ready_replica_is_rejected (test_native_readiness.NativeReadiness.test_original_blocker_old_ready_replica_is_rejected) ... ok
+test_stale_expected_revision_wrong_configuration_or_unavailable_replica_is_rejected (test_native_readiness.NativeReadiness.test_stale_expected_revision_wrong_configuration_or_unavailable_replica_is_rejected) ... ok
+test_delegation_initially_incomplete_then_root_process_migrates_to_init (test_native_startup.Startup.test_delegation_initially_incomplete_then_root_process_migrates_to_init) ... ok
+test_mid_snapshot_membership_transition_is_pending_not_false_root_mismatch (test_native_startup.Startup.test_mid_snapshot_membership_transition_is_pending_not_false_root_mismatch) ... ok
+test_no_in_node_exec_before_ready_and_same_node_startup_order (test_native_startup.Startup.test_no_in_node_exec_before_ready_and_same_node_startup_order) ... ok
+test_stable_valid_delegation_requires_repeated_observations (test_native_startup.Startup.test_stable_valid_delegation_requires_repeated_observations) ... ok
+test_timeout_and_unavailable_outer_observation_never_bypass (test_native_startup.Startup.test_timeout_and_unavailable_outer_observation_never_bypass) ... ok
+test_wrong_scope_private_mode_and_missing_controller_refuse (test_native_startup.Startup.test_wrong_scope_private_mode_and_missing_controller_refuse) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.012s
+
+OK

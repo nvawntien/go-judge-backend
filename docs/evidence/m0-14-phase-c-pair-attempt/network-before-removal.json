@@ -1,0 +1,41 @@
+{
+  "Name": "m014-focus-b6e82575bd3e",
+  "Id": "f529f979703d05fc86cfccc02e971fe57503fdbb5d9ad453da5acc3083414efc",
+  "Created": "2026-12-07T20:25:08.899224765+07:00",
+  "Scope": "local",
+  "Driver": "bridge",
+  "EnableIPv4": true,
+  "EnableIPv6": false,
+  "IPAM": {
+    "Driver": "default",
+    "Options": {},
+    "Config": [
+      {
+        "Subnet": "172.26.0.0/16",
+        "Gateway": "172.26.0.1"
+      }
+    ]
+  },
+  "Internal": true,
+  "Attachable": false,
+  "Ingress": false,
+  "ConfigFrom": {
+    "Network": ""
+  },
+  "ConfigOnly": false,
+  "Options": {},
+  "Labels": {
+    "astracode.fixture.owner": "b6e82575bd3e"
+  },
+  "Containers": {},
+  "Status": {
+    "IPAM": {
+      "Subnets": {
+        "172.26.0.0/16": {
+          "IPsInUse": 3,
+          "DynamicIPsAvailable": 65533
+        }
+      }
+    }
+  }
+}

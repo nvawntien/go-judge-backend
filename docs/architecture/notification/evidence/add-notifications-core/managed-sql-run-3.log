@@ -1,0 +1,29 @@
+=== RUN   TestManagedRuntimeRoleSQL
+=== RUN   TestManagedRuntimeRoleSQL/reviewed_grants
+=== RUN   TestManagedRuntimeRoleSQL/missing_connect
+=== RUN   TestManagedRuntimeRoleSQL/extra_table_delete
+=== RUN   TestManagedRuntimeRoleSQL/extra_table_update
+=== RUN   TestManagedRuntimeRoleSQL/extra_column_update
+=== RUN   TestManagedRuntimeRoleSQL/grant_option
+=== RUN   TestManagedRuntimeRoleSQL/extra_membership
+=== RUN   TestManagedRuntimeRoleSQL/runtime_role_admin_option
+=== RUN   TestManagedRuntimeRoleSQL/group_inherits_extra_role
+=== RUN   TestManagedRuntimeRoleSQL/database_temp_ddl
+=== RUN   TestManagedRuntimeRoleSQL/owner_membership
+=== RUN   TestManagedRuntimeRoleSQL/schema_ddl
+=== RUN   TestManagedRuntimeRoleSQL/goose_mutation
+--- PASS: TestManagedRuntimeRoleSQL (0.12s)
+    --- PASS: TestManagedRuntimeRoleSQL/reviewed_grants (0.02s)
+    --- PASS: TestManagedRuntimeRoleSQL/missing_connect (0.00s)
+    --- PASS: TestManagedRuntimeRoleSQL/extra_table_delete (0.00s)
+    --- PASS: TestManagedRuntimeRoleSQL/extra_table_update (0.00s)
+    --- PASS: TestManagedRuntimeRoleSQL/extra_column_update (0.01s)
+    --- PASS: TestManagedRuntimeRoleSQL/grant_option (0.01s)
+    --- PASS: TestManagedRuntimeRoleSQL/extra_membership (0.00s)
+    --- PASS: TestManagedRuntimeRoleSQL/runtime_role_admin_option (0.00s)
+    --- PASS: TestManagedRuntimeRoleSQL/group_inherits_extra_role (0.00s)
+    --- PASS: TestManagedRuntimeRoleSQL/database_temp_ddl (0.00s)
+    --- PASS: TestManagedRuntimeRoleSQL/owner_membership (0.00s)
+    --- PASS: TestManagedRuntimeRoleSQL/schema_ddl (0.00s)
+    --- PASS: TestManagedRuntimeRoleSQL/goose_mutation (0.00s)
+PASS

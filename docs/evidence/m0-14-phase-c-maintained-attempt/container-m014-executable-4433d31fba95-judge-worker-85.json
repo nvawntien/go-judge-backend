@@ -1,0 +1,72 @@
+{
+  "id": "42aff863dc12166d2886a5feb8cee0aedc6823b9e5423aac5b19caab58faf6bf",
+  "name": "/m014-executable-4433d31fba95-judge-worker",
+  "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+  "created": "2026-12-06T14:49:54.627887559Z",
+  "state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-06T14:49:54.752423557Z",
+    "FinishedAt": "2026-12-06T14:50:00.468623331Z"
+  },
+  "restart_count": 0,
+  "labels": {
+    "astracode.fixture.owner": "4433d31fba95",
+    "astracode.fixture.scope": "m014-phase-c"
+  },
+  "entrypoint": [
+    "/fixture"
+  ],
+  "cmd": [
+    "judge-worker"
+  ],
+  "user": "65532:65532",
+  "limits": {
+    "Memory": 134217728,
+    "NanoCpus": 100000000,
+    "PidsLimit": null,
+    "ReadonlyRootfs": true,
+    "CapDrop": [
+      "ALL"
+    ],
+    "NetworkMode": "none",
+    "PortBindings": {},
+    "Tmpfs": null,
+    "LogConfig": {
+      "Type": "json-file",
+      "Config": {
+        "max-file": "5",
+        "max-size": "10m"
+      }
+    },
+    "SecurityOpt": null
+  },
+  "mounts": [],
+  "networks": {
+    "none": {
+      "IPAMConfig": null,
+      "Links": null,
+      "Aliases": null,
+      "DriverOpts": null,
+      "GwPriority": 0,
+      "NetworkID": "f6f58c66d1e969c943d32ecc24d61b3af02fd2b8af181d444da2b020315802e9",
+      "EndpointID": "",
+      "Gateway": "",
+      "IPAddress": "",
+      "MacAddress": "",
+      "IPPrefixLen": 0,
+      "IPv6Gateway": "",
+      "GlobalIPv6Address": "",
+      "GlobalIPv6PrefixLen": 0,
+      "DNSNames": null
+    }
+  },
+  "published_ports": {}
+}

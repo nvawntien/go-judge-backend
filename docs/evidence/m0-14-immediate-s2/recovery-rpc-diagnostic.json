@@ -1,0 +1,6 @@
+[
+  "Protected rollout waiting for verified state: FileNotFoundError at local_rpc.py:45",
+  "Protected rollout waiting for verified state: CalledProcessError at subprocess.py:571",
+  "Protected RPC refused status: RecoveryRequired at activation_record.py:621",
+  "Protected rollout waiting for verified state: FileNotFoundError at local_rpc.py:45"
+]

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astracode:event:astracode.learning.node-completed.v1",
+  "title": "astracode.learning.node-completed.v1",
+  "description": "A node completion was recorded.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "node_id"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "node_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "additionalProperties": true
+}

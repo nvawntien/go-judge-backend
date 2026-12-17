@@ -1,0 +1,190 @@
+{
+  "scope": "actual private node nft and post-DNAT paths; synthetic probe Pods; no Azure traffic",
+  "checks": {
+    "app_to_app_22": "PASS",
+    "app_to_app_2379": "PASS",
+    "app_to_app_2380": "PASS",
+    "app_to_app_10250": "PASS",
+    "app_to_judge_22": "PASS",
+    "app_to_judge_2379": "PASS",
+    "app_to_judge_2380": "PASS",
+    "app_to_judge_10250": "PASS",
+    "app_direct_app_api": "PASS",
+    "app_wrong_original_service": "PASS",
+    "app_exact_api_service_post_dnat": "PASS",
+    "app_direct_operator_denied": "PASS",
+    "judge_to_app_22": "PASS",
+    "judge_to_app_2379": "PASS",
+    "judge_to_app_2380": "PASS",
+    "judge_to_app_10250": "PASS",
+    "judge_to_judge_22": "PASS",
+    "judge_to_judge_2379": "PASS",
+    "judge_to_judge_2380": "PASS",
+    "judge_to_judge_10250": "PASS",
+    "judge_direct_app_api": "PASS",
+    "judge_wrong_original_service": "PASS",
+    "judge_exact_api_service_post_dnat": "PASS",
+    "judge_direct_operator_denied": "PASS",
+    "auth-service_forged_rostered_evidence_denied": "PASS",
+    "judge-worker_forged_rostered_evidence_denied": "PASS"
+  },
+  "observations": {
+    "app_to_app_22": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "app_to_app_2379": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "app_to_app_2380": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "app_to_app_10250": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "app_to_judge_22": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "app_to_judge_2379": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "app_to_judge_2380": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "app_to_judge_10250": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "app_direct_app_api": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "app_wrong_original_service": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "app_exact_api_service_post_dnat": {
+      "elapsed_ms": 3,
+      "kind": "http",
+      "reason": "response",
+      "status": 401
+    },
+    "app_direct_operator_denied": {
+      "elapsed_ms": 1,
+      "kind": "http",
+      "reason": "response",
+      "status": 403
+    },
+    "judge_to_app_22": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "judge_to_app_2379": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "judge_to_app_2380": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "judge_to_app_10250": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "judge_to_judge_22": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "judge_to_judge_2379": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "judge_to_judge_2380": {
+      "elapsed_ms": 3002,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "judge_to_judge_10250": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "judge_direct_app_api": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "judge_wrong_original_service": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "judge_exact_api_service_post_dnat": {
+      "elapsed_ms": 2,
+      "kind": "http",
+      "reason": "response",
+      "status": 401
+    },
+    "judge_direct_operator_denied": {
+      "elapsed_ms": 3001,
+      "kind": "network_denial",
+      "reason": "timeout",
+      "status": 0
+    },
+    "auth-service_forged_rostered_evidence_denied": {
+      "elapsed_ms": 0,
+      "kind": "network_denial",
+      "reason": "refused",
+      "status": 0
+    },
+    "judge-worker_forged_rostered_evidence_denied": {
+      "elapsed_ms": 0,
+      "kind": "network_denial",
+      "reason": "refused",
+      "status": 0
+    }
+  },
+  "status": "PASS"
+}

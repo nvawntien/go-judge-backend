@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "operator": "PASS"
+  },
+  "scope": "one fresh private native fixture; synthetic core workloads, actual monitoring controls",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-0e094118",
+    "nodes": {
+      "app": "m014-native-0e094118-app",
+      "judge": "m014-native-0e094118-judge"
+    },
+    "ids": {
+      "app": "c6363f9aeb8574da0262acaa62c3fd1d975beb75dbbee2788b66cf391390290b",
+      "judge": "981796109eab5262947ce20aca919fab0e2149557e469a922f16ae064bc1c362"
+    },
+    "host_pids": {
+      "app": 12939,
+      "judge": 13799
+    },
+    "work": "/var/tmp/m014-native-xhgrm0cw"
+  },
+  "status": "BLOCKED",
+  "error": "AssertionError: Denial through available protected route required"
+}

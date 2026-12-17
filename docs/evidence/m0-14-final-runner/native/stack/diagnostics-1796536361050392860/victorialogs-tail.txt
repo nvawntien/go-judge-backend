@@ -1,0 +1,16 @@
+2026-12-06T05:50:36.012Z	info	VictoriaMetrics@v1.156.0/lib/logger/flag.go:12	build version: victoria-logs-20261127-031428-tags-v1.55.0-0-ga7001ac416
+2026-12-06T05:50:36.012Z	info	VictoriaMetrics@v1.156.0/lib/logger/flag.go:13	command-line flags
+2026-12-06T05:50:36.012Z	info	VictoriaMetrics@v1.156.0/lib/logger/flag.go:20	  -envflag.enable="true"
+2026-12-06T05:50:36.012Z	info	VictoriaMetrics@v1.156.0/lib/logger/flag.go:20	  -envflag.prefix="VL_"
+2026-12-06T05:50:36.012Z	info	VictoriaMetrics@v1.156.0/lib/logger/flag.go:20	  -memory.allowedBytes="128MiB"
+2026-12-06T05:50:36.012Z	info	VictoriaMetrics@v1.156.0/lib/logger/flag.go:20	  -retention.maxDiskSpaceUsageBytes="1536MiB"
+2026-12-06T05:50:36.012Z	info	VictoriaMetrics@v1.156.0/lib/logger/flag.go:20	  -retentionPeriod="3d"
+2026-12-06T05:50:36.012Z	info	VictoriaMetrics@v1.156.0/lib/logger/flag.go:20	  -storage.minFreeDiskSpaceBytes="128MiB"
+2026-12-06T05:50:36.012Z	info	VictoriaMetrics@v1.156.0/lib/logger/flag.go:20	  -storageDataPath="/var/lib/victoria-logs"
+2026-12-06T05:50:36.012Z	info	VictoriaLogs/app/victoria-logs/main.go:46	starting VictoriaLogs at "[:9428]"...
+2026-12-06T05:50:36.012Z	info	VictoriaLogs/app/vlstorage/main.go:148	opening storage at -storageDataPath=/var/lib/victoria-logs
+2026-12-06T05:50:36.021Z	info	VictoriaLogs/app/vlstorage/main.go:155	successfully opened storage in 0.009 seconds; smallParts: 0; bigParts: 0; smallPartBlocks: 0; bigPartBlocks: 0; smallPartRows: 0; bigPartRows: 0; smallPartSize: 0 bytes; bigPartSize: 0 bytes
+2026-12-06T05:50:36.021Z	info	VictoriaLogs/app/victoria-logs/main.go:60	started VictoriaLogs in 0.009 seconds; see https://docs.victoriametrics.com/victorialogs/
+2026-12-06T05:50:36.021Z	info	VictoriaMetrics@v1.156.0/lib/httpserver/httpserver.go:176	started server at http://0.0.0.0:9428/
+2026-12-06T05:50:36.021Z	info	VictoriaMetrics@v1.156.0/lib/httpserver/httpserver.go:178	pprof handlers are exposed at http://0.0.0.0:9428/debug/pprof/
+2026-12-06T05:51:16.563Z	info	VictoriaMetrics@v1.156.0/lib/memory/memory.go:72	limiting caches to 134217728 bytes, leaving 268435456 bytes to the OS according to -memory.allowedBytes=128MiB, system memory limit 402653184 bytes

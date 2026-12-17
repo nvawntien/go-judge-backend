@@ -1,0 +1,55 @@
+{
+  "scope": "OFFLINE retained-evidence analysis; no new native execution",
+  "reviewed_head": "491862d485803f103529bf4b34abf0067f9fdbce",
+  "archive_sha256": "5934383c603a1696b2808dac6487595baae44000616f3e5ae08371e686c35de1",
+  "verified_members": 194,
+  "timeline_sha256": "6e77222148597ebd6caafe543d3174db3f9732727f2dfea085ce80af9ab3f0e0",
+  "total_requests": 60,
+  "positive_control_requests": 1,
+  "closure_requests": 59,
+  "status_counts": {
+    "200": 3,
+    "502": 22,
+    "404": 34
+  },
+  "reporting_origin": {
+    "kind": "first closure request start, not authoritative retirement",
+    "monotonic": 10831.045223125,
+    "deadline": 10834.045164915,
+    "deadline_derived_assertion_start": 10831.045164915,
+    "report_origin_offset_seconds": 5.821000013384037e-05
+  },
+  "all_transport_exit_zero": true,
+  "all_requests_timely": true,
+  "last_200_seconds": 0.11663669100016705,
+  "first_502_seconds": 0.1766197769993596,
+  "first_404_seconds": 1.7565586780001468,
+  "last_forward_auth_accepted_monotonic": 10832.712391528,
+  "audit_clock_scope": "native guest monotonic; historical shared clock identity was not explicitly attested",
+  "retirement_helper": {
+    "status": "PASS",
+    "v1_transition": "retired",
+    "retirement": {
+      "status": "retired-unmounted",
+      "uuid": "5d2f6c10-79b4-4b38-923c-048c4490467b"
+    },
+    "retained_sentinel": true,
+    "parent_write_without_mount": true,
+    "scope": "actual monitoring lifecycle; synthetic prior core state; no database/Kafka drain claim"
+  },
+  "classification": {
+    "primary": "fixture-specific adaptation and assertion ordering defect",
+    "production_authorization_defect": "not demonstrated; historical bound cannot be conclusively verified",
+    "http_502": "backend unavailable; not authorization denial",
+    "http_404": "unverified routing response; no dynamic route-removal evidence",
+    "signal_sender_and_root_cause": "unknown"
+  },
+  "unavailable": [
+    "authoritative retirement commit timestamp",
+    "Traefik dynamic router state during requests",
+    "EndpointSlice progression during retirement",
+    "original supervisor signal sender and full process identity",
+    "original owner and orphan collector exit statuses"
+  ],
+  "accepted_resource_seconds": 0
+}

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "reader_source": "8967a88503a02024f7542b260008d4e4d37ca8d3",
+  "reader_package_sha256": "796f1f6267799f88d7cc1cb09f89431a0f2253800a8fd72f00e270ebc767da24",
+  "unique_source_inputs": 42,
+  "archive_files": 50,
+  "current_bytes_match": true,
+  "main": "b58ebf414dcf399957d6abd69062488ea418393b",
+  "maintenance_patch_sha256": "9a437f4cf5a945dcf932bae63ecb67cfcb18120591ccdad2378d27161889d108",
+  "main_patch_apply_check": "PASS",
+  "integrated_develop": "c7a56ee341887652702c9eeed287a7920b60ad08",
+  "current_develop": "0855e6bb8cf66af1484294952048c0170c427dc7",
+  "integration": "develop delta is archived notification documentation; no unrelated implementation integrated; hosted merge validates current base"
+}

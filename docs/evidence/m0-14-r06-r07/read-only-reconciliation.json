@@ -1,0 +1,197 @@
+{
+  "status": "READ_ONLY_PREPARATION_VERIFIED",
+  "utc": "2026-12-06T15:25:28.842684+00:00",
+  "historical_archive_path": "/var/tmp/m014-final-0a3ca44/tools/load-fixture.tar",
+  "historical_archive": {
+    "archive_sha256": "9587ae012a663056ab50a8c5ffcf9613236e5e2f94719e322fb2246feb944d07",
+    "root_digest": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+    "selected_manifest_digest": "sha256:07ef12a2106df9224ea995d2aa0df906b9013b6e85ec3c3037713365b64c3683",
+    "config_digest": "sha256:b57b975c267db17e559741799d673060180206a052d2441f152e3a9e19e95f4c",
+    "layer_digests": [
+      "sha256:30e8418be76191ac0c06ea9c6c3c509dabd03a61329097ec683a00b6a84b2efb"
+    ],
+    "attestation_digests": [
+      "sha256:5c094e8ed4646ef28a137bbf3aa4a80bc631fa5d79c9f6d0b312bb233f22d8b8"
+    ],
+    "embedded_executable_sha256": "248d633e2fd9839520d5dd7166471417e327a64bbe1c67777b477e937b9d3cc5",
+    "loadable_references": [
+      "offline.invalid/astracode/observability-load:fixture"
+    ],
+    "expected_reference": "offline.invalid/astracode/observability-load:fixture",
+    "platform": {
+      "os": "linux",
+      "architecture": "amd64"
+    },
+    "verified_blobs": [
+      {
+        "digest": "sha256:07ef12a2106df9224ea995d2aa0df906b9013b6e85ec3c3037713365b64c3683",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "bytes": 480
+      },
+      {
+        "digest": "sha256:30e8418be76191ac0c06ea9c6c3c509dabd03a61329097ec683a00b6a84b2efb",
+        "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+        "bytes": 7629789
+      },
+      {
+        "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "media_type": "application/vnd.oci.empty.v1+json",
+        "bytes": 2
+      },
+      {
+        "digest": "sha256:5c094e8ed4646ef28a137bbf3aa4a80bc631fa5d79c9f6d0b312bb233f22d8b8",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "bytes": 835
+      },
+      {
+        "digest": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "bytes": 855
+      },
+      {
+        "digest": "sha256:b57b975c267db17e559741799d673060180206a052d2441f152e3a9e19e95f4c",
+        "media_type": "application/vnd.oci.image.config.v1+json",
+        "bytes": 624
+      },
+      {
+        "digest": "sha256:b8233afed1903d7018d7fcc735e6fb4866fc8761c224bcfadacedb7672641f59",
+        "media_type": "application/vnd.in-toto+json",
+        "bytes": 970
+      }
+    ],
+    "docker_image_identity": null,
+    "docker_identity_status": "NOT LOADED; separately authorized runtime required"
+  },
+  "current_retained_equivalence": {
+    "status": "EQUIVALENT_FOR_REVIEWED_REUSE",
+    "executed_source": "ffdbc419eeee9699fab0def1c7c5132c8e99e776",
+    "artifact": {
+      "archive_sha256": "f021d00325c0db944e9cbb40b48bbd46c2e63b0f2676263a9779df2f709a6ee8",
+      "root_digest": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "selected_manifest_digest": "sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+      "config_digest": "sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+      "layer_digests": [
+        "sha256:034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4"
+      ],
+      "attestation_digests": [
+        "sha256:af59d89d010587062aabb18bf0d94fd5173a1c0865367ebaa0328afac9aac97e"
+      ],
+      "embedded_executable_sha256": "ee60ad10094fe4ffeaab83e52b570d0fca603f31f5b80e0a5c9fb1da3b2e5e2a",
+      "loadable_references": [
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "expected_reference": "offline.invalid/astracode/observability-load:fixture",
+      "platform": {
+        "os": "linux",
+        "architecture": "amd64"
+      },
+      "verified_blobs": [
+        {
+          "digest": "sha256:034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4",
+          "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "bytes": 7683935
+        },
+        {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "media_type": "application/vnd.oci.empty.v1+json",
+          "bytes": 2
+        },
+        {
+          "digest": "sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+          "media_type": "application/vnd.oci.image.config.v1+json",
+          "bytes": 624
+        },
+        {
+          "digest": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "bytes": 855
+        },
+        {
+          "digest": "sha256:9599cdbd8ce3f4084d9b9eb72ca96f43adfea6d1ea4a5b0aa134e8f4ebec1b3b",
+          "media_type": "application/vnd.in-toto+json",
+          "bytes": 1102
+        },
+        {
+          "digest": "sha256:af59d89d010587062aabb18bf0d94fd5173a1c0865367ebaa0328afac9aac97e",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "bytes": 836
+        },
+        {
+          "digest": "sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "bytes": 480
+        }
+      ],
+      "docker_image_identity": null,
+      "docker_identity_status": "NOT LOADED; separately authorized runtime required"
+    },
+    "mode_evidence": "HISTORICAL ACTUAL EXECUTION; NOT RERUN",
+    "executable_inputs_verified": 93,
+    "evidence_files_verified": 8,
+    "docker_image_availability": "NOT CHECKED HERE; runtime precondition must inspect immutable ID",
+    "scope": "Five-mode behavior only. New pair, original-tag reconciliation and independent cleanup remain separate gates."
+  },
+  "current_immutable_image_present": true,
+  "current_shared_image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+  "current_shared_inspection_state": "PRESENT",
+  "old_image_inspection_state": "ABSENT",
+  "proposed_preservation_reference": "offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601",
+  "proposed_reference_initial_state": "ABSENT",
+  "commands": [
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b"
+      ],
+      "exit_status": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n        \"RepoTags\": [\n            \"offline.invalid/astracode/observability-load:fixture\"\n        ],\n        \"RepoDigests\": [\n            \"offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-12-06T20:00:19.182774907+07:00\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Entrypoint\": [\n                \"/fixture\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"amd64\",\n        \"Os\": \"linux\",\n        \"Size\": 7685894,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:2d5fcd757d8cb0df78af4d665a7bcbb4cd8d0563d49fdb31cf865ddb6582a45f\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-12-06T14:49:37.004271594Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n            \"size\": 855\n        },\n        \"Identity\": {\n            \"Build\": [\n                {\n                    \"Ref\": \"6biuttzu2rmjirdwecgycyv1w\",\n                    \"CreatedAt\": \"2026-12-06T21:49:36.105331637+07:00\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "exit_status": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n        \"RepoTags\": [\n            \"offline.invalid/astracode/observability-load:fixture\"\n        ],\n        \"RepoDigests\": [\n            \"offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-12-06T20:00:19.182774907+07:00\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Entrypoint\": [\n                \"/fixture\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"amd64\",\n        \"Os\": \"linux\",\n        \"Size\": 7685894,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:2d5fcd757d8cb0df78af4d665a7bcbb4cd8d0563d49fdb31cf865ddb6582a45f\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-12-06T14:49:37.004271594Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n            \"size\": 855,\n            \"annotations\": {\n                \"io.containerd.image.name\": \"offline.invalid/astracode/observability-load:fixture\",\n                \"org.opencontainers.image.ref.name\": \"fixture\"\n            }\n        },\n        \"Identity\": {\n            \"Build\": [\n                {\n                    \"Ref\": \"6biuttzu2rmjirdwecgycyv1w\",\n                    \"CreatedAt\": \"2026-12-06T21:49:36.105331637+07:00\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de"
+      ],
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such image: sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601"
+      ],
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such image: offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601\n"
+    }
+  ],
+  "mutation_executed": false,
+  "historical_cleanup_status": "INCOMPLETE_TAG_NOT_RESTORED",
+  "lock_held_then_released": true
+}

@@ -1,0 +1,16 @@
+Filesystem          1B-blocks         Used    Available Use% Mounted on
+overlay          509943480320 187235160064 319168131072  37% /
+tmpfs                67108864            0     67108864   0% /dev
+shm                  67108864            0     67108864   0% /dev/shm
+tmpfs              6112993280       229376   6112763904   1% /run
+/dev/mapper/root 509943480320 187235160064 319168131072  37% /src
+/dev/mapper/root 509943480320 187235160064 319168131072  37% /fixture
+tmpfs              6112993280            0   6112993280   0% /srv/astracode
+tmpfs              6112993280         4096   6112989184   1% /etc/astracode
+tmpfs               178257920        12288    178245632   1% /var/lib/kubelet/pods/bbf3c9e6-af15-4eb4-b54a-10ec04a106dc/volumes/kubernetes.io~projected/kube-api-access-ct9m2
+shm                  67108864            0     67108864   0% /run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/1021a091a24afbfbc679278f5133a09aaa7d1f21bef7670533b305b3c6d18b53/shm
+overlay          509943480320 187235160064 319168131072  37% /run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/1021a091a24afbfbc679278f5133a09aaa7d1f21bef7670533b305b3c6d18b53/rootfs
+overlay          509943480320 187235160064 319168131072  37% /run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/c0175df1935e9aba17d2bf560d808e76e9933d70f3dc09b0e708d33d312dff24/rootfs
+shm                  67108864            0     67108864   0% /run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/3e382f45498d992dfc5034d360522362d50c5a2f77f73f068d0978f90244417d/shm
+overlay          509943480320 187235160064 319168131072  37% /run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/3e382f45498d992dfc5034d360522362d50c5a2f77f73f068d0978f90244417d/rootfs
+overlay          509943480320 187235160064 319168131072  37% /run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/b122085e2d2ecfedd6b4a81dac0e3a9b739b88eccbb97028481e4764f769e1b9/rootfs

@@ -14,7 +14,7 @@ func provideServerMode(cfg config.ServerConfig) string {
 	return cfg.Mode
 }
 
-func InitializeApp(cfg *config.Config) (*container.App, error) {
+func InitializeApp(cfg *config.Config) (*problemServer, error) {
 	wire.Build(
 		wire.FieldsOf(new(*config.Config), "Server", "Database", "Redis", "Logger", "JWT", "MinIO"),
 
@@ -27,6 +27,7 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 		container.InboundProviderSet,
 
 		container.NewApp,
+		newProblemServer,
 	)
-	return &container.App{}, nil
+	return nil, nil
 }

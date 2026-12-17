@@ -1,0 +1,32 @@
+import copy,hashlib,inspect,json,pathlib,subprocess,sys,yaml
+root=pathlib.Path.cwd();package=root/'docs/evidence/m0-14-phase-b';sys.path.insert(0,str(root/'tools/observability'))
+import native_preflight,native_samples
+from native_sources import MODES
+from native_plan import validate_phase_parsers
+plan=json.loads((package/'phase-c-plan.json').read_text());lock=json.loads((root/'tools/observability/components.lock.json').read_text())
+assert plan['modes']==list(MODES) and plan['samples']==[0,3100,0]
+assert plan['prometheus']['image']==lock['components']['prometheus']['image']
+assert plan['prometheus']['version']=='v3.16.0'
+source=root/plan['prometheus']['production_source'];full=yaml.safe_load(source.read_text());expected=copy.deepcopy(full)
+job=next(j for j in expected['scrape_configs'] if j['job_name']=='applications');job['static_configs']=[s for s in job['static_configs'] if s['labels']['service']=='auth-service'];expected['scrape_configs']=[job]
+assert yaml.safe_load((package/'phase-c-prometheus.yml').read_text())==expected
+assert job['sample_limit']==3000 and full['global']['scrape_interval']=='60s' and full['global']['scrape_timeout']=='5s'
+assert hashlib.sha256(source.read_bytes()).hexdigest()==plan['prometheus']['production_source_sha256']
+assert plan['target']['labels']==native_samples.LABELS and plan['target']['scrapeUrl']==native_samples.URL and plan['target']['lastError']==native_samples.SAMPLE_LIMIT_ERROR
+signature=inspect.signature(native_preflight.workload_runtime)
+signature.bind('sha256:'+'a'*64,'auth-service',name='m014-executable-plan-auth-service',cpu_limit='.1')
+assert validate_phase_parsers()==9
+help_checks={('docker','build','--help'):['--network','--pull','--tag'],('docker','image','save','--help'):['--output'],('docker','network','create','--help'):['--internal','--driver','--label'],('docker','container','create','--help'):['--network-alias','--read-only','--tmpfs','--entrypoint','--cpus','--memory','--user','--cap-drop','--security-opt','--pids-limit','--log-opt','--name','--label']}
+for command,flags in help_checks.items():
+ text=subprocess.check_output(command,text=True,timeout=15)
+ assert all(flag in text for flag in flags),(command,flags)
+workloads=list(yaml.safe_load_all((root/'infra/kubernetes/observability/workloads.yaml').read_text()))
+prom=next(v for v in workloads if v and v['kind']=='Deployment' and v['metadata']['name']=='prometheus')['spec']['template']['spec']['containers'][0]
+for flag in ['--storage.tsdb.retention.time=3d','--storage.tsdb.retention.size='+plan['prometheus']['retention_size'],'--web.listen-address=0.0.0.0:9090']:assert flag in prom['args']
+assert prom['securityContext']['runAsUser']==65534
+assert plan['network']['internal'] and not plan['network']['published_ports'] and plan['owned_resources']['max_concurrent_workload_containers']==2
+inputs=['go.work','go.work.sum','pkg/go.mod','pkg/go.sum','tools/observability/load-fixture/main.go','tools/observability/load-fixture/Dockerfile','tools/observability/native_preflight.py','tools/observability/native_samples.py','tools/observability/native_probe.py','tools/observability/components.lock.json',str(source.relative_to(root))]
+inputs+=subprocess.check_output(['git','ls-files','pkg/metrics','pkg/config','pkg/logger','pkg/requestctx'],text=True).splitlines()
+binding=dict(source_commit_at_preparation=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),scope='exact byte bindings; approval must additionally bind final clean PR head',files={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in sorted(set(inputs)) if (root/p).is_file()},focused_config_sha256=hashlib.sha256((package/'phase-c-prometheus.yml').read_bytes()).hexdigest())
+(package/'source-bindings.json').write_text(json.dumps(binding,indent=2)+'\n')
+print(json.dumps(dict(status='PASS',scope='offline source/config/CLI compatibility only; no runtime execution',source_inputs=len(binding['files']),parser_contracts=9,docker_help_contracts=len(help_checks),modes=list(MODES),sample_limit=job['sample_limit'],preflight_signature=str(signature))))

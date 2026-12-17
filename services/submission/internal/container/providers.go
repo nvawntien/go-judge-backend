@@ -1,7 +1,9 @@
 package container
 
 import (
+	"context"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -12,10 +14,12 @@ import (
 	sharedgrpc "go-judge-system/pkg/grpc"
 	"go-judge-system/pkg/kafka"
 	"go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/middleware"
 	authv1 "go-judge-system/pkg/pb/auth/v1"
 	judgev1 "go-judge-system/pkg/pb/judge/v1"
 	problemv1 "go-judge-system/pkg/pb/problem/v1"
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/submission/internal/adapter/inbound/http"
 	"go-judge-system/services/submission/internal/adapter/inbound/http/handler"
 	adminhandler "go-judge-system/services/submission/internal/adapter/inbound/http/handler/admin"
@@ -41,6 +45,7 @@ import (
 	"github.com/google/wire"
 	"go.uber.org/zap"
 	googlegrpc "google.golang.org/grpc"
+	"gorm.io/gorm"
 )
 
 func ProvideProblemGRPCConfig(cfg *config.Config) (config.ProblemGRPCConfig, error) {
@@ -78,8 +83,12 @@ func ProvideAuthGRPCConfig(cfg *config.Config) (config.AuthGRPCConfig, error) {
 	return authCfg, nil
 }
 
-func ProvideAuthClientConn(cfg config.AuthGRPCConfig) (AuthClientConn, error) {
-	conn, err := sharedgrpc.NewClientConn(cfg.Address, sharedgrpc.WithInsecureTransport())
+func ProvideAuthClientConn(cfg config.AuthGRPCConfig, log *zap.Logger, registry *metrics.Registry) (AuthClientConn, error) {
+	conn, err := sharedgrpc.NewClientConn(cfg.Address,
+		sharedgrpc.WithInsecureTransport(),
+		sharedgrpc.WithUnaryClientInterceptor(sharedgrpc.UnaryClientObservability(log, "auth-service", registry)),
+		sharedgrpc.WithStreamClientInterceptor(sharedgrpc.StreamClientObservability(log, "auth-service", registry)),
+	)
 	if err != nil {
 		return AuthClientConn{}, fmt.Errorf("create Auth Service gRPC connection: %w", err)
 	}
@@ -94,8 +103,12 @@ func ProvideAuthGRPCTimeout(cfg config.AuthGRPCConfig) time.Duration {
 	return cfg.Timeout
 }
 
-func ProvideProblemClientConn(cfg config.ProblemGRPCConfig) (*googlegrpc.ClientConn, error) {
-	conn, err := sharedgrpc.NewClientConn(cfg.Address, sharedgrpc.WithInsecureTransport())
+func ProvideProblemClientConn(cfg config.ProblemGRPCConfig, log *zap.Logger, registry *metrics.Registry) (*googlegrpc.ClientConn, error) {
+	conn, err := sharedgrpc.NewClientConn(cfg.Address,
+		sharedgrpc.WithInsecureTransport(),
+		sharedgrpc.WithUnaryClientInterceptor(sharedgrpc.UnaryClientObservability(log, "problem-service", registry)),
+		sharedgrpc.WithStreamClientInterceptor(sharedgrpc.StreamClientObservability(log, "problem-service", registry)),
+	)
 	if err != nil {
 		return nil, fmt.Errorf("create Problem Service gRPC connection: %w", err)
 	}
@@ -129,8 +142,12 @@ func ProvideJudgeGRPCConfig(cfg *config.Config) (config.JudgeGRPCConfig, error) 
 	return judgeCfg, nil
 }
 
-func ProvideJudgeClientConn(cfg config.JudgeGRPCConfig) (JudgeClientConn, error) {
-	conn, err := sharedgrpc.NewClientConn(cfg.Address, sharedgrpc.WithInsecureTransport())
+func ProvideJudgeClientConn(cfg config.JudgeGRPCConfig, log *zap.Logger, registry *metrics.Registry) (JudgeClientConn, error) {
+	conn, err := sharedgrpc.NewClientConn(cfg.Address,
+		sharedgrpc.WithInsecureTransport(),
+		sharedgrpc.WithUnaryClientInterceptor(sharedgrpc.UnaryClientObservability(log, "judge-worker", registry)),
+		sharedgrpc.WithStreamClientInterceptor(sharedgrpc.StreamClientObservability(log, "judge-worker", registry)),
+	)
 	if err != nil {
 		return JudgeClientConn{}, fmt.Errorf("create Judge Worker gRPC connection: %w", err)
 	}
@@ -192,9 +209,10 @@ func ProvideApplyJudgeResultUseCase(
 	txManager outbound.TransactionManager,
 	eventHub outbound.SubmissionEventHub,
 	logger *zap.Logger,
+	registry *metrics.Registry,
 	attemptRepo outbound.SubmissionAttemptRepository,
 ) resultinbound.ApplyJudgeResultUseCase {
-	return resultusecase.NewApplyJudgeResultUseCase(submissionRepo, resultRepo, txManager, eventHub, logger, attemptRepo)
+	return resultusecase.NewApplyJudgeResultUseCaseWithMetrics(submissionRepo, resultRepo, txManager, eventHub, logger, registry, attemptRepo)
 }
 
 func ProvideCreateSubmissionUseCase(
@@ -204,33 +222,57 @@ func ProvideCreateSubmissionUseCase(
 	attemptIDs outbound.AttemptIDGenerator,
 	problemReader outbound.ProblemReader,
 	cooldown outbound.SubmissionCooldown,
+	log *zap.Logger,
 	attemptRepo outbound.SubmissionAttemptRepository,
 ) userinbound.CreateSubmissionUseCase {
-	return userusecase.NewCreateSubmissionUseCase(submissionRepo, txManager, judgePublisher, attemptIDs, problemReader, cooldown, attemptRepo)
+	return userusecase.NewCreateSubmissionUseCase(submissionRepo, txManager, judgePublisher, attemptIDs, problemReader, cooldown, log, attemptRepo)
 }
 
 func ProvideAdminHandler(
+	metrics *adminhandler.DashboardHandler,
 	listSubmissions *adminhandler.ListSubmissionsHandler,
 	getSubmissionDetail *adminhandler.GetSubmissionDetailHandler,
 	rejudgeSubmission *adminhandler.RejudgeSubmissionHandler,
 ) *handler.AdminHandler {
-	return handler.NewAdminHandler(listSubmissions, getSubmissionDetail, rejudgeSubmission)
+	h := handler.NewAdminHandler(listSubmissions, getSubmissionDetail, rejudgeSubmission)
+	h.Dashboard = metrics
+	return h
+}
+
+func ProvideDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
+	version := schema.SubmissionRuntimeVersion()
+	db, err := database.ConnectServiceDatabase(cfg, "submission", version)
+	if err != nil || version == schema.SubmissionVersion {
+		return db, err
+	}
+	primary, err := db.DB()
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := postgres.VerifyPracticeMappings(ctx, primary); err != nil {
+		primary.Close()
+		return nil, fmt.Errorf("verify practice outbox mappings: %w", err)
+	}
+	return db, nil
 }
 
 var InfrastructureProviderSet = wire.NewSet(
-	database.ConnectDatabase,
+	ProvideDatabase,
 	cache.ConnectRedis,
 	logger.NewLogger,
+	metrics.Provide,
+	postgres.NewOutboxObserver,
+	ProvideMetricsServer,
 	kafka.NewSyncProducer,
 	kafka.NewConsumerGroup,
 	ProvideProblemGRPCConfig,
 	ProvideProblemClientConn,
 	ProvideProblemServiceClient,
-	ProvideProblemGRPCTimeout,
 	ProvideAuthGRPCConfig,
 	ProvideAuthClientConn,
 	ProvidePublicUserServiceClient,
-	ProvideAuthGRPCTimeout,
 	ProvideJudgeGRPCConfig,
 	ProvideJudgeClientConn,
 	ProvideJudgeServiceClient,
@@ -243,9 +285,10 @@ var MiddlewareProviderSet = wire.NewSet(
 )
 
 var OutboundProviderSet = wire.NewSet(
-	postgres.NewSubmissionRepository,
+	ProvideSubmissionRepository,
+	postgres.NewCurrentSubmissionDetailRepository,
 	postgres.NewProfileStatsRepository,
-	postgres.NewSubmissionStreamSnapshotRepository,
+	ProvideSubmissionStreamSnapshotRepository,
 	postgres.NewSubmissionResultRepository,
 	postgres.NewSubmissionAttemptRepository,
 	postgres.NewTransactionManager,
@@ -253,11 +296,15 @@ var OutboundProviderSet = wire.NewSet(
 	attemptid.NewUUIDAttemptIDGenerator,
 	judgepublisher.NewOutboxJudgePublisher,
 	auth.NewRedisLogoutAllIATStore,
-	outbox.NewOutboxRelay,
+	outbox.NewOutboxRelayWithMetrics,
 	resultconsumer.NewDLTPublisher,
-	problemreader.NewGRPCProblemReader,
+	ProvideGRPCProblemReader,
 	submissioncooldown.NewRedisSubmissionCooldown,
-	authreader.NewGRPCPublicUserResolver,
+	ProvideGRPCPublicUserResolver,
+	ProvidePublicHandles,
+	postgres.NewLeaderboardReader,
+	userusecase.NewLeaderboard,
+	userhandler.NewLeaderboardHandler,
 	judgepublisher.NewGRPCRunner,
 	streamadapter.NewHMACSubmissionStreamTicketService,
 	streamadapter.NewSubmissionEventHub,
@@ -279,6 +326,7 @@ var UseCaseProviderSet = wire.NewSet(
 
 var InboundProviderSet = wire.NewSet(
 	adminhandler.NewListSubmissionsHandler,
+	postgres.NewDashboardReader, adminusecase.NewDashboard, adminhandler.NewDashboardHandler,
 	adminhandler.NewGetSubmissionDetailHandler,
 	adminhandler.NewRejudgeSubmissionHandler,
 	userhandler.NewCreateSubmissionHandler,
@@ -291,6 +339,53 @@ var InboundProviderSet = wire.NewSet(
 	userhandler.NewSubmissionEventsHandler,
 	ProvideAdminHandler,
 	handler.NewUserHandler,
-	http.NewRouter,
+	http.NewRouterWithMetrics,
 	resultconsumer.NewJudgeResultConsumer,
 )
+
+// Keep each timeout attached to its owning config: Wire cannot bind two
+// time.Duration providers in the same graph.
+func ProvideGRPCProblemReader(client problemv1.ProblemServiceClient, cfg config.ProblemGRPCConfig) outbound.ProblemReader {
+	return problemreader.NewGRPCProblemReader(client, cfg.Timeout)
+}
+func ProvideGRPCPublicUserResolver(client authv1.PublicUserServiceClient, cfg config.AuthGRPCConfig) outbound.PublicUserResolver {
+	return authreader.NewGRPCPublicUserResolver(client, cfg.Timeout)
+}
+
+func ProvideMetricsServer(cfg *config.Config, registry *metrics.Registry, observer outbound.OutboxObserver) *metrics.Server {
+	server := metrics.NewServer(cfg, registry)
+	server.AddSource(metrics.Source{Name: "outbox", Read: func(ctx context.Context) (metrics.Sample, error) {
+		value, err := observer.Observe(ctx)
+		sample := metrics.Sample{Pending: float64(value.Pending), Exhausted: float64(value.Exhausted)}
+		if value.Pending > 0 {
+			if value.Oldest == nil {
+				return sample, fmt.Errorf("missing oldest outbox observation")
+			}
+			sample.OldestAge = time.Since(*value.Oldest).Seconds()
+		}
+		return sample, err
+	}})
+	server.AddSource(metrics.Source{Name: "kafka_lag", Read: func(ctx context.Context) (metrics.Sample, error) {
+		return kafka.ReadOwnLag(ctx, cfg.Kafka, "judge.submission.results")
+	}})
+	return server
+}
+
+func ProvideSubmissionRepository(db *gorm.DB) outbound.SubmissionRepository {
+	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
+		return postgres.NewSubmissionRepositoryWithPracticeTrack(db)
+	}
+	return postgres.NewSubmissionRepository(db)
+}
+
+// Both admission and SSE observe the same schema boundary as the submission writer.
+func ProvideSubmissionStreamSnapshotRepository(db *gorm.DB) outbound.SubmissionStreamSnapshotRepository {
+	if os.Getenv("LEARNING_PRACTICE_TLS_DIR") != "" {
+		return postgres.NewPracticeStreamSnapshotRepository(db)
+	}
+	return postgres.NewSubmissionStreamSnapshotRepository(db)
+}
+
+func ProvidePublicHandles(client authv1.PublicUserServiceClient, cfg config.AuthGRPCConfig) outbound.PublicHandles {
+	return authreader.NewPublicHandles(client, cfg.Timeout)
+}

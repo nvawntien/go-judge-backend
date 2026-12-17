@@ -1,0 +1,12 @@
+{
+  "status": "OWNER_CONFIRMED_EXCLUSIVE_WINDOW",
+  "start_utc": "2026-12-07T14:07:16.189439+00:00",
+  "expiry_utc": "2026-12-07T17:22:16.189439+00:00",
+  "maximum_seconds": 11700,
+  "native_command_ceiling_seconds": 10800,
+  "source": "7f3bcd45725e997172dafa9befbe74338f9e4ad6",
+  "coordination": "Orchestrator explicitly confirmed Codex 2/3/4 instructed to avoid conflicting resource-sensitive work; individual ACKs not required",
+  "kernel_module": "One sudo -n modprobe loop authorized after matching stock module verification",
+  "retries": 0,
+  "release_early_after_independent_cleanup": true
+}

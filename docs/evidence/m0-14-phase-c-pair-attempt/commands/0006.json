@@ -1,0 +1,32 @@
+{
+  "index": 6,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "ls",
+    "--format",
+    "{{.Name}}"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "ls",
+    "--format",
+    "{{.Name}}"
+  ],
+  "timeout_seconds": 14.828520543000195,
+  "started_utc": "2026-12-07T13:25:08.460817+00:00",
+  "started_monotonic": 2701.448340266,
+  "phase": "pre-execution-prerequisites",
+  "enclosing_deadline_monotonic": 2716.276865618,
+  "exit_status": 0,
+  "stdout": "astracode-dev-local_judge_internal\nastracode-m1-02_judge_internal\nbadminton_management_project_default\nbridge\nfinfast-docs_default\nfinfast_default\ngo-judge-system_judge_internal\nhost\nnone\npeaket_default\ntelegram-bot_default\n",
+  "stderr": "",
+  "finished_utc": "2026-12-07T13:25:08.472227+00:00",
+  "finished_monotonic": 2701.459769856,
+  "timely": true
+}

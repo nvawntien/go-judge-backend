@@ -28,6 +28,10 @@ func (uc *listProblemsUseCase) Execute(ctx context.Context, claims auth.Claims, 
 		return dto.ListProblemsResponse{}, domain.ErrForbidden
 	}
 
+	tracks, trackErr := usecase.CatalogTrackSelection(req.Track, true)
+	if trackErr != nil {
+		return dto.ListProblemsResponse{}, trackErr
+	}
 	page := req.Page
 	if page <= 0 {
 		page = 1
@@ -55,12 +59,12 @@ func (uc *listProblemsUseCase) Execute(ctx context.Context, claims auth.Claims, 
 
 	offset := (page - 1) * limit
 
-	problems, err := uc.problemRepo.List(ctx, offset, limit, difficulty, search, tagSlug, true)
+	problems, err := uc.problemRepo.List(ctx, offset, limit, difficulty, search, tagSlug, true, tracks)
 	if err != nil {
 		return dto.ListProblemsResponse{}, domain.ErrInternalServer.Wrap(err)
 	}
 
-	total, err := uc.problemRepo.Count(ctx, difficulty, search, tagSlug, true)
+	total, err := uc.problemRepo.Count(ctx, difficulty, search, tagSlug, true, tracks)
 	if err != nil {
 		return dto.ListProblemsResponse{}, domain.ErrInternalServer.Wrap(err)
 	}

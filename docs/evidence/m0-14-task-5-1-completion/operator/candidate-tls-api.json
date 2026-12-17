@@ -1,0 +1,28 @@
+{
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "TLSOption",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"TLSOption\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator-mtls\",\"namespace\":\"astracode-app\"},\"spec\":{\"clientAuth\":{\"clientAuthType\":\"RequireAndVerifyClientCert\",\"secretNames\":[\"observability-operator-ca\"]},\"minVersion\":\"VersionTLS12\",\"sniStrict\":true}}\n"
+        },
+        "creationTimestamp": "2026-12-05T12:54:21Z",
+        "generation": 2,
+        "name": "observability-operator-mtls",
+        "namespace": "astracode-app",
+        "resourceVersion": "2928",
+        "uid": "a0f181af-9352-4b41-ab13-fe6a7ea22e3d"
+    },
+    "spec": {
+        "alpnProtocols": [
+            "http/1.1"
+        ],
+        "clientAuth": {
+            "clientAuthType": "RequireAndVerifyClientCert",
+            "secretNames": [
+                "observability-operator-ca"
+            ]
+        },
+        "minVersion": "VersionTLS12",
+        "sniStrict": true
+    }
+}

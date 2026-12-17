@@ -39,20 +39,21 @@ func (f *fakeProblemServiceClient) GetProblem(
 
 func TestGRPCProblemReaderMapsSuccess(t *testing.T) {
 	client := &fakeProblemServiceClient{response: &problemv1.GetProblemResponse{
+		Track:     "dsa",
 		ProblemId: 42,
 		Title:     "Two Sum",
 		Slug:      "two-sum",
 	}}
 	var reader outbound.ProblemReader = NewGRPCProblemReader(client, time.Second)
 
-	got, err := reader.GetProblem(context.Background(), 42, dto.ProblemActor{UserID: "contributor-a", Role: rbac.RoleContributor})
+	got, err := reader.GetProblem(context.Background(), 42, dto.ProblemActor{UserID: "user-a", Role: rbac.RoleUser})
 	if err != nil {
 		t.Fatalf("GetProblem() error = %v", err)
 	}
 	if got.ID != 42 || got.Title != "Two Sum" || got.Slug != "two-sum" {
 		t.Fatalf("result = %+v", got)
 	}
-	if client.request.GetProblemId() != 42 || client.request.GetActorUserId() != "contributor-a" || client.request.GetActorRole() != "contributor" {
+	if client.request.GetProblemId() != 42 || client.request.GetActorUserId() != "user-a" || client.request.GetActorRole() != "user" {
 		t.Fatalf("request = %+v", client.request)
 	}
 }
@@ -127,5 +128,49 @@ func TestGRPCProblemReaderAppliesConfiguredTimeout(t *testing.T) {
 	}
 	if elapsed := time.Since(started); elapsed < timeout || elapsed > 500*time.Millisecond {
 		t.Fatalf("elapsed = %s, want configured timeout near %s", elapsed, timeout)
+	}
+}
+
+func TestMetadataMixedVersionClassification(t *testing.T) {
+	for _, value := range []string{"", "system-design", "unknown", "DSA", "beyond-leetcode", "dsa"} {
+		reader := NewGRPCProblemReader(&fakeProblemServiceClient{response: &problemv1.GetProblemResponse{ProblemId: 42, Title: "Fixture", Slug: "fixture", Track: value}}, time.Second)
+		got, err := reader.GetProblem(context.Background(), 42, dto.ProblemActor{UserID: "fixture", Role: rbac.RoleAdmin})
+		switch value {
+		case "dsa":
+			if err != nil || got.Track != "dsa" {
+				t.Fatalf("DSA: %v", err)
+			}
+		case "beyond-leetcode":
+			if !errors.Is(err, domain.ErrProblemNotFound) {
+				t.Fatalf("premium: %v", err)
+			}
+		default:
+			if !errors.Is(err, domain.ErrProblemServiceUnavailable) {
+				t.Fatalf("old/unknown response %q: %v", value, err)
+			}
+		}
+	}
+}
+
+func TestMetadataRejectsForeignPracticeTrack(t *testing.T) {
+	client := &fakeProblemServiceClient{response: &problemv1.GetProblemResponse{ProblemId: 43, Title: "Foreign", Slug: "foreign", Track: "dsa"}}
+	_, err := NewGRPCProblemReader(client, time.Second).GetProblem(context.Background(), 42, dto.ProblemActor{UserID: "user-1", Role: rbac.RoleUser})
+	if err != domain.ErrProblemServiceUnavailable {
+		t.Fatalf("foreign metadata: %v", err)
+	}
+}
+
+func TestPremiumMetadataWire(t *testing.T) {
+	client := &fakeProblemServiceClient{response: &problemv1.GetProblemResponse{ProblemId: 42, Title: "Fixture", Slug: "fixture", Track: "beyond-leetcode", PremiumAccessChecked: true}}
+	reader := NewGRPCProblemReader(client, time.Second)
+	for _, tc := range []dto.ProblemActor{{UserID: "learner", Role: rbac.RoleUser, PremiumUntil: time.Now().Add(time.Hour)}, {UserID: "moderator", Role: rbac.RoleModerator}} {
+		got, err := reader.GetProblem(context.Background(), 42, tc)
+		expiry := int64(0)
+		if !tc.PremiumUntil.IsZero() {
+			expiry = tc.PremiumUntil.Unix()
+		}
+		if err != nil || !got.PremiumAccessChecked || client.request.ActorPremiumUntil == nil || client.request.GetActorPremiumUntil() != expiry {
+			t.Fatalf("lost expiry or decision: %v", err)
+		}
 	}
 }

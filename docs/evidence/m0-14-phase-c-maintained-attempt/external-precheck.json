@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "source": "ffdbc419eeee9699fab0def1c7c5132c8e99e776",
+  "driver_sha256": "2868c45dbc707a78c75f6aa6927f6cc5c81931192e5e7e147af78fed0d2cc511",
+  "plan_sha256": "d799f062502607c1307c28ba9f39e826db7cc42e26394a08f24eb12a12991227",
+  "bindings_sha256": "e650827c1e230330a8fd3a15cc45e8dd65ceeb6a419c626d7c340f5c5fac0093",
+  "binding_files": 35,
+  "host": {
+    "memory": {
+      "MemTotal": 12225986560,
+      "MemAvailable": 3512598528
+    },
+    "free_bytes": 322033446912,
+    "cpus": 12,
+    "load": [
+      1.6171875,
+      1.23828125,
+      1.22509765625
+    ],
+    "conflicts": [],
+    "reservations": []
+  },
+  "prometheus_cached_id": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+  "lock_nonblocking_available_then_released": true,
+  "utc": "2026-12-06T14:49:07.841142+00:00"
+}

@@ -1,0 +1,8 @@
+PASS reproducible sealed archive from exact committed Git objects
+PASS complete source/per-file hash inventory
+PASS exact accepted production patch result hashes
+PASS App/Judge root mirror installation and idempotency
+PASS six protected filesystem/interruption regressions
+PASS refreshed clean-main applicability and identical resulting candidate file bytes
+PASS S2/S3 source-bound render identities, full matcher, omitted trust and exact whitelist
+Native acceptance BLOCKED; resource window NOT STARTED; Task 5.1 remains open

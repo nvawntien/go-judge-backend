@@ -1,0 +1,18 @@
+{
+  "name": "cleanup-mutation",
+  "command": [
+    "python3",
+    "-B",
+    "/var/tmp/m014-phase-b-mutation-cleanup.py"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+  "started_at_utc": "2026-12-06T12:29:40.625072+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 0,
+  "elapsed_seconds": 0.14725269699920318,
+  "finished_at_utc": "2026-12-06T12:29:40.770727+00:00",
+  "log": "cleanup-mutation.log",
+  "raw_output_sha256": "7fcfa4b222c05be0e00b0d956823a5ae6110912b0a8909d53be41cdcfc86fb3e",
+  "output_utf8": "{\"status\": \"PASS\", \"scope\": \"offline mutation with subprocess doubles only; no Docker execution\", \"actual_source_sha256\": \"2cb41d0c4c81e0fd3e07ac69ff4b8f44200b9d6d219d259a9cae17121e2ea749\", \"restored_name_cleanup_sha256\": \"3cd0c2fed0552e27f70d040964b4c7ccb1d3ad61a86a262801673fb15d717c15\", \"test_source_sha256\": \"c14456dab25e5962788a3d3548e7fbe1a6a4a7f8f78731d1513e0b93b1cf7979\", \"restored_exit_status\": 1, \"output\": \"test_name_collision_never_removes_an_existing_container (test_native_preflight.OwnedCleanup.test_name_collision_never_removes_an_existing_container) ... FAIL\\n\\n======================================================================\\nFAIL: test_name_collision_never_removes_an_existing_container (test_native_preflight.OwnedCleanup.test_name_collision_never_removes_an_existing_container)\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \\\"/home/vantien/Projects/go/go-judge-system/tools/observability/test_native_preflight.py\\\", line 105, in test_name_collision_never_removes_an_existing_container\\n    self.assertFalse(any(c[0]=='rm' for c in commands),'No returned owned ID: must preserve the colliding container')\\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError: True is not false : No returned owned ID: must preserve the colliding container\\n\\n----------------------------------------------------------------------\\nRan 1 test in 0.004s\\n\\nFAILED (failures=1)\\n\"}\n"
+}

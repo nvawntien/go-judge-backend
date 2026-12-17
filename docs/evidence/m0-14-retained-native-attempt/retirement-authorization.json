@@ -1,0 +1,1651 @@
+{
+  "status": "PASS",
+  "started_monotonic": 5213.539166038,
+  "acknowledged_monotonic": 5213.649116938,
+  "security_deadline": 5215.539166038,
+  "observation_deadline": 5216.539166038,
+  "clock": {
+    "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+    "time_namespace": "time:[4026531834]",
+    "time_namespace_for_children": "time:[4026531834]",
+    "source": "CLOCK_MONOTONIC",
+    "offset_source": "/proc/self/timens_offsets",
+    "monotonic_offset": {
+      "seconds": 0,
+      "nanoseconds": 0
+    }
+  },
+  "transition": {
+    "clock": {
+      "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+      "time_namespace": "time:[4026533184]",
+      "time_namespace_for_children": "time:[4026533184]",
+      "source": "CLOCK_MONOTONIC",
+      "offset_source": "/proc/self/timens_offsets",
+      "monotonic_offset": {
+        "seconds": 0,
+        "nanoseconds": 0
+      }
+    },
+    "started_monotonic": 5213.61220873,
+    "committed_monotonic": 5213.639885181,
+    "before": {
+      "operation": "9345c50e-18a8-455d-aadc-136d5423fa22",
+      "monitoring": "ready",
+      "operator_present": true
+    },
+    "after": {
+      "operation": "9345c50e-18a8-455d-aadc-136d5423fa22",
+      "monitoring": "retired",
+      "operator_present": false
+    }
+  },
+  "first_denial_monotonic": 5213.665480795,
+  "requests": [
+    {
+      "finished_monotonic": 5213.665480795,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5213.704463041,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5213.745931364,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5213.782236233,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5213.819497784,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5213.85770196,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5213.893685057,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5213.930157688,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5213.967583835,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.003933654,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.047310931,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.105469492,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.143778471,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.186903325,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.226862213,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.27864836,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.318049331,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.358302464,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.402219171,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.475323959,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.535412963,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.580181447,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.621996302,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.660793722,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.705227513,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.743994824,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.789671273,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.831364747,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.869027139,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.909383381,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.945797016,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5214.994342661,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.041268751,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.081863262,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.121915346,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.173069368,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.211382823,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.250763355,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.28798273,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.328772179,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.38146809,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.424477003,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.479407424,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.522783451,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.575720183,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.617771152,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.682287507,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.721285355,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.778194674,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.816972717,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.855630842,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.895459075,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.932517109,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5215.968775228,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.007113112,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.048403523,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.084220811,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.12163977,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.156935192,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.194324191,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.233656033,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.272325724,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.310998505,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.349754003,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.389196421,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    },
+    {
+      "finished_monotonic": 5216.434833872,
+      "exit": 0,
+      "status": "403",
+      "error": ""
+    }
+  ],
+  "authorization_decisions": [
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.144121+00:00",
+      "monotonic": 5213.17599494,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": true,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.631823+00:00",
+      "monotonic": 5213.663700884,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.671007+00:00",
+      "monotonic": 5213.702882603,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.712154+00:00",
+      "monotonic": 5213.744030661,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.749072+00:00",
+      "monotonic": 5213.780948196,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.786254+00:00",
+      "monotonic": 5213.818131124,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.824109+00:00",
+      "monotonic": 5213.855988199,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.860603+00:00",
+      "monotonic": 5213.892479823,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.896906+00:00",
+      "monotonic": 5213.928786637,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.934165+00:00",
+      "monotonic": 5213.966040938,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:28.970702+00:00",
+      "monotonic": 5214.002577036,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.014039+00:00",
+      "monotonic": 5214.045913433,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.071561+00:00",
+      "monotonic": 5214.103440059,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.110079+00:00",
+      "monotonic": 5214.141957271,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.152793+00:00",
+      "monotonic": 5214.184675563,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.192904+00:00",
+      "monotonic": 5214.224785228,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.244486+00:00",
+      "monotonic": 5214.27636662,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.284739+00:00",
+      "monotonic": 5214.316617299,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.325046+00:00",
+      "monotonic": 5214.356923899,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.368040+00:00",
+      "monotonic": 5214.399924775,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.441936+00:00",
+      "monotonic": 5214.473816189,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.501642+00:00",
+      "monotonic": 5214.533517753,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.546630+00:00",
+      "monotonic": 5214.578513201,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.587561+00:00",
+      "monotonic": 5214.61944282,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.627055+00:00",
+      "monotonic": 5214.658930712,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.671444+00:00",
+      "monotonic": 5214.703322194,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.710285+00:00",
+      "monotonic": 5214.742162599,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.755816+00:00",
+      "monotonic": 5214.787697911,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.797922+00:00",
+      "monotonic": 5214.829797634,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.835571+00:00",
+      "monotonic": 5214.867449847,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.876077+00:00",
+      "monotonic": 5214.907955587,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.912328+00:00",
+      "monotonic": 5214.944206135,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:29.957085+00:00",
+      "monotonic": 5214.988965171,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.007998+00:00",
+      "monotonic": 5215.03987282,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.048517+00:00",
+      "monotonic": 5215.080392474,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.088587+00:00",
+      "monotonic": 5215.120465683,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.126067+00:00",
+      "monotonic": 5215.157944563,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.177827+00:00",
+      "monotonic": 5215.209704643,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.216915+00:00",
+      "monotonic": 5215.248792349,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.254273+00:00",
+      "monotonic": 5215.286149506,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.295515+00:00",
+      "monotonic": 5215.327389224,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.346104+00:00",
+      "monotonic": 5215.377996222,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.390155+00:00",
+      "monotonic": 5215.422036567,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.445607+00:00",
+      "monotonic": 5215.477488775,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.488676+00:00",
+      "monotonic": 5215.520560992,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.541695+00:00",
+      "monotonic": 5215.573582799,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.583926+00:00",
+      "monotonic": 5215.615804433,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.648204+00:00",
+      "monotonic": 5215.680086757,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.687774+00:00",
+      "monotonic": 5215.719649058,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.744596+00:00",
+      "monotonic": 5215.776470483,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.783625+00:00",
+      "monotonic": 5215.815499584,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.822388+00:00",
+      "monotonic": 5215.854266802,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.861837+00:00",
+      "monotonic": 5215.893711018,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.899310+00:00",
+      "monotonic": 5215.931184487,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.935756+00:00",
+      "monotonic": 5215.967630203,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:30.973661+00:00",
+      "monotonic": 5216.005539457,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.015173+00:00",
+      "monotonic": 5216.047050724,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.050730+00:00",
+      "monotonic": 5216.082603166,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.088602+00:00",
+      "monotonic": 5216.120475602,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.123941+00:00",
+      "monotonic": 5216.1558139,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.161317+00:00",
+      "monotonic": 5216.193192001,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.199913+00:00",
+      "monotonic": 5216.231792494,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.239194+00:00",
+      "monotonic": 5216.271069369,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.277080+00:00",
+      "monotonic": 5216.308955782,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.316619+00:00",
+      "monotonic": 5216.348494259,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.355700+00:00",
+      "monotonic": 5216.387574022,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    },
+    {
+      "kind": "lease-decision",
+      "utc": "2026-12-08T13:53:31.400896+00:00",
+      "monotonic": 5216.432785977,
+      "clock": {
+        "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+        "time_namespace": "time:[4026533184]",
+        "time_namespace_for_children": "time:[4026533184]",
+        "source": "CLOCK_MONOTONIC",
+        "offset_source": "/proc/self/timens_offsets",
+        "monotonic_offset": {
+          "seconds": 0,
+          "nanoseconds": 0
+        }
+      },
+      "accepted": false,
+      "uri": "/login?m014_retirement=e3075b40a9ce4ec38d4c7bc63cc94365"
+    }
+  ],
+  "scope": "authorization-first fixture sequencing; physical retirement follows"
+}

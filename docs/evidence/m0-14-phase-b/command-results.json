@@ -1,0 +1,524 @@
+[
+  {
+    "name": "cleanup-mutation",
+    "command": [
+      "python3",
+      "-B",
+      "/var/tmp/m014-phase-b-mutation-cleanup.py"
+    ],
+    "source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+    "exit_status": 0,
+    "elapsed_seconds": 0.14725269699920318,
+    "receipt": "checks/cleanup-mutation.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "contracts",
+    "command": [
+      "python3",
+      "-B",
+      "tools/observability/test-contracts.py",
+      "-v"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 0.20632563899926026,
+    "receipt": "checks/contracts.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "full-repository-final",
+    "command": [
+      "make",
+      "test"
+    ],
+    "source": "4e9f731a8134bb2bed8d8bd50c14adfd6c593705",
+    "exit_status": 0,
+    "elapsed_seconds": 42.45932973500021,
+    "receipt": "checks/full-repository-final.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "full-repository-integrated",
+    "command": [
+      "make",
+      "test"
+    ],
+    "source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+    "exit_status": 0,
+    "elapsed_seconds": 43.970267101998616,
+    "receipt": "checks/full-repository-integrated.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "full-repository",
+    "command": [
+      "make",
+      "test"
+    ],
+    "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+    "exit_status": 0,
+    "elapsed_seconds": 61.72387130599964,
+    "receipt": "checks/full-repository.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "incoming-contract-install",
+    "command": [
+      "npm",
+      "ci",
+      "--ignore-scripts"
+    ],
+    "source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+    "exit_status": 0,
+    "elapsed_seconds": 0.599130814000091,
+    "receipt": "checks/incoming-contract-install.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "incoming-contract-tests",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+    "exit_status": 0,
+    "elapsed_seconds": 0.6700236659999064,
+    "receipt": "checks/incoming-contract-tests.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "legacy-wire",
+    "command": [
+      "go",
+      "test",
+      "-count=1",
+      "-v",
+      "tools/observability/fixtures/wire_contract_test.go",
+      "tools/observability/fixtures/wire_fixtures.go"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 1,
+    "elapsed_seconds": 0.010809734001668403,
+    "receipt": "checks/legacy-wire-invocation-error.json",
+    "interpretation": "operator invocation referenced a nonexistent file; corrected explicit source inventory passed"
+  },
+  {
+    "name": "legacy-wire",
+    "command": [
+      "go",
+      "test",
+      "-count=1",
+      "-v",
+      "tools/observability/fixtures/job_message.go",
+      "tools/observability/fixtures/result_message.go",
+      "tools/observability/fixtures/wire_contract_test.go"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 0.17878279900105554,
+    "receipt": "checks/legacy-wire.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "lifecycle",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "infra/azure/lifecycle",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 1.3263396059992374,
+    "receipt": "checks/lifecycle.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "observability-before",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/observability",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 1.2444292129985115,
+    "receipt": "checks/observability-before.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "observability-complete",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/observability",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+    "exit_status": 0,
+    "elapsed_seconds": 1.156795296999917,
+    "receipt": "checks/observability-complete.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "observability-final",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/observability",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+    "exit_status": 0,
+    "elapsed_seconds": 1.1466502769981162,
+    "receipt": "checks/observability-final.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "observability-plan",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/observability",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+    "exit_status": 0,
+    "elapsed_seconds": 1.077651240000705,
+    "receipt": "checks/observability-plan.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "observability",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/observability",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 1.0565614869992714,
+    "receipt": "checks/observability.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "openspec-integrated",
+    "command": [
+      "openspec",
+      "validate",
+      "--all",
+      "--strict"
+    ],
+    "source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+    "exit_status": 0,
+    "elapsed_seconds": 1.3587258709994785,
+    "receipt": "checks/openspec-integrated.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "openspec-strict",
+    "command": [
+      "openspec",
+      "validate",
+      "--all",
+      "--strict"
+    ],
+    "source": "4e9f731a8134bb2bed8d8bd50c14adfd6c593705",
+    "exit_status": 0,
+    "elapsed_seconds": 1.3022382199997082,
+    "receipt": "checks/openspec-strict.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "phase-c-plan-final",
+    "command": [
+      "/var/tmp/m014-resume-tools/python/bin/python",
+      "-B",
+      "/var/tmp/m014-phase-b-plan-check.py"
+    ],
+    "source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+    "exit_status": 0,
+    "elapsed_seconds": 0.487781421001273,
+    "receipt": "checks/phase-c-plan-final.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "phase-c-plan",
+    "command": [
+      "/var/tmp/m014-resume-tools/python/bin/python",
+      "-B",
+      "/var/tmp/m014-phase-b-plan-check.py"
+    ],
+    "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+    "exit_status": 0,
+    "elapsed_seconds": 0.4379808400008187,
+    "receipt": "checks/phase-c-plan.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "preflight-collision-new-pass",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "test_native_preflight.OwnedCleanup",
+      "-v"
+    ],
+    "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+    "exit_status": 0,
+    "elapsed_seconds": 0.09298532400134718,
+    "receipt": "checks/preflight-collision-new-pass.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "preflight-collision-old-fail",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "test_native_preflight.OwnedCleanup",
+      "-v"
+    ],
+    "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+    "exit_status": 1,
+    "elapsed_seconds": 0.09448035300010815,
+    "receipt": "checks/preflight-collision-old-fail.json",
+    "interpretation": "expected negative regression: original implementation failed; corrected run retained separately"
+  },
+  {
+    "name": "preflight-final",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "test_native_preflight",
+      "test_native_collector",
+      "-v"
+    ],
+    "source": "4e9f731a8134bb2bed8d8bd50c14adfd6c593705",
+    "exit_status": 0,
+    "elapsed_seconds": 0.4911054289987078,
+    "receipt": "checks/preflight-final.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "preflight-timeout-new-pass",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "test_native_preflight.WorkloadTransitions.test_archived_probe_timeout_retains_primary_diagnostics",
+      "-v"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 0.08536767500118003,
+    "receipt": "checks/preflight-timeout-new-pass.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "preflight-timeout-old-fail",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "test_native_preflight.WorkloadTransitions.test_archived_probe_timeout_retains_primary_diagnostics",
+      "-v"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 1,
+    "elapsed_seconds": 0.1004231320002873,
+    "receipt": "checks/preflight-timeout-old-fail.json",
+    "interpretation": "expected negative regression: original implementation failed; corrected run retained separately"
+  },
+  {
+    "name": "quick-baseline",
+    "command": [
+      "make",
+      "test-quick"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 23.860618843002158,
+    "receipt": "checks/quick-baseline.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "reader-provenance",
+    "command": [
+      "python3",
+      "-B",
+      "/var/tmp/m014-phase-b-provenance.py"
+    ],
+    "source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+    "exit_status": 0,
+    "elapsed_seconds": 0.3989039049993153,
+    "receipt": "checks/reader-provenance.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "release",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts/release",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 0.25200548799693934,
+    "receipt": "checks/release.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "source-artifact-checks",
+    "command": [
+      "python3",
+      "-B",
+      "/var/tmp/m014-phase-b-source-check.py"
+    ],
+    "source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+    "exit_status": 0,
+    "elapsed_seconds": 0.250287634000415,
+    "receipt": "checks/source-artifact-checks.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "static-build",
+    "command": [
+      "python3",
+      "-B",
+      "/var/tmp/m014-phase-b-build-static.py"
+    ],
+    "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+    "exit_status": 0,
+    "elapsed_seconds": 0.6391981470005703,
+    "receipt": "checks/static-build.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "strict-render",
+    "command": [
+      "python3",
+      "-B",
+      "/var/tmp/m014-phase-b-render.py"
+    ],
+    "source": "a1f9ce4de3fc2eaf6c14fe4be1a3dc7656dcc636",
+    "exit_status": 0,
+    "elapsed_seconds": 1.5174146150020533,
+    "receipt": "checks/strict-render.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "submission-focused",
+    "command": [
+      "go",
+      "test",
+      "-count=1",
+      "./internal/application/usecase/user",
+      "./internal/container",
+      "./internal/adapter/outbound/persistence/postgres"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 2.762304456999118,
+    "receipt": "checks/submission-focused.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "wire-mutation",
+    "command": [
+      "python3",
+      "-B",
+      "tools/observability/check-wire-mutation.py",
+      "--output",
+      "/var/tmp/m014-phase-b-20261206T121213Z/wire-mutation-result.json"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 1.1855158260004828,
+    "receipt": "checks/wire-mutation.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "wire-race",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "-v",
+      "tools/observability/load-fixture/main.go",
+      "tools/observability/load-fixture/main_test.go"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 3.4926080770019325,
+    "receipt": "checks/wire-race.json",
+    "interpretation": "PASS"
+  },
+  {
+    "name": "wire-vet",
+    "command": [
+      "go",
+      "vet",
+      "tools/observability/load-fixture/main.go",
+      "tools/observability/load-fixture/main_test.go"
+    ],
+    "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+    "exit_status": 0,
+    "elapsed_seconds": 0.18969382700015558,
+    "receipt": "checks/wire-vet.json",
+    "interpretation": "PASS"
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "index": 132,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "rm",
+    "-f",
+    "258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "rm",
+    "-f",
+    "258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:50:09.324888+00:00",
+  "started_monotonic": 40373.90825565,
+  "phase": null,
+  "enclosing_deadline_monotonic": 40937.86937843,
+  "exit_status": 0,
+  "stdout": "258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:50:09.423025+00:00",
+  "finished_monotonic": 40374.006423061,
+  "timely": true,
+  "original_record_sha256": "73dcb151c02f6a0445c39768d154b733778625b35b5a9382e3052ae280d19736"
+}

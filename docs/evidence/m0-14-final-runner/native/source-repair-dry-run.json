@@ -1,0 +1,5 @@
+{
+  "scope": "server dry-run only; no mutation",
+  "exit": 1,
+  "stderr": "The pods \"submission-service\" is invalid: : ValidatingAdmissionPolicy 'astracode-workload-names' with binding 'astracode-workload-names' denied request: expression '(object.metadata.namespace == \"astracode-app\" && variables.label in [\"auth-service\", \"envoy\", \"kafka\", \"minio\", \"kafka-init\", \"migrate\", \"postgres\", \"problem-service\", \"redis\", \"submission-service\", \"website\", \"alloy\", \"victorialogs\", \"prometheus\", \"grafana\"] || object.metadata.namespace == \"astracode-judge\" && variables.label in [\"judge-worker\"])' resulted in error: composited variable \"label\" fails to evaluate: no such key: astracode.io/template\n"
+}

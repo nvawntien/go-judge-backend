@@ -1,0 +1,8 @@
+def target(f):
+    value=f.http('prometheus','/api/v1/targets?state=active')
+    assert value['status']=='success','Prometheus target API success required'
+    matches=[row for row in value['data']['activeTargets'] if row.get('labels',{}).get('job')=='applications' and row.get('labels',{}).get('service')=='auth-service']
+    assert len(matches)==1,'Exact single original Auth target required'
+    row=matches[0]
+    assert row['labels']==LABELS and row['scrapePool']=='applications' and row['scrapeUrl']==URL,'Wrong Prometheus target identity'
+    return row

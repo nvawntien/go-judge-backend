@@ -8,6 +8,10 @@ By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 Report suspected vulnerabilities through the private process in
 [SECURITY.md](SECURITY.md), not through a normal public issue.
 
+Follow the [developer workflow](docs/process/workflow.md) for scope, risk-based
+verification, independent review, integration and completion. Use GitHub review
+and CI directly. Reuse equivalent results and link relevant evidence once.
+
 ## Getting started
 
 1. Fork the repository and clone your fork.
@@ -46,21 +50,23 @@ promotion to `main` is handled separately by maintainers.
 
 ## Development architecture
 
-AstraCode is a Go 1.25.8 workspace with five modules and a separate Next.js
-frontend:
+AstraCode is a Go 1.25.8 workspace (`go.work`) with eight modules and a separate
+Next.js frontend:
 
 - `website/` — Next.js user interface;
 - `services/auth/` — identities, sessions, profiles, and roles;
 - `services/problem/` — problems, tags, authoring, and testcase metadata;
 - `services/submission/` — submissions, attempts, results, outbox, and SSE;
+- `services/notification/` — notification delivery, Inbox and Realtime;
+- `services/learning/` — learning features;
 - `workers/judge/` — asynchronous judging and interactive Run Code;
 - `pkg/` — shared Go packages and generated service contracts;
+- `tools/benchmark/judge/` — judge load-testing harness (a Go module, not a runtime service);
 - `proto/` — source protocol definitions;
-- `gateway/` — KrakenD routes, JWT validation, and API composition; and
-- `envoy/` — public edge routing.
+- `envoy/` — explicit public routes, JWT validation, identity propagation and streaming.
 
-Respect the existing domain, application, port, and adapter boundaries. Auth,
-Problem, and Submission each own their database; never read or write another
+Respect the existing domain, application, port, and adapter boundaries. Each service
+owns its data. Never read or write another
 service's tables directly. Use the established APIs, gRPC contracts, and Kafka
 events for cross-service communication. Keep official testcase inputs and
 expected outputs confidential, and treat the executor as a security boundary.
@@ -71,9 +77,9 @@ documentation before changing service boundaries.
 
 ## Local setup and validation
 
-Follow the [README Quick start](README.md#quick-start) for the local stack. Go
-checks are module-scoped; there is no single root-module `go test ./...`
-substitute for all five modules.
+Follow the [README Quick start](README.md#quick-start) for the local stack.
+Use `make help` to list local commands and `make test` for the full verifier.
+Go checks are module-scoped.
 
 Run the checks relevant to your change. The full CI-equivalent Go and frontend
 set is:
@@ -86,13 +92,13 @@ done
 (cd website && npm ci && npm run typecheck && npm run build)
 ```
 
-Validate the development Compose model without relying on local secret files:
+Validate the shared Compose model with the example environment files.
 
 ```bash
 POSTGRES_ENV_FILE=./environment/postgres.env.example \
 REDIS_ENV_FILE=./environment/redis.env.example \
 SERVICE_ENV_FILE=./environment/service.env.example \
-GATEWAY_JWK_FILE=./gateway/symmetric.json \
+GATEWAY_JWK_FILE=./envoy/symmetric.json \
 docker compose config --quiet
 ```
 
@@ -103,11 +109,16 @@ request when generated artifacts must change.
 
 ## Database and schema changes
 
-Each service owns its PostgreSQL database. The current code uses GORM
-`AutoMigrate` at service startup and does not include a versioned migration
-runner. A schema pull request must therefore describe data impact, backward and
-forward compatibility, deployment ordering, and rollback limitations. Do not
-add cross-service table access as a shortcut.
+Each service owns its PostgreSQL database. Add reviewed SQL to the owning
+service's numbered migration sequence and update that service's expected
+version. Preserve the names and bytes of released migrations. Describe
+data impact, compatibility in both directions, deployment ordering, and
+rollback limits. Use service APIs and events for cross-service data access.
+[Local migration policy](docs/architecture/adr/0011-local-goose-migrations.md)
+
+Start local services with `make up`. Run `make test-db` to verify the three
+PostgreSQL suites against fresh migrated fixtures.
+[Development and verification](docs/codebase/DEVELOPMENT.md)
 
 ## Pull requests
 

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astracode:event:astracode.auth.entitlement-changed.v1",
+  "title": "astracode.auth.entitlement-changed.v1",
+  "description": "Premium entitlement changed.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "change"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "change": {
+      "type": "string",
+      "enum": [
+        "granted",
+        "extended",
+        "revoked"
+      ]
+    },
+    "premium_until": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    }
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "change"
+        ],
+        "properties": {
+          "change": {
+            "enum": [
+              "granted",
+              "extended"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "premium_until"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "premium_until"
+          ]
+        }
+      }
+    }
+  ]
+}

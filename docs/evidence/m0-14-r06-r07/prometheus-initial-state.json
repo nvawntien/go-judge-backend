@@ -1,0 +1,37 @@
+{
+  "revision": "e2e28adeee2c5883d000fc82aca6008cfbf7e96d",
+  "scope": "Pinned implementation inspection; no new runtime observation",
+  "sources": [
+    {
+      "url": "https://github.com/prometheus/prometheus/blob/e2e28adeee2c5883d000fc82aca6008cfbf7e96d/scrape/target.go",
+      "lines": [
+        57,
+        73,
+        80,
+        86,
+        287,
+        300
+      ],
+      "facts": "Target health initializes as unknown; lastScrape is Go zero time until Report assigns actual scrape start.",
+      "cached_source_sha256": "3b5396767b949c78d92a87014b50ae92ddf16435c732d370a3596f9a6aee4616",
+      "cache_scope": "Read-only pinned-revision source text cached locally; full third-party source is not committed"
+    },
+    {
+      "url": "https://github.com/prometheus/prometheus/blob/e2e28adeee2c5883d000fc82aca6008cfbf7e96d/web/api/v1/api.go",
+      "lines": [
+        1694,
+        1704,
+        1705,
+        1707,
+        1877,
+        1878
+      ],
+      "facts": "API exposes target LastScrape directly as time.Time, health and error.",
+      "cached_source_sha256": "42e24ca7a30713375eeabc9441e2ae63e65dbf27ddcbd130ebc0806316edb368",
+      "cache_scope": "Read-only pinned-revision source text cached locally; full third-party source is not committed"
+    }
+  ],
+  "never_scraped_api_time": "0001-01-01T00:00:00Z",
+  "never_scraped_health": "unknown",
+  "last_scrape_duration": 0
+}

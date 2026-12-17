@@ -1,0 +1,33 @@
+{
+  "index": 118,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "exec",
+    "d54b2b0121be0299772dd9eb39d7b10c77bb21d8f85a6300606436ee1e353e9e",
+    "/bin/prometheus",
+    "--version"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "exec",
+    "d54b2b0121be0299772dd9eb39d7b10c77bb21d8f85a6300606436ee1e353e9e",
+    "/bin/prometheus",
+    "--version"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T14:50:07.859498+00:00",
+  "started_monotonic": 40372.442864781,
+  "phase": "isolated-pair-readiness",
+  "enclosing_deadline_monotonic": 40401.014559878,
+  "exit_status": 0,
+  "stdout": "prometheus, version 3.16.0 (branch: HEAD, revision: e2e28adeee2c5883d000fc82aca6008cfbf7e96d)\n  build user:       root@880187fc0808\n  build date:       20261105-15:13:16\n  go version:       go1.27.3\n  platform:         linux/amd64\n  tags:             netgo,builtinassets\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:50:08.003114+00:00",
+  "finished_monotonic": 40372.586525619,
+  "timely": true,
+  "original_record_sha256": "9fd98d6238240870ac0f08f63f9a28f779c8faf72a0a10eea43ebb5cfce0cc8a"
+}

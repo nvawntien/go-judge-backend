@@ -1,0 +1,84 @@
+- source:
+    kind: Deployment
+    name: submission-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=submission-service].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-submission-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=submission-service].env
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: submission-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=submission-service].volumeMounts
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-submission-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=submission-service].volumeMounts
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: submission-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.volumes
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-submission-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.volumes
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: problem-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=problem-service].env
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-problem-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=problem-service].env
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: problem-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.containers.[name=problem-service].volumeMounts
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-problem-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.containers.[name=problem-service].volumeMounts
+    options:
+      create: true
+- source:
+    kind: Deployment
+    name: problem-service
+    namespace: astracode-app
+    fieldPath: spec.template.spec.volumes
+  targets:
+  - select:
+      kind: PodTemplate
+      name: approved-problem-service
+      namespace: astracode-app
+    fieldPaths:
+    - template.spec.volumes
+    options:
+      create: true

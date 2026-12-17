@@ -13,8 +13,8 @@ on:
       - main
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ inputs.git_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && !inputs.git_ref }}
 
 permissions:
   contents: read
@@ -31,15 +31,20 @@ jobs:
           - services/auth
           - services/problem
           - services/submission
+          - services/contest
+          - services/notification
+          - services/learning
+          - services/discussion
+          - services/analytics
           - workers/judge
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.git_ref || github.sha }}
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: '1.25.8'
           cache-dependency-path: ${{ matrix.module }}/go.sum
@@ -56,6 +61,82 @@ jobs:
         working-directory: ${{ matrix.module }}
         run: go test -race ./...
 
+      - name: Verify observability fixture wire composition
+        if: matrix.module == 'pkg'
+        working-directory: pkg
+        run: |
+          go test -race -v ../tools/observability/load-fixture/main.go ../tools/observability/load-fixture/main_test.go
+          go vet ../tools/observability/load-fixture/main.go ../tools/observability/load-fixture/main_test.go
+          python3 -B ../tools/observability/check-wire-mutation.py
+
+  postgres-integration:
+    name: PostgreSQL integration suites
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.git_ref || github.sha }}
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.25.8'
+          cache-dependency-path: |
+            services/problem/go.sum
+            services/submission/go.sum
+
+      - name: Run PostgreSQL integration suites
+        run: bash scripts/test-postgres-integration.sh
+
+      - name: Verify Analytics projection replay and UTC boundaries
+        run: bash scripts/test-analytics.sh
+
+      - name: Verify Discussion publication and Inbox receipt isolation
+        run: bash scripts/test-discussion-postgres.sh
+
+      - name: Retain PostgreSQL fixture verification
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: postgres-integration-evidence-${{ inputs.git_ref || github.sha }}
+          path: |
+            ${{ runner.temp }}/astracode-postgres.*/*/migration.log
+            ${{ runner.temp }}/astracode-postgres.*/*/test.log
+          if-no-files-found: ignore
+
+  notification-contracts:
+    name: Notification foundation contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.git_ref || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.25.8'
+          cache-dependency-path: pkg/go.sum
+      - name: Pinned generation tools for synthetic-only conformance
+        run: |
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.11
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+      - name: Pinned OpenSpec CLI for isolated repository archive fixtures
+        run: npm install -g @fission-ai/openspec@1.13.0
+      - name: Permanent contracts, lifecycle and isolated archive verification
+        run: bash scripts/notification/check-contracts.sh
+      - name: Repository quick verification
+        run: make test-quick
+      - name: Repository full verification
+        run: make test
+
   frontend:
     name: Frontend checks
     runs-on: ubuntu-latest
@@ -64,12 +145,12 @@ jobs:
         working-directory: website
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.git_ref || github.sha }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
           cache: npm
@@ -81,6 +162,18 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint (existing warning budget)
+        run: npm run lint -- --max-warnings 6
+
+      - name: Check tooling and test formatting
+        run: npm run format:check:tooling
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Gateway client contract
+        run: node --test ../envoy/tests/frontend.mjs
+
       - name: Build
         run: npm run build
 
@@ -88,49 +181,32 @@ jobs:
     name: Envoy routing and authentication
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.git_ref || github.sha }}
-          persist-credentials: false
-      - name: Check out accepted verification fixture
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+          fetch-depth: 0 # Independent pre-migration route oracle uses an immutable commit.
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
-          ref: 4995517b99fb5fba881585f968f1f77124c0ce05
-          path: edge-verifier
-          persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+          go-version: '1.25.8'
+          cache: false
+      - name: Test local JWK generator
+        run: go test envoy/gen_jwk.go envoy/gen_jwk_test.go
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - run: python3 -m pip install -r edge-verifier/envoy/requirements.txt
-      - name: Validate main edge and compare routing and JWT authentication
-        env:
-          ENVOY_IMAGE: envoyproxy/envoy@sha256:daca6a3f353ba289cc786d2162d13d4ec2b16d921c6c3f2fc57ce6f7900ab3d9
-        run: |
-          for config in envoy.yaml envoy.prod.yaml; do
-            docker run --rm --entrypoint envoy -v "$PWD/envoy:/etc/envoy:ro" "$ENVOY_IMAGE" --mode validate -c "/etc/envoy/$config"
-          done
-          legacy=$(mktemp -d /tmp/astracode-main-edge.XXXXXX)
-          chmod 0755 "$legacy" # Public rendered configuration only; no JWK.
-          cp envoy/envoy.prod.yaml "$legacy/envoy.yaml"
-          docker run --rm --user "$(id -u):$(id -g)" --entrypoint krakend -v "$PWD/gateway:/etc/krakend:ro" -v "$legacy:/out" \
-            -e FC_ENABLE=1 -e FC_SETTINGS=/etc/krakend/settings -e FC_TEMPLATES=/etc/krakend/templates \
-            -e FC_OUT=/out/krakend.json devopsfaith/krakend:2.6.0 check -t -c /etc/krakend/krakend.tmpl
-          chmod 0644 "$legacy/krakend.json"
-          verifier=$(mktemp -d /tmp/astracode-edge-verifier.XXXXXX)
-          chmod 0755 "$verifier"
-          git -C edge-verifier archive HEAD envoy infra | tar -xf - -C "$verifier"
-          # KrakenD runs as UID1000; keep its synthetic owner-only JWK readable
-          # without changing fixture key permissions or application configuration.
-          sudo env "PATH=$PATH" PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp \
-            setpriv --reuid=1000 --regid="$(stat -c %g /var/run/docker.sock)" --clear-groups \
-            python3 "$verifier/envoy/tests/integration.py" --legacy "$legacy"
+      - run: pip install -r envoy/requirements.txt
+      - run: python3 envoy/generate.py --check
+      - run: python3 envoy/tests/route_parity.py
+      - run: python3 envoy/tests/integration.py
+      - run: python3 envoy/tests/deployment.py
 
   compose:
     name: Compose configuration
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.git_ref || github.sha }}
 
@@ -139,7 +215,7 @@ jobs:
           POSTGRES_ENV_FILE: ./environment/postgres.env.example
           REDIS_ENV_FILE: ./environment/redis.env.example
           SERVICE_ENV_FILE: ./environment/service.env.example
-          GATEWAY_JWK_FILE: ./gateway/symmetric.json
+          GATEWAY_JWK_FILE: ./envoy/symmetric.json
         run: docker compose config --quiet
 
       - name: Validate App Node production topology
@@ -147,7 +223,7 @@ jobs:
           POSTGRES_ENV_FILE: ./environment/postgres.prod.env.example
           REDIS_ENV_FILE: ./environment/redis.prod.env.example
           SERVICE_ENV_FILE: ./environment/service.prod.env.example
-          GATEWAY_JWK_FILE: ./gateway/symmetric.json
+          GATEWAY_JWK_FILE: ./envoy/symmetric.json
           ASTRACODE_IMAGE_ROOT: ghcr.io/example/astracode
           ASTRACODE_IMAGE_TAG: v0.0.0-ci
         run: |
@@ -167,6 +243,7 @@ jobs:
 
           jq -e '
             .name == "go-judge-system" and
+            (.services | has("gateway") | not) and
             (.services | has("go-judge") | not) and
             (.services | has("judge-worker") | not) and
             (.services.kafka.environment.KAFKA_HEAP_OPTS == "-Xms512m -Xmx512m") and
@@ -186,52 +263,66 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.git_ref || github.sha }}
 
-      - name: Verify S4 receipt probe regressions
-        run: |
-          python3 -B scripts/release/test_verify_receipts.py -v
-          python3 -B scripts/release/test_policy.py
+      - name: Install pinned offline release tooling
+        run: bash scripts/release/tools.sh
 
-      - name: Fetch accepted v14 fixture as data only
-        if: inputs.git_ref == ''
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: 4c41117abb6fd8d13ab180b9f97076a9f809d041
-          path: eligibility-fixture
-          sparse-checkout: infra/kubernetes/gitops/staging
-          persist-credentials: false
-      - name: Check production eligibility and immutable projection
-        if: inputs.git_ref == ''
+      - name: Verify S4 receipt probe regressions
+        run: python3 -B scripts/release/test_verify_receipts.py -v
+
+      - name: Verify observability collector and preflight boundaries
         env:
-          S2_FIXTURE: eligibility-fixture/infra/kubernetes/gitops/staging
-        run: |
-          python3 -m pip install PyYAML==6.0.3
-          python3 -B scripts/release/test_eligibility.py
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: tools/observability:infra/azure/lifecycle
+        run: python3 -B -m unittest test_native_collector test_native_preflight test_native_archive test_native_phase_c test_native_baseline test_native_references test_native_pair test_native_cleanup test_native_reuse test_native_retained test_native_runner test_native_retirement test_native_permit_renewal test_native_runtime_logs test_native_diagnostics -v
 
       - name: Validate deployment and Kafka initialization scripts
         run: |
           bash -n scripts/deploy-app-node.sh
+          bash -n scripts/envoy-runtime.sh
+          python3 -c 'import ast; from pathlib import Path; ast.parse(Path("scripts/deploy-app-bundle.py").read_text())'
           bash -n scripts/deploy-judge-node.sh
+          bash -n scripts/verify-judge-rollout-app.sh
           bash -n scripts/deploy-production.sh
           bash -n infra/kafka/kafka-init.sh
+          python3 scripts/deploy-release-transition_test.py
+          python3 -B scripts/release/test_policy.py
+          python3 -B scripts/release/test_production.py
+          python3 -B scripts/release/test_eligibility.py
+          python3 -B scripts/release/test_gitops.py
+          python3 -B scripts/release/test_contest_publication.py
+          python3 -B scripts/release/test_notification_gateway.py
+          python3 -B infra/kubernetes/tests/test-native-telemetry.py
+          PYTHONPATH=infra/azure/lifecycle:scripts/release python3 -B scripts/release/test_notification_release.py
+          PYTHONPATH=infra/azure/lifecycle:scripts/release python3 -B scripts/release/test_v3_compatibility.py
+          python3 -B scripts/release/test_delivery.py
+          python3 -B infra/azure/environment/tests/test_reviewed_apply.py
+          python3 -B infra/postgres/managed/tests/test_gitops_migrate.py
+          bash -n infra/azure/cloud-init/install-k3s.sh
+          python3 -B infra/azure/cloud-init/tests/host_fixtures.py -v
+          PYTHONPATH=infra/azure/lifecycle:infra/postgres/managed:scripts/release python3 -B -m unittest discover -s infra/azure/lifecycle -p 'test_*.py'
+          # Run the real root-only installer in a disposable, offline filesystem.
+          docker run --rm --network=none --read-only --tmpfs /tmp \
+            -v "$PWD:/repo:ro" -w /repo/infra/azure/lifecycle \
+            python:3.12.12-slim@sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c \
+            python3 -B -m unittest test_contest_readers.ContestReaders.test_learning_installer_upgrade
+          bash scripts/deploy-judge-node_test.sh
 
-          grep -Fqx 'readonly KAFKA_READY_MAX_ATTEMPTS=30' infra/kafka/kafka-init.sh
-          grep -Fqx 'readonly KAFKA_READY_RETRY_SECONDS=2' infra/kafka/kafka-init.sh
-          grep -Fq 'for ((attempt = 1; attempt <= KAFKA_READY_MAX_ATTEMPTS; attempt++)); do' infra/kafka/kafka-init.sh
-          grep -Fq '"$KAFKA_TOPICS_COMMAND" --bootstrap-server "$KAFKA_BOOTSTRAP_SERVER" --list' infra/kafka/kafka-init.sh
-          grep -Fq 'Kafka did not become protocol-ready' infra/kafka/kafka-init.sh
-          grep -Fqx 'wait_for_kafka_protocol || exit 1' infra/kafka/kafka-init.sh
+          bash infra/kafka/test-kafka-init.sh
 
           activation="$(sed -n '/^activate() {/,/^}/p' scripts/deploy-app-node.sh)"
+          # shellcheck disable=SC2016
           required_activation_guards=(
             '  compose config --quiet || return 1'
+            '  validate_envoy_runtime || return 1'
             '  compose pull "${APP_RELEASE_SERVICES[@]}" || return 1'
             '  compose up -d --pull never --timeout "${COMPOSE_STOP_TIMEOUT:-30}" kafka || return 1'
             '  compose up --no-deps --force-recreate --pull never --timeout "${COMPOSE_STOP_TIMEOUT:-30}" --exit-code-from kafka-init kafka-init || return 1'
             '  compose up -d --pull never --timeout "${COMPOSE_STOP_TIMEOUT:-30}" "${APP_SERVICES[@]}" || return 1'
+            '  activate_envoy_runtime || return 1'
             '  compose ps || return 1'
             '  smoke_test || return 1'
             '  wait_for_services || return 1'
@@ -251,6 +342,7 @@ jobs:
             compose_calls+=("$*")
             return 0
           }
+          source scripts/envoy-runtime.sh
           smoke_test() { return 0; }
           wait_for_services() { return 0; }
           configure_avatar_bucket() { return 0; }
@@ -260,10 +352,13 @@ jobs:
           activate
           expected_calls=(
             'config --quiet'
+            'run --rm --no-deps envoy-jwk'
+            'run --rm --no-deps envoy --mode validate -c /etc/envoy/envoy.yaml'
             'pull website'
             'up -d --pull never --timeout 30 kafka'
             'up --no-deps --force-recreate --pull never --timeout 30 --exit-code-from kafka-init kafka-init'
             'up -d --pull never --timeout 30 website'
+            'up -d --no-deps --force-recreate --pull never --timeout 30 envoy'
             'ps'
           )
           [[ "${compose_calls[*]}" == "${expected_calls[*]}" ]]
@@ -287,6 +382,7 @@ jobs:
             fi
             return 0
           }
+          source scripts/envoy-runtime.sh
           smoke_test() { return 0; }
           wait_for_services() { return 0; }
           configure_avatar_bucket() { return 0; }
@@ -308,6 +404,7 @@ jobs:
           APP_RELEASE_SERVICES=(website)
           APP_SERVICES=(website)
           compose() { return 0; }
+          source scripts/envoy-runtime.sh
           smoke_test() { return 0; }
           wait_for_services() { return 1; }
           configure_avatar_bucket() {
@@ -339,12 +436,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.git_ref || github.sha }}
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: '1.25.8'
           cache: false
@@ -358,8 +455,61 @@ jobs:
           bash -n scripts/collect-container-stats.sh
           bash -n scripts/collect-kafka-lag.sh
 
+  image-scope:
+    name: Classify image build changes
+    if: >-
+      github.event_name == 'pull_request' && !inputs.git_ref &&
+      startsWith(github.workflow_ref, format('{0}/.github/workflows/ci.yml@', github.repository))
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.changes.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        id: checkout
+        continue-on-error: true # Only the classification checkout is optional.
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare PR base and head
+        id: changes
+        if: steps.checkout.outcome == 'success'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changes="$RUNNER_TEMP/image-build-changes"
+          if [[ ! "$BASE_SHA" =~ ^[0-9a-f]{40}$ || ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] ||
+             ! merge_base=$(git merge-base --all "$BASE_SHA" "$HEAD_SHA") ||
+             [[ ! "$merge_base" =~ ^[0-9a-f]{40}$ ]] ||
+             ! git diff --raw -z --no-ext-diff --no-renames "$merge_base" "$HEAD_SHA" -- >"$changes" ||
+             [[ ! -s "$changes" ]]; then
+            echo "PR changes could not be classified. Build all images."
+            exit 0
+          fi
+
+          # Disabled rename detection checks both paths of every rename.
+          while IFS= read -r -d '' entry; do
+            IFS= read -r -d '' path || exit 0
+            read -r old_mode new_mode _ <<< "${entry#:}"
+            case "$old_mode:$new_mode" in
+              100644:100644|000000:100644|100644:000000) ;;
+              *) exit 0 ;;
+            esac
+            case "$path" in
+              .github/workflows/*|.github/actions/*) exit 0 ;;
+              *.md|docs/assets/*.svg|infra/kubernetes/gitops/*) ;;
+              *) exit 0 ;;
+            esac
+          done <"$changes"
+          echo "docs_only=true" >>"$GITHUB_OUTPUT"
+
   images:
     name: Build image (${{ matrix.image }})
+    needs: image-scope
+    # Keep all seven required checks, including when classification is unavailable.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -368,6 +518,21 @@ jobs:
           - image: website
             context: ./website
             dockerfile: ./website/Dockerfile
+          - image: analytics-service
+            context: .
+            dockerfile: ./services/analytics/Dockerfile
+          - image: discussion-service
+            context: .
+            dockerfile: ./services/discussion/Dockerfile
+          - image: learning-service
+            context: .
+            dockerfile: ./services/learning/Dockerfile
+          - image: contest-service
+            context: .
+            dockerfile: ./services/contest/Dockerfile
+          - image: notification-service
+            context: .
+            dockerfile: ./services/notification/Dockerfile
           - image: auth-service
             context: .
             dockerfile: ./services/auth/Dockerfile
@@ -384,16 +549,26 @@ jobs:
             context: .
             dockerfile: ./build/sandbox/Dockerfile
     steps:
+      - name: Report documentation-only build skip
+        if: needs.image-scope.outputs.docs_only == 'true'
+        run: echo "Documentation-only PR. Docker build skipped."
+
       - name: Check out repository
-        uses: actions/checkout@v6
+        if: needs.image-scope.outputs.docs_only != 'true'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.git_ref || github.sha }}
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        if: needs.image-scope.outputs.docs_only != 'true'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+        with:
+          version: v0.29.1
+          driver-opts: image=moby/buildkit:v0.25.1@sha256:79cc6476ab1a3371c9afd8b44e7c55610057c43e18d9b39b68e2b0c2475cc1b6
 
       - name: Build without publishing
-        uses: docker/build-push-action@v7
+        if: needs.image-scope.outputs.docs_only != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
@@ -406,3 +581,40 @@ jobs:
             COMMIT_SHA=${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  release-evidence:
+    name: Record exact release verification
+    # Explicit-source builds skip image-scope. Check the required jobs directly
+    # so that skip does not propagate through images to the release record.
+    if: >-
+      !cancelled() && inputs.git_ref != '' &&
+      needs.go.result == 'success' &&
+      needs.notification-contracts.result == 'success' &&
+      needs.postgres-integration.result == 'success' &&
+      needs.frontend.result == 'success' &&
+      needs.edge.result == 'success' &&
+      needs.compose.result == 'success' &&
+      needs.deployment-scripts.result == 'success' &&
+      needs.judge-benchmark.result == 'success' &&
+      needs.images.result == 'success'
+    needs: [go, notification-contracts, postgres-integration, frontend, edge, compose, deployment-scripts, judge-benchmark, images]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Record successful module and image checks
+        env:
+          SOURCE: ${{ inputs.git_ref }}
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          assert re.fullmatch('[a-f0-9]{40}',os.environ['SOURCE'])
+          checks={k:v['result'] for k,v in json.loads(os.environ['RESULTS']).items()}
+          assert set(checks.values())=={'success'}
+          Path('ci.json').write_text(json.dumps(dict(contract_version=14,source=os.environ['SOURCE'],run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],checks=checks,repository=os.environ['GITHUB_REPOSITORY'],run_url='https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']+'/attempts/'+os.environ['GITHUB_RUN_ATTEMPT'])))
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ci-evidence-${{ inputs.git_ref }}
+          path: ci.json
+          if-no-files-found: error

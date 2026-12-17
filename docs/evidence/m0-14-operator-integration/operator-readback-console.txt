@@ -1,0 +1,1 @@
+Pinned Traefik, synthetic certificates and private operator route ready

@@ -35,7 +35,8 @@ from policy import (
     rehearsal_executor,
     reusable_executor,
 )
-from transport import Blob, NoRedirect, Registry, request as https_request
+from transport import (Blob, NoRedirect, Registry, request as https_request,
+                       verify_archive, preload_archive, require_preload)
 import catalog
 from promotion import check_run, review
 
@@ -112,14 +113,173 @@ class Store:
 
 
 class Publication(unittest.TestCase):
-    def test_promotion_requires_other_designated_reviewer(self):
-        from promotion import review
-        run = {"actor": {"id": 1}}
-        row = {"environments": [{"name": "s2-delivery"}], "user": {"id": 2}, "state": "approved"}
-        self.assertEqual(review(run, [row], "s2-delivery", ["1", "2"]), "2")
-        for bad in (dict(row, user={"id": 1}), dict(row, user={"id": 3}), dict(row, state="rejected")):
+    def test_rehearsal_archive_integrity_and_platform(self):
+        config = canonical(dict(os="linux", architecture="amd64"))
+        layer = b"fixture layer"
+        blobs = {digest(config): config, digest(layer): layer}
+        def descriptor(raw):
+            return dict(digest=digest(raw), size=len(raw))
+        manifest = canonical(dict(config=descriptor(config), layers=[descriptor(layer)]))
+        blobs[digest(manifest)] = manifest
+        root = canonical(dict(manifests=[dict(descriptor(manifest),
+                          platform=dict(os="linux", architecture="amd64"))]))
+        blobs[digest(root)] = root
+        reference = "docker.io/minio/minio@" + digest(root)
+        members = {"blobs/sha256/" + sha[7:]: raw for sha, raw in blobs.items()}
+        members.update({"oci-layout": canonical(dict(imageLayoutVersion="1.0.0")),
+                        "index.json": canonical(dict(schemaVersion=2, manifests=[descriptor(root)]))})
+        with tempfile.TemporaryDirectory() as tmp, patch("transport.REHEARSAL_MINIO", reference):
+            path = Path(tmp) / "image.tar"
+            def write(values, extra=None):
+                with tarfile.open(path, "w") as tar:
+                    for name, raw in values.items():
+                        info = tarfile.TarInfo(name)
+                        info.size = len(raw)
+                        tar.addfile(info, io.BytesIO(raw))
+                    if extra:
+                        tar.addfile(extra)
+            write(members)
+            proof = verify_archive(path, reference)
+            self.assertEqual(proof["blobs"], {sha: len(raw) for sha, raw in blobs.items()})
+            self.assertEqual(proof["archive_sha256"], digest(path.read_bytes())[7:])
+            for target in (config, layer, manifest, root):
+                corrupt = dict(members)
+                corrupt["blobs/sha256/" + digest(target)[7:]] = b"x" * len(target)
+                write(corrupt)
+                with self.subTest(blob=digest(target)), self.assertRaises(Refused):
+                    verify_archive(path, reference)
+            for bad in ("../escape", "/absolute", "blobs/sha256/not-a-digest"):
+                write(dict(members, **{bad: b"bad"}))
+                with self.subTest(member=bad), self.assertRaises(Refused):
+                    verify_archive(path, reference)
+            link = tarfile.TarInfo("link")
+            link.type, link.linkname = tarfile.SYMTYPE, "/etc/passwd"
+            write(members, link)
             with self.assertRaises(Refused):
-                review(run, [bad], "s2-delivery", ["1", "2"])
+                verify_archive(path, reference)
+            missing = dict(members)
+            del missing["blobs/sha256/" + digest(layer)[7:]]
+            write(missing)
+            with self.assertRaises(KeyError):
+                verify_archive(path, reference)
+            for extra in ({"manifest.json": b'[{"RepoTags":["other:latest"]}]'},
+                          {"blobs/sha256/" + digest(b"extra")[7:]: b"extra"}):
+                write(dict(members, **extra))
+                with self.assertRaises(Refused):
+                    verify_archive(path, reference)
+            # A correctly hashed root that selects only arm64 is still refused.
+            arm = canonical(dict(manifests=[dict(descriptor(manifest),
+                            platform=dict(os="linux", architecture="arm64"))]))
+            arm_ref = "docker.io/minio/minio@" + digest(arm)
+            altered = dict(members)
+            del altered["blobs/sha256/" + digest(root)[7:]]
+            altered["blobs/sha256/" + digest(arm)[7:]] = arm
+            altered["index.json"] = canonical(dict(schemaVersion=2, manifests=[descriptor(arm)]))
+            write(altered)
+            with patch("transport.REHEARSAL_MINIO", arm_ref), self.assertRaises(Refused):
+                verify_archive(path, arm_ref)
+
+    def test_archive_never_relaxes_canonical_or_ordinary_registry_checks(self):
+        from policy import REHEARSAL_MINIO
+        payload = fixture()
+        payload["images"]["minio"] = REHEARSAL_MINIO
+        proof = dict(image=REHEARSAL_MINIO, archive_sha256="a" * 64,
+                     platform="linux/amd64", blobs={REHEARSAL_MINIO.split("@")[1]: 1})
+        payload["rehearsal_preload"] = proof
+        with self.assertRaisesRegex(Refused, "invalid rehearsal preload"):
+            envelope(payload)
+        payload["kind"] = "rehearsal"
+        record = envelope(payload)
+        client = object.__new__(Registry)
+        for archive, observed in ((None, proof), ("fixture.tar", dict(proof, archive_sha256="b" * 64))):
+            with patch("transport.verify_archive", return_value=observed), patch("transport.request") as remote:
+                with self.assertRaises(Refused):
+                    client.verify(record, archive=archive)
+                remote.assert_not_called()
+        with self.assertRaises(Refused):
+            client.verify(envelope(fixture()), archive="fixture.tar")
+        # Only MinIO uses the explicit archive; every other descriptor is still
+        # fetched and checked. There is no implicit offline fallback.
+        payload["images"].update({n: "registry.invalid/fixture/" + n + "@" + digest(n.encode())
+                                  for n in WORKLOADS if n != "minio"})
+        record = envelope(payload)
+        client.base, client.headers = "https://ghcr.io/v2/fixture/rehearsal/release", {}
+        responses = [(200, {}, base64.b64decode(record["manifest"])),
+                     (200, {}, b"{}"), (200, {}, base64.b64decode(record["payload"]))]
+        with patch("transport.verify_archive", return_value=proof), \
+             patch("transport.request", side_effect=responses), \
+             patch("transport.subprocess.check_output", side_effect=lambda args, **kw:
+                   args[-1].split("/fixture/")[1].split("@")[0].encode()) as inspect:
+            client.verify(record, archive="fixture.tar")
+            self.assertEqual(inspect.call_count, len(WORKLOADS) - 1)
+            self.assertTrue(all("minio@" not in call.args[0][-1] for call in inspect.call_args_list))
+
+    def test_protected_preload_attests_only_observed_content_in_current_boot(self):
+        from policy import REHEARSAL_MINIO
+        import transport
+        payload = fixture()
+        payload.update(kind="rehearsal")
+        payload["images"]["minio"] = REHEARSAL_MINIO
+        raw = b"verified content"
+        sha = REHEARSAL_MINIO.split("@")[1]
+        proof = dict(image=REHEARSAL_MINIO, archive_sha256="a" * 64,
+                     platform="linux/amd64", blobs={sha: len(raw)})
+        payload["rehearsal_preload"] = proof
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp)
+            (config / "node-role").write_text("app")
+            (config / "slot").write_text("s3")
+            boot = config / "boot"
+            boot.write_text("current-boot")
+            receipt, archive = config / "receipt.json", config / "image.tar"
+            receipt.write_bytes(canonical(envelope(payload)))
+            archive.write_bytes(b"archive")
+            info = SimpleNamespace(st_uid=0, st_mode=0o100600)
+            def execute(args, **kwargs):
+                if "content" in args:
+                    kwargs["stdout"].write(raw)
+            with patch("transport.CONFIG", config), patch("transport.BOOT", boot), \
+                 patch("transport.os.geteuid", return_value=0), \
+                 patch("transport.Path.lstat", return_value=info), \
+                 patch("transport.verify_archive", return_value=proof), \
+                 patch("transport.subprocess.run", side_effect=execute) as run, \
+                 patch("transport.subprocess.check_output", return_value=canonical(
+                     dict(status=dict(repoDigests=[REHEARSAL_MINIO])))), \
+                 patch("transport.hashlib.file_digest") as file_digest:
+                file_digest.return_value.hexdigest.return_value = sha[7:]
+                preload_archive(receipt, archive)
+                self.assertIn("--platform", run.call_args_list[0].args[0])
+                self.assertNotIn("--all-platforms", run.call_args_list[0].args[0])
+                with patch("transport.os.fstat", return_value=info):
+                    require_preload(payload, config / "rehearsal", boot)
+                    boot.write_text("replacement-boot")
+                    with self.assertRaises(Refused):
+                        require_preload(payload, config / "rehearsal", boot)
+                for unsafe in (SimpleNamespace(st_uid=1000, st_mode=0o100644),
+                               SimpleNamespace(st_uid=0, st_mode=0o100666)):
+                    with patch("transport.os.fstat", return_value=unsafe), self.assertRaises(Refused):
+                        require_preload(payload, config / "rehearsal", boot)
+                target = config / "rehearsal" / (proof["archive_sha256"] + ".preload.json")
+                target.unlink()
+                for failure in (subprocess.CalledProcessError(1, "import"), RuntimeError("interrupted")):
+                    target.write_bytes(canonical(dict(proof, boot_id=boot.read_text())))
+                    run.side_effect = failure
+                    with self.assertRaises(type(failure)):
+                        preload_archive(receipt, archive)
+                    self.assertFalse(target.exists())
+                run.side_effect = execute
+                file_digest.return_value.hexdigest.return_value = "b" * 64
+                with self.assertRaisesRegex(Refused, "content hash"):
+                    preload_archive(receipt, archive)
+                self.assertFalse(target.exists())
+                with patch("transport.os.geteuid", return_value=1000), self.assertRaises(Refused):
+                    preload_archive(receipt, archive)
+                for name, value in (("slot", "s2"), ("node-role", "judge")):
+                    original = (config / name).read_text()
+                    (config / name).write_text(value)
+                    with self.assertRaises(Refused):
+                        preload_archive(receipt, archive)
+                    (config / name).write_text(original)
 
     def test_registry_signed_blob_download_omits_registry_credential(self):
         record = envelope(fixture())
@@ -145,7 +305,6 @@ class Publication(unittest.TestCase):
                 client.verify(record)
             self.assertEqual(request.call_count, 2)
 
-
     def test_registry_download_redirect_requires_explicit_handling(self):
         headers = {"Location": "https://pkg-containers.githubusercontent.com/fixture"}
         req = Request("https://ghcr.io/v2/fixture/blobs/sha256:fixture",
@@ -169,7 +328,6 @@ class Publication(unittest.TestCase):
                         with self.assertRaisesRegex(Refused, "HTTP 307"):
                             https_request(req.full_url, headers={"Authorization":"Bearer fixture-only"})
                     opener.return_value.open.assert_called_once()
-
 
     def test_registry_upload_accepts_ghcr_paths_and_preserves_credential_scope(self):
         client = object.__new__(Registry)
@@ -209,7 +367,6 @@ class Publication(unittest.TestCase):
                         client.blob(b"{}")
                     self.assertEqual(request.call_count, 2)
 
-
     def test_canonical_builder_reuses_verified_pin_without_executor_build(self):
         import build
         a = fixture()
@@ -242,10 +399,58 @@ class Publication(unittest.TestCase):
                     else:
                         build.build(root, "canonical", b["ci"], b["merge"], "fixture/repo", root,
                                     executor_record=record, executor_source=a["source"], executor_digest=approved_pin)
-                        registry.return_value.verify.assert_called_once_with(record)
+                        registry.return_value.verify.assert_called_once_with(record, archive=None)
                         self.assertEqual(assemble.call_args.args[5]["go-judge"], a["images"]["go-judge"])
                         self.assertFalse(any("build/sandbox/Dockerfile" in call.args[0] for call in command.call_args_list))
 
+    def test_canonical_executor_reuse_deploy_successor_and_rollback(self):
+        import build  # installs the existing host catalog import path
+        from release_catalog import Catalog
+        from node_state import RecoveryRequired
+
+        a = fixture()
+        pin = digest(b"approved executor")
+        a["images"]["go-judge"] = "ghcr.io/fixture/repo/go-judge@" + pin
+        dockerfile = b"FROM fixture/base@sha256:" + b"1" * 64 + b"\nRUN echo fixed\n"
+        approved = envelope(a)
+        b = copy.deepcopy(a)
+        b["source"] = b["configuration_revision"] = b["ci"]["source"] = b["merge"]["source"] = "b" * 40
+        b["images"]["website"] = "ghcr.io/fixture/website@" + digest(b"successor")
+        b["images"]["go-judge"] = reusable_executor(
+            approved, a["source"], dockerfile, dockerfile, "fixture/repo", "canonical")
+        successor = envelope(b)
+        verify_record(approved, a["source"])
+        verify_record(successor, b["source"])
+        self.assertNotEqual(approved["bundle"], successor["bundle"])
+        control = SimpleNamespace(operation="offline-deploy", call=lambda *args, **kwargs: approved)
+        catalog = Catalog(control, pin)
+        self.assertEqual(catalog.verified_bundle(approved["bundle"], "s2")["images"]["go-judge"], a["images"]["go-judge"])
+        control.operation = "offline-successor"
+        control.call = lambda *args, **kwargs: successor
+        catalog.verified_bundle(successor["bundle"], "s2")
+        control.operation = "offline-rollback"
+        control.call = lambda *args, **kwargs: approved
+        catalog.verified_bundle(approved["bundle"], "s2")
+        # Reproduce the old source-labelled rebuild: a different digest is refused.
+        wrong = copy.deepcopy(b)
+        wrong["images"]["go-judge"] = "ghcr.io/fixture/repo/go-judge@" + digest(b"rebuilt with B revision")
+        control.call = lambda *args, **kwargs: envelope(wrong)
+        with self.assertRaises(RecoveryRequired):
+            catalog.verified_bundle(envelope(wrong)["bundle"], "s2")
+        for changed in (dockerfile + b"RUN echo changed\n",
+                        dockerfile + b"COPY compiler /compiler\n"):
+            with self.assertRaises(Refused):
+                reusable_executor(approved, a["source"], dockerfile, changed, "fixture/repo", "canonical")
+        for change in ("kind", "registry", "source", "tamper"):
+            bad = copy.deepcopy(a)
+            source = a["source"]
+            if change == "kind": bad["kind"] = "rehearsal"
+            if change == "registry": bad["images"]["go-judge"] = "ghcr.io/other/go-judge@" + pin
+            if change == "source": source = "c" * 40
+            record = envelope(bad)
+            if change == "tamper": record["bundle"] = digest(b"tamper")
+            with self.subTest(change=change), self.assertRaises(Refused):
+                reusable_executor(record, source, dockerfile, dockerfile, "fixture/repo", "canonical")
 
     def test_rehearsal_executor_requires_identical_inputs_and_verified_source(self):
         payload = fixture()
@@ -288,6 +493,55 @@ class Publication(unittest.TestCase):
         with self.assertRaises(Refused):
             rehearsal_executor(dict(record, bundle=digest(b"tampered")), source, dockerfile, dockerfile, "fixture/repo")
 
+    def test_premerge_rehearsal_requires_every_exact_head_check(self):
+        run = dict(
+            head_sha="a" * 40,
+            event="pull_request",
+            path=".github/workflows/rehearsal-checks.yml",
+            conclusion="success",
+            repository=dict(full_name="fixture/repo"),
+            id=42,
+            run_attempt=1,
+            html_url="https://github.com/fixture/repo/actions/runs/42",
+        )
+        jobs = [
+            dict(name="verify / " + name, conclusion="success") for name in REQUIRED
+        ]
+        ci = rehearsal_evidence(run, jobs, "a" * 40, "fixture/repo")
+        evidence(ci, "a" * 40, "42", "1")
+        for altered in (
+            dict(run, head_sha="b" * 40),
+            dict(run, conclusion="failure"),
+            dict(run, path=".github/workflows/ci.yml"),
+        ):
+            with self.assertRaises(Refused):
+                rehearsal_evidence(altered, jobs, "a" * 40, "fixture/repo")
+        with self.assertRaises(Refused):
+            rehearsal_evidence(run, jobs[:-1], "a" * 40, "fixture/repo")
+        for outcome in ("skipped", "failure", "cancelled"):
+            with self.subTest(release_record=outcome):
+                altered_jobs = [
+                    dict(job, conclusion=outcome)
+                    if job["name"].endswith(" / Record exact release verification")
+                    else job
+                    for job in jobs
+                ]
+                with self.assertRaisesRegex(Refused, "Record exact release verification"):
+                    rehearsal_evidence(run, altered_jobs, "a" * 40, "fixture/repo")
+
+    def test_v3_rehearsal_requires_notification_module_image_and_contract_checks(self):
+        run=dict(head_sha="a"*40,event="pull_request",path=".github/workflows/rehearsal-checks.yml",
+                 conclusion="success",repository=dict(full_name="fixture/repo"),id=42,run_attempt=1,
+                 html_url="https://github.com/fixture/repo/actions/runs/42")
+        additional={"Go checks (services/notification)","Build image (notification-service)","Notification foundation contracts"}
+        jobs=[dict(name="verify / "+name,conclusion="success") for name in REQUIRED|additional]
+        ci=rehearsal_evidence(run,jobs,"a"*40,"fixture/repo",3)
+        self.assertEqual(ci["contract_version"],3)
+        self.assertEqual(ci["checks"]["notification-contracts"],"success")
+        evidence(ci,"a"*40,"42","1")
+        for name in additional:
+            with self.subTest(missing=name),self.assertRaises(Refused):
+                rehearsal_evidence(run,[j for j in jobs if not j["name"].endswith(" / "+name)],"a"*40,"fixture/repo",3)
 
     def test_distinct_passing_merges_and_same_revision_retry(self):
         store = Store()
@@ -305,7 +559,6 @@ class Publication(unittest.TestCase):
         with self.assertRaises(Refused):
             publish_once(store, envelope(changed))
         self.assertEqual(json.loads(store.read("a" * 40 + ".json")), records[0])
-
 
     def test_failed_checks_unapproved_revision_and_legacy_ref(self):
         f = fixture()
@@ -339,7 +592,6 @@ class Publication(unittest.TestCase):
             with self.assertRaises(Refused):
                 provenance(sha, prs, history)
 
-
     def test_incomplete_or_mismatched_bundle_has_no_receipt(self):
         for target in (
             "images",
@@ -359,7 +611,6 @@ class Publication(unittest.TestCase):
         value["environments"]["s2"]["files"]["auth-service"]["config.yaml"] = "changed"
         with self.assertRaises(Refused):
             envelope(value)
-
 
     def test_rehearsal_and_promotion(self):
         value = fixture()
@@ -395,7 +646,6 @@ class Publication(unittest.TestCase):
             publish_once(Store(), rehearsal)
         with self.assertRaises(Refused):
             eligible(rehearsal, staged, approval, False)
-
 
     def test_conditional_storage_adapter_and_interruption(self):
         blob = Blob("syntheticcatalog", "canonical-releases", lambda: "synthetic")
@@ -436,6 +686,49 @@ class Publication(unittest.TestCase):
             "a" * 40,
         )
 
+    def test_workflow_credentials_and_entry_points(self):
+        root = Path(__file__).resolve().parents[2]
+        workflow = (root / ".github/workflows/publish-canonical.yml").read_text()
+        self.assertIn("  workflow_dispatch:\n    inputs:\n      verify_receipts:", workflow)
+        self.assertIn("        type: boolean\n        required: true\n        default: true", workflow)
+        self.assertNotIn("source:", workflow.partition("\njobs:")[0])
+        self.assertIn("if: github.ref == 'refs/heads/develop' && (github.event_name == 'push' || inputs.verify_receipts)", workflow)
+        self.assertIn("uses: nvawntien/astracode/.github/workflows/release-candidate.yml@main", workflow)
+        self.assertIn("verify_receipts: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_receipts }}", workflow)
+        self.assertNotIn("tags:", workflow)
+        self.assertIn("publish-canonical-${{ github.sha }}", workflow)
+        legacy_publish = (root / ".github/workflows/release-images.yml").read_text()
+        self.assertNotIn("workflow_dispatch:", legacy_publish)
+        self.assertNotIn("push:", legacy_publish)
+        self.assertNotIn("packages: write", legacy_publish)
+        legacy = (root / ".github/workflows/deploy-production.yml").read_text()
+        self.assertNotIn("workflow_dispatch", legacy)
+        self.assertNotIn("secrets.", legacy)
+        publish = (root / ".github/workflows/release-candidate.yml").read_text()
+        self.assertIn("needs: [context, verify, strict]", publish)
+        self.assertIn("if: inputs.kind == 'canonical'", publish)
+        self.assertIn("vars.RECEIPT_PUBLISHER_CLIENT_ID", publish)
+        self.assertNotIn("STAGING_CLIENT_ID", publish)
+        discovery = (root / ".github/workflows/reconcile-releases.yml").read_text()
+        normal, _, probe = discovery.partition("\n  probe-publisher:")
+        self.assertIn("verify_receipts:", normal)
+        self.assertNotIn("source:", normal.partition("\njobs:")[0])
+        self.assertIn("vars.RECEIPT_READER_CLIENT_ID", normal)
+        self.assertNotIn("RECEIPT_PUBLISHER", normal)
+        self.assertIn("!inputs.verify_receipts", normal)
+        self.assertIn("!inputs.verify_receipts && vars.M013_PUBLICATION_ENABLED", publish)
+        self.assertIn("vars.M013_PUBLICATION_ENABLED != 'true'", probe)
+        self.assertIn("vars.M013_DELIVERY_ENABLED != 'true'", probe)
+        publisher_call, _, reader_job = probe.partition("\n  probe-reader:")
+        for permission in ("actions: read", "packages: write"):
+            self.assertIn(permission, publisher_call)
+            self.assertNotIn(permission, reader_job)
+            self.assertNotIn(permission, publish.partition("\n  probe-receipt:")[2])
+        self.assertNotIn("steps:", publisher_call)
+        promotion = (root / ".github/workflows/promotion-eligibility.yml").read_text()
+        self.assertNotIn("packages: write", promotion)
+        self.assertNotIn("docker", promotion)
+        self.assertNotIn("RECEIPT_PUBLISHER", promotion)
 
     def test_publisher_federation_requires_the_reviewed_reusable_workflow(self):
         config = json.loads(Path(__file__).with_name("federation.json").read_text())

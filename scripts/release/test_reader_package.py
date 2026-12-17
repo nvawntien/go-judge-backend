@@ -12,7 +12,7 @@ class HostPackage(unittest.TestCase):
         raw=package.encode(source,read)
         self.assertEqual(raw,package.encode(source,read))
         manifest,files=package.decode(raw,package.sha(raw),source)
-        self.assertEqual(set(files),set(package.inventory()))
+        self.assertEqual(set(files),set(package.inventory(manifest['format'])))
         for sha,revision in [('0'*64,source),(package.sha(raw),'2'*40)]:
             with self.assertRaises(ValueError):package.decode(raw,sha,revision)
         with self.assertRaises(ValueError):package.manifest_check(dict(manifest,formats=package.FORMATS[:1]))

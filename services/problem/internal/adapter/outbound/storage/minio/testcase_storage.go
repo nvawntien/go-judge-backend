@@ -2,7 +2,11 @@ package minio
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"time"
@@ -19,6 +23,19 @@ type testcaseStorage struct {
 }
 
 func NewTestCaseStorage(client *minio.Client, cfg config.MinIOConfig) (outbound.TestCaseStorage, error) {
+	storage, err := NewExistingTestCaseStorage(client, cfg)
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := storage.EnsureBucket(ctx); err != nil {
+		return nil, err
+	}
+	return storage, nil
+}
+
+func NewExistingTestCaseStorage(client *minio.Client, cfg config.MinIOConfig) (outbound.TestCaseStorage, error) {
 	if client == nil {
 		return nil, fmt.Errorf("minio client is nil")
 	}
@@ -27,19 +44,10 @@ func NewTestCaseStorage(client *minio.Client, cfg config.MinIOConfig) (outbound.
 		return nil, fmt.Errorf("minio bucket is required")
 	}
 
-	storage := &testcaseStorage{
+	return &testcaseStorage{
 		client: client,
 		bucket: strings.TrimSpace(cfg.Bucket),
-	}
-
-	ctxInit, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
-	if err := storage.EnsureBucket(ctxInit); err != nil {
-		return nil, err
-	}
-
-	return storage, nil
+	}, nil
 }
 
 func (s *testcaseStorage) UploadTestCase(ctx context.Context, objectKey string, filePath string) error {
@@ -156,4 +164,21 @@ func (s *testcaseStorage) EnsureBucket(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+// PackageSHA256 reads the same owner-selected immutable object later fetched
+// by the official loader. Bound reads to the existing upload ceiling.
+func (s *testcaseStorage) PackageSHA256(ctx context.Context, key string) (string, error) {
+	obj, err := s.client.GetObject(ctx, s.bucket, key, minio.GetObjectOptions{})
+	if err != nil {
+		return "", errors.New("unavailable reference package")
+	}
+	defer obj.Close()
+	hash := sha256.New()
+	const max = 50 << 20
+	n, err := io.Copy(hash, io.LimitReader(obj, max+1))
+	if err != nil || n < 1 || n > max {
+		return "", errors.New("unavailable reference package")
+	}
+	return hex.EncodeToString(hash.Sum(nil)), nil
 }

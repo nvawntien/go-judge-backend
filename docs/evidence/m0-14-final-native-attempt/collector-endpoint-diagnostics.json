@@ -1,0 +1,53 @@
+{
+  "scope": "read-only diagnosis after mandatory failure; not an acceptance retry",
+  "observations": [
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "m014-native-cd3fc933-app",
+        "/bin/kubectl",
+        "--request-timeout=3s",
+        "-n",
+        "astracode-app",
+        "exec",
+        "auth-service",
+        "--",
+        "/fixture",
+        "network-probe",
+        "http://127.0.0.1:8080/health"
+      ],
+      "started_monotonic": 25080.612586898,
+      "finished_monotonic": 25080.625461107,
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Error response from daemon: No such container: m014-native-cd3fc933-app\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "m014-native-cd3fc933-app",
+        "/bin/kubectl",
+        "--request-timeout=3s",
+        "-n",
+        "astracode-app",
+        "exec",
+        "auth-service",
+        "--",
+        "/fixture",
+        "network-probe",
+        "http://127.0.0.1:9400/metrics"
+      ],
+      "started_monotonic": 25080.625467409,
+      "finished_monotonic": 25080.636773098,
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Error response from daemon: No such container: m014-native-cd3fc933-app\n"
+    }
+  ]
+}

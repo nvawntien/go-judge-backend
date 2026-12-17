@@ -1,0 +1,49 @@
+syntax = "proto3";
+package learning.v1;
+option go_package = "go-judge-system/pkg/pb/learning/v1;learningv1";
+
+// Each owner serves its own committed, qualifying practice facts over mTLS.
+service PracticeHistory {
+  rpc Read(ReadRequest) returns (Page);
+  // Submission only. Sparse attempt revisions after the supplied position.
+  rpc ReadContest(ReadRequest) returns (Page);
+}
+message ReadRequest {
+  int64 after = 1;
+  int32 limit = 2;
+}
+message Page { repeated Fact facts = 1; }
+message Fact {
+  int64 position = 1;
+  string key = 2;
+  string event_id = 3;
+  string attempt_id = 4;
+  bytes value = 5;
+  bytes digest = 6;
+}
+
+// Only Problem exposes this read to the authenticated Learning workload.
+service PracticeCatalog {
+  rpc Check(Reference) returns (Availability);
+}
+message SolvedTag {
+  string slug = 1;
+  string name = 2;
+  int64 solved = 3;
+}
+message Reference {
+  string kind = 1;
+  string id = 2;
+  string track = 3; // Empty means legacy DSA.
+  // Aggregate mode is exclusive with single item and contest checks.
+  repeated int64 solved_ids = 5;
+  bool include_premium = 6;
+  string contest_id = 4; // Only for contest-problem difficulty, never practice availability.
+}
+message Availability {
+  repeated SolvedTag tags = 4;
+  bool tags_complete = 5;
+  bool available = 1;
+  string track = 2; // Echo only on a verified match.
+  string difficulty = 3; // Empty means unclassified. Never infer points from an empty field.
+}

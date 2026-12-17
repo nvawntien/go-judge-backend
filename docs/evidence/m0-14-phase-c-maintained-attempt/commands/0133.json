@@ -1,0 +1,31 @@
+{
+  "index": 133,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "container",
+    "inspect",
+    "m014-focus-4433d31fba95-source"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "container",
+    "inspect",
+    "m014-focus-4433d31fba95-source"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:50:09.425050+00:00",
+  "started_monotonic": 40374.008416871,
+  "phase": null,
+  "enclosing_deadline_monotonic": 40937.86937843,
+  "exit_status": 1,
+  "stdout": "[]\n",
+  "stderr": "Error response from daemon: No such container: m014-focus-4433d31fba95-source\n",
+  "finished_utc": "2026-12-06T14:50:09.451164+00:00",
+  "finished_monotonic": 40374.034576501,
+  "timely": true,
+  "original_record_sha256": "3623e6f5ef2d0595499faa06827bfcba0b6043de603a07e4923a4a93d41cb0d7"
+}
