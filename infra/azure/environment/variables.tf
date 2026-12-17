@@ -148,3 +148,20 @@ variable "budget" {
     email     = set(string)
   })
 }
+
+variable "s1_auth_smtp_ipv4" {
+  description = "One verified public submission server for S1 Auth. Omit to deny SMTP."
+  type        = string
+  default     = null
+
+  validation {
+    condition = var.s1_auth_smtp_ipv4 == null ? true : (
+      var.target.slot == "S1" &&
+      try(cidrhost("${var.s1_auth_smtp_ipv4}/32", 0) == var.s1_auth_smtp_ipv4, false) &&
+      !can(regex("^(0|10|127|100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])|169\\.254|172\\.(1[6-9]|2[0-9]|3[01])|192\\.(0\\.(0|2)|88\\.99|168)|198\\.(1[89]|51\\.100)|203\\.0\\.113|22[4-9]|2[3-5][0-9])\\.", var.s1_auth_smtp_ipv4)) &&
+      var.s1_auth_smtp_ipv4 != "168.63.129.16" &&
+      can(cidrnetmask("${var.s1_auth_smtp_ipv4}/32"))
+    )
+    error_message = "Only one public IPv4 host is permitted for S1 Auth SMTP."
+  }
+}

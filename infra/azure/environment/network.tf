@@ -26,6 +26,8 @@ locals {
       { name = "Private-HTTPS", protocol = "Tcp", port = "443", prefixes = [local.subnet_cidrs["private-endpoints"]] },
       ], var.network.smtp_submission ? [
       { name = "Gmail-Submission", protocol = "Tcp", port = "587", prefixes = ["Internet"] },
+      ] : [], var.s1_auth_smtp_ipv4 != null ? [
+      { name = "S1-Auth-Submission", protocol = "Tcp", port = "587", prefixes = ["${var.s1_auth_smtp_ipv4}/32"] },
     ] : [])
     judge = concat(local.common_egress, local.peer_rules.judge, [
       { name = "Kubernetes-API", protocol = "Tcp", port = "6443", prefixes = [local.node_ips.app] },
@@ -83,7 +85,7 @@ resource "azurerm_network_security_group" "node" {
       protocol                   = security_rule.value.protocol
       source_port_range          = "*"
       destination_port_range     = security_rule.value.port
-      source_address_prefix      = security_rule.value.name == "Gmail-Submission" ? local.node_ips.app : "*"
+      source_address_prefix      = contains(["Gmail-Submission", "S1-Auth-Submission"], security_rule.value.name) ? local.node_ips.app : "*"
       destination_address_prefix = security_rule.value.prefixes[0]
     }
   }
@@ -139,5 +141,23 @@ resource "azurerm_network_interface" "node" {
     private_ip_address_allocation = "Static"
     private_ip_address            = local.node_ips[each.key]
     public_ip_address_id          = azurerm_public_ip.node[each.key].id
+  }
+}
+
+# The platform operator applies this policy on the verified S1 cluster only.
+# It is intentionally separate from the shared workload snapshots.
+output "s1_auth_smtp_policy" {
+  value = var.s1_auth_smtp_ipv4 == null ? null : {
+    apiVersion = "networking.k8s.io/v1"
+    kind       = "NetworkPolicy"
+    metadata   = { namespace = "astracode-app", name = "s1-auth-smtp" }
+    spec = {
+      podSelector = { matchLabels = { "app.kubernetes.io/name" = "auth-service" } }
+      policyTypes = ["Egress"]
+      egress = [{
+        to    = [{ ipBlock = { cidr = "${var.s1_auth_smtp_ipv4}/32" } }]
+        ports = [{ protocol = "TCP", port = 587 }]
+      }]
+    }
   }
 }
