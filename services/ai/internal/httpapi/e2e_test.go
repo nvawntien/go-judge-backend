@@ -113,7 +113,8 @@ func newGateway(t *testing.T) *upstream {
 					}}},
 			{"id": "heap-basics", "title": "Heap Basics ops@example.io", "eligible": true, "locked": false,
 				"content": map[string]any{"reading": "A heap keeps its smallest element at the root."}},
-			{"id": "segment-tree", "title": "Segment Tree", "eligible": false, "locked": true},
+			{"id": "segment-tree", "title": "Segment Tree", "eligible": false, "locked": true,
+				"prerequisites": []string{"intro-basics", "binary-search", "missing-node"}},
 			{"id": "draft-node", "title": "Draft Node", "eligible": false, "locked": false},
 			{"id": "sneaky-locked", "title": "Locked Heap", "eligible": true, "locked": true,
 				"content": map[string]any{"reading": "LOCKED-HEAP-SECRET"}},
@@ -264,7 +265,10 @@ func newProvider(t *testing.T) *llm {
 	p := &llm{prompts: make(chan string, 8)}
 	vector := func(text string) []float32 {
 		text = strings.ToLower(text)
-		v := []float32{0, 0, 0.01, 0, 0, 0}
+		v := []float32{0, 0, 0.01, 0, 0, 0, 0}
+		if strings.Contains(text, "segment") || strings.Contains(text, "cây phân đoạn") {
+			v[6] = 1
+		}
 		if strings.Contains(text, "primer") {
 			v[5] = 1
 		}
@@ -416,7 +420,7 @@ func parse(t *testing.T, rec *httptest.ResponseRecorder) (reply, assistant.Resul
 	}
 	var res assistant.Result
 	if r.Data != nil {
-		for _, key := range []string{"status", "answer", "lessons", "problems", "citations", "recommendations"} {
+		for _, key := range []string{"status", "answer", "lessons", "problems", "citations", "recommendations", "locked_lessons"} {
 			if _, ok := r.Data[key]; !ok {
 				t.Fatalf("data lacks %q: %s", key, rec.Body.String())
 			}
@@ -987,9 +991,89 @@ func TestRefusalsCarryEmptyEvidenceArrays(t *testing.T) {
 	s.llm.intent = verdict("choice", "block")
 	s.llm.mu.Unlock()
 	rec := s.ask(t, `{"question":"Give me the full solution to this problem"}`)
-	for _, want := range []string{`"citations":[]`, `"recommendations":[]`, `"status":"refused"`} {
+	for _, want := range []string{`"citations":[]`, `"recommendations":[]`, `"locked_lessons":[]`, `"status":"refused"`} {
 		if !strings.Contains(rec.Body.String(), want) {
 			t.Errorf("body lacks %s: %s", want, rec.Body)
+		}
+	}
+}
+
+var segmentTree = assistant.LockedLink{
+	Title: "Segment Tree", URL: "/library/dsa-core/nodes/segment-tree",
+	Prerequisites: []assistant.Link{{Title: "Binary Search", URL: "/library/dsa-core/nodes/binary-search"}},
+}
+
+func TestLockedLessonOnlyMatchIsNoMatchWithSuggestion(t *testing.T) {
+	for _, providers := range []bool{true, false} {
+		s := newStack(t, providers, 5)
+		_, res := parse(t, s.ask(t, `{"question":"What is a segment tree?"}`))
+		if res.Status != "no_match" || len(res.Lessons)+len(res.Problems)+len(res.Citations)+len(res.Recommendations) != 0 {
+			t.Fatalf("providers=%v a locked title alone must not answer or link: %+v", providers, res)
+		}
+		if !reflect.DeepEqual(res.LockedLessons, []assistant.LockedLink{segmentTree}) {
+			t.Fatalf("providers=%v locked %+v", providers, res.LockedLessons)
+		}
+		assertNoLockedTitleSent(t, s)
+	}
+}
+
+func TestVietnameseQuestionFindsLockedLessonByEmbedding(t *testing.T) {
+	s := newStack(t, true, 5)
+	_, res := parse(t, s.ask(t, `{"question":"Cây phân đoạn dùng để làm gì?"}`))
+	if res.Status != "no_match" || !reflect.DeepEqual(res.LockedLessons, []assistant.LockedLink{segmentTree}) {
+		t.Fatalf("%+v", res)
+	}
+}
+
+func TestLockedLessonBesideAnswerNeverReachesModel(t *testing.T) {
+	s := newStack(t, true, 5)
+	_, res := parse(t, s.ask(t, `{"question":"binary search versus segment tree"}`))
+	if res.Status != "answered" || len(res.Citations) == 0 {
+		t.Fatalf("outcome must be unchanged by a locked match: %+v", res)
+	}
+	if !reflect.DeepEqual(res.LockedLessons, []assistant.LockedLink{segmentTree}) {
+		t.Fatalf("locked %+v", res.LockedLessons)
+	}
+	for _, b := range append(slices.Clone(res.Citations), res.Recommendations...) {
+		if b.Title == "Segment Tree" {
+			t.Fatalf("locked node became a block: %+v", b)
+		}
+	}
+	for _, l := range res.Lessons {
+		if l.URL == segmentTree.URL {
+			t.Fatalf("locked node linked as a lesson: %+v", res.Lessons)
+		}
+	}
+	prompt := <-s.llm.prompts
+	if strings.Contains(prompt, "Segment") {
+		t.Fatalf("chat prompt carries a locked title:\n%s", prompt)
+	}
+	assertNoLockedTitleSent(t, s)
+}
+
+func TestLockedSuggestionsSkipEligibilityOddities(t *testing.T) {
+	s := newStack(t, false, 5)
+	_, res := parse(t, s.ask(t, `{"question":"locked heap draft node"}`))
+	for _, l := range res.LockedLessons {
+		if l.Title != "Segment Tree" {
+			t.Fatalf("only prerequisite-locked nodes of full roadmaps are suggested: %+v", res.LockedLessons)
+		}
+	}
+	if raw := s.ask(t, `{"question":"What is the weather like on Mars?"}`).Body.String(); !strings.Contains(raw, `"locked_lessons":[]`) {
+		t.Fatalf("locked_lessons must be present and empty: %s", raw)
+	}
+}
+
+func assertNoLockedTitleSent(t *testing.T, s *stack) {
+	t.Helper()
+	s.llm.mu.Lock()
+	defer s.llm.mu.Unlock()
+	for _, d := range s.llm.decisions {
+		for k, v := range d {
+			// The learner's own question may name the topic; only sources may not.
+			if (k == "excerpt" || k == "draft") && strings.Contains(strings.ToLower(v), "segment") {
+				t.Fatalf("Jev state carries a locked title: %+v", d)
+			}
 		}
 	}
 }

@@ -35,7 +35,7 @@ paths:
                   data:
                     type: object
                     additionalProperties: false
-                    required: [status, answer, lessons, problems, citations, recommendations]
+                    required: [status, answer, lessons, problems, citations, recommendations, locked_lessons]
                     properties:
                       status: {enum: [answered, no_match, refused, fallback]}
                       answer: {type: string}
@@ -43,6 +43,7 @@ paths:
                       problems: {type: array, items: {$ref: '#/components/schemas/problemLink'}}
                       citations: {type: array, items: {$ref: '#/components/schemas/block'}}
                       recommendations: {type: array, items: {$ref: '#/components/schemas/block'}}
+                      locked_lessons: {type: array, maxItems: 3, items: {$ref: '#/components/schemas/lockedLesson'}}
         '400': {description: 'Missing, unprintable, too short or too long question, or a body that is not JSON'}
         '401': {description: Sign in required}
         '413': {description: Request body too large}
@@ -54,6 +55,14 @@ components:
     bearer: {type: http, scheme: bearer}
     session: {type: apiKey, in: cookie, name: access_token}
   schemas:
+    lockedLesson:
+      type: object
+      additionalProperties: false
+      required: [title, url, prerequisites]
+      properties:
+        title: {type: string}
+        url: {$ref: '#/components/schemas/lessonPath'}
+        prerequisites: {type: array, items: {$ref: '#/components/schemas/lessonLink'}}
     lessonLink:
       type: object
       additionalProperties: false

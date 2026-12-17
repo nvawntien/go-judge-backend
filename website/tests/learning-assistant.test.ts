@@ -83,9 +83,17 @@ async function ask(question: string) {
   await type(question);
   await act(async () => button('Ask').click());
 }
-const renderLibrary = async () => {
+const launcher = () =>
+  view!.container.querySelector<HTMLButtonElement>(
+    'button[aria-label$="learning assistant"][aria-expanded]',
+  );
+async function openAssistant() {
+  await act(async () => launcher()!.click());
+}
+const renderLibrary = async (props: { id?: string; nodeId?: string } = {}) => {
   auth.user = learner;
-  view = await renderReact(createElement(LearningJourney));
+  view = await renderReact(createElement(LearningJourney, props));
+  await openAssistant();
 };
 
 beforeEach(() => {
@@ -120,20 +128,68 @@ afterEach(async () => {
   window.localStorage.clear();
 });
 
-it('is offered to signed-in learners on the Library page only', async () => {
+it('offers a launcher on every Library page to signed-in learners only', async () => {
   view = await renderReact(createElement(LearningJourney));
-  expect(view.container.querySelector('input[type="text"]')).toBeNull();
+  expect(launcher()).toBeNull();
   await view.unmount();
-  auth.user = learner;
-  view = await renderReact(createElement(LearningJourney, { id: 'dsa-start' }));
-  expect(view.container.querySelector('input[type="text"]')).toBeNull();
+  for (const props of [{}, { id: 'dsa-start' }, { id: 'dsa-start', nodeId: 'hash-maps' }]) {
+    auth.user = learner;
+    view = await renderReact(createElement(LearningJourney, props));
+    expect(launcher()?.getAttribute('aria-label')).toBe('Open learning assistant');
+    expect(launcher()?.getAttribute('aria-expanded')).toBe('false');
+    expect(field()).toBeNull();
+    await view.unmount();
+  }
+  view = undefined;
+});
+
+it('opens a chat window from the launcher and closes it with the close button or Escape', async () => {
+  await renderLibrary();
+  const dialog = () => view!.container.querySelector('[role="dialog"]');
+  expect(dialog()?.getAttribute('aria-labelledby')).toBeTruthy();
+  expect(launcher()?.getAttribute('aria-expanded')).toBe('true');
+  expect(document.activeElement).toBe(field());
+  await act(async () =>
+    view!.container
+      .querySelector<HTMLButtonElement>(
+        '[role="dialog"] button[aria-label="Close learning assistant"]',
+      )!
+      .click(),
+  );
+  expect(dialog()).toBeNull();
+  expect(document.activeElement).toBe(launcher());
+  await openAssistant();
+  await act(async () =>
+    field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+  );
+  expect(dialog()).toBeNull();
+});
+
+it('keeps the session transcript and sends each question on its own', async () => {
+  await renderLibrary();
+  await ask('What is a hash map?');
+  expect(field().value).toBe('');
+  reply({ ...answered, answer: 'Second reply.', lessons: [], problems: [] });
+  await ask('When do I use one?');
+  const bodies = fetchMock.mock.calls.filter(isAsk).map((c) => JSON.parse(String(c[1]?.body)));
+  expect(bodies).toEqual([{ question: 'What is a hash map?' }, { question: 'When do I use one?' }]);
+  const text = view!.container.textContent!;
+  expect(text).toContain('What is a hash map?');
+  expect(text).toContain('Use a hash map for <b>O(1)</b> lookups.');
+  expect(text).toContain('When do I use one?');
+  expect(text).toContain('Second reply.');
+  await act(async () => launcher()!.click());
+  await openAssistant();
+  expect(view!.container.textContent).toContain('Second reply.');
 });
 
 it.each([undefined, '', 'false', '1', 'TRUE'])(
   'keeps the assistant out of the Library for flag %s',
   async (value) => {
     vi.stubEnv('NEXT_PUBLIC_AI_ENABLED', value);
-    await renderLibrary();
+    auth.user = learner;
+    view = await renderReact(createElement(LearningJourney));
+    expect(launcher()).toBeNull();
     expect(field()).toBeNull();
     expect(view!.container.textContent).not.toContain('Ask the learning assistant');
     expect(fetchMock.mock.calls.filter(isAsk)).toHaveLength(0);
@@ -168,9 +224,9 @@ it.each([
   reply({ ...answered, status, answer: 'Server note.', lessons: [], problems: [] });
   await renderLibrary();
   await ask('anything');
-  expect(view!.container.querySelector('h2')?.textContent).toBe(heading);
+  expect(view!.container.querySelector('h3')?.textContent).toBe(heading);
   expect(view!.container.textContent).toContain('Server note.');
-  expect(view!.container.querySelector('h3')).toBeNull();
+  expect(view!.container.querySelector('h4')).toBeNull();
 });
 
 it('shows fallback search results as clickable links', async () => {
@@ -277,6 +333,8 @@ it('clears the typed question and the previous answer when the credential change
     source.token = {};
     source.listeners.forEach((listener) => listener());
   });
+  expect(field()).toBeNull();
+  await openAssistant();
   expect(field().value).toBe('');
   expect(button('Ask').disabled).toBe(true);
   expect(view!.container.textContent).not.toContain('Use a hash map');
@@ -290,10 +348,12 @@ it('hides the panel and its state when the credential is revoked', async () => {
     source.listeners.forEach((listener) => listener());
   });
   expect(field()).toBeNull();
+  expect(launcher()).toBeNull();
   await act(async () => {
     source.token = {};
     source.listeners.forEach((listener) => listener());
   });
+  await openAssistant();
   expect(field().value).toBe('');
   expect(view!.container.textContent).not.toContain('Use a hash map');
 });
@@ -314,4 +374,58 @@ it('discards an answer whose credential scope was retired mid-flight', async () 
   await act(async () => pending.resolve(response(answered)));
   expect(view!.container.textContent).not.toContain('Use a hash map');
   expect(view!.container.querySelector('[role="alert"]')).toBeNull();
+});
+
+it('lists matching locked lessons with the prerequisites to finish first', async () => {
+  reply({
+    status: 'no_match',
+    answer: 'No accessible lesson matched.',
+    lessons: [],
+    problems: [],
+    citations: [],
+    recommendations: [],
+    locked_lessons: [
+      {
+        title: 'Segment trees',
+        url: '/library/dsa-core/nodes/segment-tree',
+        prerequisites: [{ title: 'Binary search', url: '/library/dsa-core/nodes/binary-search' }],
+      },
+    ],
+  });
+  await renderLibrary();
+  await ask('segment tree');
+  const text = view!.container.textContent!;
+  expect(text).toContain('Locked lessons that match');
+  expect(text).toContain('(locked)');
+  expect(text).toContain('Finish first:');
+  expect(
+    view!.container.querySelector('a[href="/library/dsa-core/nodes/segment-tree"]')?.textContent,
+  ).toBe('Segment trees');
+  expect(
+    view!.container.querySelector('a[href="/library/dsa-core/nodes/binary-search"]')?.textContent,
+  ).toBe('Binary search');
+});
+
+it.each([
+  ['external locked lesson', [{ title: 'x', url: 'https://evil.test/', prerequisites: [] }]],
+  [
+    'external prerequisite',
+    [
+      {
+        title: 'x',
+        url: '/library/a/nodes/b',
+        prerequisites: [{ title: 'y', url: '//evil.test/library/a/nodes/c' }],
+      },
+    ],
+  ],
+  ['missing prerequisites', [{ title: 'x', url: '/library/a/nodes/b' }]],
+  ['object instead of array', { title: 'x' }],
+])('rejects the whole response for a %s', async (_name, locked) => {
+  reply({ ...answered, locked_lessons: locked });
+  await renderLibrary();
+  await ask('hash');
+  expect(view!.container.querySelector('[role="alert"]')?.textContent).toContain(
+    'The learning assistant is unavailable.',
+  );
+  expect(view!.container.querySelector('a[href*="evil"]')).toBeNull();
 });

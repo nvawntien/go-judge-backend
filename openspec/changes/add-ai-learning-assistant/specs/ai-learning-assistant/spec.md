@@ -28,7 +28,7 @@ The assistant SHALL base every answer only on approved DSA lessons and problems 
 
 #### Scenario: No matching content
 - **WHEN** retrieval finds no eligible content matching the question
-- **THEN** the outcome is no match, with no invented answer or link
+- **THEN** the outcome is no match, with no invented answer and no link other than locked lesson suggestions
 
 ### Requirement: Resolved citations and recommendations
 The assistant SHALL return `citations` and `recommendations` arrays on every successful response, each holding resolved blocks `{id, kind, title, url}` with optional `completed`, where `kind` is `lesson`, `problem`, `quiz`, `prerequisite` or `resource`. Blocks SHALL be built by the service from Learning and Problem APIs read with the caller's credential, never by the model.
@@ -51,7 +51,7 @@ The assistant SHALL return `citations` and `recommendations` arrays on every suc
 
 #### Scenario: No blocks
 - **WHEN** the outcome is no match or refused
-- **THEN** `citations` and `recommendations` are present and empty
+- **THEN** `citations` and `recommendations` are present and empty, and `locked_lessons` is present, empty when nothing locked matches
 
 ### Requirement: Strict chat output and grounding verification
 The assistant SHALL require the chat model to return JSON `{answer, citations, recommendations}` where the arrays hold only evidence IDs of the current request. A non-empty answer SHALL cite at least one lesson or problem evidence ID and SHALL be released only after a supported grounding decision based solely on the redacted question, draft and cited excerpts.
@@ -95,6 +95,25 @@ The assistant SHALL NOT reveal solutions, content of a running contest or conten
 - **WHEN** the best match is premium or otherwise inaccessible to the learner
 - **THEN** it is neither quoted nor linked
 
+### Requirement: Locked lesson suggestions
+The assistant SHALL suggest lessons the learner has not yet unlocked by title only. For the learner's full-access DSA roadmaps, it SHALL rank the titles of nodes that Learning reports as locked because prerequisites are incomplete, using the same ranking as eligible content with the title as the only text, and SHALL return up to three matches in `locked_lessons` as `{title, url, prerequisites}`, where `prerequisites` lists that node's incomplete direct prerequisites as `{title, url}` from the same roadmap read. Locked titles SHALL NOT be sent to the chat model or grounding check, cited, used as evidence or used to write an answer, and no practice, quiz or resource of a locked node SHALL be linked.
+
+#### Scenario: Locked match beside an answer
+- **WHEN** a question matches eligible content and also a locked node title
+- **THEN** the outcome is unchanged and `locked_lessons` lists the locked node with the prerequisites to complete first
+
+#### Scenario: Only a locked match
+- **WHEN** no eligible content matches but a locked node title does
+- **THEN** the outcome is no match with empty `citations` and `recommendations`, and `locked_lessons` lists the locked node with its incomplete prerequisites
+
+#### Scenario: Never evidence
+- **WHEN** the chat model or grounding check is called
+- **THEN** its input contains no locked node title
+
+#### Scenario: Excluded cases
+- **WHEN** the outcome is refused, or a node is locked because the learner lacks Full access to its roadmap
+- **THEN** that node is not suggested, and `locked_lessons` is empty for refused outcomes
+
 ### Requirement: Fallback when the model is unavailable
 The assistant SHALL return search-based links without a generated answer when the language model cannot be used, and SHALL fall back to keyword ranking when embeddings cannot be used.
 
@@ -137,7 +156,7 @@ The assistant SHALL NOT send identity or credentials to the model, SHALL redact 
 - **THEN** the address is replaced before any provider request is sent
 
 ### Requirement: Authorized vector reuse
-The assistant SHALL reuse persisted document vectors only for the current embedding configuration and the learner's currently eligible content. It SHALL keep learner questions, query vectors, identities, source text and drafts out of the vector store.
+The assistant SHALL reuse persisted document vectors only for the current embedding configuration and the learner's currently eligible content and the titles of locked nodes Learning shows to that learner. It SHALL keep learner questions, query vectors, identities, source text and drafts out of the vector store.
 
 #### Scenario: Changed or withdrawn content
 - **WHEN** a reading changes or the learner loses access after a previous request

@@ -4,7 +4,7 @@ Implements: F-19 | Follows: ADR-0007
 Learners cannot ask a question and be pointed to the right lesson or problem. F-19 adds a signed-in, single-turn assistant that answers from approved learning content.
 
 ## What Changes
-Add one authenticated question endpoint and a new AI service. It finds approved, accessible DSA lessons and problems for the signed-in user, answers in English from them and links to them, including the practice problems a lesson links. It abstains when content does not support an answer and falls back to search results when the model is unavailable or no model key is configured. Questions may be in Vietnamese or English. Answers also return resolved citation and recommendation blocks built by read-only roadmap tools in the service: the lessons and problems used, prerequisite progress, linked problems, published accessible quizzes and validated external reading references.
+Add one authenticated question endpoint and a new AI service. It finds approved, accessible DSA lessons and problems for the signed-in user, answers in English from them and links to them, including the practice problems a lesson links. It abstains when content does not support an answer and falls back to search results when the model is unavailable or no model key is configured. Questions may be in Vietnamese or English. Answers also return resolved citation and recommendation blocks built by read-only roadmap tools in the service: the lessons and problems used, prerequisite progress, linked problems, published accessible quizzes and validated external reading references. It also suggests matching lessons the learner has not unlocked yet, by title only, with the prerequisites to study first.
 
 ## Capabilities
 ### New Capabilities

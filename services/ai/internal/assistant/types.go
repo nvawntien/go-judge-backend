@@ -43,14 +43,23 @@ type Block struct {
 	Completed *bool     `json:"completed,omitempty"`
 }
 
+// LockedLink suggests a lesson the learner has not unlocked yet. Only its
+// title, link and the incomplete direct prerequisites are ever returned.
+type LockedLink struct {
+	Title         string `json:"title"`
+	URL           string `json:"url"`
+	Prerequisites []Link `json:"prerequisites"`
+}
+
 // Result is the wire payload; every array is always present.
 type Result struct {
-	Status          Status  `json:"status"`
-	Answer          string  `json:"answer"`
-	Lessons         []Link  `json:"lessons"`
-	Problems        []Link  `json:"problems"`
-	Citations       []Block `json:"citations"`
-	Recommendations []Block `json:"recommendations"`
+	Status          Status       `json:"status"`
+	Answer          string       `json:"answer"`
+	Lessons         []Link       `json:"lessons"`
+	Problems        []Link       `json:"problems"`
+	Citations       []Block      `json:"citations"`
+	Recommendations []Block      `json:"recommendations"`
+	LockedLessons   []LockedLink `json:"locked_lessons"`
 }
 
 type Kind uint8
@@ -115,6 +124,14 @@ type Source interface {
 	// QuizAvailable reports whether the learner can open this published DSA
 	// quiz. An unknown, unpublished or unentitled quiz is false with no error.
 	QuizAvailable(ctx context.Context, cred Credential, id string) (bool, error)
+}
+
+// LessonCatalog is an optional Source extension that also reports locked
+// lessons from the same Learning reads. A locked lesson carries only what
+// Learning shows for a locked node: its title, link and incomplete direct
+// prerequisites. It is never evidence and never reaches a model prompt.
+type LessonCatalog interface {
+	LessonCatalog(context.Context, Credential) (eligible []Doc, locked []LockedLink, err error)
 }
 
 type Embedder interface {

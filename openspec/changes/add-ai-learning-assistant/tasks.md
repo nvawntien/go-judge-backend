@@ -10,6 +10,8 @@
 - [x] 1.9 Add read-only native Go roadmap tools that resolve request-scoped evidence blocks (lesson, problem, quiz, prerequisite with progress, validated external resource) through Learning and Problem only; test eligibility, unpublished quizzes and invalid reference URLs.
 - [x] 1.10 Require strict chat JSON `{answer, citations, recommendations}` of evidence IDs, resolve `citations` and `recommendations` in every response, and test no_match, malformed, truncated, unknown and forged IDs falling back to search.
 - [x] 1.11 Screen bilingual request intent and verify cited drafts with Jev using the shared OpenRouter transport. Test decisions, provider failures and access gates with mocked HTTP.
+- [x] 1.12 Present the ask panel as a floating chat launcher in the bottom-right corner of every Library page that opens a small conversation window. Keep the transcript in memory for the session only, send each question on its own, and test opening, closing, independent requests and credential resets.
+- [x] 1.13 Suggest matching locked nodes by title in `locked_lessons` with incomplete prerequisites, keep them out of evidence, chat and Jev, and show them in the chat window; test locked-only, mixed, refused, teaser and prompt-exclusion cases.
 
 ## 2. Retrieval and evaluation
 - [x] 2.1 Persist document vectors in a private pgvector database. Test reuse after restart, changed inputs, permission scope and outages.

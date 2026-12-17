@@ -174,3 +174,45 @@ func selectScored(docs []Doc, scores []float64, threshold float64) (lessons, pro
 	}
 	return lessons, problems
 }
+
+// lockedDocs ranks locked lessons by title alone. The Doc values exist only
+// for scoring and are never passed to selection, evidence or a prompt.
+func lockedDocs(locked []LockedLink) []Doc {
+	docs := make([]Doc, len(locked))
+	for i, l := range locked {
+		docs[i] = Doc{Kind: KindLesson, Title: l.Title}
+	}
+	return docs
+}
+
+// selectLocked keeps up to maxPerKind locked lessons that clear the same
+// threshold as eligible content and sit near the best locked match.
+func selectLocked(locked []LockedLink, scores []float64, threshold float64) []LockedLink {
+	type hit struct {
+		link  LockedLink
+		score float64
+	}
+	var hits []hit
+	for i, l := range locked {
+		if scores[i] >= threshold {
+			hits = append(hits, hit{l, scores[i]})
+		}
+	}
+	sort.SliceStable(hits, func(i, j int) bool { return hits[i].score > hits[j].score })
+	out := []LockedLink{}
+	seen := map[string]bool{}
+	for _, h := range hits {
+		if len(out) == maxPerKind || h.score < hits[0].score*selectionRatio {
+			break
+		}
+		if seen[h.link.URL] {
+			continue
+		}
+		seen[h.link.URL] = true
+		if h.link.Prerequisites == nil {
+			h.link.Prerequisites = []Link{}
+		}
+		out = append(out, h.link)
+	}
+	return out
+}

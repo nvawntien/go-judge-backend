@@ -68,11 +68,20 @@ type roadmapNode struct {
 // Lessons returns the unlocked reading of every eligible node in the learner's
 // full-access DSA roadmaps.
 func (c *Client) Lessons(ctx context.Context, cred assistant.Credential) ([]assistant.Doc, error) {
+	docs, _, err := c.LessonCatalog(ctx, cred)
+	return docs, err
+}
+
+// LessonCatalog returns, from the same roadmap reads, the eligible lessons and
+// the locked nodes of full-access DSA roadmaps. A locked node carries only its
+// title, link and incomplete direct prerequisites, which Learning already
+// shows for it; its reading, practice and resources are never read.
+func (c *Client) LessonCatalog(ctx context.Context, cred assistant.Credential) ([]assistant.Doc, []assistant.LockedLink, error) {
 	ids, err := c.roadmapIDs(ctx, cred)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	results := make([][]assistant.Doc, len(ids))
+	results := make([]roadmapResult, len(ids))
 	errs := make([]error, len(ids))
 	jobs := make(chan int)
 	var wg sync.WaitGroup
@@ -92,15 +101,22 @@ func (c *Client) Lessons(ctx context.Context, cred assistant.Credential) ([]assi
 	wg.Wait()
 	if err := errors.Join(errs...); err != nil {
 		if errors.Is(err, assistant.ErrUnauthorized) {
-			return nil, assistant.ErrUnauthorized
+			return nil, nil, assistant.ErrUnauthorized
 		}
-		return nil, assistant.ErrUnavailable
+		return nil, nil, assistant.ErrUnavailable
 	}
 	var docs []assistant.Doc
+	var locked []assistant.LockedLink
 	for _, r := range results {
-		docs = append(docs, r...)
+		docs = append(docs, r.docs...)
+		locked = append(locked, r.locked...)
 	}
-	return docs[:min(len(docs), maxLessons)], nil
+	return docs[:min(len(docs), maxLessons)], locked[:min(len(locked), maxLessons)], nil
+}
+
+type roadmapResult struct {
+	docs   []assistant.Doc
+	locked []assistant.LockedLink
 }
 
 func (c *Client) roadmapIDs(ctx context.Context, cred assistant.Credential) ([]string, error) {
@@ -131,23 +147,32 @@ func (c *Client) roadmapIDs(ctx context.Context, cred assistant.Credential) ([]s
 	return ids, nil
 }
 
-func (c *Client) roadmapLessons(ctx context.Context, cred assistant.Credential, id string) ([]assistant.Doc, error) {
+func (c *Client) roadmapLessons(ctx context.Context, cred assistant.Credential, id string) (roadmapResult, error) {
 	var view roadmapView
 	if err := c.get(ctx, cred, "/api/v1/me/learning/roadmaps/"+url.PathEscape(id), nil, &view); err != nil {
 		if errors.Is(err, errNotFound) {
-			return nil, nil
+			return roadmapResult{}, nil
 		}
-		return nil, err
+		return roadmapResult{}, err
 	}
+	// Only Full access counts: a teaser roadmap's nodes are locked by
+	// entitlement, not prerequisites, and are never suggested.
 	if view.ID != id || view.Track != trackDSA || view.Access != "full" {
-		return nil, nil
+		return roadmapResult{}, nil
 	}
 	nodes := make(map[string]roadmapNode, len(view.Nodes))
 	for _, n := range view.Nodes {
 		nodes[n.ID] = n
 	}
 	var docs []assistant.Doc
+	var locked []assistant.LockedLink
 	for _, n := range view.Nodes {
+		if n.Locked && !n.Eligible {
+			if link, ok := lockedLink(id, n, nodes); ok {
+				locked = append(locked, link)
+			}
+			continue
+		}
 		title, reading := strings.TrimSpace(n.Title), ""
 		if n.Content != nil {
 			reading = strings.TrimSpace(n.Content.Reading)
@@ -177,7 +202,26 @@ func (c *Client) roadmapLessons(ctx context.Context, cred assistant.Credential, 
 			Prerequisites: prerequisites(id, n, nodes),
 		})
 	}
-	return docs, nil
+	return roadmapResult{docs: docs, locked: locked}, nil
+}
+
+// lockedLink describes a node locked by incomplete prerequisites using only
+// its title and the incomplete direct prerequisites from the same view.
+func lockedLink(roadmap string, n roadmapNode, nodes map[string]roadmapNode) (assistant.LockedLink, bool) {
+	title := strings.TrimSpace(n.Title)
+	if title == "" || !learningID.MatchString(n.ID) {
+		return assistant.LockedLink{}, false
+	}
+	missing := []assistant.Link{}
+	for _, id := range n.Prerequisites {
+		pre, ok := nodes[id]
+		preTitle := strings.TrimSpace(pre.Title)
+		if !ok || pre.Complete || preTitle == "" || !learningID.MatchString(id) {
+			continue
+		}
+		missing = append(missing, assistant.Link{Title: preTitle, URL: "/library/" + roadmap + "/nodes/" + id})
+	}
+	return assistant.LockedLink{Title: title, URL: "/library/" + roadmap + "/nodes/" + n.ID, Prerequisites: missing}, true
 }
 
 // prerequisites resolves a node's direct prerequisites against the same roadmap

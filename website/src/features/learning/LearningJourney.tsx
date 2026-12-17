@@ -56,18 +56,16 @@ export function LearningJourney({ id, nodeId, initialTrack = '', onTrackChange }
       {loading ? (
         <LoadingPane label="Loading session…" />
       ) : (
-        <div style={{ display: 'grid', gap: 20 }}>
-          {user && !id && <LearningAssistant key={`${user.id}:${user.role}`} />}
-          <LearningView
-            key={JSON.stringify([user?.id, user?.role, id, nodeId])}
-            user={user}
-            id={id}
-            nodeId={nodeId}
-            initialTrack={initialTrack}
-            onTrackChange={onTrackChange}
-          />
-        </div>
+        <LearningView
+          key={JSON.stringify([user?.id, user?.role, id, nodeId])}
+          user={user}
+          id={id}
+          nodeId={nodeId}
+          initialTrack={initialTrack}
+          onTrackChange={onTrackChange}
+        />
       )}
+      {user && <LearningAssistant key={`${user.id}:${user.role}`} />}
     </AppShell>
   );
 }

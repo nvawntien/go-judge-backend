@@ -15,11 +15,16 @@ export interface AssistantLink {
   title: string;
   url: string;
 }
+export interface AssistantLockedLesson extends AssistantLink {
+  /** Incomplete direct prerequisites to finish before this lesson unlocks. */
+  prerequisites: AssistantLink[];
+}
 export interface AssistantAnswer {
   status: AssistantStatus;
   answer: string;
   lessons: AssistantLink[];
   problems: AssistantLink[];
+  lockedLessons: AssistantLockedLesson[];
 }
 
 const STATUSES: readonly string[] = ['answered', 'no_match', 'refused', 'fallback'];
@@ -39,6 +44,13 @@ const lessonUrl = (url: string) => {
   return !!match && isLearningId(match[1]) && isLearningId(match[2]);
 };
 const problemUrl = (url: string) => PROBLEM_URL.test(url);
+function lockedLesson(raw: unknown): AssistantLockedLesson {
+  const v = object(raw);
+  return {
+    ...link(v, lessonUrl),
+    prerequisites: array(v.prerequisites, (p) => link(p, lessonUrl)),
+  };
+}
 
 export const assistantApi = {
   async ask(question: string, options: LearningRequest): Promise<AssistantAnswer> {
@@ -56,6 +68,8 @@ export const assistantApi = {
       answer: string(v.answer),
       lessons: array(v.lessons, (raw) => link(raw, lessonUrl)),
       problems: array(v.problems, (raw) => link(raw, problemUrl)),
+      // Absent from servers predating locked suggestions; otherwise validated.
+      lockedLessons: v.locked_lessons === undefined ? [] : array(v.locked_lessons, lockedLesson),
     };
   },
 };

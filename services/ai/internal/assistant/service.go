@@ -29,11 +29,11 @@ func New(source Source, embedder Embedder, model Model, minSimilarity float64) *
 }
 
 func refused(answer string) Result {
-	return Result{Status: StatusRefused, Answer: answer, Lessons: []Link{}, Problems: []Link{}, Citations: []Block{}, Recommendations: []Block{}}
+	return Result{Status: StatusRefused, Answer: answer, Lessons: []Link{}, Problems: []Link{}, Citations: []Block{}, Recommendations: []Block{}, LockedLessons: []LockedLink{}}
 }
 
-func noMatch() Result {
-	return Result{Status: StatusNoMatch, Answer: answerNoMatch, Lessons: []Link{}, Problems: []Link{}, Citations: []Block{}, Recommendations: []Block{}}
+func noMatch(locked []LockedLink) Result {
+	return Result{Status: StatusNoMatch, Answer: answerNoMatch, Lessons: []Link{}, Problems: []Link{}, Citations: []Block{}, Recommendations: []Block{}, LockedLessons: locked}
 }
 
 // Ask answers one already-normalized question. Content is read fresh with the
@@ -47,7 +47,7 @@ func (s *Service) Ask(ctx context.Context, cred Credential, question string) (Re
 		return refused(answerRefusedContest), nil
 	}
 	// NOTE: The contest list is public. The scoped corpus reads authenticate the credential before any provider call.
-	lessons, problems, err := s.corpus(ctx, cred)
+	lessons, problems, locked, err := s.corpus(ctx, cred)
 	if err != nil {
 		return Result{}, err
 	}
@@ -60,10 +60,15 @@ func (s *Service) Ask(ctx context.Context, cred Credential, question string) (Re
 		allowed = err == nil && intentAllowed
 	}
 	docs := append(lessons, problems...)
-	scores, threshold := s.score(ctx, question, docs, allowed)
+	// Locked titles are ranked with the same scorer, title only, but stay out
+	// of docs so they can never become evidence, links or prompt input.
+	ranked := append(append([]Doc(nil), docs...), lockedDocs(locked)...)
+	all, threshold := s.score(ctx, question, ranked, allowed)
+	scores := all[:len(docs)]
+	suggested := selectLocked(locked, all[len(docs):], threshold)
 	topLessons, topProblems := selectTop(docs, scores, threshold)
 	if len(topLessons)+len(topProblems) == 0 {
-		return noMatch(), nil
+		return noMatch(suggested), nil
 	}
 	ev, err := s.gather(ctx, cred, topLessons, topProblems)
 	if err != nil {
@@ -71,12 +76,12 @@ func (s *Service) Ask(ctx context.Context, cred Credential, question string) (Re
 	}
 	result := Result{
 		Lessons: links(topLessons), Problems: links(topProblems),
-		Citations: []Block{}, Recommendations: []Block{},
+		Citations: []Block{}, Recommendations: []Block{}, LockedLessons: suggested,
 	}
 	if allowed {
 		if out, err := s.explain(ctx, question, ev); err == nil {
 			if out.abstain {
-				return noMatch(), nil
+				return noMatch(suggested), nil
 			}
 			result.Status, result.Answer = StatusAnswered, out.answer
 			result.Citations, result.Recommendations = out.citations, out.recommendations
@@ -88,20 +93,27 @@ func (s *Service) Ask(ctx context.Context, cred Credential, question string) (Re
 	return result, nil
 }
 
-func (s *Service) corpus(ctx context.Context, cred Credential) (lessons, problems []Doc, err error) {
+func (s *Service) corpus(ctx context.Context, cred Credential) (lessons, problems []Doc, locked []LockedLink, err error) {
 	var wg sync.WaitGroup
 	var lessonErr, problemErr error
 	wg.Add(2)
-	go func() { defer wg.Done(); lessons, lessonErr = s.source.Lessons(ctx, cred) }()
+	go func() {
+		defer wg.Done()
+		if catalog, ok := s.source.(LessonCatalog); ok {
+			lessons, locked, lessonErr = catalog.LessonCatalog(ctx, cred)
+		} else {
+			lessons, lessonErr = s.source.Lessons(ctx, cred)
+		}
+	}()
 	go func() { defer wg.Done(); problems, problemErr = s.source.Problems(ctx, cred) }()
 	wg.Wait()
 	if err = errors.Join(lessonErr, problemErr); err != nil {
 		if errors.Is(err, ErrUnauthorized) {
-			return nil, nil, ErrUnauthorized
+			return nil, nil, nil, ErrUnauthorized
 		}
-		return nil, nil, ErrUnavailable
+		return nil, nil, nil, ErrUnavailable
 	}
-	return lessons, problems, nil
+	return lessons, problems, locked, nil
 }
 
 // score ranks by embedding similarity and falls back to keyword overlap when
