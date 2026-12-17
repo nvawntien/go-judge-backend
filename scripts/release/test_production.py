@@ -98,7 +98,7 @@ class Production(unittest.TestCase):
         ingress, = [o for o in self.docs if o["kind"] == "IngressRoute"]
         spec = ingress["spec"]
         self.assertEqual(spec["entryPoints"], ["websecure"])
-        product, grafana = spec["routes"]
+        product, grafana, assets = spec["routes"]
         self.assertEqual(product["services"], [{"name": "envoy", "port": 8080}])
         self.assertEqual(grafana["services"], [{"name": "grafana", "port": 3000,
                                              "serversTransport": "grafana-timeouts"}])
@@ -110,6 +110,12 @@ class Production(unittest.TestCase):
         limits = {o["metadata"]["name"]: o["spec"] for o in self.docs
                   if o["kind"] in ("Middleware", "ServersTransport")}
         self.assertEqual(grafana["middlewares"], [{"name": "grafana-concurrency"}, {"name": "grafana-buffer"}])
+        self.assertEqual(assets["match"], grafana["match"] +
+                         " && PathPrefix(`/grafana/public/`) && (Method(`GET`) || Method(`HEAD`))")
+        self.assertGreater(assets["priority"], grafana.get("priority", len(grafana["match"])))
+        self.assertEqual(assets["services"], grafana["services"])
+        self.assertEqual(assets["middlewares"], [{"name": "grafana-static-concurrency"}, {"name": "grafana-buffer"}])
+        self.assertEqual(limits["grafana-static-concurrency"], {"inFlightReq": {"amount": 64}})
         self.assertEqual(limits["grafana-concurrency"]["inFlightReq"]["amount"], 8)
         self.assertEqual(limits["grafana-buffer"]["buffering"]["maxRequestBodyBytes"], 1048576)
         self.assertEqual(limits["grafana-buffer"]["buffering"]["maxResponseBodyBytes"], 4194304)

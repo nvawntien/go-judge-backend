@@ -134,9 +134,19 @@ def grafana_route():
     }
 
 
+def grafana_static_route():
+    # Large HTTP/2 asset bursts must not consume the interactive request budget.
+    route = grafana_route()
+    route["match"] += " && PathPrefix(`/grafana/public/`) && (Method(`GET`) || Method(`HEAD`))"
+    route["priority"] = 300
+    route["middlewares"][0] = {"name": "grafana-static-concurrency"}
+    return route
+
+
 def grafana_limits():
     for kind, suffix, spec in (
         ("Middleware", "concurrency", {"inFlightReq": {"amount": 8}}),
+        ("Middleware", "static-concurrency", {"inFlightReq": {"amount": 64}}),
         ("Middleware", "buffer", {"buffering": {
             "maxRequestBodyBytes": 1048576, "memRequestBodyBytes": 1048576,
             "maxResponseBodyBytes": 4194304, "memResponseBodyBytes": 4194304}}),
@@ -228,7 +238,7 @@ def render(snapshots, selected):
                 require(filename == "workloads.yaml" and obj["metadata"]["namespace"] == "astracode-app"
                         and obj["spec"]["entryPoints"] == ["websecure"], "wrong production ingress")
                 obj["spec"]["tls"] = {"secretName": "production-tls"}
-                obj["spec"]["routes"].append(grafana_route())
+                obj["spec"]["routes"].extend([grafana_route(), grafana_static_route()])
                 kept.extend(grafana_limits())
             kept.append(obj)
         raw = json.dumps(kept)
