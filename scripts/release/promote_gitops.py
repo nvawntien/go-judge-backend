@@ -8,7 +8,7 @@ import subprocess
 
 from policy import SHA, canonical, digest
 from production import FILES, SNAPSHOT, render, require, validate_evidence, verify_selection
-from promotion import check_run, github, review
+from promotion import check_run, github
 from transport import Blob, azure_token
 
 REPO = "nvawntien/astracode"
@@ -72,6 +72,35 @@ def publication_attempt(ci, source):
     return current
 
 
+def production_approval(run, decisions, designated, owner_id):
+    """Accept a native decision for this dispatch only. Legacy and S2 gates are separate."""
+    environment = "promotion-eligibility"
+    owner = run["repository"]["owner"]
+    identity = (owner_id, REPO.split("/")[0], "User")
+
+    def is_owner(user):
+        return (str(user.get("id")), user.get("login"), user.get("type")) == identity
+
+    require(owner_id.isdecimal() and is_owner(owner), "unexpected repository owner")
+    matching = [row for row in decisions
+                if any(e["name"] == environment for e in row["environments"])]
+    require(matching and all(row["state"] == "approved" for row in matching),
+            "missing or conflicting production approval")
+    for row in matching:
+        user = row["user"]
+        if str(user["id"]) not in designated:
+            continue
+        if user["id"] == owner["id"]:
+            require(is_owner(user), "owner identity mismatch")
+            mode = "owner-self" if user["id"] == run["actor"]["id"] else "owner"
+        elif user["id"] != run["actor"]["id"] and user.get("type") == "User":
+            mode = "independent"
+        else:
+            continue
+        return dict(run=run["id"], environment=environment, reviewer=user["id"], mode=mode)
+    require(False, "designated production approval missing")
+
+
 def prepare():
     env = os.environ
     tag = env["TAG"]
@@ -82,8 +111,10 @@ def prepare():
             "main changed during review")
     require(str(run["actor"]["id"]) in env["STAGING_REVIEWER_IDS"].split(),
             "a designated staging verifier must submit the evidence")
-    review(run, github(run["url"].removeprefix("https://api.github.com/") + "/approvals"),
-           "promotion-eligibility", env["PROMOTION_REVIEWER_IDS"].split(), tag=tag)
+    require(str(run["id"]) == env["GITHUB_RUN_ID"], "wrong approval run")
+    decisions = github(f"{BASE}/actions/runs/{run['id']}/approvals")
+    approval = production_approval(run, decisions, env["PROMOTION_REVIEWER_IDS"].split(),
+                                   env["GITHUB_REPOSITORY_OWNER_ID"])
     now = datetime.now(timezone.utc)
     for window in json.loads(env["CONTEST_WINDOWS"]):
         require(not (datetime.fromisoformat(window["start"]) <= now < datetime.fromisoformat(window["end"])),
@@ -109,7 +140,7 @@ def prepare():
     artifacts = render(snapshots, selected)
     artifacts["release.json"] = snapshots["release.json"]
     artifacts["promotion.json"] = canonical(dict(
-        tag=tag, base=run["head_sha"], source=source, bundle=record["bundle"],
+        tag=tag, approval=approval, base=run["head_sha"], source=source, bundle=record["bundle"],
         receipt=digest(canonical(record)), migrations=digest(canonical(payload["migration_package"])),
         selection=selection, observed=observed, acceptance=digest(canonical(evidence)),
         verified_at=evidence["verified_at"], publication=payload["ci"]["run"],
