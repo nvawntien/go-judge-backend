@@ -137,6 +137,16 @@ def render(snapshots, selected):
         release_name = release_maps[0]["metadata"]["name"]
         for obj in docs:
             name = obj["metadata"]["name"]
+            # S1 owns its Auth-only SMTP egress through the reviewed Terraform output.
+            if obj["kind"] == "NetworkPolicy":
+                rules = obj["spec"].get("egress", [])
+                for rule in list(rules):
+                    if any(port.get("port") == 587 for port in rule.get("ports", [])):
+                        require(name == "auth-service" and obj["metadata"]["namespace"] == "astracode-app"
+                                and rule == {"to": [{"ipBlock": {"cidr": "192.178.226.108/32"}}],
+                                             "ports": [{"protocol": "TCP", "port": 587}]},
+                                "unexpected SMTP policy")
+                        rules.remove(rule)
             if obj["kind"] == "Job" and name.startswith("migrate"):
                 env = obj["spec"]["template"]["spec"]["containers"][0]["env"]
                 for var, key in (("ASTRA_RELEASE_SOURCE", "source"), ("ASTRA_RELEASE_FORMAT", "release_format")):

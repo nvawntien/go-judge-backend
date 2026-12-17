@@ -69,3 +69,30 @@ upstream CA and gateway client Secrets are read-only and independent of the
 loopback probe, ticket key and server key. Frontend build opt-in follows an actual
 authenticated gateway/ticket/SSE smoke; Email and unavailable event consumers stay
 disabled. No owning schema or business-event acceptance is inferred.
+
+### Auth account mail
+
+Use the same verified SMTP account as S1, provisioned independently into
+`astracode-app/auth-service-runtime` in each cluster. Transfer only via the
+protected operator channel. Never read the other cluster at runtime. Rotate
+both copies together. Set SMTP_HOST, SMTP_PORT (587), SMTP_SECURITY (starttls),
+SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM and SMTP_FROM_NAME (AstraCode Staging).
+Set APP_FRONTEND_URL to https://staging.astracode.app. Auth uses that trusted
+origin to label verification, resend and password reset with [STAGING].
+
+Set SMTP_DIAL_IPV4 to the verified submission A record selected for the Auth
+NetworkPolicy. Check the pinned address from the App subnet with STARTTLS,
+hostname verification and AUTH before rollout. If DNS changes, verify the new
+address first, then change the Secret, the staging overlay, render test and S1
+projection guard together. Never allow all Internet SMTP. Roll out the
+approved Auth image with the matching Secret. Confirm the old pod has retired
+before testing. The SMTP budget uses Redis fixed windows shared across
+replicas and purposes. Allow 3 attempts per minute, 12 per hour and 40 per
+day total, at most 4 per recipient per hour. A denial or Redis outage blocks
+dispatch. Existing IP and account limits also apply. Never retry uncertain sends.
+
+Use a controlled mailbox. Check registration, resend after cooldown, activation,
+reset and fresh login. Confirm the actual received subject and sender. Never
+record tokens, links, recipients or SMTP diagnostics. A successful registration
+response alone does not confirm delivery. Roll back egress before reverting
+Auth. Keep Notification physical channels disabled.
