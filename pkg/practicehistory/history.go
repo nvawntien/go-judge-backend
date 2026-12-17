@@ -155,7 +155,8 @@ func servePrivate(addr, dir, identity string, read ReadPage, check Check, contes
 		root := "spiffe://" + u.Host
 		local := identity == root+"/learning" && judgeURI == root+"/judge"
 		staging := identity == root+"/s2/learning" && judgeURI == root+"/s2/judge"
-		if !local && !staging {
+		production := identity == "spiffe://astracode/s1/learning" && judgeURI == "spiffe://astracode/s1/judge"
+		if !local && !staging && !production {
 			return nil, errors.New("invalid Judge identity")
 		}
 		for _, method := range []string{problem.ReferenceExecution_Claim_FullMethodName, problem.ReferenceExecution_Seal_FullMethodName, problem.ReferenceExecution_Confirm_FullMethodName} {
