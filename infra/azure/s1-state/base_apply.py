@@ -11,6 +11,16 @@ import uuid
 from base_plan import smtp_inputs, ZONE, pair_inventory, retained, verify_refresh, checked, resume_inventory, SOURCE, digest, initialize, inventory, require, run, state_id
 
 
+def read_parts(env):
+    keys = ["BASE_AUTHORIZATION", "BASE_REMAINDER", "PAIR_THIRD", "PAIR_FOURTH"]
+    keys.extend(f"PLAN_PART_{i:02d}" for i in range(5, 14))
+    parts = [env.pop(k, "") for k in keys]
+    while parts and not parts[-1]:
+        parts.pop()
+    require(parts and all(parts))
+    return "".join(parts)
+
+
 def unpack(raw, expected, now):
     data = json.loads(raw)
     plan = base64.b64decode(data["binary"], validate=True)
@@ -129,8 +139,7 @@ guard["require"](datetime.now(timezone.utc) < deadline, "deadline passed")
 
 def main():
     os.umask(0o077)
-    raw = os.environ.pop("BASE_AUTHORIZATION") + os.environ.pop("BASE_REMAINDER", "")
-    raw += os.environ.pop("PAIR_THIRD", "") + os.environ.pop("PAIR_FOURTH", "")
+    raw = read_parts(os.environ)
     plan, approval = unpack(raw, os.environ.pop("BASE_DIGEST"),
                             datetime.now(timezone.utc))
     require(not any(key.startswith(("TF_", "ARM_", "AZURE_CONFIG_DIR")) for key in os.environ))

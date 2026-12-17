@@ -8,6 +8,17 @@ import base_apply as app
 
 
 class BaseApply(unittest.TestCase):
+    def test_retained_pair_plan_handoff(self):
+        data = "a" * 423640
+        names = ["BASE_AUTHORIZATION", "BASE_REMAINDER", "PAIR_THIRD", "PAIR_FOURTH"]
+        names += [f"PLAN_PART_{i:02d}" for i in range(5, 14)]
+        env = dict(zip(names, (data[i:i+33000] for i in range(0, len(data), 33000)), strict=True))
+        with self.assertRaises(ValueError):
+            app.read_parts(env | {"PLAN_PART_09": ""})
+        self.assertEqual(app.read_parts(env), data)
+        self.assertEqual(env, {})
+        self.assertEqual(app.read_parts({"BASE_AUTHORIZATION": "legacy"}), "legacy")
+
     def test_exact_binary_source_and_deadline(self):
         now = datetime.now(timezone.utc)
         sha = app.digest(b"fixture")

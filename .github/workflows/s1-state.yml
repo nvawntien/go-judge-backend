@@ -81,6 +81,15 @@ jobs:
           BASE_REMAINDER: ${{ secrets.S1_BASE_REMAINDER }}
           PAIR_THIRD: ${{ secrets.S1_PAIR_THIRD }}
           PAIR_FOURTH: ${{ secrets.S1_PAIR_FOURTH }}
+          PLAN_PART_05: ${{ secrets.S1_PLAN_PART_05 }}
+          PLAN_PART_06: ${{ secrets.S1_PLAN_PART_06 }}
+          PLAN_PART_07: ${{ secrets.S1_PLAN_PART_07 }}
+          PLAN_PART_08: ${{ secrets.S1_PLAN_PART_08 }}
+          PLAN_PART_09: ${{ secrets.S1_PLAN_PART_09 }}
+          PLAN_PART_10: ${{ secrets.S1_PLAN_PART_10 }}
+          PLAN_PART_11: ${{ secrets.S1_PLAN_PART_11 }}
+          PLAN_PART_12: ${{ secrets.S1_PLAN_PART_12 }}
+          PLAN_PART_13: ${{ secrets.S1_PLAN_PART_13 }}
           BASE_DIGEST: ${{ inputs.apply_base_sha256 }}
         run: python3 -B infra/azure/s1-state/base_apply.py
       - name: Plan through the separate S1 Reader
