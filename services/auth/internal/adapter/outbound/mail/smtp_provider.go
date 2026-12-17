@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/mail"
+	"net/netip"
 	"net/url"
 	"strings"
 	"time"
@@ -93,11 +94,20 @@ const passwordResetTemplateHTML = `
 `
 
 type smtpProvider struct {
+	staging          bool
+	admission        outbound.AbuseAdmission
 	smtpCfg          config.SMTPConfig
 	appCfg           config.AppConfig
 	logger           *zap.Logger
 	verificationTmpl *template.Template
 	resetTmpl        *template.Template
+}
+
+// NewRuntimeProvider shares the atomic admission store across Auth replicas.
+func NewRuntimeProvider(smtpCfg config.SMTPConfig, appCfg config.AppConfig, logger *zap.Logger, admission outbound.AbuseAdmission) outbound.MailProvider {
+	p := NewSMTPProvider(smtpCfg, appCfg, logger).(*smtpProvider)
+	p.admission = admission
+	return p
 }
 
 func NewSMTPProvider(smtpCfg config.SMTPConfig, appCfg config.AppConfig, logger *zap.Logger) outbound.MailProvider {
@@ -112,7 +122,15 @@ func NewSMTPProvider(smtpCfg config.SMTPConfig, appCfg config.AppConfig, logger 
 		panic("failed to parse password reset email template: " + err.Error())
 	}
 
+	origin, _ := parseFrontendURL(appCfg.FrontendURL)
+	staging := origin != nil && strings.EqualFold(origin.Hostname(), "staging.astracode.app")
+	if staging {
+		smtpCfg.FromName = "AstraCode Staging"
+	} else if origin != nil && strings.EqualFold(origin.Hostname(), "astracode.app") {
+		smtpCfg.FromName = "AstraCode"
+	}
 	return &smtpProvider{
+		staging:          staging,
 		smtpCfg:          smtpCfg,
 		appCfg:           appCfg,
 		logger:           logger,
@@ -174,6 +192,25 @@ func (s *smtpProvider) sendMail(ctx context.Context, toEmail, subject string, ht
 		return errors.New("smtp from must be a valid bare email address")
 	}
 
+	to, err := mail.ParseAddress(toEmail)
+	if err != nil || to.Address != toEmail || strings.ContainsAny(toEmail, "\r\n") {
+		return errors.New("invalid SMTP recipient")
+	}
+	if s.staging {
+		if s.admission == nil {
+			return errors.New("staging mail admission unavailable")
+		}
+		result, err := s.admission.Acquire(ctx, outbound.AdmissionRequest{Scopes: []outbound.AdmissionScope{
+			{Purpose: "smtp:minute", Scope: "staging", Limit: 3, Window: time.Minute},
+			{Purpose: "smtp:hour", Scope: "staging", Limit: 12, Window: time.Hour},
+			{Purpose: "smtp:day", Scope: "staging", Limit: 40, Window: 24 * time.Hour},
+			{Purpose: "smtp:recipient", Scope: strings.ToLower(toEmail), Limit: 4, Window: time.Hour},
+		}})
+		if err != nil || !result.Allowed {
+			return errors.New("staging mail admission denied")
+		}
+		subject = "[STAGING] " + subject
+	}
 	headers := make(map[string]string)
 	headers["From"] = fmt.Sprintf("%s <%s>", s.smtpCfg.FromName, s.smtpCfg.From)
 	headers["To"] = toEmail
@@ -188,10 +225,13 @@ func (s *smtpProvider) sendMail(ctx context.Context, toEmail, subject string, ht
 	msg.WriteString("\r\n")
 	msg.Write(htmlBody)
 
-	result := mailtransport.Send(ctx, mailtransport.Config{Host: s.smtpCfg.Host, Port: s.smtpCfg.Port, Security: s.smtpCfg.Security, Username: s.smtpCfg.Username, Password: s.smtpCfg.Password, Timeout: s.smtpCfg.Timeout}, mailtransport.Envelope{From: s.smtpCfg.From, To: toEmail}, msg.Bytes())
+	result := mailtransport.Send(ctx, mailtransport.Config{DialIPv4: s.smtpCfg.DialIPv4, Host: s.smtpCfg.Host, Port: s.smtpCfg.Port, Security: s.smtpCfg.Security, Username: s.smtpCfg.Username, Password: s.smtpCfg.Password, Timeout: s.smtpCfg.Timeout}, mailtransport.Envelope{From: s.smtpCfg.From, To: toEmail}, msg.Bytes())
 	// Auth's application errors are logged by HTTP middleware. Do not wrap the
 	// transport cause: SMTP replies (including QUIT) may echo private message data.
 	if result.Err != nil {
+		if s.admission != nil {
+			s.logger.Warn("Auth SMTP delivery failed")
+		}
 		return errors.New("SMTP delivery failed")
 	}
 	if result.QuitErr != nil {
@@ -234,6 +274,12 @@ func ValidateConfig(smtpCfg config.SMTPConfig, appCfg config.AppConfig, serverCf
 		return errors.New("smtp authentication requires starttls or tls")
 	}
 
+	if smtpCfg.DialIPv4 != "" {
+		ip, err := netip.ParseAddr(smtpCfg.DialIPv4)
+		if err != nil || !ip.Is4() || !ip.IsGlobalUnicast() || ip.IsPrivate() || security != "starttls" || smtpCfg.Port != 587 {
+			return errors.New("invalid SMTP submission destination")
+		}
+	}
 	parsed, err := parseFrontendURL(appCfg.FrontendURL)
 	if err != nil {
 		return err

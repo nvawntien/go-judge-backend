@@ -24,6 +24,8 @@ const (
 )
 
 type Config struct {
+	// DialIPv4 only selects the socket destination. TLS and AUTH retain Host.
+	DialIPv4                     string
 	Host                         string
 	Port                         int
 	Security, Username, Password string
@@ -83,7 +85,16 @@ func send(ctx context.Context, cfg Config, env Envelope, message []byte, roots *
 	attemptCtx, cancel := context.WithDeadline(ctx, deadline)
 	defer cancel()
 	dialer := net.Dialer{Timeout: cfg.Timeout}
-	conn, err := dialer.DialContext(attemptCtx, "tcp", net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port)))
+	target := cfg.Host
+	if cfg.DialIPv4 != "" {
+		ip := net.ParseIP(cfg.DialIPv4)
+		if ip.To4() == nil || ip.String() != cfg.DialIPv4 || (cfg.Security != "tls" && cfg.Security != "starttls") {
+			result.Err = errors.New("invalid SMTP dial configuration")
+			return
+		}
+		target = cfg.DialIPv4
+	}
+	conn, err := dialer.DialContext(attemptCtx, "tcp", net.JoinHostPort(target, strconv.Itoa(cfg.Port)))
 	if err != nil {
 		result.Err = fmt.Errorf("failed to connect to SMTP server: %w", err)
 		return

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"go-judge-system/pkg/config"
+	"go-judge-system/services/auth/internal/application/port/outbound"
 
 	"go.uber.org/zap"
 )
@@ -315,67 +316,112 @@ func TestSMTPProviderVerificationAndResetMessages(t *testing.T) {
 			return p.SendForgotPasswordEmail(context.Background(), "user@example.test", "raw token+/=")
 		}, []string{"Đặt lại mật khẩu AstraCode", "/reset-password?token=raw+token%2B%2F%3D", "15 phút"}},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			listener, err := net.Listen("tcp", "127.0.0.1:0")
-			if err != nil {
-				t.Skipf("local TCP listener unavailable: %v", err)
-			}
-			defer listener.Close()
-			received := make(chan string, 1)
-			go func() {
-				c, e := listener.Accept()
-				if e != nil {
-					return
+		for _, slot := range []string{"astracode.app", "staging.astracode.app"} {
+			t.Run(tc.name+slot, func(t *testing.T) {
+				listener, err := net.Listen("tcp", "127.0.0.1:0")
+				if err != nil {
+					t.Skipf("local TCP listener unavailable: %v", err)
 				}
-				defer c.Close()
-				_ = c.SetDeadline(time.Now().Add(3 * time.Second))
-				reader := bufio.NewReader(c)
-				_, _ = c.Write([]byte("220 relay\r\n"))
-				var body strings.Builder
-				for {
-					line, e := reader.ReadString('\n')
+				defer listener.Close()
+				received := make(chan string, 1)
+				go func() {
+					c, e := listener.Accept()
 					if e != nil {
 						return
 					}
-					switch {
-					case strings.HasPrefix(line, "EHLO "):
-						_, _ = c.Write([]byte("250-localhost\r\n250 OK\r\n"))
-					case strings.HasPrefix(line, "MAIL FROM:"), strings.HasPrefix(line, "RCPT TO:"):
-						_, _ = c.Write([]byte("250 OK\r\n"))
-					case strings.HasPrefix(line, "DATA"):
-						_, _ = c.Write([]byte("354 data\r\n"))
-						for {
-							part, e := reader.ReadString('\n')
-							if e != nil {
-								return
-							}
-							if part == ".\r\n" {
-								break
-							}
-							body.WriteString(part)
+					defer c.Close()
+					_ = c.SetDeadline(time.Now().Add(3 * time.Second))
+					reader := bufio.NewReader(c)
+					_, _ = c.Write([]byte("220 relay\r\n"))
+					var body strings.Builder
+					for {
+						line, e := reader.ReadString('\n')
+						if e != nil {
+							return
 						}
-						_, _ = c.Write([]byte("250 queued\r\n"))
-					case strings.HasPrefix(line, "QUIT"):
-						_, _ = c.Write([]byte("221 bye\r\n"))
-						received <- body.String()
-						return
+						switch {
+						case strings.HasPrefix(line, "EHLO "):
+							_, _ = c.Write([]byte("250-localhost\r\n250 OK\r\n"))
+						case strings.HasPrefix(line, "MAIL FROM:"), strings.HasPrefix(line, "RCPT TO:"):
+							_, _ = c.Write([]byte("250 OK\r\n"))
+						case strings.HasPrefix(line, "DATA"):
+							_, _ = c.Write([]byte("354 data\r\n"))
+							for {
+								part, e := reader.ReadString('\n')
+								if e != nil {
+									return
+								}
+								if part == ".\r\n" {
+									break
+								}
+								body.WriteString(part)
+							}
+							_, _ = c.Write([]byte("250 queued\r\n"))
+						case strings.HasPrefix(line, "QUIT"):
+							_, _ = c.Write([]byte("221 bye\r\n"))
+							received <- body.String()
+							return
+						}
 					}
+				}()
+				admission := &mailBudget{allowed: true}
+				p := NewRuntimeProvider(config.SMTPConfig{Host: "127.0.0.1", Port: listener.Addr().(*net.TCPAddr).Port, Security: "none", Timeout: time.Second, FromName: "AstraCode", From: "noreply@example.test"}, config.AppConfig{FrontendURL: "https://" + slot}, zap.NewNop(), admission).(*smtpProvider)
+				if err := tc.send(p); err != nil {
+					t.Fatalf("send: %v", err)
 				}
-			}()
-			p := NewSMTPProvider(config.SMTPConfig{Host: "127.0.0.1", Port: listener.Addr().(*net.TCPAddr).Port, Security: "none", Timeout: time.Second, FromName: "AstraCode", From: "noreply@example.test"}, config.AppConfig{FrontendURL: "https://astracode.example"}, zap.NewNop()).(*smtpProvider)
-			if err := tc.send(p); err != nil {
-				t.Fatalf("send: %v", err)
-			}
-			select {
-			case msg := <-received:
-				for _, want := range tc.want {
-					if !strings.Contains(html.UnescapeString(msg), want) {
-						t.Fatalf("message lacks %q", want)
+				select {
+				case msg := <-received:
+					name, prefix := "AstraCode", ""
+					if slot == "staging.astracode.app" {
+						name, prefix = "AstraCode Staging", "[STAGING] "
+						if len(admission.calls) != 1 || len(admission.calls[0].Scopes) != 4 {
+							t.Fatal("missing staging budget")
+						}
+					} else if len(admission.calls) > 0 {
+						t.Fatal("production shares budget")
 					}
+					if !strings.Contains(msg, "From: "+name+" <noreply@example.test>") || !strings.Contains(msg, "Subject: "+prefix+tc.want[0]) {
+						t.Fatal("wrong slot headers")
+					}
+					for _, want := range tc.want {
+						if !strings.Contains(html.UnescapeString(msg), want) {
+							t.Fatalf("message lacks %q", want)
+						}
+					}
+				case <-time.After(2 * time.Second):
+					t.Fatal("message not received")
 				}
-			case <-time.After(2 * time.Second):
-				t.Fatal("message not received")
+			})
+		}
+	}
+}
+
+type mailBudget struct {
+	allowed bool
+	err     error
+	calls   []outbound.AdmissionRequest
+}
+
+func (b *mailBudget) Acquire(_ context.Context, r outbound.AdmissionRequest) (outbound.AdmissionResult, error) {
+	b.calls = append(b.calls, r)
+	return outbound.AdmissionResult{Allowed: b.allowed}, b.err
+}
+func TestStagingFailClosed(t *testing.T) {
+	for _, b := range []*mailBudget{{}, {allowed: true, err: context.DeadlineExceeded}} {
+		p := NewRuntimeProvider(config.SMTPConfig{From: "sender@example.test"}, config.AppConfig{FrontendURL: "https://staging.astracode.app"}, zap.NewNop(), b)
+		for _, send := range []func(context.Context, string, string) error{p.SendVerificationEmail, p.SendForgotPasswordEmail} {
+			if err := send(context.Background(), "user@example.test", "test"); err == nil || err.Error() != "staging mail admission denied" {
+				t.Fatal("staging did not fail closed")
 			}
-		})
+		}
+		if len(b.calls) != 2 {
+			t.Fatal("wrong budget count")
+		}
+		for i, limit := range []int{3, 12, 40, 4} {
+			a := b.calls[0].Scopes[i]
+			if a != b.calls[1].Scopes[i] || a.Limit != limit || a.Window != []time.Duration{time.Minute, time.Hour, 24 * time.Hour, time.Hour}[i] {
+				t.Fatal("budget drift")
+			}
+		}
 	}
 }

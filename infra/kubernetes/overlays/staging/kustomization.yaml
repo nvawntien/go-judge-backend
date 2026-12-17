@@ -10,6 +10,19 @@ labels:
   includeSelectors: false
 patches:
 - target:
+    kind: NetworkPolicy
+    name: auth-service
+  patch: |-
+    - op: add
+      path: /spec/egress/-
+      value:
+        to:
+        - ipBlock:
+            cidr: 192.178.226.108/32
+        ports:
+        - protocol: TCP
+          port: 587
+- target:
     group: traefik.io
     version: v1alpha1
     kind: IngressRoute

@@ -65,6 +65,19 @@ class Production(unittest.TestCase):
         with self.assertRaisesRegex(Refused, 'artifact digest mismatch'):
             s1_preflight.content(Path(__file__), 'sha256:' + '0'*64)
 
+    def test_s2_mail_destination_is_not_promoted(self):
+        items = list(yaml.safe_load_all(self.input["workloads.yaml"]))
+        auth, = [obj for obj in items if obj["kind"] == "NetworkPolicy" and obj["metadata"]["name"] == "auth-service"]
+        rules = auth["spec"]["egress"]
+        rules[:] = [r for r in rules if not any(p.get("port") == 587 for p in r.get("ports", []))]
+        rules.append({"to": [{"ipBlock": {"cidr": "192.178.226.108/32"}}], "ports": [{"protocol": "TCP", "port": 587}]})
+        def project():
+            return render(self.input | {"workloads.yaml": yaml.safe_dump_all(items).encode()}, self.release)
+        self.assertNotIn("192.178.226.108/32", str(project()))
+        rules[-1]["to"][0]["ipBlock"]["cidr"] = "0.0.0.0/0"
+        with self.assertRaises(Refused):
+            project()
+
     def test_runtime_and_boundaries(self):
         self.assertEqual(self.output, render(self.input, self.release))
         self.assertEqual(len(self.release['images']), 22)
