@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 import hashlib
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -512,6 +513,59 @@ def scope_sha256(plan):
     return hashlib.sha256(json.dumps(scope, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+def has_unknown(value):
+    if isinstance(value, dict):
+        return any(map(has_unknown, value.values()))
+    if isinstance(value, list):
+        return any(map(has_unknown, value))
+    return value is not False
+
+
+def smtp_inventory(plan, host):
+    def require(ok):
+        if not ok:
+            raise Refused("unexpected S1 SMTP network plan")
+
+    addr = ipaddress.IPv4Address(host)
+    require(str(addr) == host and addr.is_global and not addr.is_multicast and host != "168.63.129.16")
+    inputs = plan["variables"]
+    require(inputs["s1_auth_smtp_ipv4"]["value"] == host)
+    network = inputs["network"]["value"]
+    require(not network["production_https"] and not network["smtp_submission"] and not network["tester_ipv4"])
+
+    require(plan["terraform_version"] == "1.13.5" and plan["complete"] and plan["applyable"]
+            and not plan["errored"] and not plan.get("resource_drift") and not plan.get("deferred_changes"))
+    rows = [r for r in plan["resource_changes"] if r["mode"] == "managed"]
+    addresses = [r["address"] for r in rows]
+    require(len(set(addresses)) == len(rows) == 33)
+    require(all(not r.get("deposed") and not r.get("previous_address")
+                and not r["change"].get("importing") for r in rows))
+    changed, = [r for r in rows if r["change"]["actions"] != ["no-op"]]
+    require(changed["address"] == 'azurerm_network_security_group.node["app"]')
+    change = changed["change"]
+    require(change["actions"] == ["update"] and not has_unknown(change.get("after_unknown", {})))
+    before, after = dict(change["before"]), dict(change["after"])
+    previous, current = before.pop("security_rule"), after.pop("security_rule")
+    require(before == after and before["name"] == "astra-s1-app-nsg" and before["resource_group_name"] == "astra-s1")
+    rule = dict(name="Egress-S1-Auth-Submission", direction="Outbound", priority=105, protocol="Tcp",
+                access="Allow", description="", source_port_range="*", source_address_prefix="10.71.0.4",
+                destination_address_prefix=host + "/32", destination_port_range="587",
+                source_address_prefixes=[], destination_address_prefixes=[], source_port_ranges=[],
+                destination_port_ranges=[], source_application_security_group_ids=[],
+                destination_application_security_group_ids=[])
+    require(all(r["name"] != rule["name"] for r in previous))
+    require(sorted(current, key=lambda r: r["name"]) == sorted(previous + [rule], key=lambda r: r["name"]))
+    policy = plan["planned_values"]["outputs"]["s1_auth_smtp_policy"]["value"]
+    require(policy == {
+        "apiVersion": "networking.k8s.io/v1", "kind": "NetworkPolicy",
+        "metadata": {"namespace": "astracode-app", "name": "s1-auth-smtp"},
+        "spec": {"podSelector": {"matchLabels": {"app.kubernetes.io/name": "auth-service"}},
+                 "policyTypes": ["Egress"], "egress": [{"to": [{"ipBlock": {"cidr": host + "/32"}}],
+                 "ports": [{"protocol": "TCP", "port": 587}]}]},
+    })
+    return addresses
+
+
 def verify(plan, approval, plan_sha, now):
     outputs = plan["planned_values"]["outputs"]
     target = outputs["plan_target"]["value"]
@@ -536,15 +590,19 @@ def verify(plan, approval, plan_sha, now):
         require(mapping["S4"].lower() == approval["s4_subscription_id"].lower()
                 and mapping["S1"].lower() == target["subscription_id"],
                 "production backend or workload mapping mismatch")
-        require(not plan.get("resource_drift") and all(
-            r["change"]["actions"] in (["create"], ["no-op"])
-            or (r["address"] == "terraform_data.compute_admission"
-                and approval["operation"] == "create"
-                and r["change"]["actions"] == ["update"]
-                and r["change"]["before"]["input"] is False
-                and r["change"]["after"]["input"] is True)
-            for r in plan["resource_changes"] if r["mode"] == "managed"
-        ), "first production provisioning requires a drift-free create-only plan")
+        if "smtp_ipv4" in approval:
+            require(approval["operation"] == "maintenance", "SMTP requires isolated maintenance")
+            smtp_inventory(plan, approval["smtp_ipv4"])
+        else:
+            require(not plan.get("resource_drift") and all(
+                r["change"]["actions"] in (["create"], ["no-op"])
+                or (r["address"] == "terraform_data.compute_admission"
+                    and approval["operation"] == "create"
+                    and r["change"]["actions"] == ["update"]
+                    and r["change"]["before"]["input"] is False
+                    and r["change"]["after"]["input"] is True)
+                for r in plan["resource_changes"] if r["mode"] == "managed"
+            ), "first production provisioning requires a drift-free create-only plan")
     mode, role = classify(plan)
     require(
         (mode, role) == (approval["operation"], approval.get("role")),
