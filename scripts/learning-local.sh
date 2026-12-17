@@ -142,7 +142,7 @@ SH
     cp services/learning/migrations-design/*.sql "$d/migrations/learning/"
     extra+=(--system-design)
   fi
-  python3 envoy/generate.py "${extra[@]}" --learning --membership --output-dir "$d"
+  python3 envoy/generate.py "${extra[@]}" --learning --membership --ai --output-dir "$d"
   sed -i "s@http://localhost:3000@http://127.0.0.1:$web_port@g" "$d/envoy.yaml"
   python3 - "$d" "$1" "$design" <<'PY'
 import sys,yaml
@@ -166,8 +166,16 @@ with open(sys.argv[1]+'/base.yml','w') as out:
 PY
   exit
 fi
+for secret in ai-vector-password ai-vector-owner-password; do
+  if [[ ! -s $d/$secret ]]; then
+    (umask 077 && openssl rand -hex 32 > "$d/$secret")
+  fi
+done
+AI_VECTOR_DB_PASSWORD=$(<"$d/ai-vector-password")
+AI_VECTOR_OWNER_PASSWORD=$(<"$d/ai-vector-owner-password")
+export AI_VECTOR_DB_PASSWORD AI_VECTOR_OWNER_PASSWORD
 export POSTGRES_ENV_FILE="./$d/postgres.env" REDIS_ENV_FILE="./$d/redis.env" SERVICE_ENV_FILE="./$d/service.env" GATEWAY_JWK_FILE="./$d/jwk.json"
-compose=(docker compose --project-directory "$PWD" -p "$project" --profile worker --profile dev -f "$d/base.yml" -f environment/learning.compose.yml)
+compose=(docker compose --project-directory "$PWD" -p "$project" --profile worker --profile dev -f "$d/base.yml" -f environment/learning.compose.yml -f environment/ai.compose.yml)
 if [[ ${1:-} == start ]]; then
   "${compose[@]}" up -d --wait postgres redis kafka minio mailhog
   "${compose[@]}" run --rm --no-deps migrate
@@ -190,8 +198,8 @@ SQL
 GRANT INSERT, UPDATE(brief,status,reviewer_id,reason) ON design_challenges TO learning_runtime;
 GRANT INSERT, UPDATE(reviewer_id,grade,score,graded_at) ON design_answers TO learning_runtime;
 SQL
-    exec "${compose[@]}" up -d --wait envoy
+    exec "${compose[@]}" up -d --wait envoy ai-service
   fi
-  exec "${compose[@]}" up -d --wait envoy judge-worker
+  exec "${compose[@]}" up -d --wait envoy judge-worker ai-service
 fi
 exec "${compose[@]}" "$@"

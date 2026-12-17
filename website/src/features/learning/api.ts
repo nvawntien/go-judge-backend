@@ -43,11 +43,11 @@ export const isLearningId = (id: string) => /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.t
 function invalid(): never {
   throw new Error('Invalid Learning response');
 }
-function object(raw: unknown): Record<string, unknown> {
+export function object(raw: unknown): Record<string, unknown> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return invalid();
   return raw as Record<string, unknown>;
 }
-function string(raw: unknown): string {
+export function string(raw: unknown): string {
   return typeof raw === 'string' ? raw : invalid();
 }
 function boolean(raw: unknown): boolean {
@@ -56,7 +56,7 @@ function boolean(raw: unknown): boolean {
 function count(raw: unknown): number {
   return typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0 ? raw : invalid();
 }
-function array<T>(raw: unknown, parse: (v: unknown) => T): T[] {
+export function array<T>(raw: unknown, parse: (v: unknown) => T): T[] {
   return Array.isArray(raw) ? raw.map(parse) : invalid();
 }
 export function safeResource(url: string): boolean {

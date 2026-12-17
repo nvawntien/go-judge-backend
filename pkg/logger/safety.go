@@ -18,7 +18,7 @@ var safeToken = regexp.MustCompile(`^[a-zA-Z0-9_./:-]{1,128}$`)
 func serviceIdentity(value string) string {
 	switch value {
 	case "auth-service", "problem-service", "submission-service", "judge-worker", "envoy",
-		"notification-service", "learning-service", "contest-service":
+		"notification-service", "learning-service", "contest-service", "ai-service":
 		return value
 	default:
 		return "unknown"

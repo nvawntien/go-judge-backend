@@ -1,5 +1,6 @@
 'use client';
 
+import { LearningAssistant } from './LearningAssistant';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppShell, PageHeading } from '@/components/AppShell';
@@ -64,6 +65,7 @@ export function LearningJourney({ id, nodeId, initialTrack = '', onTrackChange }
           onTrackChange={onTrackChange}
         />
       )}
+      {user && <LearningAssistant key={`${user.id}:${user.role}`} />}
     </AppShell>
   );
 }
