@@ -170,7 +170,13 @@ dashboard/API denial, successful Viewer login and live data on both dashboards.
 Verify effective permissions exclude dashboard writes and administrative
 access. Check login/logout and session revocation, private metrics scraping,
 public denial of metrics and Live, the normal website and private Argo boundary.
-Check the request limits and timeouts. Do not claim acceptance from a login page.
+For the HTTP/2 static asset fix on an existing S1 Grafana installation,
+expect only the production IngressRoute and grafana-static-concurrency
+Middleware to change. GET and HEAD under `/grafana/public/` have 64 slots.
+Other Grafana traffic retains eight. Both use the same buffer and timeouts.
+Verify cold-cache HTTP/2 navigation to both dashboards, panel rendering,
+no asset 429s, data source responses and logout. On rollback retain the
+previous route and check the unused static middleware with pruning off.
 
 On failure revoke the presenter sessions, disable the account and use the
 reviewed compatible Git revert and full manual Sync procedure above. Verify
