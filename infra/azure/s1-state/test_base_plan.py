@@ -1,4 +1,5 @@
 import json
+import runpy
 from pathlib import Path
 import subprocess
 import tempfile
@@ -149,3 +150,63 @@ class PairPlan(unittest.TestCase):
         item["attributes"]["entries"].reverse()
         self.assertNotEqual(plan.canonical_state(a), plan.canonical_state(b))
         self.assertNotEqual(plan.canonical_state(a), plan.canonical_state(a | dict(serial=4)))
+
+
+class MailMaintenance(unittest.TestCase):
+    def setUp(self):
+        guard = Path(__file__).resolve().parents[1] / "environment/reviewed-apply.py"
+        self.check = runpy.run_path(str(guard))["smtp_inventory"]
+        self.host = "8.8.8.8"
+        self.rule = dict(name="Egress-S1-Auth-Submission", direction="Outbound", priority=105,
+                         protocol="Tcp", access="Allow", description="", source_port_range="*",
+                         source_address_prefix="10.71.0.4", destination_address_prefix=self.host + "/32",
+                         destination_port_range="587", source_address_prefixes=[], destination_address_prefixes=[],
+                         source_port_ranges=[], destination_port_ranges=[], source_application_security_group_ids=[],
+                         destination_application_security_group_ids=[])
+        before = dict(name="astra-s1-app-nsg", resource_group_name="astra-s1", security_rule=[dict(name="deny")])
+        self.change = dict(actions=["update"], before=before,
+                           after=before | dict(security_rule=[self.rule, dict(name="deny")]),
+                           after_unknown=dict(security_rule=[{}, {}]))
+        self.rows = [dict(address='azurerm_network_security_group.node["app"]', mode="managed", change=self.change)]
+        self.rows.extend(dict(address=str(i), mode="managed", change=dict(actions=["no-op"])) for i in range(32))
+        self.policy = dict(apiVersion="networking.k8s.io/v1", kind="NetworkPolicy",
+                           metadata=dict(namespace="astracode-app", name="s1-auth-smtp"),
+                           spec=dict(podSelector=dict(matchLabels={"app.kubernetes.io/name": "auth-service"}),
+                                     policyTypes=["Egress"], egress=[dict(to=[dict(ipBlock=dict(cidr="8.8.8.8/32"))],
+                                                                      ports=[dict(protocol="TCP", port=587)])]))
+        inputs = dict(s1_auth_smtp_ipv4=dict(value=self.host),
+                      network=dict(value=dict(production_https=False, smtp_submission=False, tester_ipv4=[])))
+        self.data = dict(variables=inputs, terraform_version="1.13.5", complete=True, applyable=True, errored=False,
+                         resource_changes=self.rows,
+                         planned_values=dict(outputs=dict(s1_auth_smtp_policy=dict(value=self.policy))))
+
+    def test_only_one_private_app_rule(self):
+        self.assertEqual(len(self.check(self.data, self.host)), 33)
+        for key, value in (("destination_address_prefix", "Internet"), ("source_address_prefix", "*"),
+                           ("destination_port_range", "25"), ("priority", 101), ("direction", "Inbound")):
+            with patch.dict(self.rule, {key: value}), self.assertRaises(ValueError):
+                self.check(self.data, self.host)
+        self.policy["spec"]["podSelector"] = {}
+        with self.assertRaises(ValueError):
+            self.check(self.data, self.host)
+
+    def test_no_other_edits_or_unknowns(self):
+        for obj, override in [(self.rows[0], dict(address='azurerm_network_security_group.node["judge"]')),
+                              (self.rows[1]["change"], dict(actions=["update"])),
+                              (self.change, dict(after_unknown=dict(security_rule=[{"priority": True}]))),
+                              (self.change, dict(actions=["delete", "create"])),
+                              (self.data, dict(resource_drift=[{}])),
+                              (self.change["after"], dict(security_rule=[self.rule]))]:
+            with patch.dict(obj, override), self.assertRaises(ValueError):
+                self.check(self.data, self.host)
+
+    def test_unchanged_pair_inputs_only(self):
+        data = dict(target=dict(tenant_id="t", subscription_id="s1"), approved_subscription_ids=dict(S4="s4", S1="s1"))
+        pin = plan.digest(json.dumps(data, sort_keys=True, separators=(",", ":")).encode())
+        with patch.object(plan, "RUNNING", pin):
+            values = data | dict(s1_auth_smtp_ipv4=self.host)
+            self.assertEqual(plan.smtp_inputs(values, "t", "s4", "s1"), self.host)
+            for bad in (dict(compute={}), dict(s1_auth_smtp_ipv4="168.63.129.16"), dict(s1_auth_smtp_ipv4="10.71.0.36"),
+                        dict(s1_auth_smtp_ipv4="8.8.8.8/24"), dict(network={"production_https": True})):
+                with self.assertRaises(ValueError):
+                    plan.smtp_inputs(values | bad, "t", "s4", "s1")

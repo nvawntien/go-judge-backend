@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import uuid
 
-from base_plan import ZONE, pair_inventory, retained, verify_refresh, checked, resume_inventory, SOURCE, digest, initialize, inventory, require, run, state_id
+from base_plan import smtp_inputs, ZONE, pair_inventory, retained, verify_refresh, checked, resume_inventory, SOURCE, digest, initialize, inventory, require, run, state_id
 
 
 def unpack(raw, expected, now):
@@ -29,18 +29,26 @@ def unpack(raw, expected, now):
 
 def check(plan, target, approval):
     pair = approval.get("operation") == "create"
-    if pair:
+    mail = "smtp_ipv4" in approval
+    if mail:
+        require(approval["operation"] == "maintenance" and approval.get("resume") is True)
+        values = {k: v["value"] for k, v in plan["variables"].items()}
+        host = smtp_inputs(values, approval["target"]["tenant_id"], approval["s4_subscription_id"], target)
+        require(host == approval["smtp_ipv4"])
+        # The pinned reviewed-apply.py checks the full NSG and NetworkPolicy before apply.
+        addresses = [r["address"] for r in plan["resource_changes"] if r["mode"] == "managed"]
+    elif pair:
         pair_inventory(plan)
         addresses = [r["address"] for r in plan["resource_changes"] if r["mode"] == "managed"]
         require(not any(r["change"].get("importing") for r in plan["resource_changes"]))
     else:
         addresses = resume_inventory(plan, target) if approval.get("resume") else inventory(plan)
-    require(len(set(addresses)) == (33 if pair else 28) and plan["complete"] and plan["applyable"] and not plan["errored"])
+    require(len(set(addresses)) == (33 if pair or mail else 28) and plan["complete"] and plan["applyable"] and not plan["errored"])
     require(plan["variables"]["target"]["value"]["slot"] == "S1")
     require(plan["variables"]["target"]["value"]["subscription_id"] == target)
     network = plan["variables"]["network"]["value"]
     require(not network["production_https"] and not network["smtp_submission"] and not network["tester_ipv4"])
-    require(plan["variables"]["compute"]["value"]["enabled"] is pair)
+    require(plan["variables"]["compute"]["value"]["enabled"] is (pair or mail))
     require(plan["planned_values"]["outputs"]["plan_target"]["value"] == approval["target"])
     changes = {r["address"]: r["change"]["after"] for r in plan["resource_changes"]}
     role = str(uuid.uuid5(uuid.NAMESPACE_URL, f"/subscriptions/{target}/astracode/s1/emergency-deallocate"))
@@ -131,6 +139,8 @@ def main():
     provider = str(uuid.UUID(approval["provider_client_id"]))
     require(client != reader and sub != target)
     metadata = approval.get("refresh_only") is True
+    mail = "smtp_ipv4" in approval
+    require(not mail or (not metadata and "untaint" not in approval and approval["operation"] == "maintenance"))
     require(provider == reader if metadata else provider not in (reader, client))
     require(approval["state_client_id"] == client and approval["s4_subscription_id"] == sub)
     require(approval["backend_account"] == "astras4state")
@@ -141,7 +151,7 @@ def main():
     os.environ["PATH"] = str(runner) + os.pathsep + os.environ["PATH"]
     with tempfile.TemporaryDirectory(dir="/dev/shm") as temp:
         private = Path(temp)
-        before = initialize(private, root, tf, tenant, client, sub, target, provider, pair=approval["operation"] == "create")
+        before = initialize(private, root, tf, tenant, client, sub, target, provider, pair=approval["operation"] == "create", mail=mail)
         require(state_id(before) == (approval["state_lineage"], approval["state_serial"]))
         saved, receipt = private / "base.plan", private / "authorization.json"
         saved.write_bytes(plan)

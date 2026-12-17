@@ -1,8 +1,10 @@
 """Closed S1 foundation only. No init of virgin state, applies or public access."""
 import hashlib
+import ipaddress
 import json
 import os
 import re
+import runpy
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import subprocess
@@ -12,7 +14,7 @@ from zipfile import ZipFile
 
 from verify import assertion, backend, require, state_identity
 
-SOURCE = "7b34242caf604fae1fab2de2b52901e75a93b452"
+SOURCE = "aef4c9bf28381777f7c4e7dae0445cdc6121fd0a"
 INPUTS = "9d5ac5a735f46cc00c5eba30a7e1dced641a59c348e85adfcc7843afa2784faa"
 RECIPIENT = "5101ffcdfcc2ee8b688b0a59be2563d34955758b8a9f1d6faddec4707d57cc82"
 
@@ -183,7 +185,23 @@ def pair_inventory(plan):
     return sorted(created)
 
 
-def retained_target(before, target, tenant, pair):
+# Exact verified pair inputs after removal of the expired one-time startup grant.
+RUNNING = "8cefb9d2c7dc2dbc916341ef4946ecb220975df480df3d341826efe2bc012c20"
+
+
+def smtp_inputs(values, tenant, sub, target):
+    data = dict(values)
+    host = data.pop("s1_auth_smtp_ipv4")
+    ip = ipaddress.IPv4Address(host)
+    require(str(ip) == host and ip.is_global and not ip.is_multicast and host != "168.63.129.16")
+    require(digest(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()) == RUNNING)
+    require(data["target"]["tenant_id"] == tenant and data["target"]["subscription_id"] == target)
+    ids = data["approved_subscription_ids"]
+    require(ids["S4"] == sub and ids["S1"] == target and sub != target)
+    return host
+
+
+def retained_target(before, target, tenant, pair, mail=False):
     # Terraform may persist managed instances before evaluating root outputs.
     expected = dict(slot="S1", subscription_id=target, tenant_id=tenant, location="koreacentral",
                     storage_prefix="astras1", state_container="s1-tfstate")
@@ -194,14 +212,19 @@ def retained_target(before, target, tenant, pair):
     require(not instance.get("status") and not instance.get("deposed"))
     for key in ("input", "output"):
         require(instance["attributes"][key]["value"] == expected)
-    if pair or "plan_target" in before["outputs"]:
+    if pair or mail or "plan_target" in before["outputs"]:
         require(before["outputs"]["plan_target"]["value"] == dict(
             slot="S1", subscription_id=target, tenant_id=tenant, resource_group="astra-s1",
             state_container="s1-tfstate", state_key="terraform.tfstate"))
-    require(not any(r["type"] == "azurerm_linux_virtual_machine" and r["instances"] for r in rows))
+    vms = [i for r in rows if r["type"] == "azurerm_linux_virtual_machine" for i in r["instances"]]
+    if mail:
+        require(not pair and len(vms) == 2 and all(not i.get("status") and not i.get("deposed") for i in vms))
+        require({i["attributes"]["name"] for i in vms} == {"astra-s1-app", "astra-s1-judge"})
+    else:
+        require(not vms)
 
 
-def initialize(private, root, tf, tenant, client, sub, target, reader, pair=False):
+def initialize(private, root, tf, tenant, client, sub, target, reader, pair=False, mail=False):
     os.environ.update(AZURE_CONFIG_DIR=str(private / "az"), AZURE_CORE_COLLECT_TELEMETRY="false",
                       AZURE_LOGGING_ENABLE_LOG_FILE="false")
     # Pass the assertion through stdin, never as a process argument.
@@ -218,7 +241,7 @@ sys.exit(get_default_cli().invoke(["login", "--service-principal", "--username",
             and account["user"]["type"] == "servicePrincipal" and account["user"]["name"].lower() == reader)
     groups = set(json.loads(run("az", "group", "list", "--query", "[].name", "-o", "json")))
     expected = {"astra-s1-plan-identity"}
-    if pair or "astra-s1" in groups:
+    if pair or mail or "astra-s1" in groups:
         expected.update(["astra-s1", "astra-s1-ops"])
     print("Checking S1 group inventory", len(groups), flush=True)
     require(groups - {"NetworkWatcherRG"} == expected)
@@ -227,9 +250,9 @@ sys.exit(get_default_cli().invoke(["login", "--service-principal", "--username",
         *[f"-backend-config={k}={v}" for k, v in config.items()], cwd=root)
     print("Pulling S1 state", flush=True)
     before = json.loads(run(tf, "state", "pull", cwd=root))
-    if pair or "astra-s1" in groups:
+    if pair or mail or "astra-s1" in groups:
         print("Checking S1 anchor, root output present", "plan_target" in before["outputs"], flush=True)
-        retained_target(before, target, tenant, pair)
+        retained_target(before, target, tenant, pair, mail)
     else:
         require(not before["resources"] and not before["outputs"])
     return before
@@ -246,7 +269,11 @@ def main():
     require(client != reader)
     require(os.environ["PLAN_PAIR"] in ("true", "false"))
     pair = os.environ["PLAN_PAIR"] == "true"
-    if pair:
+    mail = "s1_auth_smtp_ipv4" in json.loads(raw)
+    if mail:
+        require(not pair)
+        host = smtp_inputs(json.loads(raw), tenant, sub, target)
+    elif pair:
         raw = pair_inputs(raw, tenant, sub, target)
     else:
         validate(raw, tenant, sub, target)
@@ -256,12 +283,12 @@ def main():
     tf = runner / "terraform"
     with tempfile.TemporaryDirectory(dir="/dev/shm") as temp:
         private = Path(temp)
-        before = initialize(private, root, tf, tenant, client, sub, target, reader, pair)
+        before = initialize(private, root, tf, tenant, client, sub, target, reader, pair, mail)
         identity = state_id(before)
         inputs, saved, cert = private / "base.tfvars.json", private / "base.plan", private / "recipient.pem"
         inputs.write_bytes(raw)
         cert.write_bytes(pem)
-        resume = bool(before["resources"]) and not pair
+        resume = bool(before["resources"]) and not pair and not mail
         if resume:
             current = set(run(tf, "state", "list", cwd=root).decode().splitlines())
             print("Retained state entries", len(current), flush=True)
@@ -273,7 +300,11 @@ def main():
         options = ["-input=false", "-lock-timeout=60s", f"-var-file={inputs}", f"-out={saved}"]
         run(tf, "plan", *options, cwd=root)
         plan = json.loads(run(tf, "show", "-json", saved, cwd=root))
-        if resume:
+        if mail:
+            runpy.run_path(str(root / "reviewed-apply.py"))["smtp_inventory"](plan, host)
+            resources = []
+            print("Verified one App NSG SMTP addition")
+        elif resume:
             zone, = [r for r in plan["resource_changes"] if r["address"] == ZONE]
             replacement = zone["change"]["actions"] == ["delete", "create"]
             if replacement:
