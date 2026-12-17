@@ -10109,7 +10109,7 @@ spec:
         - name: GF_SERVER_DOMAIN
           value: astracode.app
         - name: GF_SERVER_ROOT_URL
-          value: https://grafana.astracode-app.svc/
+          value: https://astracode.app/grafana/
         - name: GF_SERVER_SERVE_FROM_SUB_PATH
           value: 'true'
         - name: ASTRA_POD_UID
@@ -15362,6 +15362,38 @@ spec:
   - Egress
 ---
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  namespace: astracode-app
+  name: grafana-concurrency
+spec:
+  inFlightReq:
+    amount: 8
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  namespace: astracode-app
+  name: grafana-buffer
+spec:
+  buffering:
+    maxRequestBodyBytes: 1048576
+    memRequestBodyBytes: 1048576
+    maxResponseBodyBytes: 4194304
+    memResponseBodyBytes: 4194304
+---
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  namespace: astracode-app
+  name: grafana-timeouts
+spec:
+  forwardingTimeouts:
+    dialTimeout: 2s
+    idleConnTimeout: 5s
+    responseHeaderTimeout: 5s
+---
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   labels:
@@ -15377,6 +15409,17 @@ spec:
     services:
     - name: envoy
       port: 8080
+  - kind: Rule
+    match: Host(`astracode.app`) && (Path(`/grafana`) || PathPrefix(`/grafana/`))
+      && !PathPrefix(`/grafana/metrics`) && !PathPrefix(`/grafana/api/live`) && !HeaderRegexp(`Upgrade`,
+      `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`)
+    middlewares:
+    - name: grafana-concurrency
+    - name: grafana-buffer
+    services:
+    - name: grafana
+      port: 3000
+      serversTransport: grafana-timeouts
   tls:
     secretName: production-tls
 ---
@@ -16392,7 +16435,7 @@ template:
       - name: GF_SERVER_DOMAIN
         value: astracode.app
       - name: GF_SERVER_ROOT_URL
-        value: https://grafana.astracode-app.svc/
+        value: https://astracode.app/grafana/
       - name: GF_SERVER_SERVE_FROM_SUB_PATH
         value: 'true'
       - name: ASTRA_POD_UID
