@@ -39,7 +39,7 @@ func (emptyReferences) Confirm(context.Context, *pb.ReferenceVerdict) (*pb.Refer
 }
 
 func TestReferenceMethodsRequireDedicatedJudge(t *testing.T) {
-	for _, prefix := range []string{"spiffe://test.local/", "spiffe://astracode/s2/"} {
+	for _, prefix := range []string{"spiffe://test.local/", "spiffe://astracode/s2/", "spiffe://astracode/s1/"} {
 		t.Run(prefix, func(t *testing.T) { verifyReferenceMethods(t, prefix) })
 	}
 }
@@ -95,7 +95,13 @@ func verifyReferenceMethods(t *testing.T, host string) {
 	check := func(context.Context, string, string, contenttrack.Track, string) (bool, string, error) {
 		return false, "", nil
 	}
-	for _, invalid := range []string{host + "learning", host + "judge?", host + "judge#fragment", host + "%6audge", "spiffe://astracode/judge", "spiffe://test.local/s2/judge"} {
+	invalidJudges := []string{host + "learning", host + "judge?", host + "judge#fragment", host + "%6audge", "spiffe://astracode/judge", "spiffe://test.local/s2/judge"}
+	for _, foreign := range []string{"spiffe://astracode/s1/", "spiffe://astracode/s2/", "spiffe://test.local/s1/"} {
+		if foreign != host {
+			invalidJudges = append(invalidJudges, foreign+"judge")
+		}
+	}
+	for _, invalid := range invalidJudges {
 		if stop, err := ServeReferences(addr, server, host+"learning", read, check, nil, invalid, emptyReferences{}); err == nil {
 			stop()
 			t.Fatalf("accepted invalid Judge identity %q", invalid)
