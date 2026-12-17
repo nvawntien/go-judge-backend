@@ -1,0 +1,12 @@
+{
+  "phase": "starting",
+  "in_flight": "b0734585-2821-401f-8d5f-54dae1ea2bb1",
+  "last_verified": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179",
+  "operation": "b0734585-2821-401f-8d5f-54dae1ea2bb1",
+  "operation_phase": "recovery-required",
+  "run": "48306264555",
+  "runs": {
+    "48306264555": "b0734585-2821-401f-8d5f-54dae1ea2bb1"
+  },
+  "clean_drain": false
+}

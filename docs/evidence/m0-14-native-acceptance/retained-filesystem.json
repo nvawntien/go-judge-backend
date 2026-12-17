@@ -1,0 +1,1 @@
+{"status": "PASS", "v1_transition": "retired", "retirement": {"status": "retired-unmounted", "uuid": "5d2f6c10-79b4-4b38-923c-048c4490467b"}, "retained_sentinel": true, "parent_write_without_mount": true, "scope": "actual monitoring lifecycle; synthetic prior core state; no database/Kafka drain claim"}

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "make",
+    "test"
+  ],
+  "started_utc": "2026-12-08T14:15:50.073500+00:00",
+  "finished_utc": "2026-12-08T14:17:22.738619+00:00",
+  "exit_status": 0,
+  "log": "make-test.log",
+  "original_log": "make-test-original.log.gz",
+  "original_log_sha256": "aa3efbae315c6ebcf73f40280216c63e2f6cd6436df2ca768b08796ef0e17b6a",
+  "display_log": "make-test.log normalizes console progress whitespace only"
+}

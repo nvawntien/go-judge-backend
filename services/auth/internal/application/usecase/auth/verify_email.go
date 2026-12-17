@@ -14,18 +14,18 @@ import (
 type verifyEmail struct {
 	tokenGenerator outbound.TokenGenerator
 	tokenRepo      outbound.TokenRepository
-	userRepo       outbound.UserRepository
+	userRepo       outbound.VerificationRepository
 	abuse          authAbuse
 }
 
-func NewVerifyEmailUseCaseWithAbuse(tokenGenerator outbound.TokenGenerator, tokenRepo outbound.TokenRepository, userRepo outbound.UserRepository, limiter outbound.AuthAbuseLimiter, policy config.AuthAbuseConfig) inbound.VerifyEmailUseCase {
+func NewVerifyEmailUseCaseWithAbuse(tokenGenerator outbound.TokenGenerator, tokenRepo outbound.TokenRepository, userRepo outbound.VerificationRepository, limiter outbound.AuthAbuseLimiter, policy config.AuthAbuseConfig) inbound.VerifyEmailUseCase {
 	return &verifyEmail{tokenGenerator: tokenGenerator, tokenRepo: tokenRepo, userRepo: userRepo, abuse: authAbuse{limiter: limiter, policy: policy}}
 }
 
 func NewVerifyEmailUseCase(
 	tokenGenerator outbound.TokenGenerator,
 	tokenRepo outbound.TokenRepository,
-	userRepo outbound.UserRepository,
+	userRepo outbound.VerificationRepository,
 ) inbound.VerifyEmailUseCase {
 	return &verifyEmail{
 		tokenGenerator: tokenGenerator,
@@ -79,8 +79,10 @@ func (uc *verifyEmail) Execute(ctx context.Context, req dto.VerifyEmailRequest) 
 	}
 
 	// Activate user
-	user.Activate()
-	if err := uc.userRepo.UpdateUser(ctx, user); err != nil {
+	if err := uc.userRepo.ActivateVerified(ctx, user.ID); err != nil {
+		if errors.Is(err, domain.ErrUserAlreadyActive) {
+			return domain.ErrUserAlreadyActive
+		}
 		return domain.ErrInternalServer.Wrap(err)
 	}
 

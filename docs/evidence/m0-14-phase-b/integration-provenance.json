@@ -1,0 +1,203 @@
+{
+  "prior_reviewed": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+  "code_source": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785",
+  "prior_develop": "eff1bd491e5ac03d76248430652f09997cba9dbc",
+  "integrated_develop": "c7a56ee341887652702c9eeed287a7920b60ad08",
+  "incoming": [
+    {
+      "path": "docs/architecture/adr/0009-email-delivery.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/adr/0009-review-evidence.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/adr/0014-acceptance-closeout.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/adr/0014-contest-reminder-authorization.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/adr/0014-review-evidence.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/README.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/README.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/analytics.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/approvals.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.auth.entitlement-changed.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.auth.user-registered.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.auth.user-verified.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.contest.finished.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.contest.registered.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.contest.standings-finalized.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.contest.starting-soon.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.learning.node-completed.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.problem.content-submitted.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.problem.moderation-decided.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.problem.pre-check-completed.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.problem.review-pending.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.quiz.answered.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/astracode.submission.judged.v1.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/catalog.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/checks/.gitignore",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/checks/archive.test.mjs",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/checks/contract.mjs",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/checks/contract.test.mjs",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/checks/correlation-fixtures.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/checks/identity-fixtures.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/checks/package-lock.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/checks/package.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/checks/reminder-policy.test.mjs",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/envelope.schema.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/examples.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/handoffs.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/registry.json",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "docs/architecture/contracts/events/semantics.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "openspec/changes/add-notification-event-contract/.openspec.yaml",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "openspec/changes/add-notification-event-contract/apply-evidence.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "openspec/changes/add-notification-event-contract/closeout.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "openspec/changes/add-notification-event-contract/design.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "openspec/changes/add-notification-event-contract/progress.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "openspec/changes/add-notification-event-contract/proposal.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "openspec/changes/add-notification-event-contract/review-finalization.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "openspec/changes/add-notification-event-contract/review-remediation.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "openspec/changes/add-notification-event-contract/specs/notification/spec.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    },
+    {
+      "path": "openspec/changes/add-notification-event-contract/tasks.md",
+      "classification": "unrelated documentation/approved contract baseline; no runtime producer change"
+    }
+  ],
+  "production_bytes_unchanged_from_prior_reviewed": true,
+  "reader_release_inputs_changed": [],
+  "new_reader_package_required": false
+}

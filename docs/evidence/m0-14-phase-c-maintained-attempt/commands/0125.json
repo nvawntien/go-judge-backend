@@ -1,0 +1,31 @@
+{
+  "index": 125,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "container",
+    "inspect",
+    "m014-executable-4433d31fba95-judge-worker"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "container",
+    "inspect",
+    "m014-executable-4433d31fba95-judge-worker"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:50:08.985557+00:00",
+  "started_monotonic": 40373.568925169,
+  "phase": null,
+  "enclosing_deadline_monotonic": 40937.86937843,
+  "exit_status": 1,
+  "stdout": "[]\n",
+  "stderr": "Error response from daemon: No such container: m014-executable-4433d31fba95-judge-worker\n",
+  "finished_utc": "2026-12-06T14:50:08.998006+00:00",
+  "finished_monotonic": 40373.581390772,
+  "timely": true,
+  "original_record_sha256": "0ad98003012e2f72b15efbbe9744fa5eea882f7d98ffb5b192ccbafc8e5ac85f"
+}

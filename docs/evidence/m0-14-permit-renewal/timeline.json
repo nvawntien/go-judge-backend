@@ -1,0 +1,104 @@
+{
+  "m0-14-focused-native-attempt": {
+    "permit_errors": [],
+    "containers": [
+      {
+        "pod": "alloy-597cf6d877-d2rr6",
+        "uid": "ddb6ff83-5643-48bc-9d1a-14a9ecaadeae",
+        "container": "alloy",
+        "restart_count": 0,
+        "last_state": {}
+      },
+      {
+        "pod": "grafana-54885dfc8d-h8ksk",
+        "uid": "447c8f47-0d23-4bab-b350-35291310a68d",
+        "container": "grafana",
+        "restart_count": 0,
+        "last_state": {}
+      },
+      {
+        "pod": "prometheus-664878dfcc-zm9dr",
+        "uid": "1b20808f-f2c9-429a-9cd5-17970b3f2216",
+        "container": "prometheus",
+        "restart_count": 0,
+        "last_state": {}
+      },
+      {
+        "pod": "victorialogs-ffc954c6-9q2g8",
+        "uid": "c3db4885-d58d-437f-adc0-b0833cb4cfbb",
+        "container": "victorialogs",
+        "restart_count": 1,
+        "last_state": {
+          "terminated": {
+            "containerID": "containerd://b4d439711df64b59a2c9e852d76de72e72feb853660bbdad50926005ecab974e",
+            "exitCode": 1,
+            "finishedAt": "2026-12-08T12:42:08Z",
+            "reason": "Error",
+            "startedAt": "2026-12-08T12:40:33Z"
+          }
+        }
+      }
+    ],
+    "backoffs": []
+  },
+  "m0-14-focused-native-second-attempt": {
+    "permit_errors": [
+      "FileNotFoundError: [Errno 2] No such file or directory: '/proc/0/ns/pid'",
+      "FileNotFoundError: [Errno 2] No such file or directory: '/proc/8091/ns/pid'",
+      "FileNotFoundError: [Errno 2] No such file or directory: '/proc/0/ns/pid'"
+    ],
+    "containers": [
+      {
+        "pod": "alloy-597cf6d877-w4slc",
+        "uid": "91bfb9ac-7684-40e5-aa8c-8d9be1e22124",
+        "container": "alloy",
+        "restart_count": 2,
+        "last_state": {
+          "terminated": {
+            "containerID": "containerd://9740bcfa3b35d9577ff0ba29f87ab0b938a865fe9e0232e0647eccc15255ed4c",
+            "exitCode": 1,
+            "finishedAt": "2026-12-08T12:55:22Z",
+            "reason": "Error",
+            "startedAt": "2026-12-08T12:55:21Z"
+          }
+        }
+      },
+      {
+        "pod": "grafana-54885dfc8d-6dpg4",
+        "uid": "6ed175a6-9e7d-4cd9-93cb-3385c7fe1a12",
+        "container": "grafana",
+        "restart_count": 0,
+        "last_state": {}
+      },
+      {
+        "pod": "prometheus-664878dfcc-9j2lg",
+        "uid": "7462cdc2-e6ba-4954-9b5a-5f8484516dfd",
+        "container": "prometheus",
+        "restart_count": 0,
+        "last_state": {}
+      },
+      {
+        "pod": "victorialogs-ffc954c6-bpfbf",
+        "uid": "a4b46deb-972f-4a43-8aa5-46feddd61cf7",
+        "container": "victorialogs",
+        "restart_count": 1,
+        "last_state": {
+          "terminated": {
+            "containerID": "containerd://956e9dc4b85373867cda533c0b1ab47623ef4527ca531fc5a5249f61c15a3a9b",
+            "exitCode": 1,
+            "finishedAt": "2026-12-08T12:56:42Z",
+            "reason": "Error",
+            "startedAt": "2026-12-08T12:54:54Z"
+          }
+        }
+      }
+    ],
+    "backoffs": [
+      {
+        "time": "2026-12-08T12:55:27Z",
+        "reason": "BackOff",
+        "message": "Back-off restarting failed container alloy in pod alloy-597cf6d877-w4slc_astracode-app(91bfb9ac-7684-40e5-aa8c-8d9be1e22124)"
+      }
+    ]
+  }
+}

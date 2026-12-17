@@ -3,7 +3,9 @@ package user
 import (
 	"context"
 	"errors"
+	"go-judge-system/pkg/contenttrack"
 	"strings"
+	"time"
 
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/rbac"
@@ -34,9 +36,7 @@ func (uc *listMySubmissionsUseCase) Execute(ctx context.Context, claims auth.Cla
 	if strings.TrimSpace(claims.UserID) == "" || claims.Role == "" {
 		return dto.ListMySubmissionsResponse{}, domain.ErrSubmissionUnauthenticated
 	}
-	switch claims.Role {
-	case rbac.RoleUser, rbac.RoleContributor, rbac.RoleModerator, rbac.RoleAdmin:
-	default:
+	if !claims.Role.AtLeast(rbac.RoleUser) {
 		return dto.ListMySubmissionsResponse{}, domain.ErrSubmissionForbidden
 	}
 
@@ -81,12 +81,13 @@ func (uc *listMySubmissionsUseCase) Execute(ctx context.Context, claims auth.Cla
 
 	actorUserID := claims.UserID
 	result, err := uc.submissionRepo.List(ctx, outbound.ListSubmissionsFilter{
-		UserID:    &actorUserID,
-		Status:    statusFilter,
-		Language:  languageFilter,
-		ProblemID: req.ProblemID,
-		Limit:     limit,
-		Offset:    (page - 1) * limit,
+		UserID:         &actorUserID,
+		IncludePremium: contenttrack.TrackAccess(contenttrack.BeyondLeetcode, claims.Role, claims.PremiumUntil, time.Now()) == contenttrack.Full,
+		Status:         statusFilter,
+		Language:       languageFilter,
+		ProblemID:      req.ProblemID,
+		Limit:          limit,
+		Offset:         (page - 1) * limit,
 	})
 	if err != nil {
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
@@ -99,6 +100,9 @@ func (uc *listMySubmissionsUseCase) Execute(ctx context.Context, claims auth.Cla
 	for _, submission := range result.Items {
 		if submission == nil {
 			return dto.ListMySubmissionsResponse{}, domain.ErrInternalServer
+		}
+		if !canReadSubmission(submission.PracticeTrack, claims, time.Now()) {
+			return dto.ListMySubmissionsResponse{}, domain.ErrSubmissionNotFound
 		}
 		ids = append(ids, submission.ID)
 	}

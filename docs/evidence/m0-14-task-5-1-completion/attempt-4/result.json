@@ -1,0 +1,28 @@
+{
+  "scope": "disposable local native control-plane diagnostic; no monitoring acceptance",
+  "started": "2026-12-05T12:33:19.837387+00:00",
+  "checks": {
+    "distinct_private_node_namespaces_and_cgroup_roots": "PASS",
+    "api_and_both_nodes_ready": "PASS",
+    "ordinary_initial_rollout": "PASS",
+    "ordinary_updated_rollout_and_actual_loaded_configuration": "PASS",
+    "bounded_clean_deletion": "PASS",
+    "diagnostic_namespace_removed": "PASS"
+  },
+  "attempts": 1,
+  "initial": {
+    "generation": 1,
+    "pod_uid": "874af748-84a3-4c8f-a53d-590717b86542",
+    "seconds": 3.702178681996884
+  },
+  "updated": {
+    "generation": 2,
+    "observed_generation": 2,
+    "pod_uid": "4edc774e-69bc-41dd-8f4d-341da6e64d5f",
+    "template_sha256": "3ce8b0302fbe76ea1d700058b443d08b595aa1169e8ec90d39d37d7f8e6063bb",
+    "loaded_value": "second",
+    "seconds": 3.897992038000666
+  },
+  "status": "PASS",
+  "finished": "2026-12-05T13:38:57.871525+00:00"
+}

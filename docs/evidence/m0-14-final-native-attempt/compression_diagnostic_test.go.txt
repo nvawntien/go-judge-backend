@@ -1,0 +1,36 @@
+package diagnostic
+
+import (
+ "encoding/json"
+ "fmt"
+ "io"
+ "net/http"
+ "net/http/httptest"
+ "os"
+ "strings"
+ "testing"
+ "time"
+ "go-judge-system/pkg/metrics"
+)
+
+// Read-only local diagnosis of the frozen fixture's handler composition.
+// This does not modify or rerun the native acceptance entrypoint.
+func TestFrozenSyntheticMetricsComposition(t *testing.T) {
+ for _, count:=range []int{0,3100} {
+  registry:=metrics.New("auth-service")
+  var accepted string
+  server:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+   accepted=r.Header.Get("Accept-Encoding")
+   registry.Handler().ServeHTTP(w,r)
+   for i:=0;i<count;i++ {fmt.Fprintf(w,"astra_fixture_sample{slot=\"%d\"} 1\n",i)}
+  }))
+  client:=http.Client{Timeout:time.Second}
+  response,err:=client.Get(server.URL)
+  if err!=nil {t.Fatal(err)}
+  body,readError:=io.ReadAll(response.Body);response.Body.Close();server.Close()
+  message:="";if readError!=nil {message=readError.Error()}
+  json.NewEncoder(os.Stdout).Encode(map[string]any{"fixture_extra_samples":count,"http_status":response.StatusCode,"read_error":message,"client_automatic_decompression":response.Uncompressed,"accept_encoding":accepted,"decoded_bytes":len(body)})
+  if count==0 && readError!=nil {t.Fatal(readError)}
+  if count==3100 && (readError==nil || !strings.Contains(message,"gzip")) {t.Fatalf("expected body composition defect, got %v",readError)}
+ }
+}

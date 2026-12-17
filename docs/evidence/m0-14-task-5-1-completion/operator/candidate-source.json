@@ -1,0 +1,5 @@
+{
+  "infra/kubernetes/observability/ingress.yaml": "5bcafd14b054c493a31ba096826a60045268434ffc37e88c15b8d1a65b39740a",
+  "infra/azure/lifecycle/operator_access.py": "8cfa181c487d83f51a7bdd7b7b6dc0d524bcb2c402f421c69bfc858df248da4a",
+  "infra/azure/lifecycle/edge_lease.py": "75618a6fc6daf1ebc4b185bac6fee583cc88d507b2ee4ee7309cb67a26b11076"
+}

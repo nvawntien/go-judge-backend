@@ -1,0 +1,17 @@
+syntax = "proto3";
+package auth.v1;
+option go_package = "go-judge-system/pkg/pb/auth/v1;authv1";
+// PLANNING ONLY. NON-BREAKING new private service, never public gateway-routed.
+// Auth owner reviews/implements server; Notification identity only, verified mTLS.
+service NotificationRecipientService {
+  rpc GetEmailRecipient(GetEmailRecipientRequest) returns (GetEmailRecipientResponse);
+}
+message GetEmailRecipientRequest { string user_id = 1; } // canonical UUID
+message GetEmailRecipientResponse {
+  oneof result {
+    EligibleEmailRecipient eligible = 1;
+    RecipientIneligible ineligible = 2;
+  }
+}
+message EligibleEmailRecipient { string address = 1; } // memory only; never log/cache/store
+message RecipientIneligible {} // missing/inactive/unverified/suspended indistinguishable

@@ -1,0 +1,39 @@
+python3 tools/observability/test-contracts.py
+test_additive_producer_schema (__main__.FrozenContracts.test_additive_producer_schema) ... ok
+test_bounded_metric_and_record_contract (__main__.FrozenContracts.test_bounded_metric_and_record_contract) ... ok
+test_candidate_v2_and_v1_rollback (__main__.FrozenContracts.test_candidate_v2_and_v1_rollback) ... ok
+test_candidate_v2_tampering (__main__.FrozenContracts.test_candidate_v2_tampering) ... ok
+test_legacy_wire_sources_frozen (__main__.FrozenContracts.test_legacy_wire_sources_frozen) ... ok
+test_pins_and_plugin (__main__.FrozenContracts.test_pins_and_plugin) ... ok
+test_resources_and_storage (__main__.FrozenContracts.test_resources_and_storage) ... ok
+test_strict_v1_roundtrip_and_v2_refusal (__main__.FrozenContracts.test_strict_v1_roundtrip_and_v2_refusal) ... ok
+test_v2_envelope_binding_and_mutation (__main__.FrozenContracts.test_v2_envelope_binding_and_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.007s
+
+OK
+
+go test -v tools/observability/fixtures/*.go
+=== RUN   TestOldNewJobAndResultMatrix
+=== RUN   TestOldNewJobAndResultMatrix/job/old/old
+=== RUN   TestOldNewJobAndResultMatrix/job/old/new
+=== RUN   TestOldNewJobAndResultMatrix/job/new/old
+=== RUN   TestOldNewJobAndResultMatrix/job/new/new
+=== RUN   TestOldNewJobAndResultMatrix/result/old/old
+=== RUN   TestOldNewJobAndResultMatrix/result/old/new
+=== RUN   TestOldNewJobAndResultMatrix/result/new/old
+=== RUN   TestOldNewJobAndResultMatrix/result/new/new
+--- PASS: TestOldNewJobAndResultMatrix (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/job/old/old (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/job/old/new (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/job/new/old (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/job/new/new (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/result/old/old (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/result/old/new (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/result/new/old (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/result/new/new (0.00s)
+=== RUN   TestUnusableMetadataAndDurableFallback
+--- PASS: TestUnusableMetadataAndDurableFallback (0.00s)
+PASS
+ok  	command-line-arguments	0.003s

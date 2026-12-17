@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "alloy-update": "PASS",
+    "retirement-policy": "PASS",
+    "security": "PASS",
+    "operator": "PASS",
+    "operator-denials": "PASS",
+    "host-firewall": "PASS",
+    "admitted": "PASS",
+    "shared-listener": "PASS",
+    "browser": "PASS",
+    "collector": "PASS"
+  },
+  "scope": "one fresh private native fixture; synthetic core workloads, actual monitoring controls",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-dcbfd4c0",
+    "nodes": {
+      "app": "m014-native-dcbfd4c0-app",
+      "judge": "m014-native-dcbfd4c0-judge"
+    },
+    "ids": {
+      "app": "4680dd9988e1edea4f2bd3b79f03010c272ab4d1775d7f7207557a21afd29222",
+      "judge": "45148f2765792cfc9bfdef7bc6945ae9a99c64422545b2baaf5bccfe32e68e92"
+    },
+    "host_pids": {
+      "app": 86179,
+      "judge": 86896
+    },
+    "work": "/var/tmp/m014-native-f0cnzq_l"
+  },
+  "status": "BLOCKED",
+  "error": "AssertionError: Unproven monotonic clock domain"
+}

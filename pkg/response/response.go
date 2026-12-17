@@ -10,6 +10,7 @@ type APIResponse struct {
 }
 
 func Success(c *gin.Context, code int, data any) {
+	Metadata(c).AppCode = code
 	c.JSON(GetHTTPStatus(code), APIResponse{
 		Status: "success",
 		Code:   code,
@@ -18,6 +19,7 @@ func Success(c *gin.Context, code int, data any) {
 }
 
 func SuccessWithMessage(c *gin.Context, code int, msg string, data any) {
+	Metadata(c).AppCode = code
 	c.JSON(GetHTTPStatus(code), APIResponse{
 		Status: "success",
 		Code:   code,
@@ -27,6 +29,7 @@ func SuccessWithMessage(c *gin.Context, code int, msg string, data any) {
 }
 
 func Error(c *gin.Context, code int, msg string) {
+	Metadata(c).AppCode = code
 	c.AbortWithStatusJSON(GetHTTPStatus(code), APIResponse{
 		Status: "error",
 		Code:   code,

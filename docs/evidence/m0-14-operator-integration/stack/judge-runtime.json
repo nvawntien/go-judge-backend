@@ -1,0 +1,47 @@
+{
+  "namespaces": {
+    "cgroup": "cgroup:[4026533330]",
+    "pid": "pid:[4026533329]",
+    "mnt": "mnt:[4026533326]",
+    "net": "net:[4026533331]",
+    "ipc": "ipc:[4026533328]",
+    "uts": "uts:[4026533327]"
+  },
+  "membership": "0::/init\n",
+  "cgroup_root_inode": 92779,
+  "cgroup_files": {
+    "cgroup.controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem\n",
+    "cgroup.subtree_control": "cpuset cpu io memory hugetlb pids rdma misc dmem\n",
+    "cgroup.type": "domain\n",
+    "cgroup.procs": ""
+  },
+  "cgroup_mount": {
+    "exit_code": 0,
+    "stdout": "{\n   \"filesystems\": [\n      {\n         \"target\": \"/sys/fs/cgroup\",\n         \"source\": \"cgroup\",\n         \"fstype\": \"cgroup2\",\n         \"fsroot\": \"/\",\n         \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n      }\n   ]\n}\n",
+    "stderr": ""
+  },
+  "k3s": {
+    "exit_code": 0,
+    "stdout": "k3s version v1.35.10+k3s1 (6d11235c)\ngo version go1.26.10\n",
+    "stderr": ""
+  },
+  "runc": {
+    "exit_code": 0,
+    "stdout": "runc version 1.4.2\ncommit: v1.4.2-0-gc241c0b\nspec: 1.3.0\ngo: go1.26.10\nlibseccomp: 2.6.1\n",
+    "stderr": ""
+  },
+  "containerd": {
+    "exit_code": 0,
+    "stdout": "containerd github.com/k3s-io/containerd/v2 v2.2.10-k3s1 \n",
+    "stderr": ""
+  },
+  "docker": {
+    "id": "8872368e3804d4dec2dd5594b2f245d3109f35f1c26a8fd21b3b6b2d20b5eeb6",
+    "host_pid": 1739072,
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "cgroupns": "private"
+  },
+  "host_cgroup_membership": "0::/system.slice/docker-8872368e3804d4dec2dd5594b2f245d3109f35f1c26a8fd21b3b6b2d20b5eeb6.scope/init\n",
+  "host_cgroup_root": "/sys/fs/cgroup/system.slice/docker-8872368e3804d4dec2dd5594b2f245d3109f35f1c26a8fd21b3b6b2d20b5eeb6.scope",
+  "host_cgroup_root_inode": 92779
+}

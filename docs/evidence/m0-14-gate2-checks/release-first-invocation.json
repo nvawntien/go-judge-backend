@@ -1,0 +1,19 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/release",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "started_utc": "2026-12-08T14:18:21.798555+00:00",
+  "finished_utc": "2026-12-08T14:18:21.929737+00:00",
+  "exit_status": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/usr/lib/python3.14/unittest/__main__.py\", line 18, in <module>\n    main(module=None)\n    ~~~~^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/main.py\", line 103, in __init__\n    self.parseArgs(argv)\n    ~~~~~~~~~~~~~~^^^^^^\n  File \"/usr/lib/python3.14/unittest/main.py\", line 119, in parseArgs\n    self._do_discovery(argv[2:])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/main.py\", line 242, in _do_discovery\n    self.createTests(from_discovery=True, Loader=Loader)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/main.py\", line 149, in createTests\n    self.test = loader.discover(self.start, self.pattern, self.top)\n                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/loader.py\", line 344, in discover\n    tests = list(self._find_tests(start_dir, pattern))\n  File \"/usr/lib/python3.14/unittest/loader.py\", line 402, in _find_tests\n    tests, should_recurse = self._find_test_path(\n                            ~~~~~~~~~~~~~~~~~~~~^\n        full_path, pattern, False)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/loader.py\", line 455, in _find_test_path\n    raise ImportError(\n        msg % (mod_name, module_dir, expected_dir))\nImportError: 'test_observability' module incorrectly imported from '/home/vantien/Projects/go/go-judge-system/infra/azure/lifecycle'. Expected '/home/vantien/Projects/go/go-judge-system/scripts/release'. Is this module globally installed?\n"
+}

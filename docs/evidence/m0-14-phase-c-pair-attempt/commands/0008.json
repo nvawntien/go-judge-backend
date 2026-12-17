@@ -1,0 +1,30 @@
+{
+  "index": 8,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "inspect",
+    "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "inspect",
+    "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-07T13:25:08.494144+00:00",
+  "started_monotonic": 2701.481667669,
+  "phase": "pre-execution-prerequisites",
+  "enclosing_deadline_monotonic": 2716.276865618,
+  "exit_status": 0,
+  "stdout": "[\n    {\n        \"Id\": \"sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06\",\n        \"RepoTags\": [\n            \"prom/prometheus:v3.16.0\"\n        ],\n        \"RepoDigests\": [\n            \"prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-11-05T15:43:10.325824601Z\",\n        \"Author\": \"The Prometheus Authors <prometheus-developers@googlegroups.com>\",\n        \"Config\": {\n            \"User\": \"nobody\",\n            \"ExposedPorts\": {\n                \"9090/tcp\": {}\n            },\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Entrypoint\": [\n                \"/bin/prometheus\"\n            ],\n            \"Cmd\": [\n                \"--config.file=/etc/prometheus/prometheus.yml\",\n                \"--storage.tsdb.path=/prometheus\"\n            ],\n            \"Volumes\": {\n                \"/prometheus\": {}\n            },\n            \"WorkingDir\": \"/prometheus\",\n            \"Labels\": {\n                \"io.prometheus.image.variant\": \"busybox\",\n                \"maintainer\": \"The Prometheus Authors <prometheus-developers@googlegroups.com>\",\n                \"org.opencontainers.image.authors\": \"The Prometheus Authors\",\n                \"org.opencontainers.image.description\": \"The Prometheus monitoring system and time series database\",\n                \"org.opencontainers.image.documentation\": \"https://prometheus.io/docs\",\n                \"org.opencontainers.image.licenses\": \"Apache License 2.0\",\n                \"org.opencontainers.image.source\": \"https://github.com/prometheus/prometheus\",\n                \"org.opencontainers.image.title\": \"Prometheus\",\n                \"org.opencontainers.image.url\": \"https://github.com/prometheus/prometheus\",\n                \"org.opencontainers.image.vendor\": \"Prometheus\"\n            },\n            \"ArgsEscaped\": true\n        },\n        \"Architecture\": \"amd64\",\n        \"Os\": \"linux\",\n        \"Size\": 116090172,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:aa34e3131bf0650960e1ec314a32f7295b019a881db18dda84d319e96c3d68df\",\n                \"sha256:58edf90fd8b3580d1bdfb1819eb4baef9e6479a78a9fdf23bf53d634f8d0d866\",\n                \"sha256:48804710e3403fd374593543467d1a1563381ac448049111c3c36392530a9126\",\n                \"sha256:f4f1ddcda2500e563adb5346175a4dc1fca5bee979d101e5289361b720615137\",\n                \"sha256:9132bf4d95337ae7e3c31b57e3eed4108aac1ece21b7c3b26ce0b0fe1a70ae58\",\n                \"sha256:9e825231a4e5bfdee599a1a68a3369467897b36b38d1d67070e72a8c4fb80aec\",\n                \"sha256:487790aedeae30cca6edc1f6382741cbd732645dc93a995426044f8200c09166\",\n                \"sha256:9030730bba4670614a18c96b596581b7476ee8f3d41ab46154dbccdfa06215b6\",\n                \"sha256:48d396b611a4c4fa4567db9e662bc30f72e49b49805d9e5557c17ae13dff6e2c\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-12-04T03:10:13.373060361Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06\",\n            \"size\": 4648\n        },\n        \"Identity\": {\n            \"Pull\": [\n                {\n                    \"Repository\": \"docker.io/prom/prometheus\"\n                }\n            ]\n        }\n    }\n]\n",
+  "stderr": "",
+  "finished_utc": "2026-12-07T13:25:08.540295+00:00",
+  "finished_monotonic": 2701.527839717,
+  "timely": true
+}

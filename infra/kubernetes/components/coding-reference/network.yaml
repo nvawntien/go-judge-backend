@@ -1,0 +1,45 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: reference-egress
+  namespace: astracode-judge
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: judge-worker
+  policyTypes:
+  - Egress
+  egress:
+  - ports:
+    - port: 9100
+      protocol: TCP
+    to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: astracode-app
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: problem-service
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: reference-ingress
+  namespace: astracode-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: problem-service
+  policyTypes:
+  - Ingress
+  ingress:
+  - ports:
+    - port: 9100
+      protocol: TCP
+    from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: astracode-judge
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: judge-worker

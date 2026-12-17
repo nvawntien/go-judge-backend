@@ -1,0 +1,14 @@
+{
+  "verified_utc": "2026-12-06T13:02:21.861124+00:00",
+  "owner_process_absent": true,
+  "owned_containers": [],
+  "owned_network_absent": true,
+  "owned_volumes": [],
+  "published_ports_created": false,
+  "previous_tag_restored": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+  "independent_lock_reacquired_and_released": true,
+  "source_head": "51a53b8af2f743f02a07e081c47284faef8dd723",
+  "source_worktree_clean": true,
+  "executed_wrapper_hash_verified": true,
+  "additional_runtime_execution": false
+}

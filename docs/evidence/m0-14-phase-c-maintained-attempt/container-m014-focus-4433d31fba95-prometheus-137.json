@@ -1,0 +1,103 @@
+{
+  "id": "d54b2b0121be0299772dd9eb39d7b10c77bb21d8f85a6300606436ee1e353e9e",
+  "name": "/m014-focus-4433d31fba95-prometheus",
+  "image": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+  "created": "2026-12-06T14:50:06.768629549Z",
+  "state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-06T14:50:07.356674563Z",
+    "FinishedAt": "2026-12-06T14:50:09.585183272Z"
+  },
+  "restart_count": 0,
+  "labels": {
+    "astracode.fixture.owner": "4433d31fba95",
+    "astracode.fixture.scope": "m014-phase-c",
+    "io.prometheus.image.variant": "busybox",
+    "maintainer": "The Prometheus Authors <prometheus-developers@googlegroups.com>",
+    "org.opencontainers.image.authors": "The Prometheus Authors",
+    "org.opencontainers.image.description": "The Prometheus monitoring system and time series database",
+    "org.opencontainers.image.documentation": "https://prometheus.io/docs",
+    "org.opencontainers.image.licenses": "Apache License 2.0",
+    "org.opencontainers.image.source": "https://github.com/prometheus/prometheus",
+    "org.opencontainers.image.title": "Prometheus",
+    "org.opencontainers.image.url": "https://github.com/prometheus/prometheus",
+    "org.opencontainers.image.vendor": "Prometheus"
+  },
+  "entrypoint": [
+    "/bin/prometheus"
+  ],
+  "cmd": [
+    "--config.file=/etc/prometheus/prometheus.yml",
+    "--storage.tsdb.path=/prometheus",
+    "--storage.tsdb.retention.time=3d",
+    "--storage.tsdb.retention.size=1073741824B",
+    "--web.listen-address=0.0.0.0:9090"
+  ],
+  "user": "65534:65534",
+  "limits": {
+    "Memory": 536870912,
+    "NanoCpus": 500000000,
+    "PidsLimit": 128,
+    "ReadonlyRootfs": true,
+    "CapDrop": [
+      "ALL"
+    ],
+    "NetworkMode": "m014-focus-4433d31fba95",
+    "PortBindings": {},
+    "Tmpfs": {
+      "/prometheus": "rw,nosuid,nodev,noexec,size=1073741824,uid=65534,gid=65534",
+      "/tmp": "rw,nosuid,nodev,noexec,size=33554432,uid=65534,gid=65534"
+    },
+    "LogConfig": {
+      "Type": "json-file",
+      "Config": {
+        "max-file": "2",
+        "max-size": "5m"
+      }
+    },
+    "SecurityOpt": [
+      "no-new-privileges:true"
+    ]
+  },
+  "mounts": [
+    {
+      "Type": "bind",
+      "Source": "/home/vantien/Projects/go/go-judge-system/docs/evidence/m0-14-phase-b/phase-c-prometheus.yml",
+      "Destination": "/etc/prometheus/prometheus.yml",
+      "Mode": "",
+      "RW": false,
+      "Propagation": "rprivate"
+    }
+  ],
+  "networks": {
+    "m014-focus-4433d31fba95": {
+      "IPAMConfig": null,
+      "Links": null,
+      "Aliases": null,
+      "DriverOpts": null,
+      "GwPriority": 0,
+      "NetworkID": "d1c0c7cb0c56fc56c57ed7f11c6fcc993ef50327417d11b7b10a0ca58d18beef",
+      "EndpointID": "",
+      "Gateway": "",
+      "IPAddress": "",
+      "MacAddress": "",
+      "IPPrefixLen": 0,
+      "IPv6Gateway": "",
+      "GlobalIPv6Address": "",
+      "GlobalIPv6PrefixLen": 0,
+      "DNSNames": [
+        "m014-focus-4433d31fba95-prometheus",
+        "d54b2b0121be"
+      ]
+    }
+  },
+  "published_ports": {}
+}

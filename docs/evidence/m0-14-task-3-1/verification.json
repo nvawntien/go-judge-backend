@@ -1,0 +1,106 @@
+{
+  "toolchain": "Go 1.25.8",
+  "wire_generator": "isolated Wire v0.7.0, x/tools v0.38.0 built with Go 1.25.8; no module dependency change",
+  "checks": [
+    {
+      "check": "wire",
+      "result": "PASS",
+      "tail": [
+        "ok  \tgo-judge-system/pkg/judge\t1.020s"
+      ]
+    },
+    {
+      "check": "shared-race",
+      "result": "PASS",
+      "tail": [
+        "ok  \tgo-judge-system/pkg/logger\t1.068s",
+        "ok  \tgo-judge-system/pkg/judge\t(cached)",
+        "ok  \tgo-judge-system/pkg/grpc\t1.257s",
+        "ok  \tgo-judge-system/pkg/requestctx\t(cached)"
+      ]
+    },
+    {
+      "check": "worker-race",
+      "result": "PASS",
+      "tail": [
+        "ok  \tgo-judge-system/workers/judge/internal/adapter/inbound/kafka\t2.580s",
+        "ok  \tgo-judge-system/workers/judge/internal/application/usecase/judge\t(cached)"
+      ]
+    },
+    {
+      "check": "submission-race",
+      "result": "PASS",
+      "tail": [
+        "ok  \tgo-judge-system/services/submission/internal/application/usecase/result\t(cached)",
+        "ok  \tgo-judge-system/services/submission/internal/application/usecase/user\t(cached)",
+        "ok  \tgo-judge-system/services/submission/internal/container\t2.753s",
+        "?   \tgo-judge-system/services/submission/internal/domain\t[no test files]",
+        "?   \tgo-judge-system/services/submission/internal/domain/entity\t[no test files]"
+      ]
+    },
+    {
+      "check": "events",
+      "result": "PASS",
+      "tail": [
+        "ok  \tgo-judge-system/services/submission/internal/adapter/inbound/kafka\t1.015s",
+        "ok  \tgo-judge-system/services/submission/internal/application/usecase/admin\t(cached)",
+        "ok  \tgo-judge-system/services/submission/internal/application/usecase/result\t(cached)",
+        "ok  \tgo-judge-system/services/submission/internal/application/usecase/user\t(cached)",
+        "ok  \tgo-judge-system/services/submission/internal/adapter/outbound/outbox\t(cached)"
+      ]
+    },
+    {
+      "check": "severity",
+      "result": "PASS",
+      "tail": [
+        "ok  \tgo-judge-system/workers/judge/internal/application/usecase/judge\t1.026s"
+      ]
+    },
+    {
+      "check": "result-publisher",
+      "result": "PASS",
+      "tail": [
+        "ok  \tgo-judge-system/workers/judge/internal/adapter/outbound/judge\t1.027s"
+      ]
+    },
+    {
+      "check": "postgres",
+      "result": "PASS",
+      "tail": [
+        "=== RUN   TestGetCurrentDetailPostgresSnapshots",
+        "--- PASS: TestGetCurrentDetailPostgresSnapshots (0.08s)",
+        "PASS",
+        "ok  \tgo-judge-system/services/submission/internal/adapter/outbound/persistence/postgres\t0.107s",
+        "PostgreSQL fixture evidence written to /tmp/astracode-postgres.Tf15EJi9."
+      ]
+    },
+    {
+      "check": "full",
+      "result": "PASS",
+      "tail": [
+        "  \u2139 [INFO] requirements[21]: Requirement text is very long (>500 characters). Consider breaking it down.",
+        "\u2713 spec/user-profile",
+        "Totals: 12 passed, 0 failed (12 items)",
+        "",
+        "==> All checks passed"
+      ]
+    },
+    {
+      "check": "contracts",
+      "result": "PASS",
+      "tail": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 9 tests in 0.007s",
+        "",
+        "OK"
+      ]
+    }
+  ],
+  "limitations": [
+    "synthetic Problem/Executor peers",
+    "no live S2",
+    "central query joins belong to later integration",
+    "no resource-capacity claim"
+  ]
+}

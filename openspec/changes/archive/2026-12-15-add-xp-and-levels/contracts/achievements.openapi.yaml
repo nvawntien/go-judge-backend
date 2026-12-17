@@ -1,0 +1,49 @@
+openapi: 3.1.0
+info:
+  title: Learning achievements
+  version: 1.0.0
+x-contract-change: NON-BREAKING
+paths:
+  /api/v1/me/learning/achievements:
+    get:
+      operationId: readMyAchievements
+      description: Read only the verified actor's aggregate. Learning requires trusted gateway transport and verified claims including revocation checks.
+      security:
+        - gatewayTLS: []
+          accessCookie: []
+        - gatewayTLS: []
+          bearer: []
+      responses:
+        '200':
+          description: First-success XP and streaks in distinct UTC days
+          headers:
+            Cache-Control:
+              schema: {type: string, const: 'private, no-store'}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, data]
+                properties:
+                  status: {type: string}
+                  code: {type: integer}
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [xp, level, current_streak, longest_streak]
+                    properties:
+                      xp: {type: integer, minimum: 0}
+                      level: {type: integer, minimum: 1}
+                      current_streak: {type: integer, minimum: 0}
+                      longest_streak: {type: integer, minimum: 0}
+        '401':
+          description: Authentication required
+        '403':
+          description: Access denied
+        '503':
+          description: Owner temporarily unavailable
+components:
+  securitySchemes:
+    gatewayTLS: {type: mutualTLS}
+    accessCookie: {type: apiKey, in: cookie, name: access_token}
+    bearer: {type: http, scheme: bearer}

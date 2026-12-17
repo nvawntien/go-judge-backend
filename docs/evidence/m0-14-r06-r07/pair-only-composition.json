@@ -1,0 +1,2279 @@
+{
+  "scope": "DETERMINISTIC OFFLINE PROCESS/HTTP/CLOCK DOUBLES; NOT RUNTIME ACCEPTANCE",
+  "result": {
+    "status": "PASS",
+    "owner": "aaaaaaaaaaaa",
+    "executed_source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "owner_pid": 1597060,
+    "directory": "/tmp/tmpc7jk_x1c/output",
+    "modes": {},
+    "sample_limit": {
+      "pair_initial": {
+        "observed_utc": "2027-01-15T08:00:00.230000+00:00",
+        "monotonic": 0.23000000000000007,
+        "container": {
+          "id": "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+          "name": "/m014-focus-aaaaaaaaaaaa-source",
+          "image": "sha256:fd89bd720feee4381e6e36aadf8b9f84b969469459c214d8ab5693bda9803997",
+          "created": "2027-01-15T08:00:00.120000+00:00",
+          "state": {
+            "Running": true,
+            "Status": "running",
+            "ExitCode": 0,
+            "OOMKilled": false
+          },
+          "restart_count": 0,
+          "labels": {
+            "astracode.fixture.owner": "aaaaaaaaaaaa",
+            "astracode.fixture.scope": "m014-phase-c"
+          },
+          "entrypoint": [
+            "/fixture"
+          ],
+          "cmd": [
+            "auth-service"
+          ],
+          "user": "65532:65532",
+          "limits": {
+            "Memory": 134217728,
+            "NanoCpus": 100000000,
+            "PidsLimit": null,
+            "ReadonlyRootfs": true,
+            "CapDrop": [
+              "ALL"
+            ],
+            "NetworkMode": "m014-focus-aaaaaaaaaaaa",
+            "PortBindings": {},
+            "Tmpfs": {},
+            "LogConfig": null,
+            "SecurityOpt": null
+          },
+          "mounts": [],
+          "networks": {
+            "m014-focus-aaaaaaaaaaaa": {
+              "IPAddress": "172.30.0.2"
+            }
+          },
+          "published_ports": {}
+        },
+        "probe": {
+          "status": "PASS",
+          "mode": "auth-service",
+          "metrics_service": "auth-service",
+          "health_status": 200,
+          "metrics_status": 200,
+          "endpoints": [
+            {
+              "endpoint": "health",
+              "http_status": 200
+            },
+            {
+              "endpoint": "metrics",
+              "http_status": 200,
+              "fixture_sample_count": 0,
+              "unique_slots": 0,
+              "valid_exposition": true,
+              "required_families": true,
+              "identity_verified": true
+            }
+          ]
+        }
+      },
+      "baseline_observations": [
+        {
+          "observed_utc": "2027-01-15T08:00:00.240000+00:00",
+          "monotonic": 0.24000000000000007,
+          "state": "WAITING_FOR_TARGET",
+          "target": null
+        },
+        {
+          "observed_utc": "2027-01-15T08:00:00.500000+00:00",
+          "monotonic": 0.5000000000000001,
+          "state": "WAITING_FOR_TARGET",
+          "target": null
+        },
+        {
+          "observed_utc": "2027-01-15T08:00:00.760000+00:00",
+          "monotonic": 0.7600000000000001,
+          "state": "WAITING_FOR_FIRST_SCRAPE",
+          "target": {
+            "labels": {
+              "job": "applications",
+              "service": "auth-service",
+              "instance": "auth-service.astracode-app.svc:9400"
+            },
+            "scrapePool": "applications",
+            "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+            "health": "unknown",
+            "lastError": "",
+            "lastScrape": "0001-01-01T00:00:00Z",
+            "lastScrapeDuration": 0
+          }
+        },
+        {
+          "observed_utc": "2027-01-15T08:00:01.050000+00:00",
+          "monotonic": 1.0500000000000003,
+          "state": "WAITING_FOR_QUERY_VISIBILITY",
+          "target": {
+            "labels": {
+              "job": "applications",
+              "service": "auth-service",
+              "instance": "auth-service.astracode-app.svc:9400"
+            },
+            "scrapePool": "applications",
+            "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+            "health": "up",
+            "lastError": "",
+            "lastScrape": "2027-01-15T08:00:01.020000+00:00"
+          }
+        },
+        {
+          "observed_utc": "2027-01-15T08:00:01.340000+00:00",
+          "monotonic": 1.3400000000000003,
+          "state": "WAITING_FOR_QUERY_VISIBILITY",
+          "target": {
+            "labels": {
+              "job": "applications",
+              "service": "auth-service",
+              "instance": "auth-service.astracode-app.svc:9400"
+            },
+            "scrapePool": "applications",
+            "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+            "health": "up",
+            "lastError": "",
+            "lastScrape": "2027-01-15T08:00:01.310000+00:00"
+          }
+        },
+        {
+          "observed_utc": "2027-01-15T08:00:01.660000+00:00",
+          "monotonic": 1.6600000000000004,
+          "state": "ACCEPTED",
+          "target": {
+            "labels": {
+              "job": "applications",
+              "service": "auth-service",
+              "instance": "auth-service.astracode-app.svc:9400"
+            },
+            "scrapePool": "applications",
+            "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+            "health": "up",
+            "lastError": "",
+            "lastScrape": "2027-01-15T08:00:01.600000+00:00"
+          },
+          "query": {
+            "up": {
+              "metric": {
+                "job": "applications",
+                "service": "auth-service",
+                "instance": "auth-service.astracode-app.svc:9400",
+                "__name__": "up"
+              },
+              "value": [
+                1800000001.6,
+                "1"
+              ]
+            },
+            "sample_timestamp": {
+              "metric": {
+                "job": "applications",
+                "service": "auth-service",
+                "instance": "auth-service.astracode-app.svc:9400"
+              },
+              "value": [
+                1800000001.6,
+                "1800000001.6"
+              ]
+            },
+            "synthetic_samples": [],
+            "evaluation_time": 1800000001.6
+          },
+          "source_identity": {
+            "source_container_id": "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+            "prometheus_container_id": "11507dd3c7db94d11c2565b125de40e60b30a3b0e71879ca8b59ca7198a943fd",
+            "zero_sample_probe": {
+              "status": "PASS",
+              "mode": "auth-service",
+              "metrics_service": "auth-service",
+              "health_status": 200,
+              "metrics_status": 200,
+              "endpoints": [
+                {
+                  "endpoint": "health",
+                  "http_status": 200
+                },
+                {
+                  "endpoint": "metrics",
+                  "http_status": 200,
+                  "fixture_sample_count": 0,
+                  "unique_slots": 0,
+                  "valid_exposition": true,
+                  "required_families": true,
+                  "identity_verified": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "baseline_source": {
+        "observed_utc": "2027-01-15T08:00:01.650000+00:00",
+        "monotonic": 1.6500000000000004,
+        "container": {
+          "id": "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+          "name": "/m014-focus-aaaaaaaaaaaa-source",
+          "image": "sha256:fd89bd720feee4381e6e36aadf8b9f84b969469459c214d8ab5693bda9803997",
+          "created": "2027-01-15T08:00:00.120000+00:00",
+          "state": {
+            "Running": true,
+            "Status": "running",
+            "ExitCode": 0,
+            "OOMKilled": false
+          },
+          "restart_count": 0,
+          "labels": {
+            "astracode.fixture.owner": "aaaaaaaaaaaa",
+            "astracode.fixture.scope": "m014-phase-c"
+          },
+          "entrypoint": [
+            "/fixture"
+          ],
+          "cmd": [
+            "auth-service"
+          ],
+          "user": "65532:65532",
+          "limits": {
+            "Memory": 134217728,
+            "NanoCpus": 100000000,
+            "PidsLimit": null,
+            "ReadonlyRootfs": true,
+            "CapDrop": [
+              "ALL"
+            ],
+            "NetworkMode": "m014-focus-aaaaaaaaaaaa",
+            "PortBindings": {},
+            "Tmpfs": {},
+            "LogConfig": null,
+            "SecurityOpt": null
+          },
+          "mounts": [],
+          "networks": {
+            "m014-focus-aaaaaaaaaaaa": {
+              "IPAddress": "172.30.0.2"
+            }
+          },
+          "published_ports": {}
+        },
+        "probe": {
+          "status": "PASS",
+          "mode": "auth-service",
+          "metrics_service": "auth-service",
+          "health_status": 200,
+          "metrics_status": 200,
+          "endpoints": [
+            {
+              "endpoint": "health",
+              "http_status": 200
+            },
+            {
+              "endpoint": "metrics",
+              "http_status": 200,
+              "fixture_sample_count": 0,
+              "unique_slots": 0,
+              "valid_exposition": true,
+              "required_families": true,
+              "identity_verified": true
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "target": {
+          "labels": {
+            "job": "applications",
+            "service": "auth-service",
+            "instance": "auth-service.astracode-app.svc:9400"
+          },
+          "scrapePool": "applications",
+          "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2027-01-15T08:00:01.600000+00:00"
+        },
+        "query": {
+          "up": {
+            "metric": {
+              "job": "applications",
+              "service": "auth-service",
+              "instance": "auth-service.astracode-app.svc:9400",
+              "__name__": "up"
+            },
+            "value": [
+              1800000001.6,
+              "1"
+            ]
+          },
+          "sample_timestamp": {
+            "metric": {
+              "job": "applications",
+              "service": "auth-service",
+              "instance": "auth-service.astracode-app.svc:9400"
+            },
+            "value": [
+              1800000001.6,
+              "1800000001.6"
+            ]
+          },
+          "synthetic_samples": [],
+          "evaluation_time": 1800000001.6
+        }
+      },
+      "oversized_control": {
+        "readback": {
+          "samples": 3100,
+          "burst": 1,
+          "service": "auth-service",
+          "failed_observations": false
+        },
+        "completed_wall": 1800000001.67,
+        "completed_monotonic": 1.6700000000000004,
+        "utc": "2027-01-15T08:00:01.670000+00:00"
+      },
+      "valid_oversized_exposition": {
+        "observed_utc": "2027-01-15T08:00:01.690000+00:00",
+        "monotonic": 1.6900000000000004,
+        "container": {
+          "id": "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+          "name": "/m014-focus-aaaaaaaaaaaa-source",
+          "image": "sha256:fd89bd720feee4381e6e36aadf8b9f84b969469459c214d8ab5693bda9803997",
+          "created": "2027-01-15T08:00:00.120000+00:00",
+          "state": {
+            "Running": true,
+            "Status": "running",
+            "ExitCode": 0,
+            "OOMKilled": false
+          },
+          "restart_count": 0,
+          "labels": {
+            "astracode.fixture.owner": "aaaaaaaaaaaa",
+            "astracode.fixture.scope": "m014-phase-c"
+          },
+          "entrypoint": [
+            "/fixture"
+          ],
+          "cmd": [
+            "auth-service"
+          ],
+          "user": "65532:65532",
+          "limits": {
+            "Memory": 134217728,
+            "NanoCpus": 100000000,
+            "PidsLimit": null,
+            "ReadonlyRootfs": true,
+            "CapDrop": [
+              "ALL"
+            ],
+            "NetworkMode": "m014-focus-aaaaaaaaaaaa",
+            "PortBindings": {},
+            "Tmpfs": {},
+            "LogConfig": null,
+            "SecurityOpt": null
+          },
+          "mounts": [],
+          "networks": {
+            "m014-focus-aaaaaaaaaaaa": {
+              "IPAddress": "172.30.0.2"
+            }
+          },
+          "published_ports": {}
+        },
+        "probe": {
+          "status": "PASS",
+          "mode": "auth-service",
+          "metrics_service": "auth-service",
+          "health_status": 200,
+          "metrics_status": 200,
+          "endpoints": [
+            {
+              "endpoint": "health",
+              "http_status": 200
+            },
+            {
+              "endpoint": "metrics",
+              "http_status": 200,
+              "fixture_sample_count": 3100,
+              "unique_slots": 3100,
+              "valid_exposition": true,
+              "required_families": true,
+              "identity_verified": true
+            }
+          ]
+        }
+      },
+      "last_rejection_observation": {
+        "labels": {
+          "job": "applications",
+          "service": "auth-service",
+          "instance": "auth-service.astracode-app.svc:9400"
+        },
+        "scrapePool": "applications",
+        "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+        "health": "down",
+        "lastError": "sample limit exceeded",
+        "lastScrape": "2027-01-15T08:00:01.700000+00:00"
+      },
+      "rejection": {
+        "target": {
+          "labels": {
+            "job": "applications",
+            "service": "auth-service",
+            "instance": "auth-service.astracode-app.svc:9400"
+          },
+          "scrapePool": "applications",
+          "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+          "health": "down",
+          "lastError": "sample limit exceeded",
+          "lastScrape": "2027-01-15T08:00:01.700000+00:00"
+        },
+        "query": {
+          "up": {
+            "metric": {
+              "job": "applications",
+              "service": "auth-service",
+              "instance": "auth-service.astracode-app.svc:9400",
+              "__name__": "up"
+            },
+            "value": [
+              1800000001.7,
+              "0"
+            ]
+          },
+          "sample_timestamp": {
+            "metric": {
+              "job": "applications",
+              "service": "auth-service",
+              "instance": "auth-service.astracode-app.svc:9400"
+            },
+            "value": [
+              1800000001.7,
+              "1800000001.7"
+            ]
+          },
+          "synthetic_samples": [],
+          "evaluation_time": 1800000001.7
+        }
+      },
+      "reset_control": {
+        "readback": {
+          "samples": 0,
+          "burst": 1,
+          "service": "auth-service",
+          "failed_observations": false
+        },
+        "completed_wall": 1800000001.74,
+        "completed_monotonic": 1.7400000000000004,
+        "utc": "2027-01-15T08:00:01.740000+00:00"
+      },
+      "valid_reset_exposition": {
+        "observed_utc": "2027-01-15T08:00:01.760000+00:00",
+        "monotonic": 1.7600000000000005,
+        "container": {
+          "id": "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+          "name": "/m014-focus-aaaaaaaaaaaa-source",
+          "image": "sha256:fd89bd720feee4381e6e36aadf8b9f84b969469459c214d8ab5693bda9803997",
+          "created": "2027-01-15T08:00:00.120000+00:00",
+          "state": {
+            "Running": true,
+            "Status": "running",
+            "ExitCode": 0,
+            "OOMKilled": false
+          },
+          "restart_count": 0,
+          "labels": {
+            "astracode.fixture.owner": "aaaaaaaaaaaa",
+            "astracode.fixture.scope": "m014-phase-c"
+          },
+          "entrypoint": [
+            "/fixture"
+          ],
+          "cmd": [
+            "auth-service"
+          ],
+          "user": "65532:65532",
+          "limits": {
+            "Memory": 134217728,
+            "NanoCpus": 100000000,
+            "PidsLimit": null,
+            "ReadonlyRootfs": true,
+            "CapDrop": [
+              "ALL"
+            ],
+            "NetworkMode": "m014-focus-aaaaaaaaaaaa",
+            "PortBindings": {},
+            "Tmpfs": {},
+            "LogConfig": null,
+            "SecurityOpt": null
+          },
+          "mounts": [],
+          "networks": {
+            "m014-focus-aaaaaaaaaaaa": {
+              "IPAddress": "172.30.0.2"
+            }
+          },
+          "published_ports": {}
+        },
+        "probe": {
+          "status": "PASS",
+          "mode": "auth-service",
+          "metrics_service": "auth-service",
+          "health_status": 200,
+          "metrics_status": 200,
+          "endpoints": [
+            {
+              "endpoint": "health",
+              "http_status": 200
+            },
+            {
+              "endpoint": "metrics",
+              "http_status": 200,
+              "fixture_sample_count": 0,
+              "unique_slots": 0,
+              "valid_exposition": true,
+              "required_families": true,
+              "identity_verified": true
+            }
+          ]
+        }
+      },
+      "last_recovery_observation": {
+        "labels": {
+          "job": "applications",
+          "service": "auth-service",
+          "instance": "auth-service.astracode-app.svc:9400"
+        },
+        "scrapePool": "applications",
+        "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+        "health": "up",
+        "lastError": "",
+        "lastScrape": "2027-01-15T08:00:01.770000+00:00"
+      },
+      "recovery": {
+        "target": {
+          "labels": {
+            "job": "applications",
+            "service": "auth-service",
+            "instance": "auth-service.astracode-app.svc:9400"
+          },
+          "scrapePool": "applications",
+          "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+          "health": "up",
+          "lastError": "",
+          "lastScrape": "2027-01-15T08:00:01.770000+00:00"
+        },
+        "query": {
+          "up": {
+            "metric": {
+              "job": "applications",
+              "service": "auth-service",
+              "instance": "auth-service.astracode-app.svc:9400",
+              "__name__": "up"
+            },
+            "value": [
+              1800000001.77,
+              "1"
+            ]
+          },
+          "sample_timestamp": {
+            "metric": {
+              "job": "applications",
+              "service": "auth-service",
+              "instance": "auth-service.astracode-app.svc:9400"
+            },
+            "value": [
+              1800000001.77,
+              "1800000001.77"
+            ]
+          },
+          "synthetic_samples": [],
+          "evaluation_time": 1800000001.77
+        }
+      },
+      "recovered_source": {
+        "observed_utc": "2027-01-15T08:00:01.820000+00:00",
+        "monotonic": 1.8200000000000005,
+        "container": {
+          "id": "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+          "name": "/m014-focus-aaaaaaaaaaaa-source",
+          "image": "sha256:fd89bd720feee4381e6e36aadf8b9f84b969469459c214d8ab5693bda9803997",
+          "created": "2027-01-15T08:00:00.120000+00:00",
+          "state": {
+            "Running": true,
+            "Status": "running",
+            "ExitCode": 0,
+            "OOMKilled": false
+          },
+          "restart_count": 0,
+          "labels": {
+            "astracode.fixture.owner": "aaaaaaaaaaaa",
+            "astracode.fixture.scope": "m014-phase-c"
+          },
+          "entrypoint": [
+            "/fixture"
+          ],
+          "cmd": [
+            "auth-service"
+          ],
+          "user": "65532:65532",
+          "limits": {
+            "Memory": 134217728,
+            "NanoCpus": 100000000,
+            "PidsLimit": null,
+            "ReadonlyRootfs": true,
+            "CapDrop": [
+              "ALL"
+            ],
+            "NetworkMode": "m014-focus-aaaaaaaaaaaa",
+            "PortBindings": {},
+            "Tmpfs": {},
+            "LogConfig": null,
+            "SecurityOpt": null
+          },
+          "mounts": [],
+          "networks": {
+            "m014-focus-aaaaaaaaaaaa": {
+              "IPAddress": "172.30.0.2"
+            }
+          },
+          "published_ports": {}
+        },
+        "probe": {
+          "status": "PASS",
+          "mode": "auth-service",
+          "metrics_service": "auth-service",
+          "health_status": 200,
+          "metrics_status": 200,
+          "endpoints": [
+            {
+              "endpoint": "health",
+              "http_status": 200
+            },
+            {
+              "endpoint": "metrics",
+              "http_status": 200,
+              "fixture_sample_count": 0,
+              "unique_slots": 0,
+              "valid_exposition": true,
+              "required_families": true,
+              "identity_verified": true
+            }
+          ]
+        }
+      }
+    },
+    "commands": [
+      {
+        "index": 1,
+        "path": "commands/0001.json",
+        "exit_status": 0
+      },
+      {
+        "index": 2,
+        "path": "commands/0002.json",
+        "exit_status": 0
+      },
+      {
+        "index": 3,
+        "path": "commands/0003.json",
+        "exit_status": 0
+      },
+      {
+        "index": 4,
+        "path": "commands/0004.json",
+        "exit_status": 0
+      },
+      {
+        "index": 5,
+        "path": "commands/0005.json",
+        "exit_status": 0
+      },
+      {
+        "index": 6,
+        "path": "commands/0006.json",
+        "exit_status": 0
+      },
+      {
+        "index": 7,
+        "path": "commands/0007.json",
+        "exit_status": 0
+      },
+      {
+        "index": 8,
+        "path": "commands/0008.json",
+        "exit_status": 0
+      },
+      {
+        "index": 9,
+        "path": "commands/0009.json",
+        "exit_status": 0
+      },
+      {
+        "index": 10,
+        "path": "commands/0010.json",
+        "exit_status": 0
+      },
+      {
+        "index": 11,
+        "path": "commands/0011.json",
+        "exit_status": 0
+      },
+      {
+        "index": 12,
+        "path": "commands/0012.json",
+        "exit_status": 0
+      },
+      {
+        "index": 13,
+        "path": "commands/0013.json",
+        "exit_status": 0
+      },
+      {
+        "index": 14,
+        "path": "commands/0014.json",
+        "exit_status": 0
+      },
+      {
+        "index": 15,
+        "path": "commands/0015.json",
+        "exit_status": 0
+      },
+      {
+        "index": 16,
+        "path": "commands/0016.json",
+        "exit_status": 0
+      },
+      {
+        "index": 17,
+        "path": "commands/0017.json",
+        "exit_status": 0
+      },
+      {
+        "index": 18,
+        "path": "commands/0018.json",
+        "exit_status": 0
+      },
+      {
+        "index": 19,
+        "path": "commands/0019.json",
+        "exit_status": 0
+      },
+      {
+        "index": 21,
+        "path": "commands/0021.json",
+        "exit_status": 0
+      },
+      {
+        "index": 22,
+        "path": "commands/0022.json",
+        "exit_status": 0
+      },
+      {
+        "index": 23,
+        "path": "commands/0023.json",
+        "exit_status": 0
+      },
+      {
+        "index": 39,
+        "path": "commands/0039.json",
+        "exit_status": 0
+      },
+      {
+        "index": 40,
+        "path": "commands/0040.json",
+        "exit_status": 0
+      },
+      {
+        "index": 41,
+        "path": "commands/0041.json",
+        "exit_status": 0
+      },
+      {
+        "index": 42,
+        "path": "commands/0042.json",
+        "exit_status": 0
+      },
+      {
+        "index": 43,
+        "path": "commands/0043.json",
+        "exit_status": 0
+      },
+      {
+        "index": 44,
+        "path": "commands/0044.json",
+        "exit_status": 0
+      },
+      {
+        "index": 49,
+        "path": "commands/0049.json",
+        "exit_status": 0
+      },
+      {
+        "index": 50,
+        "path": "commands/0050.json",
+        "exit_status": 0
+      },
+      {
+        "index": 51,
+        "path": "commands/0051.json",
+        "exit_status": 0
+      },
+      {
+        "index": 56,
+        "path": "commands/0056.json",
+        "exit_status": 0
+      },
+      {
+        "index": 57,
+        "path": "commands/0057.json",
+        "exit_status": 0
+      },
+      {
+        "index": 58,
+        "path": "commands/0058.json",
+        "exit_status": 0
+      },
+      {
+        "index": 59,
+        "path": "commands/0059.json",
+        "exit_status": 0
+      },
+      {
+        "index": 60,
+        "path": "commands/0060.json",
+        "exit_status": 0
+      },
+      {
+        "index": 61,
+        "path": "commands/0061.json",
+        "exit_status": 0
+      },
+      {
+        "index": 62,
+        "path": "commands/0062.json",
+        "exit_status": 0
+      },
+      {
+        "index": 63,
+        "path": "commands/0063.json",
+        "exit_status": 0
+      },
+      {
+        "index": 64,
+        "path": "commands/0064.json",
+        "exit_status": 0
+      },
+      {
+        "index": 65,
+        "path": "commands/0065.json",
+        "exit_status": 0
+      },
+      {
+        "index": 66,
+        "path": "commands/0066.json",
+        "exit_status": 0
+      },
+      {
+        "index": 67,
+        "path": "commands/0067.json",
+        "exit_status": 0
+      },
+      {
+        "index": 68,
+        "path": "commands/0068.json",
+        "exit_status": 1
+      },
+      {
+        "index": 69,
+        "path": "commands/0069.json",
+        "exit_status": 0
+      },
+      {
+        "index": 70,
+        "path": "commands/0070.json",
+        "exit_status": 0
+      },
+      {
+        "index": 71,
+        "path": "commands/0071.json",
+        "exit_status": 0
+      },
+      {
+        "index": 72,
+        "path": "commands/0072.json",
+        "exit_status": 0
+      },
+      {
+        "index": 73,
+        "path": "commands/0073.json",
+        "exit_status": 0
+      },
+      {
+        "index": 74,
+        "path": "commands/0074.json",
+        "exit_status": 0
+      },
+      {
+        "index": 75,
+        "path": "commands/0075.json",
+        "exit_status": 1
+      },
+      {
+        "index": 76,
+        "path": "commands/0076.json",
+        "exit_status": 0
+      },
+      {
+        "index": 77,
+        "path": "commands/0077.json",
+        "exit_status": 0
+      },
+      {
+        "index": 78,
+        "path": "commands/0078.json",
+        "exit_status": 1
+      },
+      {
+        "index": 79,
+        "path": "commands/0079.json",
+        "exit_status": 0
+      },
+      {
+        "index": 80,
+        "path": "commands/0080.json",
+        "exit_status": 0
+      },
+      {
+        "index": 81,
+        "path": "commands/0081.json",
+        "exit_status": 0
+      }
+    ],
+    "cleanup": [
+      {
+        "kind": "container",
+        "name": "m014-focus-aaaaaaaaaaaa-source",
+        "status": "VERIFIED"
+      },
+      {
+        "kind": "container",
+        "name": "m014-focus-aaaaaaaaaaaa-prometheus",
+        "status": "VERIFIED"
+      },
+      {
+        "kind": "network",
+        "name": "m014-focus-aaaaaaaaaaaa",
+        "status": "VERIFIED"
+      },
+      {
+        "kind": "shared-tag",
+        "name": "offline.invalid/astracode/observability-load:fixture",
+        "status": "VERIFIED"
+      },
+      {
+        "kind": "retained-image-reference",
+        "name": "offline.invalid/astracode/observability-load:m014-reconcile-ffffffffffff",
+        "status": "VERIFIED"
+      },
+      {
+        "kind": "volumes",
+        "name": "aaaaaaaaaaaa",
+        "status": "VERIFIED"
+      }
+    ],
+    "build_stage_entered": false,
+    "workload_start_attempted": true,
+    "workload_execution_started": true,
+    "workload_execution_state": "CONFIRMED",
+    "started_utc": "2027-01-15T08:00:00+00:00",
+    "started_monotonic": 0.0,
+    "started_wall_time": 1800000000.0,
+    "absolute_end_monotonic": 600.0,
+    "work_end_monotonic": 560.0,
+    "lock_acquired": true,
+    "phases_started": [
+      "pre-execution-prerequisites",
+      "retained-evidence-verification",
+      "isolated-pair-readiness",
+      "real-prometheus-baseline",
+      "valid-oversized-source",
+      "actual-sample-limit-rejection",
+      "valid-reset-source",
+      "fresh-scrape-recovery"
+    ],
+    "phase_budgets": {
+      "pre-execution-prerequisites": 15,
+      "retained-evidence-verification": 15,
+      "isolated-pair-readiness": 30,
+      "real-prometheus-baseline": 70,
+      "valid-oversized-source": 10,
+      "actual-sample-limit-rejection": 70,
+      "valid-reset-source": 10,
+      "fresh-scrape-recovery": 70
+    },
+    "bindings": {
+      "source_commit_at_preparation": "76cef8ed1f5e3fdc8c2801a07a76c3f512a04284",
+      "scope": "R06/R07 fixture-only successor bindings; accepted historical executable inputs are independently sealed in phase-c-retained-evidence.json",
+      "files": {
+        "go.work": "2f0a109e134f4ba9db96207b6e39a6a1d0c058444c15ba82939167a80d9873ff",
+        "go.work.sum": "0ef10572fd290ec65144c7d3c683f203e7dab4b9e54d3390543a85393be8dcff",
+        "infra/kubernetes/observability/config/prometheus/prometheus.yml": "e6a9b2cdf3cfa4e3fbf541dc76d87dbc4cfd33812cd5ce94411dd66eff9fb447",
+        "pkg/config/config.go": "e342d2e9e4ef3bd7d46b94828cdf625a536770c325a876519b333469a9300df4",
+        "pkg/config/config_test.go": "8e4c6e463f076f153a600058e40f19af23d927dcc74e1a289c273c7105617c9e",
+        "pkg/config/judge_worker_runtime.go": "fca56fff46c6382e695068ddfbc1668dc825137e8b9a87fd107c1e81d26d63d8",
+        "pkg/go.mod": "960bc708962f4c0184a7d7228b0b641f853058a7d23d61c31e3956b334fad5a1",
+        "pkg/go.sum": "a5cd2edee17b7b8aebaa3557cad8cc78010530da70bc1660ee48389f4d0b1d33",
+        "pkg/logger/lifecycle.go": "a560e17d3e2042622973caa2f8ec5179467ebb0037c49305344df6b0bb40fe77",
+        "pkg/logger/lifecycle_test.go": "5a1b21d59ee18e7831009fa1307ba5d7424ad2a54b33a00dc63975e2716860e7",
+        "pkg/logger/rate_policy_test.go": "c10c8d43accf989f042a670f6220e3e5158d9087b467a1b5790b799e0fe6d1a6",
+        "pkg/logger/safety.go": "d64e4b78556f4090ed5619112fc89e529a591c752c9b23bbd8088c6ebf58cba2",
+        "pkg/logger/safety_test.go": "b44e61b981438c12389d2b89f80fce5dc1605ceaa53b473beec0c59a10910e96",
+        "pkg/logger/zap.go": "c928f1445c29046ceb61da4245481fec8e188052732e92ccd4f23333cbe2d805",
+        "pkg/logger/zap_test.go": "a5afd0afcf5ec82af5733638dabe4490a07f8555b9634b2452aa5b3f6e56043f",
+        "pkg/metrics/observation.go": "9bdbf09c153cd3c0da00a1c99f0842f4182ff0e17871d98e6e8dd67b3bb404de",
+        "pkg/metrics/registry.go": "a90af8593e40b12029c35c644b2562735db800b581d94269ff4169ff049fc17b",
+        "pkg/metrics/registry_test.go": "1355f323421c3464e196f8253801110ffc2eabe85ce8437df7f16832eb39d10c",
+        "pkg/metrics/server.go": "c74a4d534597ffcfc97bd9cf7ff5f05c56f6f40e5949e124d6bf32e0f0fa5945",
+        "pkg/metrics/server_test.go": "6a76ccc4cf050952bba38b6940d602143a17672c05516b36f1e336e35cdef93e",
+        "pkg/requestctx/requestctx.go": "c241c4fe9cf965ab14bc391d6e85421306aed3a9b34fad157e1274fd38da7f29",
+        "pkg/requestctx/requestctx_test.go": "a924ab4b043351659376c3d0019586f3f7f6be2bf1f0c34ebc78bf2b87f8883a",
+        "tools/observability/components.lock.json": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5",
+        "tools/observability/load-fixture/Dockerfile": "ad73a655279447a3d50ff9608618a7fdec8053f1558e1c994cb9921996ea6879",
+        "tools/observability/load-fixture/main.go": "7c92b6e2bfd4c4b4f34588d102d228258c0385806467aa08b98541f1fa9a0ae2",
+        "tools/observability/native_preflight.py": "30ad4ebe784cf53e909887f0f345e4329c999a8781b2c33f74923c33ec632ba8",
+        "tools/observability/native_probe.py": "03a8ff221971dd0a34490b6c233a2d6c44c9d88e9d0038c48f09b2eecc0ab77b",
+        "tools/observability/native_samples.py": "6b0df671eb2daac848bc8d7202786b3cadaa19c8f687af22e76b480d008fd690",
+        "tools/observability/native_archive.py": "7374cfafb0d1d07ee85498216e396d16a10006aaa7d8121a9f0ef5289707f240",
+        "tools/observability/native_inspection.py": "a20bdc29bcb70526d9f9a6a8909c439f13fb858cc39af500b985c77630ffd9fe",
+        "tools/observability/phase_c.py": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+        "tools/observability/phase-c-plan.json": "405a641da6a91a9794fb53b789973eba425e90b34e148d6c49937469e4753c2f",
+        "tools/observability/test_native_archive.py": "f8ae6895244b0e9c34b25922304fcf0e5b9cdfe0d42eeea73e2e0a66e155bdab",
+        "tools/observability/test_native_phase_c.py": "aab9ea3a9391d7c014801e29dcc845c6537faaea56b2558d9c06288052a44cf8",
+        "tools/observability/test_native_sources.py": "eef1b139f794ff8646676af49558336e3ed887ef176bfab30047c10cf181f73c",
+        "tools/observability/native_equivalence.py": "e9551fd900b0e6e271381fd7dd8640dfe6fe1f5f261f39ed52d08798059883f3",
+        "tools/observability/phase-c-pair-plan.json": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8",
+        "tools/observability/phase-c-retained-evidence.json": "195bb0e1ac5a1f60ab176d3ff4b11adeac31a69b038890c17a82020aaa796598",
+        "tools/observability/build-load.py": "127d9678f7c876faded047bee8548db6d3dc16ae4264e410a12458e7ac0c911c",
+        "tools/observability/test_native_preflight.py": "77ba2a87ccdc789f43187d7287bea775aea4d348cc4c1a0cb72d3184189aa8be",
+        "tools/observability/test_native_baseline.py": "7b3c60f7339acc3efe456a8623149164045679110507d4c22ef159c9a5032e8e",
+        "tools/observability/test_native_references.py": "e85c97e3e6d35a94c7db392dbfe41defec01ec7c918cc490741e2f378602fb0b",
+        "tools/observability/test_native_pair.py": "41d4f2506a478e127ca6d92893163fdd119ad7731bed16d366ff3976a32c833b",
+        "tools/observability/native_cleanup.py": "266b2c8f71253b2a30f28edf6878d0b2ec328889442591ccbd057f80b788a8d9",
+        "tools/observability/test_native_cleanup.py": "a9b56562c9ae9e07333b3260259a3568db19ef9ab8369ab85ed093495f29306d",
+        "tools/observability/fixtures/r06-target.py.txt": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496"
+      },
+      "focused_config_sha256": "69c973d8e5473392d2ed77593f35d81125880714539be4558858b0a482022897",
+      "historical_source": "067b049f78e031fbce4d076beec706958d3dd2aa",
+      "historical_bindings_source_commit": "7b2cd5b0eedaa9201e11e3a8b54b62ce1d35e785"
+    },
+    "frozen_source_hashes": {
+      "tools/observability/phase_c.py": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678"
+    },
+    "prerequisites": {
+      "status": "PASS",
+      "memory": {
+        "MemAvailable": 4294967296
+      },
+      "free_bytes": 4294967296,
+      "cpus": 4,
+      "load": [
+        0,
+        0,
+        0
+      ],
+      "conflicts": [],
+      "reservations": [],
+      "unrelated_running_containers": [],
+      "old_tag_image": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+      "prometheus_cached_id": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+    },
+    "evidence_equivalence": {
+      "status": "EQUIVALENT_FOR_REVIEWED_REUSE",
+      "executed_source": "ffdbc419eeee9699fab0def1c7c5132c8e99e776",
+      "artifact": {
+        "archive_sha256": "b64eb6d18ab876862d15d8134ac794ab0a110aaf2c0ce078317ac2ec835be396",
+        "root_digest": "sha256:fd89bd720feee4381e6e36aadf8b9f84b969469459c214d8ab5693bda9803997",
+        "selected_manifest_digest": "sha256:1e40e00577cd6c9468e6fe88c3942c94b6a554a291b7a32938e491ef4550f92f",
+        "config_digest": "sha256:8c0635944a6395aadfd0af6ff4755e6e2a3e317db84138da15b3dab34d5f9bef",
+        "layer_digests": [
+          "sha256:239bfe3aef81d0264d484398251042c9d0dc6f43bb688535839680db94e34313"
+        ],
+        "attestation_digests": [
+          "sha256:76e9bed6b24289c0e9a44b1b8f4cf501eacf7f8fec97cbe3dc4ad2d7d90889eb"
+        ],
+        "embedded_executable_sha256": "53d7e801eb17c885c0bfc0491da3d83678df4e28e6cca56c73ac8e799cdff3d5",
+        "loadable_references": [
+          "offline.invalid/astracode/observability-load:fixture"
+        ],
+        "expected_reference": "offline.invalid/astracode/observability-load:fixture",
+        "platform": {
+          "os": "linux",
+          "architecture": "amd64"
+        },
+        "verified_blobs": [
+          {
+            "digest": "sha256:1e40e00577cd6c9468e6fe88c3942c94b6a554a291b7a32938e491ef4550f92f",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "bytes": 418
+          },
+          {
+            "digest": "sha256:239bfe3aef81d0264d484398251042c9d0dc6f43bb688535839680db94e34313",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "bytes": 130
+          },
+          {
+            "digest": "sha256:327d26dce17ca7b0ea0c729233bdbbdf58dc6ef4c3e710123886d09833240f2f",
+            "media_type": "application/vnd.in-toto+json",
+            "bytes": 106
+          },
+          {
+            "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "media_type": "application/vnd.oci.empty.v1+json",
+            "bytes": 2
+          },
+          {
+            "digest": "sha256:76e9bed6b24289c0e9a44b1b8f4cf501eacf7f8fec97cbe3dc4ad2d7d90889eb",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "bytes": 666
+          },
+          {
+            "digest": "sha256:8c0635944a6395aadfd0af6ff4755e6e2a3e317db84138da15b3dab34d5f9bef",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "bytes": 297
+          },
+          {
+            "digest": "sha256:fd89bd720feee4381e6e36aadf8b9f84b969469459c214d8ab5693bda9803997",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "bytes": 521
+          }
+        ],
+        "docker_image_identity": null,
+        "docker_identity_status": "NOT LOADED; separately authorized runtime required"
+      },
+      "mode_evidence": "HISTORICAL ACTUAL EXECUTION; NOT RERUN",
+      "executable_inputs_verified": 1,
+      "evidence_files_verified": 8,
+      "docker_image_availability": "NOT CHECKED HERE; runtime precondition must inspect immutable ID",
+      "scope": "Five-mode behavior only. New pair, original-tag reconciliation and independent cleanup remain separate gates."
+    },
+    "reconciliation_receipt_sha256": "6a6d3e20dd6181f3f8cab4b1e7f7642286d4b42b872e27c381455988951cb53c",
+    "retained_image_reference": "offline.invalid/astracode/observability-load:m014-reconcile-ffffffffffff",
+    "reused_mode_evidence": {
+      "source": "ffdbc419eeee9699fab0def1c7c5132c8e99e776",
+      "modes": [
+        "auth-service",
+        "problem-service",
+        "submission-service",
+        "judge-worker",
+        "envoy"
+      ],
+      "fresh_execution": false
+    },
+    "pair": {
+      "source": {
+        "id": "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+        "name": "/m014-focus-aaaaaaaaaaaa-source",
+        "image": "sha256:fd89bd720feee4381e6e36aadf8b9f84b969469459c214d8ab5693bda9803997",
+        "created": "2027-01-15T08:00:00.120000+00:00",
+        "state": {
+          "Running": true,
+          "Status": "running",
+          "ExitCode": 0,
+          "OOMKilled": false
+        },
+        "restart_count": 0,
+        "labels": {
+          "astracode.fixture.owner": "aaaaaaaaaaaa",
+          "astracode.fixture.scope": "m014-phase-c"
+        },
+        "entrypoint": [
+          "/fixture"
+        ],
+        "cmd": [
+          "auth-service"
+        ],
+        "user": "65532:65532",
+        "limits": {
+          "Memory": 134217728,
+          "NanoCpus": 100000000,
+          "PidsLimit": null,
+          "ReadonlyRootfs": true,
+          "CapDrop": [
+            "ALL"
+          ],
+          "NetworkMode": "m014-focus-aaaaaaaaaaaa",
+          "PortBindings": {},
+          "Tmpfs": {},
+          "LogConfig": null,
+          "SecurityOpt": null
+        },
+        "mounts": [],
+        "networks": {
+          "m014-focus-aaaaaaaaaaaa": {
+            "IPAddress": "172.30.0.2"
+          }
+        },
+        "published_ports": {}
+      },
+      "prometheus": {
+        "id": "11507dd3c7db94d11c2565b125de40e60b30a3b0e71879ca8b59ca7198a943fd",
+        "name": "/m014-focus-aaaaaaaaaaaa-prometheus",
+        "image": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+        "created": "2027-01-15T08:00:00.130000+00:00",
+        "state": {
+          "Running": true,
+          "Status": "running",
+          "ExitCode": 0,
+          "OOMKilled": false
+        },
+        "restart_count": 0,
+        "labels": {
+          "astracode.fixture.owner": "aaaaaaaaaaaa",
+          "astracode.fixture.scope": "m014-phase-c"
+        },
+        "entrypoint": [
+          "/bin/prometheus"
+        ],
+        "cmd": [
+          "prometheus"
+        ],
+        "user": "65534:65534",
+        "limits": {
+          "Memory": 536870912,
+          "NanoCpus": 500000000,
+          "PidsLimit": null,
+          "ReadonlyRootfs": true,
+          "CapDrop": [
+            "ALL"
+          ],
+          "NetworkMode": "m014-focus-aaaaaaaaaaaa",
+          "PortBindings": {},
+          "Tmpfs": {
+            "/tmp": "bounded",
+            "/prometheus": "bounded"
+          },
+          "LogConfig": null,
+          "SecurityOpt": null
+        },
+        "mounts": [
+          {
+            "Type": "bind",
+            "Destination": "/etc/prometheus/prometheus.yml",
+            "RW": false
+          }
+        ],
+        "networks": {
+          "m014-focus-aaaaaaaaaaaa": {
+            "IPAddress": "172.30.0.2"
+          }
+        },
+        "published_ports": {}
+      },
+      "config_sha256": "69c973d8e5473392d2ed77593f35d81125880714539be4558858b0a482022897",
+      "network": "m014-focus-aaaaaaaaaaaa",
+      "private_api": "http://172.30.0.2:9090",
+      "actual_version": "prometheus, version 3.16.0",
+      "final_prometheus": {
+        "id": "11507dd3c7db94d11c2565b125de40e60b30a3b0e71879ca8b59ca7198a943fd",
+        "name": "/m014-focus-aaaaaaaaaaaa-prometheus",
+        "image": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+        "created": "2027-01-15T08:00:00.130000+00:00",
+        "state": {
+          "Running": true,
+          "Status": "running",
+          "ExitCode": 0,
+          "OOMKilled": false
+        },
+        "restart_count": 0,
+        "labels": {
+          "astracode.fixture.owner": "aaaaaaaaaaaa",
+          "astracode.fixture.scope": "m014-phase-c"
+        },
+        "entrypoint": [
+          "/bin/prometheus"
+        ],
+        "cmd": [
+          "prometheus"
+        ],
+        "user": "65534:65534",
+        "limits": {
+          "Memory": 536870912,
+          "NanoCpus": 500000000,
+          "PidsLimit": null,
+          "ReadonlyRootfs": true,
+          "CapDrop": [
+            "ALL"
+          ],
+          "NetworkMode": "m014-focus-aaaaaaaaaaaa",
+          "PortBindings": {},
+          "Tmpfs": {
+            "/tmp": "bounded",
+            "/prometheus": "bounded"
+          },
+          "LogConfig": null,
+          "SecurityOpt": null
+        },
+        "mounts": [
+          {
+            "Type": "bind",
+            "Destination": "/etc/prometheus/prometheus.yml",
+            "RW": false
+          }
+        ],
+        "networks": {
+          "m014-focus-aaaaaaaaaaaa": {
+            "IPAddress": "172.30.0.2"
+          }
+        },
+        "published_ports": {}
+      }
+    },
+    "cleanup_started_monotonic": 1.8600000000000005,
+    "no_owned_volumes": true,
+    "cleanup_finished_utc": "2027-01-15T08:00:02.060000+00:00",
+    "cleanup_finished_monotonic": 2.059999999999999,
+    "lock_released": true,
+    "lock_never_acquired": false,
+    "finished_utc": "2027-01-15T08:00:02.060000+00:00",
+    "finished_monotonic": 2.059999999999999,
+    "total_seconds": 2.059999999999999
+  },
+  "commands": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 0.0,
+      "enclosing_deadline": 15.0
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "timeout": 14.99,
+      "started_monotonic": 0.01,
+      "enclosing_deadline": 15.0
+    },
+    {
+      "command": [
+        "git",
+        "ls-files",
+        "tools/observability",
+        "infra/azure/lifecycle",
+        "infra/kubernetes",
+        "scripts/release"
+      ],
+      "timeout": 14.98,
+      "started_monotonic": 0.02,
+      "enclosing_deadline": 15.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "ps",
+        "-a",
+        "--format",
+        "{{.Names}}"
+      ],
+      "timeout": 14.97,
+      "started_monotonic": 0.03,
+      "enclosing_deadline": 15.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "ps",
+        "--format",
+        "{{.Names}}"
+      ],
+      "timeout": 14.96,
+      "started_monotonic": 0.04,
+      "enclosing_deadline": 15.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "ls",
+        "--format",
+        "{{.Name}}"
+      ],
+      "timeout": 14.95,
+      "started_monotonic": 0.05,
+      "enclosing_deadline": 15.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 0.060000000000000005,
+      "enclosing_deadline": 15.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 0.07,
+      "enclosing_deadline": 15.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "sha256:fd89bd720feee4381e6e36aadf8b9f84b969469459c214d8ab5693bda9803997"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 0.08,
+      "enclosing_deadline": 15.08
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:m014-reconcile-ffffffffffff"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 0.09,
+      "enclosing_deadline": 15.08
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "create",
+        "--internal",
+        "--driver",
+        "bridge",
+        "--label",
+        "astracode.fixture.owner=aaaaaaaaaaaa",
+        "m014-focus-aaaaaaaaaaaa"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 0.09999999999999999,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "create",
+        "--name",
+        "m014-focus-aaaaaaaaaaaa-source",
+        "--label",
+        "astracode.fixture.owner=aaaaaaaaaaaa",
+        "--label",
+        "astracode.fixture.scope=m014-phase-c",
+        "--network",
+        "m014-focus-aaaaaaaaaaaa",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges:true",
+        "--pids-limit",
+        "128",
+        "--log-opt",
+        "max-size=5m",
+        "--log-opt",
+        "max-file=2",
+        "--network-alias",
+        "auth-service.astracode-app.svc",
+        "--user",
+        "65532:65532",
+        "--memory",
+        "128m",
+        "--cpus",
+        ".1",
+        "--entrypoint",
+        "/fixture",
+        "sha256:fd89bd720feee4381e6e36aadf8b9f84b969469459c214d8ab5693bda9803997",
+        "auth-service"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 0.10999999999999999,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "create",
+        "--name",
+        "m014-focus-aaaaaaaaaaaa-prometheus",
+        "--label",
+        "astracode.fixture.owner=aaaaaaaaaaaa",
+        "--label",
+        "astracode.fixture.scope=m014-phase-c",
+        "--network",
+        "m014-focus-aaaaaaaaaaaa",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges:true",
+        "--pids-limit",
+        "128",
+        "--log-opt",
+        "max-size=5m",
+        "--log-opt",
+        "max-file=2",
+        "--user",
+        "65534:65534",
+        "--memory",
+        "512m",
+        "--cpus",
+        ".5",
+        "--tmpfs",
+        "/prometheus:rw,nosuid,nodev,noexec,size=1073741824,uid=65534,gid=65534",
+        "--tmpfs",
+        "/tmp:rw,nosuid,nodev,noexec,size=33554432,uid=65534,gid=65534",
+        "--mount",
+        "type=bind,src=/home/vantien/Projects/go/go-judge-system/docs/evidence/m0-14-phase-b/phase-c-prometheus.yml,dst=/etc/prometheus/prometheus.yml,readonly",
+        "--entrypoint",
+        "/bin/prometheus",
+        "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+        "--config.file=/etc/prometheus/prometheus.yml",
+        "--storage.tsdb.path=/prometheus",
+        "--storage.tsdb.retention.time=3d",
+        "--storage.tsdb.retention.size=1073741824B",
+        "--web.listen-address=0.0.0.0:9090"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 0.11999999999999998,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-source"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 0.12999999999999998,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "start",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 0.13999999999999999,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-prometheus"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 0.15,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "start",
+        "11507dd3c7db94d11c2565b125de40e60b30a3b0e71879ca8b59ca7198a943fd"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 0.16,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-source"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 0.17,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-prometheus"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 0.18000000000000002,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "11507dd3c7db94d11c2565b125de40e60b30a3b0e71879ca8b59ca7198a943fd",
+        "/bin/prometheus",
+        "--version"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 0.20000000000000004,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-source"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 0.21000000000000005,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+        "/fixture",
+        "workload-probe",
+        "auth-service",
+        "0"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 0.22000000000000006,
+      "enclosing_deadline": 30.1
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-source"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.6300000000000003,
+      "enclosing_deadline": 70.23
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+        "/fixture",
+        "workload-probe",
+        "auth-service",
+        "0"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 1.6400000000000003,
+      "enclosing_deadline": 70.23
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-prometheus"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.6500000000000004,
+      "enclosing_deadline": 70.23
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "-i",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+        "/fixture",
+        "workload-control",
+        "auth-service"
+      ],
+      "timeout": 10.0,
+      "started_monotonic": 1.6600000000000004,
+      "enclosing_deadline": 11.66
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-source"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.6700000000000004,
+      "enclosing_deadline": 11.66
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+        "/fixture",
+        "workload-probe",
+        "auth-service",
+        "3100"
+      ],
+      "timeout": 9.98,
+      "started_monotonic": 1.6800000000000004,
+      "enclosing_deadline": 11.66
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "-i",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+        "/fixture",
+        "workload-control",
+        "auth-service"
+      ],
+      "timeout": 10.0,
+      "started_monotonic": 1.7300000000000004,
+      "enclosing_deadline": 11.73
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-source"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.7400000000000004,
+      "enclosing_deadline": 11.73
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+        "/fixture",
+        "workload-probe",
+        "auth-service",
+        "0"
+      ],
+      "timeout": 9.98,
+      "started_monotonic": 1.7500000000000004,
+      "enclosing_deadline": 11.73
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-source"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.8000000000000005,
+      "enclosing_deadline": 71.76
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced",
+        "/fixture",
+        "workload-probe",
+        "auth-service",
+        "0"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 1.8100000000000005,
+      "enclosing_deadline": 71.76
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-prometheus"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.8200000000000005,
+      "enclosing_deadline": 71.76
+    },
+    {
+      "command": [
+        "git",
+        "ls-files",
+        "tools/observability",
+        "infra/azure/lifecycle",
+        "infra/kubernetes",
+        "scripts/release"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 1.8300000000000005,
+      "enclosing_deadline": null
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 1.8400000000000005,
+      "enclosing_deadline": null
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 1.8500000000000005,
+      "enclosing_deadline": null
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-source"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.8600000000000005,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "logs",
+        "--tail",
+        "20",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced"
+      ],
+      "timeout": 2.0,
+      "started_monotonic": 1.8700000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "stop",
+        "--time",
+        "2",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.8800000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.8900000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "logs",
+        "--tail",
+        "20",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced"
+      ],
+      "timeout": 2.0,
+      "started_monotonic": 1.9000000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "rm",
+        "-f",
+        "c7d48af2b349dc89e2d92b7ebedd0640731651e342ce78cfc83fb032f4e7eced"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.9100000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-source"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.9200000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-prometheus"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.9300000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "logs",
+        "--tail",
+        "20",
+        "11507dd3c7db94d11c2565b125de40e60b30a3b0e71879ca8b59ca7198a943fd"
+      ],
+      "timeout": 2.0,
+      "started_monotonic": 1.9400000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "stop",
+        "--time",
+        "2",
+        "11507dd3c7db94d11c2565b125de40e60b30a3b0e71879ca8b59ca7198a943fd"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.9500000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "11507dd3c7db94d11c2565b125de40e60b30a3b0e71879ca8b59ca7198a943fd"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.9600000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "logs",
+        "--tail",
+        "20",
+        "11507dd3c7db94d11c2565b125de40e60b30a3b0e71879ca8b59ca7198a943fd"
+      ],
+      "timeout": 2.0,
+      "started_monotonic": 1.9700000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "rm",
+        "-f",
+        "11507dd3c7db94d11c2565b125de40e60b30a3b0e71879ca8b59ca7198a943fd"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.9800000000000006,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa-prometheus"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 1.9900000000000007,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 2.0000000000000004,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "rm",
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 2.0100000000000002,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "inspect",
+        "m014-focus-aaaaaaaaaaaa"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 2.02,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 2.03,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:m014-reconcile-ffffffffffff"
+      ],
+      "timeout": 3.0,
+      "started_monotonic": 2.0399999999999996,
+      "enclosing_deadline": 599.0
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "volume",
+        "ls",
+        "--filter",
+        "label=astracode.fixture.owner=aaaaaaaaaaaa",
+        "--format",
+        "{{.Name}}"
+      ],
+      "timeout": 15.0,
+      "started_monotonic": 2.0499999999999994,
+      "enclosing_deadline": 599.0
+    }
+  ],
+  "http": [
+    [
+      "http://172.30.0.2:9090/-/ready",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/targets?state=active",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/targets?state=active",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/targets?state=active",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/targets?state=active",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1800000001.019999981",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=timestamp%28up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D%29&time=1800000001.019999981",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=astra_fixture_sample%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1800000001.019999981",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/targets?state=active",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1800000001.309999943",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=timestamp%28up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D%29&time=1800000001.309999943",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=astra_fixture_sample%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1800000001.309999943",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/targets?state=active",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1800000001.599999905",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=timestamp%28up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D%29&time=1800000001.599999905",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=astra_fixture_sample%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1800000001.599999905",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/targets?state=active",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1800000001.700000048",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=timestamp%28up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D%29&time=1800000001.700000048",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=astra_fixture_sample%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1800000001.700000048",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/targets?state=active",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1800000001.769999981",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=timestamp%28up%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D%29&time=1800000001.769999981",
+      5
+    ],
+    [
+      "http://172.30.0.2:9090/api/v1/query?query=astra_fixture_sample%7Bjob%3D%22applications%22%2Cservice%3D%22auth-service%22%2Cinstance%3D%22auth-service.astracode-app.svc%3A9400%22%7D&time=1800000001.769999981",
+      5
+    ]
+  ]
+}

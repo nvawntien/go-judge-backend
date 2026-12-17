@@ -1,0 +1,21 @@
+{
+  "status": "HELD",
+  "pid": 994336,
+  "head": "0a3ca4429c68e9a7ca66409125f09b90502879e2",
+  "started_monotonic": 24502.181293792,
+  "cpu_count": 12,
+  "meminfo": [
+    "MemTotal:       11939440 kB",
+    "MemAvailable:    3886784 kB",
+    "SwapTotal:      16136080 kB",
+    "SwapFree:       10471700 kB"
+  ],
+  "loadavg": [
+    "1.53",
+    "2.24",
+    "3.19"
+  ],
+  "available_bytes": 322889314304,
+  "conflicting_workloads": [],
+  "scope": "advisory exclusive lock and actual workload inspection; no tests/benchmarks launched during measurement"
+}

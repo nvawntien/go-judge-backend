@@ -3,6 +3,7 @@ package handler
 import "go-judge-system/services/submission/internal/adapter/inbound/http/handler/admin"
 
 type AdminHandler struct {
+	Dashboard           *admin.DashboardHandler
 	ListSubmissions     *admin.ListSubmissionsHandler
 	GetSubmissionDetail *admin.GetSubmissionDetailHandler
 	RejudgeSubmission   *admin.RejudgeSubmissionHandler

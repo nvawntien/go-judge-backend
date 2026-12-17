@@ -1,0 +1,159 @@
+{
+  "planning_only": true,
+  "policy_cases": [
+    {
+      "id": "AUTH-01",
+      "session_iat": 100,
+      "ticket_iat": 200,
+      "cutoff": 150,
+      "expected": "revoked"
+    },
+    {
+      "id": "AUTH-02",
+      "ticket_iat": 200,
+      "session_exp": 230,
+      "expected_ticket_exp": 230
+    },
+    {
+      "id": "AUTH-03",
+      "token_role": "moderator",
+      "auth_role_now": "user",
+      "cutoff": 0,
+      "expected": "verified token-role policy retained, no immediate DB-role assumption"
+    },
+    {
+      "id": "AUTH-04",
+      "expected": "wrong-purpose/owner mismatch/unavailable revocation -> no data"
+    },
+    {
+      "id": "AUTH-05",
+      "expected": "old actor-scope response dropped even with higher version"
+    }
+  ],
+  "version_cases": [
+    {
+      "id": "COUNT-01",
+      "first_read_at": "2026-12-06T02:00:00Z",
+      "first_version": "2",
+      "after_insert_version": "3",
+      "retry_read_at": "2026-12-06T02:00:00Z",
+      "retry_version": "3",
+      "retry_unread_count": 1
+    },
+    {
+      "id": "COUNT-02",
+      "arrival_versions": [
+        "3",
+        "2",
+        "4",
+        "3"
+      ],
+      "accepted_versions": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "COUNT-03",
+      "arrival_versions": [
+        "9",
+        "10",
+        "2",
+        "11"
+      ],
+      "accepted_versions": [
+        "9",
+        "10",
+        "11"
+      ]
+    }
+  ],
+  "offset_cases": [
+    {
+      "id": "OFFSET-01",
+      "observed": [
+        100,
+        101,
+        102
+      ],
+      "durable": [
+        100,
+        102
+      ],
+      "expected_commit_next": 101
+    },
+    {
+      "id": "OFFSET-02",
+      "observed": [
+        100,
+        101,
+        102
+      ],
+      "durable": [
+        100,
+        101,
+        102
+      ],
+      "expected_commit_next": 103
+    },
+    {
+      "id": "OFFSET-03",
+      "observed": [
+        7,
+        9
+      ],
+      "durable": [
+        9
+      ],
+      "expected_commit_next": null
+    },
+    {
+      "id": "OFFSET-04",
+      "observed": [
+        7,
+        9
+      ],
+      "durable": [
+        7,
+        9
+      ],
+      "expected_commit_next": 10
+    },
+    {
+      "id": "OFFSET-05",
+      "expected": "old claim generation/rebalance commits rejected; no business dedup for unsupported type"
+    }
+  ],
+  "native_recovery_cases": [
+    {
+      "id": "RECOVER-01",
+      "expected": "Resolve returns stored complete binding/grant/outcome after lost report response, including after expiry"
+    },
+    {
+      "id": "RECOVER-02",
+      "expected": "report same evidence -> identical stored outcome; changed binding/authorization/evidence/channel/outcome -> conflict no retry"
+    },
+    {
+      "id": "RECOVER-03",
+      "expected": "lost reply, absent outcome, stale/UNKNOWN decision or unavailable primary -> same-ID recovery, no fresh attempt"
+    },
+    {
+      "id": "RECOVER-04",
+      "expected": "outcome without GRANTED, missing echoed binding, channel mismatch or conflicting immutable state -> reject/fail closed"
+    }
+  ],
+  "digest_cases": [
+    {
+      "id": "DIGEST-01",
+      "expected": "zero successful authoritative snapshot closes the daily batch without any recipient effect; outage/partial directory is not zero or complete"
+    },
+    {
+      "id": "DIGEST-02",
+      "expected": "dedicated PostgreSQL advisory lock held while running; session loss fences/cancels writes; daily unique key remains required"
+    },
+    {
+      "id": "DIGEST-03",
+      "expected": "09:15 no new effect; uncommitted work aborts, uncertain COMMIT primary recovery only; committed effects never replayed or deleted, no historical backlog"
+    }
+  ]
+}

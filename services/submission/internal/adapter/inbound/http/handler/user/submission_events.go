@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"go-judge-system/pkg/config"
+	pkglogger "go-judge-system/pkg/logger"
 	"go-judge-system/pkg/response"
 	"go-judge-system/services/submission/internal/application/port/outbound"
 	"go-judge-system/services/submission/internal/domain"
@@ -89,7 +90,7 @@ func (h *SubmissionEventsHandler) Handle(c *gin.Context) {
 		response.HandleError(c, domain.ErrInternalServer)
 		return
 	}
-	if snapshot.UserID != claims.UserID {
+	if snapshot.UserID != claims.UserID || claims.AccessExpired(time.Now()) {
 		response.HandleError(c, domain.ErrSubmissionNotFound)
 		return
 	}
@@ -100,6 +101,9 @@ func (h *SubmissionEventsHandler) Handle(c *gin.Context) {
 		return
 	}
 
+	metadata := response.Metadata(c)
+	metadata.Stream = true
+	metadata.StreamOutcome = "write_failed"
 	headers := c.Writer.Header()
 	headers.Set("Content-Type", "text/event-stream")
 	headers.Set("Cache-Control", "no-cache, no-transform")
@@ -107,11 +111,23 @@ func (h *SubmissionEventsHandler) Handle(c *gin.Context) {
 	headers.Set("X-Accel-Buffering", "no")
 
 	if err := writeRawSSE(c.Writer, "retry: 3000\n\n"); err != nil {
-		h.logStreamWriteError(submissionID, err)
 		return
 	}
 	flusher.Flush()
+	response.StreamEstablished(c)
+	if h.logger != nil {
+		pkglogger.FromContext(c.Request.Context(), h.logger).Info("Stream connection opened", zap.String("event", "sse.connection.opened"))
+	}
 
+	var deadline <-chan time.Time
+	if claims.AccessUntil != 0 {
+		if claims.AccessExpired(time.Now()) {
+			return
+		}
+		timer := time.NewTimer(time.Until(time.Unix(claims.AccessUntil, 0)))
+		defer timer.Stop()
+		deadline = timer.C
+	}
 	currentAttemptID := snapshot.AttemptID
 	snapshotEvent := snapshot.Event()
 	snapshotName := "submission.snapshot"
@@ -119,11 +135,11 @@ func (h *SubmissionEventsHandler) Handle(c *gin.Context) {
 		snapshotName = "submission.completed"
 	}
 	if err := writeSSEEvent(c.Writer, snapshotName, snapshotEvent); err != nil {
-		h.logStreamWriteError(submissionID, err)
 		return
 	}
 	flusher.Flush()
 	if entity.IsTerminalStatus(snapshot.Status) {
+		metadata.StreamOutcome = "terminal"
 		return
 	}
 
@@ -133,15 +149,23 @@ func (h *SubmissionEventsHandler) Handle(c *gin.Context) {
 	for {
 		select {
 		case <-c.Request.Context().Done():
+			metadata.StreamOutcome = "cancelled"
+			return
+		case <-deadline:
+			metadata.StreamOutcome = "cancelled"
 			return
 		case <-heartbeat.C:
 			if err := writeRawSSE(c.Writer, ": heartbeat\n\n"); err != nil {
-				h.logStreamWriteError(submissionID, err)
 				return
 			}
 			flusher.Flush()
 		case event, ok := <-events:
+			if claims.AccessExpired(time.Now()) {
+				metadata.StreamOutcome = "cancelled"
+				return
+			}
 			if !ok {
+				metadata.StreamOutcome = "shutdown"
 				return
 			}
 			if event.SubmissionID != submissionID || event.AttemptID != currentAttemptID {
@@ -152,11 +176,11 @@ func (h *SubmissionEventsHandler) Handle(c *gin.Context) {
 				eventName = "submission.completed"
 			}
 			if err := writeSSEEvent(c.Writer, eventName, event); err != nil {
-				h.logStreamWriteError(submissionID, err)
 				return
 			}
 			flusher.Flush()
 			if eventName == "submission.completed" {
+				metadata.StreamOutcome = "terminal"
 				return
 			}
 		}
@@ -177,17 +201,6 @@ func (h *SubmissionEventsHandler) applyCORS(c *gin.Context) bool {
 	c.Writer.Header().Set("Access-Control-Allow-Origin", h.allowedOrigin)
 	c.Writer.Header().Set("Vary", "Origin")
 	return true
-}
-
-func (h *SubmissionEventsHandler) logStreamWriteError(submissionID int64, err error) {
-	if h.logger == nil {
-		return
-	}
-	h.logger.Debug(
-		"submission SSE stream write failed",
-		zap.Int64("submission_id", submissionID),
-		zap.Error(err),
-	)
 }
 
 func parsePositiveInt64(raw string) (int64, bool) {

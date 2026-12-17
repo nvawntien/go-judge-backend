@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "verified_utc": "2026-12-07T14:37:20.724123+00:00",
+  "public_archive_members": 178,
+  "original_receipts_verified": 14,
+  "attempt_status": "BLOCKED; unperformed retirement/restart/resources not accepted",
+  "historical_five_modes": "accepted actual execution reused; not rerun",
+  "accepted_executable_inputs_verified": 93,
+  "unchanged_verifier_functions": 3,
+  "reader_source": "8967a88503a02024f7542b260008d4e4d37ca8d3",
+  "reader_package_sha256": "796f1f6267799f88d7cc1cb09f89431a0f2253800a8fd72f00e270ebc767da24",
+  "reader_unique_source_inputs": 42,
+  "reader_files": 50,
+  "reader_current_and_git_object_bytes": "MATCH",
+  "maintenance_patch_sha256": "9a437f4cf5a945dcf932bae63ecb67cfcb18120591ccdad2378d27161889d108",
+  "syntax": "PASS",
+  "source_hashes": {
+    "tools/observability/native_retirement.py": "81b7bc23007d9d7ab7c53ebe327d4f90aa2753e0969ecf223fa98955c671fa3b",
+    "tools/observability/native-operator-node.py": "da34816489ed283de4b7b53999359449c5323e22a79d9a69ef460b9427ae2a5b",
+    "tools/observability/test_native_retirement.py": "efd8f1a04b8f7228f6bfaffaded3422c075d7df7185e63231fb310ab13f99094",
+    ".github/workflows/ci.yml": "5ff8dcbc59b57af494d4874142705236a528ef944f2f85d4dbde9dc31cede5dd"
+  },
+  "resource_seconds": 0,
+  "resource_samples": 0,
+  "measurement_lock": "acquired nonblocking; released on exit",
+  "no_runtime_execution": true
+}

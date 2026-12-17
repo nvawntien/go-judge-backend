@@ -1,0 +1,33 @@
+{
+  "index": 29,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "stop",
+    "--time",
+    "5",
+    "m014-executable-4433d31fba95-auth-service"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "stop",
+    "--time",
+    "5",
+    "m014-executable-4433d31fba95-auth-service"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T14:49:42.579102+00:00",
+  "started_monotonic": 40347.162469462,
+  "phase": "archived-mode-auth-service",
+  "enclosing_deadline_monotonic": 40376.689839319,
+  "exit_status": 0,
+  "stdout": "Flag --time has been deprecated, use --timeout instead\nm014-executable-4433d31fba95-auth-service\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:42.757862+00:00",
+  "finished_monotonic": 40347.341250229,
+  "timely": true,
+  "original_record_sha256": "e48ab519552c24f4d640af08fd0411fbe5f6736dcc033d0899d974b0addbbe03"
+}

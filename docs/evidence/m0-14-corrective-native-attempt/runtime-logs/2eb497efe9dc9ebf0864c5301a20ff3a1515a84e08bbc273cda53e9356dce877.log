@@ -1,0 +1,3 @@
+2026-12-08T13:21:18.265603524Z stdout F logger=settings t=2026-12-08T13:21:18.265366116Z level=warn msg="Deprecation Notice: The [security]x_xss_protection setting is enabled, but it will be removed in a future major version. Support for it has been removed by browsers. Consider disabling it in the meantime and using [security]content_security_policy instead."
+2026-12-08T13:21:23.722848942Z stdout F logger=search-manifest-watcher t=2026-12-08T13:21:23.722665283Z level=warn msg="manifest watcher: source listed zero manifests" source=discovery
+2026-12-08T13:21:23.722895948Z stdout F logger=search-manifest-watcher t=2026-12-08T13:21:23.722725628Z level=warn msg="manifest watcher poll cycle: zero manifests, keeping previous set"

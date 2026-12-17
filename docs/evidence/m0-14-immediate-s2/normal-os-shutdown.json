@@ -1,0 +1,9 @@
+{
+  "observed_at": "2026-12-09T13:12:33.652452+00:00",
+  "states": {
+    "app": "PowerState/stopped",
+    "judge": "PowerState/stopped"
+  },
+  "authoritative_clean_drain": false,
+  "scope": "Normal guest OS poweroff; does not prove application drain"
+}

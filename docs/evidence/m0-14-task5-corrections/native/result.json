@@ -1,0 +1,6 @@
+{
+  "checks": {},
+  "scope": "one fresh private native fixture; synthetic core workloads, actual monitoring controls",
+  "status": "BLOCKED",
+  "error": "RuntimeError: Native acceptance harness is blocked; see docs/evidence/m0-14-task-5-1-incomplete.md. Diagnostic use requires M014_NATIVE_DIAGNOSTIC=1."
+}

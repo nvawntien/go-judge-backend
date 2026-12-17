@@ -1,0 +1,38 @@
+{
+  "index": 26,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "exec",
+    "-i",
+    "m014-executable-4433d31fba95-auth-service",
+    "/fixture",
+    "workload-control",
+    "auth-service"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "exec",
+    "-i",
+    "m014-executable-4433d31fba95-auth-service",
+    "/fixture",
+    "workload-control",
+    "auth-service"
+  ],
+  "timeout_seconds": 10.0,
+  "started_utc": "2026-12-06T14:49:41.183440+00:00",
+  "started_monotonic": 40345.766807315,
+  "phase": "archived-mode-auth-service",
+  "enclosing_deadline_monotonic": 40376.689839319,
+  "stdin": "{\"Samples\": 0, \"Burst\": 1, \"FailObservations\": false}",
+  "exit_status": 0,
+  "stdout": "{\"burst\":1,\"failed_observations\":false,\"samples\":0,\"sequence\":73,\"service\":\"auth-service\"}\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:41.843837+00:00",
+  "finished_monotonic": 40346.427245487,
+  "timely": true,
+  "original_record_sha256": "e0adb33d327ceebd9efd0dfabda691118fcdfc26619b0cfb909489bf9fccf681"
+}

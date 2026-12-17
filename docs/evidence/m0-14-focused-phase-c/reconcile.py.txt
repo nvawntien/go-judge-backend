@@ -1,0 +1,79 @@
+"""One execution of the exact approved reconciliation plan; no retry/repair."""
+import datetime,fcntl,hashlib,json,os,pathlib,signal,subprocess,sys,time,uuid
+ROOT=pathlib.Path('/home/vantien/Projects/go/go-judge-system')
+sys.path.insert(0,str(ROOT/'tools/observability'))
+from native_archive import verify_archive
+from native_inspection import inspect_resource,State
+from phase_c import host_snapshot,bindings
+APPROVED='d28263873e00cd6137db2768ddb83e7ff513209e'
+DRIVER='880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678'
+PLAN=ROOT/'docs/evidence/m0-14-r06-r07/tag-reconciliation-plan.json'
+sha=lambda p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+utc=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat()
+directory=pathlib.Path('/var/tmp/m014-tag-reconcile-'+uuid.uuid4().hex[:12])
+directory.mkdir(mode=0o700,exist_ok=False)
+start=time.monotonic();end=start+120;work_end=start+80
+plan=json.loads(PLAN.read_text());commands=[];lock=None
+result=dict(status='NOT_COMPLETED',approved_source=APPROVED,driver_sha256=DRIVER,plan_sha256=sha(PLAN),owner_pid=os.getpid(),started_utc=utc(),started_monotonic=start,absolute_end_monotonic=end,work_end_monotonic=work_end,maximum_seconds=120,work_seconds=80,orchestration_headroom_seconds=10,minimum_diagnostic_reserve_seconds=30,commands=commands,output=str(directory))
+def save():
+ p=directory/'reconciliation-owner.json';temporary=p.with_suffix('.tmp');temporary.write_text(json.dumps(result,indent=2)+'\n');temporary.replace(p)
+def deadline(signum,frame):raise TimeoutError('Approved reconciliation work deadline')
+signal.signal(signal.SIGALRM,deadline);signal.setitimer(signal.ITIMER_REAL,80)
+def run(argv,timeout,check=True):
+ remaining=work_end-time.monotonic();assert remaining>0,'Work deadline reached'
+ row=dict(command=argv,started_utc=utc(),started_monotonic=time.monotonic(),timeout_seconds=min(timeout,remaining));commands.append(row);save()
+ try:
+  reply=subprocess.run(argv,cwd=ROOT,capture_output=True,text=True,timeout=row['timeout_seconds'])
+  row.update(exit_status=reply.returncode,stdout=reply.stdout,stderr=reply.stderr)
+  if check:assert reply.returncode==0,('Command failed',argv,reply.returncode,reply.stderr)
+  assert time.monotonic()<work_end,'Late command completion'
+  return reply
+ except BaseException as error:
+  row.update(error=type(error).__name__,message=str(error));raise
+ finally:row.update(finished_utc=utc(),finished_monotonic=time.monotonic());save()
+def docker(*args,**kw):return run(['docker','--context','default',*args],min(3,kw.get('timeout',3)),check=kw.get('check',True))
+def image(reference,expected=None,absent=False):
+ seen=inspect_resource(docker,'image',reference)
+ assert seen.state is (State.ABSENT if absent else State.PRESENT),(reference,seen.state.value,seen.error)
+ if not absent:assert seen.value['Id']==expected,(reference,seen.value['Id'],expected)
+ return dict(reference=reference,state=seen.state.value,image=seen.value['Id'] if seen.value else None,observed_utc=utc())
+print(json.dumps(dict(output=str(directory),status='STARTED')),flush=True)
+try:
+ assert sha(PLAN)=='a61f72c81eb90e960204f0f986186677b5e33a33aa87922cdd8c2d491e5f8aba'
+ assert sha(ROOT/'tools/observability/phase-c-pair-plan.json')=='68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8'
+ assert plan['maximum_seconds']==120 and plan['work_deadline_seconds']==80 and plan['cleanup_reserve_seconds']==30
+ lock=open(plan['lock'],'r+');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);result['lock_acquired_utc']=utc();save()
+ assert run(['git','rev-parse','HEAD'],3).stdout.strip()==APPROVED
+ assert not run(['git','status','--porcelain'],3).stdout
+ assert sha(ROOT/'tools/observability/phase_c.py')==DRIVER
+ result['source_bindings']=bindings(ROOT/'tools/observability/phase-c-bindings.json')
+ state=host_snapshot(directory);result['host']=state;save()
+ assert not state['conflicts'] and not state['reservations'],('Host conflict',state)
+ assert state['memory']['MemAvailable']>=2*1024**3 and state['free_bytes']>=2*1024**3 and state['cpus']>=2
+ active=docker('ps','--format','{{.Names}}').stdout.splitlines();assert all(n=='buildx_buildkit_m013-s3-rehearsal0' for n in active),active
+ result['unrelated_running_containers']=active
+ archive=pathlib.Path(plan['old_archive_path']);assert sha(archive)==plan['old_archive_sha256']
+ graph=verify_archive(archive,'248d633e2fd9839520d5dd7166471417e327a64bbe1c67777b477e937b9d3cc5')
+ assert graph['root_digest']==plan['required_original_root'] and graph['loadable_references']==[plan['shared_reference']]
+ result['verified_old_archive']=graph
+ result['initial_images']=[image(plan['shared_reference'],plan['required_current_image']),image(plan['required_current_image'],plan['required_current_image']),image(plan['preservation_reference'],absent=True)]
+ result['mutations_started_utc']=utc();save()
+ first,second=plan['mutations'];run(first['argv'],first['timeout_seconds'])
+ result['after_preservation']=[image(plan['preservation_reference'],plan['required_current_image']),image(plan['required_current_image'],plan['required_current_image'])];save()
+ assert sha(archive)==plan['old_archive_sha256']
+ run(second['argv'],second['timeout_seconds'])
+ result['final_images']=[image(plan['shared_reference'],plan['required_original_root']),image(plan['preservation_reference'],plan['required_current_image']),image(plan['required_original_root'],plan['required_original_root']),image(plan['required_current_image'],plan['required_current_image'])]
+ assert not run(['git','status','--porcelain'],3).stdout
+ result['status']='RECONCILIATION_COMMANDS_SUCCEEDED'
+except BaseException as error:
+ result.update(status='FAILED',primary_failure=dict(type=type(error).__name__,message=str(error),utc=utc()))
+finally:
+ signal.setitimer(signal.ITIMER_REAL,0)
+ if lock:
+  try:fcntl.flock(lock,fcntl.LOCK_UN);lock.close();result['lock_released']=True;result['lock_released_utc']=utc()
+  except BaseException as error:result.update(status='FAILED',lock_error=str(error),lock_released=False)
+ result.update(finished_utc=utc(),finished_monotonic=time.monotonic(),total_seconds=time.monotonic()-start)
+ if result['total_seconds']>=80:result['status']='FAILED'
+ save()
+print(json.dumps(dict(output=str(directory),status=result['status'],duration=result['total_seconds'])),flush=True)
+sys.exit(0 if result['status']=='RECONCILIATION_COMMANDS_SUCCEEDED' else 1)

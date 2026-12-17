@@ -1,0 +1,9 @@
+{
+  "host": "grafana.testing.invalid",
+  "node_ip": "172.26.0.2",
+  "allowed_source": "172.26.0.1/32",
+  "cert_directory": "/var/tmp/m014-native-ocojzyxs/operator",
+  "image": "docker.io/rancher/mirrored-library-traefik@sha256:10cc4f33663c9d71049b71775d0b2ac67c18f7ade489ce9d826acc292d7eb82a",
+  "scope": "private Docker node HTTPS only; no published host port or live ingress; synthetic CA/source configuration",
+  "node": "m014-native-c48d1970-app"
+}

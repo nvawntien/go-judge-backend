@@ -1,0 +1,74 @@
+[
+  {
+    "name": "canonical lowercase UUID",
+    "fixture": "submission-judged",
+    "correlationid": "fa9b767f-be10-48e4-9640-0000000000cc",
+    "consumer": "accepted",
+    "producer": "accepted"
+  },
+  {
+    "name": "uppercase UUID",
+    "fixture": "submission-judged",
+    "correlationid": "FA9B767F-BE10-48E4-9640-0000000000CC",
+    "consumer": "invalid-envelope",
+    "producer": "invalid-envelope"
+  },
+  {
+    "name": "malformed 8-4-4-4-12 grouping",
+    "fixture": "submission-judged",
+    "correlationid": "fa9b767f-be10-48e4-9640-0000000000c",
+    "consumer": "invalid-envelope",
+    "producer": "invalid-envelope"
+  },
+  {
+    "name": "empty value",
+    "fixture": "submission-judged",
+    "correlationid": "",
+    "consumer": "invalid-envelope",
+    "producer": "invalid-envelope"
+  },
+  {
+    "name": "UUID with trailing newline",
+    "fixture": "submission-judged",
+    "correlationid": "fa9b767f-be10-48e4-9640-0000000000cc\n",
+    "consumer": "invalid-envelope",
+    "producer": "invalid-envelope"
+  },
+  {
+    "name": "explicit null value",
+    "fixture": "submission-judged",
+    "correlationid": null,
+    "consumer": "invalid-envelope",
+    "producer": "invalid-envelope"
+  },
+  {
+    "name": "omitted on scheduled reminder",
+    "fixture": "reminder-first",
+    "consumer": "accepted",
+    "producer": "accepted"
+  },
+  {
+    "name": "omitted when request correlation is known",
+    "fixture": "submission-judged",
+    "consumer": "accepted",
+    "producer": "invalid-correlation"
+  },
+  {
+    "name": "omitted when request origin is unknown",
+    "fixture": "submission-judged",
+    "context": {
+      "origin": "unknown"
+    },
+    "consumer": "accepted",
+    "producer": "accepted"
+  },
+  {
+    "name": "omitted when a known request has no recorded correlation",
+    "fixture": "submission-judged",
+    "context": {
+      "origin": "request"
+    },
+    "consumer": "accepted",
+    "producer": "accepted"
+  }
+]

@@ -1,0 +1,172 @@
+{
+  "fixture_name": "astracode-notification-20da673a8c994ef8b4f68b300c50d631",
+  "owner_token": "1fbb4c1aba4e42ce9af07a8ce5ce3001",
+  "fixture_result": "passed",
+  "cleanup_verified": true,
+  "resource_observation": {
+    "NanoCpus": 1000000000,
+    "Memory": 536870912,
+    "MemorySwap": 536870912,
+    "Tmpfs": {
+      "/var/lib/postgresql/data": "rw,nosuid,nodev,size=268435456"
+    },
+    "Binds": null,
+    "PidsLimit": 128,
+    "ShmSize": 67108864,
+    "mount_types": []
+  },
+  "commands": [
+    {
+      "stage": "docker_context",
+      "result": "passed",
+      "elapsed_seconds": 0.017259
+    },
+    {
+      "stage": "active_fixtures",
+      "result": "passed",
+      "elapsed_seconds": 0.021234
+    },
+    {
+      "stage": "source",
+      "result": "passed",
+      "elapsed_seconds": 0.005994
+    },
+    {
+      "stage": "source_clean",
+      "result": "passed",
+      "elapsed_seconds": 0.009378
+    },
+    {
+      "stage": "image",
+      "result": "passed",
+      "elapsed_seconds": 0.120886
+    },
+    {
+      "stage": "goose_tool",
+      "result": "passed",
+      "elapsed_seconds": 18.394484
+    },
+    {
+      "stage": "compile",
+      "result": "passed",
+      "elapsed_seconds": 2.071922
+    },
+    {
+      "stage": "create",
+      "result": "passed",
+      "elapsed_seconds": 0.299992
+    },
+    {
+      "stage": "created_identity",
+      "result": "passed",
+      "elapsed_seconds": 0.032979
+    },
+    {
+      "stage": "created_identity_detail",
+      "result": "passed",
+      "elapsed_seconds": 0.023263
+    },
+    {
+      "stage": "start",
+      "result": "passed",
+      "elapsed_seconds": 0.290569
+    },
+    {
+      "stage": "readiness",
+      "result": "passed",
+      "elapsed_seconds": 1.686631
+    },
+    {
+      "stage": "port",
+      "result": "passed",
+      "elapsed_seconds": 0.02584
+    },
+    {
+      "stage": "database",
+      "result": "passed",
+      "elapsed_seconds": 0.13354
+    },
+    {
+      "stage": "migrate_up",
+      "result": "passed",
+      "elapsed_seconds": 0.169581
+    },
+    {
+      "stage": "runtime_roles",
+      "result": "passed",
+      "elapsed_seconds": 0.1103
+    },
+    {
+      "stage": "managed_identities",
+      "result": "passed",
+      "elapsed_seconds": 0.089759
+    },
+    {
+      "stage": "managed_control",
+      "result": "passed",
+      "elapsed_seconds": 0.119668
+    },
+    {
+      "stage": "managed_grants",
+      "result": "passed",
+      "elapsed_seconds": 0.103802
+    },
+    {
+      "stage": "TestManagedRuntimeRoleSQL",
+      "result": "passed",
+      "elapsed_seconds": 1.138467
+    },
+    {
+      "stage": "catalog",
+      "result": "passed",
+      "elapsed_seconds": 0.103675
+    },
+    {
+      "stage": "cleanup_inspect",
+      "result": "passed",
+      "elapsed_seconds": 0.060664
+    },
+    {
+      "stage": "cleanup_inspect_detail",
+      "result": "passed",
+      "elapsed_seconds": 0.026185
+    },
+    {
+      "stage": "cleanup_remove",
+      "result": "passed",
+      "elapsed_seconds": 0.59461
+    },
+    {
+      "stage": "cleanup_verify",
+      "result": "passed",
+      "elapsed_seconds": 0.022596
+    }
+  ],
+  "started_at": "2026-12-08T07:45:26.173803Z",
+  "resource_authorization": "https://github.com/nvawntien/astracode/pull/95#issuecomment-7489408719",
+  "authorized_seconds": 300,
+  "cleanup_reserve_seconds": 30,
+  "requested_resources": {
+    "containers": 1,
+    "cpus": 1,
+    "memory_bytes": 536870912,
+    "data": "tmpfs_only"
+  },
+  "source_sha": "8467bacae6f60e6bd3000b54562e14c5ece3877a",
+  "image_id": "sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+  "cleanup_result": "removed_and_absence_verified",
+  "finished_at": "2026-12-08T07:45:51.850647Z",
+  "elapsed_seconds": 25.676989,
+  "within_authorized_window": true,
+  "result": "passed",
+  "independently_rechecked_container_absent": true,
+  "independently_rechecked_shared_lock_released": true,
+  "scope": "one separately authorized local managed-role SQL run; no R09 rerun, managed DB, Azure or deployment",
+  "test_cases": 13,
+  "source_artifacts_sha256": {
+    "services/notification/internal/adapter/outbound/persistence/postgres/schema.go": "1f73cca477342a485cd0dda9e3323662dceb6e699c867730d3953c50c4ded1b0",
+    "services/notification/internal/adapter/outbound/persistence/postgres/managed_live_test.go": "890202d50a4dafe9d81bac64fc090a8354536e0586e47b005a90eb89ac1e4d40",
+    "scripts/notification/postgres_fixture.py": "43fbf58a7f4eebf682ed732759583c31693e3356ff620b77e1e9cefc09607dcd",
+    "infra/postgres/managed/runtime-login.sql": "82c560439a0fcc80694500a2de6be84a21f61705d0ed28676abfbab9e59c7ed2"
+  }
+}

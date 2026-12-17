@@ -1,0 +1,18 @@
+{
+  "scope": "Read-only diagnosis after denied pre-pair host check; no retry or fixture start",
+  "observed_utc": "2026-12-06T15:58:59.501623+00:00",
+  "processes": [
+    {
+      "pid": 1617608,
+      "observed_utc": "2026-12-06T15:58:59.501479+00:00",
+      "present": false
+    },
+    {
+      "pid": 1617610,
+      "observed_utc": "2026-12-06T15:58:59.501555+00:00",
+      "present": false
+    }
+  ],
+  "measurement_lock_independently_available_and_released": true,
+  "pair_output_exists": false
+}

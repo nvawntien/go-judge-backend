@@ -1,0 +1,8 @@
+PASS missing_parent_mount
+Traceback (most recent call last):
+  File "/src/tools/observability/native-storage-fixture.py", line 59, in <module>
+    run('mount','-t','ext4','-o','loop,nodev,nosuid',str(parent),str(storage.PARENT))
+  File "/src/tools/observability/native-storage-fixture.py", line 23, in run
+    if result.returncode:raise RuntimeError(str(args)+": "+result.stdout+result.stderr)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: ('mount', '-t', 'ext4', '-o', 'loop,nodev,nosuid', '/fixture/parent.ext4', '/srv/astracode/data'): mount: /srv/astracode/data: failed to setup loop device for /fixture/parent.ext4.

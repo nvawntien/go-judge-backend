@@ -1,0 +1,5 @@
+import pathlib,subprocess
+root=pathlib.Path('/var/tmp/m014-phase-b-20261206T121213Z')
+for slot in ('testing','staging'):
+ with (root/(slot+'.yaml')).open('w') as out:subprocess.run(['/var/tmp/m014-accepted-tools/kustomize','build','infra/kubernetes/overlays/'+slot],stdout=out,check=True)
+subprocess.run(['/var/tmp/m014-resume-tools/python/bin/python','-B','infra/kubernetes/tests/check-render.py','/var/tmp/m014-resume-tools/kubernetes.json','/var/tmp/m014-accepted-tools/traefik-crds.yaml',str(root/'testing.yaml'),str(root/'staging.yaml')],check=True)

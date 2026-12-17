@@ -1,0 +1,108 @@
+{
+  "sha": "76d83322aebe6cb6312653f9e96ccfcba6cc95a8",
+  "ci_run": "https://github.com/nvawntien/astracode/actions/runs/47482651919",
+  "openspec_run": "https://github.com/nvawntien/astracode/actions/runs/47482651835",
+  "intentional_s3_skip_run": "https://github.com/nvawntien/astracode/actions/runs/47482651870",
+  "jobs": [
+    {
+      "name": "Compose configuration",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Envoy routing and authentication",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "PostgreSQL integration suites",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Deployment script checks",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Frontend checks",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Classify image build changes",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Go checks (services/problem)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Judge benchmark harness",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Go checks (services/submission)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Go checks (services/auth)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Go checks (workers/judge)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Go checks (pkg)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Build image (auth-service)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Build image (sandbox)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Build image (problem-service)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Build image (submission-service)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Build image (judge-worker)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Build image (website)",
+      "conclusion": "success",
+      "run_id": 47482651919
+    },
+    {
+      "name": "Record exact release verification",
+      "conclusion": "skipped",
+      "run_id": 47482651919
+    }
+  ],
+  "aggregate": {
+    "success": 19,
+    "intentional_skips": 3
+  },
+  "scope": "Historical Task 4.1 head; not the new incomplete Task 5.1 checkpoint"
+}

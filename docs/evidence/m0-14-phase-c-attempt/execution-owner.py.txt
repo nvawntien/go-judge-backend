@@ -1,0 +1,407 @@
+"""One authorized Phase C owner; shared verification sources remain untouched."""
+import argparse,contextlib,datetime,fcntl,gzip,hashlib,io,json,os,pathlib,re,shutil,signal,subprocess,sys,tarfile,time,urllib.request,urllib.error,urllib.parse,uuid
+ROOT=pathlib.Path('/home/vantien/Projects/go/go-judge-system')
+sys.path.insert(0,str(ROOT/'tools/observability'))
+import native_preflight as pre
+import native_samples as samples
+from native_sources import MODES
+APPROVED='51a53b8af2f743f02a07e081c47284faef8dd723'
+PROM='prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06'
+TAG='offline.invalid/astracode/observability-load:fixture'
+REAL_RUN=subprocess.run
+class Halt(RuntimeError):pass
+
+def utc():return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def sha(p):return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+def atomic(path,value):
+    p=pathlib.Path(path);temporary=p.with_name(p.name+'.tmp')
+    with temporary.open('w') as f:json.dump(value,f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+    temporary.replace(p)
+def text_value(v):return v.decode('utf-8',errors='replace') if isinstance(v,bytes) else v
+
+def bindings():
+    b=json.loads((ROOT/'docs/evidence/m0-14-phase-b/source-bindings.json').read_text())
+    assert all(sha(ROOT/p)==h for p,h in b['files'].items()),'Approved source binding differs'
+    assert sha(ROOT/'docs/evidence/m0-14-phase-b/phase-c-prometheus.yml')==b['focused_config_sha256']
+    return b
+
+class Owner:
+    def __init__(self):
+        self.ident=uuid.uuid4().hex[:12];self.directory=pathlib.Path('/var/tmp')/('m014-phase-c-'+self.ident)
+        self.directory.mkdir(mode=0o700);(self.directory/'commands').mkdir();self.sequence=0
+        self.mode_names={m:'m014-executable-'+self.ident+'-'+m for m in MODES}
+        self.source='m014-focus-'+self.ident+'-source';self.prom='m014-focus-'+self.ident+'-prometheus';self.network='m014-focus-'+self.ident
+        self.names=[*self.mode_names.values(),self.source,self.prom];self.ids={};self.image=None;self.network_id=None;self.old_tag=None
+        self.lock=None;self.start=None;self.end=None;self.work_end=None;self.phase_end=None;self.cleanup=False;self.capture_busy=False;self.restored_tag=False
+        self.result=dict(status='PLANNED',owner=self.ident,executed_source=APPROVED,owner_pid=os.getpid(),directory=str(self.directory),modes={},sample_limit={},commands=[],cleanup=[],runtime_started=False)
+        self.planned=dict(owner=self.ident,containers=self.names,network=self.network,volumes=[],published_ports=[],label={'astracode.fixture.owner':self.ident,'astracode.fixture.scope':'m014-phase-c'},approved_source=APPROVED,wrapper_sha256=sha(__file__),maximum_seconds=600,cleanup_reserve_seconds=30)
+        (self.directory/'execution-owner.py.txt').write_bytes(pathlib.Path(__file__).read_bytes());atomic(self.directory/'planned.json',self.planned);self.save()
+    def save(self):atomic(self.directory/'result.json',self.result)
+    def event(self,kind,**values):
+        value=dict(event=kind,utc=utc(),monotonic=time.monotonic(),**values)
+        with (self.directory/'events.jsonl').open('a') as f:f.write(json.dumps(value)+'\n');f.flush();os.fsync(f.fileno())
+        print(json.dumps(value),flush=True)
+    def remaining(self):
+        limit=self.phase_end if self.phase_end is not None else (self.end-1 if self.cleanup else self.work_end)
+        value=limit-time.monotonic()
+        if value<=0:raise Halt('Absolute execution/phase deadline')
+        return value
+    @contextlib.contextmanager
+    def phase(self,name,seconds):
+        limit=self.end-1 if self.cleanup else self.work_end
+        assert limit-time.monotonic()>=seconds,('Complete phase budget does not fit',name,seconds,limit-time.monotonic())
+        old=self.phase_end;self.phase_end=min(limit,time.monotonic()+seconds)
+        self.event('phase-start',name=name,budget_seconds=seconds)
+        signal.setitimer(signal.ITIMER_REAL,max(.001,self.phase_end-time.monotonic()))
+        try:yield
+        finally:
+            self.phase_end=old
+            remaining=(self.end-1 if self.cleanup else self.work_end)-time.monotonic()
+            signal.setitimer(signal.ITIMER_REAL,max(.001,remaining) if remaining>0 else 0)
+    def record_primary(self,error,where):
+        if 'primary_failure' not in self.result:
+            value=dict(type=type(error).__name__,message=str(error),where=where,utc=utc(),monotonic=time.monotonic())
+            if hasattr(error,'diagnostic'):value['diagnostic']=error.diagnostic
+            if hasattr(error,'runtime_observation'):value['runtime_observation']=error.runtime_observation
+            self.result['primary_failure']=value;self.result['status']='FAILED';self.save()
+    def run(self,command,*args,**kw):
+        argv=list(map(str,command));requested=list(argv)
+        assert not args,'Only structured subprocess arguments allowed'
+        parts=argv[3:] if argv[:3]==['docker','--context','default'] else []
+        # Attach ownership metadata to the real reviewed preflight run command.
+        # No fake process/result or replacement verifier is used.
+        if parts[:1]==['run'] and '--name' in parts:
+            name=parts[parts.index('--name')+1]
+            if name in self.mode_names.values():
+                argv=argv[:4]+['--label','astracode.fixture.owner='+self.ident,'--label','astracode.fixture.scope=m014-phase-c']+argv[4:]
+        if parts[:2]==['rm','-f'] and len(parts)==3 and not self.capture_busy:
+            ident=parts[2]
+            info=self.inspect_container(ident,required=True)
+            self.verify_owned(info)
+            error=sys.exception()
+            if error is not None:self.record_primary(error,'reviewed helper before removal')
+            self.capture_container(info['Name'].lstrip('/'),info=info)
+            if info['Name'].lstrip('/') in self.mode_names.values() and error is None and not self.cleanup:
+                self.check_limits(info,100000000,134217728,'none');assert info['State']['ExitCode']==0
+        available=self.remaining()
+        individual=kw.get('timeout')
+        individual=15 if individual is None else individual
+        approved_max=120 if (argv[:2]==['go','build'] or parts[:1]==['build']) else 15
+        timeout=min(float(individual),available,approved_max)
+        assert timeout>0
+        check=kw.pop('check',False);kw['timeout']=timeout;kw['check']=False
+        if not any(k in kw for k in ('stdout','stderr','capture_output')):kw['capture_output']=True
+        self.sequence+=1;number=self.sequence;started=time.monotonic();row=dict(index=number,requested_command=requested,effective_command=argv,timeout_seconds=timeout,started_utc=utc(),started_monotonic=started)
+        if kw.get('input') is not None:row['stdin']=text_value(kw['input'])
+        try:
+            process=REAL_RUN(argv,**kw)
+            row.update(exit_status=process.returncode,stdout=text_value(process.stdout),stderr=text_value(process.stderr))
+        except BaseException as error:
+            row.update(exit_status=None,error=type(error).__name__,stdout=text_value(getattr(error,'stdout',None)),stderr=text_value(getattr(error,'stderr',None)))
+            raise
+        finally:
+            row.update(finished_utc=utc(),finished_monotonic=time.monotonic())
+            atomic(self.directory/'commands'/f'{number:04d}.json',row)
+            self.result['commands'].append(dict(index=number,path=f'commands/{number:04d}.json',exit_status=row.get('exit_status')))
+        if parts and parts[0] in ('run','create') and '--name' in parts and process.returncode==0:
+            name=parts[parts.index('--name')+1];ident=text_value(process.stdout).strip()
+            assert name in self.names and re.fullmatch('[a-f0-9]{64}',ident),'Expected returned owned container ID'
+            self.ids[name]=ident;atomic(self.directory/'returned-ids.json',self.ids)
+            if name in self.mode_names.values():
+                info=self.inspect_container(ident,required=True);self.check_limits(info,100000000,134217728,'none')
+                self.result.setdefault('mode_actual_limits',{})[name]=self.selected(info);self.save()
+        if check and process.returncode:raise subprocess.CalledProcessError(process.returncode,argv,output=process.stdout,stderr=process.stderr)
+        return process
+    def cmd(self,*command,timeout=15,check=True,input=None):
+        return self.run(list(command),text=True,capture_output=True,timeout=timeout,check=check,input=input)
+    def docker(self,*command,**kw):return self.cmd('docker','--context','default',*command,**kw)
+    def inspect_container(self,name,required=False):
+        p=self.docker('container','inspect',name,check=False,timeout=min(3,self.remaining()))
+        if p.returncode:
+            if 'No such container' in p.stderr or 'No such object' in p.stderr:return None
+            if required:raise Halt('Container inspection failed: '+name)
+            return None
+        return json.loads(p.stdout)[0]
+    def verify_owned(self,info):
+        name=info['Name'].lstrip('/');assert name in self.names
+        assert info['Config'].get('Labels',{}).get('astracode.fixture.owner')==self.ident,'Unverified ownership label'
+        assert info['Config']['Labels'].get('astracode.fixture.scope')=='m014-phase-c'
+        expected=PROM.split('@')[1] if name==self.prom else self.image
+        assert info['Image']==expected,'Unverified immutable image identity'
+        if name in self.ids:assert self.ids[name]==info['Id'],'Returned ID mismatch'
+        assert datetime.datetime.fromisoformat(info['Created'].replace('Z','+00:00')).timestamp()>=self.result['started_wall_time']-1,'Pre-existing resource'
+        self.ids[name]=info['Id'];atomic(self.directory/'returned-ids.json',self.ids)
+        return name
+    def selected(self,info):
+        h=info['HostConfig'];c=info['Config']
+        return dict(id=info['Id'],name=info['Name'],image=info['Image'],created=info['Created'],state=info['State'],restart_count=info['RestartCount'],labels=c.get('Labels'),entrypoint=c.get('Entrypoint'),cmd=c.get('Cmd'),user=c.get('User'),limits={k:h.get(k) for k in ('Memory','NanoCpus','PidsLimit','ReadonlyRootfs','CapDrop','NetworkMode','PortBindings','Tmpfs','LogConfig','SecurityOpt')},mounts=info['Mounts'],networks=info['NetworkSettings']['Networks'],published_ports=info['NetworkSettings'].get('Ports'))
+    def capture_container(self,name,info=None):
+        if self.capture_busy:return
+        self.capture_busy=True
+        try:
+            info=info or self.inspect_container(name)
+            if info is None:return
+            self.verify_owned(info)
+            stamp=str(self.sequence);atomic(self.directory/f'container-{name}-{stamp}.json',self.selected(info))
+            p=self.docker('logs','--tail','20',info['Id'],check=False,timeout=min(2,self.remaining()))
+            atomic(self.directory/f'logs-{name}-{stamp}.json',dict(exit_status=p.returncode,stdout=p.stdout,stderr=p.stderr))
+        finally:self.capture_busy=False
+    def check_limits(self,info,cpu,memory,network):
+        self.verify_owned(info);h=info['HostConfig']
+        assert h['NanoCpus']==cpu and h['Memory']==memory and h['ReadonlyRootfs']
+        assert h['NetworkMode']==network and not h.get('PortBindings') and all(not b for b in (info['NetworkSettings'].get('Ports') or {}).values())
+        assert 'ALL' in h['CapDrop'] and info['RestartCount']==0 and not info['State']['OOMKilled']
+        assert all(m['Type']!='volume' for m in info['Mounts']),'Anonymous/persistent volume refused'
+    def acquire(self):
+        self.lock=open('/var/tmp/m014-native-measurement.lock','a+')
+        fcntl.flock(self.lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        self.start=time.monotonic();self.end=self.start+600;self.work_end=self.end-30
+        self.result.update(started_utc=utc(),started_monotonic=self.start,started_wall_time=time.time(),absolute_end_monotonic=self.end,work_end_monotonic=self.work_end,lock_acquired=True)
+        def stop(signum,frame):raise Halt('Owner signal/deadline '+str(signum))
+        for sig in (signal.SIGALRM,signal.SIGTERM,signal.SIGINT,signal.SIGHUP):signal.signal(sig,stop)
+        subprocess.run=self.run;self.save();self.event('lock-acquired',maximum_seconds=600)
+    def prerequisites(self):
+        with self.phase('pre-execution-prerequisites',15):
+            assert self.cmd('git','rev-parse','HEAD').stdout.strip()==APPROVED
+            assert not self.cmd('git','status','--porcelain').stdout,'Approved clean HEAD required'
+            self.result['bindings']=bindings();self.seal=pre.sources();self.result['frozen_source_hashes']=self.seal
+            mem={l.split(':')[0]:int(l.split()[1])*1024 for l in pathlib.Path('/proc/meminfo').read_text().splitlines() if l.startswith(('MemAvailable:','MemTotal:'))}
+            space=shutil.disk_usage(self.directory);assert mem['MemAvailable']>=2*1024**3 and space.free>=2*1024**3 and os.cpu_count()>=2
+            conflicts=[]
+            for proc in pathlib.Path('/proc').iterdir():
+                if not proc.name.isdigit() or int(proc.name) in (os.getpid(),os.getppid()):continue
+                try:
+                    comm=(proc/'comm').read_text().strip();argv=(proc/'cmdline').read_bytes().decode(errors='replace').split('\0')
+                    scripts=[pathlib.Path(a).name for a in argv if pathlib.Path(a).name in {'native-acceptance.py','native-stack.py','native-resource-node.py','build-load.py'}]
+                    if comm in ('postgres','go','make','k3s','stress-ng','fio') or scripts:conflicts.append(dict(pid=int(proc.name),comm=comm,scripts=scripts))
+                except (OSError,PermissionError):pass
+            assert not conflicts,('Conflicting resource workload',conflicts)
+            reservations=[]
+            for p in pathlib.Path('/var/tmp').glob('*window*.json'):
+                value=json.loads(p.read_text());end=value.get('end_utc',value.get('end'))
+                if end and datetime.datetime.fromisoformat(end.replace('Z','+00:00')).timestamp()>time.time():reservations.append(p.name)
+            assert not reservations,('Unreleased current reservation',reservations)
+            names=self.docker('ps','-a','--format','{{.Names}}').stdout.splitlines();assert not(set(names)&set(self.names))
+            active=self.docker('ps','--format','{{.Names}}').stdout.splitlines();assert all(n=='buildx_buildkit_m013-s3-rehearsal0' for n in active),('Unrelated running workload',active)
+            networks=self.docker('network','ls','--format','{{.Name}}').stdout.splitlines();assert self.network not in networks
+            existing=self.docker('image','inspect',TAG,check=False)
+            if existing.returncode==0:self.old_tag=json.loads(existing.stdout)[0]['Id']
+            prom=json.loads(self.docker('image','inspect',PROM).stdout)[0];assert prom['Id']==PROM.split('@')[1]
+            self.result['prerequisites']=dict(status='PASS',memory=mem,free_bytes=space.free,cpus=os.cpu_count(),load=os.getloadavg(),conflicts=conflicts,reservations=reservations,unrelated_running_containers=active,old_tag_image=self.old_tag,prometheus_cached_id=prom['Id'])
+            atomic(self.directory/'pre-execution.json',self.result['prerequisites']);self.save()
+    def build(self):
+        with self.phase('fresh-static-image-archive',120):
+            self.result['runtime_started']=True;self.save()
+            env=dict(os.environ,GOTOOLCHAIN='go1.25.8',CGO_ENABLED='0',GOOS='linux',GOARCH='amd64',PYTHONDONTWRITEBYTECODE='1')
+            binary=self.directory/'load-fixture'
+            self.run(['go','build','-o',str(binary),'tools/observability/load-fixture/main.go'],cwd=ROOT,env=env,text=True,capture_output=True,check=True,timeout=120)
+            metadata=self.cmd('go','version','-m',str(binary)).stdout;elf=self.cmd('readelf','-h','-l',str(binary)).stdout
+            assert all(v in metadata for v in ('go1.25.8','CGO_ENABLED=0','GOOS=linux','GOARCH=amd64')) and 'INTERP' not in elf
+            shutil.copyfile(ROOT/'tools/observability/load-fixture/Dockerfile',self.directory/'Dockerfile')
+            (self.directory/'.dockerignore').write_text('*\n!Dockerfile\n!load-fixture\n')
+            self.docker('build','--network','none','--pull=false','--tag',TAG,str(self.directory),timeout=120)
+            self.image=json.loads(self.docker('image','inspect',TAG).stdout)[0]['Id']
+            archive=self.directory/'load-fixture.tar';self.docker('image','save','--output',str(archive),TAG)
+            image=pre.archive_image(archive);assert image==self.image
+            # Bind the actual executable inside the saved immutable layer.
+            found=[];blob_manifest=[]
+            with tarfile.open(archive) as outer:
+                blob_manifest=[dict(digest='sha256:'+m.name.split('/')[-1],bytes=m.size) for m in outer.getmembers() if m.isfile() and m.name.startswith('blobs/sha256/')]
+                index=json.load(outer.extractfile('index.json'));manifest=json.load(outer.extractfile('blobs/sha256/'+index['manifests'][0]['digest'].split(':')[1]))
+                for layer in manifest['layers']:
+                    data=outer.extractfile('blobs/sha256/'+layer['digest'].split(':')[1]).read()
+                    with tarfile.open(fileobj=io.BytesIO(data),mode='r:*') as content:
+                        for member in content:
+                            if member.name.removeprefix('./').lstrip('/')=='fixture':
+                                assert member.isfile() and member.mode & 0o111;found.append(hashlib.sha256(content.extractfile(member).read()).hexdigest())
+            assert found==[sha(binary)],'Archived executable differs from fresh static binary'
+            self.docker('image','load','--input',str(archive),timeout=30)
+            assert pre.node_identity(image)==self.image
+            self.result['artifact']=dict(status='PASS',binary_sha256=sha(binary),binary_bytes=binary.stat().st_size,image=image,archive_sha256=sha(archive),archive_bytes=archive.stat().st_size,archived_binary_sha256=found[0],dockerfile_sha256=sha(self.directory/'Dockerfile'),go_metadata=metadata,elf_headers=elf,loaded_archive_identity_verified=True,archive_blobs=blob_manifest)
+            atomic(self.directory/'artifact.json',self.result['artifact']);self.save();self.event('artifact-verified',image=image)
+    def modes(self):
+        for mode in MODES:
+            with self.phase('archived-mode-'+mode,35):
+                value=pre.workload_runtime(self.image,mode,name=self.mode_names[mode],cpu_limit='.1')
+                assert value['status']=='PASS' and value['exit_code']==0 and value['cleanup']['remaining'] is False
+                assert value['image']==self.image and [t['samples'] for t in value['transitions']]==[3100,0]
+                self.result['modes'][mode]=value;atomic(self.directory/('mode-'+mode+'.json'),value);self.save();self.event('archived-mode-pass',mode=mode)
+    def create_pair(self):
+        with self.phase('isolated-pair-readiness',30):
+            self.network_id=self.docker('network','create','--internal','--driver','bridge','--label','astracode.fixture.owner='+self.ident,self.network).stdout.strip()
+            atomic(self.directory/'network-returned-id.json',dict(id=self.network_id,name=self.network,owner=self.ident))
+            common=['--label','astracode.fixture.owner='+self.ident,'--label','astracode.fixture.scope=m014-phase-c','--network',self.network,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--pids-limit','128','--log-opt','max-size=5m','--log-opt','max-file=2']
+            self.docker('create','--name',self.source,*common,'--network-alias','auth-service.astracode-app.svc','--user','65532:65532','--memory','128m','--cpus','.1','--entrypoint','/fixture',self.image,'auth-service')
+            config=ROOT/'docs/evidence/m0-14-phase-b/phase-c-prometheus.yml'
+            self.docker('create','--name',self.prom,*common,'--user','65534:65534','--memory','512m','--cpus','.5','--tmpfs','/prometheus:rw,nosuid,nodev,noexec,size=1073741824,uid=65534,gid=65534','--tmpfs','/tmp:rw,nosuid,nodev,noexec,size=33554432,uid=65534,gid=65534','--mount','type=bind,src='+str(config)+',dst=/etc/prometheus/prometheus.yml,readonly','--entrypoint','/bin/prometheus',PROM,'--config.file=/etc/prometheus/prometheus.yml','--storage.tsdb.path=/prometheus','--storage.tsdb.retention.time=3d','--storage.tsdb.retention.size=1073741824B','--web.listen-address=0.0.0.0:9090')
+            for name in (self.source,self.prom):
+                info=self.inspect_container(name,required=True);self.verify_owned(info);assert info['State']['Status']=='created'
+                self.docker('start',self.ids[name])
+            source=self.inspect_container(self.source,required=True);prom=self.inspect_container(self.prom,required=True)
+            self.check_limits(source,100000000,134217728,self.network);self.check_limits(prom,500000000,536870912,self.network)
+            binds=[m for m in prom['Mounts'] if m['Type']=='bind']
+            assert len(binds)==1 and binds[0]['Destination']=='/etc/prometheus/prometheus.yml' and binds[0]['RW'] is False
+            assert all(m['Type'] in ('bind','tmpfs') for m in prom['Mounts'])
+            assert set(prom['HostConfig']['Tmpfs'])=={'/tmp','/prometheus'}
+            self.prom_ip=prom['NetworkSettings']['Networks'][self.network]['IPAddress'];self.prom_base='http://'+self.prom_ip+':9090'
+            self.result['pair']=dict(source=self.selected(source),prometheus=self.selected(prom),config_sha256=sha(config),network=self.network,private_api=self.prom_base)
+            def ready():
+                try:
+                    self.http('prometheus','/-/ready',plain=True);return True
+                except urllib.error.HTTPError as e:
+                    if e.code==503:return False
+                    raise
+                except urllib.error.URLError:return False
+            self.wait(ready,'Prometheus private readiness',min(20,self.remaining()-1))
+            version_process=self.docker('exec',self.ids[self.prom],'/bin/prometheus','--version')
+            version=version_process.stdout+version_process.stderr
+            assert re.search(r'\bversion 3\.16\.0\b',version),version
+            self.result['pair']['actual_version']=version
+            self.observe_source(0,'pair_initial');self.save();self.event('isolated-pair-ready',private_api=self.prom_base)
+    def http(self,service,path,plain=False):
+        assert service=='prometheus' and (path.startswith('/api/v1/') or path=='/-/ready')
+        url=self.prom_base+path;started=time.monotonic();status=None;body=None
+        try:
+            with urllib.request.urlopen(url,timeout=min(5,self.remaining())) as r:
+                status=r.status;raw=r.read(16*1024*1024+1);assert len(raw)<=16*1024*1024,'Explicit API response bound exceeded'
+            body=raw.decode();return body if plain else json.loads(body)
+        except urllib.error.HTTPError as error:
+            status=error.code;body=error.read(65536).decode(errors='replace');raise
+        finally:
+            self.sequence+=1;atomic(self.directory/'commands'/f'{self.sequence:04d}-http.json',dict(kind='actual-private-http',url=url,started_monotonic=started,finished_monotonic=time.monotonic(),observed_utc=utc(),status=status,body=body))
+    def prom_query(self,expression):
+        value=self.http('prometheus','/api/v1/query?'+urllib.parse.urlencode(dict(query=expression)));assert value['status']=='success';return value['data']['result']
+    def wait(self,check,description,timeout):
+        deadline=min(self.phase_end,time.monotonic()+timeout)
+        while time.monotonic()<deadline:
+            if check():return True
+            time.sleep(min(.25,max(0,deadline-time.monotonic())))
+        raise Halt('Bounded wait failed: '+description)
+    def observe_source(self,expected,stage):
+        info=self.inspect_container(self.source,required=True);self.check_limits(info,100000000,134217728,self.network);assert info['State']['Running']
+        p=self.docker('exec',self.ids[self.source],'/fixture','workload-probe','auth-service',str(expected))
+        value=json.loads(p.stdout);pre.validate_workload_probe(value,'auth-service',expected)
+        self.result['sample_limit'][stage]=dict(observed_utc=utc(),monotonic=time.monotonic(),container=self.selected(info),probe=value);self.save();return value
+    def control(self,count,stage):
+        p=self.docker('exec','-i',self.ids[self.source],'/fixture','workload-control','auth-service',input=json.dumps(dict(Samples=count,Burst=1,FailObservations=False)),timeout=10)
+        v=json.loads(p.stdout);assert v['samples']==count and v['burst']==1 and v['service']=='auth-service' and v['failed_observations'] is False
+        row=dict(readback=v,completed_wall=time.time(),completed_monotonic=time.monotonic(),utc=utc());self.result['sample_limit'][stage]=row;self.save();return row
+    def real_scrapes(self):
+        owner=self
+        class Adapter:
+            def http(self,service,path):return owner.http(service,path)
+            def prom(self,expression):return owner.prom_query(expression)
+        adapter=Adapter();e=self.result['sample_limit']
+        with self.phase('real-prometheus-baseline',70):
+            def baseline():
+                row=samples.target(adapter);e['last_baseline_observation']=row
+                if row['health']!='up':return False
+                assert row['lastError']==''
+                if not (time.time()-70<=samples.stamp(row['lastScrape'])<=time.time()):return False
+                observation=samples.scrape(adapter,row,1)
+                if not observation:return False
+                e['baseline']=dict(target=row,query=observation);return True
+            self.wait(baseline,'fresh baseline scrape',70);self.save();self.event('baseline-pass',target=e['baseline']['target'])
+        with self.phase('valid-oversized-source',10):
+            transition=self.control(3100,'oversized_control');self.observe_source(3100,'valid_oversized_exposition')
+            after=max(samples.stamp(e['baseline']['target']['lastScrape']),transition['completed_wall'])
+        with self.phase('actual-sample-limit-rejection',70):
+            def rejected():
+                row=samples.target(adapter);e['last_rejection_observation']=row
+                stamp=samples.stamp(row['lastScrape']);assert stamp<=time.time()
+                if stamp<=after:return False
+                if row['health']=='up':return False
+                assert row['health']=='down' and row['lastError']==samples.SAMPLE_LIMIT_ERROR,('Wrong actual scrape cause',row['lastError'])
+                observation=samples.scrape(adapter,row,0)
+                if not observation:return False
+                e['rejection']=dict(target=row,query=observation);return True
+            self.wait(rejected,'exact fresh sample-limit rejection',70);self.save();self.event('rejection-pass',target=e['rejection']['target'])
+        with self.phase('valid-reset-source',10):
+            transition=self.control(0,'reset_control');self.observe_source(0,'valid_reset_exposition')
+            after=max(samples.stamp(e['rejection']['target']['lastScrape']),transition['completed_wall'])
+        with self.phase('fresh-scrape-recovery',70):
+            def recovered():
+                row=samples.target(adapter);e['last_recovery_observation']=row
+                stamp=samples.stamp(row['lastScrape']);assert stamp<=time.time()
+                if stamp<=after:return False
+                assert row['health']=='up' and row['lastError']=='','Actual fresh recovery required'
+                observation=samples.scrape(adapter,row,1)
+                if not observation:return False
+                e['recovery']=dict(target=row,query=observation);return True
+            self.wait(recovered,'fresh scrape recovery',70);self.observe_source(0,'recovered_source')
+            final_prom=self.inspect_container(self.prom,required=True);self.check_limits(final_prom,500000000,536870912,self.network);assert final_prom['State']['Running']
+            self.result['pair']['final_prometheus']=self.selected(final_prom);self.save();self.event('recovery-pass',target=e['recovery']['target'])
+    def cleanup_all(self):
+        self.cleanup=True;self.phase_end=self.end-1;signal.setitimer(signal.ITIMER_REAL,max(.001,self.phase_end-time.monotonic()))
+        self.event('cleanup-start')
+        try:
+            for name in self.names:
+                try:
+                    info=self.inspect_container(name)
+                    if info is None:self.result['cleanup'].append(dict(name=name,absent=True));continue
+                    self.verify_owned(info);self.capture_container(name,info)
+                    if info['State']['Running']:self.docker('stop','--time','2',info['Id'],timeout=3)
+                    self.docker('rm','-f',info['Id'],timeout=3)
+                    assert self.inspect_container(name) is None
+                    self.result['cleanup'].append(dict(name=name,id=info['Id'],verified_absent=True))
+                except BaseException as error:
+                    self.result['cleanup'].append(dict(name=name,status='UNVERIFIED',error=type(error).__name__+': '+str(error)));self.save()
+            try:
+                p=self.docker('network','inspect',self.network,check=False,timeout=min(3,self.remaining()))
+                if p.returncode==0:
+                    network=json.loads(p.stdout)[0];assert network['Labels'].get('astracode.fixture.owner')==self.ident and network['Internal'] and network['Driver']=='bridge'
+                    if self.network_id:assert network['Id']==self.network_id
+                    atomic(self.directory/'network-before-removal.json',network)
+                    self.docker('network','rm',network['Id'],timeout=3)
+                p=self.docker('network','ls','--filter','name=^'+self.network+'$','--format','{{.ID}}');assert not p.stdout.strip()
+                self.result['cleanup'].append(dict(network=self.network,verified_absent=True))
+            except BaseException as error:self.result['cleanup'].append(dict(network=self.network,status='UNVERIFIED',error=str(error)))
+            try:
+                current=self.docker('image','inspect',TAG,check=False,timeout=min(3,self.remaining()))
+                now_id=json.loads(current.stdout)[0]['Id'] if current.returncode==0 else None
+                if now_id!=self.old_tag:
+                    assert now_id==self.image and self.image is not None,'Unverified tag mutation'
+                    if self.old_tag:self.docker('image','tag',self.old_tag,TAG,timeout=3)
+                    else:self.docker('image','rm',TAG,timeout=3)
+                checked=self.docker('image','inspect',TAG,check=False,timeout=3)
+                actual=json.loads(checked.stdout)[0]['Id'] if checked.returncode==0 else None
+                assert actual==self.old_tag;self.restored_tag=True
+                self.result['cleanup'].append(dict(tag=TAG,restored_image=actual,verified=True))
+            except BaseException as error:self.result['cleanup'].append(dict(tag=TAG,status='UNVERIFIED',error=str(error)))
+            volumes=self.docker('volume','ls','--filter','label=astracode.fixture.owner='+self.ident,'--format','{{.Name}}').stdout.strip();assert not volumes
+            self.result['no_owned_volumes']=True
+        finally:
+            signal.setitimer(signal.ITIMER_REAL,0)
+            self.result['cleanup_finished_utc']=utc();self.result['cleanup_finished_monotonic']=time.monotonic();self.save()
+    def execute(self):
+        try:
+            self.acquire();self.prerequisites();self.build();self.modes();self.create_pair();self.real_scrapes()
+            assert pre.sources()==self.seal and self.cmd('git','rev-parse','HEAD').stdout.strip()==APPROVED and not self.cmd('git','status','--porcelain').stdout
+            self.result['status']='PASS'
+        except BaseException as error:
+            self.record_primary(error,'owner');self.event('mandatory-failure',error_type=type(error).__name__,message=str(error))
+        finally:
+            try:
+                if self.start is not None:self.cleanup_all()
+            except BaseException as error:self.result.setdefault('cleanup_error',type(error).__name__+': '+str(error));self.result['status']='FAILED'
+            finally:
+                signal.setitimer(signal.ITIMER_REAL,0);subprocess.run=REAL_RUN
+                if self.lock:
+                    try:
+                        if self.start is not None:fcntl.flock(self.lock,fcntl.LOCK_UN)
+                        self.lock.close();self.result['lock_released']=self.start is not None
+                    except OSError:self.result['lock_released']=False
+                if self.start is not None:
+                    self.result.update(finished_utc=utc(),finished_monotonic=time.monotonic(),total_seconds=time.monotonic()-self.start)
+                    if self.result['total_seconds']>600 or any(r.get('status')=='UNVERIFIED' for r in self.result['cleanup']) or not self.restored_tag:self.result['status']='FAILED'
+                self.save();print(json.dumps(dict(result=str(self.directory/'result.json'),status=self.result['status'],elapsed=self.result.get('total_seconds'))),flush=True)
+        return 0 if self.result['status']=='PASS' else 1
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--self-check',action='store_true');a=p.parse_args()
+    if a.self_check:
+        bindings();assert 15+120+5*35+30+70+10+70+10+70<=570
+        for m in MODES:assert re.fullmatch(r'm014-executable-[a-z0-9-]{1,48}','m014-executable-'+'a'*12+'-'+m)
+        print('Offline wrapper syntax/bindings/inventory/budget check PASS; no resource created');return 0
+    os.chdir(ROOT);owner=Owner();return owner.execute()
+if __name__=='__main__':sys.exit(main())

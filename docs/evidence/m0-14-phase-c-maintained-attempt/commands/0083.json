@@ -1,0 +1,33 @@
+{
+  "index": 83,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "stop",
+    "--time",
+    "5",
+    "m014-executable-4433d31fba95-judge-worker"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "stop",
+    "--time",
+    "5",
+    "m014-executable-4433d31fba95-judge-worker"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T14:50:00.431813+00:00",
+  "started_monotonic": 40365.015179566,
+  "phase": "archived-mode-judge-worker",
+  "enclosing_deadline_monotonic": 40394.150795685,
+  "exit_status": 0,
+  "stdout": "Flag --time has been deprecated, use --timeout instead\nm014-executable-4433d31fba95-judge-worker\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:50:00.557352+00:00",
+  "finished_monotonic": 40365.140739805,
+  "timely": true,
+  "original_record_sha256": "9863c8f431779bf8921bfaaae6c35edd65a3cf0afcda3ff1a7ee2557652f0eef"
+}

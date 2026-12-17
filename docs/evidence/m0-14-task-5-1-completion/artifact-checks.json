@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "requirements": 14,
+  "scenarios": 43,
+  "work_packages": 6,
+  "tasks": 8,
+  "completed": 5,
+  "component_lock_unchanged": true,
+  "component_lock_sha256": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5",
+  "candidate_production_files_unchanged": true,
+  "canonical_specs_untouched": true,
+  "syntax": "Python fixture/lifecycle ASTs parsed",
+  "diffs": "Both exact hashes checked and Git application verified",
+  "schema": "S3/S2 each 175 objects and 17 pinned images",
+  "strict_openspec": "12/12",
+  "resource_acceptance": "NOT STARTED",
+  "candidate_review": "PENDING INDEPENDENT REVIEW"
+}

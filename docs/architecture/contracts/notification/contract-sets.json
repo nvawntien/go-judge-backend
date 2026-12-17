@@ -1,0 +1,110 @@
+{
+  "planning_only": true,
+  "generation_owner": "Foundation tooling / central approved generation owner",
+  "default_policy": "unreviewed sets not generated or imported; affected adapter blocked, unaffected slice probes compile",
+  "sets": [
+    {
+      "id": "notification-core",
+      "required_by": [
+        "F03",
+        "F04",
+        "F06",
+        "A01",
+        "C01"
+      ],
+      "artifacts": [
+        "@notification-rest"
+      ],
+      "review": "REST r3, Inbox Discussion DTO only. Other operations unchanged. Historical Foundation remains pinned to r1.",
+      "scope": "self-owned Actor/REST/DTO/testkit; no external native client import",
+      "state": "approved",
+      "review_evidence": "discussion-native-review",
+      "generation_evidence": null,
+      "approved_hashes": {
+        "@notification-rest": "06e49b5dc1fbf6ae1101dacc4bf6d9924940ff125eeed5443b1e0eb1844073e9"
+      }
+    },
+    {
+      "id": "auth-email",
+      "required_by": [
+        "D01"
+      ],
+      "artifacts": [
+        "@repo:proto/auth/v1/notification_recipient.proto"
+      ],
+      "review": "Auth owner Codex9 accepted exact native/source policy in Issue107 comment7624503332; not Platform, independent technical PASS or operational activation approval",
+      "scope": "eligible email only, independent of directory ADR",
+      "state": "approved",
+      "review_evidence": "auth-email-owner-source-review",
+      "generation_evidence": "auth-email-source-generation",
+      "approved_hashes": {
+        "@repo:proto/auth/v1/notification_recipient.proto": "c436abbb023f16b4ebeb3585c68fb4cb9dccf76766fc52a3980d0818741f2847"
+      },
+      "revision": "auth-email-v1",
+      "compatibility": "NON-BREAKING private service addition; exact accepted candidate bytes promoted unchanged"
+    },
+    {
+      "id": "digest-directory",
+      "required_by": [
+        "B04"
+      ],
+      "artifacts": [
+        "@repo:proto/auth/v1/moderator_directory.proto"
+      ],
+      "review": "Exact r2 technical PASS and actual owning/security approvals recorded; runtime readiness separate",
+      "scope": "directory only",
+      "state": "approved",
+      "review_evidence": "digest-directory-r2-owner-review",
+      "generation_evidence": "digest-directory-r2-generation",
+      "approved_hashes": {
+        "@repo:proto/auth/v1/moderator_directory.proto": "6e7ba2f37e40c150c4ebed91557930c37084c30c87737e7b8b59f7d141274257"
+      },
+      "revision": "digest-directory-r2",
+      "compatibility": "NON-BREAKING native addition; approved bytes preserved, source promoted without wire edits"
+    },
+    {
+      "id": "digest-counts",
+      "required_by": [
+        "B04"
+      ],
+      "artifacts": [
+        "@repo:proto/problem/v1/review_digest.proto"
+      ],
+      "review": "Exact r2 technical PASS and actual owning/security approvals recorded; runtime readiness separate",
+      "scope": "count snapshot only",
+      "state": "approved",
+      "review_evidence": "digest-counts-r2-owner-review",
+      "generation_evidence": "digest-counts-r2-generation",
+      "approved_hashes": {
+        "@repo:proto/problem/v1/review_digest.proto": "f8d4cc0a3f57b592eac6b7859bbfa93117c5c8861dfa45dae628dd6d0f7a3d8e"
+      },
+      "revision": "digest-counts-r2",
+      "compatibility": "NON-BREAKING native addition; approved bytes preserved, source promoted without wire edits"
+    },
+    {
+      "id": "contest-reminder",
+      "required_by": [
+        "E01"
+      ],
+      "artifacts": [
+        "@repo:proto/contest/v1/reminder_authorization.proto"
+      ],
+      "review": "Exact r2 Orchestrator protocol/security-design decision and bounded E01 source approval recorded in PR110 comment7593192769; actual private transport, persistence, physical and lifecycle acceptance remain gated",
+      "scope": "Accepted ADR-0014 client protocol refinement only",
+      "state": "approved",
+      "review_evidence": "reminder.native-r2-owner-review",
+      "generation_evidence": "reminder.native-r2-generation",
+      "approved_hashes": {
+        "@repo:proto/contest/v1/reminder_authorization.proto": "08309cdfcc07e4959ccb30bda488a685155a23143a4a947029f096047c23a383"
+      }
+    }
+  ],
+  "toolchain_plan": {
+    "go": "1.25.8",
+    "protoc_candidate": "36.1 (local descriptor syntax verified; runtime generation not executed)",
+    "protoc_gen_go": "1.36.11 (committed generated-header/runtime version)",
+    "protoc_gen_go_grpc": "1.6.2 (committed generated-header version)",
+    "wire": "0.7.0 (committed Auth module dependency)",
+    "gate": "F05 owner reviews/pins compiler source/checksum and plugins, verifies generated compile+diff before F-READY; do not regenerate unrelated existing pb headers"
+  }
+}

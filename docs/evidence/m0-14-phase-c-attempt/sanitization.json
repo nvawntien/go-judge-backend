@@ -1,0 +1,26 @@
+{
+  "redactions": [
+    {
+      "path": "commands/0004.json",
+      "kind": "unrelated resource names",
+      "original_record_sha256": "aa46f7887b498c1bc5ed47b00e9092126a96778ebf1e357d0edab82453cb614e"
+    },
+    {
+      "path": "commands/0006.json",
+      "kind": "unrelated resource names",
+      "original_record_sha256": "fead56c26a0588a127ea2860efe3900de1e4ecdeec288366012ad7446ea05a9d"
+    },
+    {
+      "path": "commands/0008.json",
+      "kind": "public maintainer metadata",
+      "keys": [
+        "maintainer",
+        "org.opencontainers.image.authors"
+      ],
+      "original_record_sha256": "016a77fc9cdac86b3fd531990891c151b25bddc376dea5c453a6f55009da6e83"
+    }
+  ],
+  "raw_directory": "/var/tmp/m014-phase-c-947b16a29c84",
+  "credential_redactions": 0,
+  "runtime_probe_outputs_missing": "No probe/container was started; no runtime output existed to capture"
+}

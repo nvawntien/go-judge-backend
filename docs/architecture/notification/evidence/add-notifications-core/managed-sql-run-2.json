@@ -1,0 +1,189 @@
+{
+  "preflight": {
+    "source_sha": "44923851af385232a2c67440828286413dcae732",
+    "recorded_at": "2026-12-07T14:04:14.364805Z",
+    "online_cpus": 12,
+    "mem_available_kib": 4953820,
+    "other_owning_fixture_detected": false,
+    "image_builder_cleanup_verified": true,
+    "authorization": "Orchestrator explicitly authorized one corrected managed-role run after preserved failed run1",
+    "source_artifact_sha256": {
+      "services/notification/migrations/00001_initial_schema.sql": "e8129b378aadc48d6f7e960ad646d4e5526033ea14884967b167941337d0ea4a",
+      "services/notification/migrations/00002_enforce_authoritative_bindings.sql": "c724c3e7ef0a3df34e23d6f3a5c6ce37cc4b23ba3c7dbf8f062eedbac49d534e",
+      "services/notification/internal/adapter/outbound/persistence/postgres/schema.go": "4322e9bd30fac75b1773b586b9e62443bbb35d3bc6d0d46e31b764f57ec1d8f9",
+      "services/notification/internal/adapter/outbound/persistence/postgres/managed_live_test.go": "3bd213cb08aeee2f9ac904e6eb4eeaf99b8d4f77299b343e6e5d4e1cb563e602",
+      "scripts/notification/postgres_fixture.py": "43fbf58a7f4eebf682ed732759583c31693e3356ff620b77e1e9cefc09607dcd",
+      "scripts/notification/fixture-roles.sql": "056b22b66c834e9a50f0fcbf612ab099750c862d316c3acd2b3f0835b7071304",
+      "infra/postgres/managed/owner.sql": "e3dd682602707db249401cdabc9df003e587af9ec3357ba77b2cee5c37576b70",
+      "infra/postgres/managed/runtime-login.sql": "be586ca2f05d567a0b6161d761e32640c32993c5a14eb72e6976a1ab28cf9842",
+      "infra/postgres/managed/coordinator.py": "76983a6f7a29fcb095f9a2c2875ca64f3f4007d0835b66403a761e889f1734f2",
+      "infra/postgres/managed/notification-catalog.sql": "aedd2ea6008e63e2b3d5b5e389a78b5c0d5b72d1a2312649244ef2cab100a34c"
+    }
+  },
+  "supervisor_receipt": {
+    "fixture_name": "astracode-notification-9178264346794fb6a4635439e09d93f3",
+    "owner_token": "9799fd54b75e4bdc9abd30b91c98d5df",
+    "fixture_result": "passed",
+    "cleanup_verified": true,
+    "resource_observation": {
+      "NanoCpus": 1000000000,
+      "Memory": 536870912,
+      "MemorySwap": 536870912,
+      "Tmpfs": {
+        "/var/lib/postgresql/data": "rw,nosuid,nodev,size=268435456"
+      },
+      "Binds": null,
+      "PidsLimit": 128,
+      "ShmSize": 67108864,
+      "mount_types": []
+    },
+    "commands": [
+      {
+        "stage": "docker_context",
+        "result": "passed",
+        "elapsed_seconds": 0.007521
+      },
+      {
+        "stage": "active_fixtures",
+        "result": "passed",
+        "elapsed_seconds": 0.01534
+      },
+      {
+        "stage": "source",
+        "result": "passed",
+        "elapsed_seconds": 0.002049
+      },
+      {
+        "stage": "source_clean",
+        "result": "passed",
+        "elapsed_seconds": 0.005211
+      },
+      {
+        "stage": "image",
+        "result": "passed",
+        "elapsed_seconds": 0.048372
+      },
+      {
+        "stage": "goose_tool",
+        "result": "passed",
+        "elapsed_seconds": 6.744824
+      },
+      {
+        "stage": "compile",
+        "result": "passed",
+        "elapsed_seconds": 0.746594
+      },
+      {
+        "stage": "create",
+        "result": "passed",
+        "elapsed_seconds": 0.253921
+      },
+      {
+        "stage": "created_identity",
+        "result": "passed",
+        "elapsed_seconds": 0.019393
+      },
+      {
+        "stage": "created_identity_detail",
+        "result": "passed",
+        "elapsed_seconds": 0.008621
+      },
+      {
+        "stage": "start",
+        "result": "passed",
+        "elapsed_seconds": 0.140285
+      },
+      {
+        "stage": "readiness",
+        "result": "passed",
+        "elapsed_seconds": 0.803951
+      },
+      {
+        "stage": "port",
+        "result": "passed",
+        "elapsed_seconds": 0.01026
+      },
+      {
+        "stage": "database",
+        "result": "passed",
+        "elapsed_seconds": 0.051128
+      },
+      {
+        "stage": "migrate_up",
+        "result": "passed",
+        "elapsed_seconds": 0.079546
+      },
+      {
+        "stage": "runtime_roles",
+        "result": "passed",
+        "elapsed_seconds": 0.04556
+      },
+      {
+        "stage": "managed_identities",
+        "result": "passed",
+        "elapsed_seconds": 0.037467
+      },
+      {
+        "stage": "managed_control",
+        "result": "passed",
+        "elapsed_seconds": 0.05184
+      },
+      {
+        "stage": "managed_grants",
+        "result": "passed",
+        "elapsed_seconds": 0.040904
+      },
+      {
+        "stage": "TestManagedRuntimeRoleSQL",
+        "result": "passed",
+        "elapsed_seconds": 1.048311
+      },
+      {
+        "stage": "catalog",
+        "result": "passed",
+        "elapsed_seconds": 0.039966
+      },
+      {
+        "stage": "cleanup_inspect",
+        "result": "passed",
+        "elapsed_seconds": 0.01898
+      },
+      {
+        "stage": "cleanup_inspect_detail",
+        "result": "passed",
+        "elapsed_seconds": 0.009531
+      },
+      {
+        "stage": "cleanup_remove",
+        "result": "passed",
+        "elapsed_seconds": 1.155216
+      },
+      {
+        "stage": "cleanup_verify",
+        "result": "passed",
+        "elapsed_seconds": 0.009596
+      }
+    ],
+    "started_at": "2026-12-07T14:04:15.897172Z",
+    "resource_authorization": "Orchestrator corrected managed-role run2 approval at 44923851af385232a2c67440828286413dcae732",
+    "authorized_seconds": 300,
+    "cleanup_reserve_seconds": 30,
+    "requested_resources": {
+      "containers": 1,
+      "cpus": 1,
+      "memory_bytes": 536870912,
+      "data": "tmpfs_only"
+    },
+    "source_sha": "44923851af385232a2c67440828286413dcae732",
+    "image_id": "sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+    "cleanup_result": "removed_and_absence_verified",
+    "finished_at": "2026-12-07T14:04:27.293084Z",
+    "elapsed_seconds": 11.395983,
+    "within_authorized_window": true,
+    "result": "passed"
+  },
+  "test_log_base64": "PT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwKPT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvcmV2aWV3ZWRfZ3JhbnRzCj09PSBSVU4gICBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML21pc3NpbmdfY29ubmVjdAo9PT0gUlVOICAgVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9leHRyYV90YWJsZV9kZWxldGUKPT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZXh0cmFfdGFibGVfdXBkYXRlCj09PSBSVU4gICBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2V4dHJhX2NvbHVtbl91cGRhdGUKPT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZ3JhbnRfb3B0aW9uCj09PSBSVU4gICBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2V4dHJhX21lbWJlcnNoaXAKPT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZ3JvdXBfaW5oZXJpdHNfZXh0cmFfcm9sZQo9PT0gUlVOICAgVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9kYXRhYmFzZV90ZW1wX2RkbAo9PT0gUlVOICAgVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9vd25lcl9tZW1iZXJzaGlwCj09PSBSVU4gICBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML3NjaGVtYV9kZGwKPT09IFJVTiAgIFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZ29vc2VfbXV0YXRpb24KLS0tIFBBU1M6IFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwgKDAuMDRzKQogICAgLS0tIFBBU1M6IFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvcmV2aWV3ZWRfZ3JhbnRzICgwLjAxcykKICAgIC0tLSBQQVNTOiBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML21pc3NpbmdfY29ubmVjdCAoMC4wMHMpCiAgICAtLS0gUEFTUzogVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9leHRyYV90YWJsZV9kZWxldGUgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZXh0cmFfdGFibGVfdXBkYXRlICgwLjAwcykKICAgIC0tLSBQQVNTOiBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2V4dHJhX2NvbHVtbl91cGRhdGUgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZ3JhbnRfb3B0aW9uICgwLjAwcykKICAgIC0tLSBQQVNTOiBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML2V4dHJhX21lbWJlcnNoaXAgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZ3JvdXBfaW5oZXJpdHNfZXh0cmFfcm9sZSAoMC4wMHMpCiAgICAtLS0gUEFTUzogVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9kYXRhYmFzZV90ZW1wX2RkbCAoMC4wMHMpCiAgICAtLS0gUEFTUzogVGVzdE1hbmFnZWRSdW50aW1lUm9sZVNRTC9vd25lcl9tZW1iZXJzaGlwICgwLjAwcykKICAgIC0tLSBQQVNTOiBUZXN0TWFuYWdlZFJ1bnRpbWVSb2xlU1FML3NjaGVtYV9kZGwgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RNYW5hZ2VkUnVudGltZVJvbGVTUUwvZ29vc2VfbXV0YXRpb24gKDAuMDBzKQpQQVNTCg==",
+  "authorization": "Orchestrator explicitly authorized exactly one corrected SLICE=managed run at4492385 after failed run1; same1CPU/512MiB/300s/tmpfs/no-remote/no-retry limits",
+  "acceptance": "PASS: valid reviewed role and eleven privilege-isolation negatives; SQL-evidence errors cannot count as a denial",
+  "limitations": "Local PostgreSQL role/grant SQL only; not actual managed TLS, migration-image catalog generation, native writer fencing/API admission or staging acceptance. R09 suites not replayed."
+}

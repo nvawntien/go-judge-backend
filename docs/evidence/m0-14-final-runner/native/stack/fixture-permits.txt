@@ -1,0 +1,2 @@
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/0/ns/pid'
+FileNotFoundError: [Errno 2] No such file or directory: '/var/lib/kubelet/pods/6e19b46b-d7a8-4d15-9ca1-b7527d2d2d77/volumes/kubernetes.io~configmap/config'

@@ -1,0 +1,32 @@
+{
+  "index": 4,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "ps",
+    "-a",
+    "--format",
+    "{{.Names}}"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "ps",
+    "-a",
+    "--format",
+    "{{.Names}}"
+  ],
+  "timeout_seconds": 14.928585854000175,
+  "started_utc": "2026-12-07T13:25:08.360754+00:00",
+  "started_monotonic": 2701.348277857,
+  "phase": "pre-execution-prerequisites",
+  "enclosing_deadline_monotonic": 2716.276865618,
+  "exit_status": 0,
+  "stdout": "buildx_buildkit_m013-s3-rehearsal0\njudge_envoy\njudge_worker\njudge_auth\njudge_submission\njudge_problem\ngo-judge-system-migrate-1\njudge_kafka_ui\njudge_kafka_init\njudge_redis\njudge_postgres\njudge_minio\njudge_sandbox\njudge_kafka\njudge_mailhog\ngo-judge-system-envoy-jwk-1\nastracode-m1-02-envoy-jwk-1\nastracode-dev-local-postgres-1\njudge_gateway\nfinfast-backend-1\nfinfast-docs-swagger-ui-1\nfinfast-postgres-1\nbadminton_sqlserver\nfunny_antonelli\nsad_dhawan\npeaket-api-1\npeaket-worker-1\npeaket-postgres-1\npeaket-redis-1\nastracode-sandbox-test\ntelegram-bot-postgres-1\n",
+  "stderr": "",
+  "finished_utc": "2026-12-07T13:25:08.440310+00:00",
+  "finished_monotonic": 2701.427853799,
+  "timely": true
+}

@@ -1,0 +1,33 @@
+{
+  "index": 75,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "logs",
+    "--tail",
+    "10",
+    "m014-executable-4433d31fba95-judge-worker"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "logs",
+    "--tail",
+    "10",
+    "m014-executable-4433d31fba95-judge-worker"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T14:49:55.988343+00:00",
+  "started_monotonic": 40360.571709683,
+  "phase": "archived-mode-judge-worker",
+  "enclosing_deadline_monotonic": 40394.150795685,
+  "exit_status": 0,
+  "stdout": "{\"level\":\"info\",\"timestamp\":\"2026-12-06T14:49:55.457531553Z\",\"caller\":\"load-fixture/main.go:211\",\"message\":\"Synthetic fixture verdict\",\"service\":\"judge-worker\",\"environment\":\"s3\",\"version\":\"sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8\",\"correlation_source\":\"propagated\",\"event\":\"submission.verdict.persisted\",\"submission_id\":4,\"attempt_id\":\"c001dfd3-6e8e-4301-a18c-b1cf46b74d2d\",\"verdict\":\"ACCEPTED\",\"correlation_id\":\"b9b343ff-658e-4959-b8a6-82fb626918d5\"}\n{\"level\":\"info\",\"timestamp\":\"2026-12-06T14:49:55.507903607Z\",\"caller\":\"load-fixture/main.go:211\",\"message\":\"Synthetic fixture verdict\",\"service\":\"judge-worker\",\"environment\":\"s3\",\"version\":\"sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8\",\"correlation_id\":\"38ddcb71-88fa-43ea-8e95-ad510464e99e\",\"correlation_source\":\"propagated\",\"event\":\"submission.verdict.persisted\",\"submission_id\":5,\"attempt_id\":\"7daaacf1-5378-4d59-8ab1-c7aa91f8d40c\",\"verdict\":\"ACCEPTED\"}\n{\"level\":\"info\",\"timestamp\":\"2026-12-06T14:49:55.557181582Z\",\"caller\":\"load-fixture/main.go:211\",\"message\":\"Synthetic fixture verdict\",\"service\":\"judge-worker\",\"environment\":\"s3\",\"version\":\"sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8\",\"correlation_source\":\"propagated\",\"event\":\"submission.verdict.persisted\",\"submission_id\":6,\"attempt_id\":\"9de87857-e60d-460a-8c73-e60c4c86b69f\",\"verdict\":\"ACCEPTED\",\"correlation_id\":\"40af2c5e-2100-44a1-92ba-592eac00bcb7\"}\n{\"level\":\"info\",\"timestamp\":\"2026-12-06T14:49:55.607595725Z\",\"caller\":\"load-fixture/main.go:211\",\"message\":\"Synthetic fixture verdict\",\"service\":\"judge-worker\",\"environment\":\"s3\",\"version\":\"sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8\",\"correlation_id\":\"369ccc51-e0b2-405c-9a2c-0581beb27858\",\"correlation_source\":\"propagated\",\"event\":\"submission.verdict.persisted\",\"submission_id\":7,\"attempt_id\":\"9e041c22-a99c-4bb2-8f7d-9b390f7bbda9\",\"verdict\":\"ACCEPTED\"}\n{\"level\":\"info\",\"timestamp\":\"2026-12-06T14:49:55.656968647Z\",\"caller\":\"load-fixture/main.go:211\",\"message\":\"Synthetic fixture verdict\",\"service\":\"judge-worker\",\"environment\":\"s3\",\"version\":\"sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8\",\"verdict\":\"ACCEPTED\",\"correlation_id\":\"690d129a-105f-46f9-b14e-94222fdecc51\",\"correlation_source\":\"propagated\",\"event\":\"submission.verdict.persisted\",\"submission_id\":8,\"attempt_id\":\"4860aa8b-112f-4ee1-a793-61371d9bccd1\"}\n{\"level\":\"info\",\"timestamp\":\"2026-12-06T14:49:55.707337381Z\",\"caller\":\"load-fixture/main.go:211\",\"message\":\"Synthetic fixture verdict\",\"service\":\"judge-worker\",\"environment\":\"s3\",\"version\":\"sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8\",\"correlation_id\":\"1c2dddec-812e-49f6-834d-0af24773e88a\",\"correlation_source\":\"propagated\",\"event\":\"submission.verdict.persisted\",\"submission_id\":9,\"attempt_id\":\"83dda3dd-18ef-457d-b34c-4e9c0b99859d\",\"verdict\":\"ACCEPTED\"}\n{\"level\":\"info\",\"timestamp\":\"2026-12-06T14:49:55.756945072Z\",\"caller\":\"load-fixture/main.go:211\",\"message\":\"Synthetic fixture verdict\",\"service\":\"judge-worker\",\"environment\":\"s3\",\"version\":\"sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8\",\"correlation_source\":\"propagated\",\"event\":\"submission.verdict.persisted\",\"submission_id\":10,\"attempt_id\":\"3ac68227-1428-49b9-8189-f4dc22195f7b\",\"verdict\":\"ACCEPTED\",\"correlation_id\":\"cce55693-7a75-4b9d-8fe7-d56c797b0a51\"}\n{\"level\":\"info\",\"timestamp\":\"2026-12-06T14:49:55.863713463Z\",\"caller\":\"load-fixture/main.go:211\",\"message\":\"Synthetic fixture verdict\",\"service\":\"judge-worker\",\"environment\":\"s3\",\"version\":\"sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8\",\"correlation_id\":\"d315d72a-1072-4704-a746-e05dcd4e09d4\",\"correlation_source\":\"propagated\",\"event\":\"submission.verdict.persisted\",\"submission_id\":11,\"attempt_id\":\"e3fd4b2d-326d-4097-a7ec-0baa68b636ab\",\"verdict\":\"ACCEPTED\"}\n{\"level\":\"info\",\"timestamp\":\"2026-12-06T14:49:55.963654883Z\",\"caller\":\"load-fixture/main.go:211\",\"message\":\"Synthetic fixture verdict\",\"service\":\"judge-worker\",\"environment\":\"s3\",\"version\":\"sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8\",\"verdict\":\"ACCEPTED\",\"correlation_id\":\"69f5dba6-75b8-4dac-b00c-8fc86add8f52\",\"correlation_source\":\"propagated\",\"event\":\"submission.verdict.persisted\",\"submission_id\":12,\"attempt_id\":\"d7c73770-060a-4592-a62d-793d11dd8e65\"}\n{\"level\":\"info\",\"timestamp\":\"2026-12-06T14:49:56.006974505Z\",\"caller\":\"load-fixture/main.go:211\",\"message\":\"Synthetic fixture verdict\",\"service\":\"judge-worker\",\"environment\":\"s3\",\"version\":\"sha-76d83322aebe6cb6312653f9e96ccfcba6cc95a8\",\"correlation_id\":\"05e8fd1e-9d65-4d9a-a776-de41ad641d49\",\"correlation_source\":\"propagated\",\"event\":\"submission.verdict.persisted\",\"submission_id\":13,\"attempt_id\":\"254e8a9e-789f-40c8-87ed-df559e44dbdc\",\"verdict\":\"ACCEPTED\"}\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:56.009772+00:00",
+  "finished_monotonic": 40360.593158539,
+  "timely": true,
+  "original_record_sha256": "fb8d717e828a3d2aeec068ef62ad8d5aa74496fa277fceb62f51261096fe4c95"
+}

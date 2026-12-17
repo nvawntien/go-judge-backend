@@ -1,0 +1,9 @@
+{
+  "kind": "actual-private-http",
+  "url": "http://172.26.0.3:9090/api/v1/targets?state=active",
+  "started_monotonic": 2879.281172032,
+  "finished_monotonic": 2879.282162616,
+  "observed_utc": "2026-12-07T13:28:06.294641+00:00",
+  "status": 200,
+  "body": "{\"status\":\"success\",\"data\":{\"activeTargets\":[{\"discoveredLabels\":{\"__address__\":\"auth-service.astracode-app.svc:9400\",\"__always_scrape_classic_histograms__\":\"false\",\"__convert_classic_histograms_to_nhcb__\":\"false\",\"__metrics_path__\":\"/metrics\",\"__scheme__\":\"http\",\"__scrape_interval__\":\"1m\",\"__scrape_native_histograms__\":\"false\",\"__scrape_timeout__\":\"5s\",\"job\":\"applications\",\"service\":\"auth-service\"},\"labels\":{\"instance\":\"auth-service.astracode-app.svc:9400\",\"job\":\"applications\",\"service\":\"auth-service\"},\"scrapePool\":\"applications\",\"scrapeUrl\":\"http://auth-service.astracode-app.svc:9400/metrics\",\"globalUrl\":\"http://auth-service.astracode-app.svc:9400/metrics\",\"lastError\":\"\",\"lastScrape\":\"2026-12-07T13:28:06.130558824Z\",\"lastScrapeDuration\":0.003083698,\"health\":\"up\",\"scrapeInterval\":\"1m\",\"scrapeTimeout\":\"5s\"}],\"droppedTargets\":[],\"droppedTargetCounts\":null}}"
+}

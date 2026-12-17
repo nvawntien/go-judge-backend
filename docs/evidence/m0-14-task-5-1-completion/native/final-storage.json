@@ -1,0 +1,1 @@
+{"identity": {"format": 1, "image": "/srv/astracode/data/observability/telemetry.ext4", "image_bytes": 4294967296, "parent_uuid": "84f1a464-a66e-44c4-844c-473310173910", "uuid": "d9a63283-21a7-4c58-8867-287990a68195"}, "parent_free": 12418109440, "telemetry_free": 3877060608, "telemetry_total": 4143677440, "image_allocated": 4294971392}

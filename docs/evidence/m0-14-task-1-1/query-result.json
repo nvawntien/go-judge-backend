@@ -1,0 +1,124 @@
+{
+  "results": {
+    "A": {
+      "status": 200,
+      "frames": [
+        {
+          "schema": {
+            "refId": "A",
+            "meta": {
+              "typeVersion": [
+                0,
+                0
+              ],
+              "preferredVisualisationType": "logs"
+            },
+            "fields": [
+              {
+                "name": "Time",
+                "type": "time",
+                "typeInfo": {
+                  "frame": "time.Time"
+                }
+              },
+              {
+                "name": "Line",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                }
+              },
+              {
+                "name": "id",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                }
+              },
+              {
+                "name": "labels",
+                "type": "other",
+                "typeInfo": {
+                  "frame": "json.RawMessage"
+                }
+              },
+              {
+                "name": "streams",
+                "type": "other",
+                "typeInfo": {
+                  "frame": "json.RawMessage",
+                  "nullable": true
+                },
+                "config": {
+                  "custom": {
+                    "hidden": true
+                  }
+                }
+              },
+              {
+                "name": "streamId",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                },
+                "config": {
+                  "custom": {
+                    "hidden": true
+                  }
+                }
+              }
+            ]
+          },
+          "data": {
+            "values": [
+              [
+                1796356110080
+              ],
+              [
+                "Synthetic fixture verdict"
+              ],
+              [
+                "642759c56d620756"
+              ],
+              [
+                {
+                  "_stream": "{environment=\"local\",service=\"submission-service\"}",
+                  "_stream_id": "00000000000000000b0983b454f08693deeb1ac55deaffc4",
+                  "attempt_id": "22345678-1234-4234-8234-123456789abc",
+                  "correlation_id": "12345678-1234-4234-8234-123456789abc",
+                  "environment": "local",
+                  "event": "submission.verdict.persisted",
+                  "filename": "/fixture/fixture.log",
+                  "level": "info",
+                  "service": "submission-service",
+                  "submission_id": "1",
+                  "timestamp": "2026-12-04T03:48:29.881547+00:00",
+                  "version": "fixture"
+                }
+              ],
+              [
+                {
+                  "environment": "local",
+                  "service": "submission-service"
+                }
+              ],
+              [
+                "00000000000000000b0983b454f08693deeb1ac55deaffc4"
+              ]
+            ],
+            "nanos": [
+              [
+                26722
+              ],
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

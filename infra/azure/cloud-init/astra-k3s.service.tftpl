@@ -1,0 +1,29 @@
+[Unit]
+Description=AstraCode K3s ${node}
+Wants=network-online.target astra-node-permits.service
+Requires=astra-host-firewall.service
+After=network-online.target astra-host-firewall.service
+%{ if node == "app" ~}
+Wants=astra-attempt-secret.service astra-poller.service astra-activation.service
+BindsTo=srv-astracode-data.mount
+After=srv-astracode-data.mount
+%{ endif ~}
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+Delegate=yes
+KillMode=mixed
+TimeoutStartSec=180
+Restart=on-failure
+RestartSec=10
+%{ if node == "app" ~}
+ExecStartPre=/usr/local/libexec/astra/app-disk before-k3s
+ExecStartPre=/usr/bin/install -d -o astra-activation -g astra-activation -m 0700 /srv/astracode/data/activation
+%{ endif ~}
+ExecStartPre=/usr/local/libexec/astra/reset-epochs
+ExecStartPre=/usr/local/libexec/astra/k3s-credential ${node}
+ExecStart=/usr/local/bin/k3s ${mode}
+
+[Install]
+WantedBy=multi-user.target

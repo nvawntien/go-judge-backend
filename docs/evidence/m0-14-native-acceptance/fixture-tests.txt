@@ -1,0 +1,15 @@
+...........................PHASE_FAILED_DIAGNOSTICS_HELD security 1
+.PHASE_FAILED_DIAGNOSTICS_HELD alloy-update 1
+PHASE_FAILED_DIAGNOSTICS_HELD security 1
+PHASE_FAILED_DIAGNOSTICS_HELD operator-denials 1
+PHASE_FAILED_DIAGNOSTICS_HELD collector 1
+PHASE_FAILED_DIAGNOSTICS_HELD security 1
+PHASE_FAILED_DIAGNOSTICS_HELD security 1
+..PHASE_FAILED_DIAGNOSTICS_HELD security 1
+PHASE_FAILED_DIAGNOSTICS_HELD security 2
+PHASE_FAILED_DIAGNOSTICS_HELD security 3
+............
+----------------------------------------------------------------------
+Ran 42 tests in 0.249s
+
+OK

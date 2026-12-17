@@ -8,12 +8,14 @@ import (
 
 	"go-judge-system/pkg/auth"
 	pkgjudge "go-judge-system/pkg/judge"
+	"go-judge-system/pkg/logger"
 	"go-judge-system/pkg/rbac"
 	"go-judge-system/services/submission/internal/application/dto"
 	inbound "go-judge-system/services/submission/internal/application/port/inbound/admin"
 	"go-judge-system/services/submission/internal/application/port/outbound"
 	"go-judge-system/services/submission/internal/domain"
 	"go-judge-system/services/submission/internal/domain/entity"
+	"go.uber.org/zap"
 )
 
 type rejudgeAdminSubmissionUseCase struct {
@@ -23,6 +25,7 @@ type rejudgeAdminSubmissionUseCase struct {
 	judgePublisher outbound.JudgePublisher
 	attemptIDs     outbound.AttemptIDGenerator
 	problemReader  outbound.ProblemReader
+	log            *zap.Logger
 }
 
 func NewRejudgeAdminSubmissionUseCase(
@@ -32,6 +35,7 @@ func NewRejudgeAdminSubmissionUseCase(
 	judgePublisher outbound.JudgePublisher,
 	attemptIDs outbound.AttemptIDGenerator,
 	problemReader outbound.ProblemReader,
+	log *zap.Logger,
 ) inbound.RejudgeAdminSubmissionUseCase {
 	return &rejudgeAdminSubmissionUseCase{
 		submissionRepo: submissionRepo,
@@ -40,6 +44,7 @@ func NewRejudgeAdminSubmissionUseCase(
 		judgePublisher: judgePublisher,
 		attemptIDs:     attemptIDs,
 		problemReader:  problemReader,
+		log:            log,
 	}
 }
 
@@ -103,13 +108,14 @@ func (uc *rejudgeAdminSubmissionUseCase) Execute(
 		}
 
 		return uc.judgePublisher.Publish(txCtx, pkgjudge.JobMessage{
-			SubmissionID: lockedSubmission.ID,
-			ProblemID:    lockedSubmission.ProblemID,
-			UserID:       lockedSubmission.UserID,
-			Language:     string(lockedSubmission.Language),
-			SourceCode:   lockedSubmission.SourceCode,
-			AttemptID:    attemptID,
-			EnqueuedAt:   enqueuedAt,
+			SubmissionID:  lockedSubmission.ID,
+			CorrelationID: pkgjudge.CorrelationID(ctx, attemptID),
+			ProblemID:     lockedSubmission.ProblemID,
+			UserID:        lockedSubmission.UserID,
+			Language:      string(lockedSubmission.Language),
+			SourceCode:    lockedSubmission.SourceCode,
+			AttemptID:     attemptID,
+			EnqueuedAt:    enqueuedAt,
 		})
 	})
 	if err != nil {
@@ -120,6 +126,10 @@ func (uc *rejudgeAdminSubmissionUseCase) Execute(
 		return dto.RejudgeAdminSubmissionResponse{}, domain.ErrInternalServer.Wrap(err)
 	}
 
+	logCtx := pkgjudge.AttemptContext(ctx, pkgjudge.CorrelationID(ctx, attemptID), attemptID)
+	if uc.log != nil {
+		logger.FromContext(logCtx, uc.log).Info("Submission rejudge requested", zap.String("event", "submission.rejudge.requested"), zap.Int64("submission_id", req.SubmissionID), zap.Int64("problem_id", submission.ProblemID), zap.String("attempt_id", attemptID))
+	}
 	return dto.RejudgeAdminSubmissionResponse{
 		SubmissionID:             req.SubmissionID,
 		AttemptID:                attemptID,

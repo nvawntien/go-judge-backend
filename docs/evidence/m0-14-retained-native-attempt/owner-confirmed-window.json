@@ -1,0 +1,23 @@
+{
+  "start_utc": "2026-12-08T13:51:32.498207+00:00",
+  "end_utc": "2026-12-08T14:36:32.498207+00:00",
+  "duration_seconds": 2700,
+  "source": "79f372599efbf3b7da6de130cfa4ffa72b71ce3d",
+  "host": {
+    "memory": {
+      "MemTotal": 12225982464,
+      "MemAvailable": 5310586880
+    },
+    "free_bytes": 321560522752,
+    "cpus": 12,
+    "load": [
+      1.458984375,
+      1.41162109375,
+      1.7578125
+    ],
+    "conflicts": [],
+    "reservations": []
+  },
+  "coordination": "Owner confirmed Codex4 stopped, no conflicting agents, exclusive priority",
+  "scope": "one baseline-only continuation including independent cleanup"
+}

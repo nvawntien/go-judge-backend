@@ -1,0 +1,130 @@
+{
+  "head": "5b6d49e4b4b9f591954fb6dee2c94fa0dc397036",
+  "jobs": [
+    {
+      "run": 47527258196,
+      "jobs": [
+        {
+          "name": "verify",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "strict",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "run": 47527258197,
+      "jobs": [
+        {
+          "name": "openspec validate",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 47527258224,
+      "jobs": [
+        {
+          "name": "PostgreSQL integration suites",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Go checks (pkg)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Deployment script checks",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Judge benchmark harness",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Classify image build changes",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Frontend checks",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Go checks (services/auth)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Go checks (services/submission)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compose configuration",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Envoy routing and authentication",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Go checks (workers/judge)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Go checks (services/problem)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build image (problem-service)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build image (submission-service)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build image (auth-service)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build image (website)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build image (sandbox)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build image (judge-worker)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record exact release verification",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ]
+}

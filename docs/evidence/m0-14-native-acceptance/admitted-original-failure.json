@@ -1,0 +1,6 @@
+{
+  "cases": [],
+  "checks": {},
+  "status": "BLOCKED",
+  "error": "Local fixture command failed: /dev/stdin:1:160-160: Error: syntax error, unexpected '}', expecting newline or semicolon\ntable inet m014_admitted { chain forward { type filter hook forward priority -51; policy accept; ip saddr 10.42.0.10 ip daddr 10.42.0.8 tcp dport 9428 drop; } }\n                                                                                                                                                               ^\n"
+}

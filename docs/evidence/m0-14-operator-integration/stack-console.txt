@@ -1,0 +1,9 @@
+native storage and synthetic permit fixture ready
+offline.invalid/astracode/grafana:fixtur	saved
+application/vnd.oci.image.manifest.v1+json sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99
+Importing	elapsed: 17.5s	total:   0.0 B	(0.0 B/s)
+NATIVE_STACK_READY
+Traceback (most recent call last):
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-stack.py", line 112, in <module>
+    # then keep the same healthy stack and permit process for those checks.
+RuntimeError: Native prerequisites failed; resource measurement not started

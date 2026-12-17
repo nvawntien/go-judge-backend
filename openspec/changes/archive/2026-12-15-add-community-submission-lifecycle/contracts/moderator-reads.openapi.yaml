@@ -1,0 +1,407 @@
+openapi: 3.1.0
+info:
+  title: Community Moderator Quiz queue and submitted revision
+  version: 0.1.0
+  description: NON-BREAKING additive reads under Community task8.5. Verified Moderator/Admin
+    through existing trusted gateway/session revocation. Caller-supplied headers alone
+    establish no identity. All service outcomes are no-store before authentication.
+    No body accepted. No author/actor/recipient override. Current DSA containment
+    is retained. Queue membership may change across requests; refresh first page for
+    new work. No retained traversal snapshot or total is claimed. Actual PostgreSQL
+    work is not bounded solely by LIMIT; owning migration/index tuning remains separately
+    coordinated.
+x-contract-impact: NON-BREAKING
+security:
+- bearerAuth: []
+paths:
+  /api/v1/content-reviews:
+    get:
+      operationId: listModeratorQuizReviews
+      description: 'Current undeleted, independently unhidden DSA Quiz Pending/Claimed
+        only, ordered pending_at ASC then review_id ASC. Queue omits question, answer,
+        explanation and staff identity. limit+1 lookahead determines next_cursor;
+        exclusive keyset cursor retains exact timestamp precision. Unsupported/repeated
+        query keys, malformed query and any body rejected. No kind/state filter: this
+        slice supports Quiz only.'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_-]+$
+        description: Opaque canonical server cursor. Omit initially; do not synthesize
+          or reuse as authority.
+      responses:
+        '200':
+          description: One current primary observation. A read never authorizes a
+            mutation.
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueResponse'
+        '400':
+          description: 40001 invalid canonical ID, bounded query, duplicate/unknown
+            key or body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 40100 missing verified session. Gateway may return an empty
+            body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 40300 authenticated nonstaff; User authors are denied too.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 40400 missing, deleted, independently hidden, non-DSA, superseded
+            or noncurrent review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Existing shared session validation outage behavior is preserved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: 50300 unavailable/corrupt storage authority or cancellation.
+            No partial success or raw diagnostics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/content-reviews/{review_id}:
+    get:
+      operationId: getModeratorSubmittedQuizReview
+      description: 'Current exact frozen submitted revision, never latest mutable
+        draft/public pointer. Pending/Claimed returns question/four options/correct
+        option/explanation only to verified staff; Decided returns quiz=null and original
+        committed decision_id. This is distinct from author-facing historical decision
+        detail. Retired404 after uncertain Decide does not prove failure: retain original
+        command/decision identity and recover through unchanged command semantics.
+        Fresh GET after Claim returns caller-relative mine/other. Pending permits
+        Claim; only caller-owned Claimed permits Decide; no Admin takeover. Capabilities
+        are advisory; existing commands recheck under owning locks. No private decision
+        text, receipt bytes, testcase material, storage locations, reference source,
+        author profile or staff UUID. Unknown query/body rejected.'
+      parameters:
+      - name: review_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/UUID'
+      responses:
+        '200':
+          description: One current primary observation. A read never authorizes a
+            mutation.
+          headers:
+            Cache-Control:
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponse'
+        '400':
+          description: 40001 invalid canonical ID, bounded query, duplicate/unknown
+            key or body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 40100 missing verified session. Gateway may return an empty
+            body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 40300 authenticated nonstaff; User authors are denied too.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 40400 missing, deleted, independently hidden, non-DSA, superseded
+            or noncurrent review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Existing shared session validation outage behavior is preserved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: 50300 unavailable/corrupt storage authority or cancellation.
+            No partial success or raw diagnostics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Normal existing Auth session validated/sanitized by gateway; existing
+        browser cookie transport is unchanged.
+  schemas:
+    UUID:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      not:
+        const: 00000000-0000-0000-0000-000000000000
+    Review:
+      type: object
+      additionalProperties: false
+      required:
+      - review_id
+      - content_id
+      - revision_id
+      - quiz_id
+      - kind
+      - state
+      - pending_at
+      - claim_status
+      - can_claim
+      - can_decide
+      properties:
+        review_id:
+          $ref: '#/components/schemas/UUID'
+        content_id:
+          $ref: '#/components/schemas/UUID'
+        revision_id:
+          $ref: '#/components/schemas/UUID'
+        quiz_id:
+          $ref: '#/components/schemas/UUID'
+        kind:
+          const: quiz
+        state:
+          enum:
+          - pending
+          - claimed
+          - decided
+        pending_at:
+          type: string
+          format: date-time
+        claim_status:
+          enum:
+          - unclaimed
+          - mine
+          - other
+        can_claim:
+          type: boolean
+        can_decide:
+          type: boolean
+      allOf:
+      - if:
+          properties:
+            state:
+              const: pending
+        then:
+          properties:
+            claim_status:
+              const: unclaimed
+            can_claim:
+              const: true
+            can_decide:
+              const: false
+        else:
+          properties:
+            claim_status:
+              enum:
+              - mine
+              - other
+            can_claim:
+              const: false
+      - if:
+          properties:
+            state:
+              const: decided
+        then:
+          properties:
+            can_decide:
+              const: false
+      - if:
+          properties:
+            state:
+              const: claimed
+            claim_status:
+              const: mine
+        then:
+          properties:
+            can_decide:
+              const: true
+      - if:
+          properties:
+            claim_status:
+              const: other
+        then:
+          properties:
+            can_decide:
+              const: false
+    Quiz:
+      type: object
+      additionalProperties: false
+      required:
+      - question
+      - options
+      - correct_option
+      - explanation
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 16384
+        options:
+          type: array
+          minItems: 4
+          maxItems: 4
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 4096
+        correct_option:
+          type: integer
+          minimum: 1
+          maximum: 4
+        explanation:
+          type: string
+          minLength: 1
+          maxLength: 65536
+    Queue:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            allOf:
+            - $ref: '#/components/schemas/Review'
+            - properties:
+                state:
+                  enum:
+                  - pending
+                  - claimed
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_-]+$
+    Detail:
+      type: object
+      additionalProperties: false
+      required:
+      - review
+      - quiz
+      - decision_id
+      properties:
+        review:
+          $ref: '#/components/schemas/Review'
+        quiz:
+          oneOf:
+          - $ref: '#/components/schemas/Quiz'
+          - type: 'null'
+        decision_id:
+          oneOf:
+          - $ref: '#/components/schemas/UUID'
+          - type: 'null'
+      allOf:
+      - if:
+          properties:
+            review:
+              properties:
+                state:
+                  const: decided
+        then:
+          properties:
+            quiz:
+              type: 'null'
+            decision_id:
+              $ref: '#/components/schemas/UUID'
+        else:
+          properties:
+            quiz:
+              $ref: '#/components/schemas/Quiz'
+            decision_id:
+              type: 'null'
+    QueueResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20003
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/Queue'
+    DetailResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          const: success
+        code:
+          const: 20003
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/Detail'
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - msg
+      properties:
+        status:
+          const: error
+        code:
+          type: integer
+        msg:
+          type: string

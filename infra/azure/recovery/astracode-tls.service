@@ -1,0 +1,13 @@
+[Unit]
+Description=Check mounted workload certificate expiry locally on the protected App
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /usr/local/libexec/astra/certificates.py /etc/astracode/verified-snapshot --hours 12
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/run
+TimeoutStartSec=6min

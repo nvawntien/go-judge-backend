@@ -1,0 +1,11 @@
+test_corruption_symlink_and_inactive_service_requirement (test_reader_install.Installation.test_corruption_symlink_and_inactive_service_requirement) ... ok
+test_interruptions_close_admission_and_resume_exact_package (test_reader_install.Installation.test_interruptions_close_admission_and_resume_exact_package) ... ok
+test_legacy_installer_refuses_reader_downgrade_before_mutation (test_reader_install.Installation.test_legacy_installer_refuses_reader_downgrade_before_mutation) ... ok
+test_owning_activation_record_and_extracted_runtime_remain_quiescent (test_reader_install.Installation.test_owning_activation_record_and_extracted_runtime_remain_quiescent) ... ok
+test_roles_exact_hashes_idempotency_and_unrelated_state_preserved (test_reader_install.Installation.test_roles_exact_hashes_idempotency_and_unrelated_state_preserved) ... ok
+test_wrong_hash_source_role_and_unknown_entry_do_not_mutate_readers (test_reader_install.Installation.test_wrong_hash_source_role_and_unknown_entry_do_not_mutate_readers) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.310s
+
+OK

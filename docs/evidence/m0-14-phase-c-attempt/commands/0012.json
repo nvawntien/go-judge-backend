@@ -1,0 +1,36 @@
+{
+  "index": 12,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "build",
+    "--network",
+    "none",
+    "--pull=false",
+    "--tag",
+    "offline.invalid/astracode/observability-load:fixture",
+    "/var/tmp/m014-phase-c-947b16a29c84"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "build",
+    "--network",
+    "none",
+    "--pull=false",
+    "--tag",
+    "offline.invalid/astracode/observability-load:fixture",
+    "/var/tmp/m014-phase-c-947b16a29c84"
+  ],
+  "timeout_seconds": 119.3673269189967,
+  "started_utc": "2026-12-06T13:00:18.651013+00:00",
+  "started_monotonic": 33783.234378629,
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 101B done\n#1 DONE 0.1s\n\n#2 [internal] load .dockerignore\n#2 transferring context:\n#2 transferring context: 68B done\n#2 DONE 0.1s\n\n#3 [internal] load build context\n#3 transferring context: 14.42MB 0.1s done\n#3 DONE 0.2s\n\n#4 [1/1] COPY load-fixture /fixture\n#4 DONE 0.0s\n\n#5 exporting to image\n#5 exporting layers\n#5 exporting layers 0.6s done\n#5 exporting manifest sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987 0.0s done\n#5 exporting config sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759 0.0s done\n#5 exporting attestation manifest sha256:3c667da516881aaed5df4b3b620ec47e81e922728f81ec2cab49f81fa799e205 0.0s done\n#5 exporting manifest list sha256:f185eb4d09529ca8ead19298784d86b747cb7dc9ce69716c2364ebbeaf51b522 0.0s done\n#5 naming to offline.invalid/astracode/observability-load:fixture\n#5 naming to offline.invalid/astracode/observability-load:fixture done\n#5 unpacking to offline.invalid/astracode/observability-load:fixture\n#5 unpacking to offline.invalid/astracode/observability-load:fixture 0.2s done\n#5 DONE 0.9s\n",
+  "finished_utc": "2026-12-06T13:00:20.258579+00:00",
+  "finished_monotonic": 33784.841987789,
+  "original_record_sha256": "194b1b2ea8e39448745a70b27eaac7a331f02bee2beb00937b8b7a67a15fe253"
+}

@@ -1,0 +1,7 @@
+{
+  "manifest_digest": "sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99",
+  "local_image_config_digest": "sha256:fbe91a3a9f66e57d2872ed480a992ee3b6d18e46829fe8f7faa00588baf4dd7d",
+  "recipe_sha256": "fb618a7e94c4e3434effd7b261bf7bffd5cb9f0334eb1cec996d0f7d295e9364",
+  "plugin_sha256": "feac5315721788cb7985018c84e2d5ce777d354eac8697cbc76431e467760688",
+  "registry_publication": false
+}

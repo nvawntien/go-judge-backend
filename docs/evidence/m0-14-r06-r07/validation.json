@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "scope": "R06/R07 OFFLINE ONLY",
+  "commands": [
+    {
+      "name": "ci-composition",
+      "exit_status": 0
+    },
+    {
+      "name": "observability-complete",
+      "exit_status": 0
+    },
+    {
+      "name": "openspec",
+      "exit_status": 0
+    },
+    {
+      "name": "diff",
+      "exit_status": 0
+    }
+  ],
+  "baseline_tests": 98,
+  "ci_composition_tests": 61,
+  "complete_observability_tests": 119,
+  "strict_openspec_items": 14,
+  "source_bindings": 46,
+  "driver_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+  "production_dashboard_security_pins_budgets_unchanged": true,
+  "reader_files_unchanged": 42,
+  "reader_archive_sha256": "796f1f6267799f88d7cc1cb09f89431a0f2253800a8fd72f00e270ebc767da24",
+  "maintenance_sha256": "9a437f4cf5a945dcf932bae63ecb67cfcb18120591ccdad2378d27161889d108",
+  "historical_hash_indexes_unchanged": true,
+  "executable_inputs_verified": 93,
+  "mode_verifier_functions_unchanged": 3,
+  "syntax_json_artifact_diff": "PASS",
+  "image_mutations_executed": false,
+  "container_or_native_execution": false,
+  "accepted_resource_seconds": 0,
+  "accepted_resource_samples": 0,
+  "progress": "5/8",
+  "host_coordination": {
+    "lock": "/var/tmp/m014-native-measurement.lock",
+    "acquired_utc": "2026-12-06T15:45:52.026406+00:00",
+    "released_utc": "2026-12-06T15:46:08.011703+00:00",
+    "independent_reacquisition_and_release": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "change_id": "integrate-notifications-core",
+  "tasks": {
+    "I01": {
+      "status": "pending",
+      "evidence": null
+    },
+    "I02": {
+      "status": "pending",
+      "evidence": null
+    },
+    "I03": {
+      "status": "pending",
+      "evidence": null
+    },
+    "I04": {
+      "status": "pending",
+      "evidence": null
+    },
+    "I05": {
+      "status": "pending",
+      "evidence": null
+    },
+    "I06": {
+      "status": "pending",
+      "evidence": null
+    },
+    "I07": {
+      "status": "pending",
+      "evidence": null
+    }
+  },
+  "evidence": {}
+}

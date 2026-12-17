@@ -1,0 +1,142 @@
+syntax = "proto3";
+package contest.v1;
+option go_package = "go-judge-system/pkg/pb/contest/v1;contestv1";
+import "google/protobuf/timestamp.proto";
+// NON-BREAKING additive binary representation; candidate validation is strict.
+// CANDIDATE r2 ONLY; not promoted, generated or active. Server M2-01, client M1-10.
+// Historical candidate SHA256:
+// 5c1cf02c806223102bd6d774dd823e2dfb3f2e5e50f8e6aa4523f3c40e1dc453
+// Existing field/enum numbers and binary representations are unchanged. starts_at
+// field11 is now mandatory by validation: historical incomplete bindings cannot
+// execute through an r2 adapter. Append-only wire evolution does not assert that
+// old incomplete clients are semantically safe or that adapters are already ready.
+// Accepted ADR-0014 is authoritative; no event/protobuf runtime file modified here.
+service ReminderAuthorizationService {
+  rpc AuthorizeReminderAttempt(AuthorizeReminderAttemptRequest) returns (ReminderAttemptState);
+  rpc ResolveReminderAttempt(ResolveReminderAttemptRequest) returns (ReminderAttemptState);
+  rpc RecordReminderAttemptOutcome(RecordReminderAttemptOutcomeRequest) returns (RecordReminderAttemptOutcomeResponse);
+}
+enum ReminderChannel { REMINDER_CHANNEL_UNSPECIFIED = 0; REMINDER_CHANNEL_IN_APP = 1; REMINDER_CHANNEL_EMAIL = 2; }
+enum ReminderKind { REMINDER_KIND_UNSPECIFIED = 0; REMINDER_KIND_THIRTY_MINUTE = 1; }
+message WorkerFence { string owner_id = 1; int64 generation = 2; }
+message ReminderBinding {
+  string contest_id = 1;
+  int64 schedule_revision = 2; // positive exact int64; compare numerically
+  string user_id = 3;
+  string reminder_id = 4;
+  ReminderKind reminder_kind = 5;
+  string delivery_id = 6;
+  string attempt_id = 7; // NOT Judge AttemptID / event / publication identity
+  ReminderChannel channel = 8;
+  WorkerFence worker_fence = 9;
+  optional string predecessor_attempt_id = 10;
+  // REQUIRED by validation, valid protobuf Timestamp with exact native nanos.
+  // Immutable captured revision start, carried by every Authorize, Observe/Seal
+  // Resolve and outcome request, decision and recovered outcome binding, including
+  // UNKNOWN and all no-grant states. Never infer from the current schedule,
+  // observed_at, retry_after or grant-only fields. Missing/invalid or changed
+  // (+/-1ns included) under the admitted attempt conflicts without overwriting.
+  google.protobuf.Timestamp starts_at = 11;
+}
+message AuthorizeReminderAttemptRequest { ReminderBinding binding = 1; }
+enum ResolveIntent { RESOLVE_INTENT_UNSPECIFIED = 0; RESOLVE_INTENT_OBSERVE = 1; RESOLVE_INTENT_SEAL_NO_GRANT = 2; }
+message ResolveReminderAttemptRequest { ReminderBinding binding = 1; ResolveIntent intent = 2; }
+enum ReminderDecisionClass {
+  REMINDER_DECISION_UNSPECIFIED = 0;
+  REMINDER_DECISION_GRANTED = 1;
+  REMINDER_DECISION_DENIED_INELIGIBLE = 2;
+  REMINDER_DECISION_DEFERRED_NO_GRANT = 3;
+  REMINDER_DECISION_CLOSED_NO_GRANT = 4;
+  REMINDER_DECISION_UNKNOWN = 5;
+}
+enum ReminderDecisionCategory {
+  REMINDER_CATEGORY_UNSPECIFIED = 0;
+  REMINDER_CATEGORY_ELIGIBLE = 1;
+  REMINDER_CATEGORY_OBSOLETE_REVISION = 2;
+  REMINDER_CATEGORY_START_REACHED = 3;
+  REMINDER_CATEGORY_REGISTRATION_INELIGIBLE = 4;
+  REMINDER_CATEGORY_SCHEDULE_UNCONFIRMED = 5;
+  REMINDER_CATEGORY_PREDECESSOR_UNRESOLVED = 6;
+  REMINDER_CATEGORY_SEALED = 7;
+  REMINDER_CATEGORY_RECOVERY_UNKNOWN = 8;
+  // The following three categories are legal ONLY with DEFERRED_NO_GRANT.
+  // None certifies definitive ineligibility, no-effect, a grant or replacement.
+  REMINDER_CATEGORY_ELIGIBILITY_UNCERTAIN = 9;
+  REMINDER_CATEGORY_TRIGGER_PENDING = 10;
+  REMINDER_CATEGORY_RETRY_BLOCKED = 11;
+}
+// Class/category compatibility is fail-closed:
+// GRANTED -> ELIGIBLE; DENIED_INELIGIBLE -> OBSOLETE_REVISION, START_REACHED,
+// REGISTRATION_INELIGIBLE; CLOSED_NO_GRANT -> SEALED; UNKNOWN -> RECOVERY_UNKNOWN;
+// DEFERRED_NO_GRANT -> SCHEDULE_UNCONFIRMED, PREDECESSOR_UNRESOLVED,
+// ELIGIBILITY_UNCERTAIN, TRIGGER_PENDING or RETRY_BLOCKED. Any other pair conflicts.
+// Committed decisions have authoritative positive decision_revision and observed_at.
+// UNKNOWN has revision0, no grant/outcome or observed/retry authority; an absent
+// read or transport failure never manufactures a committed deferral or denial.
+// Temporary eligibility uncertainty may reevaluate the SAME binding after an
+// authoritative change. TriggerPending may reevaluate at the thirty-minute
+// trigger. RetryBlocked is not a safe-predecessor certificate: accepted or
+// indeterminate email history continues to prohibit automatic resend.
+// A later immutable grant/terminal decision cannot regress to an older deferral.
+message ReminderGrant {
+  string authorization_id = 1;
+  google.protobuf.Timestamp authorized_at = 2;
+  google.protobuf.Timestamp starts_at = 3;
+  // Exactly min(authorized_at + 30 seconds, binding.starts_at), exclusive.
+  // grant.starts_at must equal binding.starts_at including nanoseconds.
+  // A shorter local execution deadline never rewrites this immutable authority.
+  google.protobuf.Timestamp not_after = 4;
+}
+message ReminderDecision {
+  ReminderBinding binding = 1;
+  ReminderDecisionClass decision = 2;
+  int64 decision_revision = 3; // positive for committed assessments; UNKNOWN has no authority
+  google.protobuf.Timestamp observed_at = 4;
+  optional ReminderGrant grant = 5; // present IFF GRANTED; immutable forever
+  ReminderDecisionCategory category = 6;
+  // DEFERRED only. Derive observed_at + positive domain duration exactly,
+  // without floating point, truncation or a fabricated starts_at-1ns substitute.
+  // Publish IFF observed_at < result < binding.starts_at; reaching/exceeding
+  // the immutable exclusive start means OMIT. Zero/absent duration means OMIT;
+  // UNKNOWN, GRANTED, DENIED and CLOSED always omit. Hint is advisory only and
+  // never extends an absolute deadline, call budget or replacement authority.
+  optional google.protobuf.Timestamp retry_after = 7;
+}
+enum ReminderOutcome {
+  REMINDER_OUTCOME_UNSPECIFIED = 0;
+  REMINDER_OUTCOME_NOT_STARTED = 1;
+  REMINDER_OUTCOME_TRANSIENT_NOT_ACCEPTED = 2; // email only
+  REMINDER_OUTCOME_PERMANENT_NOT_ACCEPTED = 3; // email only
+  REMINDER_OUTCOME_RELAY_ACCEPTED = 4; // email only, not mailbox receipt
+  REMINDER_OUTCOME_INDETERMINATE = 5; // email only; NO automatic resend
+  REMINDER_OUTCOME_EFFECT_COMMITTED = 6; // in_app only
+  REMINDER_OUTCOME_EFFECT_NOT_COMMITTED = 7; // in_app only, proven rollback/fenced absence
+}
+message RecordReminderAttemptOutcomeRequest {
+  ReminderBinding binding = 1;
+  string authorization_id = 2;
+  ReminderOutcome outcome = 3;
+  string evidence_id = 4; // UUID of durable local evidence, no address/body/raw error
+  google.protobuf.Timestamp recorded_at = 5;
+}
+// Immutable authoritative outcome, recoverable through Resolve as well as reporting.
+// Complete binding, grant and outcome evidence survives reschedule and expiry;
+// historical recovery echoes the old admitted starts_at, never the current start.
+// decision_revision and outcome_revision are independent positive namespaces.
+// Identical replay returns stored evidence; contradictory evidence mutates none.
+message ReminderOutcomeEvidence {
+  ReminderBinding binding = 1;
+  string authorization_id = 2;
+  ReminderOutcome outcome = 3;
+  string evidence_id = 4;
+  google.protobuf.Timestamp notification_recorded_at = 5;
+  google.protobuf.Timestamp committed_at = 6; // Contest durable outcome transaction time
+  int64 outcome_revision = 7; // positive, independent of decision_revision
+}
+message ReminderAttemptState {
+  ReminderDecision decision = 1; // complete echoed binding, immutable grant or no-grant evidence
+  optional ReminderOutcomeEvidence outcome = 2; // present whenever outcome already committed
+}
+message RecordReminderAttemptOutcomeResponse {
+  ReminderAttemptState state = 1; // identical stored evidence on idempotent report; never bare ACK
+}

@@ -1,0 +1,22 @@
+{
+  "scope": "Exact historical API response; offline reproduction, not measured discovery timing",
+  "historical_response": {
+    "status": "success",
+    "data": {
+      "activeTargets": [],
+      "droppedTargets": [],
+      "droppedTargetCounts": null
+    }
+  },
+  "old_source": "ffdbc419eeee9699fab0def1c7c5132c8e99e776:tools/observability/native_samples.py:target",
+  "old_function_sha256": "0a816f30f0265397ba66bd61f377fa9fe1be3f07bd8d46495eefe9c34fad0496",
+  "old_error": {
+    "type": "AssertionError",
+    "message": "Exact single original Auth target required"
+  },
+  "new_result": {
+    "state": "WAITING_FOR_TARGET",
+    "target": null
+  },
+  "corrected_source_sha256": "6b0df671eb2daac848bc8d7202786b3cadaa19c8f687af22e76b480d008fd690"
+}

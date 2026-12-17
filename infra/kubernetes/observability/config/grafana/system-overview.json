@@ -1,0 +1,467 @@
+{
+  "uid": "system-overview",
+  "title": "System Overview",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "refresh": "60s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "tags": [
+    "astracode",
+    "m0-14"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "type": "custom",
+        "query": "auth-service,problem-service,submission-service,judge-worker",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Application private probe",
+      "type": "timeseries",
+      "description": "Successful own HTTP/TCP probe observation; separate from full readiness and scraper health.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(astra_observation_success{source=\"application_health\",service=~\"$service\"}) and on(service) (astra_observation_success{source=\"application_health\"} == 1) and on(service) (time() - astra_observation_last_success_timestamp_seconds{source=\"application_health\"} < 180) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Scrape health",
+      "type": "timeseries",
+      "description": "Metrics transport only; zero does not define application readiness.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"applications\",service=~\"$service\"}",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "HTTP traffic",
+      "type": "timeseries",
+      "description": "Completion counters include established stream close; ordinary latency excludes established SSE.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(service)(rate(astra_http_requests_total{service=~\"$service\"}[5m])) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "HTTP p95",
+      "type": "timeseries",
+      "description": "Ordinary HTTP only; fixed route/method histogram.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by(service,le)(rate(astra_http_request_duration_seconds_bucket{service=~\"$service\"}[5m]))) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "RPC traffic",
+      "type": "timeseries",
+      "description": "Client and server observations are distinct; do not add directions as unique operations.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(service,rpc_direction)(rate(astra_grpc_requests_total{service=~\"$service\"}[5m])) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "RPC p95",
+      "type": "timeseries",
+      "description": "All observed unary/stream lifetimes; includes downstream client measurements.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by(service,le)(rate(astra_grpc_request_duration_seconds_bucket{service=~\"$service\"}[5m]))) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "HTTP platform failure rate",
+      "type": "timeseries",
+      "description": "Includes legacy 50001 with HTTP 400; user rejections are separate.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(service)(rate(astra_http_requests_total{service=~\"$service\",outcome=~\"platform_failure|panic\"}[5m])) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "HTTP in-flight",
+      "type": "timeseries",
+      "description": "Established SSE uses its own gauge.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "astra_http_in_flight{service=~\"$service\"} and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "RPC in-flight",
+      "type": "timeseries",
+      "description": "Separated by client/server direction.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "astra_grpc_in_flight{service=~\"$service\"} and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "SSE connections",
+      "type": "timeseries",
+      "description": "Established streams only.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "astra_sse_connections{service=~\"$service\"} and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Process CPU",
+      "type": "timeseries",
+      "description": "Go process CPU; not Pod or VM utilization.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(process_cpu_seconds_total{job=\"applications\",service=~\"$service\"}[5m]) and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 35
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Process resident memory",
+      "type": "timeseries",
+      "description": "Go process RSS. Pod history and VM saturation are not collected; use separately sourced kubectl top/Azure observations. NFR-O02 remains partial.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "process_resident_memory_bytes{job=\"applications\",service=~\"$service\"} and on(service) (up{job=\"applications\",service=~\"$service\"} == 1)",
+          "legendFormat": "{{service}} {{verdict}} {{source}}"
+        }
+      ],
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 35
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    }
+  ]
+}

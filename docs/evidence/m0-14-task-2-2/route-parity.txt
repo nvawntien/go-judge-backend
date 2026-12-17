@@ -1,0 +1,6 @@
+test_original_krakend_routes_equal_generated_bootstraps (__main__.LegacyRouteParity.test_original_krakend_routes_equal_generated_bootstraps) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.433s
+
+OK

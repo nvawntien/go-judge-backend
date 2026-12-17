@@ -3,6 +3,7 @@ package problem
 import (
 	"context"
 	"errors"
+	"go-judge-system/pkg/contenttrack"
 	"strconv"
 	"strings"
 	"time"
@@ -11,7 +12,6 @@ import (
 	inbound "go-judge-system/services/problem/internal/application/port/inbound"
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/domain"
-	"go-judge-system/services/problem/internal/domain/entity"
 
 	"go.uber.org/zap"
 	"golang.org/x/sync/singleflight"
@@ -59,16 +59,8 @@ func (uc *getProblemUseCase) Execute(
 	ctx context.Context,
 	req inbound.GetProblemRequest,
 ) (inbound.ProblemMetadata, error) {
-	if req.ProblemID <= 0 {
-		return inbound.ProblemMetadata{}, domain.ErrInvalidInput
-	}
-
-	actorUserID := strings.TrimSpace(req.ActorUserID)
-	if actorUserID == "" || req.ActorRole == "" {
-		return inbound.ProblemMetadata{}, domain.ErrActorUnauthenticated
-	}
-	if req.ActorRole.Level() == 0 {
-		return inbound.ProblemMetadata{}, domain.ErrPermissionDenied
+	if err := validateProblemActorRequest(req); err != nil {
+		return inbound.ProblemMetadata{}, err
 	}
 
 	problem, err := uc.problemRepo.GetByID(ctx, req.ProblemID)
@@ -85,12 +77,12 @@ func (uc *getProblemUseCase) Execute(
 	if problem == nil {
 		return inbound.ProblemMetadata{}, domain.ErrInternalServer
 	}
-	if problem.IsDeleted() || !canAccessProblem(problem, actorUserID, req.ActorRole) {
+	if problem.IsDeleted() || !canAccessPractice(problem.Track, problem.IsHidden, problem.AuthorID, req, time.Now()) {
 		return inbound.ProblemMetadata{}, domain.ErrProblemNotFound
 	}
 
 	return inbound.ProblemMetadata{
-		ID:          problem.ID,
+		JudgeMode: problem.JudgeMode, ForbidIncludes: problem.ForbidIncludes, Track: problem.Track, ID: problem.ID,
 		Title:       problem.Title,
 		Slug:        problem.TitleSlug,
 		TimeLimit:   problem.TimeLimit,
@@ -110,12 +102,12 @@ func (uc *cachedGetProblemUseCase) Execute(
 	if err != nil {
 		return inbound.ProblemMetadata{}, mapSubmissionProblemReadError(err)
 	}
-	if !canAccessSubmissionProblem(problem, strings.TrimSpace(req.ActorUserID), req.ActorRole) {
+	if !canAccessPractice(problem.Track, problem.IsHidden, problem.AuthorID, req, time.Now()) {
 		return inbound.ProblemMetadata{}, domain.ErrProblemNotFound
 	}
 
 	return inbound.ProblemMetadata{
-		ID:          problem.ID,
+		JudgeMode: problem.JudgeMode, ForbidIncludes: problem.ForbidIncludes, Track: problem.Track, ID: problem.ID,
 		Title:       problem.Title,
 		Slug:        problem.Slug,
 		TimeLimit:   problem.TimeLimit,
@@ -154,6 +146,9 @@ func (uc *cachedGetProblemUseCase) getSubmissionProblem(
 		if err != nil {
 			return outbound.SubmissionProblemMetadata{}, err
 		}
+		if !metadata.Track.Valid() {
+			return outbound.SubmissionProblemMetadata{}, domain.ErrProblemNotFound
+		}
 		if err := uc.setInCache(loadCtx, metadata); err != nil {
 			uc.logger.Warn("submission problem cache write failed", zap.Int64("problem_id", problemID), zap.Error(err))
 		}
@@ -184,7 +179,11 @@ func (uc *cachedGetProblemUseCase) getFromCache(
 ) (outbound.SubmissionProblemMetadata, bool, error) {
 	cacheCtx, cancel := context.WithTimeout(ctx, submissionProblemCacheTimeout)
 	defer cancel()
-	return uc.cache.Get(cacheCtx, problemID)
+	metadata, found, err := uc.cache.Get(cacheCtx, problemID)
+	if found && !metadata.Track.Valid() {
+		return outbound.SubmissionProblemMetadata{}, false, errors.New("invalid cached classification")
+	}
+	return metadata, found, err
 }
 
 func (uc *cachedGetProblemUseCase) setInCache(
@@ -220,12 +219,18 @@ func mapSubmissionProblemReadError(err error) error {
 	}
 }
 
-func canAccessSubmissionProblem(problem outbound.SubmissionProblemMetadata, actorUserID string, actorRole rbac.Role) bool {
-	return canAccessProblemState(problem.IsHidden, problem.AuthorID, actorUserID, actorRole)
-}
-
-func canAccessProblem(problem *entity.Problem, actorUserID string, actorRole rbac.Role) bool {
-	return canAccessProblemState(problem.IsHidden, problem.AuthorID, actorUserID, actorRole)
+func canAccessPractice(track contenttrack.Track, hidden bool, author string, actor inbound.GetProblemRequest, now time.Time) bool {
+	if !canAccessProblemState(hidden, author, strings.TrimSpace(actor.ActorUserID), actor.ActorRole) {
+		return false
+	}
+	if track == contenttrack.DSA {
+		return true
+	}
+	expiry := actor.ActorPremiumUntil
+	if expiry == nil || *expiry < 0 || *expiry > 253402300799 {
+		return false
+	}
+	return contenttrack.TrackAccess(track, actor.ActorRole, time.Unix(*expiry, 0), now) == contenttrack.Full
 }
 
 func canAccessProblemState(isHidden bool, authorID, actorUserID string, actorRole rbac.Role) bool {
@@ -234,7 +239,7 @@ func canAccessProblemState(isHidden bool, authorID, actorUserID string, actorRol
 	}
 
 	switch actorRole {
-	case rbac.RoleContributor:
+	case rbac.RoleUser:
 		return authorID == actorUserID
 	case rbac.RoleModerator, rbac.RoleAdmin:
 		return true

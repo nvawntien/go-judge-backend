@@ -1,0 +1,37 @@
+"""Read-only post-execution inspection; no cleanup mutations or runtime repair."""
+import datetime,fcntl,hashlib,json,pathlib,subprocess,sys
+root=pathlib.Path.cwd();sys.path.insert(0,str(root/'tools/observability'))
+from native_inspection import inspect_resource,State
+p=pathlib.Path('/var/tmp/m014-phase-c-856d9a31c914');r=json.loads((p/'result.json').read_text());planned=json.loads((p/'planned.json').read_text());records=[]
+def docker(*args,**kw):
+ argv=['docker','--context','default',*args];start=datetime.datetime.now(datetime.timezone.utc).isoformat()
+ try:
+  reply=subprocess.run(argv,capture_output=True,text=True,timeout=5)
+  records.append(dict(command=argv,started_utc=start,exit_status=reply.returncode,stdout=reply.stdout,stderr=reply.stderr));return reply
+ except Exception as error:
+  records.append(dict(command=argv,started_utc=start,error=type(error).__name__,message=str(error)));raise
+seen={}
+def inspect(kind,key):
+ value=inspect_resource(docker,kind,key);seen[kind+':'+key]=dict(state=value.state.value,error=value.error,id=value.value.get('Id') if value.value else None)
+ return value
+names=[inspect('container',name) for name in planned['containers']]
+ids=json.loads((p/'returned-ids.json').read_text());id_checks=[inspect('container',ident) for ident in ids.values()]
+label=docker('ps','-a','--filter','label=astracode.fixture.owner='+r['owner'],'--format','{{.ID}}')
+netid=json.loads((p/'network-returned-id.json').read_text())['id'];net_checks=[inspect('network',key) for key in (planned['network'],netid)]
+volumes=docker('volume','ls','--filter','label=astracode.fixture.owner='+r['owner'],'--format','{{.Name}}')
+tag=inspect('image','offline.invalid/astracode/observability-load:fixture');old=r['prerequisites']['old_tag_image'];old_image=inspect('image',old)
+all_names=docker('ps','-a','--format','{{.Names}}');all_networks=docker('network','ls','--format','{{.Name}}')
+pre_commands=[json.loads(f.read_text()) for f in (p/'commands').glob('*.json')]
+pre_names=next(c['stdout'].splitlines() for c in pre_commands if c.get('effective_command')==['docker','--context','default','ps','-a','--format','{{.Names}}'])
+pre_networks=next(c['stdout'].splitlines() for c in pre_commands if c.get('effective_command')==['docker','--context','default','network','ls','--format','{{.Name}}'])
+pid_absent=not pathlib.Path('/proc',str(r['owner_pid'])).exists()
+lock_available=False
+with open('/var/tmp/m014-native-measurement.lock','r+') as stream:
+ fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB);lock_available=True
+assert hashlib.sha256((root/'tools/observability/phase_c.py').read_bytes()).hexdigest()==planned['driver_sha256']
+assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==r['executed_source']
+assert not subprocess.check_output(['git','status','--porcelain'],text=True)
+value=dict(scope='independent read-only inspection; no runtime repair or tag mutation',verified_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),source=r['executed_source'],owner_process_absent=pid_absent,container_names={n:v.state.value for n,v in zip(planned['containers'],names)},container_ids={n:v.state.value for n,v in zip(ids.values(),id_checks)},all_owned_containers_absent=all(v.state is State.ABSENT for v in names+id_checks) and label.returncode==0 and not label.stdout.strip(),network_name_and_id_absent=all(v.state is State.ABSENT for v in net_checks),owned_volume_inventory_empty=volumes.returncode==0 and not volumes.stdout.strip(),owned_published_ports_absent=all(v.state is State.ABSENT for v in names+id_checks) and label.returncode==0 and not label.stdout.strip(),previous_tag=old,current_tag_identity=tag.value['Id'] if tag.state is State.PRESENT else None,tag_inspection_state=tag.state.value,tag_restored=tag.state is State.PRESENT and tag.value['Id']==old,previous_image_state=old_image.state.value,unrelated_container_names_unchanged=all_names.returncode==0 and set(all_names.stdout.splitlines())==set(pre_names),unrelated_network_names_unchanged=all_networks.returncode==0 and set(all_networks.stdout.splitlines())==set(pre_networks),shared_tag_exception='Previous pre-existing workload tag is NOT RESTORED; old image identity is absent. No repair attempted.',measurement_lock_independently_reacquired_and_released=lock_available,inspections=seen,commands=records)
+value['cleanup_status']='INCOMPLETE_TAG_NOT_RESTORED' if not value['tag_restored'] else 'VERIFIED'
+(p/'independent-cleanup.json').write_text(json.dumps(value,indent=2)+'\n')
+print(json.dumps({k:v for k,v in value.items() if k not in ('inspections','commands','container_names','container_ids')},indent=2))

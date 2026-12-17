@@ -1,0 +1,152 @@
+{
+  "facts": {
+    "processed": {
+      "v1Fixture": "moderation-problem-rejected",
+      "v2": {
+        "name": "moderation-future-version",
+        "context": {
+          "origin": "request",
+          "originatingRequestId": "fa9b767f-be10-48e4-9640-0000000000ca"
+        },
+        "topic": "astracode.problem.events",
+        "key": "17",
+        "event": {
+          "specversion": "1.0",
+          "id": "fa9b767f-be10-48e4-9640-000000000003",
+          "source": "astracode/problem-service",
+          "type": "astracode.problem.moderation-decided.v2",
+          "subject": "17",
+          "time": "2026-12-03T03:00:00Z",
+          "datacontenttype": "application/json",
+          "correlationid": "fa9b767f-be10-48e4-9640-0000000000ca",
+          "data": {
+            "decision": "rejected"
+          }
+        }
+      }
+    },
+    "backlog": {
+      "v1Fixture": "moderation-problem-approved",
+      "v2": {
+        "name": "moderation-backlog-future-version",
+        "context": {
+          "origin": "request",
+          "originatingRequestId": "f2b10746-bc3b-4d6a-8bc0-000000000004"
+        },
+        "topic": "astracode.problem.events",
+        "key": "36",
+        "event": {
+          "specversion": "1.0",
+          "id": "f2b10746-bc3b-4d6a-8bc0-000000000001",
+          "source": "astracode/problem-service",
+          "type": "astracode.problem.moderation-decided.v2",
+          "subject": "36",
+          "time": "2026-12-03T03:00:00Z",
+          "datacontenttype": "application/json",
+          "correlationid": "f2b10746-bc3b-4d6a-8bc0-000000000004",
+          "data": {
+            "decision": "approved"
+          }
+        }
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "same-version replay applies once",
+      "steps": [
+        {
+          "selectedVersion": "v1",
+          "fact": "processed",
+          "deliveredVersion": "v1",
+          "result": "applied",
+          "processed": [
+            "processed"
+          ]
+        },
+        {
+          "selectedVersion": "v1",
+          "fact": "processed",
+          "deliveredVersion": "v1",
+          "result": "already-processed",
+          "processed": [
+            "processed"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unsupported version leaves no marker",
+      "steps": [
+        {
+          "selectedVersion": "v1",
+          "fact": "processed",
+          "deliveredVersion": "v2",
+          "result": "skip-unsupported-type",
+          "processed": []
+        },
+        {
+          "selectedVersion": "v1",
+          "fact": "processed",
+          "deliveredVersion": "v1",
+          "result": "applied",
+          "processed": [
+            "processed"
+          ]
+        },
+        {
+          "selectedVersion": "v1",
+          "fact": "processed",
+          "deliveredVersion": "v1",
+          "result": "already-processed",
+          "processed": [
+            "processed"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "version switch preserves history and processes backlog once",
+      "steps": [
+        {
+          "selectedVersion": "v1",
+          "fact": "processed",
+          "deliveredVersion": "v1",
+          "result": "applied",
+          "processed": [
+            "processed"
+          ]
+        },
+        {
+          "selectedVersion": "v2",
+          "fact": "processed",
+          "deliveredVersion": "v2",
+          "result": "already-processed",
+          "processed": [
+            "processed"
+          ]
+        },
+        {
+          "selectedVersion": "v2",
+          "fact": "backlog",
+          "deliveredVersion": "v2",
+          "result": "applied",
+          "processed": [
+            "processed",
+            "backlog"
+          ]
+        },
+        {
+          "selectedVersion": "v2",
+          "fact": "backlog",
+          "deliveredVersion": "v2",
+          "result": "already-processed",
+          "processed": [
+            "processed",
+            "backlog"
+          ]
+        }
+      ]
+    }
+  ]
+}

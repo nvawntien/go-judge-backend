@@ -1,0 +1,76 @@
+{
+  "scope": "actual post-failure Kubernetes identity/process snapshot; does not establish HTTP endpoint health",
+  "source": "pods.json",
+  "observations": {
+    "auth-service": {
+      "pod_uid": "94c8fc4b-d1ee-4c0f-8b11-d4555cc29b54",
+      "container_id": "containerd://53b7528c5bb1ec80a96862ae76d3cb8b93108bdc4f9b5f52bfb08c2ca56a0cf2",
+      "image": "offline.invalid/astracode/observability-load@sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+      "node": "app",
+      "restarts": 0,
+      "ready": true,
+      "state": {
+        "running": {
+          "startedAt": "2026-12-06T10:26:38Z"
+        }
+      },
+      "matches_startup": true
+    },
+    "problem-service": {
+      "pod_uid": "4797401e-e061-4e00-b2e1-44a999ca5cf5",
+      "container_id": "containerd://ce8ed818841ddd894947efc3955f8cbedb92aaf64513dc9238de797cf023790d",
+      "image": "offline.invalid/astracode/observability-load@sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+      "node": "app",
+      "restarts": 0,
+      "ready": true,
+      "state": {
+        "running": {
+          "startedAt": "2026-12-06T10:26:39Z"
+        }
+      },
+      "matches_startup": true
+    },
+    "submission-service": {
+      "pod_uid": "e313297d-16ec-4fe9-b12c-be9d572db1c1",
+      "container_id": "containerd://3bad9c25a1f16a4c47235e59f38e9d7db9c666811475e1f736e8608b778ba0e2",
+      "image": "offline.invalid/astracode/observability-load@sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+      "node": "app",
+      "restarts": 0,
+      "ready": true,
+      "state": {
+        "running": {
+          "startedAt": "2026-12-06T10:26:39Z"
+        }
+      },
+      "matches_startup": true
+    },
+    "judge-worker": {
+      "pod_uid": "e44cc3c3-898c-42d3-b6f7-528294edf493",
+      "container_id": "containerd://8d614e861bf9cd0d42a04221dddc6ffd69e05c9ad20833d778d1a6bed0a76489",
+      "image": "offline.invalid/astracode/observability-load@sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+      "node": "judge",
+      "restarts": 0,
+      "ready": true,
+      "state": {
+        "running": {
+          "startedAt": "2026-12-06T10:26:46Z"
+        }
+      },
+      "matches_startup": true
+    },
+    "envoy": {
+      "pod_uid": "fc492eec-0d16-47f9-8533-7ea32513aec3",
+      "container_id": "containerd://c0d4277da46c63e1379a0d71634724a7f6f2a9d0a8cd1a67adafba6f444c888d",
+      "image": "offline.invalid/astracode/observability-load@sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+      "node": "app",
+      "restarts": 0,
+      "ready": true,
+      "state": {
+        "running": {
+          "startedAt": "2026-12-06T10:26:40Z"
+        }
+      },
+      "matches_startup": true
+    }
+  }
+}

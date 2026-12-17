@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"go-judge-system/pkg/schema"
 	"go-judge-system/services/problem/internal/application/port/outbound"
 	"go-judge-system/services/problem/internal/domain"
 	"go-judge-system/services/problem/internal/domain/entity"
@@ -32,14 +33,21 @@ type testCaseRepository struct {
 }
 
 func NewTestCaseRepository(db *gorm.DB) outbound.TestCaseRepository {
-	db.AutoMigrate(&TestCaseDAO{})
+	return &testCaseRepository{db: db}
+}
+
+func NewTestCaseObjectReferences(db *gorm.DB) outbound.TestCaseObjectReferences {
+	return &testCaseRepository{db: db}
+}
+
+func NewOfficialTestCaseMetadataRepository(db *gorm.DB) outbound.OfficialTestCaseMetadataRepository {
 	return &testCaseRepository{db: db}
 }
 
 func (r *testCaseRepository) Upsert(ctx context.Context, tc *entity.TestCase) error {
 	dao := toTestCaseDAO(tc)
 
-	err := r.db.WithContext(ctx).Clauses(clause.OnConflict{
+	err := problemDB(ctx, r.db).Clauses(clause.OnConflict{
 		Columns: []clause.Column{{Name: "problem_id"}},
 		DoUpdates: clause.AssignmentColumns([]string{
 			"zip_object_key",
@@ -68,7 +76,7 @@ func (r *testCaseRepository) Upsert(ctx context.Context, tc *entity.TestCase) er
 func (r *testCaseRepository) GetByProblemID(ctx context.Context, problemID int64) (*entity.TestCase, error) {
 	var dao TestCaseDAO
 
-	if err := r.db.WithContext(ctx).
+	if err := problemDB(ctx, r.db).
 		Where("problem_id = ?", problemID).
 		First(&dao).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -81,20 +89,48 @@ func (r *testCaseRepository) GetByProblemID(ctx context.Context, problemID int64
 	return toTestCaseEntity(&dao), nil
 }
 
+func (r *testCaseRepository) GetOfficialTestCaseMetadata(ctx context.Context, problemID int64) (outbound.OfficialTestCaseMetadata, error) {
+	var metadata outbound.OfficialTestCaseMetadata
+	// Read dataset metadata and limits from the same statement snapshot.
+	columns := "tc.zip_object_key, tc.test_count, tc.version, p.time_limit, p.memory_limit"
+	if schema.ProblemRuntimeVersion() == 15 {
+		columns += ", p.judge_mode, p.forbid_includes"
+	}
+	err := r.db.WithContext(ctx).Table("test_cases AS tc").Select(columns).
+		Joins("JOIN problems AS p ON p.id = tc.problem_id").
+		Where("tc.problem_id = ?", problemID).
+		Take(&metadata).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return outbound.OfficialTestCaseMetadata{}, domain.ErrTestCaseNotFound
+	}
+	return metadata, err
+}
+
 func (r *testCaseRepository) DeleteByProblemID(ctx context.Context, problemID int64) error {
-	return r.db.WithContext(ctx).
+	return problemDB(ctx, r.db).
 		Where("problem_id = ?", problemID).
 		Delete(&TestCaseDAO{}).Error
 }
 
 func (r *testCaseRepository) ListAllZipObjectKeys(ctx context.Context) ([]string, error) {
-	var keys []string
-
-	err := r.db.WithContext(ctx).
-		Model(&TestCaseDAO{}).
-		Pluck("zip_object_key", &keys).Error
-
-	return keys, err
+	// Any partially adopted review schema requires the complete retained reader.
+	// Missing history then fails closed; it must never fall back to current-only
+	// references and let the operator delete a frozen/uncertain dataset.
+	ctx, cancel := context.WithTimeout(ctx, reviewUnitBudget)
+	defer cancel()
+	primary, err := r.db.DB()
+	if err != nil {
+		return nil, reviewUnitError(ctx, err)
+	}
+	var reviewSchema bool
+	if err = primary.QueryRowContext(ctx, reviewArtifactSchemaSQL).Scan(&reviewSchema); err != nil {
+		return nil, reviewUnitError(ctx, err)
+	}
+	query := `SELECT DISTINCT zip_object_key FROM public.test_cases`
+	if reviewSchema {
+		query = reviewArtifactReferences
+	}
+	return readTestcaseReferenceKeys(ctx, primary, query)
 }
 
 func toTestCaseDAO(tc *entity.TestCase) *TestCaseDAO {

@@ -1,0 +1,84 @@
+{
+  "bridge_bundle": null,
+  "bridge_images": null,
+  "bridge_receipt": null,
+  "bridge_source": "0855e6bb8cf66af1484294952048c0170c427dc7",
+  "candidate_source": "55d867396df0a3d3a1d5d6f961d7ed1f860d9214",
+  "catalog_fingerprints": {
+    "auth.0.catalog": "15fdd87526b71675244c858c912952e26a41888acbbe29ac2814472acce55851",
+    "auth.1.catalog": "b9d095c8e2e092b8341f66508bfa083258b34aadfc440a6fdce0570719e346e5",
+    "problem.0.catalog": "15fdd87526b71675244c858c912952e26a41888acbbe29ac2814472acce55851",
+    "problem.1.catalog": "aff340d5815aec0f7efbf51fdee3e912f4a228d616bf0817a24e1239f6376880",
+    "problem.2.catalog": "df463e0f21102ad8af069ba8cd85f6028e0a8f3898955578b2aea129f5b0ccd1",
+    "submission.0.catalog": "15fdd87526b71675244c858c912952e26a41888acbbe29ac2814472acce55851",
+    "submission.1.catalog": "a70e7c41d8d21d1c94b8cdd2efbd087df691d70f01bf046ce5fe08c10e0d7677"
+  },
+  "catalog_status": "candidate fingerprints retained; bridge image extraction comparison required after publication",
+  "environments": {
+    "s2": {
+      "configuration_digest": "sha256:eb92ff19386d5d0ade733497d01e7736575ec5481303f92d7c2ff07c6d92f8fd",
+      "dependency_images": {
+        "envoy": "docker.io/envoyproxy/envoy@sha256:daca6a3f353ba289cc786d2162d13d4ec2b16d921c6c3f2fc57ce6f7900ab3d9",
+        "kafka": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+        "kafka-init": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+        "minio": "ghcr.io/nvawntien/astracode/dependencies/minio@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2",
+        "postgres": "docker.io/library/postgres@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+        "redis": "docker.io/library/redis@sha256:dfa18828cbc07b3ae6a95ec7343f6c214fdee2d836197b4be8e9904420762cd8"
+      },
+      "render_sha256": "37317deb60240b9156a656fafbc0376edb9ac95528f31cdfd31c6bc1fb9ae188",
+      "workloads": {
+        "auth-service": "sha256:228e745a49bdf6a128398740a6ef022a8aa66d60d9747dcbf461182ad2ec1118",
+        "envoy": "sha256:82e9868e2530af3c0e73e468213c7c69c0c52a41caf9af85de119b640d554a9c",
+        "go-judge": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "judge-worker": "sha256:e3c059ee3f83718c073cf1f469a388ad17605e58f631fa21669ffc71d6bc4e69",
+        "migrate": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "problem-service": "sha256:ad0ae540d80c16389039e54fd3fa259b232af2c06c567c86e299fe8fbfde1a82",
+        "submission-service": "sha256:56532fcd5cb255f7f1e9b9b1dd16fb593dc5ad295a7564692bfec4a8c96cb4f3",
+        "website": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    },
+    "s3": {
+      "configuration_digest": "sha256:eb92ff19386d5d0ade733497d01e7736575ec5481303f92d7c2ff07c6d92f8fd",
+      "dependency_images": {
+        "envoy": "docker.io/envoyproxy/envoy@sha256:daca6a3f353ba289cc786d2162d13d4ec2b16d921c6c3f2fc57ce6f7900ab3d9",
+        "kafka": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+        "kafka-init": "docker.io/bitnamilegacy/kafka@sha256:aa0b2aee8c5610dd1d18d48b4f1df0dbe3267b5d4c338d36c9af9cbf0529c0b0",
+        "minio": "ghcr.io/nvawntien/astracode/dependencies/minio@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2",
+        "postgres": "docker.io/library/postgres@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+        "redis": "docker.io/library/redis@sha256:dfa18828cbc07b3ae6a95ec7343f6c214fdee2d836197b4be8e9904420762cd8"
+      },
+      "render_sha256": "520baa6e9511966cda690a254c462b9d1e1b13b856df603e78d5f133cdf3d7c3",
+      "workloads": {
+        "auth-service": "sha256:228e745a49bdf6a128398740a6ef022a8aa66d60d9747dcbf461182ad2ec1118",
+        "envoy": "sha256:82e9868e2530af3c0e73e468213c7c69c0c52a41caf9af85de119b640d554a9c",
+        "go-judge": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "judge-worker": "sha256:e3c059ee3f83718c073cf1f469a388ad17605e58f631fa21669ffc71d6bc4e69",
+        "migrate": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "problem-service": "sha256:ad0ae540d80c16389039e54fd3fa259b232af2c06c567c86e299fe8fbfde1a82",
+        "submission-service": "sha256:56532fcd5cb255f7f1e9b9b1dd16fb593dc5ad295a7564692bfec4a8c96cb4f3",
+        "website": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    }
+  },
+  "executor": "ghcr.io/nvawntien/astracode/go-judge@sha256:203df472ee2db09f46b1c8f90085e0bb52aa0c998565d7c84bb509c22d4f6f0e",
+  "identical_migration_build_inputs": {
+    "infra/postgres/managed/Dockerfile": "950900c6e6d4db2fbe2ee21d7c172c6850edb16e8c546e5df168e0bd7126f390",
+    "infra/postgres/managed/astra-migrate": "b41f7cfc5fe2e9ac91e03102ec83a51931fb23edc28b081dd14e8052c3eba338",
+    "infra/postgres/managed/catalog.sql": "bc907d9744f68554daff315e716e0f61372211a3a0cf11e9836afa076e202a9b",
+    "infra/postgres/managed/package-prefixes.sh": "982608ed3da1a016b273faf3a9675242aeeed0e6c569b633fef4e93cb6ff1682"
+  },
+  "migration_files": {
+    "auth/00001_initial_schema.sql": "797bd66775e92df0f7d13340e86418d5f8ebbf0cc1cfda1e1cf4779f87d2d638",
+    "problem/00001_initial_schema.sql": "af5a27fa4937f70bfe3e991f3ede5146211575e4a19f2fa494d130c6e32e9edf",
+    "problem/00002_add_content_tracks.sql": "bd85a98f68abbf40dd8c5dfe52c18d155b803ba591ff7c66dc89e1241aef5ae2",
+    "submission/00001_initial_schema.sql": "a1f85205f1f50eb4b156f473c5856b8e8a617933b319dd6b8959b74e2fc16233"
+  },
+  "previous_source": "a72fb5ba40162e6bdba34276846125b90d73c131",
+  "scope": "offline source compatibility only; bridge is not a published receipt",
+  "status": "PASS",
+  "versions": {
+    "auth": 1,
+    "problem": 2,
+    "submission": 1
+  }
+}

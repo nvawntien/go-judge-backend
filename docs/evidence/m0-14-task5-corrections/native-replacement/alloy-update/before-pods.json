@@ -1,0 +1,2387 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-06T05:04:57Z",
+        "generateName": "alloy-597cf6d877-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/name": "alloy",
+          "astracode.io/template": "alloy",
+          "pod-template-hash": "597cf6d877"
+        },
+        "name": "alloy-597cf6d877-vd225",
+        "namespace": "astracode-app",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "alloy-597cf6d877",
+            "uid": "a7099cc4-bf3f-4387-91c6-874791a4d711"
+          }
+        ],
+        "resourceVersion": "784",
+        "uid": "d7a9078d-9a95-4281-94ad-9832aae2ca14"
+      },
+      "spec": {
+        "affinity": {
+          "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "astracode.io/node-role",
+                      "operator": "In",
+                      "values": [
+                        "app"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "args": [
+              "alloy",
+              "--",
+              "/bin/alloy",
+              "run",
+              "--server.http.listen-addr=0.0.0.0:12345",
+              "--storage.path=/var/lib/alloy",
+              "/etc/alloy/config.alloy"
+            ],
+            "command": [
+              "/platform/launch-guard"
+            ],
+            "env": [
+              {
+                "name": "ASTRA_POD_UID",
+                "valueFrom": {
+                  "fieldRef": {
+                    "apiVersion": "v1",
+                    "fieldPath": "metadata.uid"
+                  }
+                }
+              }
+            ],
+            "image": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "alloy",
+            "ports": [
+              {
+                "containerPort": 12345,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/-/ready",
+                "port": 12345,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "resources": {
+              "limits": {
+                "cpu": "200m",
+                "ephemeral-storage": "64Mi",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "ephemeral-storage": "32Mi",
+                "memory": "64Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true,
+              "runAsGroup": 0,
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 24,
+              "httpGet": {
+                "path": "/-/ready",
+                "port": 12345,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "volumeMounts": [
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "alloy-permits",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/var/lib/alloy",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/alloy",
+                "name": "config",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "api-token",
+                "readOnly": true
+              }
+            ]
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "imagePullSecrets": [
+          {
+            "name": "release-pull"
+          }
+        ],
+        "nodeName": "app",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "alloy",
+        "serviceAccountName": "alloy",
+        "terminationGracePeriodSeconds": 10,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "volumes": [
+          {
+            "hostPath": {
+              "path": "/usr/local/libexec/astra/launch-guard",
+              "type": "File"
+            },
+            "name": "guard"
+          },
+          {
+            "hostPath": {
+              "path": "/run/astracode/permits/alloy",
+              "type": "Directory"
+            },
+            "name": "alloy-permits"
+          },
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "telemetry-alloy"
+            }
+          },
+          {
+            "configMap": {
+              "defaultMode": 420,
+              "name": "alloy-config-d7ff2tfg94"
+            },
+            "name": "config"
+          },
+          {
+            "emptyDir": {
+              "sizeLimit": "32Mi"
+            },
+            "name": "tmp"
+          },
+          {
+            "name": "api-token",
+            "projected": {
+              "defaultMode": 292,
+              "sources": [
+                {
+                  "serviceAccountToken": {
+                    "expirationSeconds": 3600,
+                    "path": "token"
+                  }
+                },
+                {
+                  "configMap": {
+                    "items": [
+                      {
+                        "key": "ca.crt",
+                        "path": "ca.crt"
+                      }
+                    ],
+                    "name": "kube-root-ca.crt"
+                  }
+                },
+                {
+                  "downwardAPI": {
+                    "items": [
+                      {
+                        "fieldRef": {
+                          "apiVersion": "v1",
+                          "fieldPath": "metadata.namespace"
+                        },
+                        "path": "namespace"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:58Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:57Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:08Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:08Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:57Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "ephemeral-storage": "32Mi",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://d08e3e2e567f5e6fc9b96f3088b38dc0d10e9ff9a03d0138af15f1370b236eac",
+            "image": "sha256:cfc0490b734a80d8622fd0305d7835470e2b404c886c5ffe1698ef454de3739c",
+            "imageID": "docker.io/grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+            "lastState": {},
+            "name": "alloy",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "200m",
+                "ephemeral-storage": "64Mi",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "ephemeral-storage": "32Mi",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T05:04:58Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 10001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "alloy-permits",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/lib/alloy",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/alloy",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "api-token",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "hostIP": "172.26.0.2",
+        "hostIPs": [
+          {
+            "ip": "172.26.0.2"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.42.0.7",
+        "podIPs": [
+          {
+            "ip": "10.42.0.7"
+          }
+        ],
+        "qosClass": "Burstable",
+        "startTime": "2026-12-06T05:04:57Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "annotations": {
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"auth-service\"},\"name\":\"auth-service\",\"namespace\":\"astracode-app\"},\"spec\":{\"automountServiceAccountToken\":false,\"containers\":[{\"args\":[\"auth-service\"],\"image\":\"offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27\",\"imagePullPolicy\":\"Never\",\"name\":\"auth-service\",\"resources\":{\"limits\":{\"cpu\":\"100m\",\"memory\":\"128Mi\"},\"requests\":{\"cpu\":\"10m\",\"memory\":\"32Mi\"}}}],\"nodeSelector\":{\"astracode.io/node-role\":\"app\"}}}\n"
+        },
+        "creationTimestamp": "2026-12-06T05:04:49Z",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/name": "auth-service"
+        },
+        "name": "auth-service",
+        "namespace": "astracode-app",
+        "resourceVersion": "452",
+        "uid": "e743fb35-29c6-4d18-9f66-a5fb8086f431"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "args": [
+              "auth-service"
+            ],
+            "image": "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+            "imagePullPolicy": "Never",
+            "name": "auth-service",
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "10m",
+                "memory": "32Mi"
+              }
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": true,
+        "nodeName": "app",
+        "nodeSelector": {
+          "astracode.io/node-role": "app"
+        },
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 30,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "10m",
+              "memory": "32Mi"
+            },
+            "containerID": "containerd://3b4b2e94e0e63867f69c4b1a451bb9c3fb3d471feb4ea177a2f541c34e76471c",
+            "image": "offline.invalid/astracode/observability-load:fixture",
+            "imageID": "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+            "lastState": {},
+            "name": "auth-service",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "10m",
+                "memory": "32Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T05:04:49Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 0
+              }
+            }
+          }
+        ],
+        "hostIP": "172.26.0.2",
+        "hostIPs": [
+          {
+            "ip": "172.26.0.2"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.42.0.3",
+        "podIPs": [
+          {
+            "ip": "10.42.0.3"
+          }
+        ],
+        "qosClass": "Burstable",
+        "startTime": "2026-12-06T05:04:49Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "annotations": {
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"envoy\"},\"name\":\"envoy\",\"namespace\":\"astracode-app\"},\"spec\":{\"automountServiceAccountToken\":false,\"containers\":[{\"args\":[\"envoy\"],\"image\":\"offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27\",\"imagePullPolicy\":\"Never\",\"name\":\"envoy\",\"resources\":{\"limits\":{\"cpu\":\"100m\",\"memory\":\"128Mi\"},\"requests\":{\"cpu\":\"10m\",\"memory\":\"32Mi\"}}}],\"nodeSelector\":{\"astracode.io/node-role\":\"app\"}}}\n"
+        },
+        "creationTimestamp": "2026-12-06T05:04:50Z",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/name": "envoy"
+        },
+        "name": "envoy",
+        "namespace": "astracode-app",
+        "resourceVersion": "532",
+        "uid": "924470df-c07c-4fd3-860e-b1e60d32a583"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "args": [
+              "envoy"
+            ],
+            "image": "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+            "imagePullPolicy": "Never",
+            "name": "envoy",
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "10m",
+                "memory": "32Mi"
+              }
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": true,
+        "nodeName": "app",
+        "nodeSelector": {
+          "astracode.io/node-role": "app"
+        },
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 30,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:51Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:51Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:51Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "10m",
+              "memory": "32Mi"
+            },
+            "containerID": "containerd://68fc86ab3758bc1e0d5667deef39cd3e27b042f08f85ea8444b8628c90abeef8",
+            "image": "offline.invalid/astracode/observability-load:fixture",
+            "imageID": "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+            "lastState": {},
+            "name": "envoy",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "10m",
+                "memory": "32Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T05:04:50Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 0
+              }
+            }
+          }
+        ],
+        "hostIP": "172.26.0.2",
+        "hostIPs": [
+          {
+            "ip": "172.26.0.2"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.42.0.6",
+        "podIPs": [
+          {
+            "ip": "10.42.0.6"
+          }
+        ],
+        "qosClass": "Burstable",
+        "startTime": "2026-12-06T05:04:50Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-06T05:04:59Z",
+        "generateName": "grafana-54885dfc8d-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/name": "grafana",
+          "astracode.io/template": "grafana",
+          "pod-template-hash": "54885dfc8d"
+        },
+        "name": "grafana-54885dfc8d-kk6h2",
+        "namespace": "astracode-app",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "grafana-54885dfc8d",
+            "uid": "eb89d22c-d7db-4a77-9160-0f0c4739b215"
+          }
+        ],
+        "resourceVersion": "846",
+        "uid": "77653a68-8939-4887-a3c5-f1c26287a80c"
+      },
+      "spec": {
+        "affinity": {
+          "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "astracode.io/node-role",
+                      "operator": "In",
+                      "values": [
+                        "app"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "args": [
+              "grafana",
+              "--",
+              "/run.sh"
+            ],
+            "command": [
+              "/platform/launch-guard"
+            ],
+            "env": [
+              {
+                "name": "ASTRA_POD_UID",
+                "valueFrom": {
+                  "fieldRef": {
+                    "apiVersion": "v1",
+                    "fieldPath": "metadata.uid"
+                  }
+                }
+              },
+              {
+                "name": "GF_SERVER_DOMAIN",
+                "value": "grafana.testing.invalid"
+              },
+              {
+                "name": "GF_SERVER_ROOT_URL",
+                "value": "https://grafana.testing.invalid/"
+              },
+              {
+                "name": "GF_SECURITY_ADMIN_USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "key": "GF_SECURITY_ADMIN_USER",
+                    "name": "grafana-runtime"
+                  }
+                }
+              },
+              {
+                "name": "GF_SECURITY_ADMIN_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "key": "GF_SECURITY_ADMIN_PASSWORD",
+                    "name": "grafana-runtime"
+                  }
+                }
+              }
+            ],
+            "image": "offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "grafana",
+            "ports": [
+              {
+                "containerPort": 3000,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/api/health",
+                "port": 3000,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "64Mi",
+                "memory": "768Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "ephemeral-storage": "32Mi",
+                "memory": "256Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true,
+              "runAsGroup": 0,
+              "runAsNonRoot": true,
+              "runAsUser": 472,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 24,
+              "httpGet": {
+                "path": "/api/health",
+                "port": 3000,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "volumeMounts": [
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "grafana-permits",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/var/lib/grafana",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/astracode/grafana",
+                "name": "config",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/etc/grafana/grafana.ini",
+                "name": "config",
+                "readOnly": true,
+                "subPath": "grafana.ini"
+              },
+              {
+                "mountPath": "/etc/grafana/provisioning/datasources/default.yaml",
+                "name": "config",
+                "readOnly": true,
+                "subPath": "datasources.yaml"
+              },
+              {
+                "mountPath": "/etc/grafana/provisioning/dashboards/default.yaml",
+                "name": "config",
+                "readOnly": true,
+                "subPath": "dashboards.yaml"
+              },
+              {
+                "mountPath": "/var/lib/grafana/dashboards/system-overview.json",
+                "name": "config",
+                "readOnly": true,
+                "subPath": "system-overview.json"
+              },
+              {
+                "mountPath": "/var/lib/grafana/dashboards/judging-overview.json",
+                "name": "config",
+                "readOnly": true,
+                "subPath": "judging-overview.json"
+              },
+              {
+                "mountPath": "/var/lib/grafana/plugins",
+                "name": "data",
+                "readOnly": true,
+                "subPath": "plugins"
+              }
+            ]
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "imagePullSecrets": [
+          {
+            "name": "release-pull"
+          }
+        ],
+        "initContainers": [
+          {
+            "args": [
+              "grafana",
+              "--",
+              "/bin/sh",
+              "-ec",
+              "if test -d /target/plugins; then diff -qr /var/lib/grafana/plugins /target/plugins; else test ! -e /target/.plugins.initializing; cp -a /var/lib/grafana/plugins /target/.plugins.initializing; diff -qr /var/lib/grafana/plugins /target/.plugins.initializing; mv /target/.plugins.initializing /target/plugins; fi; mkdir -p /target/dashboards"
+            ],
+            "command": [
+              "/platform/launch-guard"
+            ],
+            "env": [
+              {
+                "name": "ASTRA_POD_UID",
+                "valueFrom": {
+                  "fieldRef": {
+                    "apiVersion": "v1",
+                    "fieldPath": "metadata.uid"
+                  }
+                }
+              }
+            ],
+            "image": "offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "grafana-plugin",
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "64Mi",
+                "memory": "768Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "ephemeral-storage": "32Mi",
+                "memory": "256Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true,
+              "runAsGroup": 0,
+              "runAsNonRoot": true,
+              "runAsUser": 472,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "volumeMounts": [
+              {
+                "mountPath": "/target",
+                "name": "data"
+              },
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "grafana-permits",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/etc/astracode/grafana",
+                "name": "config",
+                "readOnly": true
+              }
+            ]
+          }
+        ],
+        "nodeName": "app",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "grafana",
+        "serviceAccountName": "grafana",
+        "terminationGracePeriodSeconds": 10,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "volumes": [
+          {
+            "hostPath": {
+              "path": "/usr/local/libexec/astra/launch-guard",
+              "type": "File"
+            },
+            "name": "guard"
+          },
+          {
+            "hostPath": {
+              "path": "/run/astracode/permits/grafana",
+              "type": "Directory"
+            },
+            "name": "grafana-permits"
+          },
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "telemetry-grafana"
+            }
+          },
+          {
+            "configMap": {
+              "defaultMode": 420,
+              "name": "grafana-config-dd6dc6cftb"
+            },
+            "name": "config"
+          },
+          {
+            "emptyDir": {
+              "sizeLimit": "32Mi"
+            },
+            "name": "tmp"
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:08Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:40Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:40Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:05Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "ephemeral-storage": "32Mi",
+              "memory": "256Mi"
+            },
+            "containerID": "containerd://25ceb4702f075a1d1a547a374cc2d74d1ac077c57bd6be0c6f3a51ca0329c281",
+            "image": "offline.invalid/astracode/grafana:fixture",
+            "imageID": "offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99",
+            "lastState": {},
+            "name": "grafana",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "64Mi",
+                "memory": "768Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "ephemeral-storage": "32Mi",
+                "memory": "256Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T05:05:08Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 472
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "grafana-permits",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/lib/grafana",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/astracode/grafana",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/etc/grafana/grafana.ini",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/etc/grafana/provisioning/datasources/default.yaml",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/etc/grafana/provisioning/dashboards/default.yaml",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/lib/grafana/dashboards/system-overview.json",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/lib/grafana/dashboards/judging-overview.json",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/lib/grafana/plugins",
+                "name": "data",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "hostIP": "172.26.0.2",
+        "hostIPs": [
+          {
+            "ip": "172.26.0.2"
+          }
+        ],
+        "initContainerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "ephemeral-storage": "32Mi",
+              "memory": "256Mi"
+            },
+            "containerID": "containerd://70320f0d79546611ebf3bf3080ddb886fb85ced835c390bdee4221d23a7820e2",
+            "image": "offline.invalid/astracode/grafana:fixture",
+            "imageID": "offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99",
+            "lastState": {},
+            "name": "grafana-plugin",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "ephemeral-storage": "64Mi",
+                "memory": "768Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "ephemeral-storage": "32Mi",
+                "memory": "256Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": false,
+            "state": {
+              "terminated": {
+                "containerID": "containerd://70320f0d79546611ebf3bf3080ddb886fb85ced835c390bdee4221d23a7820e2",
+                "exitCode": 0,
+                "finishedAt": "2026-12-06T05:05:07Z",
+                "reason": "Completed",
+                "startedAt": "2026-12-06T05:05:05Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 472
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/target",
+                "name": "data"
+              },
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "grafana-permits",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/etc/astracode/grafana",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.42.0.8",
+        "podIPs": [
+          {
+            "ip": "10.42.0.8"
+          }
+        ],
+        "qosClass": "Burstable",
+        "startTime": "2026-12-06T05:05:05Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "annotations": {
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"problem-service\"},\"name\":\"problem-service\",\"namespace\":\"astracode-app\"},\"spec\":{\"automountServiceAccountToken\":false,\"containers\":[{\"args\":[\"problem-service\"],\"image\":\"offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27\",\"imagePullPolicy\":\"Never\",\"name\":\"problem-service\",\"resources\":{\"limits\":{\"cpu\":\"100m\",\"memory\":\"128Mi\"},\"requests\":{\"cpu\":\"10m\",\"memory\":\"32Mi\"}}}],\"nodeSelector\":{\"astracode.io/node-role\":\"app\"}}}\n"
+        },
+        "creationTimestamp": "2026-12-06T05:04:49Z",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/name": "problem-service"
+        },
+        "name": "problem-service",
+        "namespace": "astracode-app",
+        "resourceVersion": "495",
+        "uid": "d318ffa9-1936-4083-92c4-64eea5816c4c"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "args": [
+              "problem-service"
+            ],
+            "image": "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+            "imagePullPolicy": "Never",
+            "name": "problem-service",
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "10m",
+                "memory": "32Mi"
+              }
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": true,
+        "nodeName": "app",
+        "nodeSelector": {
+          "astracode.io/node-role": "app"
+        },
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 30,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "10m",
+              "memory": "32Mi"
+            },
+            "containerID": "containerd://6c7bb15cee1ed05362cf1ff1edf04639db48490bd2562fc9ee7251d104cb72d8",
+            "image": "offline.invalid/astracode/observability-load:fixture",
+            "imageID": "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+            "lastState": {},
+            "name": "problem-service",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "10m",
+                "memory": "32Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T05:04:49Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 0
+              }
+            }
+          }
+        ],
+        "hostIP": "172.26.0.2",
+        "hostIPs": [
+          {
+            "ip": "172.26.0.2"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.42.0.4",
+        "podIPs": [
+          {
+            "ip": "10.42.0.4"
+          }
+        ],
+        "qosClass": "Burstable",
+        "startTime": "2026-12-06T05:04:49Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-06T05:04:58Z",
+        "generateName": "prometheus-664878dfcc-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/name": "prometheus",
+          "astracode.io/template": "prometheus",
+          "pod-template-hash": "664878dfcc"
+        },
+        "name": "prometheus-664878dfcc-tztzr",
+        "namespace": "astracode-app",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "prometheus-664878dfcc",
+            "uid": "aa267fcf-16fb-4934-9637-005f861a9976"
+          }
+        ],
+        "resourceVersion": "807",
+        "uid": "3c8accd8-a07b-4b54-9057-43f28ea52e48"
+      },
+      "spec": {
+        "affinity": {
+          "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "astracode.io/node-role",
+                      "operator": "In",
+                      "values": [
+                        "app"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "args": [
+              "prometheus",
+              "--",
+              "/bin/prometheus",
+              "--config.file=/etc/prometheus/prometheus.yml",
+              "--storage.tsdb.path=/prometheus",
+              "--storage.tsdb.retention.time=3d",
+              "--storage.tsdb.retention.size=1073741824B",
+              "--web.listen-address=0.0.0.0:9090"
+            ],
+            "command": [
+              "/platform/launch-guard"
+            ],
+            "env": [
+              {
+                "name": "ASTRA_POD_UID",
+                "valueFrom": {
+                  "fieldRef": {
+                    "apiVersion": "v1",
+                    "fieldPath": "metadata.uid"
+                  }
+                }
+              }
+            ],
+            "image": "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "prometheus",
+            "ports": [
+              {
+                "containerPort": 9090,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/-/ready",
+                "port": 9090,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "resources": {
+              "limits": {
+                "cpu": "500m",
+                "ephemeral-storage": "64Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "ephemeral-storage": "32Mi",
+                "memory": "128Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true,
+              "runAsGroup": 0,
+              "runAsNonRoot": true,
+              "runAsUser": 65534,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 24,
+              "httpGet": {
+                "path": "/-/ready",
+                "port": 9090,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "volumeMounts": [
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "prometheus-permits",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/prometheus",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/prometheus",
+                "name": "config",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              }
+            ]
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "imagePullSecrets": [
+          {
+            "name": "release-pull"
+          }
+        ],
+        "nodeName": "app",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "prometheus",
+        "serviceAccountName": "prometheus",
+        "terminationGracePeriodSeconds": 10,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "volumes": [
+          {
+            "hostPath": {
+              "path": "/usr/local/libexec/astra/launch-guard",
+              "type": "File"
+            },
+            "name": "guard"
+          },
+          {
+            "hostPath": {
+              "path": "/run/astracode/permits/prometheus",
+              "type": "Directory"
+            },
+            "name": "prometheus-permits"
+          },
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "telemetry-prometheus"
+            }
+          },
+          {
+            "configMap": {
+              "defaultMode": 420,
+              "name": "prometheus-config-2m77hc5hct"
+            },
+            "name": "config"
+          },
+          {
+            "emptyDir": {
+              "sizeLimit": "32Mi"
+            },
+            "name": "tmp"
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:05Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:10Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:10Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:05Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "ephemeral-storage": "32Mi",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://f7c6df6f44af9589a27af3cba1ed5a707875b30d00406a13f48e7e622d2b5389",
+            "image": "sha256:9bd9cbec4bd4f33bb6ccedf8c25a5132f8e7b2fb158c9a223a54485e4332e962",
+            "imageID": "docker.io/library/import-2026-12-06@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+            "lastState": {},
+            "name": "prometheus",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "500m",
+                "ephemeral-storage": "64Mi",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "ephemeral-storage": "32Mi",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T05:05:05Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 65534
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "prometheus-permits",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/prometheus",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/prometheus",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              }
+            ]
+          }
+        ],
+        "hostIP": "172.26.0.2",
+        "hostIPs": [
+          {
+            "ip": "172.26.0.2"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.42.0.9",
+        "podIPs": [
+          {
+            "ip": "10.42.0.9"
+          }
+        ],
+        "qosClass": "Burstable",
+        "startTime": "2026-12-06T05:05:05Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "annotations": {
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"submission-service\"},\"name\":\"submission-service\",\"namespace\":\"astracode-app\"},\"spec\":{\"automountServiceAccountToken\":false,\"containers\":[{\"args\":[\"submission-service\"],\"image\":\"offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27\",\"imagePullPolicy\":\"Never\",\"name\":\"submission-service\",\"resources\":{\"limits\":{\"cpu\":\"100m\",\"memory\":\"128Mi\"},\"requests\":{\"cpu\":\"10m\",\"memory\":\"32Mi\"}}}],\"nodeSelector\":{\"astracode.io/node-role\":\"app\"}}}\n"
+        },
+        "creationTimestamp": "2026-12-06T05:04:49Z",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/name": "submission-service"
+        },
+        "name": "submission-service",
+        "namespace": "astracode-app",
+        "resourceVersion": "499",
+        "uid": "5600f386-2b87-4f32-bc87-104e4b6bb7cd"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "args": [
+              "submission-service"
+            ],
+            "image": "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+            "imagePullPolicy": "Never",
+            "name": "submission-service",
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "10m",
+                "memory": "32Mi"
+              }
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": true,
+        "nodeName": "app",
+        "nodeSelector": {
+          "astracode.io/node-role": "app"
+        },
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 30,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:04:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "10m",
+              "memory": "32Mi"
+            },
+            "containerID": "containerd://a4bb692ae96a335f8c2e84d50b205a25253f23f7d6d88012d94c950644ab8f60",
+            "image": "offline.invalid/astracode/observability-load:fixture",
+            "imageID": "offline.invalid/astracode/observability-load@sha256:61e7cbf53ac9949e4cc6ca2e8278b4c1f7751a757ebf5ae70fbb6c3d184aad27",
+            "lastState": {},
+            "name": "submission-service",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "10m",
+                "memory": "32Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T05:04:50Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 0
+              }
+            }
+          }
+        ],
+        "hostIP": "172.26.0.2",
+        "hostIPs": [
+          {
+            "ip": "172.26.0.2"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.42.0.5",
+        "podIPs": [
+          {
+            "ip": "10.42.0.5"
+          }
+        ],
+        "qosClass": "Burstable",
+        "startTime": "2026-12-06T05:04:49Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-06T05:04:58Z",
+        "generateName": "victorialogs-ffc954c6-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/name": "victorialogs",
+          "astracode.io/template": "victorialogs",
+          "pod-template-hash": "ffc954c6"
+        },
+        "name": "victorialogs-ffc954c6-nqnhv",
+        "namespace": "astracode-app",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "victorialogs-ffc954c6",
+            "uid": "d5fd4667-02ec-4c51-9b22-55a6343405dd"
+          }
+        ],
+        "resourceVersion": "801",
+        "uid": "5b758f83-c3c2-4240-80bc-1c9ee26c96a5"
+      },
+      "spec": {
+        "affinity": {
+          "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "astracode.io/node-role",
+                      "operator": "In",
+                      "values": [
+                        "app"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "args": [
+              "victorialogs",
+              "--",
+              "/victoria-logs-prod",
+              "-envflag.enable=true",
+              "-envflag.prefix=VL_"
+            ],
+            "command": [
+              "/platform/launch-guard"
+            ],
+            "env": [
+              {
+                "name": "ASTRA_POD_UID",
+                "valueFrom": {
+                  "fieldRef": {
+                    "apiVersion": "v1",
+                    "fieldPath": "metadata.uid"
+                  }
+                }
+              }
+            ],
+            "envFrom": [
+              {
+                "configMapRef": {
+                  "name": "victorialogs-config-777886k586"
+                }
+              }
+            ],
+            "image": "victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "victorialogs",
+            "ports": [
+              {
+                "containerPort": 9428,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/health",
+                "port": 9428,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "resources": {
+              "limits": {
+                "cpu": "300m",
+                "ephemeral-storage": "64Mi",
+                "memory": "384Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "ephemeral-storage": "32Mi",
+                "memory": "128Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true,
+              "runAsGroup": 0,
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 24,
+              "httpGet": {
+                "path": "/health",
+                "port": 9428,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "volumeMounts": [
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "victorialogs-permits",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/var/lib/victoria-logs",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/victorialogs",
+                "name": "config",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              }
+            ]
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "imagePullSecrets": [
+          {
+            "name": "release-pull"
+          }
+        ],
+        "nodeName": "app",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "victorialogs",
+        "serviceAccountName": "victorialogs",
+        "terminationGracePeriodSeconds": 10,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "volumes": [
+          {
+            "hostPath": {
+              "path": "/usr/local/libexec/astra/launch-guard",
+              "type": "File"
+            },
+            "name": "guard"
+          },
+          {
+            "hostPath": {
+              "path": "/run/astracode/permits/victorialogs",
+              "type": "Directory"
+            },
+            "name": "victorialogs-permits"
+          },
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "telemetry-victorialogs"
+            }
+          },
+          {
+            "configMap": {
+              "defaultMode": 420,
+              "name": "victorialogs-config-777886k586"
+            },
+            "name": "config"
+          },
+          {
+            "emptyDir": {
+              "sizeLimit": "32Mi"
+            },
+            "name": "tmp"
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:05Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:10Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:10Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:05:05Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "ephemeral-storage": "32Mi",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://c3ac199d42209a8d2077e01b1841142bae75d80046b5f4b480119b3c4cc63a33",
+            "image": "sha256:141261329d1eeea9e5ea98638bab575ccd0dff4e75b70c9589a93dc9f369d063",
+            "imageID": "docker.io/library/import-2026-12-06@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1",
+            "lastState": {},
+            "name": "victorialogs",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "300m",
+                "ephemeral-storage": "64Mi",
+                "memory": "384Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "ephemeral-storage": "32Mi",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T05:05:05Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 10001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "victorialogs-permits",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/lib/victoria-logs",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/victorialogs",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              }
+            ]
+          }
+        ],
+        "hostIP": "172.26.0.2",
+        "hostIPs": [
+          {
+            "ip": "172.26.0.2"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.42.0.10",
+        "podIPs": [
+          {
+            "ip": "10.42.0.10"
+          }
+        ],
+        "qosClass": "Burstable",
+        "startTime": "2026-12-06T05:05:05Z"
+      }
+    }
+  ],
+  "kind": "List",
+  "metadata": {
+    "resourceVersion": ""
+  }
+}

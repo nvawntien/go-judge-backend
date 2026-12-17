@@ -1,0 +1,1 @@
+{"status": "PASS", "checks": {"unchanged_old_replicaset_zero_scale_allowed": "PASS", "scale-up_denied": "PASS", "image_denied": "PASS", "volume_denied": "PASS", "ownership_denied": "PASS", "labels_denied": "PASS", "selector_denied": "PASS", "intended_new_revision_ready": "PASS"}, "seconds": 0.49374233199978335}

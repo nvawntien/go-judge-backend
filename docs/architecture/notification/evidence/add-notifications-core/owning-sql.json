@@ -1,0 +1,30 @@
+{
+  "source_sha": "1d3f8835b0936c28ca100489fd1b678a68f7d393",
+  "resource_authorization": "docs/architecture/notification/foundation-apply-evidence.md",
+  "command": "NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=docs/architecture/notification/foundation-apply-evidence.md GOTOOLCHAIN=go1.25.8 make test-notification-db SLICE=foundation",
+  "limits": {
+    "containers": 1,
+    "cpus": 1,
+    "memory_mib": 512,
+    "window_seconds": 300,
+    "data": "tmpfs only"
+  },
+  "fixture_id": "653a7bfbbe777853c699de683b74eb1b4699197411fda9bf7161a4ce444026af",
+  "tests": {
+    "TestFoundationSchemaInvariants": "passed",
+    "TestFoundationVersionMismatch": "passed",
+    "migration_up_down_up": "passed"
+  },
+  "cleanup_verified": true,
+  "result": "passed",
+  "source_artifact_sha256": {
+    "services/notification/migrations/00001_initial_schema.sql": "e8129b378aadc48d6f7e960ad646d4e5526033ea14884967b167941337d0ea4a",
+    "services/notification/internal/adapter/outbound/persistence/postgres/schema.go": "105bfa32baef4232be2ff47164cb87fb43bd40047f48b37c6be6920bde7ac715",
+    "services/notification/internal/adapter/outbound/persistence/postgres/transaction.go": "af3234a4dc263477ea9049b94239074a211b419e327e7a663cdba2992db41f1c",
+    "services/notification/internal/adapter/outbound/persistence/postgres/schema_test.go": "d657c869b445cc9192aa55f79426917fcacde41f29c6b6705c9e3f9df8a9b111",
+    "scripts/test-notification-postgres.sh": "9621636222b50b7fb2353cb7eb324138439aa0ee34f4457c2720574f9f55567c",
+    "scripts/notification/prepare-goose.py": "dfb401b9f263abf963b8cf9611109ba46518a7f71ba22f11ce1c15287d26c7cc"
+  },
+  "raw_local_evidence_directory": "/tmp/astracode-notification-pg.7tmEQlrl",
+  "limitations": "Owning local SQL only; not staging, actual producer/RPC/SMTP or managed acceptance. No additional resource window implied."
+}

@@ -1,0 +1,47 @@
+import fcntl,hashlib,json,os,shutil,subprocess,time
+from pathlib import Path
+
+repo=Path('/home/vantien/Projects/go/go-judge-system')
+root=Path('/var/tmp/m014-final-0a3ca44')
+python='/var/tmp/m014-resume-tools/python/bin/python'
+tools=root/'tools';tools.mkdir(mode=0o700)
+head='0a3ca4429c68e9a7ca66409125f09b90502879e2'
+env=dict(os.environ,GOTOOLCHAIN='go1.25.8',PYTHONDONTWRITEBYTECODE='1')
+def read(*args):return subprocess.check_output(args,cwd=repo,text=True,timeout=30).strip()
+def write(name,value):(root/name).write_text(json.dumps(value,indent=2)+'\n')
+def run(name,command,timeout):
+    started=time.monotonic()
+    with (root/(name+'.txt')).open('x') as stream:
+        result=subprocess.run(command,cwd=repo,env=env,stdout=stream,stderr=subprocess.STDOUT,timeout=timeout)
+    write(name+'-execution.json',dict(command=command,exit_code=result.returncode,started_monotonic=started,finished_monotonic=time.monotonic()))
+    assert result.returncode==0,name+' failed; no retry or replacement authorized'
+assert read('git','rev-parse','HEAD')==head and not read('git','status','--porcelain')
+with Path('/var/tmp/m014-native-measurement.lock').open('a+') as lock:
+    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    # The lock is advisory; also inspect actual workload processes immediately
+    # before the window. Do not terminate or modify any other owner's work.
+    conflicts=[]
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit() or int(proc.name)==os.getpid():continue
+        try:
+            argv=[a.decode(errors='replace') for a in (proc/'cmdline').read_bytes().split(b'\0') if a]
+            if not argv or Path(argv[0]).name in ['bash','zsh','sh','timeout'] or any('\n' in a for a in argv):continue
+            hits=[p for p in ['test-postgres-integration','tools/benchmark/','native-acceptance.py','native-stack.py','native-continue.py','pgbench','k6 run','make test','go test'] if p in ' '.join(argv)]
+            if hits:conflicts.append(dict(pid=int(proc.name),executable=Path(argv[0]).name,workload_patterns=hits))
+        except (FileNotFoundError,PermissionError):pass
+    assert not conflicts,conflicts
+    assert not read('docker','--context','default','ps','-aq','--filter','label=astracode.fixture=m014-task51')
+    assert not read('docker','--context','default','network','ls','-q','--filter','name=m014-native')
+    assert not read('losetup','--list','--noheadings')
+    assert Path('/dev/loop-control').exists() and Path('/sys/module/loop').exists()
+    write('exclusive-window.json',dict(status='HELD',pid=os.getpid(),head=head,started_monotonic=time.monotonic(),cpu_count=os.cpu_count(),meminfo=[s for s in Path('/proc/meminfo').read_text().splitlines() if s.startswith(('MemTotal','MemAvailable','SwapTotal','SwapFree'))],loadavg=Path('/proc/loadavg').read_text().split()[:3],available_bytes=os.statvfs(root).f_bavail*os.statvfs(root).f_frsize,conflicting_workloads=conflicts,scope='advisory exclusive lock and actual workload inspection; no tests/benchmarks launched during measurement'))
+    shutil.copyfile('/tmp/m014-final-authorized-baseline.txt',root/'baseline.txt')
+    for name in ['kustomize','launch-guard','monitoring.oci.tar','traefik.oci.tar','traefik-crds.yaml','plugin.zip']:
+        shutil.copyfile(Path('/var/tmp/m014-accepted-tools')/name,tools/name)
+    for name in ['kustomize','launch-guard']:(tools/name).chmod(0o755)
+    run('build-load',[python,'-B','tools/observability/build-load.py','--output',str(tools)],600)
+    common=['--tools',str(tools),'--grafana-oci','/var/tmp/m014-resume-grafana/grafana.oci.tar','--browser-module','/home/vantien/.cache/ms-playwright-go/1.57.0/package/index.mjs','--browser-executable','/home/vantien/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome','--node-image','sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c']
+    run('executed-preflight',[python,'-B','tools/observability/native_preflight.py',*common,'--output',str(root/'preflight.json')],300)
+    assert read('git','rev-parse','HEAD')==head and not read('git','status','--porcelain')
+    run('native-console',[python,'-B','tools/observability/native-acceptance.py',*common,'--preflight',str(root/'preflight.json'),'--output',str(root/'native'),'--repair-window-seconds','0'],10800)
+    write('exclusive-window-complete.json',dict(status='COMPLETE',pid=os.getpid(),finished_monotonic=time.monotonic()))

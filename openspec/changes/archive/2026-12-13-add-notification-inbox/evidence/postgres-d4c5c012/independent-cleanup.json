@@ -1,0 +1,21 @@
+{
+  "verified_at": "2026-12-08T15:13:42.555476Z",
+  "source_sha": "d4c5c012e63f9db9aaed6d3b8885d6035270ba1c",
+  "fixture_name": "astracode-notification-72c95653a9d546e689b0381757733066",
+  "owned_container_absent": true,
+  "all_running_docker_containers_absent": true,
+  "locks": [
+    {
+      "path": "/tmp/astracode-owning-postgres-fixtures.lock",
+      "reacquired_and_released": true
+    },
+    {
+      "path": "/var/tmp/m014-native-measurement.lock",
+      "reacquired_and_released": true
+    }
+  ],
+  "supervisor_elapsed_seconds": 11.798272,
+  "supervisor_cleanup_verified": true,
+  "result": "passed",
+  "method": "independent post-run exact-name Docker inventory and lock reacquisition, after supervisor returned"
+}

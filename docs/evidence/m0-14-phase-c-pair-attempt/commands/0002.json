@@ -1,0 +1,24 @@
+{
+  "index": 2,
+  "requested_command": [
+    "git",
+    "status",
+    "--porcelain"
+  ],
+  "effective_command": [
+    "git",
+    "status",
+    "--porcelain"
+  ],
+  "timeout_seconds": 14.99466303600002,
+  "started_utc": "2026-12-07T13:25:08.294677+00:00",
+  "started_monotonic": 2701.28220061,
+  "phase": "pre-execution-prerequisites",
+  "enclosing_deadline_monotonic": 2716.276865618,
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "",
+  "finished_utc": "2026-12-07T13:25:08.297750+00:00",
+  "finished_monotonic": 2701.285280132,
+  "timely": true
+}

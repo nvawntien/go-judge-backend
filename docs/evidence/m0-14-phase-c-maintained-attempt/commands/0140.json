@@ -1,0 +1,31 @@
+{
+  "index": 140,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "container",
+    "inspect",
+    "m014-focus-4433d31fba95-prometheus"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "container",
+    "inspect",
+    "m014-focus-4433d31fba95-prometheus"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:50:09.841063+00:00",
+  "started_monotonic": 40374.42443057,
+  "phase": null,
+  "enclosing_deadline_monotonic": 40937.86937843,
+  "exit_status": 1,
+  "stdout": "[]\n",
+  "stderr": "Error response from daemon: No such container: m014-focus-4433d31fba95-prometheus\n",
+  "finished_utc": "2026-12-06T14:50:09.869177+00:00",
+  "finished_monotonic": 40374.452582022,
+  "timely": true,
+  "original_record_sha256": "7c7f8f520b9f2be87181c37df30e1cea16d9b608e82ab55bb280d1071b96ade2"
+}

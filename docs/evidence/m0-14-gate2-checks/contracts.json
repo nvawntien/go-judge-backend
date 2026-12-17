@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "tools/observability/test-contracts.py",
+    "-v"
+  ],
+  "started_utc": "2026-12-08T14:18:50.051409+00:00",
+  "finished_utc": "2026-12-08T14:18:50.157503+00:00",
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "test_additive_producer_schema (__main__.FrozenContracts.test_additive_producer_schema) ... ok\ntest_bounded_metric_and_record_contract (__main__.FrozenContracts.test_bounded_metric_and_record_contract) ... ok\ntest_candidate_v2_and_v1_rollback (__main__.FrozenContracts.test_candidate_v2_and_v1_rollback) ... ok\ntest_candidate_v2_tampering (__main__.FrozenContracts.test_candidate_v2_tampering) ... ok\ntest_legacy_wire_sources_frozen (__main__.FrozenContracts.test_legacy_wire_sources_frozen) ... ok\ntest_pins_and_plugin (__main__.FrozenContracts.test_pins_and_plugin) ... ok\ntest_resources_and_storage (__main__.FrozenContracts.test_resources_and_storage) ... ok\ntest_strict_v1_roundtrip_and_v2_refusal (__main__.FrozenContracts.test_strict_v1_roundtrip_and_v2_refusal) ... ok\ntest_v2_envelope_binding_and_mutation (__main__.FrozenContracts.test_v2_envelope_binding_and_mutation) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.006s\n\nOK\n",
+  "environment": "PYTHONPATH=scripts/release; isolates duplicate unittest module names"
+}

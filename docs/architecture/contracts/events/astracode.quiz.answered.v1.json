@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astracode:event:astracode.quiz.answered.v1",
+  "title": "astracode.quiz.answered.v1",
+  "description": "An evaluated answer was persisted.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "quiz_id",
+    "quiz_attempt_id",
+    "correct",
+    "track"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "quiz_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "quiz_attempt_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correct": {
+      "type": "boolean"
+    },
+    "track": {
+      "enum": [
+        "dsa",
+        "beyond-leetcode"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,19 @@
+{
+  "scope": "Offline Python validation only; prior exclusive native window released",
+  "host": {
+    "memory": {
+      "MemTotal": 12225978368,
+      "MemAvailable": 5006925824
+    },
+    "free_bytes": 321754750976,
+    "cpus": 12,
+    "load": [
+      0.7099609375,
+      1.20458984375,
+      1.62646484375
+    ],
+    "conflicts": [],
+    "reservations": []
+  },
+  "measurement_lock": "acquired nonblocking and released after listed checks"
+}

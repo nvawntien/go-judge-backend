@@ -1,0 +1,28 @@
+{
+  "index": 26,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "inspect",
+    "offline.invalid/astracode/observability-load:fixture"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "image",
+    "inspect",
+    "offline.invalid/astracode/observability-load:fixture"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T13:00:20.837241+00:00",
+  "started_monotonic": 33785.420606503,
+  "exit_status": 0,
+  "stdout": "[\n    {\n        \"Id\": \"sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\",\n        \"RepoTags\": [\n            \"offline.invalid/astracode/observability-load:fixture\"\n        ],\n        \"RepoDigests\": [\n            \"offline.invalid/astracode/observability-load@sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-12-06T17:25:38.813476283+07:00\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Entrypoint\": [\n                \"/fixture\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"amd64\",\n        \"Os\": \"linux\",\n        \"Size\": 7631748,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:e05a643313834a5d818c7db880a74c985722ec1b9828d098c67af0de1701eaa1\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-12-06T13:00:20.790894903Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\",\n            \"size\": 855\n        },\n        \"Identity\": {\n            \"Build\": [\n                {\n                    \"Ref\": \"vb8jc3n3df3qyktckkk5dk0n4\",\n                    \"CreatedAt\": \"2026-12-06T17:25:39.689349319+07:00\"\n                }\n            ]\n        }\n    }\n]\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T13:00:20.858418+00:00",
+  "finished_monotonic": 33785.44180817,
+  "original_record_sha256": "42dee7d7d18712daed5582d84730c215232cfdc1448eb7fad899445f95229ab7"
+}

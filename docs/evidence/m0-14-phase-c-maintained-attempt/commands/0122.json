@@ -1,0 +1,31 @@
+{
+  "index": 122,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "container",
+    "inspect",
+    "m014-executable-4433d31fba95-auth-service"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "container",
+    "inspect",
+    "m014-executable-4433d31fba95-auth-service"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:50:08.893486+00:00",
+  "started_monotonic": 40373.476853074,
+  "phase": null,
+  "enclosing_deadline_monotonic": 40937.86937843,
+  "exit_status": 1,
+  "stdout": "[]\n",
+  "stderr": "Error response from daemon: No such container: m014-executable-4433d31fba95-auth-service\n",
+  "finished_utc": "2026-12-06T14:50:08.913389+00:00",
+  "finished_monotonic": 40373.496775371,
+  "timely": true,
+  "original_record_sha256": "0a5ff48fb0b4234d7ee289aca04907a97628ec784dbe0a5c8e94180b6c1cd890"
+}

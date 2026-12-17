@@ -2,33 +2,53 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { Header } from './Header';
+import {
+  NotificationRuntimeProvider,
+  type NotificationRuntimeProviderProps,
+} from '@/features/notifications/runtime';
 
 /**
- * Every screen except the auth page renders inside the sticky header shell.
- * `flush` is for the workspace, which manages its own full-height layout.
+ * Unified horizontal learner & public shell.
+ * `classic` and `workspace` render the cohesive horizontal top navigation bar (zero persistent vertical sidebar).
+ * `focus` renders the compact focus header for Coding Workspace, Contest Arena, and System Design Studio.
+ * Vertical sidebar navigation is reserved exclusively for `/admin/**` via `AdminShell`.
  */
 export function AppShell({
   children,
-  maxWidth = 1240,
+  maxWidth = 1320,
   flush = false,
+  layout = 'workspace',
   style,
+  notificationRuntime,
+  membershipCheckEnabled,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   maxWidth?: number;
   flush?: boolean;
+  layout?: 'classic' | 'workspace' | 'focus';
   style?: CSSProperties;
+  notificationRuntime?: Omit<NotificationRuntimeProviderProps, 'children'>;
+  membershipCheckEnabled?: boolean;
 }) {
+  const focus = layout === 'focus';
+  const checkMembership = membershipCheckEnabled ?? notificationRuntime === undefined;
+
   return (
-    <div className="ac-app-shell">
-      <Header />
-      {flush ? (
-        children
-      ) : (
-        <main className="ac-page-main" style={{ maxWidth, ...style }}>
-          {children}
-        </main>
-      )}
-    </div>
+    <NotificationRuntimeProvider {...notificationRuntime}>
+      <div className="ac-app-shell">
+        <Header
+          variant={focus ? 'focus' : 'classic'}
+          membershipCheckEnabled={checkMembership}
+        />
+        {flush ? (
+          children
+        ) : (
+          <main id="ac-main-content" className="ac-page-main" style={{ maxWidth, ...style }}>
+            {children}
+          </main>
+        )}
+      </div>
+    </NotificationRuntimeProvider>
   );
 }
 

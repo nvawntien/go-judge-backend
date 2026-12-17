@@ -1,0 +1,28 @@
+{
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-3cdbc65f",
+    "nodes": {
+      "app": "m014-native-3cdbc65f-app",
+      "judge": "m014-native-3cdbc65f-judge"
+    },
+    "ids": {
+      "app": "38cad5972ffa2738945db0058f0b28728f1fc136afd5d332386af884eb605eb9",
+      "judge": "10c3a39332b7d0f948d977494d264d9ae54bd7bef34980e4d0035859a7a6c8ad"
+    },
+    "host_pids": {
+      "app": 334429,
+      "judge": 335362
+    },
+    "work": "/var/tmp/m014-native-6modaje9"
+  },
+  "phase": "admitted",
+  "attempt": 1,
+  "script_sha256": "824d6a34cecfe1e74979980921fd3d190bb30df4f2b74d1563b8fb6434400ba7",
+  "reason": "Separate fixture nft tables require multiline chain/table delimiters",
+  "regression": "repair1-regression.json",
+  "tests": "repair1-tests.txt",
+  "production_sources_unchanged": true,
+  "additional_helper_sha256": "8fdce9843d6cff266a855b04a8be81afba157be1cfc6e48dd8be5978ccfb6691",
+  "invalidated_future_helper": "native-collector.py uses the same corrected fault table formatter"
+}

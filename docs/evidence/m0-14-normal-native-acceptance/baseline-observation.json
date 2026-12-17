@@ -1,0 +1,855 @@
+{
+  "status": "PASS",
+  "scope": "synthetic normal operation; no sustained capacity claim",
+  "duration_seconds": 67.71016538000003,
+  "samples": [
+    {
+      "sources": {
+        "auth-service": {
+          "uid": "1ead7773-acee-4f45-8e44-4d71f2d14bed",
+          "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "node": "app",
+          "container_id": "3c8e5a5de3aea77162c7795ad693d248a1f35ede25ca8d2e310bd4b0f42f2f92",
+          "ready": true,
+          "restarts": 0,
+          "health_status": 200,
+          "metrics_status": 200,
+          "probe": {
+            "status": "PASS",
+            "mode": "auth-service",
+            "metrics_service": "auth-service",
+            "health_status": 200,
+            "metrics_status": 200,
+            "endpoints": [
+              {
+                "endpoint": "health",
+                "http_status": 200,
+                "auto_decompressed": false,
+                "elapsed_ms": 0,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 0,
+                "observed_at": "2026-12-08T14:13:04.201482406Z",
+                "required_families": false,
+                "identity_verified": false,
+                "valid_exposition": false
+              },
+              {
+                "endpoint": "metrics",
+                "http_status": 200,
+                "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+                "auto_decompressed": true,
+                "elapsed_ms": 42,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 19417,
+                "observed_at": "2026-12-08T14:13:04.201967315Z",
+                "required_families": true,
+                "identity_verified": true,
+                "valid_exposition": true
+              }
+            ]
+          }
+        },
+        "problem-service": {
+          "uid": "bfd681c9-9275-4622-8f78-a8e87cb72472",
+          "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "node": "app",
+          "container_id": "3118c33288f6c9472126ef72a5bcf8cdbbc8dee1680c17a7baed132c457333d2",
+          "ready": true,
+          "restarts": 0,
+          "health_status": 200,
+          "metrics_status": 200,
+          "probe": {
+            "status": "PASS",
+            "mode": "problem-service",
+            "metrics_service": "problem-service",
+            "health_status": 200,
+            "metrics_status": 200,
+            "endpoints": [
+              {
+                "endpoint": "health",
+                "http_status": 200,
+                "auto_decompressed": false,
+                "elapsed_ms": 0,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 0,
+                "observed_at": "2026-12-08T14:13:04.333866961Z",
+                "required_families": false,
+                "identity_verified": false,
+                "valid_exposition": false
+              },
+              {
+                "endpoint": "metrics",
+                "http_status": 200,
+                "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+                "auto_decompressed": true,
+                "elapsed_ms": 62,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 19763,
+                "observed_at": "2026-12-08T14:13:04.334210378Z",
+                "required_families": true,
+                "identity_verified": true,
+                "valid_exposition": true
+              }
+            ]
+          }
+        },
+        "submission-service": {
+          "uid": "a2bf46a3-1615-4ec2-84db-80b46f4dd93b",
+          "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "node": "app",
+          "container_id": "fa7562762636da1fe023f788d3216889f68325b068a8eedffbbe004551da3a6b",
+          "ready": true,
+          "restarts": 0,
+          "health_status": 200,
+          "metrics_status": 200,
+          "probe": {
+            "status": "PASS",
+            "mode": "submission-service",
+            "metrics_service": "submission-service",
+            "health_status": 200,
+            "metrics_status": 200,
+            "endpoints": [
+              {
+                "endpoint": "health",
+                "http_status": 200,
+                "auto_decompressed": false,
+                "elapsed_ms": 0,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 0,
+                "observed_at": "2026-12-08T14:13:04.489820106Z",
+                "required_families": false,
+                "identity_verified": false,
+                "valid_exposition": false
+              },
+              {
+                "endpoint": "metrics",
+                "http_status": 200,
+                "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+                "auto_decompressed": true,
+                "elapsed_ms": 87,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 20116,
+                "observed_at": "2026-12-08T14:13:04.490251656Z",
+                "required_families": true,
+                "identity_verified": true,
+                "valid_exposition": true
+              }
+            ]
+          }
+        },
+        "judge-worker": {
+          "uid": "b8b454d8-d278-4837-b943-c8ef857eae42",
+          "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "node": "judge",
+          "container_id": "80e2a5389e5a735af35b880bc41e339e3049f35b53edebf1aa7d7555802e83fd",
+          "ready": true,
+          "restarts": 0,
+          "health_status": 200,
+          "metrics_status": 200,
+          "probe": {
+            "status": "PASS",
+            "mode": "judge-worker",
+            "metrics_service": "judge-worker",
+            "health_status": 200,
+            "metrics_status": 200,
+            "endpoints": [
+              {
+                "endpoint": "health",
+                "http_status": 200,
+                "auto_decompressed": false,
+                "elapsed_ms": 0,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 0,
+                "observed_at": "2026-12-08T14:13:04.70318639Z",
+                "required_families": false,
+                "identity_verified": false,
+                "valid_exposition": false
+              },
+              {
+                "endpoint": "metrics",
+                "http_status": 200,
+                "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+                "auto_decompressed": true,
+                "elapsed_ms": 1,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 19418,
+                "observed_at": "2026-12-08T14:13:04.703515885Z",
+                "required_families": true,
+                "identity_verified": true,
+                "valid_exposition": true
+              }
+            ]
+          }
+        },
+        "envoy": {
+          "uid": "a35e93b9-a019-4dff-a2b2-8f25f003d4e9",
+          "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "node": "app",
+          "container_id": "3e70bfe6b7bd98fc300f060d29a3993917f40f9b19a32bd507221573c092a09b",
+          "ready": true,
+          "restarts": 0,
+          "health_status": 200,
+          "metrics_status": 200,
+          "probe": {
+            "status": "PASS",
+            "mode": "envoy",
+            "metrics_service": "unknown",
+            "health_status": 200,
+            "metrics_status": 200,
+            "endpoints": [
+              {
+                "endpoint": "health",
+                "http_status": 200,
+                "auto_decompressed": false,
+                "elapsed_ms": 0,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 0,
+                "observed_at": "2026-12-08T14:13:04.930939363Z",
+                "required_families": false,
+                "identity_verified": false,
+                "valid_exposition": false
+              },
+              {
+                "endpoint": "metrics",
+                "http_status": 200,
+                "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+                "auto_decompressed": true,
+                "elapsed_ms": 90,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 18817,
+                "observed_at": "2026-12-08T14:13:04.931547053Z",
+                "required_families": true,
+                "identity_verified": true,
+                "valid_exposition": true
+              }
+            ]
+          }
+        }
+      },
+      "utc": 1796739185.0296538,
+      "monotonic": 6390.061521495,
+      "components": {
+        "alloy": {
+          "uid": "57d2837f-9f87-4486-a610-ba0ee98d6edb",
+          "image": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+          "ready": true,
+          "restarts": 0,
+          "last_state": {},
+          "cpu": {
+            "usage_usec": 945912,
+            "user_usec": 595457,
+            "system_usec": 350454,
+            "nice_usec": 0,
+            "core_sched.force_idle_usec": 0,
+            "nr_periods": 276,
+            "nr_throttled": 18,
+            "throttled_usec": 1073424,
+            "nr_bursts": 0,
+            "burst_usec": 0
+          },
+          "working_set": 116584448,
+          "container_working_set": 114999296,
+          "pod_working_set": 116584448,
+          "rss": 56086528,
+          "memory_current": 229814272,
+          "memory_events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logs": [
+            {
+              "name": "0.log",
+              "bytes": 0
+            }
+          ],
+          "api_connections": 1
+        },
+        "victorialogs": {
+          "uid": "2368124e-96b7-4f6b-a9fc-36fd957f8224",
+          "image": "victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1",
+          "ready": true,
+          "restarts": 0,
+          "last_state": {},
+          "cpu": {
+            "usage_usec": 229238,
+            "user_usec": 153561,
+            "system_usec": 75677,
+            "nice_usec": 0,
+            "core_sched.force_idle_usec": 0,
+            "nr_periods": 135,
+            "nr_throttled": 0,
+            "throttled_usec": 0,
+            "nr_bursts": 0,
+            "burst_usec": 0
+          },
+          "working_set": 34148352,
+          "container_working_set": 33980416,
+          "pod_working_set": 34148352,
+          "rss": 30253056,
+          "memory_current": 38846464,
+          "memory_events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logs": [
+            {
+              "name": "0.log",
+              "bytes": 2833
+            }
+          ],
+          "api_connections": 0
+        },
+        "prometheus": {
+          "uid": "08ddc9ac-0e70-450c-bdc5-abbabbf3b9eb",
+          "image": "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+          "ready": true,
+          "restarts": 0,
+          "last_state": {},
+          "cpu": {
+            "usage_usec": 302449,
+            "user_usec": 245811,
+            "system_usec": 56637,
+            "nice_usec": 0,
+            "core_sched.force_idle_usec": 0,
+            "nr_periods": 160,
+            "nr_throttled": 0,
+            "throttled_usec": 0,
+            "nr_bursts": 0,
+            "burst_usec": 0
+          },
+          "working_set": 35463168,
+          "container_working_set": 35110912,
+          "pod_working_set": 35463168,
+          "rss": 33947648,
+          "memory_current": 55779328,
+          "memory_events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logs": [
+            {
+              "name": "0.log",
+              "bytes": 4452
+            }
+          ],
+          "api_connections": 0
+        },
+        "grafana": {
+          "uid": "bbb7d28e-2df5-4171-802f-3e37b82bb80a",
+          "image": "offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99",
+          "ready": true,
+          "restarts": 0,
+          "last_state": {},
+          "cpu": {
+            "usage_usec": 3457489,
+            "user_usec": 2620968,
+            "system_usec": 836520,
+            "nice_usec": 0,
+            "core_sched.force_idle_usec": 0,
+            "nr_periods": 116,
+            "nr_throttled": 6,
+            "throttled_usec": 32216,
+            "nr_bursts": 0,
+            "burst_usec": 0
+          },
+          "working_set": 340963328,
+          "container_working_set": 340963328,
+          "pod_working_set": 331522048,
+          "rss": 256573440,
+          "memory_current": 774852608,
+          "memory_events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 5
+          },
+          "logs": [
+            {
+              "name": "0.log",
+              "bytes": 1106
+            }
+          ],
+          "api_connections": 0
+        }
+      },
+      "evictions": [],
+      "active_series": 1214.0,
+      "head_series": 1214.0,
+      "samples_appended": 803.0,
+      "compactions": 0.0,
+      "rows_ingested": 4781.0,
+      "storage": {
+        "image_bytes": 4294967296,
+        "used": 391983104,
+        "parent_free": 12418105344,
+        "uuid": "938aac60-3718-41b0-8220-0dc48de125bb",
+        "directories": {
+          "alloy": 24576,
+          "victorialogs": 1200128,
+          "prometheus": 110592,
+          "grafana": 239333376
+        },
+        "wal": 81920,
+        "head_chunks": 4096,
+        "prometheus_blocks": [],
+        "plugin_bytes": 237485520
+      },
+      "api_client_metrics": [],
+      "k3s_cpu_ticks": 17,
+      "ticks_per_second": 100,
+      "capture_seconds": 2.4578139760005797
+    },
+    {
+      "sources": {
+        "auth-service": {
+          "uid": "1ead7773-acee-4f45-8e44-4d71f2d14bed",
+          "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "node": "app",
+          "container_id": "3c8e5a5de3aea77162c7795ad693d248a1f35ede25ca8d2e310bd4b0f42f2f92",
+          "ready": true,
+          "restarts": 0,
+          "health_status": 200,
+          "metrics_status": 200,
+          "probe": {
+            "status": "PASS",
+            "mode": "auth-service",
+            "metrics_service": "auth-service",
+            "health_status": 200,
+            "metrics_status": 200,
+            "endpoints": [
+              {
+                "endpoint": "health",
+                "http_status": 200,
+                "auto_decompressed": false,
+                "elapsed_ms": 0,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 0,
+                "observed_at": "2026-12-08T14:14:12.147331373Z",
+                "required_families": false,
+                "identity_verified": false,
+                "valid_exposition": false
+              },
+              {
+                "endpoint": "metrics",
+                "http_status": 200,
+                "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+                "auto_decompressed": true,
+                "elapsed_ms": 2,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 19419,
+                "observed_at": "2026-12-08T14:14:12.147727323Z",
+                "required_families": true,
+                "identity_verified": true,
+                "valid_exposition": true
+              }
+            ]
+          }
+        },
+        "problem-service": {
+          "uid": "bfd681c9-9275-4622-8f78-a8e87cb72472",
+          "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "node": "app",
+          "container_id": "3118c33288f6c9472126ef72a5bcf8cdbbc8dee1680c17a7baed132c457333d2",
+          "ready": true,
+          "restarts": 0,
+          "health_status": 200,
+          "metrics_status": 200,
+          "probe": {
+            "status": "PASS",
+            "mode": "problem-service",
+            "metrics_service": "problem-service",
+            "health_status": 200,
+            "metrics_status": 200,
+            "endpoints": [
+              {
+                "endpoint": "health",
+                "http_status": 200,
+                "auto_decompressed": false,
+                "elapsed_ms": 0,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 0,
+                "observed_at": "2026-12-08T14:14:12.379932711Z",
+                "required_families": false,
+                "identity_verified": false,
+                "valid_exposition": false
+              },
+              {
+                "endpoint": "metrics",
+                "http_status": 200,
+                "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+                "auto_decompressed": true,
+                "elapsed_ms": 52,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 19771,
+                "observed_at": "2026-12-08T14:14:12.380402133Z",
+                "required_families": true,
+                "identity_verified": true,
+                "valid_exposition": true
+              }
+            ]
+          }
+        },
+        "submission-service": {
+          "uid": "a2bf46a3-1615-4ec2-84db-80b46f4dd93b",
+          "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "node": "app",
+          "container_id": "fa7562762636da1fe023f788d3216889f68325b068a8eedffbbe004551da3a6b",
+          "ready": true,
+          "restarts": 0,
+          "health_status": 200,
+          "metrics_status": 200,
+          "probe": {
+            "status": "PASS",
+            "mode": "submission-service",
+            "metrics_service": "submission-service",
+            "health_status": 200,
+            "metrics_status": 200,
+            "endpoints": [
+              {
+                "endpoint": "health",
+                "http_status": 200,
+                "auto_decompressed": false,
+                "elapsed_ms": 0,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 0,
+                "observed_at": "2026-12-08T14:14:12.529960905Z",
+                "required_families": false,
+                "identity_verified": false,
+                "valid_exposition": false
+              },
+              {
+                "endpoint": "metrics",
+                "http_status": 200,
+                "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+                "auto_decompressed": true,
+                "elapsed_ms": 2,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 20123,
+                "observed_at": "2026-12-08T14:14:12.530371127Z",
+                "required_families": true,
+                "identity_verified": true,
+                "valid_exposition": true
+              }
+            ]
+          }
+        },
+        "judge-worker": {
+          "uid": "b8b454d8-d278-4837-b943-c8ef857eae42",
+          "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "node": "judge",
+          "container_id": "80e2a5389e5a735af35b880bc41e339e3049f35b53edebf1aa7d7555802e83fd",
+          "ready": true,
+          "restarts": 0,
+          "health_status": 200,
+          "metrics_status": 200,
+          "probe": {
+            "status": "PASS",
+            "mode": "judge-worker",
+            "metrics_service": "judge-worker",
+            "health_status": 200,
+            "metrics_status": 200,
+            "endpoints": [
+              {
+                "endpoint": "health",
+                "http_status": 200,
+                "auto_decompressed": false,
+                "elapsed_ms": 0,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 0,
+                "observed_at": "2026-12-08T14:14:12.62619506Z",
+                "required_families": false,
+                "identity_verified": false,
+                "valid_exposition": false
+              },
+              {
+                "endpoint": "metrics",
+                "http_status": 200,
+                "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+                "auto_decompressed": true,
+                "elapsed_ms": 2,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 19420,
+                "observed_at": "2026-12-08T14:14:12.626614091Z",
+                "required_families": true,
+                "identity_verified": true,
+                "valid_exposition": true
+              }
+            ]
+          }
+        },
+        "envoy": {
+          "uid": "a35e93b9-a019-4dff-a2b2-8f25f003d4e9",
+          "image": "offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+          "node": "app",
+          "container_id": "3e70bfe6b7bd98fc300f060d29a3993917f40f9b19a32bd507221573c092a09b",
+          "ready": true,
+          "restarts": 0,
+          "health_status": 200,
+          "metrics_status": 200,
+          "probe": {
+            "status": "PASS",
+            "mode": "envoy",
+            "metrics_service": "unknown",
+            "health_status": 200,
+            "metrics_status": 200,
+            "endpoints": [
+              {
+                "endpoint": "health",
+                "http_status": 200,
+                "auto_decompressed": false,
+                "elapsed_ms": 0,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 0,
+                "observed_at": "2026-12-08T14:14:12.729212756Z",
+                "required_families": false,
+                "identity_verified": false,
+                "valid_exposition": false
+              },
+              {
+                "endpoint": "metrics",
+                "http_status": 200,
+                "content_type": "text/plain; version=0.0.4; charset=utf-8; escaping=underscores",
+                "auto_decompressed": true,
+                "elapsed_ms": 1,
+                "fixture_sample_count": 0,
+                "unique_slots": 0,
+                "body_bytes": 18835,
+                "observed_at": "2026-12-08T14:14:12.729653143Z",
+                "required_families": true,
+                "identity_verified": true,
+                "valid_exposition": true
+              }
+            ]
+          }
+        }
+      },
+      "utc": 1796739252.7398202,
+      "monotonic": 6457.771686875,
+      "components": {
+        "alloy": {
+          "uid": "57d2837f-9f87-4486-a610-ba0ee98d6edb",
+          "image": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+          "ready": true,
+          "restarts": 0,
+          "last_state": {},
+          "cpu": {
+            "usage_usec": 2638074,
+            "user_usec": 1836817,
+            "system_usec": 801256,
+            "nice_usec": 0,
+            "core_sched.force_idle_usec": 0,
+            "nr_periods": 954,
+            "nr_throttled": 18,
+            "throttled_usec": 1073424,
+            "nr_bursts": 0,
+            "burst_usec": 0
+          },
+          "working_set": 92315648,
+          "container_working_set": 92315648,
+          "pod_working_set": 91680768,
+          "rss": 66347008,
+          "memory_current": 206815232,
+          "memory_events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logs": [
+            {
+              "name": "0.log",
+              "bytes": 0
+            }
+          ],
+          "api_connections": 1
+        },
+        "victorialogs": {
+          "uid": "2368124e-96b7-4f6b-a9fc-36fd957f8224",
+          "image": "victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1",
+          "ready": true,
+          "restarts": 0,
+          "last_state": {},
+          "cpu": {
+            "usage_usec": 505140,
+            "user_usec": 356360,
+            "system_usec": 148779,
+            "nice_usec": 0,
+            "core_sched.force_idle_usec": 0,
+            "nr_periods": 416,
+            "nr_throttled": 0,
+            "throttled_usec": 0,
+            "nr_bursts": 0,
+            "burst_usec": 0
+          },
+          "working_set": 37171200,
+          "container_working_set": 36950016,
+          "pod_working_set": 37171200,
+          "rss": 33275904,
+          "memory_current": 43597824,
+          "memory_events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logs": [
+            {
+              "name": "0.log",
+              "bytes": 2833
+            }
+          ],
+          "api_connections": 0
+        },
+        "prometheus": {
+          "uid": "08ddc9ac-0e70-450c-bdc5-abbabbf3b9eb",
+          "image": "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+          "ready": true,
+          "restarts": 0,
+          "last_state": {},
+          "cpu": {
+            "usage_usec": 516605,
+            "user_usec": 407193,
+            "system_usec": 109411,
+            "nice_usec": 0,
+            "core_sched.force_idle_usec": 0,
+            "nr_periods": 455,
+            "nr_throttled": 0,
+            "throttled_usec": 0,
+            "nr_bursts": 0,
+            "burst_usec": 0
+          },
+          "working_set": 41115648,
+          "container_working_set": 40472576,
+          "pod_working_set": 41115648,
+          "rss": 39313408,
+          "memory_current": 65671168,
+          "memory_events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "logs": [
+            {
+              "name": "0.log",
+              "bytes": 4452
+            }
+          ],
+          "api_connections": 0
+        },
+        "grafana": {
+          "uid": "bbb7d28e-2df5-4171-802f-3e37b82bb80a",
+          "image": "offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99",
+          "ready": true,
+          "restarts": 0,
+          "last_state": {},
+          "cpu": {
+            "usage_usec": 4055884,
+            "user_usec": 3049025,
+            "system_usec": 1006858,
+            "nice_usec": 0,
+            "core_sched.force_idle_usec": 0,
+            "nr_periods": 690,
+            "nr_throttled": 6,
+            "throttled_usec": 32216,
+            "nr_bursts": 0,
+            "burst_usec": 0
+          },
+          "working_set": 346034176,
+          "container_working_set": 344834048,
+          "pod_working_set": 346034176,
+          "rss": 258170880,
+          "memory_current": 775614464,
+          "memory_events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 5
+          },
+          "logs": [
+            {
+              "name": "0.log",
+              "bytes": 1850
+            }
+          ],
+          "api_connections": 0
+        }
+      },
+      "evictions": [],
+      "active_series": 1214.0,
+      "head_series": 1214.0,
+      "samples_appended": 2017.0,
+      "compactions": 0.0,
+      "rows_ingested": 11489.0,
+      "storage": {
+        "image_bytes": 4294967296,
+        "used": 392572928,
+        "parent_free": 12418105344,
+        "uuid": "938aac60-3718-41b0-8220-0dc48de125bb",
+        "directories": {
+          "alloy": 24576,
+          "victorialogs": 1781760,
+          "prometheus": 118784,
+          "grafana": 239333376
+        },
+        "wal": 90112,
+        "head_chunks": 4096,
+        "prometheus_blocks": [],
+        "plugin_bytes": 237485520
+      },
+      "api_client_metrics": [],
+      "k3s_cpu_ticks": 19,
+      "ticks_per_second": 100,
+      "capture_seconds": 2.521505925999918
+    }
+  ]
+}

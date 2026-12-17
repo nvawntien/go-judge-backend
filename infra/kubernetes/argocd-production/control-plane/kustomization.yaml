@@ -1,0 +1,47 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../argocd
+patches:
+  - patch: |-
+      apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: argocd
+        namespace: argocd
+      $patch: delete
+  - patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: argocd-cmd-params-cm
+        namespace: argocd
+      data:
+        server.insecure: "false"
+  - patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: argocd-cm
+        namespace: argocd
+      data:
+        $patch: replace
+        url: https://argocd-server.argocd.svc/argocd
+        users.anonymous.enabled: "false"
+        exec.enabled: "false"
+        admin.enabled: "false"
+        accounts.release-operator: login
+  - patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: argocd-rbac-cm
+        namespace: argocd
+      data:
+        $patch: replace
+        policy.default: role:unauthenticated
+        policy.csv: |
+          p, role:release, applications, get, astracode-production/*, allow
+          p, role:release, applications, sync, astracode-production/*, allow
+          p, role:release, projects, get, astracode-production, allow
+          g, release-operator, role:release

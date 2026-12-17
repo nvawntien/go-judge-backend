@@ -1,0 +1,59 @@
+{
+  "checks": {
+    "steady_ingestion": "PASS",
+    "rotation_reconnect_bounded_loss_replay": "PASS",
+    "backpressure_recovers_with_bounded_retries": "PASS",
+    "sample_limit_3000_failure_preserves_source_health": "PASS",
+    "failed_observations_masked_unknown": "PASS",
+    "freshness_recovers": "PASS"
+  },
+  "phases": [
+    {
+      "kind": "baseline",
+      "produced": 124,
+      "rows": 124,
+      "unique": 124
+    },
+    {
+      "kind": "rotation_disconnected",
+      "produced": 20080,
+      "loss": 17860,
+      "duplicates": 0,
+      "rotation_files": [
+        {
+          "name": "/var/log/pods/astracode-app_submission-service_39d06037-0ef1-4e33-8bd9-4883d3eaba1a/submission-service/0.log.20261206-063023",
+          "bytes": 6081358
+        },
+        {
+          "name": "/var/log/pods/astracode-app_submission-service_39d06037-0ef1-4e33-8bd9-4883d3eaba1a/submission-service/0.log",
+          "bytes": 1125530
+        }
+      ],
+      "rows": 2220,
+      "unique": 2220
+    },
+    {
+      "kind": "backpressure",
+      "produced": 16140,
+      "loss": 738,
+      "duplicates": 0,
+      "write_counters": [
+        "loki_write_batch_retries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\"} 7",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"batch_too_large\"} 0",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"ingester_error\"} 441081",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"queue_is_full\"} 0",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"rate_limited\"} 0",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"stream_limited\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"batch_too_large\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"ingester_error\"} 924",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"queue_is_full\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"rate_limited\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"stream_limited\"} 0",
+        "loki_write_sent_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\"} 27502"
+      ],
+      "rows": 15402,
+      "unique": 15402
+    }
+  ],
+  "status": "PASS"
+}

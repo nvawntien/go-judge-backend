@@ -1,0 +1,60 @@
+syntax = "proto3";
+package contest.v1;
+option go_package = "go-judge-system/pkg/pb/contest/v1;contestv1";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+service AdmissionAuthority {
+  rpc Admit(SubmissionBinding) returns (Admission);
+  rpc Verify(Admission) returns (google.protobuf.Empty);
+}
+service ReservedProblem {
+  rpc Metadata(Admission) returns (JudgingMetadata);
+}
+service SubmissionAuthority {
+  rpc Snapshot(Manifest) returns (JudgingSnapshot);
+}
+message SubmissionBinding {
+  string contest_id = 1;
+  string operation_id = 2;
+  string user_id = 3;
+  int64 problem_id = 4;
+  int64 submission_id = 5;
+}
+message Admission {
+  SubmissionBinding binding = 1;
+  string registration_id = 2;
+  int64 revision = 3;
+  google.protobuf.Timestamp admitted_at = 4;
+}
+message JudgingMetadata {
+  int64 problem_id = 1;
+  string title = 2;
+  string slug = 3;
+  string track = 4;
+  double time_limit = 5;
+  int64 memory_limit = 6;
+}
+message Manifest {
+  string request_id = 1;
+  string contest_id = 2;
+  repeated Admission admissions = 3;
+  bool final = 4;
+}
+message Operation {
+  SubmissionBinding binding = 1;
+  string state = 2;
+  string attempt_id = 3;
+  int64 attempt_revision = 4;
+  string verdict = 5;
+  google.protobuf.Timestamp admitted_at = 6;
+  string fence_id = 7;
+}
+message JudgingSnapshot {
+  string request_id = 1;
+  string contest_id = 2;
+  string snapshot_id = 3;
+  google.protobuf.Timestamp cutoff = 4;
+  bool complete = 5;
+  repeated Operation operations = 6;
+}

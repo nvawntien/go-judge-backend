@@ -1,0 +1,52 @@
+{
+  "Architecture": "amd64",
+  "Config": {
+    "ArgsEscaped": true,
+    "Cmd": [
+      "postgres"
+    ],
+    "Entrypoint": [
+      "docker-entrypoint.sh"
+    ],
+    "Env": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "LANG=en_US.utf8",
+      "PG_MAJOR=15",
+      "PG_VERSION=15.6",
+      "PG_SHA256=8455146ed9c69c93a57de954aead0302cafad035c2b242175d6aa1e17ebcb2fb",
+      "DOCKER_PG_LLVM_DEPS=llvm15-dev \t\tclang15",
+      "PGDATA=/var/lib/postgresql/data"
+    ],
+    "ExposedPorts": {
+      "5432/tcp": {}
+    },
+    "StopSignal": "SIGINT",
+    "Volumes": {
+      "/var/lib/postgresql/data": {}
+    }
+  },
+  "Descriptor": {
+    "digest": "sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "size": 9019
+  },
+  "Id": "sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+  "Os": "linux",
+  "RepoDigests": [
+    "postgres@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec"
+  ],
+  "RootFS": {
+    "Layers": [
+      "sha256:d4fc045c9e3a848011de66f34b81f052d4f2c15a17bb196d637e526349601820",
+      "sha256:d42b577b1fae171bcbe8a1a5673a6bead3599b6b151cc4be75eb63d7a857aea1",
+      "sha256:380383af0e2edf58ce1d173b042858d43aa50eee0043b676d1775ed52ffe94d5",
+      "sha256:724b767269595bcc99087be5a85a5a1ca7a54779605d601aad0cffd2ca036d9f",
+      "sha256:0e69d1347c2062d89253ea81ebd08e8f2cae44cb91cac2d744856b86f02c4b24",
+      "sha256:53caf2e6fe6b8095603f3794a636593ef09f7f376aa0ddfc47813d894153ed4b",
+      "sha256:8b710817b198118eb25d794d475e56784bceb175d7e567614de464608d7a55c4",
+      "sha256:bc96fdfa045a73ce7a7a3d1a89a10c047e59749c9474bbb3c3077524a0869470",
+      "sha256:5d3c11e31902eb2ddaf5047589332f3a42ced985c83255c61bc4280032c7ef69"
+    ],
+    "Type": "layers"
+  }
+}

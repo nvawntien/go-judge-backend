@@ -1,0 +1,22 @@
+{
+  "owner": "b6e82575bd3e",
+  "containers": [
+    "m014-focus-b6e82575bd3e-source",
+    "m014-focus-b6e82575bd3e-prometheus"
+  ],
+  "network": "m014-focus-b6e82575bd3e",
+  "volumes": [],
+  "published_ports": [],
+  "label": {
+    "astracode.fixture.owner": "b6e82575bd3e",
+    "astracode.fixture.scope": "m014-phase-c"
+  },
+  "approved_source": "0117fddb05f1fde2bb357d7fc60fc9146899cf45",
+  "driver_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+  "plan_sha256": "68213ecd6692814cb8c6a6136e22f346b5fc953adfcf928e45e6b1b1ec5325f8",
+  "maximum_seconds": 600,
+  "cleanup_reserve_seconds": 30,
+  "orchestration_headroom_seconds": 10,
+  "execution_mode": "pair-only",
+  "owned_image_reference": null
+}

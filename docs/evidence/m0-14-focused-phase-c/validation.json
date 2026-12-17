@@ -1,0 +1,40 @@
+{
+  "status": "PASS_EVIDENCE_INTEGRITY_ONLY",
+  "scope": "Evidence-only checks; Phase C INCOMPLETE / pair NOT STARTED",
+  "verified_utc": "2026-12-06T16:02:50.067764+00:00",
+  "commands": [
+    {
+      "name": "openspec",
+      "exit_status": 0
+    },
+    {
+      "name": "diff",
+      "exit_status": 0
+    }
+  ],
+  "source": "d28263873e00cd6137db2768ddb83e7ff513209e",
+  "driver_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+  "source_bindings": 46,
+  "executable_inputs_unchanged": 93,
+  "reader_source": "8967a88503a02024f7542b260008d4e4d37ca8d3",
+  "reader_source_inputs_unchanged": 42,
+  "reader_archive_files": 50,
+  "reader_archive_sha256": "796f1f6267799f88d7cc1cb09f89431a0f2253800a8fd72f00e270ebc767da24",
+  "maintenance_sha256": "9a437f4cf5a945dcf932bae63ecb67cfcb18120591ccdad2378d27161889d108",
+  "historical_indexes_unchanged": true,
+  "production_source_unchanged": true,
+  "syntax_json_diff": "PASS",
+  "exact_approved_mutations": 2,
+  "mutation_exits": [
+    0,
+    0
+  ],
+  "independent_reconciliation_receipt_sha256": "def58f00d9515e7b25b5f7a3a9c3a4c172b52943584520977721b1f847b419de",
+  "pair_cli_invocations": 0,
+  "pair_containers": 0,
+  "pair_networks": 0,
+  "resource_seconds": 0,
+  "resource_samples": 0,
+  "progress": "5/8",
+  "lock_released": true
+}

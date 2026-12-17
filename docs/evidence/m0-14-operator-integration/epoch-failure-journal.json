@@ -1,0 +1,56 @@
+{
+  "phase": "draining",
+  "generation": "f05cf421-ad9c-49a9-adbd-e82f54d47aee",
+  "epochs": {
+    "app": "synthetic-app-epoch",
+    "judge": "synthetic-judge-epoch"
+  },
+  "expires": "2026-12-05T16:23:54.718027+00:00",
+  "heartbeat": "2026-12-05T14:26:21.044266+00:00",
+  "app_seen": "2026-12-05T14:26:21.044277+00:00",
+  "in_flight": null,
+  "last_verified": "sha256:d3cbfe6a6a1e776c1e08674264a43b1a211b465ba93ecdf7d88d61919ee58db1",
+  "operation": {
+    "expected": {
+      "images": {
+        "alloy": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+        "grafana": "offline.invalid/astracode/grafana@sha256:ae86f24d1af9bc32c296c6883339d7070b48f9fb0c6103de9fa84b35595d8c99",
+        "prometheus": "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+        "victorialogs": "victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1"
+      },
+      "release_format": "application/vnd.astracode.release.v2+json",
+      "workloads": {
+        "alloy": "sha256:ebbffceff9caa410afd144c79bb698f60c2a70ac5bb62ff844eb66456d7232c3",
+        "grafana": "sha256:fcd931569acd0a7eda64a67b9dd425f79760cbc97a82f8d58f21ecc059b3a049",
+        "prometheus": "sha256:600aa8eb3a9f3ab1ff97883e5ca5d2f96a2f223beeae93cc7c9b24511cf2fce0",
+        "victorialogs": "sha256:93d10986820ec9416b930ffb475b654dfdf6541365c15e7b2cff26fbb505ff02"
+      }
+    },
+    "monitoring": "ready",
+    "phase": "verified",
+    "request": {
+      "app_epoch": "synthetic-app-epoch",
+      "deadline": "2026-12-05T16:23:54.718027+00:00",
+      "environment": "s3",
+      "id": "e174875d-d17f-4f1f-967b-e57e0094e0a0",
+      "judge_epoch": "synthetic-judge-epoch",
+      "release": "sha256:d3cbfe6a6a1e776c1e08674264a43b1a211b465ba93ecdf7d88d61919ee58db1",
+      "session": "f05cf421-ad9c-49a9-adbd-e82f54d47aee"
+    },
+    "run": "native-fixture"
+  },
+  "operator": {
+    "epochs": {
+      "app": "synthetic-app-epoch",
+      "judge": "synthetic-judge-epoch"
+    },
+    "expires": "2026-12-05T14:25:57.624391+00:00",
+    "fingerprints": [
+      "9f93881706fc83dde303a9682a0dbdf4486e421b7d6ff30e04cb3fddfc520658"
+    ],
+    "generation": "f05cf421-ad9c-49a9-adbd-e82f54d47aee",
+    "operation": "e174875d-d17f-4f1f-967b-e57e0094e0a0",
+    "release": "sha256:d3cbfe6a6a1e776c1e08674264a43b1a211b465ba93ecdf7d88d61919ee58db1",
+    "session": "058f5f82-6a20-4ca0-8def-c4be32732420"
+  }
+}

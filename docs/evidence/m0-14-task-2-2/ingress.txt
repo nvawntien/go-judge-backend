@@ -1,0 +1,19 @@
+test_correlation_direct_and_managed_hop (__main__.EdgeTests.test_correlation_direct_and_managed_hop) ... ok
+test_cors_and_streaming_and_production_routes (__main__.EdgeTests.test_cors_and_streaming_and_production_routes) ... ok
+test_cors_scope_and_malformed_inputs (__main__.EdgeTests.test_cors_scope_and_malformed_inputs) ... ok
+test_every_route_and_claim_contract (__main__.EdgeTests.test_every_route_and_claim_contract) ... ok
+test_invalid_tokens_fail_closed (__main__.EdgeTests.test_invalid_tokens_fail_closed) ... ok
+test_legacy_equivalence (__main__.EdgeTests.test_legacy_equivalence) ... skipped 'optional old gateway differential comparison'
+test_lua_errors_fail_closed_and_native_sanitization (__main__.EdgeTests.test_lua_errors_fail_closed_and_native_sanitization) ... ok
+test_managed_mtls_and_session_fail_closed (__main__.EdgeTests.test_managed_mtls_and_session_fail_closed) ... ok
+test_methods_unknown_paths_and_encoding (__main__.EdgeTests.test_methods_unknown_paths_and_encoding) ... ok
+test_nonroot_runtime_and_owner_only_key (__main__.EdgeTests.test_nonroot_runtime_and_owner_only_key) ... ok
+test_query_upload_cookies_and_backend_errors (__main__.EdgeTests.test_query_upload_cookies_and_backend_errors) ... ok
+test_supported_roles_at_gateway (__main__.EdgeTests.test_supported_roles_at_gateway) ... ok
+test_timeouts_and_untrusted_overrides (__main__.EdgeTests.test_timeouts_and_untrusted_overrides) ... ok
+test_token_source_ambiguity_and_claim_schema (__main__.EdgeTests.test_token_source_ambiguity_and_claim_schema) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 45.327s
+
+OK (skipped=1)

@@ -1,0 +1,11 @@
+logger=settings t=2026-12-06T05:50:26.533036487Z level=warn msg="Deprecation Notice: The [security]x_xss_protection setting is enabled, but it will be removed in a future major version. Support for it has been removed by browsers. Consider disabling it in the meantime and using [security]content_security_policy instead."
+logger=search-manifest-watcher t=2026-12-06T05:50:28.816362014Z level=warn msg="manifest watcher: source listed zero manifests" source=discovery
+logger=search-manifest-watcher t=2026-12-06T05:50:28.816421418Z level=warn msg="manifest watcher poll cycle: zero manifests, keeping previous set"
+logger=search-manifest-watcher t=2026-12-06T05:50:36.313869446Z level=warn msg="manifest watcher: source listed zero manifests" source=discovery
+logger=search-manifest-watcher t=2026-12-06T05:50:36.313901755Z level=warn msg="manifest watcher poll cycle: zero manifests, keeping previous set"
+logger=search-manifest-watcher t=2026-12-06T05:50:51.118316557Z level=warn msg="manifest watcher: source listed zero manifests" source=discovery
+logger=search-manifest-watcher t=2026-12-06T05:50:51.118384163Z level=warn msg="manifest watcher poll cycle: zero manifests, keeping previous set"
+logger=search-manifest-watcher t=2026-12-06T05:51:15.083944026Z level=warn msg="manifest watcher: source listed zero manifests" source=discovery
+logger=search-manifest-watcher t=2026-12-06T05:51:15.083969546Z level=warn msg="manifest watcher poll cycle: zero manifests, keeping previous set"
+logger=search-manifest-watcher t=2026-12-06T05:52:00.595234678Z level=warn msg="manifest watcher: source listed zero manifests" source=discovery
+logger=search-manifest-watcher t=2026-12-06T05:52:00.595257716Z level=warn msg="manifest watcher poll cycle: zero manifests, keeping previous set"

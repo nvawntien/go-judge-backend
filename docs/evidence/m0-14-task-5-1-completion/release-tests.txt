@@ -1,0 +1,8 @@
+........................................
+----------------------------------------------------------------------
+Ran 40 tests in 0.086s
+
+OK
+Verified canonical bundle sha256:33301882987f46c2be77fff67eb41a3a12ec3fe42504dad83f6e4bda68be3658
+Verified canonical bundle sha256:33301882987f46c2be77fff67eb41a3a12ec3fe42504dad83f6e4bda68be3658
+Verified protected S3 App preload; workload admission remains closed

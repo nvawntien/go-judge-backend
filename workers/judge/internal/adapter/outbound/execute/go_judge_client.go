@@ -9,6 +9,7 @@ import (
 
 	"go-judge-system/pkg/config"
 	"go-judge-system/pkg/gojudge"
+	logctx "go-judge-system/pkg/logger"
 	"go-judge-system/workers/judge/internal/application/port/outbound"
 	workerdomain "go-judge-system/workers/judge/internal/domain"
 
@@ -111,7 +112,7 @@ func (c *GoJudgeClient) Execute(ctx context.Context, req outbound.ExecutionReque
 		// for this submission. Keep it through every testcase batch, then
 		// release it on every terminal path below. This is deliberately
 		// separate from testcase-cache lifecycle management.
-		defer c.cleanupExecutableFile(exeFileID)
+		defer c.cleanupExecutableFile(ctx, exeFileID)
 	}
 
 	result := &outbound.ExecutionResult{
@@ -159,7 +160,7 @@ func (c *GoJudgeClient) Execute(ctx context.Context, req outbound.ExecutionReque
 				result.ErrorMessage = errorMessageForTestCase(tcResult)
 			}
 			if req.StopOnFirstFailure && tcResult.Status != "ACCEPTED" {
-				c.logger.Info(
+				logctx.FromContext(ctx, c.logger).Info(
 					"early termination: non-ACCEPTED result detected, skipping remaining batches",
 					zap.Int("tests_run", len(result.TestCases)),
 					zap.Int("tests_total", len(req.TestCases)),
@@ -178,15 +179,15 @@ func (c *GoJudgeClient) Execute(ctx context.Context, req outbound.ExecutionReque
 // the job context may already be canceled when a batch fails, but cleanup must
 // still have one bounded chance to release the sandbox file. A deletion failure
 // must never replace the execution result or trigger a retry.
-func (c *GoJudgeClient) cleanupExecutableFile(fileID string) {
+func (c *GoJudgeClient) cleanupExecutableFile(ctx context.Context, fileID string) {
 	if fileID == "" || c == nil || c.client == nil {
 		return
 	}
-	rpcCtx, cancel := context.WithTimeout(context.Background(), executableCleanupRPCTimeout)
+	rpcCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), executableCleanupRPCTimeout)
 	defer cancel()
 	if _, err := c.client.FileDelete(rpcCtx, &judgepb.FileID{FileID: fileID}); err != nil {
 		if c.logger != nil {
-			c.logger.Warn("sandbox executable cleanup failed", zap.String("operation", "executable_cleanup"), zap.String("transport", "grpc"), zap.Error(err))
+			logctx.FromContext(ctx, c.logger).Warn("sandbox executable cleanup failed", zap.String("operation", "executable_cleanup"), zap.String("transport", "grpc"), zap.Error(err))
 		}
 	}
 }
@@ -275,7 +276,7 @@ func (c *GoJudgeClient) runBatch(
 		return nil, err
 	}
 	if hasFileErrors(runResp) && c.testcaseCache.invalidateMissing(ctx, bindings) {
-		c.logger.Debug("sandbox testcase cache stale FileID recovered; retrying batch once", zap.String("operation", "testcase_cache"), zap.String("event", "stale"), zap.Int("batch_index", batchIndex))
+		logctx.FromContext(ctx, c.logger).Debug("sandbox testcase cache stale FileID recovered; retrying batch once", zap.String("operation", "testcase_cache"), zap.String("event", "stale"), zap.Int("batch_index", batchIndex))
 		var retryBindings []testcaseCacheBinding
 		runReq, retryBindings, err = c.newRunBatchRequest(ctx, language, sourceCode, langCfg, limits, hasCompile, exeFileID, testcaseDataset, testCases)
 		if err != nil {
@@ -317,7 +318,7 @@ func (c *GoJudgeClient) newRunBatchRequest(
 			// A FileAdd uses the same unary server receive limit as Exec. This is
 			// an intentional normal bypass, rather than a failed cache attempt.
 			stdin = localFile(localPath)
-			c.logger.Debug("sandbox testcase cache bypassed", zap.String("operation", "testcase_cache"), zap.String("event", "cache_bypass"), zap.String("reason", "transport_size"), zap.Int64("input_size_bytes", inputBytes))
+			logctx.FromContext(ctx, c.logger).Debug("sandbox testcase cache bypassed", zap.String("operation", "testcase_cache"), zap.String("event", "cache_bypass"), zap.String("reason", "transport_size"), zap.Int64("input_size_bytes", inputBytes))
 		} else if binding, cached, err := c.testcaseCache.getOrAdd(ctx, testcaseDataset, testCase); err != nil {
 			c.testcaseCache.release(bindings)
 			return nil, nil, err
@@ -329,7 +330,7 @@ func (c *GoJudgeClient) newRunBatchRequest(
 			// unary payload, and LocalFile is restricted to the worker-owned,
 			// read-only official testcase volume.
 			stdin = localFile(localPath)
-			c.logger.Debug("sandbox testcase cache bypassed", zap.String("operation", "testcase_cache"), zap.String("event", "cache_bypass"), zap.String("reason", "transport_size"), zap.Int64("input_size_bytes", inputBytes))
+			logctx.FromContext(ctx, c.logger).Debug("sandbox testcase cache bypassed", zap.String("operation", "testcase_cache"), zap.String("event", "cache_bypass"), zap.String("reason", "transport_size"), zap.Int64("input_size_bytes", inputBytes))
 		} else {
 			if memoryBytes+inputBytes > sandboxGRPCSafeRequestBytes {
 				c.testcaseCache.release(bindings)
@@ -438,7 +439,7 @@ func (c *GoJudgeClient) exec(
 	}
 	if err != nil {
 		fields = append(fields, zap.String("status", "error"))
-		c.logger.Debug("go-judge sandbox RPC failed", fields...)
+		logctx.FromContext(ctx, c.logger).Debug("go-judge sandbox RPC failed", fields...)
 		if ctxErr := rpcCtx.Err(); ctxErr != nil {
 			return nil, fmt.Errorf("go-judge %s RPC canceled or timed out: %w", operation, ctxErr)
 		}
@@ -446,16 +447,16 @@ func (c *GoJudgeClient) exec(
 	}
 	if resp == nil {
 		fields = append(fields, zap.String("status", "incomplete_response"))
-		c.logger.Debug("go-judge sandbox RPC completed", fields...)
+		logctx.FromContext(ctx, c.logger).Debug("go-judge sandbox RPC completed", fields...)
 		return nil, fmt.Errorf("go-judge %s RPC returned an empty response", operation)
 	}
 	if resp.GetError() != "" && len(resp.GetResults()) == 0 {
 		fields = append(fields, zap.String("status", "response_error"))
-		c.logger.Debug("go-judge sandbox RPC completed", fields...)
+		logctx.FromContext(ctx, c.logger).Debug("go-judge sandbox RPC completed", fields...)
 		return nil, fmt.Errorf("go-judge %s RPC returned an execution error", operation)
 	}
 	fields = append(fields, zap.String("status", "ok"))
-	c.logger.Debug("go-judge sandbox RPC completed", fields...)
+	logctx.FromContext(ctx, c.logger).Debug("go-judge sandbox RPC completed", fields...)
 	return resp, nil
 }
 

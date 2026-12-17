@@ -1,0 +1,16 @@
+# Definition only. Starting this fixture requires separate resource authorization.
+name: m113-outbox-isolated
+services:
+  postgres:
+    image: postgres:15.6-alpine
+    environment:
+      POSTGRES_DB: m113_outbox_fixture
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ["127.0.0.1::5432"]
+    tmpfs: ["/var/lib/postgresql/data:rw,nosuid,nodev,size=256m"]
+    mem_limit: 512m
+    cpus: 1.0
+    labels:
+      astracode.fixture: m113-outbox-isolated
+    volumes:
+      - ./bootstrap.sql:/docker-entrypoint-initdb.d/001-marker.sql:ro

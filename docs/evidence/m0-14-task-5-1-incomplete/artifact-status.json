@@ -1,0 +1,104 @@
+{
+  "changeName": "observability-baseline",
+  "schemaName": "spec-driven",
+  "planningHome": {
+    "kind": "repo",
+    "root": "/home/vantien/Projects/go/go-judge-system",
+    "changesDir": "/home/vantien/Projects/go/go-judge-system/openspec/changes",
+    "defaultSchema": "spec-driven"
+  },
+  "changeRoot": "/home/vantien/Projects/go/go-judge-system/openspec/changes/observability-baseline",
+  "artifactPaths": {
+    "proposal": {
+      "outputPath": "proposal.md",
+      "resolvedOutputPath": "/home/vantien/Projects/go/go-judge-system/openspec/changes/observability-baseline/proposal.md",
+      "existingOutputPaths": [
+        "/home/vantien/Projects/go/go-judge-system/openspec/changes/observability-baseline/proposal.md"
+      ]
+    },
+    "specs": {
+      "outputPath": "specs/**/*.md",
+      "resolvedOutputPath": "/home/vantien/Projects/go/go-judge-system/openspec/changes/observability-baseline/specs/**/*.md",
+      "existingOutputPaths": [
+        "/home/vantien/Projects/go/go-judge-system/openspec/changes/observability-baseline/specs/observability/spec.md"
+      ]
+    },
+    "design": {
+      "outputPath": "design.md",
+      "resolvedOutputPath": "/home/vantien/Projects/go/go-judge-system/openspec/changes/observability-baseline/design.md",
+      "existingOutputPaths": [
+        "/home/vantien/Projects/go/go-judge-system/openspec/changes/observability-baseline/design.md"
+      ]
+    },
+    "tasks": {
+      "outputPath": "tasks.md",
+      "resolvedOutputPath": "/home/vantien/Projects/go/go-judge-system/openspec/changes/observability-baseline/tasks.md",
+      "existingOutputPaths": [
+        "/home/vantien/Projects/go/go-judge-system/openspec/changes/observability-baseline/tasks.md"
+      ]
+    }
+  },
+  "isPlanningComplete": true,
+  "isComplete": true,
+  "applyRequires": [
+    "tasks"
+  ],
+  "nextSteps": [
+    "All planning artifacts are complete. Run openspec instructions apply --change \"observability-baseline\" --json to inspect implementation progress."
+  ],
+  "actionContext": {
+    "mode": "repo-local",
+    "sourceOfTruth": "repo",
+    "planningArtifacts": [
+      "proposal",
+      "specs",
+      "design",
+      "tasks"
+    ],
+    "linkedContext": [],
+    "allowedEditRoots": [
+      "/home/vantien/Projects/go/go-judge-system"
+    ],
+    "requiresAffectedAreaSelection": false,
+    "constraints": [
+      "Repo-local change artifacts and implementation edits are scoped to this project."
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "proposal",
+      "outputPath": "proposal.md",
+      "status": "done",
+      "requires": []
+    },
+    {
+      "id": "specs",
+      "outputPath": "specs/**/*.md",
+      "status": "done",
+      "requires": [
+        "proposal"
+      ]
+    },
+    {
+      "id": "design",
+      "outputPath": "design.md",
+      "status": "done",
+      "requires": [
+        "proposal"
+      ]
+    },
+    {
+      "id": "tasks",
+      "outputPath": "tasks.md",
+      "status": "done",
+      "requires": [
+        "specs",
+        "design"
+      ]
+    }
+  ],
+  "root": {
+    "path": "/home/vantien/Projects/go/go-judge-system",
+    "source": "nearest"
+  }
+}

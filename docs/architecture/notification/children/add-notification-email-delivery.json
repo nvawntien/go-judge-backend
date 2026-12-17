@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "change_id": "add-notification-email-delivery",
+  "tasks": {
+    "D01": {
+      "status": "pending",
+      "evidence": null
+    },
+    "D02": {
+      "status": "pending",
+      "evidence": null
+    },
+    "D03": {
+      "status": "pending",
+      "evidence": null
+    },
+    "D04": {
+      "status": "pending",
+      "evidence": null
+    },
+    "D05": {
+      "status": "pending",
+      "evidence": null
+    },
+    "D06": {
+      "status": "pending",
+      "evidence": null
+    }
+  },
+  "evidence": {}
+}

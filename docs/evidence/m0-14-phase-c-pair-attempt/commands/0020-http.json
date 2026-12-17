@@ -1,0 +1,9 @@
+{
+  "kind": "actual-private-http",
+  "url": "http://172.26.0.3:9090/-/ready",
+  "started_monotonic": 2703.599447157,
+  "finished_monotonic": 2703.60586082,
+  "observed_utc": "2026-12-07T13:25:10.618340+00:00",
+  "status": null,
+  "body": null
+}

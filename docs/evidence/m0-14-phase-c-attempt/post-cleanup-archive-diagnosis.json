@@ -1,0 +1,138 @@
+{
+  "observed_utc": "2026-12-06T13:03:05.600363+00:00",
+  "binary_sha256": "ee60ad10094fe4ffeaab83e52b570d0fca603f31f5b80e0a5c9fb1da3b2e5e2a",
+  "binary_bytes": 14421271,
+  "image": "sha256:f185eb4d09529ca8ead19298784d86b747cb7dc9ce69716c2364ebbeaf51b522",
+  "archive_sha256": "65a6e03d311e084aaf1a5a4a6b01a352112120bdc2fcfc485db40947cc4f9054",
+  "archive_bytes": 7698432,
+  "index": {
+    "schemaVersion": 2,
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "manifests": [
+      {
+        "mediaType": "application/vnd.oci.image.index.v1+json",
+        "digest": "sha256:f185eb4d09529ca8ead19298784d86b747cb7dc9ce69716c2364ebbeaf51b522",
+        "size": 855,
+        "annotations": {
+          "io.containerd.image.name": "offline.invalid/astracode/observability-load:fixture",
+          "org.opencontainers.image.ref.name": "fixture"
+        }
+      }
+    ]
+  },
+  "indexed_json_keys": [
+    "manifests",
+    "mediaType",
+    "schemaVersion"
+  ],
+  "legacy_manifest": [
+    {
+      "Config": "blobs/sha256/6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+      "RepoTags": [
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "Layers": [
+        "blobs/sha256/034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4"
+      ]
+    }
+  ],
+  "wrapper_assumption": "index manifest digest blob has layers",
+  "image_loaded_during_attempt": false,
+  "modes_executed": [],
+  "prometheus_executed": false,
+  "scope": "corrected post-cleanup read-only metadata inspection; no archive load, executable run, repair or acceptance retry",
+  "actual": "index.json points to a nested OCI image index, not a layer-bearing image manifest",
+  "failure": "Owner directly accessed layers on the nested index and raised KeyError",
+  "descriptor_tree": [
+    {
+      "digest": "sha256:f185eb4d09529ca8ead19298784d86b747cb7dc9ce69716c2364ebbeaf51b522",
+      "descriptor_media_type": "application/vnd.oci.image.index.v1+json",
+      "platform": null,
+      "json_keys": [
+        "manifests",
+        "mediaType",
+        "schemaVersion"
+      ],
+      "children": [
+        {
+          "digest": "sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+          "mediaType": "application/vnd.oci.image.manifest.v1+json",
+          "platform": {
+            "architecture": "amd64",
+            "os": "linux"
+          }
+        },
+        {
+          "digest": "sha256:3c667da516881aaed5df4b3b620ec47e81e922728f81ec2cab49f81fa799e205",
+          "mediaType": "application/vnd.oci.image.manifest.v1+json",
+          "platform": {
+            "architecture": "unknown",
+            "os": "unknown"
+          }
+        }
+      ],
+      "config": null,
+      "layers": null
+    },
+    {
+      "digest": "sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+      "descriptor_media_type": "application/vnd.oci.image.manifest.v1+json",
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      },
+      "json_keys": [
+        "config",
+        "layers",
+        "mediaType",
+        "schemaVersion"
+      ],
+      "children": [],
+      "config": {
+        "mediaType": "application/vnd.oci.image.config.v1+json",
+        "digest": "sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+        "size": 624
+      },
+      "layers": [
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4",
+          "size": 7683935
+        }
+      ]
+    },
+    {
+      "digest": "sha256:3c667da516881aaed5df4b3b620ec47e81e922728f81ec2cab49f81fa799e205",
+      "descriptor_media_type": "application/vnd.oci.image.manifest.v1+json",
+      "platform": {
+        "architecture": "unknown",
+        "os": "unknown"
+      },
+      "json_keys": [
+        "artifactType",
+        "config",
+        "layers",
+        "mediaType",
+        "schemaVersion",
+        "subject"
+      ],
+      "children": [],
+      "config": {
+        "mediaType": "application/vnd.oci.empty.v1+json",
+        "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "size": 2,
+        "data": "e30="
+      },
+      "layers": [
+        {
+          "mediaType": "application/vnd.in-toto+json",
+          "digest": "sha256:d4aa8e19321a38bcb742ae360e92acd6c02fb00e1226391d64c18d5bc1311cc2",
+          "size": 1102,
+          "annotations": {
+            "in-toto.io/predicate-type": "https://slsa.dev/provenance/v1"
+          }
+        }
+      ]
+    }
+  ]
+}

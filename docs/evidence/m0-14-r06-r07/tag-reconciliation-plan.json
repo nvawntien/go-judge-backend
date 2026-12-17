@@ -1,0 +1,62 @@
+{
+  "authorization": "PROPOSED ONLY; no mutation authorized",
+  "maximum_seconds": 120,
+  "work_deadline_seconds": 80,
+  "orchestration_headroom_seconds": 10,
+  "cleanup_reserve_seconds": 30,
+  "lock": "/var/tmp/m014-native-measurement.lock",
+  "retries": 0,
+  "replacements": 0,
+  "old_archive_path": "/var/tmp/m014-final-0a3ca44/tools/load-fixture.tar",
+  "old_archive_sha256": "9587ae012a663056ab50a8c5ffcf9613236e5e2f94719e322fb2246feb944d07",
+  "required_original_root": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+  "required_current_image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+  "shared_reference": "offline.invalid/astracode/observability-load:fixture",
+  "preservation_reference": "offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601",
+  "preconditions": [
+    "Reverify exact archive bytes/graph/aliases, current shared and immutable identities under lock",
+    "Require preservation reference definitively ABSENT immediately before mutation",
+    "Persist approved owner/action identity and complete intended mutations",
+    "Independent source/driver/plan authorization required; current instruction is offline only"
+  ],
+  "mutations": [
+    {
+      "argv": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "tag",
+        "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+        "offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601"
+      ],
+      "timeout_seconds": 5,
+      "require_after": "Preservation reference and immutable current image both resolve to exact current root"
+    },
+    {
+      "argv": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "load",
+        "--input",
+        "/var/tmp/m014-final-0a3ca44/tools/load-fixture.tar"
+      ],
+      "timeout_seconds": 30,
+      "require_before": "Reusable resolver confirms only shared-reference aliases and original exact root; preservation reference verified",
+      "require_after": "Shared reference resolves to original 8676a2b6 root; preserved reference/current immutable ID still resolve to 8d2f3a29 root"
+    }
+  ],
+  "inspection_timeout_seconds": 3,
+  "postconditions": [
+    "New independent receipt status VERIFIED_RECONCILIATION with exact archive/reference/root identities",
+    "Independent process rechecks original shared reference and retained current reference/image",
+    "Release lock and independently reacquire/release",
+    "No containers/networks/volumes or resource acceptance created"
+  ],
+  "failure_policy": "Stop on first failure/UNKNOWN. Preserve actual errors and reference state. No repeated load, rebuild, deletion, cache cleanup or automatic tag rollback. Retain protection reference if created; no false historical cleanup PASS.",
+  "retained_reference_policy": "Preservation reference is a declared inactive input to subsequent pair-only proof. Keep it until separately authorized release; pair-only must not mutate it.",
+  "historical_receipt_policy": "Original failed cleanup remains INCOMPLETE_TAG_NOT_RESTORED; any successful reconciliation gets a separate new receipt",
+  "scope": "Tag reconciliation requires separate combined review/owner authorization before execution"
+}

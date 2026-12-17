@@ -1,0 +1,51 @@
+logging { level = "warn" }
+
+discovery.kubernetes "applications" {
+  role = "pod"
+  namespaces { names = ["astracode-app", "astracode-judge"] }
+}
+discovery.relabel "applications" {
+  targets = discovery.kubernetes.applications.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+    regex = "astracode-app;(envoy|auth-service|problem-service|submission-service)|astracode-judge;judge-worker"
+    action = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_init"]
+    regex = "false"
+    action = "keep"
+  }
+}
+loki.source.kubernetes "applications" {
+  targets = discovery.relabel.applications.output
+  forward_to = [loki.process.applications.receiver]
+}
+loki.process "applications" {
+  stage.drop { longer_than = "16KiB" }
+  stage.json {
+    expressions = { timestamp = "timestamp" }
+    drop_malformed = true
+  }
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339Nano"
+    action_on_failure = "skip"
+  }
+  // Keep a bounded transport label without duplicating JSON stream fields.
+  stage.static_labels { values = {collector = "alloy"} }
+  stage.label_drop { values = ["namespace", "pod", "container", "job", "instance", "filename", "service", "environment"] }
+  forward_to = [loki.write.victorialogs.receiver]
+}
+loki.write "victorialogs" {
+  endpoint {
+    url = "http://victorialogs.astracode-app.svc:9428/insert/loki/api/v1/push?_stream_fields=environment,service&_msg_field=message"
+    batch_size = "256KiB"
+    batch_wait = "1s"
+    remote_timeout = "5s"
+    min_backoff_period = "500ms"
+    max_backoff_period = "5s"
+    max_backoff_retries = 3
+    follow_redirects = false
+  }
+}

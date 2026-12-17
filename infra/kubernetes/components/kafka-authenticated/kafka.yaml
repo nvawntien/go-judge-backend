@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka
+  namespace: astracode-app
+spec:
+  template:
+    spec:
+      containers:
+      - name: kafka
+        env:
+        - name: KAFKA_CFG_LISTENERS
+          value: INTERNAL://:9092,CONTROLLER://localhost:9093
+        - name: KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP
+          value: INTERNAL:SSL,CONTROLLER:SSL
+        - name: KAFKA_SKIP_KRAFT_STORAGE_INIT
+          value: 'yes'
+        volumeMounts:
+        - name: broker-config
+          mountPath: /opt/bitnami/kafka/config/server.properties
+          subPath: server.properties
+          readOnly: true
+        - name: broker-pkcs12
+          mountPath: /run/astra/kafka-pkcs12
+          readOnly: true
+      volumes:
+      - name: broker-config
+        configMap:
+          name: kafka-native-config
+          items:
+          - key: server.properties
+            path: server.properties
+      - name: broker-pkcs12
+        secret:
+          secretName: kafka-broker-tls
+          defaultMode: 288
+          items:
+          - key: broker.p12
+            path: broker.p12
+          - key: client-ca.p12
+            path: client-ca.p12
+          - key: broker.properties
+            path: broker.properties

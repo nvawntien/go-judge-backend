@@ -1,0 +1,8 @@
+{
+  "initial_app_reader_refusal": "Installer correctly refused a still-present runtime process before modifying installed files. Read-only quiescence was subsequently verified; unchanged installer then passed.",
+  "pre_admission_history_wrapper": "Missing PGSERVICEFILE caused a failed read-only query; corrected wrapper reused the same principal and service file, then all owning histories passed.",
+  "broad_public_apply": "Original public partition incorrectly included retained core approved PodTemplates and unbound workload definitions. Workload changes were denied. A subsequent infrastructure apply still included those core templates, causing the later recovery scale rejection.",
+  "management_timeout": "The zero-replica monitoring-controller command timed out locally but later ARM Succeeded and guest exit0 were read back. No mutation was repeated. One diagnostic request was refused with RunCommand Conflict; it was issued again only after confirmed owner command exit.",
+  "original_receipts": "All historical failed/deferred evidence and canonical artifacts remain unchanged.",
+  "offline_restoration_scope": "Initial unexecuted12-reference draft narrowed to the seven controlled references permitted by existing activation RBAC. All five backing-store/bootstrap references are byte-identical between canonical A and the applied C public partition, so require no restoration or new privilege. Neither draft ran on S2."
+}

@@ -1,0 +1,1322 @@
+{
+  "checks": {
+    "unchanged_old_replicaset_zero_scale_allowed": "PASS",
+    "scale-up_denied": "PASS",
+    "image_denied": "PASS",
+    "volume_denied": "PASS",
+    "ownership_denied": "PASS",
+    "labels_denied": "PASS",
+    "selector_denied": "PASS",
+    "intended_new_revision_ready": "PASS"
+  },
+  "started": 1796536258.2172914,
+  "seconds": 0.38986309499978233,
+  "deployment": {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+      "annotations": {
+        "deployment.kubernetes.io/revision": "2",
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"labels\":{\"astracode.io/environment\":\"s3\",\"astracode.io/template\":\"alloy\"},\"name\":\"alloy\",\"namespace\":\"astracode-app\"},\"spec\":{\"replicas\":1,\"selector\":{\"matchLabels\":{\"app.kubernetes.io/name\":\"alloy\"}},\"strategy\":{\"type\":\"Recreate\"},\"template\":{\"metadata\":{\"labels\":{\"app.kubernetes.io/name\":\"alloy\",\"astracode.io/template\":\"alloy\"}},\"spec\":{\"affinity\":{\"nodeAffinity\":{\"requiredDuringSchedulingIgnoredDuringExecution\":{\"nodeSelectorTerms\":[{\"matchExpressions\":[{\"key\":\"astracode.io/node-role\",\"operator\":\"In\",\"values\":[\"app\"]}]}]}}},\"automountServiceAccountToken\":false,\"containers\":[{\"args\":[\"alloy\",\"--\",\"/bin/alloy\",\"run\",\"--server.http.listen-addr=0.0.0.0:12345\",\"--storage.path=/var/lib/alloy\",\"/etc/alloy/config.alloy\"],\"command\":[\"/platform/launch-guard\"],\"env\":[{\"name\":\"ASTRA_POD_UID\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"metadata.uid\"}}}],\"image\":\"grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189\",\"name\":\"alloy\",\"ports\":[{\"containerPort\":12345,\"name\":\"http\"}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/-/ready\",\"port\":12345},\"periodSeconds\":10,\"timeoutSeconds\":5},\"resources\":{\"limits\":{\"cpu\":\"200m\",\"ephemeral-storage\":\"64Mi\",\"memory\":\"256Mi\"},\"requests\":{\"cpu\":\"50m\",\"ephemeral-storage\":\"32Mi\",\"memory\":\"64Mi\"}},\"securityContext\":{\"allowPrivilegeEscalation\":false,\"capabilities\":{\"drop\":[\"ALL\"]},\"readOnlyRootFilesystem\":true,\"runAsGroup\":0,\"runAsNonRoot\":true,\"runAsUser\":10001,\"seccompProfile\":{\"type\":\"RuntimeDefault\"}},\"startupProbe\":{\"failureThreshold\":24,\"httpGet\":{\"path\":\"/-/ready\",\"port\":12345},\"periodSeconds\":5,\"timeoutSeconds\":5},\"volumeMounts\":[{\"mountPath\":\"/platform/launch-guard\",\"name\":\"guard\",\"readOnly\":true},{\"mountPath\":\"/run/astra/permits\",\"name\":\"alloy-permits\",\"readOnly\":true},{\"mountPath\":\"/var/lib/alloy\",\"name\":\"data\"},{\"mountPath\":\"/etc/alloy\",\"name\":\"config\",\"readOnly\":true},{\"mountPath\":\"/tmp\",\"name\":\"tmp\"},{\"mountPath\":\"/var/run/secrets/kubernetes.io/serviceaccount\",\"name\":\"api-token\",\"readOnly\":true}]}],\"enableServiceLinks\":false,\"imagePullSecrets\":[{\"name\":\"release-pull\"}],\"serviceAccountName\":\"alloy\",\"terminationGracePeriodSeconds\":10,\"tolerations\":[{\"effect\":\"NoExecute\",\"key\":\"node.kubernetes.io/not-ready\",\"operator\":\"Exists\",\"tolerationSeconds\":300},{\"effect\":\"NoExecute\",\"key\":\"node.kubernetes.io/unreachable\",\"operator\":\"Exists\",\"tolerationSeconds\":300}],\"volumes\":[{\"hostPath\":{\"path\":\"/usr/local/libexec/astra/launch-guard\",\"type\":\"File\"},\"name\":\"guard\"},{\"hostPath\":{\"path\":\"/run/astracode/permits/alloy\",\"type\":\"Directory\"},\"name\":\"alloy-permits\"},{\"name\":\"data\",\"persistentVolumeClaim\":{\"claimName\":\"telemetry-alloy\"}},{\"configMap\":{\"name\":\"alloy-config-d7ff2tfg94\"},\"name\":\"config\"},{\"emptyDir\":{\"sizeLimit\":\"32Mi\"},\"name\":\"tmp\"},{\"name\":\"api-token\",\"projected\":{\"defaultMode\":292,\"sources\":[{\"serviceAccountToken\":{\"expirationSeconds\":3600,\"path\":\"token\"}},{\"configMap\":{\"items\":[{\"key\":\"ca.crt\",\"path\":\"ca.crt\"}],\"name\":\"kube-root-ca.crt\"}},{\"downwardAPI\":{\"items\":[{\"fieldRef\":{\"fieldPath\":\"metadata.namespace\"},\"path\":\"namespace\"}]}}]}}]}}}}\n"
+      },
+      "creationTimestamp": "2026-12-06T05:49:10Z",
+      "generation": 2,
+      "labels": {
+        "astracode.io/environment": "s3",
+        "astracode.io/template": "alloy"
+      },
+      "name": "alloy",
+      "namespace": "astracode-app",
+      "resourceVersion": "1132",
+      "uid": "807aefba-dfd4-45cb-b3d7-72085ea456eb"
+    },
+    "spec": {
+      "progressDeadlineSeconds": 600,
+      "replicas": 1,
+      "revisionHistoryLimit": 10,
+      "selector": {
+        "matchLabels": {
+          "app.kubernetes.io/name": "alloy"
+        }
+      },
+      "strategy": {
+        "type": "Recreate"
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app.kubernetes.io/name": "alloy",
+            "astracode.io/template": "alloy"
+          }
+        },
+        "spec": {
+          "affinity": {
+            "nodeAffinity": {
+              "requiredDuringSchedulingIgnoredDuringExecution": {
+                "nodeSelectorTerms": [
+                  {
+                    "matchExpressions": [
+                      {
+                        "key": "astracode.io/node-role",
+                        "operator": "In",
+                        "values": [
+                          "app"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "automountServiceAccountToken": false,
+          "containers": [
+            {
+              "args": [
+                "alloy",
+                "--",
+                "/bin/alloy",
+                "run",
+                "--server.http.listen-addr=0.0.0.0:12345",
+                "--storage.path=/var/lib/alloy",
+                "/etc/alloy/config.alloy"
+              ],
+              "command": [
+                "/platform/launch-guard"
+              ],
+              "env": [
+                {
+                  "name": "ASTRA_POD_UID",
+                  "valueFrom": {
+                    "fieldRef": {
+                      "apiVersion": "v1",
+                      "fieldPath": "metadata.uid"
+                    }
+                  }
+                }
+              ],
+              "image": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+              "imagePullPolicy": "IfNotPresent",
+              "name": "alloy",
+              "ports": [
+                {
+                  "containerPort": 12345,
+                  "name": "http",
+                  "protocol": "TCP"
+                }
+              ],
+              "readinessProbe": {
+                "failureThreshold": 3,
+                "httpGet": {
+                  "path": "/-/ready",
+                  "port": 12345,
+                  "scheme": "HTTP"
+                },
+                "periodSeconds": 10,
+                "successThreshold": 1,
+                "timeoutSeconds": 5
+              },
+              "resources": {
+                "limits": {
+                  "cpu": "200m",
+                  "ephemeral-storage": "64Mi",
+                  "memory": "256Mi"
+                },
+                "requests": {
+                  "cpu": "50m",
+                  "ephemeral-storage": "32Mi",
+                  "memory": "64Mi"
+                }
+              },
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                },
+                "readOnlyRootFilesystem": true,
+                "runAsGroup": 0,
+                "runAsNonRoot": true,
+                "runAsUser": 10001,
+                "seccompProfile": {
+                  "type": "RuntimeDefault"
+                }
+              },
+              "startupProbe": {
+                "failureThreshold": 24,
+                "httpGet": {
+                  "path": "/-/ready",
+                  "port": 12345,
+                  "scheme": "HTTP"
+                },
+                "periodSeconds": 5,
+                "successThreshold": 1,
+                "timeoutSeconds": 5
+              },
+              "terminationMessagePath": "/dev/termination-log",
+              "terminationMessagePolicy": "File",
+              "volumeMounts": [
+                {
+                  "mountPath": "/platform/launch-guard",
+                  "name": "guard",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/run/astra/permits",
+                  "name": "alloy-permits",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/var/lib/alloy",
+                  "name": "data"
+                },
+                {
+                  "mountPath": "/etc/alloy",
+                  "name": "config",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/tmp",
+                  "name": "tmp"
+                },
+                {
+                  "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                  "name": "api-token",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "dnsPolicy": "ClusterFirst",
+          "enableServiceLinks": false,
+          "imagePullSecrets": [
+            {
+              "name": "release-pull"
+            }
+          ],
+          "restartPolicy": "Always",
+          "schedulerName": "default-scheduler",
+          "securityContext": {},
+          "serviceAccount": "alloy",
+          "serviceAccountName": "alloy",
+          "terminationGracePeriodSeconds": 10,
+          "tolerations": [
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/not-ready",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            },
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/unreachable",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            }
+          ],
+          "volumes": [
+            {
+              "hostPath": {
+                "path": "/usr/local/libexec/astra/launch-guard",
+                "type": "File"
+              },
+              "name": "guard"
+            },
+            {
+              "hostPath": {
+                "path": "/run/astracode/permits/alloy",
+                "type": "Directory"
+              },
+              "name": "alloy-permits"
+            },
+            {
+              "name": "data",
+              "persistentVolumeClaim": {
+                "claimName": "telemetry-alloy"
+              }
+            },
+            {
+              "configMap": {
+                "defaultMode": 420,
+                "name": "alloy-config-f71353497f"
+              },
+              "name": "config"
+            },
+            {
+              "emptyDir": {
+                "sizeLimit": "32Mi"
+              },
+              "name": "tmp"
+            },
+            {
+              "name": "api-token",
+              "projected": {
+                "defaultMode": 292,
+                "sources": [
+                  {
+                    "serviceAccountToken": {
+                      "expirationSeconds": 3600,
+                      "path": "token"
+                    }
+                  },
+                  {
+                    "configMap": {
+                      "items": [
+                        {
+                          "key": "ca.crt",
+                          "path": "ca.crt"
+                        }
+                      ],
+                      "name": "kube-root-ca.crt"
+                    }
+                  },
+                  {
+                    "downwardAPI": {
+                      "items": [
+                        {
+                          "fieldRef": {
+                            "apiVersion": "v1",
+                            "fieldPath": "metadata.namespace"
+                          },
+                          "path": "namespace"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "availableReplicas": 1,
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-06T05:50:30Z",
+          "lastUpdateTime": "2026-12-06T05:50:30Z",
+          "message": "Deployment has minimum availability.",
+          "reason": "MinimumReplicasAvailable",
+          "status": "True",
+          "type": "Available"
+        },
+        {
+          "lastTransitionTime": "2026-12-06T05:49:10Z",
+          "lastUpdateTime": "2026-12-06T05:50:30Z",
+          "message": "ReplicaSet \"alloy-5b9784c9c\" has successfully progressed.",
+          "reason": "NewReplicaSetAvailable",
+          "status": "True",
+          "type": "Progressing"
+        }
+      ],
+      "observedGeneration": 2,
+      "readyReplicas": 1,
+      "replicas": 1,
+      "terminatingReplicas": 0,
+      "updatedReplicas": 1
+    }
+  },
+  "pods": [
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-06T05:50:24Z",
+        "generateName": "alloy-5b9784c9c-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/name": "alloy",
+          "astracode.io/template": "alloy",
+          "pod-template-hash": "5b9784c9c"
+        },
+        "name": "alloy-5b9784c9c-v846l",
+        "namespace": "astracode-app",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "alloy-5b9784c9c",
+            "uid": "b49b276f-1a49-4ca4-abd9-4601293478e3"
+          }
+        ],
+        "resourceVersion": "1128",
+        "uid": "b2c89773-b87b-487d-bbe3-fb902b2a4abb"
+      },
+      "spec": {
+        "affinity": {
+          "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "astracode.io/node-role",
+                      "operator": "In",
+                      "values": [
+                        "app"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "args": [
+              "alloy",
+              "--",
+              "/bin/alloy",
+              "run",
+              "--server.http.listen-addr=0.0.0.0:12345",
+              "--storage.path=/var/lib/alloy",
+              "/etc/alloy/config.alloy"
+            ],
+            "command": [
+              "/platform/launch-guard"
+            ],
+            "env": [
+              {
+                "name": "ASTRA_POD_UID",
+                "valueFrom": {
+                  "fieldRef": {
+                    "apiVersion": "v1",
+                    "fieldPath": "metadata.uid"
+                  }
+                }
+              }
+            ],
+            "image": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "alloy",
+            "ports": [
+              {
+                "containerPort": 12345,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/-/ready",
+                "port": 12345,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "resources": {
+              "limits": {
+                "cpu": "200m",
+                "ephemeral-storage": "64Mi",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "ephemeral-storage": "32Mi",
+                "memory": "64Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true,
+              "runAsGroup": 0,
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 24,
+              "httpGet": {
+                "path": "/-/ready",
+                "port": 12345,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "volumeMounts": [
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "alloy-permits",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/var/lib/alloy",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/alloy",
+                "name": "config",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "api-token",
+                "readOnly": true
+              }
+            ]
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "imagePullSecrets": [
+          {
+            "name": "release-pull"
+          }
+        ],
+        "nodeName": "app",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "alloy",
+        "serviceAccountName": "alloy",
+        "terminationGracePeriodSeconds": 10,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "volumes": [
+          {
+            "hostPath": {
+              "path": "/usr/local/libexec/astra/launch-guard",
+              "type": "File"
+            },
+            "name": "guard"
+          },
+          {
+            "hostPath": {
+              "path": "/run/astracode/permits/alloy",
+              "type": "Directory"
+            },
+            "name": "alloy-permits"
+          },
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "telemetry-alloy"
+            }
+          },
+          {
+            "configMap": {
+              "defaultMode": 420,
+              "name": "alloy-config-f71353497f"
+            },
+            "name": "config"
+          },
+          {
+            "emptyDir": {
+              "sizeLimit": "32Mi"
+            },
+            "name": "tmp"
+          },
+          {
+            "name": "api-token",
+            "projected": {
+              "defaultMode": 292,
+              "sources": [
+                {
+                  "serviceAccountToken": {
+                    "expirationSeconds": 3600,
+                    "path": "token"
+                  }
+                },
+                {
+                  "configMap": {
+                    "items": [
+                      {
+                        "key": "ca.crt",
+                        "path": "ca.crt"
+                      }
+                    ],
+                    "name": "kube-root-ca.crt"
+                  }
+                },
+                {
+                  "downwardAPI": {
+                    "items": [
+                      {
+                        "fieldRef": {
+                          "apiVersion": "v1",
+                          "fieldPath": "metadata.namespace"
+                        },
+                        "path": "namespace"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:50:26Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:50:24Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:50:30Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:50:30Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T05:50:24Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "ephemeral-storage": "32Mi",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://052a4d5f158bea2fa955ef8f1f92b35e5346cc385d025d316c1ef569ba2b4046",
+            "image": "sha256:cfc0490b734a80d8622fd0305d7835470e2b404c886c5ffe1698ef454de3739c",
+            "imageID": "docker.io/grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+            "lastState": {},
+            "name": "alloy",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "200m",
+                "ephemeral-storage": "64Mi",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "ephemeral-storage": "32Mi",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T05:50:25Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 10001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/platform/launch-guard",
+                "name": "guard",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/run/astra/permits",
+                "name": "alloy-permits",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/lib/alloy",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/alloy",
+                "name": "config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "api-token",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "hostIP": "172.26.0.2",
+        "hostIPs": [
+          {
+            "ip": "172.26.0.2"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.42.0.11",
+        "podIPs": [
+          {
+            "ip": "10.42.0.11"
+          }
+        ],
+        "qosClass": "Burstable",
+        "startTime": "2026-12-06T05:50:24Z"
+      }
+    }
+  ],
+  "replicasets": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "ReplicaSet",
+      "metadata": {
+        "annotations": {
+          "deployment.kubernetes.io/desired-replicas": "1",
+          "deployment.kubernetes.io/max-replicas": "1",
+          "deployment.kubernetes.io/revision": "1"
+        },
+        "creationTimestamp": "2026-12-06T05:49:10Z",
+        "generation": 2,
+        "labels": {
+          "app.kubernetes.io/name": "alloy",
+          "astracode.io/template": "alloy",
+          "pod-template-hash": "597cf6d877"
+        },
+        "name": "alloy-597cf6d877",
+        "namespace": "astracode-app",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Deployment",
+            "name": "alloy",
+            "uid": "807aefba-dfd4-45cb-b3d7-72085ea456eb"
+          }
+        ],
+        "resourceVersion": "1063",
+        "uid": "303f4382-07ce-4c7e-a5ff-282ee9a16003"
+      },
+      "spec": {
+        "replicas": 0,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "alloy",
+            "pod-template-hash": "597cf6d877"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "alloy",
+              "astracode.io/template": "alloy",
+              "pod-template-hash": "597cf6d877"
+            }
+          },
+          "spec": {
+            "affinity": {
+              "nodeAffinity": {
+                "requiredDuringSchedulingIgnoredDuringExecution": {
+                  "nodeSelectorTerms": [
+                    {
+                      "matchExpressions": [
+                        {
+                          "key": "astracode.io/node-role",
+                          "operator": "In",
+                          "values": [
+                            "app"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "args": [
+                  "alloy",
+                  "--",
+                  "/bin/alloy",
+                  "run",
+                  "--server.http.listen-addr=0.0.0.0:12345",
+                  "--storage.path=/var/lib/alloy",
+                  "/etc/alloy/config.alloy"
+                ],
+                "command": [
+                  "/platform/launch-guard"
+                ],
+                "env": [
+                  {
+                    "name": "ASTRA_POD_UID",
+                    "valueFrom": {
+                      "fieldRef": {
+                        "apiVersion": "v1",
+                        "fieldPath": "metadata.uid"
+                      }
+                    }
+                  }
+                ],
+                "image": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "alloy",
+                "ports": [
+                  {
+                    "containerPort": 12345,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/-/ready",
+                    "port": 12345,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "200m",
+                    "ephemeral-storage": "64Mi",
+                    "memory": "256Mi"
+                  },
+                  "requests": {
+                    "cpu": "50m",
+                    "ephemeral-storage": "32Mi",
+                    "memory": "64Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true,
+                  "runAsGroup": 0,
+                  "runAsNonRoot": true,
+                  "runAsUser": 10001,
+                  "seccompProfile": {
+                    "type": "RuntimeDefault"
+                  }
+                },
+                "startupProbe": {
+                  "failureThreshold": 24,
+                  "httpGet": {
+                    "path": "/-/ready",
+                    "port": 12345,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/platform/launch-guard",
+                    "name": "guard",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/run/astra/permits",
+                    "name": "alloy-permits",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/var/lib/alloy",
+                    "name": "data"
+                  },
+                  {
+                    "mountPath": "/etc/alloy",
+                    "name": "config",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  },
+                  {
+                    "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                    "name": "api-token",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "enableServiceLinks": false,
+            "imagePullSecrets": [
+              {
+                "name": "release-pull"
+              }
+            ],
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {},
+            "serviceAccount": "alloy",
+            "serviceAccountName": "alloy",
+            "terminationGracePeriodSeconds": 10,
+            "tolerations": [
+              {
+                "effect": "NoExecute",
+                "key": "node.kubernetes.io/not-ready",
+                "operator": "Exists",
+                "tolerationSeconds": 300
+              },
+              {
+                "effect": "NoExecute",
+                "key": "node.kubernetes.io/unreachable",
+                "operator": "Exists",
+                "tolerationSeconds": 300
+              }
+            ],
+            "volumes": [
+              {
+                "hostPath": {
+                  "path": "/usr/local/libexec/astra/launch-guard",
+                  "type": "File"
+                },
+                "name": "guard"
+              },
+              {
+                "hostPath": {
+                  "path": "/run/astracode/permits/alloy",
+                  "type": "Directory"
+                },
+                "name": "alloy-permits"
+              },
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "telemetry-alloy"
+                }
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "alloy-config-d7ff2tfg94"
+                },
+                "name": "config"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "32Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "name": "api-token",
+                "projected": {
+                  "defaultMode": 292,
+                  "sources": [
+                    {
+                      "serviceAccountToken": {
+                        "expirationSeconds": 3600,
+                        "path": "token"
+                      }
+                    },
+                    {
+                      "configMap": {
+                        "items": [
+                          {
+                            "key": "ca.crt",
+                            "path": "ca.crt"
+                          }
+                        ],
+                        "name": "kube-root-ca.crt"
+                      }
+                    },
+                    {
+                      "downwardAPI": {
+                        "items": [
+                          {
+                            "fieldRef": {
+                              "apiVersion": "v1",
+                              "fieldPath": "metadata.namespace"
+                            },
+                            "path": "namespace"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "observedGeneration": 2,
+        "replicas": 0,
+        "terminatingReplicas": 0
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "ReplicaSet",
+      "metadata": {
+        "annotations": {
+          "deployment.kubernetes.io/desired-replicas": "1",
+          "deployment.kubernetes.io/max-replicas": "1",
+          "deployment.kubernetes.io/revision": "2"
+        },
+        "creationTimestamp": "2026-12-06T05:50:24Z",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/name": "alloy",
+          "astracode.io/template": "alloy",
+          "pod-template-hash": "5b9784c9c"
+        },
+        "name": "alloy-5b9784c9c",
+        "namespace": "astracode-app",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Deployment",
+            "name": "alloy",
+            "uid": "807aefba-dfd4-45cb-b3d7-72085ea456eb"
+          }
+        ],
+        "resourceVersion": "1130",
+        "uid": "b49b276f-1a49-4ca4-abd9-4601293478e3"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "alloy",
+            "pod-template-hash": "5b9784c9c"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "alloy",
+              "astracode.io/template": "alloy",
+              "pod-template-hash": "5b9784c9c"
+            }
+          },
+          "spec": {
+            "affinity": {
+              "nodeAffinity": {
+                "requiredDuringSchedulingIgnoredDuringExecution": {
+                  "nodeSelectorTerms": [
+                    {
+                      "matchExpressions": [
+                        {
+                          "key": "astracode.io/node-role",
+                          "operator": "In",
+                          "values": [
+                            "app"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "args": [
+                  "alloy",
+                  "--",
+                  "/bin/alloy",
+                  "run",
+                  "--server.http.listen-addr=0.0.0.0:12345",
+                  "--storage.path=/var/lib/alloy",
+                  "/etc/alloy/config.alloy"
+                ],
+                "command": [
+                  "/platform/launch-guard"
+                ],
+                "env": [
+                  {
+                    "name": "ASTRA_POD_UID",
+                    "valueFrom": {
+                      "fieldRef": {
+                        "apiVersion": "v1",
+                        "fieldPath": "metadata.uid"
+                      }
+                    }
+                  }
+                ],
+                "image": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "alloy",
+                "ports": [
+                  {
+                    "containerPort": 12345,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/-/ready",
+                    "port": 12345,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "200m",
+                    "ephemeral-storage": "64Mi",
+                    "memory": "256Mi"
+                  },
+                  "requests": {
+                    "cpu": "50m",
+                    "ephemeral-storage": "32Mi",
+                    "memory": "64Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true,
+                  "runAsGroup": 0,
+                  "runAsNonRoot": true,
+                  "runAsUser": 10001,
+                  "seccompProfile": {
+                    "type": "RuntimeDefault"
+                  }
+                },
+                "startupProbe": {
+                  "failureThreshold": 24,
+                  "httpGet": {
+                    "path": "/-/ready",
+                    "port": 12345,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/platform/launch-guard",
+                    "name": "guard",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/run/astra/permits",
+                    "name": "alloy-permits",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/var/lib/alloy",
+                    "name": "data"
+                  },
+                  {
+                    "mountPath": "/etc/alloy",
+                    "name": "config",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  },
+                  {
+                    "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                    "name": "api-token",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "enableServiceLinks": false,
+            "imagePullSecrets": [
+              {
+                "name": "release-pull"
+              }
+            ],
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {},
+            "serviceAccount": "alloy",
+            "serviceAccountName": "alloy",
+            "terminationGracePeriodSeconds": 10,
+            "tolerations": [
+              {
+                "effect": "NoExecute",
+                "key": "node.kubernetes.io/not-ready",
+                "operator": "Exists",
+                "tolerationSeconds": 300
+              },
+              {
+                "effect": "NoExecute",
+                "key": "node.kubernetes.io/unreachable",
+                "operator": "Exists",
+                "tolerationSeconds": 300
+              }
+            ],
+            "volumes": [
+              {
+                "hostPath": {
+                  "path": "/usr/local/libexec/astra/launch-guard",
+                  "type": "File"
+                },
+                "name": "guard"
+              },
+              {
+                "hostPath": {
+                  "path": "/run/astracode/permits/alloy",
+                  "type": "Directory"
+                },
+                "name": "alloy-permits"
+              },
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "telemetry-alloy"
+                }
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "alloy-config-f71353497f"
+                },
+                "name": "config"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "32Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "name": "api-token",
+                "projected": {
+                  "defaultMode": 292,
+                  "sources": [
+                    {
+                      "serviceAccountToken": {
+                        "expirationSeconds": 3600,
+                        "path": "token"
+                      }
+                    },
+                    {
+                      "configMap": {
+                        "items": [
+                          {
+                            "key": "ca.crt",
+                            "path": "ca.crt"
+                          }
+                        ],
+                        "name": "kube-root-ca.crt"
+                      }
+                    },
+                    {
+                      "downwardAPI": {
+                        "items": [
+                          {
+                            "fieldRef": {
+                              "apiVersion": "v1",
+                              "fieldPath": "metadata.namespace"
+                            },
+                            "path": "namespace"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "fullyLabeledReplicas": 1,
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0
+      }
+    }
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "host": {
+    "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+    "time_namespace": "time:[4026531834]",
+    "time_namespace_for_children": "time:[4026531834]",
+    "source": "CLOCK_MONOTONIC",
+    "offset_source": "/proc/self/timens_offsets",
+    "monotonic_offset": {
+      "seconds": 0,
+      "nanoseconds": 0
+    }
+  },
+  "app": {
+    "boot_id": "0fffb864-0f03-4056-a8f9-34741f176e5b",
+    "time_namespace": "time:[4026533176]",
+    "time_namespace_for_children": "time:[4026533176]",
+    "source": "CLOCK_MONOTONIC",
+    "offset_source": "/proc/self/timens_offsets",
+    "monotonic_offset": {
+      "seconds": 0,
+      "nanoseconds": 0
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-3cdbc65f",
+    "nodes": {
+      "app": "m014-native-3cdbc65f-app",
+      "judge": "m014-native-3cdbc65f-judge"
+    },
+    "work": "/var/tmp/m014-native-6modaje9",
+    "ids": {
+      "app": "38cad5972ffa2738945db0058f0b28728f1fc136afd5d332386af884eb605eb9",
+      "judge": "10c3a39332b7d0f948d977494d264d9ae54bd7bef34980e4d0035859a7a6c8ad"
+    },
+    "host_pids": {
+      "app": 334429,
+      "judge": 335362
+    }
+  },
+  "checks": [
+    {
+      "table": "m014_admitted",
+      "before": "FAIL",
+      "before_error": "Local fixture command failed: /dev/stdin:1:160-160: Error: syntax error, unexpected '}', expecting newline or semicolon\ntable inet m014_admitted { chain forward { type filter hook forward priority -51; policy accept; ip saddr 10.42.0.10 ip daddr 10.42.0.8 tcp dport 9428 drop; } }\n                                                                                                                                                               ^\n",
+      "after": "PASS",
+      "rule": "table inet m014_admitted {\n chain forward {\n  type filter hook forward priority -51; policy accept;\n  ip saddr 10.42.0.10 ip daddr 10.42.0.8 tcp dport 9428 drop;\n }\n}\n"
+    },
+    {
+      "table": "m014_backpressure",
+      "before": "FAIL",
+      "before_error": "Local fixture command failed: /dev/stdin:1:164-164: Error: syntax error, unexpected '}', expecting newline or semicolon\ntable inet m014_backpressure { chain forward { type filter hook forward priority -50; policy accept; ip saddr 10.42.0.10 ip daddr 10.42.0.8 tcp dport 9428 drop; } }\n                                                                                                                                                                   ^\n",
+      "after": "PASS",
+      "rule": "table inet m014_backpressure {\n chain forward {\n  type filter hook forward priority -50; policy accept;\n  ip saddr 10.42.0.10 ip daddr 10.42.0.8 tcp dport 9428 drop;\n }\n}\n"
+    }
+  ],
+  "production_host_table_unchanged": true,
+  "scope": "actual nft --check inside same owned private node; no rule application"
+}

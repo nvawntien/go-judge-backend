@@ -1,0 +1,31 @@
+{
+  "index": 141,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "inspect",
+    "m014-focus-4433d31fba95"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "inspect",
+    "m014-focus-4433d31fba95"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:50:09.885848+00:00",
+  "started_monotonic": 40374.4692154,
+  "phase": null,
+  "enclosing_deadline_monotonic": 40937.86937843,
+  "exit_status": 0,
+  "stdout": "[\n    {\n        \"Name\": \"m014-focus-4433d31fba95\",\n        \"Id\": \"d1c0c7cb0c56fc56c57ed7f11c6fcc993ef50327417d11b7b10a0ca58d18beef\",\n        \"Created\": \"2026-12-06T21:50:06.450678961+07:00\",\n        \"Scope\": \"local\",\n        \"Driver\": \"bridge\",\n        \"EnableIPv4\": true,\n        \"EnableIPv6\": false,\n        \"IPAM\": {\n            \"Driver\": \"default\",\n            \"Options\": {},\n            \"Config\": [\n                {\n                    \"Subnet\": \"172.26.0.0/16\",\n                    \"Gateway\": \"172.26.0.1\"\n                }\n            ]\n        },\n        \"Internal\": true,\n        \"Attachable\": false,\n        \"Ingress\": false,\n        \"ConfigFrom\": {\n            \"Network\": \"\"\n        },\n        \"ConfigOnly\": false,\n        \"Options\": {},\n        \"Labels\": {\n            \"astracode.fixture.owner\": \"4433d31fba95\"\n        },\n        \"Containers\": {},\n        \"Status\": {\n            \"IPAM\": {\n                \"Subnets\": {\n                    \"172.26.0.0/16\": {\n                        \"IPsInUse\": 3,\n                        \"DynamicIPsAvailable\": 65533\n                    }\n                }\n            }\n        }\n    }\n]\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:50:09.902983+00:00",
+  "finished_monotonic": 40374.48637136,
+  "timely": true,
+  "original_record_sha256": "99a62b7acc41714a148e6de7e9a770930c3e7db42339880b5aa5c0fc4a66b69f"
+}

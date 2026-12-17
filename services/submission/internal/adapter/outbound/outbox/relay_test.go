@@ -141,7 +141,7 @@ func TestProcessPendingMessages_PublishAndMarkFailedErrorsAreLogged(t *testing.T
 		}
 		requireStructuredFields(t, entries[0], map[string]any{
 			"outbox_message_id": message.ID,
-			"aggregate_id":      message.AggregateID,
+			"submission_id":     message.AggregateID,
 			"topic":             message.Topic,
 			"retry_count":       message.RetryCount,
 		})
@@ -188,13 +188,13 @@ func TestProcessPendingMessages_RetryLimitTransitionLoggedOnce(t *testing.T) {
 	}
 	requireStructuredFields(t, entries[0], map[string]any{
 		"outbox_message_id": beforeLimit.ID,
-		"aggregate_id":      beforeLimit.AggregateID,
+		"submission_id":     beforeLimit.AggregateID,
 		"topic":             beforeLimit.Topic,
 		"retry_count":       maxPublishRetries,
 	})
 }
 
-func TestProcessPendingMessages_SuccessMarksPublishedAndLogsDebug(t *testing.T) {
+func TestProcessPendingMessages_SuccessMarksPublishedAndLogsCommittedEvent(t *testing.T) {
 	message := testOutboxMessage(1)
 	markPublishedCalls := 0
 	repo := &relayOutboxRepository{
@@ -227,12 +227,12 @@ func TestProcessPendingMessages_SuccessMarksPublishedAndLogsDebug(t *testing.T) 
 	if len(entries) != 1 {
 		t.Fatalf("published log count = %d, want 1", len(entries))
 	}
-	if entries[0].Level != zap.DebugLevel {
-		t.Fatalf("published log level = %s, want debug", entries[0].Level)
+	if entries[0].Level != zap.InfoLevel {
+		t.Fatalf("published log level = %s, want info", entries[0].Level)
 	}
 	requireStructuredFields(t, entries[0], map[string]any{
 		"outbox_message_id": message.ID,
-		"aggregate_id":      message.AggregateID,
+		"submission_id":     message.AggregateID,
 		"topic":             message.Topic,
 		"retry_count":       message.RetryCount,
 		"partition":         3,

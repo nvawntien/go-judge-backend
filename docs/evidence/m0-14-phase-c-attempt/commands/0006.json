@@ -1,0 +1,32 @@
+{
+  "index": 6,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "ls",
+    "--format",
+    "{{.Name}}"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "ls",
+    "--format",
+    "{{.Name}}"
+  ],
+  "timeout_seconds": 14.595021248002013,
+  "started_utc": "2026-12-06T13:00:17.792360+00:00",
+  "started_monotonic": 33782.375726762,
+  "exit_status": 0,
+  "stdout": "[unrelated resource names omitted; owned collisions: []]\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T13:00:17.822917+00:00",
+  "finished_monotonic": 33782.406306115,
+  "original_record_sha256": "fead56c26a0588a127ea2860efe3900de1e4ecdeec288366012ad7446ea05a9d",
+  "stdout_raw_sha256": "92c940822564ea4e26b68f5baa1a06a6c6672b05c3ca5c41083d0a2cb0867ddc",
+  "unrelated_name_count": 11
+}

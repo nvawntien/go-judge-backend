@@ -1,0 +1,31 @@
+2026-12-06T11:32:37.2356126Z HEAD is now at 50890f9 Merge c5febb6ad103b5bb0f6b2dce8fad0740f20600eb into eff1bd491e5ac03d76248430652f09997cba9dbc
+2026-12-06T11:32:37.5414731Z Ran 8 tests in 0.015s
+2026-12-06T11:32:37.5414988Z OK
+2026-12-06T11:32:37.5759409Z ##[group]Run python3 -B -m unittest test_native_collector test_native_preflight -v
+2026-12-06T11:32:37.5760176Z python3 -B -m unittest test_native_collector test_native_preflight -v
+2026-12-06T11:32:37.6902654Z test_actual_docker_adapter_retains_primary_probe_failure (test_native_collector.CollectorTransport.test_actual_docker_adapter_retains_primary_probe_failure) ... ok
+2026-12-06T11:32:37.8001843Z test_all_direct_source_http_callers_use_only_the_control_contract (test_native_collector.CollectorTransport.test_all_direct_source_http_callers_use_only_the_control_contract) ... ok
+2026-12-06T11:32:37.8253378Z test_old_fail_new_pass_through_actual_collector_and_transport (test_native_collector.CollectorTransport.test_old_fail_new_pass_through_actual_collector_and_transport) ... ok
+2026-12-06T11:32:37.8256498Z test_probe_timeout_preserves_partial_diagnostics_without_invented_exit (test_native_collector.CollectorTransport.test_probe_timeout_preserves_partial_diagnostics_without_invented_exit) ... ok
+2026-12-06T11:32:37.8464304Z test_real_health_and_metrics_failure_block_collector_completion (test_native_collector.CollectorTransport.test_real_health_and_metrics_failure_block_collector_completion) ... ok
+2026-12-06T11:32:37.9863101Z test_scrape_cause_and_recovery_negative_matrix (test_native_collector.CollectorTransport.test_scrape_cause_and_recovery_negative_matrix) ... ok
+2026-12-06T11:32:37.9921601Z test_actual_firewall_producer_emits_common_receipt_shape (test_native_preflight.ExecutablePreflight.test_actual_firewall_producer_emits_common_receipt_shape) ... ok
+2026-12-06T11:32:37.9929293Z test_dynamic_scratch_runtime_failure_is_never_a_pass (test_native_preflight.ExecutablePreflight.test_dynamic_scratch_runtime_failure_is_never_a_pass) ... ok
+2026-12-06T11:32:37.9939667Z test_executable_probe_is_bound_to_actual_archive_and_has_no_network (test_native_preflight.ExecutablePreflight.test_executable_probe_is_bound_to_actual_archive_and_has_no_network) ... ok
+2026-12-06T11:32:37.9946666Z test_actual_runtime_driver_checks_zero_oversized_recovery_and_cleanup (test_native_preflight.WorkloadTransitions.test_actual_runtime_driver_checks_zero_oversized_recovery_and_cleanup) ... ok
+2026-12-06T11:32:37.9952242Z test_cleanup_absence_is_required (test_native_preflight.WorkloadTransitions.test_cleanup_absence_is_required) ... ok
+2026-12-06T11:32:37.9956894Z test_wrong_archived_sample_count_is_not_accepted (test_native_preflight.WorkloadTransitions.test_wrong_archived_sample_count_is_not_accepted) ... ok
+2026-12-06T11:32:37.9959083Z Ran 12 tests in 0.307s
+2026-12-06T11:32:37.9959618Z OK
+2026-12-06T11:32:43.4162435Z Ran 19 tests in 5.258s
+2026-12-06T11:32:43.4162692Z OK
+2026-12-06T11:32:43.6277973Z Ran 22 tests in 0.093s
+2026-12-06T11:32:43.6278889Z OK
+2026-12-06T11:32:43.7545612Z Ran 3 tests in 0.002s
+2026-12-06T11:32:43.7546302Z OK
+2026-12-06T11:32:43.8783627Z Ran 28 tests in 0.013s
+2026-12-06T11:32:43.8784035Z OK
+2026-12-06T11:32:43.9970893Z Ran 11 tests in 0.020s
+2026-12-06T11:32:43.9971324Z OK
+2026-12-06T11:32:45.3738647Z Ran 88 tests in 1.186s
+2026-12-06T11:32:45.3738918Z OK (skipped=6)

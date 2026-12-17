@@ -18,6 +18,7 @@ type User struct {
 	Rating          int
 	IsActive        bool
 	IsSuspended     bool
+	PremiumUntil    *time.Time
 	AvatarURL       *string
 	AvatarObjectKey *string
 	Bio             *string
@@ -29,6 +30,14 @@ type User struct {
 	LinkedinURL     *string
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
+}
+
+// PremiumExpiry returns the authoritative account expiry, or zero for free users.
+func (u *User) PremiumExpiry() time.Time {
+	if u.PremiumUntil == nil {
+		return time.Time{}
+	}
+	return *u.PremiumUntil
 }
 
 func NewUser(fullName string, username string, email valueobject.Email, password valueobject.Password) *User {

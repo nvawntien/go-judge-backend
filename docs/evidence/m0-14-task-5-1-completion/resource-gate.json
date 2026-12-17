@@ -1,0 +1,15 @@
+{
+  "status": "NOT STARTED",
+  "samples_file_exists": false,
+  "required_seconds": 1800,
+  "recorded_scope": "startup and diagnostic snapshots only; not capacity acceptance",
+  "required_rotation": {
+    "max_size": "5Mi",
+    "max_files": 2
+  },
+  "observed_rotation": {
+    "max_size": "10Mi",
+    "max_files": 5
+  },
+  "note": "Future diagnostic command now supplies the approved rotation at node creation. This used attempt was not rerun; no extra cluster was created."
+}

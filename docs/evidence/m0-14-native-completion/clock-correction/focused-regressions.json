@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "test_native_retirement",
+    "-v"
+  ],
+  "started_utc": "2026-12-07T14:34:07.135312+00:00",
+  "finished_utc": "2026-12-07T14:34:07.254851+00:00",
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "test_child_namespace_mismatch_and_namespace_change_during_read_refused (test_native_retirement.ClockProof.test_child_namespace_mismatch_and_namespace_change_during_read_refused) ... ok\ntest_descriptor_requires_complete_typed_clock_proof (test_native_retirement.ClockProof.test_descriptor_requires_complete_typed_clock_proof) ... ok\ntest_kernel_proof_parses_signed_offsets_with_current_namespace_binding (test_native_retirement.ClockProof.test_kernel_proof_parses_signed_offsets_with_current_namespace_binding) ... ok\ntest_missing_duplicate_malformed_or_out_of_range_kernel_offsets_refused (test_native_retirement.ClockProof.test_missing_duplicate_malformed_or_out_of_range_kernel_offsets_refused) ... ok\ntest_backend_loss_is_only_diagnostic_and_requires_independent_retirement (test_native_retirement.PhysicalShutdown.test_backend_loss_is_only_diagnostic_and_requires_independent_retirement) ... ok\ntest_404_requires_independent_route_state_and_never_denial (test_native_retirement.Retirement.test_404_requires_independent_route_state_and_never_denial) ... ok\ntest_active_positive_revoked_and_expired_route_available (test_native_retirement.Retirement.test_active_positive_revoked_and_expired_route_available) ... ok\ntest_errors_never_satisfy_authorization_and_no_late_success (test_native_retirement.Retirement.test_errors_never_satisfy_authorization_and_no_late_success) ... ok\ntest_old_accepts_cached_positive_without_current_grant_new_refuses (test_native_retirement.Retirement.test_old_accepts_cached_positive_without_current_grant_new_refuses) ... ok\ntest_old_integrated_exact403_assertion_fails_same_backend_shutdown_trace (test_native_retirement.Retirement.test_old_integrated_exact403_assertion_fails_same_backend_shutdown_trace) ... ok\ntest_real_observer_clock_rechecked_but_injected_clock_stays_injected (test_native_retirement.Retirement.test_real_observer_clock_rechecked_but_injected_clock_stays_injected) ... ok\ntest_recorded_namespace_mismatch_old_equality_fails_proven_offsets_pass (test_native_retirement.Retirement.test_recorded_namespace_mismatch_old_equality_fails_proven_offsets_pass) ... ok\ntest_timeout_keeps_original_transport_provenance (test_native_retirement.Retirement.test_timeout_keeps_original_transport_provenance) ... ok\ntest_unproven_transition_and_each_audit_clock_fail_closed (test_native_retirement.Retirement.test_unproven_transition_and_each_audit_clock_fail_closed) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.015s\n\nOK\n",
+  "source_hashes": {
+    "tools/observability/native_retirement.py": "81b7bc23007d9d7ab7c53ebe327d4f90aa2753e0969ecf223fa98955c671fa3b",
+    "tools/observability/test_native_retirement.py": "efd8f1a04b8f7228f6bfaffaded3422c075d7df7185e63231fb310ab13f99094"
+  },
+  "scope": "Focused deterministic offline regressions only; no container/native/runtime execution"
+}

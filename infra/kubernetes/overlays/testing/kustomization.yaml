@@ -1,0 +1,48 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base
+labels:
+- pairs:
+    astracode.io/environment: s3
+  includeSelectors: false
+patches:
+- target:
+    group: networking.k8s.io
+    version: v1
+    kind: NetworkPolicy
+    name: auth-service
+    namespace: astracode-app
+  patch: "- op: add\n  path: /spec/egress/-\n  value:\n    to:\n      - ipBlock:\n          cidr: 0.0.0.0/0\n  \
+    \        except:\n            - 10.0.0.0/8\n            - 172.16.0.0/12\n            - 192.168.0.0/16\n    \
+    \        - 169.254.0.0/16\n            - 127.0.0.0/8\n    ports:\n      - protocol: TCP\n        port: 587"
+- target:
+    group: traefik.io
+    version: v1alpha1
+    kind: IngressRoute
+    name: tester
+  patch: "- op: replace\n  path: /spec/routes/0/match\n  value: Host(`testing.invalid`)"
+- target:
+    group: traefik.io
+    version: v1alpha1
+    kind: IngressRoute
+    name: smoke
+  patch: "- op: replace\n  path: /spec/routes/0/match\n  value: Host(`smoke.testing.invalid`)"
+- target:
+    group: traefik.io
+    version: v1alpha1
+    kind: IngressRoute
+    name: observability-operator
+  patch: "- op: replace\n  path: /spec/routes/0/match\n  value: Host(`grafana.testing.invalid`) && !PathPrefix(`/api/live`) && !HeaderRegexp(`Upgrade`, `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`)\n"
+- target:
+    kind: Deployment
+    name: grafana
+    namespace: astracode-app
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/env/1/value\n  value: grafana.testing.invalid\n\
+    - op: replace\n  path: /spec/template/spec/containers/0/env/2/value\n  value: https://grafana.testing.invalid/\n"
+- target:
+    kind: PodTemplate
+    name: approved-grafana
+    namespace: astracode-app
+  patch: "- op: replace\n  path: /template/spec/containers/0/env/1/value\n  value: grafana.testing.invalid\n- op:\
+    \ replace\n  path: /template/spec/containers/0/env/2/value\n  value: https://grafana.testing.invalid/\n"

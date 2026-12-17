@@ -1,0 +1,8 @@
+{
+  "scope": "actual pinned standalone container probe, not Kubernetes acceptance",
+  "image": "docker.io/library/busybox@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec",
+  "exit_code": 0,
+  "oom": false,
+  "stop_seconds": 0.09299240999825997,
+  "command": "trap \"exit 0\" TERM INT; echo \"$PHASE\" > /tmp/ready; while :; do sleep 1 & wait \"$!\"; done"
+}

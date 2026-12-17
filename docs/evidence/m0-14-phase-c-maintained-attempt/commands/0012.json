@@ -1,0 +1,39 @@
+{
+  "index": 12,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "build",
+    "--network",
+    "none",
+    "--pull=false",
+    "--tag",
+    "offline.invalid/astracode/observability-load:fixture",
+    "/var/tmp/m014-phase-c-856d9a31c914"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "build",
+    "--network",
+    "none",
+    "--pull=false",
+    "--tag",
+    "offline.invalid/astracode/observability-load:fixture",
+    "/var/tmp/m014-phase-c-856d9a31c914"
+  ],
+  "timeout_seconds": 119.34242120600538,
+  "started_utc": "2026-12-06T14:49:35.444359+00:00",
+  "started_monotonic": 40340.027726007,
+  "phase": "fresh-static-image-archive",
+  "enclosing_deadline_monotonic": 40459.370153303,
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 101B done\n#1 DONE 0.1s\n\n#2 [internal] load .dockerignore\n#2 transferring context: 68B done\n#2 DONE 0.1s\n\n#3 [internal] load build context\n#3 transferring context: 14.42MB 0.1s done\n#3 DONE 0.1s\n\n#4 [1/1] COPY load-fixture /fixture\n#4 CACHED\n\n#5 exporting to image\n#5 exporting layers done\n#5 exporting manifest sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987 done\n#5 exporting config sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759 done\n#5 exporting attestation manifest sha256:af59d89d010587062aabb18bf0d94fd5173a1c0865367ebaa0328afac9aac97e 0.0s done\n#5 exporting manifest list sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b 0.0s done\n#5 naming to offline.invalid/astracode/observability-load:fixture done\n#5 unpacking to offline.invalid/astracode/observability-load:fixture done\n#5 DONE 0.1s\n",
+  "finished_utc": "2026-12-06T14:49:36.253481+00:00",
+  "finished_monotonic": 40340.836875219,
+  "timely": true,
+  "original_record_sha256": "e8915bdf0ea4a9d6efa2943fbc44384b57de57488bb1c4296cb88c1220d4da3c"
+}

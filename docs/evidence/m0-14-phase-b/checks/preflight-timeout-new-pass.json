@@ -1,0 +1,21 @@
+{
+  "name": "preflight-timeout-new-pass",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "test_native_preflight.WorkloadTransitions.test_archived_probe_timeout_retains_primary_diagnostics",
+    "-v"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+  "started_at_utc": "2026-12-06T12:14:52.626149+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 0,
+  "elapsed_seconds": 0.08536767500118003,
+  "finished_at_utc": "2026-12-06T12:14:52.709359+00:00",
+  "log": "preflight-timeout-new-pass.log",
+  "raw_output_sha256": "b4922efc6b033cdf85d670ccc920342e97de037cdc27c32f65de6dc264a5491e",
+  "output_utf8": "test_archived_probe_timeout_retains_primary_diagnostics (test_native_preflight.WorkloadTransitions.test_archived_probe_timeout_retains_primary_diagnostics) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nOK\n"
+}

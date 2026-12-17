@@ -1,0 +1,29 @@
+{
+  "task": "4.1",
+  "toolchain": "go1.25.8",
+  "baseline": "e8807f690d92c4c218699f028125b9e7a1e68a25",
+  "baseline_hosted": {
+    "CI": "success",
+    "OpenSpec": "success",
+    "checks_success": 19,
+    "intentional_skips": 3
+  },
+  "full_make_test": "PASS",
+  "shared_race": "PASS",
+  "worker_race": "PASS",
+  "submission_race": "PASS",
+  "sse_race": "PASS",
+  "owning_postgres": "PASS no required skip",
+  "native_durable_kafka_postgres": "PASS no required skip",
+  "strict_openspec": "12/12",
+  "contract_models": "9/9",
+  "native_scrape_series": 84,
+  "planning_series": 5860,
+  "approved_ceiling": 6000,
+  "integration_test_process": {
+    "rss_bytes": 86822912,
+    "cpu_seconds": 0.41
+  },
+  "monitoring_stack_resource_acceptance": "Task 5.1 pending",
+  "live_S2": "not performed"
+}

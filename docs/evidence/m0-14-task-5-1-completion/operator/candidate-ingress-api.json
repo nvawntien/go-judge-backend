@@ -1,0 +1,60 @@
+{
+    "apiVersion": "traefik.io/v1alpha1",
+    "kind": "IngressRoute",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"traefik.io/v1alpha1\",\"kind\":\"IngressRoute\",\"metadata\":{\"annotations\":{},\"name\":\"observability-operator\",\"namespace\":\"astracode-app\"},\"spec\":{\"entryPoints\":[\"websecure\"],\"routes\":[{\"kind\":\"Rule\",\"match\":\"Host(`grafana.testing.invalid`) \\u0026\\u0026 !PathPrefix(`/api/live`) \\u0026\\u0026 !HeaderRegexp(`Upgrade`, `.+`) \\u0026\\u0026 !HeaderRegexp(`Connection`, `(?i)upgrade`)\",\"middlewares\":[{\"name\":\"observability-operator-headers\"},{\"name\":\"observability-operator-source\"},{\"name\":\"observability-operator-certificate\"},{\"name\":\"observability-operator-concurrency\"},{\"name\":\"observability-operator-session\"},{\"name\":\"observability-operator-buffer\"}],\"services\":[{\"name\":\"grafana\",\"port\":3000,\"serversTransport\":\"observability-operator-timeouts\"}]}],\"tls\":{\"options\":{\"name\":\"observability-operator-mtls\",\"namespace\":\"astracode-app\"},\"secretName\":\"observability-operator-tls\"}}}\n"
+        },
+        "creationTimestamp": "2026-12-05T12:54:22Z",
+        "generation": 3,
+        "name": "observability-operator",
+        "namespace": "astracode-app",
+        "resourceVersion": "2859",
+        "uid": "098e132c-99fb-42dc-8d28-02d02a7075da"
+    },
+    "spec": {
+        "entryPoints": [
+            "websecure"
+        ],
+        "routes": [
+            {
+                "kind": "Rule",
+                "match": "Host(`grafana.testing.invalid`) \u0026\u0026 !PathPrefix(`/api/live`) \u0026\u0026 !HeaderRegexp(`Upgrade`, `.+`) \u0026\u0026 !HeaderRegexp(`Connection`, `(?i)upgrade`)",
+                "middlewares": [
+                    {
+                        "name": "observability-operator-headers"
+                    },
+                    {
+                        "name": "observability-operator-source"
+                    },
+                    {
+                        "name": "observability-operator-certificate"
+                    },
+                    {
+                        "name": "observability-operator-concurrency"
+                    },
+                    {
+                        "name": "observability-operator-session"
+                    },
+                    {
+                        "name": "observability-operator-buffer"
+                    }
+                ],
+                "services": [
+                    {
+                        "name": "grafana",
+                        "port": 3000,
+                        "serversTransport": "observability-operator-timeouts"
+                    }
+                ]
+            }
+        ],
+        "tls": {
+            "options": {
+                "name": "observability-operator-mtls",
+                "namespace": "astracode-app"
+            },
+            "secretName": "observability-operator-tls"
+        }
+    }
+}

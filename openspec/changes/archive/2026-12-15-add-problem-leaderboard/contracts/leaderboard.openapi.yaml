@@ -1,0 +1,73 @@
+openapi: 3.1.0
+info:
+  title: Problem leaderboard
+  version: 1.0.0
+x-contract-change: NON-BREAKING
+paths:
+  /api/v1/me/problem-leaderboard:
+    get:
+      operationId: readProblemLeaderboard
+      description: Requires full current practice access. Returns the best measured acceptance per solver ordered by runtime, memory and submission ID. The optional comparison uses all other solvers in the language, including those beyond the top twenty.
+      parameters:
+        - {in: query, name: problem_id, required: true, schema: {type: integer, minimum: 1}}
+        - {in: query, name: language, required: true, schema: {type: string, enum: [CPP, GO, PYTHON, JAVA]}}
+        - {in: query, name: submission_id, schema: {type: integer, minimum: 1}, description: Own measured acceptance only}
+      security:
+        - gatewayTLS: []
+          accessCookie: []
+        - gatewayTLS: []
+          bearer: []
+      responses:
+        '200':
+          description: Ranked results and optional comparison
+          headers:
+            Cache-Control:
+              schema: {type: string, const: 'private, no-store'}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, code, data]
+                properties:
+                  status: {type: string}
+                  code: {type: integer}
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        maxItems: 20
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [rank, execution_time_ms, memory_used_kb]
+                          properties:
+                            rank: {type: integer, minimum: 1, maximum: 20}
+                            username: {type: string, description: Omitted if the current public identity cannot be confirmed}
+                            execution_time_ms: {type: integer, minimum: 0}
+                            memory_used_kb: {type: integer, minimum: 0}
+                      comparison:
+                        type: object
+                        additionalProperties: false
+                        required: [peers, runtime_beaten, memory_beaten]
+                        properties:
+                          peers: {type: integer, minimum: 0}
+                          runtime_beaten: {type: integer, minimum: 0}
+                          memory_beaten: {type: integer, minimum: 0}
+        '400':
+          description: Invalid language or identifier
+        '404':
+          description: Unavailable problem or comparison
+        '401':
+          description: Authentication required
+        '403':
+          description: Access denied
+        '503':
+          description: Owner temporarily unavailable
+components:
+  securitySchemes:
+    gatewayTLS: {type: mutualTLS}
+    accessCookie: {type: apiKey, in: cookie, name: access_token}
+    bearer: {type: http, scheme: bearer}

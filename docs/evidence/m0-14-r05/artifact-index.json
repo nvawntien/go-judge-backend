@@ -1,0 +1,65 @@
+{
+  "scope": "R05 offline evidence; index excludes itself; runtime acceptance remains 0/0",
+  "files": {
+    "checks/affected-ci-composition.json": {
+      "bytes": 14547,
+      "sha256": "f922a367f8af51dc382515165eebd974669e826f0bcc5779e43abc5fb580f153"
+    },
+    "checks/affected-ci-wrong-cwd.json": {
+      "bytes": 16592,
+      "sha256": "743acea539315851656951bebc3c8480ad5f4fdd0159970f9625486c418d29fd"
+    },
+    "checks/affected-collector-preflight.json": {
+      "bytes": 9801,
+      "sha256": "4edadde188c1fa3b2fb8c622a5841cbfc6fc9dc0d14828b1558b64a90bd4f362"
+    },
+    "checks/archive-regressions.json": {
+      "bytes": 9830,
+      "sha256": "4b6d8bcf422fe2e35bf2725b8545d4362725a391572ab0015a5b6e31a4b5d678"
+    },
+    "checks/baseline.json": {
+      "bytes": 12896,
+      "sha256": "c5b516fc7ee08607e001c11ec2907a19b08fda63d607d0dc2b65a0dde495755b"
+    },
+    "checks/corrected-reader.json": {
+      "bytes": 10829,
+      "sha256": "a43cb35bae5be812fa5581e5e38bc96908bde10eadbf09f7aad90147ed8b00bf"
+    },
+    "checks/diff.json": {
+      "bytes": 8085,
+      "sha256": "b85ab11308f4d5217d1e3d6ad08c00f899bffc04f14b4a067541e588c0eb9850"
+    },
+    "checks/historical-reader.json": {
+      "bytes": 9343,
+      "sha256": "830f7b50e6c6970a2335beb95a367666b16e6e32cd6fafd0a7d46eaeafb07420"
+    },
+    "checks/observability-before-fixture-update.json": {
+      "bytes": 26166,
+      "sha256": "87cb499a0ba0a79e249f8ab21fe2f47819be3744087b13b126d60a930248dbf6"
+    },
+    "checks/observability-complete.json": {
+      "bytes": 24488,
+      "sha256": "09f2e12753e4ac4ef456d1269b3c2d71c34cc08c72527deb744655d94b519fa9"
+    },
+    "checks/openspec.json": {
+      "bytes": 11144,
+      "sha256": "b28a02043690f7588047fd7819c49daf80d3f41ed09781551fd2924e2baf7b62"
+    },
+    "checks/owner-regressions.json": {
+      "bytes": 10577,
+      "sha256": "31f4cf6147e33750a63eb8f6e6839ceef8e7e849cc393cbf62371b32efffe1a5"
+    },
+    "owner-composition.json": {
+      "bytes": 131625,
+      "sha256": "2da116a5b9cd43842c4b7f4cd6109092c7156f029dae1555827a3676957a4e93"
+    },
+    "retained-archive-receipt.json": {
+      "bytes": 2204,
+      "sha256": "2b7df63fff6e99e1b1865e43dde05a66a67c61a263178ff087618f108d8998e2"
+    },
+    "validation.json": {
+      "bytes": 9260,
+      "sha256": "f8fd9acd3e8567af16d0f2100e3db4c554ce0f9169195beb88a7f328e17896eb"
+    }
+  }
+}

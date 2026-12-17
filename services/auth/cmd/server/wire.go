@@ -26,7 +26,7 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 		container.UseCaseProviderSet,
 		container.InboundProviderSet,
 
-		container.NewApp,
+		container.NewAppWithFollow,
 	)
 	return &container.App{}, nil
 }

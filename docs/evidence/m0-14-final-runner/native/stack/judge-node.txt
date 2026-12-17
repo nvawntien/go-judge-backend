@@ -1,0 +1,200 @@
+time="2026-12-06T05:48:30Z" level=warning msg="Failed to load kernel module nfnetlink-subsys-11 with modprobe"
+time="2026-12-06T05:48:30Z" level=warning msg="Failed to load kernel module nft-chain-2-nat with modprobe"
+time="2026-12-06T05:48:30Z" level=info msg="Set sysctl 'net/netfilter/nf_conntrack_max' to 393216"
+time="2026-12-06T05:48:30Z" level=error msg="Failed to set sysctl: open /proc/sys/net/netfilter/nf_conntrack_max: permission denied"
+time="2026-12-06T05:48:30Z" level=info msg="Set sysctl 'net/netfilter/nf_conntrack_tcp_timeout_established' to 86400"
+time="2026-12-06T05:48:30Z" level=info msg="Set sysctl 'net/netfilter/nf_conntrack_tcp_timeout_close_wait' to 3600"
+time="2026-12-06T05:48:30Z" level=info msg="Getting list of apiserver endpoints from server"
+time="2026-12-06T05:48:30Z" level=info msg="Creating k3s-cert-monitor event broadcaster"
+time="2026-12-06T05:48:30Z" level=info msg="Logging containerd to /var/lib/rancher/k3s/agent/containerd/containerd.log"
+time="2026-12-06T05:48:30Z" level=info msg="Running containerd -c /var/lib/rancher/k3s/agent/etc/containerd/config.toml"
+time="2026-12-06T05:48:30Z" level=info msg="Event occurred" apiVersion= fieldPath= kind=Node logger=k3s message="Node and Certificate Authority certificates managed by k3s are OK" object=judge reason=CertificateExpirationOK type=Normal
+time="2026-12-06T05:48:30Z" level=info msg="Got apiserver addresses from supervisor: [172.26.0.2:6443]"
+time="2026-12-06T05:48:30Z" level=info msg="Adding server to load balancer k3s-agent-load-balancer: 172.26.0.2:6443"
+time="2026-12-06T05:48:30Z" level=info msg="Updated load balancer k3s-agent-load-balancer server addresses -> [172.26.0.2:6443] [default: app:6443]"
+time="2026-12-06T05:48:30Z" level=info msg="Connecting to proxy" url="wss://172.26.0.2:6443/v1-k3s/connect"
+time="2026-12-06T05:48:30Z" level=info msg="Connected to proxy" url="wss://172.26.0.2:6443/v1-k3s/connect"
+time="2026-12-06T05:48:30Z" level=info msg="Remotedialer connected to proxy" url="wss://172.26.0.2:6443/v1-k3s/connect"
+time="2026-12-06T05:48:30Z" level=info msg="Server 172.26.0.2:6443@UNCHECKED->RECOVERING from successful dial"
+time="2026-12-06T05:48:30Z" level=info msg="Server 172.26.0.2:6443@RECOVERING->ACTIVE from successful health check"
+time="2026-12-06T05:48:30Z" level=info msg="Closing 3 connections to load balancer server app:6443@STANDBY*"
+time="2026-12-06T05:48:30Z" level=info msg="Warning: watch ended with error" err="very short watch: k8s.io/client-go@v1.35.10-k3s1/tools/cache/reflector.go:289: Unexpected watch close - watch lasted less than a second and no items received" logger=k3s reflector="k8s.io/client-go@v1.35.10-k3s1/tools/cache/reflector.go:289" type="*v1.EndpointSlice"
+I1206 05:48:30.187086      40 reflector.go:578] "Warning: watch ended with error" reflector="k8s.io/client-go@v1.35.10-k3s1/tools/cache/reflector.go:289" type="*v1.EndpointSlice" err="very short watch: k8s.io/client-go@v1.35.10-k3s1/tools/cache/reflector.go:289: Unexpected watch close - watch lasted less than a second and no items received"
+time="2026-12-06T05:48:30Z" level=info msg="Warning: watch ended with error" err="very short watch: k8s.io/client-go@v1.35.10-k3s1/tools/cache/reflector.go:289: Unexpected watch close - watch lasted less than a second and no items received" logger=k3s reflector="k8s.io/client-go@v1.35.10-k3s1/tools/cache/reflector.go:289" type="*v1.Node"
+time="2026-12-06T05:48:30Z" level=info msg="Running kube-proxy --cluster-cidr=10.42.0.0/16 --conntrack-max-per-core=0 --conntrack-tcp-timeout-close-wait=0s --conntrack-tcp-timeout-established=0s --healthz-bind-address=127.0.0.1 --hostname-override=judge --kubeconfig=/var/lib/rancher/k3s/agent/kubeproxy.kubeconfig --proxy-mode=iptables"
+I1206 05:48:30.246424      40 shared_informer.go:370] "Waiting for caches to sync"
+I1206 05:48:30.347156      40 shared_informer.go:377] "Caches are synced"
+time="2026-12-06T05:48:31Z" level=info msg="containerd is now running"
+time="2026-12-06T05:48:31Z" level=info msg="Running kubelet --cloud-provider=external --config-dir=/var/lib/rancher/k3s/agent/etc/kubelet.conf.d --container-log-max-files=2 --container-log-max-size=5Mi --containerd=/run/k3s/containerd/containerd.sock --hostname-override=judge --kubeconfig=/var/lib/rancher/k3s/agent/kubelet.kubeconfig --node-ip=172.26.0.3 --node-labels=astracode.io/node-role=judge --read-only-port=0 --runtime-cgroups=/k3s"
+Flag --containerd has been deprecated, This is a cadvisor flag that was mistakenly registered with the Kubelet. Due to legacy concerns, it will follow the standard CLI deprecation timeline before being removed.
+I1206 05:48:31.555954      40 server.go:521] "Kubelet version" kubeletVersion="v1.35.10+k3s1"
+I1206 05:48:31.555986      40 server.go:523] "Golang settings" GOGC="" GOMAXPROCS="" GOTRACEBACK=""
+I1206 05:48:31.556014      40 watchdog_linux.go:95] "Systemd watchdog is not enabled"
+I1206 05:48:31.556024      40 watchdog_linux.go:138] "Systemd watchdog is not enabled or the interval is invalid, so health checking will not be started."
+I1206 05:48:31.559718      40 dynamic_cafile_content.go:161] "Starting controller" name="client-ca-bundle::/var/lib/rancher/k3s/agent/client-ca.crt"
+I1206 05:48:31.563945      40 server.go:1414] "Using cgroup driver setting received from the CRI runtime" cgroupDriver="cgroupfs"
+W1206 05:48:31.564767      40 fs.go:218] stat failed on /dev/mapper/root with error: no such file or directory
+I1206 05:48:31.573175      40 server.go:771] "--cgroups-per-qos enabled, but --cgroup-root was not specified.  Defaulting to /"
+I1206 05:48:31.573199      40 server.go:832] "NoSwap is set due to memorySwapBehavior not specified" memorySwapBehavior="" FailSwapOn=false
+I1206 05:48:31.573278      40 swap_util.go:119] "Swap is on" /proc/swaps contents=<
+	Filename				Type		Size		Used		Priority
+	/swap/swapfile                          file		11941780	0		0
+	/dev/zram0                              partition	4194300		3308020		100
+ >
+I1206 05:48:31.573366      40 container_manager_linux.go:272] "Container manager verified user specified cgroup-root exists" cgroupRoot=[]
+I1206 05:48:31.573381      40 container_manager_linux.go:277] "Creating Container Manager object based on Node Config" nodeConfig={"NodeName":"judge","RuntimeCgroupsName":"/k3s","SystemCgroupsName":"","KubeletCgroupsName":"/k3s","KubeletOOMScoreAdj":-999,"ContainerRuntime":"","CgroupsPerQOS":true,"CgroupRoot":"/","CgroupDriver":"cgroupfs","KubeletRootDir":"/var/lib/kubelet","ProtectKernelDefaults":false,"KubeReservedCgroupName":"","SystemReservedCgroupName":"","ReservedSystemCPUs":{},"EnforceNodeAllocatable":{"pods":{}},"KubeReserved":null,"SystemReserved":null,"HardEvictionThresholds":[{"Signal":"nodefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null},{"Signal":"imagefs.available","Operator":"LessThan","Value":{"Quantity":null,"Percentage":0.05},"GracePeriod":0,"MinReclaim":null}],"QOSReserved":{},"CPUManagerPolicy":"none","CPUManagerPolicyOptions":null,"TopologyManagerScope":"container","CPUManagerReconcilePeriod":10000000000,"MemoryManagerPolicy":"None","MemoryManagerReservedMemory":null,"PodPidsLimit":-1,"EnforceCPULimits":true,"CPUCFSQuotaPeriod":100000000,"TopologyManagerPolicy":"none","TopologyManagerPolicyOptions":null,"CgroupVersion":2}
+I1206 05:48:31.573531      40 topology_manager.go:143] "Creating topology manager with none policy"
+I1206 05:48:31.573538      40 container_manager_linux.go:308] "Creating device plugin manager"
+I1206 05:48:31.573587      40 container_manager_linux.go:317] "Creating Dynamic Resource Allocation (DRA) manager"
+I1206 05:48:31.575054      40 state_mem.go:41] "Initialized" logger="CPUManager state memory"
+I1206 05:48:31.575211      40 kubelet.go:482] "Attempting to sync node with API server"
+I1206 05:48:31.575220      40 kubelet.go:383] "Adding static pod path" path="/var/lib/rancher/k3s/agent/pod-manifests"
+I1206 05:48:31.575235      40 kubelet.go:394] "Adding apiserver pod source"
+I1206 05:48:31.575241      40 apiserver.go:42] "Waiting for node sync before watching apiserver pods"
+I1206 05:48:31.576297      40 kuberuntime_manager.go:304] "Container runtime initialized" containerRuntime="containerd" version="v2.2.10-k3s1" apiVersion="v1"
+I1206 05:48:31.577949      40 kubelet.go:945] "Not starting ClusterTrustBundle informer because we are in static kubelet mode or the ClusterTrustBundleProjection featuregate is disabled"
+I1206 05:48:31.578030      40 kubelet.go:972] "Not starting PodCertificateRequest manager because we are in static kubelet mode or the PodCertificateProjection feature gate is disabled"
+W1206 05:48:31.578203      40 probe.go:272] Flexvolume plugin directory at /usr/libexec/kubernetes/kubelet-plugins/volume/exec/ does not exist. Recreating.
+I1206 05:48:31.579301      40 server.go:1252] "Started kubelet"
+I1206 05:48:31.579355      40 server.go:182] "Starting to listen" address="0.0.0.0" port=10250
+I1206 05:48:31.579441      40 ratelimit.go:56] "Setting rate limiting for endpoint" service="podresources" qps=100 burstTokens=10
+I1206 05:48:31.579589      40 server_v1.go:49] "podresources" method="list" useActivePods=true
+I1206 05:48:31.580200      40 server.go:254] "Starting to serve the podresources API" endpoint="unix:/var/lib/kubelet/pod-resources/kubelet.sock"
+I1206 05:48:31.581893      40 fs_resource_analyzer.go:69] "Starting FS ResourceAnalyzer"
+I1206 05:48:31.582402      40 server.go:317] "Adding debug handlers to kubelet server"
+E1206 05:48:31.582868      40 kubelet_node_status.go:392] "Error getting the current node from lister" err="node \"judge\" not found"
+I1206 05:48:31.582955      40 volume_manager.go:311] "Starting Kubelet Volume Manager"
+I1206 05:48:31.582991      40 dynamic_serving_content.go:135] "Starting controller" name="kubelet-server-cert-files::/var/lib/rancher/k3s/agent/serving-kubelet.crt::/var/lib/rancher/k3s/agent/serving-kubelet.key"
+I1206 05:48:31.583120      40 desired_state_of_world_populator.go:146] "Desired state populator starts to run"
+I1206 05:48:31.583264      40 reconciler.go:29] "Reconciler: start to sync state"
+W1206 05:48:31.586785      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+E1206 05:48:31.586881      40 kubelet.go:1661] "Image garbage collection failed once. Stats initialization may not have completed yet" err="invalid capacity 0 on image filesystem"
+I1206 05:48:31.588150      40 factory.go:223] Registration of the systemd container factory successfully
+I1206 05:48:31.588491      40 factory.go:221] Registration of the crio container factory failed: Get "http://%2Fvar%2Frun%2Fcrio%2Fcrio.sock/info": dial unix /var/run/crio/crio.sock: connect: no such file or directory
+I1206 05:48:31.591131      40 factory.go:223] Registration of the containerd container factory successfully
+E1206 05:48:31.593090      40 nodelease.go:50] "Failed to get node when trying to set owner ref to the node lease" err="nodes \"judge\" not found" node="judge"
+I1206 05:48:31.597872      40 cpu_manager.go:225] "Starting" policy="none"
+I1206 05:48:31.597898      40 cpu_manager.go:226] "Reconciling" reconcilePeriod="10s"
+I1206 05:48:31.597939      40 state_mem.go:41] "Initialized" logger="CPUManager state checkpoint.CPUManager state memory"
+I1206 05:48:31.600600      40 policy_none.go:50] "Start"
+I1206 05:48:31.600681      40 memory_manager.go:187] "Starting memorymanager" policy="None"
+I1206 05:48:31.600733      40 state_mem.go:36] "Initializing new in-memory state store" logger="Memory Manager state checkpoint"
+I1206 05:48:31.603227      40 policy_none.go:44] "Start"
+E1206 05:48:31.605521      40 manager.go:525] "Failed to read data from checkpoint" err="checkpoint is not found" checkpoint="kubelet_internal_checkpoint"
+I1206 05:48:31.605559      40 kubelet_network_linux.go:54] "Initialized iptables rules." protocol="IPv4"
+I1206 05:48:31.605932      40 eviction_manager.go:194] "Eviction manager: starting control loop"
+I1206 05:48:31.605960      40 container_log_manager.go:146] "Initializing container log rotate workers" workers=1 monitorPeriod="10s"
+I1206 05:48:31.606364      40 plugin_manager.go:121] "Starting Kubelet Plugin Manager"
+I1206 05:48:31.610735      40 kubelet_network_linux.go:54] "Initialized iptables rules." protocol="IPv6"
+W1206 05:48:31.607098      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1206 05:48:31.610755      40 status_manager.go:249] "Starting to sync pod status with apiserver"
+I1206 05:48:31.610788      40 kubelet.go:2506] "Starting kubelet main sync loop"
+E1206 05:48:31.610790      40 eviction_manager.go:272] "eviction manager: failed to check if we have separate container filesystem. Ignoring." err="no imagefs label for configured runtime"
+E1206 05:48:31.610828      40 eviction_manager.go:297] "Eviction manager: failed to get summary stats" err="failed to get node info: node \"judge\" not found"
+E1206 05:48:31.610827      40 kubelet.go:2530] "Skipping pod synchronization" err="PLEG is not healthy: pleg has yet to be successful"
+I1206 05:48:31.709039      40 kubelet_node_status.go:74] "Attempting to register node" node="judge"
+I1206 05:48:31.711855      40 kubelet_node_status.go:77] "Successfully registered node" node="judge"
+time="2026-12-06T05:48:31Z" level=info msg="Annotations and labels have been set successfully on node: judge"
+time="2026-12-06T05:48:31Z" level=info msg="Starting flannel with backend vxlan"
+I1206 05:48:32.024956      40 kubelet_node_status.go:427] "Fast updating node status as it just became ready"
+time="2026-12-06T05:48:32Z" level=info msg="Tunnel authorizer set Kubelet Port 0.0.0.0:10250"
+time="2026-12-06T05:48:32Z" level=info msg="Flannel found PodCIDR assigned for node judge"
+time="2026-12-06T05:48:32Z" level=info msg="The interface eth0 with ipv4 address 172.26.0.3 will be used by flannel"
+I1206 05:48:32.236212      40 kube.go:139] Waiting 10m0s for node controller to sync
+I1206 05:48:32.236445      40 kube.go:537] Starting kube subnet manager
+I1206 05:48:32.347463      40 server.go:218] "Successfully retrieved NodeIPs" NodeIPs=["172.26.0.3"]
+E1206 05:48:32.347667      40 server.go:255] "Kube-proxy configuration may be incomplete or incorrect" err="nodePortAddresses is unset; NodePort connections will be accepted on all local IPs. Consider using `--nodeport-addresses primary`"
+I1206 05:48:32.352379      40 npc_nftables.go:1561] Cleaning up NetworkPolicyController nftables configurations...
+I1206 05:48:32.353783      40 server.go:264] "kube-proxy running in dual-stack mode" primary ipFamily="IPv4"
+I1206 05:48:32.353895      40 server_linux.go:136] "Using iptables Proxier"
+I1206 05:48:32.360183      40 proxier.go:242] "Setting route_localnet=1 to allow node-ports on localhost; to change this either disable iptables.localhostNodePorts (--iptables-localhost-nodeports) or set nodePortAddresses (--nodeport-addresses) to filter loopback addresses" ipFamily="IPv4"
+I1206 05:48:32.360721      40 server.go:529] "Version info" version="v1.35.10+k3s1"
+I1206 05:48:32.360752      40 server.go:531] "Golang settings" GOGC="" GOMAXPROCS="" GOTRACEBACK=""
+I1206 05:48:32.362209      40 config.go:200] "Starting service config controller"
+I1206 05:48:32.362255      40 shared_informer.go:349] "Waiting for caches to sync" controller="service config"
+I1206 05:48:32.362333      40 config.go:403] "Starting serviceCIDR config controller"
+I1206 05:48:32.362366      40 config.go:309] "Starting node config controller"
+I1206 05:48:32.362381      40 shared_informer.go:349] "Waiting for caches to sync" controller="serviceCIDR config"
+I1206 05:48:32.362393      40 shared_informer.go:349] "Waiting for caches to sync" controller="node config"
+I1206 05:48:32.362377      40 config.go:106] "Starting endpoint slice config controller"
+I1206 05:48:32.362409      40 shared_informer.go:356] "Caches are synced" controller="node config"
+I1206 05:48:32.362421      40 shared_informer.go:349] "Waiting for caches to sync" controller="endpoint slice config"
+I1206 05:48:32.443943      40 npc_nftables.go:1586] Successfully cleaned the NetworkPolicyController nftables configurations done by kube-router
+time="2026-12-06T05:48:32Z" level=info msg="Starting network policy controller version v2.11.1-k3s2, built on 2026-11-03T17:21:59Z, go1.26.10"
+I1206 05:48:32.444067      40 npc_iptables.go:43] Starting network policy controller
+I1206 05:48:32.462674      40 shared_informer.go:356] "Caches are synced" controller="service config"
+I1206 05:48:32.462700      40 shared_informer.go:356] "Caches are synced" controller="endpoint slice config"
+I1206 05:48:32.462730      40 shared_informer.go:356] "Caches are synced" controller="serviceCIDR config"
+I1206 05:48:32.497934      40 npc_iptables.go:63] Starting network policy controller full sync goroutine
+I1206 05:48:32.575614      40 apiserver.go:52] "Watching apiserver"
+I1206 05:48:32.583327      40 desired_state_of_world_populator.go:154] "Finished populating initial desired state of world"
+I1206 05:48:33.230712      40 kube.go:561] Creating the node lease for IPv4. This is the n.Spec.PodCIDRs: [10.42.0.0/24]
+I1206 05:48:33.237007      40 kube.go:163] Node controller sync successful
+I1206 05:48:33.237120      40 vxlan.go:128] VXLAN config: VNI=1 Port=0 GBP=false Learning=false DirectRouting=false
+[redacted synthetic node-join credential instruction]
+I1206 05:48:33.246147      40 iptables.go:50] Starting flannel in iptables mode...
+time="2026-12-06T05:48:33Z" level=warning msg="no subnet found for key: FLANNEL_NETWORK in file: /run/flannel/subnet.env"
+time="2026-12-06T05:48:33Z" level=warning msg="no subnet found for key: FLANNEL_SUBNET in file: /run/flannel/subnet.env"
+time="2026-12-06T05:48:33Z" level=warning msg="no subnet found for key: FLANNEL_IPV6_NETWORK in file: /run/flannel/subnet.env"
+time="2026-12-06T05:48:33Z" level=warning msg="no subnet found for key: FLANNEL_IPV6_SUBNET in file: /run/flannel/subnet.env"
+I1206 05:48:33.246234      40 iptables.go:101] Current network or subnet (10.42.0.0/16, 10.42.1.0/24) is not equal to previous one (0.0.0.0/0, 0.0.0.0/0), trying to recycle old iptables rules
+I1206 05:48:33.248259      40 kube.go:561] Creating the node lease for IPv4. This is the n.Spec.PodCIDRs: [10.42.1.0/24]
+I1206 05:48:33.252673      40 iptables.go:111] Setting up masking rules
+I1206 05:48:33.268370      40 iptables.go:358] bootstrap done
+I1206 05:48:33.268388      40 iptables.go:212] Changing default FORWARD chain policy to ACCEPT
+I1206 05:48:33.275809      40 iptables.go:358] bootstrap done
+time="2026-12-06T05:48:33Z" level=info msg="Wrote flannel subnet file to /run/flannel/subnet.env"
+time="2026-12-06T05:48:33Z" level=info msg="Running flannel backend"
+I1206 05:48:33.276087      40 vxlan_network.go:68] watching for new subnet leases
+I1206 05:48:33.276101      40 vxlan_network.go:126] starting vxlan device watcher
+I1206 05:48:33.276126      40 subnet.go:138] Batch elem [0] is { lease.Event{Type:0, Lease:lease.Lease{EnableIPv4:true, EnableIPv6:false, Subnet:ip.IP4Net{IP:0xa2a0000, PrefixLen:0x18}, IPv6Subnet:ip.IP6Net{IP:(*ip.IP6)(nil), PrefixLen:0x0}, Attrs:lease.LeaseAttrs{PublicIP:0xac1a0002, PublicIPv6:(*ip.IP6)(nil), BackendType:"vxlan", BackendData:json.RawMessage{0x7b, 0x22, 0x56, 0x4e, 0x49, 0x22, 0x3a, 0x31, 0x2c, 0x22, 0x56, 0x74, 0x65, 0x70, 0x4d, 0x41, 0x43, 0x22, 0x3a, 0x22, 0x32, 0x32, 0x3a, 0x65, 0x34, 0x3a, 0x62, 0x31, 0x3a, 0x34, 0x31, 0x3a, 0x38, 0x32, 0x3a, 0x37, 0x66, 0x22, 0x7d}, BackendV6Data:json.RawMessage(nil)}, Expiration:time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), Asof:0}} }
+I1206 05:48:33.276231      40 vxlan_network.go:340] Received Subnet Event with VxLan: BackendType: vxlan, PublicIP: 172.26.0.2, PublicIPv6: (nil), BackendData: {"VNI":1,"VtepMAC":"22:e4:b1:41:82:7f"}, BackendV6Data: (nil)
+W1206 05:48:41.612555      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1206 05:48:41.816872      40 kuberuntime_manager.go:2120] "Updating runtime config through cri with podcidr" CIDR="10.42.1.0/24"
+I1206 05:48:41.818085      40 kubelet_network.go:47] "Updating Pod CIDR" originalPodCIDR="" newPodCIDR="10.42.1.0/24"
+W1206 05:48:51.615045      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:49:01.618165      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1206 05:49:08.660557      40 scope.go:122] "RemoveContainer" containerID="84615ba5451f1e075d76f9580a30102a81eec2b14f9016901efdf45ec33df2fd"
+I1206 05:49:09.663577      40 scope.go:122] "RemoveContainer" containerID="84615ba5451f1e075d76f9580a30102a81eec2b14f9016901efdf45ec33df2fd"
+I1206 05:49:09.663841      40 scope.go:122] "RemoveContainer" containerID="5ee72d4fcc0a62e2a8b5e78d201f2fb46a1b25e78f11f7e0b194b562036b581c"
+E1206 05:49:09.663981      40 pod_workers.go:1324] "Error syncing pod, skipping" err="failed to \"StartContainer\" for \"judge-worker\" with CrashLoopBackOff: \"back-off 10s restarting failed container=judge-worker pod=judge-worker_astracode-judge(9f5fa8f9-3431-4373-8c8b-e2f56060df9b)\"" pod="astracode-judge/judge-worker" podUID="9f5fa8f9-3431-4373-8c8b-e2f56060df9b"
+W1206 05:49:11.623160      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1206 05:49:19.614191      40 scope.go:122] "RemoveContainer" containerID="5ee72d4fcc0a62e2a8b5e78d201f2fb46a1b25e78f11f7e0b194b562036b581c"
+I1206 05:49:20.686271      40 scope.go:122] "RemoveContainer" containerID="5ee72d4fcc0a62e2a8b5e78d201f2fb46a1b25e78f11f7e0b194b562036b581c"
+I1206 05:49:20.686509      40 scope.go:122] "RemoveContainer" containerID="19a2ae9b907b530859deab2942ff0f3f9aa2a4ca85598818be9a6fbf3906611d"
+E1206 05:49:20.686657      40 pod_workers.go:1324] "Error syncing pod, skipping" err="failed to \"StartContainer\" for \"judge-worker\" with CrashLoopBackOff: \"back-off 20s restarting failed container=judge-worker pod=judge-worker_astracode-judge(9f5fa8f9-3431-4373-8c8b-e2f56060df9b)\"" pod="astracode-judge/judge-worker" podUID="9f5fa8f9-3431-4373-8c8b-e2f56060df9b"
+W1206 05:49:21.629584      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:49:31.634472      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:49:41.640395      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1206 05:49:49.611408      40 scope.go:122] "RemoveContainer" containerID="19a2ae9b907b530859deab2942ff0f3f9aa2a4ca85598818be9a6fbf3906611d"
+I1206 05:49:50.753698      40 scope.go:122] "RemoveContainer" containerID="19a2ae9b907b530859deab2942ff0f3f9aa2a4ca85598818be9a6fbf3906611d"
+I1206 05:49:50.754020      40 scope.go:122] "RemoveContainer" containerID="8d9a0556e3b50accc40ca2701f6494c3e6241a4ee2784eafe996fcd8d0b5efc8"
+E1206 05:49:50.754225      40 pod_workers.go:1324] "Error syncing pod, skipping" err="failed to \"StartContainer\" for \"judge-worker\" with CrashLoopBackOff: \"back-off 40s restarting failed container=judge-worker pod=judge-worker_astracode-judge(9f5fa8f9-3431-4373-8c8b-e2f56060df9b)\"" pod="astracode-judge/judge-worker" podUID="9f5fa8f9-3431-4373-8c8b-e2f56060df9b"
+W1206 05:49:51.644620      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:50:01.649283      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:50:11.652558      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:50:21.656799      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1206 05:50:31.611877      40 scope.go:122] "RemoveContainer" containerID="8d9a0556e3b50accc40ca2701f6494c3e6241a4ee2784eafe996fcd8d0b5efc8"
+W1206 05:50:31.677746      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1206 05:50:31.823465      40 scope.go:122] "RemoveContainer" containerID="8d9a0556e3b50accc40ca2701f6494c3e6241a4ee2784eafe996fcd8d0b5efc8"
+I1206 05:50:31.823732      40 scope.go:122] "RemoveContainer" containerID="a21c40dbce857396a1adf58db363b22f38f5f7a31c2e658cf67bb6031a54838b"
+E1206 05:50:31.823878      40 pod_workers.go:1324] "Error syncing pod, skipping" err="failed to \"StartContainer\" for \"judge-worker\" with CrashLoopBackOff: \"back-off 1m20s restarting failed container=judge-worker pod=judge-worker_astracode-judge(9f5fa8f9-3431-4373-8c8b-e2f56060df9b)\"" pod="astracode-judge/judge-worker" podUID="9f5fa8f9-3431-4373-8c8b-e2f56060df9b"
+W1206 05:50:41.695612      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:50:51.700879      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:51:01.705889      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:51:11.713107      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:51:21.718495      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:51:31.726332      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1206 05:51:38.611492      40 scope.go:122] "RemoveContainer" containerID="a21c40dbce857396a1adf58db363b22f38f5f7a31c2e658cf67bb6031a54838b"
+E1206 05:51:38.611579      40 pod_workers.go:1324] "Error syncing pod, skipping" err="failed to \"StartContainer\" for \"judge-worker\" with CrashLoopBackOff: \"back-off 1m20s restarting failed container=judge-worker pod=judge-worker_astracode-judge(9f5fa8f9-3431-4373-8c8b-e2f56060df9b)\"" pod="astracode-judge/judge-worker" podUID="9f5fa8f9-3431-4373-8c8b-e2f56060df9b"
+W1206 05:51:41.731388      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:51:51.737327      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+I1206 05:51:54.611798      40 scope.go:122] "RemoveContainer" containerID="a21c40dbce857396a1adf58db363b22f38f5f7a31c2e658cf67bb6031a54838b"
+I1206 05:51:54.968124      40 scope.go:122] "RemoveContainer" containerID="a21c40dbce857396a1adf58db363b22f38f5f7a31c2e658cf67bb6031a54838b"
+I1206 05:51:54.968298      40 scope.go:122] "RemoveContainer" containerID="98ca78b1e8948295a6814e2892abf4edbaeba3050fe1d9f385097897353332f5"
+E1206 05:51:54.968402      40 pod_workers.go:1324] "Error syncing pod, skipping" err="failed to \"StartContainer\" for \"judge-worker\" with CrashLoopBackOff: \"back-off 2m40s restarting failed container=judge-worker pod=judge-worker_astracode-judge(9f5fa8f9-3431-4373-8c8b-e2f56060df9b)\"" pod="astracode-judge/judge-worker" podUID="9f5fa8f9-3431-4373-8c8b-e2f56060df9b"
+W1206 05:52:01.743697      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:52:11.747315      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:52:21.751565      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:52:31.755675      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory
+W1206 05:52:41.759052      40 fs.go:641] Unable to get btrfs mountpoint IDs: stat failed on /dev/mapper/root with error: no such file or directory

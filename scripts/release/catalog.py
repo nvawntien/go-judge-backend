@@ -104,6 +104,8 @@ def main(args):
                 record = json.loads(accepted)
                 verify_record(record, sha)
                 registry(args.kind).verify(record)
+                # A verified retry must expose the same record to GitOps, too.
+                args.file.with_name("release.json").write_bytes(canonical(record))
                 with open(os.environ["GITHUB_OUTPUT"], "a") as result:
                     result.write("adopted=true\n")
                 return

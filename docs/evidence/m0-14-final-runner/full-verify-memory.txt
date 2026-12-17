@@ -1,0 +1,446 @@
+bash scripts/verify.sh
+
+==> Tool versions
+v25.9.0
+1.13.0
+
+==> Local env files (copied from templates if missing; all git-ignored)
+
+==> Go modules
+--- pkg
+?   	go-judge-system/pkg/auth	[no test files]
+?   	go-judge-system/pkg/cache	[no test files]
+ok  	go-judge-system/pkg/cmd/astra-launch-guard	(cached)
+ok  	go-judge-system/pkg/cmd/judge-rollout-probe	(cached)
+ok  	go-judge-system/pkg/config	(cached)
+?   	go-judge-system/pkg/database	[no test files]
+ok  	go-judge-system/pkg/gojudge	(cached)
+ok  	go-judge-system/pkg/grpc	(cached)
+ok  	go-judge-system/pkg/judge	(cached)
+?   	go-judge-system/pkg/judge/internal/legacy	[no test files]
+ok  	go-judge-system/pkg/kafka	(cached)
+ok  	go-judge-system/pkg/logger	(cached)
+ok  	go-judge-system/pkg/metrics	(cached)
+ok  	go-judge-system/pkg/middleware	(cached)
+?   	go-judge-system/pkg/minio	[no test files]
+?   	go-judge-system/pkg/pb/auth/v1	[no test files]
+?   	go-judge-system/pkg/pb/judge/v1	[no test files]
+?   	go-judge-system/pkg/pb/problem/v1	[no test files]
+ok  	go-judge-system/pkg/rbac	(cached)
+ok  	go-judge-system/pkg/requestctx	(cached)
+ok  	go-judge-system/pkg/response	(cached)
+?   	go-judge-system/pkg/schema	[no test files]
+?   	go-judge-system/pkg/auth	[no test files]
+?   	go-judge-system/pkg/cache	[no test files]
+ok  	go-judge-system/pkg/cmd/astra-launch-guard	(cached)
+ok  	go-judge-system/pkg/cmd/judge-rollout-probe	(cached)
+ok  	go-judge-system/pkg/config	(cached)
+?   	go-judge-system/pkg/database	[no test files]
+ok  	go-judge-system/pkg/gojudge	(cached)
+ok  	go-judge-system/pkg/grpc	(cached)
+ok  	go-judge-system/pkg/judge	(cached)
+?   	go-judge-system/pkg/judge/internal/legacy	[no test files]
+ok  	go-judge-system/pkg/kafka	(cached)
+ok  	go-judge-system/pkg/logger	(cached)
+ok  	go-judge-system/pkg/metrics	(cached)
+ok  	go-judge-system/pkg/middleware	(cached)
+?   	go-judge-system/pkg/minio	[no test files]
+?   	go-judge-system/pkg/pb/auth/v1	[no test files]
+?   	go-judge-system/pkg/pb/judge/v1	[no test files]
+?   	go-judge-system/pkg/pb/problem/v1	[no test files]
+ok  	go-judge-system/pkg/rbac	(cached)
+ok  	go-judge-system/pkg/requestctx	(cached)
+ok  	go-judge-system/pkg/response	(cached)
+?   	go-judge-system/pkg/schema	[no test files]
+--- services/auth
+ok  	go-judge-system/services/auth/cmd/provision-benchmark-users	(cached)
+?   	go-judge-system/services/auth/cmd/server	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/inbound/grpc	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/inbound/grpc/handler	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/inbound/http	(cached)
+?   	go-judge-system/services/auth/internal/adapter/inbound/http/handler	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/inbound/http/handler/admin	(cached)
+?   	go-judge-system/services/auth/internal/adapter/inbound/http/handler/auth	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/inbound/http/handler/user	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/outbound/cache/redis	(cached)
+?   	go-judge-system/services/auth/internal/adapter/outbound/crypto	[no test files]
+?   	go-judge-system/services/auth/internal/adapter/outbound/jwt	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/outbound/mail	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/outbound/persistence/postgres	(cached)
+?   	go-judge-system/services/auth/internal/adapter/outbound/security	[no test files]
+?   	go-judge-system/services/auth/internal/adapter/outbound/storage/minio	[no test files]
+ok  	go-judge-system/services/auth/internal/application/dto	(cached)
+?   	go-judge-system/services/auth/internal/application/port/inbound	[no test files]
+?   	go-judge-system/services/auth/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/services/auth/internal/application/usecase/admin	(cached)
+ok  	go-judge-system/services/auth/internal/application/usecase/auth	(cached)
+ok  	go-judge-system/services/auth/internal/application/usecase/benchmark	(cached)
+ok  	go-judge-system/services/auth/internal/application/usecase/user	(cached)
+?   	go-judge-system/services/auth/internal/container	[no test files]
+?   	go-judge-system/services/auth/internal/domain	[no test files]
+ok  	go-judge-system/services/auth/internal/domain/entity	(cached)
+?   	go-judge-system/services/auth/internal/domain/valueobject	[no test files]
+ok  	go-judge-system/services/auth/cmd/provision-benchmark-users	(cached)
+?   	go-judge-system/services/auth/cmd/server	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/inbound/grpc	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/inbound/grpc/handler	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/inbound/http	(cached)
+?   	go-judge-system/services/auth/internal/adapter/inbound/http/handler	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/inbound/http/handler/admin	(cached)
+?   	go-judge-system/services/auth/internal/adapter/inbound/http/handler/auth	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/inbound/http/handler/user	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/outbound/cache/redis	(cached)
+?   	go-judge-system/services/auth/internal/adapter/outbound/crypto	[no test files]
+?   	go-judge-system/services/auth/internal/adapter/outbound/jwt	[no test files]
+ok  	go-judge-system/services/auth/internal/adapter/outbound/mail	(cached)
+ok  	go-judge-system/services/auth/internal/adapter/outbound/persistence/postgres	(cached)
+?   	go-judge-system/services/auth/internal/adapter/outbound/security	[no test files]
+?   	go-judge-system/services/auth/internal/adapter/outbound/storage/minio	[no test files]
+ok  	go-judge-system/services/auth/internal/application/dto	(cached)
+?   	go-judge-system/services/auth/internal/application/port/inbound	[no test files]
+?   	go-judge-system/services/auth/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/services/auth/internal/application/usecase/admin	(cached)
+ok  	go-judge-system/services/auth/internal/application/usecase/auth	(cached)
+ok  	go-judge-system/services/auth/internal/application/usecase/benchmark	(cached)
+ok  	go-judge-system/services/auth/internal/application/usecase/user	(cached)
+?   	go-judge-system/services/auth/internal/container	[no test files]
+?   	go-judge-system/services/auth/internal/domain	[no test files]
+ok  	go-judge-system/services/auth/internal/domain/entity	(cached)
+?   	go-judge-system/services/auth/internal/domain/valueobject	[no test files]
+--- services/problem
+?   	go-judge-system/services/problem/cmd/backfill-problem-formats	[no test files]
+?   	go-judge-system/services/problem/cmd/reconcile-testcase-objects	[no test files]
+?   	go-judge-system/services/problem/cmd/seed-tags	[no test files]
+?   	go-judge-system/services/problem/cmd/server	[no test files]
+ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc	(cached)
+?   	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler	[no test files]
+ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/problem	(cached)
+ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/worker/testcase	(cached)
+ok  	go-judge-system/services/problem/internal/adapter/inbound/http	(cached)
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/problem	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/tag	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/testcase	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/user/problem	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/user/tag	[no test files]
+ok  	go-judge-system/services/problem/internal/adapter/outbound/cache	(cached)
+ok  	go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres	(cached)
+?   	go-judge-system/services/problem/internal/adapter/outbound/storage/minio	[no test files]
+ok  	go-judge-system/services/problem/internal/application/backfill	(cached)
+?   	go-judge-system/services/problem/internal/application/dto	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound/admin	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound/user	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound/worker	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/services/problem/internal/application/usecase	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/admin/problem	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/admin/tag	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/admin/testcase	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/problem	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/user/problem	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/user/tag	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/worker/testcase	(cached)
+?   	go-judge-system/services/problem/internal/container	[no test files]
+?   	go-judge-system/services/problem/internal/domain	[no test files]
+?   	go-judge-system/services/problem/internal/domain/entity	[no test files]
+ok  	go-judge-system/services/problem/internal/seed/tags	(cached)
+?   	go-judge-system/services/problem/cmd/backfill-problem-formats	[no test files]
+?   	go-judge-system/services/problem/cmd/reconcile-testcase-objects	[no test files]
+?   	go-judge-system/services/problem/cmd/seed-tags	[no test files]
+?   	go-judge-system/services/problem/cmd/server	[no test files]
+ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc	(cached)
+?   	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler	[no test files]
+ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/problem	(cached)
+ok  	go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/worker/testcase	(cached)
+ok  	go-judge-system/services/problem/internal/adapter/inbound/http	(cached)
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/problem	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/tag	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/testcase	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/user/problem	[no test files]
+?   	go-judge-system/services/problem/internal/adapter/inbound/http/handler/user/tag	[no test files]
+ok  	go-judge-system/services/problem/internal/adapter/outbound/cache	(cached)
+ok  	go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres	(cached)
+?   	go-judge-system/services/problem/internal/adapter/outbound/storage/minio	[no test files]
+ok  	go-judge-system/services/problem/internal/application/backfill	(cached)
+?   	go-judge-system/services/problem/internal/application/dto	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound/admin	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound/user	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/inbound/worker	[no test files]
+?   	go-judge-system/services/problem/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/services/problem/internal/application/usecase	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/admin/problem	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/admin/tag	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/admin/testcase	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/problem	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/user/problem	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/user/tag	(cached)
+ok  	go-judge-system/services/problem/internal/application/usecase/worker/testcase	(cached)
+?   	go-judge-system/services/problem/internal/container	[no test files]
+?   	go-judge-system/services/problem/internal/domain	[no test files]
+?   	go-judge-system/services/problem/internal/domain/entity	[no test files]
+ok  	go-judge-system/services/problem/internal/seed/tags	(cached)
+--- services/submission
+?   	go-judge-system/services/submission/cmd/server	[no test files]
+ok  	go-judge-system/services/submission/internal/adapter/inbound/http	(cached)
+?   	go-judge-system/services/submission/internal/adapter/inbound/http/handler	[no test files]
+ok  	go-judge-system/services/submission/internal/adapter/inbound/http/handler/admin	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/inbound/http/handler/user	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/inbound/kafka	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/auth	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/cooldown	(cached)
+?   	go-judge-system/services/submission/internal/adapter/outbound/id	[no test files]
+ok  	go-judge-system/services/submission/internal/adapter/outbound/judge	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/outbox	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/persistence/postgres	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/problem	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/stream	(cached)
+?   	go-judge-system/services/submission/internal/application/dto	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/inbound/admin	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/inbound/result	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/inbound/user	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/services/submission/internal/application/usecase/admin	(cached)
+ok  	go-judge-system/services/submission/internal/application/usecase/result	(cached)
+ok  	go-judge-system/services/submission/internal/application/usecase/user	(cached)
+ok  	go-judge-system/services/submission/internal/container	(cached)
+?   	go-judge-system/services/submission/internal/domain	[no test files]
+?   	go-judge-system/services/submission/internal/domain/entity	[no test files]
+?   	go-judge-system/services/submission/cmd/server	[no test files]
+ok  	go-judge-system/services/submission/internal/adapter/inbound/http	(cached)
+?   	go-judge-system/services/submission/internal/adapter/inbound/http/handler	[no test files]
+ok  	go-judge-system/services/submission/internal/adapter/inbound/http/handler/admin	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/inbound/http/handler/user	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/inbound/kafka	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/auth	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/cooldown	(cached)
+?   	go-judge-system/services/submission/internal/adapter/outbound/id	[no test files]
+ok  	go-judge-system/services/submission/internal/adapter/outbound/judge	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/outbox	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/persistence/postgres	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/problem	(cached)
+ok  	go-judge-system/services/submission/internal/adapter/outbound/stream	(cached)
+?   	go-judge-system/services/submission/internal/application/dto	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/inbound/admin	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/inbound/result	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/inbound/user	[no test files]
+?   	go-judge-system/services/submission/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/services/submission/internal/application/usecase/admin	(cached)
+ok  	go-judge-system/services/submission/internal/application/usecase/result	(cached)
+ok  	go-judge-system/services/submission/internal/application/usecase/user	(cached)
+ok  	go-judge-system/services/submission/internal/container	(cached)
+?   	go-judge-system/services/submission/internal/domain	[no test files]
+?   	go-judge-system/services/submission/internal/domain/entity	[no test files]
+--- workers/judge
+?   	go-judge-system/workers/judge/cmd/server	[no test files]
+ok  	go-judge-system/workers/judge/internal/adapter/inbound/grpc	(cached)
+?   	go-judge-system/workers/judge/internal/adapter/inbound/grpc/handler	[no test files]
+ok  	go-judge-system/workers/judge/internal/adapter/inbound/kafka	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/execute	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/judge	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/problem	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/testcase	(cached)
+?   	go-judge-system/workers/judge/internal/application/port/inbound	[no test files]
+?   	go-judge-system/workers/judge/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/workers/judge/internal/application/usecase/judge	(cached)
+ok  	go-judge-system/workers/judge/internal/container	(cached)
+ok  	go-judge-system/workers/judge/internal/domain	(cached)
+?   	go-judge-system/workers/judge/internal/domain/entity	[no test files]
+?   	go-judge-system/workers/judge/cmd/server	[no test files]
+ok  	go-judge-system/workers/judge/internal/adapter/inbound/grpc	(cached)
+?   	go-judge-system/workers/judge/internal/adapter/inbound/grpc/handler	[no test files]
+ok  	go-judge-system/workers/judge/internal/adapter/inbound/kafka	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/execute	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/judge	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/problem	(cached)
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/testcase	(cached)
+?   	go-judge-system/workers/judge/internal/application/port/inbound	[no test files]
+?   	go-judge-system/workers/judge/internal/application/port/outbound	[no test files]
+ok  	go-judge-system/workers/judge/internal/application/usecase/judge	(cached)
+ok  	go-judge-system/workers/judge/internal/container	(cached)
+ok  	go-judge-system/workers/judge/internal/domain	(cached)
+?   	go-judge-system/workers/judge/internal/domain/entity	[no test files]
+--- tools/benchmark/judge
+?   	github.com/nvawntien/go-judge-system/tools/benchmark/judge	[no test files]
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/cmd/bootstrap-sessions	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/cmd/refresh-sessions	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/bootstrap	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/client	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/command	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/config	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/credentials	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/external	(cached)
+?   	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/model	[no test files]
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/observer	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/refresh	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/report	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/resources	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/result	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/runner	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/scheduler	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/stats	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/systemconfig	(cached)
+?   	github.com/nvawntien/go-judge-system/tools/benchmark/judge	[no test files]
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/cmd/bootstrap-sessions	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/cmd/refresh-sessions	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/bootstrap	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/client	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/command	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/config	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/credentials	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/external	(cached)
+?   	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/model	[no test files]
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/observer	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/refresh	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/report	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/resources	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/result	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/runner	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/scheduler	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/stats	(cached)
+ok  	github.com/nvawntien/go-judge-system/tools/benchmark/judge/internal/systemconfig	(cached)
+
+==> Local JWK generator tests
+ok  	command-line-arguments	0.002s
+
+==> Judge benchmark collector syntax
+
+==> Website
+
+> astracode-website@0.1.0 typecheck
+> tsc --noEmit
+
+
+> astracode-website@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /home/vantien/Projects/go/go-judge-system/website
+
+
+ Test Files  24 passed (24)
+      Tests  620 passed (620)
+   Start at  13:02:16
+   Duration  7.38s (transform 4.26s, setup 0ms, import 7.72s, tests 35.72s, environment 12.63s)
+
+
+> astracode-website@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.29
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 1727ms
+   Linting and checking validity of types ...
+
+./src/app/admin/users/[id]/page.tsx
+44:27  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/admin/users/page.tsx
+68:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/profile/page.tsx
+51:6  Warning: React Hook useEffect has a missing dependency: 'user'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+64:6  Warning: React Hook useEffect has a missing dependency: 'user'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/features/problem-workspace/components/ResultPanel.tsx
+356:39  Warning: 'index' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/lib/submission-stream.ts
+239:16  Warning: 'err' is defined but never used.  @typescript-eslint/no-unused-vars
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/23) ...
+   Generating static pages (5/23)
+   Generating static pages (11/23)
+   Generating static pages (17/23)
+ ✓ Generating static pages (23/23)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    2.48 kB         122 kB
+├ ○ /_not-found                            994 B         104 kB
+├ ○ /admin                               4.12 kB         115 kB
+├ ○ /admin/problems                      3.51 kB         118 kB
+├ ƒ /admin/problems/[id]                  3.6 kB         121 kB
+├ ○ /admin/problems/new                  3.06 kB         117 kB
+├ ○ /admin/submissions                   1.96 kB         116 kB
+├ ƒ /admin/submissions/[id]              4.59 kB         119 kB
+├ ○ /admin/tags                          2.97 kB         117 kB
+├ ○ /admin/users                         3.44 kB         118 kB
+├ ƒ /admin/users/[id]                    4.62 kB         119 kB
+├ ○ /contests                              907 B         120 kB
+├ ○ /contributions                       3.04 kB         123 kB
+├ ƒ /contributions/[id]                   3.9 kB         127 kB
+├ ○ /contributions/new                   1.97 kB         125 kB
+├ ○ /design-system                       2.14 kB         122 kB
+├ ○ /discuss                               910 B         120 kB
+├ ○ /leaderboard                           911 B         120 kB
+├ ○ /login                               4.62 kB         112 kB
+├ ○ /problems                            5.39 kB         125 kB
+├ ƒ /problems/[slug]                     25.2 kB         145 kB
+├ ○ /profile                             1.67 kB         125 kB
+├ ○ /reset-password                      2.02 kB         113 kB
+├ ○ /settings                            3.64 kB         123 kB
+├ ○ /submissions                         3.66 kB         123 kB
+├ ƒ /submissions/[id]                    1.69 kB         121 kB
+├ ƒ /u/[username]                        1.39 kB         124 kB
+└ ○ /verify-email                         3.6 kB         114 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/493-d3099f0aa7768a9d.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+
+
+ƒ Middleware                             34.1 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+==> Compose configuration
+
+==> OpenSpec
+✓ spec/code-run
+  ℹ [INFO] requirements[7]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[17]: Requirement text is very long (>500 characters). Consider breaking it down.
+✓ spec/content-moderation
+✓ spec/database-schema-migrations
+✓ spec/environment-delivery
+  ℹ [INFO] requirements[1]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[2]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[3]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[4]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[5]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[7]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[9]: Requirement text is very long (>500 characters). Consider breaking it down.
+✓ spec/identity-session
+✓ spec/judging
+  ℹ [INFO] requirements[4]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[5]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[6]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[7]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[11]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[12]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[14]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[15]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[16]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[18]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[23]: Requirement text is very long (>500 characters). Consider breaking it down.
+✓ change/observability-baseline
+✓ spec/problem-catalog
+✓ spec/realtime-updates
+✓ spec/statistics
+✓ spec/submission
+  ℹ [INFO] requirements[12]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[13]: Requirement text is very long (>500 characters). Consider breaking it down.
+  ℹ [INFO] requirements[21]: Requirement text is very long (>500 characters). Consider breaking it down.
+✓ spec/user-profile
+Totals: 12 passed, 0 failed (12 items)
+
+==> All checks passed

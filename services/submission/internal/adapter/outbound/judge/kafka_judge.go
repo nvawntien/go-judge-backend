@@ -8,6 +8,7 @@ import (
 
 	"go-judge-system/pkg/config"
 	pkgjudge "go-judge-system/pkg/judge"
+	"go-judge-system/pkg/requestctx"
 	"go-judge-system/services/submission/internal/application/port/outbound"
 	"go-judge-system/services/submission/internal/domain/entity"
 )
@@ -37,6 +38,11 @@ func (p *outboxJudgePublisher) Publish(
 		return fmt.Errorf("publish judge job: attempt ID is required")
 	}
 
+	id, _ := requestctx.Correlation(ctx)
+	if id == "" {
+		id = job.CorrelationID
+	}
+	job.CorrelationID = pkgjudge.CorrelationID(pkgjudge.AttemptContext(ctx, id, job.AttemptID), job.AttemptID)
 	value, err := json.Marshal(job)
 	if err != nil {
 		return fmt.Errorf("marshal judge job payload: %w", err)

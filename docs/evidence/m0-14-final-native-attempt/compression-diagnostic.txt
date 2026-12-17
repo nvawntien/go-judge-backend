@@ -1,0 +1,6 @@
+=== RUN   TestFrozenSyntheticMetricsComposition
+{"accept_encoding":"gzip","client_automatic_decompression":true,"decoded_bytes":10632,"fixture_extra_samples":0,"http_status":200,"read_error":""}
+{"accept_encoding":"gzip","client_automatic_decompression":true,"decoded_bytes":10729,"fixture_extra_samples":3100,"http_status":200,"read_error":"gzip: invalid header"}
+--- PASS: TestFrozenSyntheticMetricsComposition (0.01s)
+PASS
+ok  	command-line-arguments	0.008s

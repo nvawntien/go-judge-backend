@@ -1,0 +1,30 @@
+{
+  "source_commit": "8967a88503a02024f7542b260008d4e4d37ca8d3",
+  "scope": "corrected 5/8 offline checkpoint; native acceptance incomplete",
+  "reader": {
+    "source": "8967a88503a02024f7542b260008d4e4d37ca8d3",
+    "package_sha256": "796f1f6267799f88d7cc1cb09f89431a0f2253800a8fd72f00e270ebc767da24",
+    "bytes": 389120
+  },
+  "archive": "host-readers.tar",
+  "reader_files": "reader-files.json",
+  "root_mirrors": "reader-package-install.json",
+  "maintenance": {
+    "base": "b58ebf414dcf399957d6abd69062488ea418393b",
+    "patch_sha256": "9a437f4cf5a945dcf932bae63ecb67cfcb18120591ccdad2378d27161889d108",
+    "tests": 32,
+    "patch": "maintenance.diff",
+    "separate_review_required": true
+  },
+  "configuration": "configuration-identities.json",
+  "checks": {
+    "source_and_every_file_hash": "PASS",
+    "reproducible_archive": "PASS",
+    "app_judge_roles_and_idempotency": "PASS",
+    "interruption_root_tests": "6 PASS",
+    "main_applicability": "PASS",
+    "native_acceptance": "INCOMPLETE",
+    "resource_window": "NOT STARTED; zero accepted seconds"
+  },
+  "owner_disposition": "push corrected checkpoint; no further fixture authorized"
+}

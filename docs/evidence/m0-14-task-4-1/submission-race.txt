@@ -1,0 +1,4 @@
+ok  	go-judge-system/services/submission/internal/application/usecase/result	1.061s
+ok  	go-judge-system/services/submission/internal/container	2.841s
+ok  	go-judge-system/services/submission/internal/adapter/inbound/http/handler/user	1.103s
+ok  	go-judge-system/services/submission/internal/adapter/outbound/persistence/postgres	1.063s

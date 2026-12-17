@@ -1,0 +1,451 @@
+{
+  "scope": "independent read-only inspection; no runtime repair or tag mutation",
+  "verified_utc": "2026-12-06T14:51:16.542772+00:00",
+  "source": "ffdbc419eeee9699fab0def1c7c5132c8e99e776",
+  "owner_process_absent": true,
+  "container_names": {
+    "m014-executable-4433d31fba95-auth-service": "ABSENT",
+    "m014-executable-4433d31fba95-problem-service": "ABSENT",
+    "m014-executable-4433d31fba95-submission-service": "ABSENT",
+    "m014-executable-4433d31fba95-judge-worker": "ABSENT",
+    "m014-executable-4433d31fba95-envoy": "ABSENT",
+    "m014-focus-4433d31fba95-source": "ABSENT",
+    "m014-focus-4433d31fba95-prometheus": "ABSENT"
+  },
+  "container_ids": {
+    "55d8a198d242468bff7e7c955ff90db3e78fbb173b11fd803f6ddefad78ae89c": "ABSENT",
+    "51b0adcafbe351db617cce0f55c2bfe747973d7ce8d28a162d65b97ebf3e251f": "ABSENT",
+    "ca3e971388efe7eacdd345dd8d60c2173fe7158046a3e7e3ba92364295099ae2": "ABSENT",
+    "42aff863dc12166d2886a5feb8cee0aedc6823b9e5423aac5b19caab58faf6bf": "ABSENT",
+    "559ee23944a1a35fa6efae4e79d8758c14adf59745f7c86e7d1b7673dff4c415": "ABSENT",
+    "258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309": "ABSENT",
+    "d54b2b0121be0299772dd9eb39d7b10c77bb21d8f85a6300606436ee1e353e9e": "ABSENT"
+  },
+  "all_owned_containers_absent": true,
+  "network_name_and_id_absent": true,
+  "owned_volume_inventory_empty": true,
+  "owned_published_ports_absent": true,
+  "previous_tag": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+  "current_tag_identity": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+  "tag_inspection_state": "PRESENT",
+  "tag_restored": false,
+  "previous_image_state": "ABSENT",
+  "unrelated_container_names_unchanged": true,
+  "unrelated_network_names_unchanged": true,
+  "shared_tag_exception": "Previous pre-existing workload tag is NOT RESTORED; old image identity is absent. No repair attempted.",
+  "measurement_lock_independently_reacquired_and_released": true,
+  "inspections": {
+    "container:m014-executable-4433d31fba95-auth-service": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:m014-executable-4433d31fba95-problem-service": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:m014-executable-4433d31fba95-submission-service": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:m014-executable-4433d31fba95-judge-worker": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:m014-executable-4433d31fba95-envoy": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:m014-focus-4433d31fba95-source": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:m014-focus-4433d31fba95-prometheus": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:55d8a198d242468bff7e7c955ff90db3e78fbb173b11fd803f6ddefad78ae89c": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:51b0adcafbe351db617cce0f55c2bfe747973d7ce8d28a162d65b97ebf3e251f": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:ca3e971388efe7eacdd345dd8d60c2173fe7158046a3e7e3ba92364295099ae2": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:42aff863dc12166d2886a5feb8cee0aedc6823b9e5423aac5b19caab58faf6bf": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:559ee23944a1a35fa6efae4e79d8758c14adf59745f7c86e7d1b7673dff4c415": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "container:d54b2b0121be0299772dd9eb39d7b10c77bb21d8f85a6300606436ee1e353e9e": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "network:m014-focus-4433d31fba95": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "network:d1c0c7cb0c56fc56c57ed7f11c6fcc993ef50327417d11b7b10a0ca58d18beef": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    },
+    "image:offline.invalid/astracode/observability-load:fixture": {
+      "state": "PRESENT",
+      "error": "",
+      "id": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b"
+    },
+    "image:sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de": {
+      "state": "ABSENT",
+      "error": "",
+      "id": null
+    }
+  },
+  "commands": [
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-executable-4433d31fba95-auth-service"
+      ],
+      "started_utc": "2026-12-06T14:51:16.043733+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: m014-executable-4433d31fba95-auth-service\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-executable-4433d31fba95-problem-service"
+      ],
+      "started_utc": "2026-12-06T14:51:16.054262+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: m014-executable-4433d31fba95-problem-service\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-executable-4433d31fba95-submission-service"
+      ],
+      "started_utc": "2026-12-06T14:51:16.068105+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: m014-executable-4433d31fba95-submission-service\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-executable-4433d31fba95-judge-worker"
+      ],
+      "started_utc": "2026-12-06T14:51:16.086781+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: m014-executable-4433d31fba95-judge-worker\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-executable-4433d31fba95-envoy"
+      ],
+      "started_utc": "2026-12-06T14:51:16.105298+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: m014-executable-4433d31fba95-envoy\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-4433d31fba95-source"
+      ],
+      "started_utc": "2026-12-06T14:51:16.120224+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: m014-focus-4433d31fba95-source\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-4433d31fba95-prometheus"
+      ],
+      "started_utc": "2026-12-06T14:51:16.153117+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: m014-focus-4433d31fba95-prometheus\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "55d8a198d242468bff7e7c955ff90db3e78fbb173b11fd803f6ddefad78ae89c"
+      ],
+      "started_utc": "2026-12-06T14:51:16.172822+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: 55d8a198d242468bff7e7c955ff90db3e78fbb173b11fd803f6ddefad78ae89c\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "51b0adcafbe351db617cce0f55c2bfe747973d7ce8d28a162d65b97ebf3e251f"
+      ],
+      "started_utc": "2026-12-06T14:51:16.186256+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: 51b0adcafbe351db617cce0f55c2bfe747973d7ce8d28a162d65b97ebf3e251f\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "ca3e971388efe7eacdd345dd8d60c2173fe7158046a3e7e3ba92364295099ae2"
+      ],
+      "started_utc": "2026-12-06T14:51:16.199488+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: ca3e971388efe7eacdd345dd8d60c2173fe7158046a3e7e3ba92364295099ae2\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "42aff863dc12166d2886a5feb8cee0aedc6823b9e5423aac5b19caab58faf6bf"
+      ],
+      "started_utc": "2026-12-06T14:51:16.214084+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: 42aff863dc12166d2886a5feb8cee0aedc6823b9e5423aac5b19caab58faf6bf\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "559ee23944a1a35fa6efae4e79d8758c14adf59745f7c86e7d1b7673dff4c415"
+      ],
+      "started_utc": "2026-12-06T14:51:16.225852+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: 559ee23944a1a35fa6efae4e79d8758c14adf59745f7c86e7d1b7673dff4c415\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309"
+      ],
+      "started_utc": "2026-12-06T14:51:16.236641+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: 258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "d54b2b0121be0299772dd9eb39d7b10c77bb21d8f85a6300606436ee1e353e9e"
+      ],
+      "started_utc": "2026-12-06T14:51:16.248888+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such container: d54b2b0121be0299772dd9eb39d7b10c77bb21d8f85a6300606436ee1e353e9e\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "ps",
+        "-a",
+        "--filter",
+        "label=astracode.fixture.owner=4433d31fba95",
+        "--format",
+        "{{.ID}}"
+      ],
+      "started_utc": "2026-12-06T14:51:16.261917+00:00",
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "inspect",
+        "m014-focus-4433d31fba95"
+      ],
+      "started_utc": "2026-12-06T14:51:16.275165+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: network m014-focus-4433d31fba95 not found\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "inspect",
+        "d1c0c7cb0c56fc56c57ed7f11c6fcc993ef50327417d11b7b10a0ca58d18beef"
+      ],
+      "started_utc": "2026-12-06T14:51:16.291131+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: network d1c0c7cb0c56fc56c57ed7f11c6fcc993ef50327417d11b7b10a0ca58d18beef not found\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "volume",
+        "ls",
+        "--filter",
+        "label=astracode.fixture.owner=4433d31fba95",
+        "--format",
+        "{{.Name}}"
+      ],
+      "started_utc": "2026-12-06T14:51:16.307773+00:00",
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "started_utc": "2026-12-06T14:51:16.323269+00:00",
+      "exit_status": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n        \"RepoTags\": [\n            \"offline.invalid/astracode/observability-load:fixture\"\n        ],\n        \"RepoDigests\": [\n            \"offline.invalid/astracode/observability-load@sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-12-06T20:00:19.182774907+07:00\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Entrypoint\": [\n                \"/fixture\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"amd64\",\n        \"Os\": \"linux\",\n        \"Size\": 7685894,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:2d5fcd757d8cb0df78af4d665a7bcbb4cd8d0563d49fdb31cf865ddb6582a45f\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-12-06T14:49:37.004271594Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\",\n            \"size\": 855,\n            \"annotations\": {\n                \"io.containerd.image.name\": \"offline.invalid/astracode/observability-load:fixture\",\n                \"org.opencontainers.image.ref.name\": \"fixture\"\n            }\n        },\n        \"Identity\": {\n            \"Build\": [\n                {\n                    \"Ref\": \"6biuttzu2rmjirdwecgycyv1w\",\n                    \"CreatedAt\": \"2026-12-06T21:49:36.105331637+07:00\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de"
+      ],
+      "started_utc": "2026-12-06T14:51:16.345646+00:00",
+      "exit_status": 1,
+      "stdout": "[]\n",
+      "stderr": "Error response from daemon: No such image: sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "ps",
+        "-a",
+        "--format",
+        "{{.Names}}"
+      ],
+      "started_utc": "2026-12-06T14:51:16.362589+00:00",
+      "exit_status": 0,
+      "stdout": "[unrelated inventory names omitted; exact set comparison retained]",
+      "stderr": "",
+      "original_stdout_sha256": "11e05f99b8daa50918a4f552860071d2faff718a47d09829c1ddf59f70d2477b"
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "ls",
+        "--format",
+        "{{.Name}}"
+      ],
+      "started_utc": "2026-12-06T14:51:16.494534+00:00",
+      "exit_status": 0,
+      "stdout": "[unrelated inventory names omitted; exact set comparison retained]",
+      "stderr": "",
+      "original_stdout_sha256": "92c940822564ea4e26b68f5baa1a06a6c6672b05c3ca5c41083d0a2cb0867ddc"
+    }
+  ],
+  "cleanup_status": "INCOMPLETE_TAG_NOT_RESTORED",
+  "original_record_sha256": "fc015dee5ebd7bc645f759a11efac64c88fb0a104ab787db286edb24ab85d564"
+}

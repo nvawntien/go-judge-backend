@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useAuth } from '@/components/AuthProvider';
 import { useTheme } from '@/components/ThemeProvider';
 import { useToast } from '@/components/ToastProvider';
+import { Avatar } from '@/components/primitives';
 import { Icon, buttonStyles } from '@/components/ui';
 import { useViewportWidth } from '@/lib/hooks';
 import { AdminIcon } from './AdminIcons';
@@ -13,15 +14,6 @@ import { adminNavItemForPath, adminPageTitle, ADMIN_CONSOLE_MIN_ROLE, ADMIN_NAV_
 import { AdminSidebar } from './AdminSidebar';
 import { AdminForbiddenState, AdminShellLoading } from './AdminStates';
 import { roleAtLeast, roleLabel } from './roles';
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
-}
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -80,7 +72,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 
   const onSignOut = useCallback(async () => {
-    await logout();
+    try {
+      await logout();
+    } catch {
+      showToast('Sign-out failed. Check site storage and your connection, then try again.', 'error');
+      return;
+    }
     showToast('Signed out', 'info');
     router.push('/login?next=/admin');
   }, [logout, router, showToast]);
@@ -128,7 +125,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
             position: 'fixed',
             inset: 0,
             zIndex: 80,
-            background: 'rgba(17, 13, 35, .42)',
+            background: 'rgba(10, 18, 36, 0.56)',
+            backdropFilter: 'blur(3px)',
           }}
         >
           <div ref={drawerRef}>
@@ -187,34 +185,36 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <div style={{ fontSize: 15, fontWeight: 660, lineHeight: 1.2 }}>{title}</div>
           </div>
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '3px 8px',
+                borderRadius: 999,
+                background: user.role === 'admin' ? 'var(--accent-soft)' : 'var(--surface2)',
+                color: user.role === 'admin' ? 'var(--accent-fg)' : 'var(--text2)',
+                fontSize: 11,
+                fontWeight: 650,
+              }}
+            >
+              {roleLabel(user.role)}
+            </span>
             <button
               type="button"
               onClick={toggle}
               aria-label={resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               title={resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               className="ac-hover-surface2-text"
-              style={buttonStyles.iconButton(38)}
+              style={buttonStyles.iconButton(36)}
             >
               {resolved === 'dark' ? <Icon.Sun /> : <Icon.Moon />}
             </button>
-            <span
-              title={`${user.full_name || user.username} · ${roleLabel(user.role)}`}
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: '50%',
-                background: 'var(--accent-soft2)',
-                color: 'var(--accent-fg)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 11,
-                fontWeight: 700,
-                flexShrink: 0,
-              }}
-            >
-              {initials(user.full_name || user.username)}
-            </span>
+            <Avatar
+              src={user.avatar_url}
+              name={user.full_name || user.username}
+              size={32}
+            />
           </div>
         </header>
         <main

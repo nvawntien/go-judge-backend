@@ -1,0 +1,12 @@
+{
+  "scope": "review-only compatibility candidate on existing private disposable nodes",
+  "checks": {},
+  "status": "BLOCKED",
+  "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByPlaceholder('email or username')\u001b[22m\n",
+  "failures": [
+    {
+      "status": 429,
+      "path": "/public/build/app.5d4e9dce476e8a0e.js"
+    }
+  ]
+}

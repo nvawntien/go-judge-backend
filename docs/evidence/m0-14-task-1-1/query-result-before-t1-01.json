@@ -1,0 +1,125 @@
+{
+  "results": {
+    "A": {
+      "status": 200,
+      "frames": [
+        {
+          "schema": {
+            "refId": "A",
+            "meta": {
+              "typeVersion": [
+                0,
+                0
+              ],
+              "preferredVisualisationType": "logs"
+            },
+            "fields": [
+              {
+                "name": "Time",
+                "type": "time",
+                "typeInfo": {
+                  "frame": "time.Time"
+                }
+              },
+              {
+                "name": "Line",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                }
+              },
+              {
+                "name": "id",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                }
+              },
+              {
+                "name": "labels",
+                "type": "other",
+                "typeInfo": {
+                  "frame": "json.RawMessage"
+                }
+              },
+              {
+                "name": "streams",
+                "type": "other",
+                "typeInfo": {
+                  "frame": "json.RawMessage",
+                  "nullable": true
+                },
+                "config": {
+                  "custom": {
+                    "hidden": true
+                  }
+                }
+              },
+              {
+                "name": "streamId",
+                "type": "string",
+                "typeInfo": {
+                  "frame": "string"
+                },
+                "config": {
+                  "custom": {
+                    "hidden": true
+                  }
+                }
+              }
+            ]
+          },
+          "data": {
+            "values": [
+              [
+                1796354337930
+              ],
+              [
+                "missing _msg field; see https://docs.victoriametrics.com/victorialogs/keyconcepts/#message-field"
+              ],
+              [
+                "e8ee966a5020726e"
+              ],
+              [
+                {
+                  "_stream": "{environment=\"local\",environment=\"local\",service=\"submission-service\",service=\"submission-service\"}",
+                  "_stream_id": "00000000000000005671c66c9627200b934174f8036f57ec",
+                  "attempt_id": "22345678-1234-4234-8234-123456789abc",
+                  "correlation_id": "12345678-1234-4234-8234-123456789abc",
+                  "environment": "local",
+                  "event": "submission.verdict.persisted",
+                  "filename": "/fixture/fixture.log",
+                  "level": "info",
+                  "message": "Synthetic fixture verdict",
+                  "service": "submission-service",
+                  "submission_id": "1",
+                  "timestamp": "2026-12-04T03:18:57.751685+00:00",
+                  "version": "fixture"
+                }
+              ],
+              [
+                {
+                  "environment": "local",
+                  "service": "submission-service"
+                }
+              ],
+              [
+                "00000000000000005671c66c9627200b934174f8036f57ec"
+              ]
+            ],
+            "nanos": [
+              [
+                312666
+              ],
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

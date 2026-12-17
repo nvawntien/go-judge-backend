@@ -1,0 +1,14 @@
+{
+  "command": [
+    "git",
+    "diff",
+    "--check"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "started_utc": "2026-12-07T13:49:39.959292+00:00",
+  "finished_utc": "2026-12-07T13:49:39.962777+00:00",
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "",
+  "scope": "Offline tests/validation only; no runtime fixture"
+}

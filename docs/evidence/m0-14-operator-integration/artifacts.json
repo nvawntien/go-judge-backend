@@ -1,0 +1,38 @@
+{
+  "source_commit": "4c069f6e35de1e85f754a986e8d2a71dc1059b8a",
+  "scope": "offline checkpoint artifacts; native acceptance BLOCKED; no protected operations",
+  "accepted_patch_sha256": "03927fdbfc969c060fd5f25bd0e0dd0169c687fca23fd7abf96223ac55c23a3a",
+  "integrated_production_file_sha256": {
+    "infra/kubernetes/observability/ingress.yaml": "5bcafd14b054c493a31ba096826a60045268434ffc37e88c15b8d1a65b39740a",
+    "infra/azure/lifecycle/operator_access.py": "8cfa181c487d83f51a7bdd7b7b6dc0d524bcb2c402f421c69bfc858df248da4a",
+    "infra/azure/lifecycle/edge_lease.py": "75618a6fc6daf1ebc4b185bac6fee583cc88d507b2ee4ee7309cb67a26b11076"
+  },
+  "host_readers": {
+    "source": "4c069f6e35de1e85f754a986e8d2a71dc1059b8a",
+    "package_sha256": "d4b0183efc75507defcebd78c2cc365e453c3579c01b6785a366615aa23ff2b6",
+    "bytes": 378880,
+    "archive": "host-readers.tar",
+    "manifest": "reader-files.json",
+    "installation": "reader-package-install.json",
+    "interruption_tests": "root-reader-tests.txt"
+  },
+  "maintenance": {
+    "base": "b58ebf414dcf399957d6abd69062488ea418393b",
+    "patch_sha256": "9a437f4cf5a945dcf932bae63ecb67cfcb18120591ccdad2378d27161889d108",
+    "patch": "maintenance.diff",
+    "tests": 32,
+    "status": "separate independent review required"
+  },
+  "configuration_identities": "configuration-identities.json",
+  "checks": {
+    "reproducible_package": "PASS",
+    "source_and_every_archived_file": "PASS",
+    "accepted_patch_result_hashes": "PASS",
+    "app_judge_installation": "PASS",
+    "interruption_and_idempotency": "PASS",
+    "clean_main_applicability": "PASS",
+    "same_maintenance_candidate_bytes": "PASS",
+    "strict_s2_s3_schema": "175 objects / 17 pins each PASS",
+    "native_prerequisites": "BLOCKED; resource acceptance NOT STARTED"
+  }
+}

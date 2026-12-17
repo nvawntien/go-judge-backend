@@ -1,0 +1,72 @@
+[
+  {
+    "file": "develop-after.log",
+    "original_archive": "develop-after.log.gz",
+    "original_sha256": "e583c2ccb4a47976af7d982eb491e5216fa349c8365005ee9eb0bb838064ac5c",
+    "readable_sha256": "e583c2ccb4a47976af7d982eb491e5216fa349c8365005ee9eb0bb838064ac5c",
+    "archive_sha256": "ae7e2e5ff6195b449bbb82fd58e60177e2752e7286bb0122297186e8857fc0fb",
+    "normalization": "trailing whitespace only; original bytes preserved in gzip"
+  },
+  {
+    "file": "inbox-after.log",
+    "original_archive": "inbox-after.log.gz",
+    "original_sha256": "400fe334eab9ed40e8e4bce42dbe21c861f12a13f746ca88c8e0c14a78beff6d",
+    "readable_sha256": "400fe334eab9ed40e8e4bce42dbe21c861f12a13f746ca88c8e0c14a78beff6d",
+    "archive_sha256": "58c879c884a2678bf5f34bb48457287a38ad63e0200555d08d32b6d266702d29",
+    "normalization": "trailing whitespace only; original bytes preserved in gzip"
+  },
+  {
+    "file": "inbox-before.log",
+    "original_archive": "inbox-before.log.gz",
+    "original_sha256": "f31bb9ae0a1c4e5949b0a2f3ae3e3b75365ccb13aa1e963d199c927b38df25fa",
+    "readable_sha256": "b4513f02f53ad9d0adbf47c8bc99c22ab52b28e57028bde4a90acf49aedb7274",
+    "archive_sha256": "2b4a3a6b9d92ed76901b300344f6c0d33a6ceda5202c3e1c732adf188926f9bf",
+    "normalization": "trailing whitespace only; original bytes preserved in gzip"
+  },
+  {
+    "file": "latest-inbox-after.log",
+    "original_archive": "latest-inbox-after.log.gz",
+    "original_sha256": "fc6b2132d93eb63bb269435fa0239d38b9d7991414366fb8507d5fbef3be532b",
+    "readable_sha256": "fc6b2132d93eb63bb269435fa0239d38b9d7991414366fb8507d5fbef3be532b",
+    "archive_sha256": "fb309b4a27a15caa54528593fb43dd82ecf21f0e1d97334c1a7e31205e3cff07",
+    "normalization": "trailing whitespace only; original bytes preserved in gzip"
+  },
+  {
+    "file": "moderation-after.log",
+    "original_archive": "moderation-after.log.gz",
+    "original_sha256": "edada1ad1080eb2cecc9501aa4c6560968a62c0f0f292936016f009c4632c57a",
+    "readable_sha256": "edada1ad1080eb2cecc9501aa4c6560968a62c0f0f292936016f009c4632c57a",
+    "archive_sha256": "9c565fce308b925c0a4b8878e7e63bae5182df1ae4c5caa4837e1ac9f5f332ea",
+    "normalization": "trailing whitespace only; original bytes preserved in gzip"
+  },
+  {
+    "file": "moderation-before.log",
+    "original_archive": "moderation-before.log.gz",
+    "original_sha256": "48f0ef5cacd3558539c18f918a8897176af46f204260507990942bb338674ae2",
+    "readable_sha256": "c01d2b233add0ad9e274157d6c89a5ba521fc898c72e0f8679d850e4b9c7cdea",
+    "archive_sha256": "481fcbbcb52c591a4d5087c99f9d1c7674bd9432744164a1498363815b0c167c",
+    "normalization": "trailing whitespace only; original bytes preserved in gzip"
+  },
+  {
+    "file": "realtime-after.log",
+    "original_archive": "realtime-after.log.gz",
+    "original_sha256": "1bd9136d0f7c59a6f83aa4154f289c61671bb9f649f989a3a6c645a5357f0f09",
+    "readable_sha256": "1bd9136d0f7c59a6f83aa4154f289c61671bb9f649f989a3a6c645a5357f0f09",
+    "archive_sha256": "c5f0c61d898f8f3a082f9f280f0ccbd174a1b049001946e86656b50b3413b01b",
+    "normalization": "trailing whitespace only; original bytes preserved in gzip"
+  },
+  {
+    "file": "realtime-before.log",
+    "original_archive": "realtime-before.log.gz",
+    "original_sha256": "7989f8aea0296222ae03b57325f553873c45e09a164072af6396a534da84be59",
+    "readable_sha256": "523cdac7b4874b5c428c8bd5fd86cdafa60935c56ec0bbb2f56576ac598fd8c9",
+    "archive_sha256": "cfe69cf155a0ba5f6ba0aa67359552144dc820e91c32759d0d161b3f68796679",
+    "normalization": "trailing whitespace only; original bytes preserved in gzip"
+  },
+  {
+    "original_patch_archive": "source-only-correction.diff.gz",
+    "original_patch_sha256": "93e4ce4490b40cd33b08a98bff005d6975db6a383a0040ca77fc39f30a095d36",
+    "archive_sha256": "57102b1ef93482b7d963ba555d9934379421d140da32ba34c4ba1dd9d432a3ef",
+    "note": "unified patch blank context contains intentional whitespace; original patch stored losslessly instead of changing patch bytes"
+  }
+]

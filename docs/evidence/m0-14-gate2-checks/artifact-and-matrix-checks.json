@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "native_archive_members": 77,
+  "native_archive_sha256": "3dd2f3cc85dca46b12b74a7f1f9fb6f42caab58fd066504583ffacf363f22df7",
+  "scenario_names": 43,
+  "actual_runtime_source": "b25c671a0310a53b8c6c3ab67664b8a8fb23d3bc",
+  "subsequent_executable_changes": [],
+  "post_runtime_docs": [
+    "infra/azure/lifecycle/README.md",
+    "infra/kubernetes/README.md",
+    "scripts/release/README.md"
+  ],
+  "application_inputs_unchanged_since_phase_b": true,
+  "read_only_cross_agent_document_audit": "No material contradiction or broken principal-document links; not designated Gate2 approval"
+}

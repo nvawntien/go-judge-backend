@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astracode:event:astracode.contest.starting-soon.v1",
+  "title": "astracode.contest.starting-soon.v1",
+  "description": "Normal or eligible catch-up reminder recorded once per contest, revision, recipient and reminder kind; authorization is a separate background protocol.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "contest_id",
+    "starts_at",
+    "schedule_revision",
+    "reminder_id",
+    "remind_at",
+    "expires_at"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "contest_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "schedule_revision": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$",
+      "description": "Positive signed-int64 decimal revision; compare numerically, never lexically."
+    },
+    "reminder_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "remind_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "Normal 30-minute trigger, retained unchanged for catch-up; fact occurrence may be later but before expiry."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "Exclusive deadline equal to the captured revision start; redelivery never extends it."
+    }
+  },
+  "additionalProperties": true
+}

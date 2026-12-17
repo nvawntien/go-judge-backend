@@ -1,0 +1,62 @@
+Skip to main content
+Grafana
+
+Bookmarks
+
+Starred
+
+Dashboards
+
+Explore
+
+Alerting
+
+Administration
+
+Dashboards
+Operations
+System Overview
+Search...
+ctrl+k
+Last 5 minutes
+UTC
+Refresh
+Make editable
+service
+All
+Application private probe
+Error loading: timeseries
+Check the server startup logs for more information.
+If this plugin was loaded from Git, then make sure it was compiled.
+Scrape health
+Error loading: timeseries
+Check the server startup logs for more information.
+If this plugin was loaded from Git, then make sure it was compiled.
+HTTP traffic
+Error loading: timeseries
+Check the server startup logs for more information.
+If this plugin was loaded from Git, then make sure it was compiled.
+HTTP p95
+Error loading: timeseries
+Check the server startup logs for more information.
+If this plugin was loaded from Git, then make sure it was compiled.
+RPC traffic
+Error loading: timeseries
+Check the server startup logs for more information.
+If this plugin was loaded from Git, then make sure it was compiled.
+RPC p95
+Error loading: timeseries
+Check the server startup logs for more information.
+If this plugin was loaded from Git, then make sure it was compiled.
+HTTP platform failure rate
+Error loading: timeseries
+Check the server startup logs for more information.
+If this plugin was loaded from Git, then make sure it was compiled.
+HTTP in-flight
+Error loading: timeseries
+Check the server startup logs for more information.
+If this plugin was loaded from Git, then make sure it was compiled.
+RPC in-flight
+SSE connections
+Process CPU
+Process resident memory

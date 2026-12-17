@@ -1,0 +1,39 @@
+{
+  "status": "PASS_RUNTIME_EVIDENCE_AND_PROVENANCE",
+  "verified_utc": "2026-12-07T13:32:48.735953+00:00",
+  "commands": [
+    {
+      "name": "openspec",
+      "exit_status": 0
+    },
+    {
+      "name": "diff",
+      "exit_status": 0
+    }
+  ],
+  "strict_openspec_items": 14,
+  "executed_source": "0117fddb05f1fde2bb357d7fc60fc9146899cf45",
+  "driver_sha256": "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+  "process_receipts_verified": 57,
+  "http_receipts_verified": 685,
+  "source_bindings": 46,
+  "executable_inputs_unchanged": 93,
+  "all_frozen_source_hashes_verified": true,
+  "historical_indexes_unchanged": true,
+  "reader_source": "8967a88503a02024f7542b260008d4e4d37ca8d3",
+  "reader_source_inputs_unchanged": 42,
+  "reader_archive_files": 50,
+  "reader_archive_sha256": "796f1f6267799f88d7cc1cb09f89431a0f2253800a8fd72f00e270ebc767da24",
+  "maintenance_sha256": "9a437f4cf5a945dcf932bae63ecb67cfcb18120591ccdad2378d27161889d108",
+  "original_source_and_prometheus_unchanged": true,
+  "actual_0_3100_0_exposition_verified": true,
+  "fresh_baseline_exact_rejection_fresh_recovery": true,
+  "actual_deadlines_and_cleanup_reserve_verified": true,
+  "no_image_mutation_build_or_five_mode_run": true,
+  "independent_cleanup": "VERIFIED",
+  "source_production_dashboard_security_budget_unchanged": true,
+  "accepted_native_resource_seconds": 0,
+  "accepted_native_resource_samples": 0,
+  "progress": "5/8",
+  "exclusive_host_occupancy_not_guaranteed": true
+}

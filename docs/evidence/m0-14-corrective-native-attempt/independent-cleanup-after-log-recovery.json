@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "commands": [
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "ps",
+        "-aq",
+        "--filter",
+        "label=astracode.fixture=m014-task51"
+      ],
+      "timeout_seconds": 15,
+      "started_utc": "2026-12-08T13:24:36.755222+00:00",
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "ls",
+        "-q",
+        "--filter",
+        "name=m014-native"
+      ],
+      "timeout_seconds": 15,
+      "started_utc": "2026-12-08T13:24:36.779001+00:00",
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "losetup",
+        "--list",
+        "--noheadings"
+      ],
+      "timeout_seconds": 15,
+      "started_utc": "2026-12-08T13:24:36.804539+00:00",
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "timeout_seconds": 15,
+      "started_utc": "2026-12-08T13:24:36.808929+00:00",
+      "exit_status": 0,
+      "stdout": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601"
+      ],
+      "timeout_seconds": 15,
+      "started_utc": "2026-12-08T13:24:36.867125+00:00",
+      "exit_status": 0,
+      "stdout": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b\n",
+      "stderr": ""
+    }
+  ],
+  "owned_containers": [],
+  "owned_networks": [],
+  "loop_devices": [],
+  "owned_cgroups": {
+    "app": false,
+    "judge": false
+  },
+  "private_work_present": false,
+  "original_owner_absent": true,
+  "measurement_lock_independently_reacquired_and_released": true,
+  "references": {
+    "offline.invalid/astracode/observability-load:fixture": {
+      "expected": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+      "actual": "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de"
+    },
+    "offline.invalid/astracode/observability-load:m014-reconcile-5c7fed30b601": {
+      "expected": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "actual": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b"
+    }
+  },
+  "verified_utc": "2026-12-08T13:24:36.937271+00:00"
+}

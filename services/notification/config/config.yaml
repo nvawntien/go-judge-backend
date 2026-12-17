@@ -1,0 +1,5 @@
+# Foundation only. Not included in Compose/deployment or gateway routes.
+listen_address: 127.0.0.1:8084
+shutdown_timeout: 5s
+business_capabilities: disabled
+# Runtime credentials are injected as NOTIFICATION_DATABASE_URL; never committed.

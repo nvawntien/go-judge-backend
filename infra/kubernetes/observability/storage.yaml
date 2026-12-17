@@ -1,0 +1,163 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: astracode-telemetry-static
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: telemetry-alloy
+spec:
+  capacity:
+    storage: 64Mi
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: astracode-telemetry-static
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: /srv/astracode/telemetry/alloy
+  claimRef:
+    namespace: astracode-app
+    name: telemetry-alloy
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: astracode.io/node-role
+          operator: In
+          values:
+          - app
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: telemetry-alloy
+  namespace: astracode-app
+spec:
+  storageClassName: astracode-telemetry-static
+  volumeName: telemetry-alloy
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 64Mi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: telemetry-victorialogs
+spec:
+  capacity:
+    storage: 1536Mi
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: astracode-telemetry-static
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: /srv/astracode/telemetry/victorialogs
+  claimRef:
+    namespace: astracode-app
+    name: telemetry-victorialogs
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: astracode.io/node-role
+          operator: In
+          values:
+          - app
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: telemetry-victorialogs
+  namespace: astracode-app
+spec:
+  storageClassName: astracode-telemetry-static
+  volumeName: telemetry-victorialogs
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1536Mi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: telemetry-prometheus
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: astracode-telemetry-static
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: /srv/astracode/telemetry/prometheus
+  claimRef:
+    namespace: astracode-app
+    name: telemetry-prometheus
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: astracode.io/node-role
+          operator: In
+          values:
+          - app
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: telemetry-prometheus
+  namespace: astracode-app
+spec:
+  storageClassName: astracode-telemetry-static
+  volumeName: telemetry-prometheus
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: telemetry-grafana
+spec:
+  capacity:
+    storage: 128Mi
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: astracode-telemetry-static
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: /srv/astracode/telemetry/grafana
+  claimRef:
+    namespace: astracode-app
+    name: telemetry-grafana
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: astracode.io/node-role
+          operator: In
+          values:
+          - app
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: telemetry-grafana
+  namespace: astracode-app
+spec:
+  storageClassName: astracode-telemetry-static
+  volumeName: telemetry-grafana
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 128Mi

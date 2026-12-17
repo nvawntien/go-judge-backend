@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "operator": "PASS",
+    "native-lifecycle-rollback": "PASS"
+  },
+  "scope": "one fresh private native fixture; synthetic core workloads, actual monitoring controls",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-91051044",
+    "nodes": {
+      "app": "m014-native-91051044-app",
+      "judge": "m014-native-91051044-judge"
+    },
+    "ids": {
+      "app": "557704db15a5b62745adcb5b823030dac43ac92b87470a0300f4eb0770892c9d",
+      "judge": "3d45a716391fdd0ec1ee76bc720c0213aa182297311b8924ef6adc1dae450b82"
+    },
+    "host_pids": {
+      "app": 244585,
+      "judge": 245308
+    },
+    "work": "/var/tmp/m014-native-kmgqhhhg"
+  },
+  "status": "BLOCKED",
+  "error": "RuntimeError: Local fixture command failed: Traceback (most recent call last):\n  File \"/src/tools/observability/native-resource-node.py\", line 52, in <module>\n    result=dict(sources=sources,utc=time.time(),monotonic=time.monotonic(),components=components,evictions=evictions,active_series=active,head_series=scalar(prom,'prometheus_tsdb_head_series'),samples_appended=scalar(prom,'prometheus_tsdb_head_samples_appended_total'),compactions=scalar(prom,'prometheus_tsdb_compactions_total'),rows_ingested=scalar(vlogs,INGESTED_ROWS_METRIC),storage=dict(image_bytes=storage.IMAGE.stat().st_size,used=storage.SIZE-filesystem.f_bfree*filesystem.f_frsize,parent_free=parent.f_bavail*parent.f_frsize,uuid=mount['uuid'],directories={n:size(storage.MOUNT/n) for n in NAMES},wal=size(storage.MOUNT/'prometheus/wal'),head_chunks=size(storage.MOUNT/'prometheus/chunks_head'),prometheus_blocks=[p.name for p in (storage.MOUNT/'prometheus').iterdir() if re.fullmatch('[0-9A-Z]{26}',p.name)],plugin_bytes=plugin_bytes),api_client_metrics=[line for line in alloy.splitlines() if line.startswith('rest_client_')],k3s_cpu_ticks=sum(int(v) for v in Path('/proc/1/stat').read_text().split()[13:15]),ticks_per_second=os.sysconf('SC_CLK_TCK'),capture_seconds=time.monotonic()-started)\n                                                                                                                                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/src/tools/observability/native_resource.py\", line 21, in scalar\n    assert rows,('Required metric absent',name)\n           ^^^^\nAssertionError: ('Required metric absent', 'prometheus_tsdb_head_samples_appended_total')\n"
+}

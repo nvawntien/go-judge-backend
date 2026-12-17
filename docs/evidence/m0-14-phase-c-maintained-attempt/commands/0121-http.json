@@ -1,0 +1,10 @@
+{
+  "kind": "actual-private-http",
+  "url": "http://172.26.0.3:9090/api/v1/targets?state=active",
+  "started_monotonic": 40373.458987922,
+  "finished_monotonic": 40373.460324239,
+  "observed_utc": "2026-12-06T14:50:08.876959+00:00",
+  "status": 200,
+  "body": "{\"status\":\"success\",\"data\":{\"activeTargets\":[],\"droppedTargets\":[],\"droppedTargetCounts\":null}}",
+  "original_record_sha256": "b9a2f5028acbdc6ded6b863bd865bd07079e41c1155b2572c1b1d9c535837656"
+}

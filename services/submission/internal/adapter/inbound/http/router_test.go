@@ -177,7 +177,7 @@ func (*fakeRouterSnapshotRepository) GetStreamSnapshot(
 
 type fakeRouterStreamTicketService struct{}
 
-func (*fakeRouterStreamTicketService) Issue(string, int64) (string, time.Time, error) {
+func (*fakeRouterStreamTicketService) Issue(string, int64, int64) (string, time.Time, error) {
 	return "", time.Time{}, nil
 }
 
@@ -202,6 +202,7 @@ func newTestUserHandler(
 	publicProfileStatsUseCase *fakeRouterGetPublicProfileStatsUseCase,
 ) *handler.UserHandler {
 	return handler.NewUserHandler(
+		userhandler.NewLeaderboardHandler(nil),
 		userhandler.NewCreateSubmissionHandler(createUseCase),
 		userhandler.NewRunCodeHandler(runUseCase),
 		userhandler.NewGetSubmissionHandler(getUseCase),

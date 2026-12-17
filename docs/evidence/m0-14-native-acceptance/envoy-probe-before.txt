@@ -1,0 +1,5 @@
+panic: synthetic metrics missing
+
+goroutine 1 [running]:
+main.main()
+	/home/vantien/Projects/go/go-judge-system/tools/observability/load-fixture/main.go:109 +0x260f

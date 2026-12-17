@@ -1,0 +1,42 @@
+syntax = "proto3";
+package auth.v1;
+option go_package = "go-judge-system/pkg/pb/auth/v1;authv1";
+import "google/protobuf/timestamp.proto";
+// PLANNING ONLY. Proposed ADR-0015 and Auth native/security approval required.
+// CANDIDATE REVISION: digest-directory-r2; NON-BREAKING documentation refinement, no wire change.
+// OWNER APPROVAL PENDING: ADR-0015 architecture/Auth plus Platform security. Not generated/promoted.
+// Background Notification identity only; certificate-verified private transport and method authorization.
+// Snapshot eligibility: active, non-suspended Moderator/Admin at observation (Auth confirmation required).
+// Request UUID is durably bound to caller + due_at + directory purpose. First request atomically creates
+// or recovers ONE immutable snapshot, including after a lost response. Changed bindings fail
+// FAILED_PRECONDITION. After expiry/eviction the same ID NEVER creates a replacement population.
+// due_at must identify 09:00 Asia/Ho_Chi_Minh of the current recovery day; no historical snapshot creation.
+// Proposed owner contract: due_at <= observed_at < expires_at; expires_at is that day's exclusive 09:15.
+// Snapshot/request tombstones persist through expiry; at/after expiry no new snapshot/page execution.
+// First page: snapshot_id absent, page_token empty. Further pages require both the returned snapshot UUID
+// and token, bound to caller/request/snapshot/cursor. Replaying a page returns identical IDs/metadata/token.
+// UUIDs are sorted, globally unique across pages; observed_at/expires_at never change between pages.
+// Empty next token means COMPLETE (including an empty first page). Never truncate into false completeness.
+// At most 100 pages of 100 UUIDs; capacity/admission => RESOURCE_EXHAUSTED; no names/addresses/details.
+// Malformed input => INVALID_ARGUMENT; unknown/expired/mixed binding => FAILED_PRECONDITION;
+// wrong identity => UNAUTHENTICATED/PERMISSION_DENIED; outages/timeouts never mean empty population.
+// Caller budget: <=2s/call, <=3 calls per 5s page operation; <=9 calls across restart recovery of the SAME
+// page operation, durably reserved BEFORE I/O. Each new page has its own budget, all bounded by 09:15.
+// Tokens <=4096 UTF-8 bytes. Sanitize error/telemetry, never log UUID sets or page tokens.
+service ModeratorDirectoryService {
+  rpc ListDigestRecipients(ListDigestRecipientsRequest) returns (ListDigestRecipientsResponse);
+}
+message ListDigestRecipientsRequest {
+  string request_id = 1; // stable UUID; idempotent first snapshot request
+  google.protobuf.Timestamp due_at = 2; // 09:00 local day's UTC equivalent
+  optional string snapshot_id = 3; // absent first page; UUID thereafter
+  string page_token = 4; // opaque, bound to snapshot + Notification identity
+  uint32 page_size = 5; // 1..100; default 100 only if absent/0
+}
+message ListDigestRecipientsResponse {
+  string snapshot_id = 1;
+  google.protobuf.Timestamp observed_at = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  repeated string user_ids = 4; // sorted unique UUIDs, active Moderator/Admin, no PII
+  string next_page_token = 5; // empty only at completed snapshot
+}

@@ -10,9 +10,11 @@ import (
 	"go-judge-system/pkg/config"
 	"go-judge-system/pkg/kafka"
 	"go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
 	"go-judge-system/workers/judge/internal/adapter/inbound/grpc"
 	"go-judge-system/workers/judge/internal/adapter/inbound/grpc/handler"
 	kafka2 "go-judge-system/workers/judge/internal/adapter/inbound/kafka"
+	"go-judge-system/workers/judge/internal/adapter/outbound/execute"
 	"go-judge-system/workers/judge/internal/adapter/outbound/judge"
 	"go-judge-system/workers/judge/internal/adapter/outbound/problem"
 	"go-judge-system/workers/judge/internal/adapter/outbound/testcase"
@@ -23,16 +25,18 @@ import (
 // Injectors from wire.go:
 
 func InitializeApp(cfg *config.Config) (*container.App, func(), error) {
-	kafkaConfig := container.ProvideKafkaConfig(cfg)
 	loggerConfig := container.ProvideLoggerConfig(cfg)
-	string2 := container.ProvideServiceName()
+	string2 := container.ProvideLoggerMode(cfg)
 	zapLogger := logger.NewLogger(loggerConfig, string2)
+	officialLoader := testcase.NewOfficialLoader(zapLogger)
+	kafkaConfig := container.ProvideKafkaConfig(cfg)
 	consumerGroup, err := kafka.NewConsumerGroup(kafkaConfig, zapLogger)
 	if err != nil {
 		return nil, nil, err
 	}
 	sandboxGRPCAddress := container.ProvideSandboxGRPCAddress()
-	sandboxClientConn, err := container.ProvideSandboxClientConn(sandboxGRPCAddress)
+	registry := metrics.Provide(loggerConfig)
+	sandboxClientConn, err := container.ProvideSandboxClientConn(sandboxGRPCAddress, zapLogger, registry)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -42,6 +46,7 @@ func InitializeApp(cfg *config.Config) (*container.App, func(), error) {
 		return nil, nil, err
 	}
 	goJudgeClient := container.ProvideGoJudgeClient(executorClient, zapLogger, testcaseCacheConfig)
+	codeExecutor := execute.NewMeasuredCodeExecutor(goJudgeClient, registry)
 	syncProducer, err := kafka.NewSyncProducer(kafkaConfig, zapLogger)
 	if err != nil {
 		return nil, nil, err
@@ -51,23 +56,24 @@ func InitializeApp(cfg *config.Config) (*container.App, func(), error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	clientConn, err := container.ProvideProblemClientConn(problemGRPCConfig)
+	clientConn, err := container.ProvideProblemClientConn(problemGRPCConfig, zapLogger, registry)
 	if err != nil {
 		return nil, nil, err
 	}
 	problemServiceClient := container.ProvideProblemServiceClient(clientConn)
 	duration := container.ProvideProblemGRPCTimeout(problemGRPCConfig)
 	grpcMetadataReader := problem.NewGRPCMetadataReader(problemServiceClient, duration, zapLogger)
-	officialLoader := testcase.NewOfficialLoader(zapLogger)
-	processJudgeJobUseCase := judge2.NewProcessJudgeJobUseCase(goJudgeClient, kafkaResultPublisher, grpcMetadataReader, officialLoader, zapLogger)
+	processJudgeJobUseCase := judge2.NewProcessJudgeJobUseCaseWithMetrics(codeExecutor, kafkaResultPublisher, grpcMetadataReader, officialLoader, zapLogger, registry)
 	dltPublisher := kafka2.NewDLTPublisher(syncProducer, kafkaConfig, zapLogger)
 	judgeJobConsumer := kafka2.NewJudgeJobConsumer(consumerGroup, kafkaConfig, processJudgeJobUseCase, dltPublisher, zapLogger)
 	serverConfig := cfg.Server
-	runCodeUseCase := judge2.NewRunCodeUseCase(goJudgeClient)
-	runCodeHandler := handler.NewRunCodeHandler(runCodeUseCase)
+	runCodeUseCase := judge2.NewRunCodeUseCase(codeExecutor)
+	pool := container.ProvideWorkerPool(judgeJobConsumer)
+	runCodeHandler := handler.NewSharedRunCodeHandler(runCodeUseCase, pool)
 	judgeServer := grpc.NewJudgeServer(runCodeHandler)
-	server := grpc.NewServer(serverConfig, judgeServer)
-	app := container.NewApp(cfg, judgeJobConsumer, server, zapLogger, syncProducer, clientConn, sandboxClientConn, goJudgeClient)
+	server := grpc.NewServerWithMetrics(serverConfig, judgeServer, zapLogger, registry)
+	metricsServer := container.ProvideMetricsServer(cfg, registry)
+	app := container.NewApp(officialLoader, cfg, judgeJobConsumer, server, zapLogger, syncProducer, clientConn, sandboxClientConn, goJudgeClient, metricsServer)
 	return app, func() {
 	}, nil
 }

@@ -1,0 +1,18 @@
+import hashlib,json,os,pathlib,subprocess,tempfile
+root=pathlib.Path.cwd();source=(root/'tools/observability/native_preflight.py').read_text();test=(root/'tools/observability/test_native_preflight.py').read_bytes()
+a=source.index('            if ident is None:\n');b=source.index('        except BaseException as cleanup_error:',a)
+old="""            removed=subprocess.run(['docker','--context','default','rm','-f',name],capture_output=True,timeout=15)
+            value['cleanup']=dict(container=name,remove_exit=removed.returncode)
+            assert removed.returncode==0,'Owned executable container removal failed'
+            remaining=json.loads(docker('ps','-a','--filter','name=^/'+name+'$','--format','json') or 'null')
+            value['cleanup']['remaining']=remaining is not None
+            assert remaining is None,'Owned executable container remains'
+"""
+mutated=source[:a]+old+source[b:]
+with tempfile.TemporaryDirectory(prefix='m014-cleanup-mutation-') as tmp:
+ p=pathlib.Path(tmp);(p/'native_preflight.py').write_text(mutated)
+ result=subprocess.run(['python3','-B','-m','unittest','test_native_preflight.OwnedCleanup','-v'],env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=str(p)+os.pathsep+str(root/'tools/observability')),text=True,capture_output=True)
+output=result.stdout+result.stderr
+assert result.returncode==1 and 'No returned owned ID' in output,output
+value=dict(status='PASS',scope='offline mutation with subprocess doubles only; no Docker execution',actual_source_sha256=hashlib.sha256(source.encode()).hexdigest(),restored_name_cleanup_sha256=hashlib.sha256(mutated.encode()).hexdigest(),test_source_sha256=hashlib.sha256(test).hexdigest(),restored_exit_status=result.returncode,output=output)
+pathlib.Path('/var/tmp/m014-phase-b-20261206T121213Z/cleanup-mutation-result.json').write_text(json.dumps(value,indent=2)+'\n');print(json.dumps(value))

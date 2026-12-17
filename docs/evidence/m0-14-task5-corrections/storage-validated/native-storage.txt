@@ -1,0 +1,26 @@
+PASS missing_parent_mount
+PASS wrong_parent_identity
+PASS insufficient_parent_reserve
+PASS capacity_not_approved
+PASS interrupted_initial_allocation
+PASS exact_4gib_fully_allocated_image
+PASS idempotent_initialize_preserves_all_image_bytes
+PASS unmounted_root_not_a_volume
+PASS wrong_ext4_uuid_no_reformat
+PASS symlink_image_refused
+Native command diagnostic: mount: /srv/astracode/telemetry: failed to setup loop device for /srv/astracode/data/observability/telemetry.ext4.
+
+Traceback (most recent call last):
+  File "/src/tools/observability/native-storage-fixture.py", line 94, in <module>
+    storage.ensure_mounted()
+  File "/src/infra/azure/lifecycle/telemetry_storage.py", line 213, in ensure_mounted
+    command("mount", "-t", "ext4", "-o", "loop,nodev,nosuid", str(IMAGE), str(MOUNT))
+  File "/src/infra/azure/lifecycle/telemetry_storage.py", line 27, in command
+    return subprocess.check_output(args, text=True, stderr=subprocess.PIPE,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('mount', '-t', 'ext4', '-o', 'loop,nodev,nosuid', '/srv/astracode/data/observability/telemetry.ext4', '/srv/astracode/telemetry')' returned non-zero exit status 32.

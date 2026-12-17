@@ -1,0 +1,41 @@
+{
+  "command": [
+    "/var/tmp/m014-resume-tools/python/bin/python",
+    "-B",
+    "tools/observability/native_preflight.py",
+    "--tools",
+    "/var/tmp/m014-native-completion-9f8e91cea1e4/tools",
+    "--grafana-oci",
+    "/var/tmp/m014-resume-grafana/grafana.oci.tar",
+    "--browser-module",
+    "/home/vantien/.cache/ms-playwright-go/1.57.0/package/index.mjs",
+    "--browser-executable",
+    "/home/vantien/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+    "--node-image",
+    "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "--reuse-accepted-workload",
+    "--output",
+    "/var/tmp/m014-native-completion-9f8e91cea1e4/preflight.json"
+  ],
+  "started_utc": "2026-12-07T13:54:07.331632+00:00",
+  "finished_utc": "2026-12-07T13:54:09.889732+00:00",
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "",
+  "host_context": {
+    "memory": {
+      "MemTotal": 12225978368,
+      "MemAvailable": 5247016960
+    },
+    "free_bytes": 321638633472,
+    "cpus": 12,
+    "load": [
+      1.978515625,
+      1.46044921875,
+      1.16796875
+    ],
+    "conflicts": [],
+    "reservations": []
+  },
+  "scope": "Read-only source/artifact/parser/cache check; not native startup or exclusive measurement. Native execution still requires strict current host guard and owner-confirmed window."
+}

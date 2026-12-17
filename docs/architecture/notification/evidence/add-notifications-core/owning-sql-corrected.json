@@ -1,0 +1,207 @@
+{
+  "source_sha": "df327d26828dee69b9206d44ab3bd3ea1ae5343c",
+  "command": "NOTIFICATION_FIXTURE_ALLOW=1 NOTIFICATION_RESOURCE_AUTH_REF=docs/architecture/notification/evidence/add-notifications-core/focused-corrections.md GOTOOLCHAIN=go1.25.8 make test-notification-db SLICE=foundation",
+  "supervisor_receipt": {
+    "fixture_name": "astracode-notification-8ee34d77f7204e318c8014ed5deadb15",
+    "owner_token": "c18a6738bb1e474cbfd10ac04aa91a7d",
+    "fixture_result": "passed",
+    "cleanup_verified": true,
+    "resource_observation": {
+      "NanoCpus": 1000000000,
+      "Memory": 536870912,
+      "MemorySwap": 536870912,
+      "Tmpfs": {
+        "/var/lib/postgresql/data": "rw,nosuid,nodev,size=268435456"
+      },
+      "Binds": null,
+      "PidsLimit": 128,
+      "ShmSize": 67108864,
+      "mount_types": []
+    },
+    "commands": [
+      {
+        "stage": "docker_context",
+        "result": "passed",
+        "elapsed_seconds": 0.009308
+      },
+      {
+        "stage": "active_fixtures",
+        "result": "passed",
+        "elapsed_seconds": 0.127826
+      },
+      {
+        "stage": "source",
+        "result": "passed",
+        "elapsed_seconds": 0.006527
+      },
+      {
+        "stage": "source_clean",
+        "result": "passed",
+        "elapsed_seconds": 0.012069
+      },
+      {
+        "stage": "image",
+        "result": "passed",
+        "elapsed_seconds": 0.149894
+      },
+      {
+        "stage": "goose_tool",
+        "result": "passed",
+        "elapsed_seconds": 6.611104
+      },
+      {
+        "stage": "compile",
+        "result": "passed",
+        "elapsed_seconds": 0.849877
+      },
+      {
+        "stage": "create",
+        "result": "passed",
+        "elapsed_seconds": 0.242121
+      },
+      {
+        "stage": "created_identity",
+        "result": "passed",
+        "elapsed_seconds": 0.031288
+      },
+      {
+        "stage": "created_identity_detail",
+        "result": "passed",
+        "elapsed_seconds": 0.02168
+      },
+      {
+        "stage": "start",
+        "result": "passed",
+        "elapsed_seconds": 0.32157
+      },
+      {
+        "stage": "readiness",
+        "result": "passed",
+        "elapsed_seconds": 1.099317
+      },
+      {
+        "stage": "port",
+        "result": "passed",
+        "elapsed_seconds": 0.022143
+      },
+      {
+        "stage": "database",
+        "result": "passed",
+        "elapsed_seconds": 0.073437
+      },
+      {
+        "stage": "migrate_up",
+        "result": "passed",
+        "elapsed_seconds": 0.094258
+      },
+      {
+        "stage": "runtime_roles",
+        "result": "passed",
+        "elapsed_seconds": 0.058796
+      },
+      {
+        "stage": "TestFoundationSchemaInvariants",
+        "result": "passed",
+        "elapsed_seconds": 1.101288
+      },
+      {
+        "stage": "TestFoundationInvariantBindings",
+        "result": "passed",
+        "elapsed_seconds": 1.138593
+      },
+      {
+        "stage": "TestFoundationEffectOrigins",
+        "result": "passed",
+        "elapsed_seconds": 1.119495
+      },
+      {
+        "stage": "version_3",
+        "result": "passed",
+        "elapsed_seconds": 0.089332
+      },
+      {
+        "stage": "version_rejection",
+        "result": "passed",
+        "elapsed_seconds": 1.055159
+      },
+      {
+        "stage": "version_2",
+        "result": "passed",
+        "elapsed_seconds": 0.081922
+      },
+      {
+        "stage": "migrate_down",
+        "result": "passed",
+        "elapsed_seconds": 0.02479
+      },
+      {
+        "stage": "migrate_reapply",
+        "result": "passed",
+        "elapsed_seconds": 0.065016
+      },
+      {
+        "stage": "catalog",
+        "result": "passed",
+        "elapsed_seconds": 0.071502
+      },
+      {
+        "stage": "cleanup_inspect",
+        "result": "passed",
+        "elapsed_seconds": 0.017823
+      },
+      {
+        "stage": "cleanup_inspect_detail",
+        "result": "passed",
+        "elapsed_seconds": 0.014885
+      },
+      {
+        "stage": "cleanup_remove",
+        "result": "passed",
+        "elapsed_seconds": 0.286394
+      },
+      {
+        "stage": "cleanup_verify",
+        "result": "passed",
+        "elapsed_seconds": 0.01311
+      }
+    ],
+    "started_at": "2026-12-06T16:53:45.318643Z",
+    "resource_authorization": "docs/architecture/notification/evidence/add-notifications-core/focused-corrections.md",
+    "authorized_seconds": 300,
+    "cleanup_reserve_seconds": 30,
+    "requested_resources": {
+      "containers": 1,
+      "cpus": 1,
+      "memory_bytes": 536870912,
+      "data": "tmpfs_only"
+    },
+    "source_sha": "df327d26828dee69b9206d44ab3bd3ea1ae5343c",
+    "image_id": "sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+    "cleanup_result": "removed_and_absence_verified",
+    "finished_at": "2026-12-06T16:54:00.132556Z",
+    "elapsed_seconds": 14.813992,
+    "within_authorized_window": true,
+    "result": "passed"
+  },
+  "source_artifact_sha256": {
+    "services/notification/migrations/00001_initial_schema.sql": "e8129b378aadc48d6f7e960ad646d4e5526033ea14884967b167941337d0ea4a",
+    "services/notification/migrations/00002_enforce_authoritative_bindings.sql": "c724c3e7ef0a3df34e23d6f3a5c6ce37cc4b23ba3c7dbf8f062eedbac49d534e",
+    "services/notification/internal/adapter/outbound/persistence/postgres/schema.go": "dd12930c79723e8e4bf8a85badb9af095849670e278c99e6f01fc24b48a7e880",
+    "services/notification/internal/adapter/outbound/persistence/postgres/schema_test.go": "3cd9acb8e7451fac57ac04aa88c23aee58fda8c8704802de373786b90549fc12",
+    "services/notification/internal/adapter/outbound/persistence/postgres/invariants_test.go": "9f33db4bcd1683515d1f0afb6752149c8f69b68f33d9786e8f8cdda112db0e38",
+    "services/notification/internal/adapter/outbound/persistence/postgres/transaction.go": "af3234a4dc263477ea9049b94239074a211b419e327e7a663cdba2992db41f1c",
+    "scripts/test-notification-postgres.sh": "e918f972e990c07f8280a055e3913efc7c401d0e10508de9535221ad0f0342bf",
+    "scripts/test-postgres-integration.sh": "c3cb9ca3291660d1fd33da6b0d171fdeff1019eaf3cc16dfab4a691903f1f4bf",
+    "scripts/notification/postgres_fixture.py": "a444ca058bab1cfde512d86d3b455799dd05cc06920dae7581cbb5ce563c0d08",
+    "scripts/notification/fixture-roles.sql": "056b22b66c834e9a50f0fcbf612ab099750c862d316c3acd2b3f0835b7071304",
+    "scripts/notification/prepare-goose.py": "dfb401b9f263abf963b8cf9611109ba46518a7f71ba22f11ce1c15287d26c7cc"
+  },
+  "logs_base64": {
+    "intent.json": "ewogICJmaXh0dXJlX25hbWUiOiAiYXN0cmFjb2RlLW5vdGlmaWNhdGlvbi04ZWUzNGQ3N2Y3MjA0ZTMxOGM4MDE0ZWQ1ZGVhZGIxNSIsCiAgIm93bmVyX3Rva2VuIjogImMxOGE2NzM4YmIxZTQ3NGNiZmQxMGFjMDRhYTkxYTdkIiwKICAic291cmNlX3NoYSI6ICJkZjMyN2QyNjgyOGRlZTY5YjkyMDZkNDRhYjNiZDNlYTFhZTUzNDNjIiwKICAiaW1hZ2VfaWQiOiAic2hhMjU2OjhhOGQ1NTM0M2Q2ZmM0NTZjYjE4MzQ1M2UzMDk0ZmYxNDBiOTg0MTU3YjM2YjQ4ZjgxN2RkNTgxNjU0ZjJhZWMiLAogICJyZXNvdXJjZV9hdXRob3JpemF0aW9uIjogImRvY3MvYXJjaGl0ZWN0dXJlL25vdGlmaWNhdGlvbi9ldmlkZW5jZS9hZGQtbm90aWZpY2F0aW9ucy1jb3JlL2ZvY3VzZWQtY29ycmVjdGlvbnMubWQiCn0=",
+    "TestFoundationSchemaInvariants.log": "PT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uU2NoZW1hSW52YXJpYW50cwo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25TY2hlbWFJbnZhcmlhbnRzL3J1bnRpbWVfY2Fubm90X2RkbF9vcl9tdXRhdGVfZ29vc2UKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uU2NoZW1hSW52YXJpYW50cy9yZWplY3Rfd3JvbmdfdmVyc2lvbgo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25TY2hlbWFJbnZhcmlhbnRzL2F0b21pY2l0eV9kdXBsaWNhdGVzX2NvbmZsaWN0c19yb2xsYmFjawo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25TY2hlbWFJbnZhcmlhbnRzL2RlZmVycmVkX3JlY2VpcHRfcmVxdWlyZXNfZWZmZWN0Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvblNjaGVtYUludmFyaWFudHMvZGVsaXZlcnlfdW5pcXVlbmVzc19hbmRfY2hhbm5lbF9jb25zdHJhaW50cwotLS0gUEFTUzogVGVzdEZvdW5kYXRpb25TY2hlbWFJbnZhcmlhbnRzICgwLjA5cykKICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvblNjaGVtYUludmFyaWFudHMvcnVudGltZV9jYW5ub3RfZGRsX29yX211dGF0ZV9nb29zZSAoMC4wMHMpCiAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25TY2hlbWFJbnZhcmlhbnRzL3JlamVjdF93cm9uZ192ZXJzaW9uICgwLjAxcykKICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvblNjaGVtYUludmFyaWFudHMvYXRvbWljaXR5X2R1cGxpY2F0ZXNfY29uZmxpY3RzX3JvbGxiYWNrICgwLjA1cykKICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvblNjaGVtYUludmFyaWFudHMvZGVmZXJyZWRfcmVjZWlwdF9yZXF1aXJlc19lZmZlY3QgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uU2NoZW1hSW52YXJpYW50cy9kZWxpdmVyeV91bmlxdWVuZXNzX2FuZF9jaGFubmVsX2NvbnN0cmFpbnRzICgwLjAwcykKUEFTUwo=",
+    "TestFoundationInvariantBindings.log": "PT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvdmFsaWRfdW5yZXNvbHZlZF9kZWZlcnJlZF9kZW5pZWRfc2VhbGVkX2FuZF9ncmFudGVkCj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL3ZhbGlkX3VucmVzb2x2ZWRfZGVmZXJyZWRfZGVuaWVkX3NlYWxlZF9hbmRfZ3JhbnRlZC8jMDAKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvdmFsaWRfdW5yZXNvbHZlZF9kZWZlcnJlZF9kZW5pZWRfc2VhbGVkX2FuZF9ncmFudGVkL2RlZmVycmVkX25vX2dyYW50Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL3ZhbGlkX3VucmVzb2x2ZWRfZGVmZXJyZWRfZGVuaWVkX3NlYWxlZF9hbmRfZ3JhbnRlZC9kZW5pZWRfaW5lbGlnaWJsZQo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy92YWxpZF91bnJlc29sdmVkX2RlZmVycmVkX2RlbmllZF9zZWFsZWRfYW5kX2dyYW50ZWQvY2xvc2VkX25vX2dyYW50Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL3ZhbGlkX3VucmVzb2x2ZWRfZGVmZXJyZWRfZGVuaWVkX3NlYWxlZF9hbmRfZ3JhbnRlZC9ncmFudGVkCj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL251bGxfYW5kX3BhcnRpYWxfZ3JhbnRzCj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL251bGxfYW5kX3BhcnRpYWxfZ3JhbnRzL251bGxfZGVjaXNpb25fZnVsbF9ncmFudAo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9udWxsX2FuZF9wYXJ0aWFsX2dyYW50cy9udWxsX2RlY2lzaW9uX2xhdW5jaAo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9udWxsX2FuZF9wYXJ0aWFsX2dyYW50cy9kZWZlcnJlZF9hdXRob3JpemVkX2F0Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL251bGxfYW5kX3BhcnRpYWxfZ3JhbnRzL2RlbmllZF9mdWxsX2dyYW50Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL251bGxfYW5kX3BhcnRpYWxfZ3JhbnRzL2dyYW50ZWRfbnVsbF9pZAo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9udWxsX2FuZF9wYXJ0aWFsX2dyYW50cy9ncmFudGVkX251bGxfdGltZQo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9udWxsX2FuZF9wYXJ0aWFsX2dyYW50cy9ncmFudGVkX251bGxfZGVhZGxpbmUKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvbnVsbF9hbmRfcGFydGlhbF9ncmFudHMvbGF1bmNoX2F0X2V4Y2x1c2l2ZV9kZWFkbGluZQo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9hdHRlbXB0X3N0YXJ0X2JvdW5kX3RvX2RlbGl2ZXJ5Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL291dGNvbWVfcmVxdWlyZXNfYWN0dWFsX2dyYW50X2FuZF9yZXZpc2lvbgo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9vdXRjb21lX3JlcXVpcmVzX2FjdHVhbF9ncmFudF9hbmRfcmV2aXNpb24vdmFsaWRfbm90X3N0YXJ0ZWQKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3Mvb3V0Y29tZV9yZXF1aXJlc19hY3R1YWxfZ3JhbnRfYW5kX3JldmlzaW9uL3ZhbGlkX3JlbGF5X2FjY2VwdGVkCj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL291dGNvbWVfcmVxdWlyZXNfYWN0dWFsX2dyYW50X2FuZF9yZXZpc2lvbi9udWxsX2dyYW50Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL291dGNvbWVfcmVxdWlyZXNfYWN0dWFsX2dyYW50X2FuZF9yZXZpc2lvbi9kaWZmZXJlbnRfZ3JhbnQKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3Mvb3V0Y29tZV9yZXF1aXJlc19hY3R1YWxfZ3JhbnRfYW5kX3JldmlzaW9uL3dyb25nX3JldmlzaW9uCj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL291dGNvbWVfcmVxdWlyZXNfYWN0dWFsX2dyYW50X2FuZF9yZXZpc2lvbi93cm9uZ19jaGFubmVsCj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL291dGNvbWVfcmVxdWlyZXNfYWN0dWFsX2dyYW50X2FuZF9yZXZpc2lvbi9ub19ncmFudF9hc3Nlc3NtZW50Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL291dGNvbWVfcmVxdWlyZXNfYWN0dWFsX2dyYW50X2FuZF9yZXZpc2lvbi9ub19ncmFudF9udWxsX291dGNvbWUKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvaW5fYXBwX3dpbm5pbmdfYXR0ZW1wdF9hdG9taWNfcGFpcgo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9pbl9hcHBfd2lubmluZ19hdHRlbXB0X2F0b21pY19wYWlyL3ZhbGlkX2RlZmVycmVkX3BhaXIKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvaW5fYXBwX3dpbm5pbmdfYXR0ZW1wdF9hdG9taWNfcGFpci9taXNzaW5nX2luYm94Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL2luX2FwcF93aW5uaW5nX2F0dGVtcHRfYXRvbWljX3BhaXIvd3Jvbmdfd2lubmVyCj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL2luX2FwcF93aW5uaW5nX2F0dGVtcHRfYXRvbWljX3BhaXIvbm9fZ3JhbnRfaW5ib3gKLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MgKDAuMTFzKQogICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvdmFsaWRfdW5yZXNvbHZlZF9kZWZlcnJlZF9kZW5pZWRfc2VhbGVkX2FuZF9ncmFudGVkICgwLjAycykKICAgICAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy92YWxpZF91bnJlc29sdmVkX2RlZmVycmVkX2RlbmllZF9zZWFsZWRfYW5kX2dyYW50ZWQvIzAwICgwLjAxcykKICAgICAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy92YWxpZF91bnJlc29sdmVkX2RlZmVycmVkX2RlbmllZF9zZWFsZWRfYW5kX2dyYW50ZWQvZGVmZXJyZWRfbm9fZ3JhbnQgKDAuMDBzKQogICAgICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL3ZhbGlkX3VucmVzb2x2ZWRfZGVmZXJyZWRfZGVuaWVkX3NlYWxlZF9hbmRfZ3JhbnRlZC9kZW5pZWRfaW5lbGlnaWJsZSAoMC4wMHMpCiAgICAgICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvdmFsaWRfdW5yZXNvbHZlZF9kZWZlcnJlZF9kZW5pZWRfc2VhbGVkX2FuZF9ncmFudGVkL2Nsb3NlZF9ub19ncmFudCAoMC4wMHMpCiAgICAgICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvdmFsaWRfdW5yZXNvbHZlZF9kZWZlcnJlZF9kZW5pZWRfc2VhbGVkX2FuZF9ncmFudGVkL2dyYW50ZWQgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvbnVsbF9hbmRfcGFydGlhbF9ncmFudHMgKDAuMDNzKQogICAgICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL251bGxfYW5kX3BhcnRpYWxfZ3JhbnRzL251bGxfZGVjaXNpb25fZnVsbF9ncmFudCAoMC4wMHMpCiAgICAgICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvbnVsbF9hbmRfcGFydGlhbF9ncmFudHMvbnVsbF9kZWNpc2lvbl9sYXVuY2ggKDAuMDBzKQogICAgICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL251bGxfYW5kX3BhcnRpYWxfZ3JhbnRzL2RlZmVycmVkX2F1dGhvcml6ZWRfYXQgKDAuMDBzKQogICAgICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL251bGxfYW5kX3BhcnRpYWxfZ3JhbnRzL2RlbmllZF9mdWxsX2dyYW50ICgwLjAwcykKICAgICAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9udWxsX2FuZF9wYXJ0aWFsX2dyYW50cy9ncmFudGVkX251bGxfaWQgKDAuMDBzKQogICAgICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL251bGxfYW5kX3BhcnRpYWxfZ3JhbnRzL2dyYW50ZWRfbnVsbF90aW1lICgwLjAwcykKICAgICAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9udWxsX2FuZF9wYXJ0aWFsX2dyYW50cy9ncmFudGVkX251bGxfZGVhZGxpbmUgKDAuMDBzKQogICAgICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL251bGxfYW5kX3BhcnRpYWxfZ3JhbnRzL2xhdW5jaF9hdF9leGNsdXNpdmVfZGVhZGxpbmUgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvYXR0ZW1wdF9zdGFydF9ib3VuZF90b19kZWxpdmVyeSAoMC4wMHMpCiAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9vdXRjb21lX3JlcXVpcmVzX2FjdHVhbF9ncmFudF9hbmRfcmV2aXNpb24gKDAuMDJzKQogICAgICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL291dGNvbWVfcmVxdWlyZXNfYWN0dWFsX2dyYW50X2FuZF9yZXZpc2lvbi92YWxpZF9ub3Rfc3RhcnRlZCAoMC4wMXMpCiAgICAgICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3Mvb3V0Y29tZV9yZXF1aXJlc19hY3R1YWxfZ3JhbnRfYW5kX3JldmlzaW9uL3ZhbGlkX3JlbGF5X2FjY2VwdGVkICgwLjAwcykKICAgICAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9vdXRjb21lX3JlcXVpcmVzX2FjdHVhbF9ncmFudF9hbmRfcmV2aXNpb24vbnVsbF9ncmFudCAoMC4wMHMpCiAgICAgICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3Mvb3V0Y29tZV9yZXF1aXJlc19hY3R1YWxfZ3JhbnRfYW5kX3JldmlzaW9uL2RpZmZlcmVudF9ncmFudCAoMC4wMHMpCiAgICAgICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3Mvb3V0Y29tZV9yZXF1aXJlc19hY3R1YWxfZ3JhbnRfYW5kX3JldmlzaW9uL3dyb25nX3JldmlzaW9uICgwLjAwcykKICAgICAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9vdXRjb21lX3JlcXVpcmVzX2FjdHVhbF9ncmFudF9hbmRfcmV2aXNpb24vd3JvbmdfY2hhbm5lbCAoMC4wMHMpCiAgICAgICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3Mvb3V0Y29tZV9yZXF1aXJlc19hY3R1YWxfZ3JhbnRfYW5kX3JldmlzaW9uL25vX2dyYW50X2Fzc2Vzc21lbnQgKDAuMDBzKQogICAgICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL291dGNvbWVfcmVxdWlyZXNfYWN0dWFsX2dyYW50X2FuZF9yZXZpc2lvbi9ub19ncmFudF9udWxsX291dGNvbWUgKDAuMDBzKQogICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvaW5fYXBwX3dpbm5pbmdfYXR0ZW1wdF9hdG9taWNfcGFpciAoMC4wMXMpCiAgICAgICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uSW52YXJpYW50QmluZGluZ3MvaW5fYXBwX3dpbm5pbmdfYXR0ZW1wdF9hdG9taWNfcGFpci92YWxpZF9kZWZlcnJlZF9wYWlyICgwLjAwcykKICAgICAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9pbl9hcHBfd2lubmluZ19hdHRlbXB0X2F0b21pY19wYWlyL21pc3NpbmdfaW5ib3ggKDAuMDBzKQogICAgICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkludmFyaWFudEJpbmRpbmdzL2luX2FwcF93aW5uaW5nX2F0dGVtcHRfYXRvbWljX3BhaXIvd3Jvbmdfd2lubmVyICgwLjAwcykKICAgICAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25JbnZhcmlhbnRCaW5kaW5ncy9pbl9hcHBfd2lubmluZ19hdHRlbXB0X2F0b21pY19wYWlyL25vX2dyYW50X2luYm94ICgwLjAwcykKUEFTUwo=",
+    "TestFoundationEffectOrigins.log": "PT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uRWZmZWN0T3JpZ2lucwo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25FZmZlY3RPcmlnaW5zL3ZhbGlkX2ZhY3RfaW5ib3gKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uRWZmZWN0T3JpZ2lucy91bnJlbGF0ZWRfZmFjdAo9PT0gUlVOICAgVGVzdEZvdW5kYXRpb25FZmZlY3RPcmlnaW5zL3dyb25nX2NoYW5uZWwKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uRWZmZWN0T3JpZ2lucy9kZWxldGVkX2luYm94Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkVmZmVjdE9yaWdpbnMvdW5yZWxhdGVkX2RlbGl2ZXJ5Cj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkVmZmVjdE9yaWdpbnMvdmFsaWRfZGVmZXJyZWRfYWxpYXMKPT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uRWZmZWN0T3JpZ2lucy9kZWxldGVkX2FsaWFzCj09PSBSVU4gICBUZXN0Rm91bmRhdGlvbkVmZmVjdE9yaWdpbnMvZGlnZXN0X2FzX2ZhY3RfdGFyZ2V0Ci0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkVmZmVjdE9yaWdpbnMgKDAuMDlzKQogICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uRWZmZWN0T3JpZ2lucy92YWxpZF9mYWN0X2luYm94ICgwLjAycykKICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkVmZmVjdE9yaWdpbnMvdW5yZWxhdGVkX2ZhY3QgKDAuMDFzKQogICAgLS0tIFBBU1M6IFRlc3RGb3VuZGF0aW9uRWZmZWN0T3JpZ2lucy93cm9uZ19jaGFubmVsICgwLjAxcykKICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkVmZmVjdE9yaWdpbnMvZGVsZXRlZF9pbmJveCAoMC4wMXMpCiAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25FZmZlY3RPcmlnaW5zL3VucmVsYXRlZF9kZWxpdmVyeSAoMC4wMHMpCiAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25FZmZlY3RPcmlnaW5zL3ZhbGlkX2RlZmVycmVkX2FsaWFzICgwLjAwcykKICAgIC0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvbkVmZmVjdE9yaWdpbnMvZGVsZXRlZF9hbGlhcyAoMC4wMHMpCiAgICAtLS0gUEFTUzogVGVzdEZvdW5kYXRpb25FZmZlY3RPcmlnaW5zL2RpZ2VzdF9hc19mYWN0X3RhcmdldCAoMC4wMXMpClBBU1MK",
+    "version-test.log": "PT09IFJVTiAgIFRlc3RGb3VuZGF0aW9uVmVyc2lvbk1pc21hdGNoCi0tLSBQQVNTOiBUZXN0Rm91bmRhdGlvblZlcnNpb25NaXNtYXRjaCAoMC4wNHMpClBBU1MK"
+  },
+  "limitations": "One newly authorized local owning SQL run; no retry. Not staging, remote integration or complete feature/runtime acceptance."
+}

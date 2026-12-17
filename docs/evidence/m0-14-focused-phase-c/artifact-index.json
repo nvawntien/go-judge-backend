@@ -1,0 +1,45 @@
+{
+  "scope": "Actual bounded reconciliation and blocked pre-pair host prerequisite; pair NOT STARTED; index excludes itself",
+  "files": {
+    "checks/diff.json": {
+      "bytes": 273,
+      "sha256": "2565c109f1bf2c3df679520180cb4a84a45ef5764e89cf19b4534499cc6af5fa"
+    },
+    "checks/openspec.json": {
+      "bytes": 3332,
+      "sha256": "4b504b8337f5ff83976b4711673acd21d130497997a43cd1573d553de753dd5d"
+    },
+    "final-read-only-state.json": {
+      "bytes": 10069,
+      "sha256": "b87cbac6dbcd7ab9996766aa209cb7568a4f22dd0f9aea5eb1c7293bb8f283fe"
+    },
+    "inspect-reconciliation.py.txt": {
+      "bytes": 4929,
+      "sha256": "b6e507bc40302fd3c57c1738def067b13df9aec5b8539c43e63d62f53b4e5602"
+    },
+    "post-denial-host.json": {
+      "bytes": 500,
+      "sha256": "24c85fcc7d7991afff6ffa432f6ab04d7e139faea017594a54993053e6737e3a"
+    },
+    "pre-pair-host-denial.json": {
+      "bytes": 1844,
+      "sha256": "12ad21ba3934cb3999aefe5cb3f0016ee289f64b71f05c7149dc8cfb831a5323"
+    },
+    "reconcile.py.txt": {
+      "bytes": 6395,
+      "sha256": "a8777531ecbfd9c8f6e83e024a48c60ea11af4139a169e335acdaad6e310f662"
+    },
+    "reconciliation-owner.json": {
+      "bytes": 33812,
+      "sha256": "c663bf514110095df3d8650034e214c64ef423cce823c67a7093c4f555152ad7"
+    },
+    "validation.json": {
+      "bytes": 1308,
+      "sha256": "ce2f3f24878a6b30f5612ee4e9c685012232eda3abbac5c787e5619ba02d2c9c"
+    },
+    "verified-reconciliation.json": {
+      "bytes": 14872,
+      "sha256": "def58f00d9515e7b25b5f7a3a9c3a4c172b52943584520977721b1f847b419de"
+    }
+  }
+}

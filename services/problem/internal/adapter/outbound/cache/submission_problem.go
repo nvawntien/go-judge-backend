@@ -1,10 +1,12 @@
 package cache
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"go-judge-system/pkg/contenttrack"
 	"strconv"
 	"strings"
 	"time"
@@ -15,7 +17,7 @@ import (
 	"go.uber.org/zap"
 )
 
-const submissionProblemKeyPrefix = "problem:submission:v1:"
+const submissionProblemKeyPrefix = "problem:submission:v2:"
 
 type submissionProblemCache struct {
 	client *redis.Client
@@ -25,13 +27,16 @@ type submissionProblemCache struct {
 // submissionProblemCachePayload uses pointers so a syntactically valid but
 // incomplete cache entry is rejected instead of changing authorization state.
 type submissionProblemCachePayload struct {
-	ID          *int64   `json:"id"`
-	Title       *string  `json:"title"`
-	Slug        *string  `json:"slug"`
-	TimeLimit   *float64 `json:"time_limit"`
-	MemoryLimit *int     `json:"memory_limit"`
-	AuthorID    *string  `json:"author_id"`
-	IsHidden    *bool    `json:"is_hidden"`
+	JudgeMode      string              `json:"judge_mode,omitempty"`
+	ForbidIncludes bool                `json:"forbid_includes,omitempty"`
+	Track          *contenttrack.Track `json:"track"`
+	ID             *int64              `json:"id"`
+	Title          *string             `json:"title"`
+	Slug           *string             `json:"slug"`
+	TimeLimit      *float64            `json:"time_limit"`
+	MemoryLimit    *int                `json:"memory_limit"`
+	AuthorID       *string             `json:"author_id"`
+	IsHidden       *bool               `json:"is_hidden"`
 }
 
 func NewSubmissionProblemCache(client *redis.Client, logger *zap.Logger) outbound.SubmissionProblemCache {
@@ -72,6 +77,7 @@ func (c *submissionProblemCache) Set(
 		return errors.New("submission problem cache client is unavailable")
 	}
 	encoded, err := json.Marshal(submissionProblemCachePayload{
+		JudgeMode: metadata.JudgeMode, ForbidIncludes: metadata.ForbidIncludes, Track: &metadata.Track,
 		ID:          &metadata.ID,
 		Title:       &metadata.Title,
 		Slug:        &metadata.Slug,
@@ -102,11 +108,46 @@ func submissionProblemKey(problemID int64) string {
 }
 
 func decodeSubmissionProblemMetadata(problemID int64, encoded []byte) (outbound.SubmissionProblemMetadata, error) {
+
+	// Require exact member names and unambiguous values. Go's case-insensitive
+	// struct decoder alone cannot distinguish missing canonical fields/duplicates.
+	required := []string{"track", "id", "title", "slug", "time_limit", "memory_limit", "author_id", "is_hidden"}
+	decoder := json.NewDecoder(bytes.NewReader(encoded))
+	token, err := decoder.Token()
+	if err != nil || token != json.Delim('{') {
+		return outbound.SubmissionProblemMetadata{}, errors.New("invalid cache object")
+	}
+	seen := map[string]bool{}
+	for decoder.More() {
+		token, err := decoder.Token()
+		if err != nil {
+			return outbound.SubmissionProblemMetadata{}, err
+		}
+		key, ok := token.(string)
+		if !ok || seen[key] {
+			return outbound.SubmissionProblemMetadata{}, errors.New("ambiguous cache member")
+		}
+		for _, name := range required {
+			if strings.EqualFold(key, name) && key != name {
+				return outbound.SubmissionProblemMetadata{}, errors.New("noncanonical cache member")
+			}
+		}
+		seen[key] = true
+		var raw json.RawMessage
+		if err := decoder.Decode(&raw); err != nil {
+			return outbound.SubmissionProblemMetadata{}, err
+		}
+	}
+	for _, name := range required {
+		if !seen[name] {
+			return outbound.SubmissionProblemMetadata{}, errors.New("missing cache member")
+		}
+	}
 	var payload submissionProblemCachePayload
 	if err := json.Unmarshal(encoded, &payload); err != nil {
 		return outbound.SubmissionProblemMetadata{}, fmt.Errorf("decode submission problem cache entry: %w", err)
 	}
-	if payload.ID == nil || *payload.ID != problemID ||
+	if payload.Track == nil || !payload.Track.Valid() || payload.ID == nil || *payload.ID != problemID ||
 		payload.Title == nil || strings.TrimSpace(*payload.Title) == "" ||
 		payload.Slug == nil || strings.TrimSpace(*payload.Slug) == "" ||
 		payload.TimeLimit == nil || *payload.TimeLimit <= 0 ||
@@ -117,7 +158,7 @@ func decodeSubmissionProblemMetadata(problemID int64, encoded []byte) (outbound.
 	}
 
 	return outbound.SubmissionProblemMetadata{
-		ID:          *payload.ID,
+		JudgeMode: payload.JudgeMode, ForbidIncludes: payload.ForbidIncludes, Track: *payload.Track, ID: *payload.ID,
 		Title:       *payload.Title,
 		Slug:        *payload.Slug,
 		TimeLimit:   *payload.TimeLimit,

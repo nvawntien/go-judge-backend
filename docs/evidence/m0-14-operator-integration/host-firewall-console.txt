@@ -1,0 +1,42 @@
+Traceback (most recent call last):
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-host-firewall.py", line 50, in <module>
+    value=probe(role,'http://'+addresses['app']+':18080/observability-operator',False)
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-host-firewall.py", line 16, in probe
+    value=c.kubectl(*command,timeout=8)
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 134, in kubectl
+    return self.exec('app', '/bin/kubectl', '--request-timeout=10s', *args, content=content, timeout=timeout)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 131, in exec
+    return self.docker('exec', '-i', self.nodes[role], *args, content=content, timeout=timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 35, in docker
+    raise RuntimeError('Local fixture command failed: ' + result.stderr[-3000:])
+RuntimeError: Local fixture command failed: command terminated with exit code 1
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-host-firewall.py", line 59, in <module>
+    c.kubectl('delete','namespace/m014-firewall','--wait=true','--timeout=30s',timeout=40)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 134, in kubectl
+    return self.exec('app', '/bin/kubectl', '--request-timeout=10s', *args, content=content, timeout=timeout)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 131, in exec
+    return self.docker('exec', '-i', self.nodes[role], *args, content=content, timeout=timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native_cluster.py", line 32, in docker
+    result = subprocess.run(['docker', '--context', 'default', *args], input=content,
+                            text=True, capture_output=True, timeout=timeout)
+  File "/usr/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 2153, in _communicate
+    ready = selector.select(timeout)
+  File "/usr/lib/python3.14/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt

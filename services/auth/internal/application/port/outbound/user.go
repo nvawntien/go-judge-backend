@@ -25,9 +25,10 @@ type ListUsersResult struct {
 // SearchPublicUsersFilter is deliberately limited to public discovery fields.
 // Visibility is enforced by the repository implementation, not supplied by a caller.
 type SearchPublicUsersFilter struct {
-	Query  string
-	Limit  int
-	Offset int
+	ExactUsernames []string
+	Query          string
+	Limit          int
+	Offset         int
 }
 
 type SearchPublicUsersResult struct {
@@ -76,4 +77,10 @@ type BenchmarkPasswordUpdate struct {
 // can atomically update a fully validated range of benchmark fixtures.
 type BenchmarkPasswordRotator interface {
 	RotateBenchmarkPasswords(ctx context.Context, updates []BenchmarkPasswordUpdate) error
+}
+
+// VerificationRepository commits only the inactive-to-active transition.
+type VerificationRepository interface {
+	GetUserById(ctx context.Context, id string) (*entity.User, error)
+	ActivateVerified(ctx context.Context, id string) error
 }

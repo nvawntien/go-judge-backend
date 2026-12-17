@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python",
+    "-B",
+    "tools/observability/phase_c.py",
+    "inspect-cleanup",
+    "--attempt",
+    "/var/tmp/m014-phase-c-856d9a31c914",
+    "--output",
+    "/var/tmp/m014-r06-r07/historical-cleanup-read-only.json"
+  ],
+  "exit_status": 1,
+  "expected_exit": 1,
+  "stdout": "",
+  "stderr": "",
+  "scope": "Read-only inspection; historical tag remains unrestored, no new fixture",
+  "utc": "2026-12-06T15:37:19.379121+00:00"
+}

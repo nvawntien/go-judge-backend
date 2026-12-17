@@ -1,0 +1,17 @@
+{
+  "status": "prepared for independent review; not approved or applied to production files",
+  "patch_sha256": "03927fdbfc969c060fd5f25bd0e0dd0169c687fca23fd7abf96223ac55c23a3a",
+  "base_file_sha256": {
+    "infra/kubernetes/observability/ingress.yaml": "d1bb6337898cea5449fcb25b15388db9377279f19de440e62b82cb8ca5239266",
+    "infra/azure/lifecycle/operator_access.py": "dbb35a5c52f446f58b2ee2befde8ba20e82248db8f2110df071d5365dfbda13c",
+    "infra/azure/lifecycle/edge_lease.py": "2a4ac073623d2e9ed34b90d9ce4bcbb2dd131afb1797b0ec36518208b18a5602"
+  },
+  "candidate_file_sha256": {
+    "infra/kubernetes/observability/ingress.yaml": "5bcafd14b054c493a31ba096826a60045268434ffc37e88c15b8d1a65b39740a",
+    "infra/azure/lifecycle/operator_access.py": "8cfa181c487d83f51a7bdd7b7b6dc0d524bcb2c402f421c69bfc858df248da4a",
+    "infra/azure/lifecycle/edge_lease.py": "75618a6fc6daf1ebc4b185bac6fee583cc88d507b2ee4ee7309cb67a26b11076"
+  },
+  "native_browser": "PASS under candidate only",
+  "native_denials": "PASS under candidate only",
+  "budgets_changed": false
+}

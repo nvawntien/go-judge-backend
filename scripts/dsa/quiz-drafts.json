@@ -1,0 +1,146 @@
+{
+  "growth": {
+    "track": "dsa",
+    "question": "A counter starts at 1 and doubles until it reaches 32. How many doublings occur?",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "32"
+    ],
+    "correct_option": 2,
+    "explanation": "The updates reach 2, 4, 8, 16 and 32."
+  },
+  "prefix": {
+    "track": "dsa",
+    "question": "Given exclusive prefix totals [0,3,8,10,17], what is the sum of elements in [1,4)?",
+    "options": [
+      "7",
+      "9",
+      "14",
+      "17"
+    ],
+    "correct_option": 3,
+    "explanation": "Remove the first 3 units from the total of 17."
+  },
+  "maps": {
+    "track": "dsa",
+    "question": "A stream contains A, B, A, C, B, A. How many distinct keys have a count greater than one?",
+    "options": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "correct_option": 1,
+    "explanation": "Only A and B occur more than once."
+  },
+  "window": {
+    "track": "dsa",
+    "question": "The sum of a width-three window is 14. A 6 leaves and a 9 enters. What is the new sum?",
+    "options": [
+      "5",
+      "11",
+      "14",
+      "17"
+    ],
+    "correct_option": 4,
+    "explanation": "Only the boundary values change. Subtract 6 and add 9."
+  },
+  "stack": {
+    "track": "dsa",
+    "question": "Push X, push Y, pop, push Z, pop. Which item remains?",
+    "options": [
+      "Z",
+      "X",
+      "Y",
+      "None"
+    ],
+    "correct_option": 2,
+    "explanation": "The two pops remove Y and Z in that order."
+  },
+  "binary": {
+    "track": "dsa",
+    "question": "What is the zero-based lower bound of 5 in [1,3,5,5,9]?",
+    "options": [
+      "1",
+      "3",
+      "2",
+      "4"
+    ],
+    "correct_option": 3,
+    "explanation": "The first entry greater than or equal to 5 is at position 2."
+  },
+  "choices": {
+    "track": "dsa",
+    "question": "How many subsets of four distinct keys contain a fixed key K?",
+    "options": [
+      "8",
+      "4",
+      "12",
+      "16"
+    ],
+    "correct_option": 1,
+    "explanation": "Three other keys each give two independent choices."
+  },
+  "trie": {
+    "track": "dsa",
+    "question": "How many non-root trie nodes store the words TO, TOP and TON?",
+    "options": [
+      "2",
+      "3",
+      "5",
+      "4"
+    ],
+    "correct_option": 4,
+    "explanation": "The prefixes T, TO, TOP and TON each need one node."
+  },
+  "heap": {
+    "track": "dsa",
+    "question": "In a zero-based binary heap, which index is the parent of index 8?",
+    "options": [
+      "2",
+      "3",
+      "4",
+      "7"
+    ],
+    "correct_option": 2,
+    "explanation": "The parent is floor((8−1)/2)."
+  },
+  "bfs": {
+    "track": "dsa",
+    "question": "An unweighted graph has edges A–B, B–D, A–C and C–D. What distance does BFS assign D from A?",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "correct_option": 3,
+    "explanation": "Either intermediate vertex gives a two-edge path."
+  },
+  "knapsack": {
+    "track": "dsa",
+    "question": "Two items have (weight,value) pairs (2,4) and (3,7). With capacity 4 and no reuse, what is the best value?",
+    "options": [
+      "7",
+      "8",
+      "11",
+      "4"
+    ],
+    "correct_option": 1,
+    "explanation": "The pair weighs 5. The second item is the best legal single choice."
+  },
+  "fenwick": {
+    "track": "dsa",
+    "question": "Which two indices are read by a one-based Fenwick prefix query at 10?",
+    "options": [
+      "10 and 9",
+      "10 and 5",
+      "8 and 4",
+      "10 and 8"
+    ],
+    "correct_option": 4,
+    "explanation": "Clear the lowest set bit to move from 10 to 8, then from 8 to 0."
+  }
+}

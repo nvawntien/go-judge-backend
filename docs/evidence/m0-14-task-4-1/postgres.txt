@@ -1,0 +1,67 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from migrations.Dockerfile
+#1 transferring dockerfile: 507B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for ghcr.io/pressly/goose:v3.30.0@sha256:be517314f6a530e7e8eb2b026e3607b05ca92742a791e64fb79901d9618f2236
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/alpine:3.21
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 534B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 599B done
+#5 DONE 0.0s
+
+#6 [goose 1/1] FROM ghcr.io/pressly/goose:v3.30.0@sha256:be517314f6a530e7e8eb2b026e3607b05ca92742a791e64fb79901d9618f2236
+#6 resolve ghcr.io/pressly/goose:v3.30.0@sha256:be517314f6a530e7e8eb2b026e3607b05ca92742a791e64fb79901d9618f2236 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-1 1/6] FROM docker.io/library/alpine:3.21@sha256:48b0309ca019d89d40f670aa1bc06e426dc0931948452e8491e3d65087abc07d
+#7 resolve docker.io/library/alpine:3.21@sha256:48b0309ca019d89d40f670aa1bc06e426dc0931948452e8491e3d65087abc07d 0.0s done
+#7 DONE 0.1s
+
+#8 [stage-1 3/6] COPY services/auth/migrations/ /migrations/auth/
+#8 CACHED
+
+#9 [stage-1 2/6] COPY --from=goose /usr/local/bin/goose /usr/local/bin/goose
+#9 CACHED
+
+#10 [stage-1 4/6] COPY services/problem/migrations/ /migrations/problem/
+#10 CACHED
+
+#11 [stage-1 5/6] COPY services/submission/migrations/ /migrations/submission/
+#11 CACHED
+
+#12 [stage-1 6/6] COPY infra/postgres/migrate.sh /migrate.sh
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:85c1da0f86d61212e99c4ef375480d7c7fdbd008efbaa7030048500824f8b197 done
+#13 exporting config sha256:480eed19822cf23df6efc6db84bb6c50b38cbb1cada3973fd0b4279283248962 done
+#13 exporting attestation manifest sha256:9ac10f4aacee1fc996fcb4081b34a26e81ba2efc3d8c3706a036b79904e827f7 0.0s done
+#13 exporting manifest list sha256:b5f8c36baedf8502527760a4ef82826bec9d8e0323405a0224cf79c131bc9dbb 0.0s done
+#13 naming to docker.io/library/astracode-migrations:integration
+#13 naming to docker.io/library/astracode-migrations:integration done
+#13 unpacking to docker.io/library/astracode-migrations:integration done
+#13 DONE 0.1s
+2026/12/05 05:08:30 OK   00001_initial_schema.sql (17.12ms)
+2026/12/05 05:08:30 goose: successfully migrated database to version: 1
+CREATE ROLE
+COMMENT
+REVOKE
+GRANT
+GRANT
+REVOKE
+GRANT
+=== RUN   TestGetCurrentDetailPostgresSnapshots
+--- PASS: TestGetCurrentDetailPostgresSnapshots (0.04s)
+PASS
+ok  	go-judge-system/services/submission/internal/adapter/outbound/persistence/postgres	0.047s
+PostgreSQL fixture evidence written to /tmp/astracode-postgres.iMjdNEb5.

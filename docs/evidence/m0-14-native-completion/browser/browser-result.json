@@ -1,0 +1,22 @@
+{
+  "scope": "integrated production configuration on private disposable nodes",
+  "checks": {
+    "viewer_explore_denied": "PASS",
+    "system-overview": "PASS",
+    "judging-overview": "PASS",
+    "authenticated_editor_explore_actual_message": "PASS",
+    "valid_cookie_denied_after_revocation": "PASS",
+    "valid_cookie_denied_after_expiry": "PASS",
+    "browser_navigation_denied_after_expiry": "PASS"
+  },
+  "viewer": {
+    "isGrafanaAdmin": false,
+    "explorePermission": false,
+    "exploreRedirect": "/"
+  },
+  "editor": {
+    "isGrafanaAdmin": false,
+    "role": "Editor"
+  },
+  "status": "PASS"
+}

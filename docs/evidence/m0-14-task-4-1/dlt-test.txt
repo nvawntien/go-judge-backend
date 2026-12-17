@@ -1,0 +1,14 @@
+=== RUN   TestJudgeJobKafkaDLTCommitAndRedelivery
+=== RUN   TestJudgeJobKafkaDLTCommitAndRedelivery/exhausted
+    judge_job_consumer_integration_test.go:178: broker DLT produce failed: kafka server: Request was for a topic or partition that does not exist on this broker
+    judge_job_consumer_integration_test.go:199: after failed DLT and shutdown: committed partition 0 offset=1 (processed), partition 1 offset=1
+    judge_job_consumer_integration_test.go:250: after recovery: committed partition 0 offset=3, DLT offset=0 contains original offset=1
+=== RUN   TestJudgeJobKafkaDLTCommitAndRedelivery/invalid_json
+    judge_job_consumer_integration_test.go:190: broker DLT produce failed: kafka server: Request was for a topic or partition that does not exist on this broker
+    judge_job_consumer_integration_test.go:199: after failed DLT and shutdown: committed partition 0 offset=1 (processed), partition 1 offset=1
+    judge_job_consumer_integration_test.go:250: after recovery: committed partition 0 offset=3, DLT offset=0 contains original offset=1
+--- PASS: TestJudgeJobKafkaDLTCommitAndRedelivery (25.67s)
+    --- PASS: TestJudgeJobKafkaDLTCommitAndRedelivery/exhausted (14.37s)
+    --- PASS: TestJudgeJobKafkaDLTCommitAndRedelivery/invalid_json (11.29s)
+PASS
+ok  	go-judge-system/workers/judge/internal/adapter/inbound/kafka	26.694s

@@ -50,6 +50,9 @@ func (uc *createTagUseCase) Execute(ctx context.Context, claims auth.Claims, req
 		isActive,
 	)
 
+	if err := validateCompanyTag(nil, tag); err != nil {
+		return dto.AdminTagResponse{}, err
+	}
 	if err := uc.tagRepo.Create(ctx, tag); err != nil {
 		if errors.Is(err, domain.ErrTagAlreadyExists) {
 			return dto.AdminTagResponse{}, domain.ErrTagAlreadyExists

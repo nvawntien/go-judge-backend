@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "alloy-update": "PASS",
+    "retirement-policy": "PASS"
+  },
+  "scope": "one fresh private native fixture; synthetic core workloads, actual monitoring controls",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-60485506",
+    "nodes": {
+      "app": "m014-native-60485506-app",
+      "judge": "m014-native-60485506-judge"
+    },
+    "ids": {
+      "app": "12a861accb60db7f03b320f3b273503ff36a1a037fdfc77fd890c9fff5f68ddc",
+      "judge": "2603868d50e5dd13412fd14ed0db3287657952e5f4a9013fac09975a9bb48b50"
+    },
+    "host_pids": {
+      "app": 194617,
+      "judge": 195445
+    },
+    "work": "/var/tmp/m014-native-ynphj7j_"
+  },
+  "status": "BLOCKED",
+  "error": "RuntimeError: Native phase security failed: 1"
+}

@@ -1,0 +1,59 @@
+services:
+  learning-service:
+    build:
+      context: .
+      dockerfile: services/learning/Dockerfile
+    env_file: ./environment/.learning/runtime.env
+    volumes:
+      - ./environment/.learning/learning:/run/practice:ro
+    networks: [judge_internal]
+    depends_on:
+      problem-service: {condition: service_healthy}
+      submission-service: {condition: service_healthy}
+      kafka-init: {condition: service_completed_successfully}
+    restart: on-failure:5
+    healthcheck:
+      test: ["CMD", "/app/healthcheck"]
+      interval: 5s
+      retries: 12
+  postgres:
+    env_file:
+      - ./environment/.learning/owner.env
+    volumes:
+      - ./environment/.learning/postgres:/tls:ro
+      - ./environment/.learning/init-learning.sql:/docker-entrypoint-initdb.d/learning.sql:ro
+    entrypoint: ["/bin/sh","-ec"]
+    command:
+      - |
+        cp /tls/key.pem /tmp/postgres.key
+        chown postgres /tmp/postgres.key
+        chmod 600 /tmp/postgres.key
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tls/cert.pem -c ssl_key_file=/tmp/postgres.key
+  migrate:
+    env_file: ./environment/.learning/owner.env
+    volumes:
+      - ./environment/.learning/migrations:/migrations:ro
+      - ./environment/.learning/migrate.sh:/migrate.sh:ro
+  kafka-init:
+    volumes:
+      - ./environment/.learning/topics.sh:/scripts/kafka-init.sh:ro
+  problem-service:
+    environment: &history
+      LEARNING_PRACTICE_TLS_DIR: /run/practice
+      LEARNING_HISTORY_CALLER_URI: spiffe://astracode.local/learning
+      LEARNING_HISTORY_LISTEN: 0.0.0.0:9100
+    volumes:
+      - ./environment/.learning/problem:/run/practice:ro
+  submission-service:
+    environment: *history
+    volumes:
+      - ./environment/.learning/submission:/run/practice:ro
+  envoy:
+    depends_on:
+      learning-service: {condition: service_healthy}
+    volumes:
+      - ./environment/.learning/envoy.yaml:/etc/envoy/envoy.yaml:ro
+      - ./environment/.learning/gateway:/etc/learning:ro
+  judge-worker:
+    environment:
+      JUDGE_EXECUTOR_GRPC_ADDRESS: go-judge:5051

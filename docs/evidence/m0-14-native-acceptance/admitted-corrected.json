@@ -1,0 +1,23 @@
+{
+  "cases": [
+    {
+      "mode": "expiry",
+      "grant_expires": "2026-12-06T06:28:55.318940+00:00",
+      "elapsed_seconds": 5.017273990999456,
+      "pending_request_status": 504,
+      "new_request_status": 403
+    },
+    {
+      "mode": "closing",
+      "grant_expires": "2026-12-06T06:29:28.816309+00:00",
+      "elapsed_seconds": 5.016840154999954,
+      "pending_request_status": 504,
+      "new_request_status": 403
+    }
+  ],
+  "checks": {
+    "expiry_admitted_request_bounded_and_new_request_denied": "PASS",
+    "closing_admitted_request_bounded_and_new_request_denied": "PASS"
+  },
+  "status": "PASS"
+}

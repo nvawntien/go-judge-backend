@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astracode:event:astracode.problem.moderation-decided.v1",
+  "title": "astracode.problem.moderation-decided.v1",
+  "description": "An author-facing decision committed.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "review_id",
+    "content_kind",
+    "content_id",
+    "decision_id",
+    "decision"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "review_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "content_kind": {
+      "type": "string",
+      "enum": [
+        "problem",
+        "quiz"
+      ]
+    },
+    "content_id": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        {
+          "type": "string",
+          "format": "uuid"
+        }
+      ]
+    },
+    "decision_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "changes_requested",
+        "rejected"
+      ]
+    },
+    "reason_category": {
+      "type": "string",
+      "enum": [
+        "broken",
+        "quality",
+        "duplicate",
+        "policy",
+        "other"
+      ]
+    }
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "content_kind"
+        ],
+        "properties": {
+          "content_kind": {
+            "const": "problem"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "content_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854775807
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "content_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "decision"
+        ],
+        "properties": {
+          "decision": {
+            "enum": [
+              "rejected"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason_category"
+        ]
+      }
+    }
+  ]
+}

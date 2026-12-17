@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astracode:observability-baseline:judge-correlation-extension",
+  "title": "Proposed NON-BREAKING judge message correlation extension",
+  "description": "Producer extension fragment for both legacy judge messages. Existing business fields and validation remain authoritative. Consumers tolerate unusable diagnostic metadata as described in correlation.md.",
+  "type": "object",
+  "properties": {
+    "correlation_id": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    }
+  },
+  "additionalProperties": true
+}

@@ -16,6 +16,7 @@ import (
 	"go-judge-system/pkg/gojudge"
 	sharedgrpc "go-judge-system/pkg/grpc"
 	"go-judge-system/workers/judge/internal/application/port/outbound"
+	"go-judge-system/workers/judge/internal/domain"
 
 	judgepb "github.com/criyle/go-judge/pb"
 	"go.uber.org/zap"
@@ -101,7 +102,7 @@ int main() {
 	// than the production Execute lifecycle, so it owns the temporary
 	// CopyOutCached executable explicitly. Production jobs use Execute(), which
 	// registers the same cleanup immediately after a successful compile.
-	defer client.cleanupExecutableFile(executableFileID)
+	defer client.cleanupExecutableFile(context.Background(), executableFileID)
 	t.Log("compile RPC accepted; executable FileID present")
 
 	testCases := []outbound.ExecutionTestCase{
@@ -263,7 +264,7 @@ int main() { char c; long long n = 0; while (std::cin.get(c)) n++; std::cout << 
 	if err != nil || compileResult != nil || executableFileID == "" {
 		t.Fatalf("compile result/fileID/error = %#v/%q/%v", compileResult, executableFileID, err)
 	}
-	defer client.cleanupExecutableFile(executableFileID)
+	defer client.cleanupExecutableFile(context.Background(), executableFileID)
 	input := strings.Repeat("x", sandboxGRPCSafeRequestBytes+1)
 	results, err := client.runBatch(ctx, "CPP", source, langCfg, limits, true, executableFileID, nil, []outbound.ExecutionTestCase{{
 		Index: 1, ID: "large", Kind: "official", Stdin: input, SandboxInputPath: localPath, ExpectedOutput: stringPtr(fmt.Sprintf("%d\n", len(input))),
@@ -297,7 +298,7 @@ int main(){ for(int i=0;i<(1<<20);i++) std::cout << 'x'; }`, langCfg, limits)
 	if err != nil || compileResult != nil || executableFileID == "" {
 		t.Fatalf("compile result/fileID/error = %#v/%q/%v", compileResult, executableFileID, err)
 	}
-	defer client.cleanupExecutableFile(executableFileID)
+	defer client.cleanupExecutableFile(context.Background(), executableFileID)
 	expected := strings.Repeat("x", 1<<20)
 	tests := make([]outbound.ExecutionTestCase, 4)
 	for i := range tests {
@@ -342,7 +343,7 @@ int main(){ for(int i=0;i<1025;i++) std::cout << 'x'; }`, langCfg, limits)
 	if err != nil || compileResult != nil || executableFileID == "" {
 		t.Fatalf("compile result/fileID/error = %#v/%q/%v", compileResult, executableFileID, err)
 	}
-	defer client.cleanupExecutableFile(executableFileID)
+	defer client.cleanupExecutableFile(context.Background(), executableFileID)
 	testCase := outbound.ExecutionTestCase{Index: 1, ID: "ole", Stdin: "", ExpectedOutput: stringPtr("")}
 	results, err := client.runBatch(ctx, "CPP", "", langCfg, limits, true, executableFileID, nil, []outbound.ExecutionTestCase{testCase}, 0)
 	if err != nil || len(results) != 1 {
@@ -534,7 +535,7 @@ int main() { long long a, b; cin >> a >> b; cout << a + b << '\n'; }`
 	if _, found := beforeExecutableCleanup.GetFileIDs()[executableFileID]; !found {
 		t.Fatal("compiled executable FileID was absent before explicit cleanup")
 	}
-	restartedWorker.cleanupExecutableFile(executableFileID)
+	restartedWorker.cleanupExecutableFile(context.Background(), executableFileID)
 	afterExecutableCleanup, err := sandboxClient.FileList(ctx, &emptypb.Empty{})
 	if err != nil {
 		t.Fatalf("FileList after executable cleanup: %v", err)
@@ -573,6 +574,39 @@ func assertIntegrationAccepted(t *testing.T, testCases []outbound.ExecutionTestC
 		mapped := mapTestCaseResult("CPP", testCases[index], result, true)
 		if mapped.Status != "ACCEPTED" || mapped.ActualOutput == nil || *mapped.ActualOutput != *testCases[index].ExpectedOutput {
 			t.Fatalf("testcase %d result = %#v", index, mapped)
+		}
+	}
+}
+
+func TestQueueComponentSandbox(t *testing.T) {
+	address := os.Getenv("GO_JUDGE_GRPC_INTEGRATION_ADDR")
+	if address == "" {
+		t.Skip("local Judge sandbox address required")
+	}
+	conn, err := sharedgrpc.NewClientConn(address, sharedgrpc.WithInsecureTransport())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	client := NewGoJudgeClient(judgepb.NewExecutorClient(conn), zap.NewNop())
+	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+	defer cancel()
+	expected := "3\n-1\n9\n"
+	for _, tc := range []struct{ src, want string }{
+		{"int a[100000],i,j; void queue_push(int n){a[j++]=n;} int queue_pop(){return a[i++];}", "ACCEPTED"},
+		{"void queue_push(int){} int queue_pop(){return 0;}", "WRONG_ANSWER"},
+		{"int queue_pop(){return 0;}", "COMPILATION_ERROR"},
+	} {
+		src, err := domain.ComposeOfficial("cpp-queue-v1", true, "CPP", tc.src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result, err := client.Execute(ctx, outbound.ExecutionRequest{Language: "CPP", SourceCode: src, TestCases: []outbound.ExecutionTestCase{{Index: 1, Kind: "official", Stdin: "6\n1 3\n1 -1\n2\n1 9\n2\n2\n", ExpectedOutput: &expected}}, Limits: outbound.ExecutionLimits{TimeLimitMS: 1000, MemoryLimitKB: 256 * 1024}, StopOnFirstFailure: true})
+		if err != nil || result == nil {
+			t.Fatal("sandbox unavailable", err)
+		}
+		if result.Status != tc.want {
+			t.Fatalf("got %s want %s", result.Status, tc.want)
 		}
 	}
 }

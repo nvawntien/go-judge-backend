@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/var/tmp/m014-resume-tools/python/bin/python",
+    "-B",
+    "tools/observability/build-load.py",
+    "--output",
+    "/var/tmp/m014-final-0a3ca44/tools"
+  ],
+  "exit_code": 0,
+  "started_monotonic": 24502.18429509,
+  "finished_monotonic": 24509.565219766
+}

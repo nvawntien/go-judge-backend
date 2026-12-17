@@ -1,0 +1,517 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-05T12:33:46.488179Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "ordinary-6dcdc7c5c6-4pjbs",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "442",
+                "uid": "4edc774e-69bc-41dd-8f4d-341da6e64d5f"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned m014-reconcile/ordinary-6dcdc7c5c6-4pjbs to app",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:46Z",
+                "name": "ordinary-6dcdc7c5c6-4pjbs.18ee5b9be50b3bfa",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "445",
+                "uid": "660b900d-4a4c-461a-be73-589fa19795e7"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:46Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{probe}",
+                "kind": "Pod",
+                "name": "ordinary-6dcdc7c5c6-4pjbs",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "443",
+                "uid": "4edc774e-69bc-41dd-8f4d-341da6e64d5f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:46Z",
+            "message": "Container image \"docker.io/library/busybox@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:47Z",
+                "name": "ordinary-6dcdc7c5c6-4pjbs.18ee5b9c038af22e",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "451",
+                "uid": "7fe2a555-268d-43a6-8d5d-02478ce14bd1"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:47Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{probe}",
+                "kind": "Pod",
+                "name": "ordinary-6dcdc7c5c6-4pjbs",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "443",
+                "uid": "4edc774e-69bc-41dd-8f4d-341da6e64d5f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:47Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:47Z",
+                "name": "ordinary-6dcdc7c5c6-4pjbs.18ee5b9c053af2b3",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "452",
+                "uid": "d09f354a-74fa-4bb2-871f-2443e7fe5053"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:47Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{probe}",
+                "kind": "Pod",
+                "name": "ordinary-6dcdc7c5c6-4pjbs",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "443",
+                "uid": "4edc774e-69bc-41dd-8f4d-341da6e64d5f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:47Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:47Z",
+                "name": "ordinary-6dcdc7c5c6-4pjbs.18ee5b9c0a1f992d",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "453",
+                "uid": "bb6beb9a-b624-4999-b842-039f982cc7be"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:46Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "ordinary-6dcdc7c5c6",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "439",
+                "uid": "bdeadef4-2e1c-41bf-9505-b22a5baa607e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:46Z",
+            "message": "Created pod: ordinary-6dcdc7c5c6-4pjbs",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:46Z",
+                "name": "ordinary-6dcdc7c5c6.18ee5b9be543854a",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "446",
+                "uid": "211c606b-325b-45e7-af80-c195009c371b"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-05T12:33:41.831211Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "ordinary-c6989768d-9l7k2",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "406",
+                "uid": "874af748-84a3-4c8f-a53d-590717b86542"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned m014-reconcile/ordinary-c6989768d-9l7k2 to app",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:41Z",
+                "name": "ordinary-c6989768d-9l7k2.18ee5b9acf7794fb",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "411",
+                "uid": "b4dffb25-7387-45fd-99c5-7543256b2e8a"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-app",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{probe}",
+                "kind": "Pod",
+                "name": "ordinary-c6989768d-9l7k2",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "408",
+                "uid": "874af748-84a3-4c8f-a53d-590717b86542"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:42Z",
+            "message": "Container image \"docker.io/library/busybox@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:42Z",
+                "name": "ordinary-c6989768d-9l7k2.18ee5b9aee58caab",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "415",
+                "uid": "8141238a-526c-4a4c-a425-a259c51fe303"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{probe}",
+                "kind": "Pod",
+                "name": "ordinary-c6989768d-9l7k2",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "408",
+                "uid": "874af748-84a3-4c8f-a53d-590717b86542"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:42Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:42Z",
+                "name": "ordinary-c6989768d-9l7k2.18ee5b9aefc54bfa",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "416",
+                "uid": "20e77636-a1c6-48ff-863d-744425c67675"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{probe}",
+                "kind": "Pod",
+                "name": "ordinary-c6989768d-9l7k2",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "408",
+                "uid": "874af748-84a3-4c8f-a53d-590717b86542"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:42Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:42Z",
+                "name": "ordinary-c6989768d-9l7k2.18ee5b9af4acffc6",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "417",
+                "uid": "35ec9812-1136-433b-b248-2583250e8ee8"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:46Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{probe}",
+                "kind": "Pod",
+                "name": "ordinary-c6989768d-9l7k2",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "408",
+                "uid": "874af748-84a3-4c8f-a53d-590717b86542"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:46Z",
+            "message": "Readiness probe errored and resulted in unknown state: rpc error: code = Canceled desc = context canceled",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:46Z",
+                "name": "ordinary-c6989768d-9l7k2.18ee5b9bd0dba2fc",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "434",
+                "uid": "8fe39be6-f0e9-4cdf-bb88-aeacffbb68d9"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:46Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{probe}",
+                "kind": "Pod",
+                "name": "ordinary-c6989768d-9l7k2",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "408",
+                "uid": "874af748-84a3-4c8f-a53d-590717b86542"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:46Z",
+            "message": "Stopping container probe",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:46Z",
+                "name": "ordinary-c6989768d-9l7k2.18ee5b9bd10ca1b4",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "435",
+                "uid": "770cded2-5eec-47d8-9b2d-a151c88f670b"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "app",
+            "source": {
+                "component": "kubelet",
+                "host": "app"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:41Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "ordinary-c6989768d",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "403",
+                "uid": "8863e788-0ca9-4dc7-b567-2723f7dc0227"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:41Z",
+            "message": "Created pod: ordinary-c6989768d-9l7k2",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:41Z",
+                "name": "ordinary-c6989768d.18ee5b9acf299501",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "407",
+                "uid": "b37fe9cc-8be4-4e89-ba51-6d7652d3456a"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:45Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "ordinary-c6989768d",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "426",
+                "uid": "8863e788-0ca9-4dc7-b567-2723f7dc0227"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:45Z",
+            "message": "Deleted pod: ordinary-c6989768d-9l7k2",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:45Z",
+                "name": "ordinary-c6989768d.18ee5b9bb664dfe6",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "430",
+                "uid": "60e9dbbf-5d84-486e-ac0a-6de471d691aa"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:41Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "ordinary",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "402",
+                "uid": "397c3048-b03a-48cf-87f2-53832e4e2e4b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:41Z",
+            "message": "Scaled up replica set ordinary-c6989768d from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:41Z",
+                "name": "ordinary.18ee5b9aceccf1bd",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "404",
+                "uid": "637b1f77-6802-4f27-a84c-069fa506e086"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:45Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "ordinary",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "425",
+                "uid": "397c3048-b03a-48cf-87f2-53832e4e2e4b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:45Z",
+            "message": "Scaled down replica set ordinary-c6989768d from 1 to 0",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:45Z",
+                "name": "ordinary.18ee5b9bb638d350",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "427",
+                "uid": "8909a7be-ff81-4b78-9050-c7d6b507a9ee"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T12:33:46Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "ordinary",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "433",
+                "uid": "397c3048-b03a-48cf-87f2-53832e4e2e4b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T12:33:46Z",
+            "message": "Scaled up replica set ordinary-6dcdc7c5c6 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T12:33:46Z",
+                "name": "ordinary.18ee5b9be47060ae",
+                "namespace": "m014-reconcile",
+                "resourceVersion": "440",
+                "uid": "a4721781-87df-422d-a34a-f520c07beb75"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

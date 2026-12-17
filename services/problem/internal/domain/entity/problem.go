@@ -1,6 +1,9 @@
 package entity
 
-import "time"
+import (
+	"go-judge-system/pkg/contenttrack"
+	"time"
+)
 
 type Difficulty string
 
@@ -18,6 +21,11 @@ type ProblemExample struct {
 }
 
 type Problem struct {
+	JudgeMode      string
+	ForbidIncludes bool
+	StarterCode    string
+
+	Track        contenttrack.Track
 	ID           int64
 	Title        string
 	TitleSlug    string
@@ -54,6 +62,7 @@ func NewProblem(
 	authorID string,
 ) *Problem {
 	return &Problem{
+		Track:        contenttrack.DSA,
 		Title:        title,
 		TitleSlug:    slug,
 		Description:  desc,

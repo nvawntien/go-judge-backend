@@ -1,0 +1,57 @@
+{
+  "checks": {
+    "steady_ingestion": "PASS",
+    "rotation_reconnect_bounded_loss_replay": "PASS",
+    "backpressure_recovers_with_bounded_retries": "PASS"
+  },
+  "phases": [
+    {
+      "kind": "baseline",
+      "produced": 124,
+      "rows": 124,
+      "unique": 124
+    },
+    {
+      "kind": "rotation_disconnected",
+      "produced": 20120,
+      "loss": 18980,
+      "duplicates": 0,
+      "rotation_files": [
+        {
+          "name": "/var/log/pods/astracode-app_submission-service_e313297d-16ec-4fe9-b12c-be9d572db1c1/submission-service/0.log.20261206-103242",
+          "bytes": 6081320
+        },
+        {
+          "name": "/var/log/pods/astracode-app_submission-service_e313297d-16ec-4fe9-b12c-be9d572db1c1/submission-service/0.log",
+          "bytes": 578740
+        }
+      ],
+      "rows": 1140,
+      "unique": 1140
+    },
+    {
+      "kind": "backpressure",
+      "produced": 16260,
+      "loss": 838,
+      "duplicates": 0,
+      "write_counters": [
+        "loki_write_batch_retries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\"} 7",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"batch_too_large\"} 0",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"ingester_error\"} 486559",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"queue_is_full\"} 0",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"rate_limited\"} 0",
+        "loki_write_dropped_bytes_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"stream_limited\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"batch_too_large\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"ingester_error\"} 1019",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"queue_is_full\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"rate_limited\"} 0",
+        "loki_write_dropped_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\",reason=\"stream_limited\"} 0",
+        "loki_write_sent_entries_total{component_id=\"loki.write.victorialogs\",component_path=\"/\",host=\"victorialogs.astracode-app.svc:9428\"} 26635"
+      ],
+      "rows": 15422,
+      "unique": 15422
+    }
+  ],
+  "status": "BLOCKED",
+  "error": "RuntimeError: Local fixture command failed: panic: synthetic endpoint unavailable\n\ngoroutine 1 [running]:\nmain.main()\n\t/home/vantien/Projects/go/go-judge-system/tools/observability/load-fixture/main.go:117 +0x27a5\ncommand terminated with exit code 2\n"
+}

@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: astracode-production
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
+spec:
+  project: astracode-production
+  source:
+    repoURL: https://github.com/nvawntien/astracode.git
+    targetRevision: main
+    path: infra/kubernetes/gitops/production
+    directory:
+      include: workloads.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: astracode-app
+  syncPolicy:
+    syncOptions:
+      - FailOnSharedResource=true
+      - ServerSideApply=true
+      - ClientSideApplyMigration=false
+      - RespectIgnoreDifferences=true
+      - PrunePropagationPolicy=background
+    retry:
+      limit: 2
+      refresh: false
+  ignoreDifferences:
+    - group: ''
+      kind: Secret
+      jsonPointers: [/data, /stringData]

@@ -1,0 +1,21 @@
+{
+  "name": "submission-focused",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "./internal/application/usecase/user",
+    "./internal/container",
+    "./internal/adapter/outbound/persistence/postgres"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system/services/submission",
+  "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+  "started_at_utc": "2026-12-06T12:15:23.918162+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 0,
+  "elapsed_seconds": 2.762304456999118,
+  "finished_at_utc": "2026-12-06T12:15:26.677353+00:00",
+  "log": "submission-focused.log",
+  "raw_output_sha256": "c1911c5019eba40fc00ce19defe164c5f22b58a64df805750decfd3df4d9ac79",
+  "output_utf8": "ok  \tgo-judge-system/services/submission/internal/application/usecase/user\t0.007s\nok  \tgo-judge-system/services/submission/internal/container\t1.625s\nok  \tgo-judge-system/services/submission/internal/adapter/outbound/persistence/postgres\t0.011s\n"
+}

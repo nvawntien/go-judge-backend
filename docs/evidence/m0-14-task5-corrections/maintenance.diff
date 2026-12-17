@@ -1,0 +1,954 @@
+diff --git a/build/observability/Dockerfile b/build/observability/Dockerfile
+new file mode 100644
+index 0000000..aab3b11
+--- /dev/null
++++ b/build/observability/Dockerfile
+@@ -0,0 +1,3 @@
++FROM grafana/grafana@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
++ARG SOURCE_DATE_EPOCH=0
++COPY --chown=472:0 plugin/ /var/lib/grafana/plugins/
+diff --git a/infra/azure/lifecycle/configuration.py b/infra/azure/lifecycle/configuration.py
+index e164d04..da8e8bc 100644
+--- a/infra/azure/lifecycle/configuration.py
++++ b/infra/azure/lifecycle/configuration.py
+@@ -12,12 +12,22 @@ FILES = {
+     "judge-worker": ("/app/config", ("config.yaml",)),
+     "envoy": ("/etc/envoy", ("edge.lua", "envoy.yaml")),
+ }
++MONITORING = ("alloy", "victorialogs", "prometheus", "grafana")
++MONITORING_FILES = {
++    "alloy": ("/etc/alloy", ("config.alloy",)),
++    "victorialogs": ("/etc/victorialogs", ("VL_storageDataPath", "VL_retentionPeriod",
++        "VL_retention_maxDiskSpaceUsageBytes", "VL_storage_minFreeDiskSpaceBytes", "VL_memory_allowedBytes")),
++    "prometheus": ("/etc/prometheus", ("prometheus.yml",)),
++    "grafana": ("/etc/astracode/grafana", ("grafana.ini", "datasources.yaml", "dashboards.yaml",
++                                              "system-overview.json", "judging-overview.json")),
++}
++ALL_FILES = FILES | MONITORING_FILES
+
+
+ def mounted_config(workload, uid, mounts):
+-    if workload not in FILES:
++    if workload not in ALL_FILES:
+         return content_digest({})
+-    dest, names = FILES[workload]
++    dest, names = ALL_FILES[workload]
+     paths = [
+         Path(m["hostPath"])
+         for m in mounts
+diff --git a/infra/azure/lifecycle/reader_install.py b/infra/azure/lifecycle/reader_install.py
+new file mode 100644
+index 0000000..60bf505
+--- /dev/null
++++ b/infra/azure/lifecycle/reader_install.py
+@@ -0,0 +1,163 @@
++#!/usr/bin/env python3
++"""Protected offline-prepared reader installer; never starts/stops services or workloads."""
++import argparse
++import fcntl
++import json
++import os
++import pwd
++from pathlib import Path
++import stat
++import subprocess
++import tempfile
++
++from reader_package import (CAP, PENDING, PREFIX, SERVICES, UNITS, GUARD, FORMATS,
++                            build, capability, canonical, decode, destinations, protected, safe, sha)
++
++
++def atomic(path, raw, mode=0o644):
++    safe(path); path.parent.mkdir(parents=True, exist_ok=True)
++    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as output:
++        os.fchmod(output.fileno(), mode); output.write(raw); output.flush(); os.fsync(output.fileno())
++        temporary = Path(output.name)
++    os.replace(temporary, path)
++    fd = os.open(path.parent, os.O_DIRECTORY)
++    try: os.fsync(fd)
++    finally: os.close(fd)
++
++
++def idle_record(path, owner):
++    safe(path)
++    info = path.stat()
++    if (not stat.S_ISREG(info.st_mode) or info.st_uid != owner or info.st_nlink != 1
++            or info.st_mode & 0o077 or info.st_size > 1024 * 1024):
++        raise ValueError('protected activation record required before reader maintenance')
++    value = json.loads(path.read_bytes())
++    if 'in_flight' not in value or value['in_flight'] is not None:
++        raise ValueError('deployment or migration remains in flight')
++
++
++def quiescent(role):
++    for service in SERVICES[role]:
++        raw = subprocess.check_output(['systemctl', 'show', service + '.service', '-p', 'LoadState', '-p', 'ActiveState'], text=True)
++        values = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
++        if values.get('ActiveState') not in {'inactive', 'failed'} or values.get('LoadState') not in {'loaded', 'not-found'}:
++            raise ValueError('reader maintenance requires inactive protected services')
++    record = Path('/srv/astracode/data/activation/deployment.json')
++    if role == 'app' and (record.exists() or record.is_symlink()):
++        idle_record(record, pwd.getpwnam('astra-activation').pw_uid)
++    # K3s can leave containerd/guards after a service stop. Never install over
++    # live owned runtime processes merely because systemd reports inactive.
++    for path in Path('/proc').iterdir():
++        if not path.name.isdigit(): continue
++        try:
++            executable = os.readlink(path / 'exe').removesuffix(' (deleted)')
++        except FileNotFoundError: continue
++        if (Path(executable).name in {'k3s', 'k3s-server', 'k3s-agent', 'astra-launch-guard', 'launch-guard'}
++                or executable.startswith('/var/lib/rancher/k3s/')):
++            raise ValueError('protected runtime processes must be quiescent before reader installation')
++
++
++def install(raw, expected, source, role, *, root=Path('/'), observe=quiescent, checkpoint=lambda step: None):
++    if os.geteuid() != 0:
++        raise ValueError('protected root installer required')
++    manifest, files = decode(raw, expected, source)  # Complete validation before any mutation.
++    if role not in SERVICES or protected(root / 'etc/astracode/node-role').decode().strip() != role:
++        raise ValueError('App/Judge installation role differs')
++    safe(root / 'etc/astracode'); safe(root / PREFIX)
++    (root / PREFIX).mkdir(parents=True, exist_ok=True)
++    lock_path = safe(root / 'etc/astracode/reader-install.lock')
++    with lock_path.open('a+b') as lock:
++        os.fchmod(lock.fileno(), 0o600); fcntl.flock(lock, fcntl.LOCK_EX)
++        observe(role)
++        pending = root / PENDING
++        intent = dict(package_sha256=expected, source=source, role=role)
++        if pending.exists():
++            if json.loads(protected(pending)) != intent:
++                raise ValueError('interrupted installation requires the same approved package')
++        else:
++            if (root / CAP).exists() or (root / CAP).is_symlink():
++                current = capability(root, role)
++                if current['package_sha256'] == expected:
++                    return current
++            # All startup guards precede the marker and all reader mutations.
++            # An interruption before the marker leaves the old readers intact.
++            for service in SERVICES[role]:
++                atomic(root / ('etc/systemd/system/' + service + '.service.d/20-reader-maintenance.conf'), GUARD.encode())
++            subprocess_reload = root == Path('/')
++            if subprocess_reload:
++                subprocess.run(['systemctl', 'daemon-reload'], check=True, timeout=15)
++            atomic(pending, canonical(intent), 0o600)
++        # Catch a service which started between the initial observation and
++        # loading the durable startup guard. No reader bytes changed yet.
++        observe(role)
++        (root / CAP).unlink(missing_ok=True)
++        checkpoint('admission-closed')
++        hashes = destinations(manifest, expected, role)
++        # Write immutable generations before replacing any selected runtime file.
++        for group in ['node', 'app'] if role == 'app' else ['node']:
++            generation = root / PREFIX / (group + '-' + expected)
++            safe(generation); generation.mkdir(exist_ok=True)
++            allowed = {name.split('/')[1] for name in files if name.startswith(group + '/')}
++            if group == 'node': allowed.add('reader-package.json')
++            if set(p.name for p in generation.iterdir()) - allowed:
++                raise ValueError('unexpected retained reader generation entry')
++            for name, data in files.items():
++                if not name.startswith(group + '/'): continue
++                path = generation / name.split('/')[1]
++                if path.exists():
++                    if protected(path) != data: raise ValueError('retained reader generation differs')
++                else: atomic(path, data, 0o444)
++            if group == 'node':
++                record = generation / 'reader-package.json'
++                if record.exists() and protected(record) != canonical(manifest):
++                    raise ValueError('retained generation manifest differs')
++                if not record.exists(): atomic(record, canonical(manifest), 0o444)
++        checkpoint('generations-written')
++        for name, data in files.items():
++            group, leaf = name.split('/')
++            if group == 'node': atomic(root / PREFIX / leaf, data)
++            elif group == 'units' and role == 'app': atomic(root / ('etc/systemd/system/' + leaf), data)
++        checkpoint('node-readers-written')
++        if role == 'app':
++            selected = root / PREFIX / 'app'
++            if selected.exists() and not selected.is_symlink(): raise ValueError('unexpected App selection path')
++            temporary = selected.with_name('app.next')
++            if temporary.is_symlink() and os.readlink(temporary) == 'app-' + expected:
++                temporary.unlink()  # Resume only our exact, already verified generation.
++            elif temporary.exists() or temporary.is_symlink():
++                raise ValueError('ambiguous App selection state')
++            temporary.symlink_to('app-' + expected); os.replace(temporary, selected)
++        value = dict(format=1, source=source, role=role, package_sha256=expected, formats=FORMATS, files=hashes)
++        # Verify every selected byte while the durable admission marker remains.
++        for name, h in hashes.items():
++            if sha(protected(root / name)) != h: raise ValueError('installed reader verification differs')
++        atomic(root / CAP, canonical(value))
++        checkpoint('capability-written')
++        if root == Path('/'):
++            subprocess.run(['systemctl', 'daemon-reload'], check=True, timeout=15)
++        pending.unlink()
++        fd = os.open(pending.parent, os.O_DIRECTORY)
++        try: os.fsync(fd)
++        finally: os.close(fd)
++        return capability(root, role)
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    commands = parser.add_subparsers(dest='action', required=True)
++    p = commands.add_parser('build'); p.add_argument('--repo', type=Path, required=True); p.add_argument('--source', required=True); p.add_argument('--output', type=Path, required=True)
++    p = commands.add_parser('install'); p.add_argument('--package', type=Path, required=True); p.add_argument('--sha256', required=True); p.add_argument('--source', required=True); p.add_argument('--role', choices=SERVICES, required=True)
++    p = commands.add_parser('verify'); p.add_argument('--role', choices=SERVICES, required=True)
++    args = parser.parse_args()
++    if args.action == 'build':
++        raw = build(args.repo, args.source); args.output.write_bytes(raw)
++        print(json.dumps(dict(source=args.source, package_sha256=sha(raw), bytes=len(raw))))
++    elif args.action == 'install':
++        value = install(args.package.read_bytes(), args.sha256, args.source, args.role)
++        print(json.dumps({k: value[k] for k in ['role', 'source', 'package_sha256', 'formats']}))
++    else:
++        value = capability(role=args.role)
++        print(json.dumps({k: value[k] for k in ['role', 'source', 'package_sha256', 'formats']}))
++
++
++if __name__ == '__main__': main()
+diff --git a/infra/azure/lifecycle/reader_package.py b/infra/azure/lifecycle/reader_package.py
+new file mode 100644
+index 0000000..104a13f
+--- /dev/null
++++ b/infra/azure/lifecycle/reader_package.py
+@@ -0,0 +1,151 @@
++"""Deterministic, exact-inventory host reader packages. No credentials or executables."""
++import hashlib
++import io
++import json
++from pathlib import Path
++import re
++import stat
++import subprocess
++import tarfile
++
++FORMATS = ['application/vnd.astracode.release.v1+json', 'application/vnd.astracode.release.v2+json']
++APP_MODULES = '''activation activation_client activation_record app_rollout attempt_secret authority bootstrap_fixture configuration drain_work edge_lease host_services kube_rollout local_rpc migration_job node_state permits redis_acl release_catalog runtime_secrets smoke reader_capabilities reader_package reader_install telemetry_storage telemetry_runtime telemetry_retire operator_access observer_proxy'''.split()
++NODE_MODULES = '''node_agent node_state permits configuration telemetry_storage observer_proxy reader_capabilities reader_package reader_install'''.split()
++SQL_FILES = 'bootstrap-host.py bootstrap.sql catalog.sql coordinator.py drain-login.sql fencer-login.sql owner.sql runtime-login.sql'.split()
++UNITS = ['astra-telemetry-storage.service', 'astra-telemetry-verifier.service']
++PREFIX = Path('usr/local/libexec/astra')
++CAP = Path('etc/astracode/reader-capabilities.json')
++PENDING = Path('etc/astracode/reader-installation.pending')
++SERVICES = {'app': ['astra-k3s', 'astra-node-permits', 'astra-activation', 'astra-poller', 'astra-telemetry-storage', 'astra-telemetry-verifier'],
++            'judge': ['astra-k3s', 'astra-node-permits']}
++GUARD = '[Unit]\nConditionPathExists=!/etc/astracode/reader-installation.pending\n'
++
++
++def canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(',', ':')).encode()
++
++
++def sha(raw):
++    return hashlib.sha256(raw).hexdigest()
++
++
++def inventory():
++    files = {'app/' + n + '.py': 'infra/azure/lifecycle/' + n + '.py' for n in APP_MODULES}
++    files.update({'node/' + n + '.py': 'infra/azure/lifecycle/' + n + '.py' for n in NODE_MODULES})
++    files.update({'app/' + n: 'infra/postgres/managed/' + n for n in SQL_FILES})
++    files.update({'app/' + n + '.py': 'scripts/release/' + n + '.py' for n in ['policy', 'transport']})
++    files['app/components.lock.json'] = 'tools/observability/components.lock.json'
++    files.update({'units/' + n: 'infra/azure/lifecycle/' + n for n in UNITS})
++    return files
++
++
++def manifest_check(value):
++    if (set(value) != {'format', 'source', 'formats', 'files'} or type(value['format']) is not int
++            or value['format'] != 1 or not re.fullmatch('[a-f0-9]{40}', value['source'])
++            or value['formats'] != FORMATS or set(value['files']) != set(inventory())
++            or any(not isinstance(h, str) or not re.fullmatch('[a-f0-9]{64}', h) for h in value['files'].values())):
++        raise ValueError('exact compatible reader package inventory required')
++    return value
++
++
++def encode(source, read):
++    """read(relative) is Git object access in the CLI; filesystem access in fixtures."""
++    files = {name: read(relative) for name, relative in inventory().items()}
++    manifest = manifest_check(dict(format=1, source=source, formats=FORMATS,
++                                   files={name: sha(raw) for name, raw in files.items()}))
++    files['manifest.json'] = canonical(manifest)
++    output = io.BytesIO()
++    with tarfile.open(fileobj=output, mode='w', format=tarfile.USTAR_FORMAT) as archive:
++        for name, raw in sorted(files.items()):
++            if len(raw) > 1024 * 1024:
++                raise ValueError('oversized host reader file')
++            member = tarfile.TarInfo(name); member.size = len(raw); member.mode = 0o644
++            archive.addfile(member, io.BytesIO(raw))
++    return output.getvalue()
++
++
++def build(repo, source):
++    if not re.fullmatch('[a-f0-9]{40}', source):
++        raise ValueError('exact reviewed source SHA required')
++    kind = subprocess.check_output(['git', '-C', str(repo), 'cat-file', '-t', source], text=True).strip()
++    if kind != 'commit':
++        raise ValueError('reader source is not a commit')
++    return encode(source, lambda name: subprocess.check_output(['git', '-C', str(repo), 'show', source + ':' + name]))
++
++
++def decode(raw, expected, source):
++    if len(raw) > 4 * 1024 * 1024 or sha(raw) != expected:
++        raise ValueError('host package hash differs from approved identity')
++    files = {}
++    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:') as archive:
++        for member in archive:
++            if (member.name not in set(inventory()) | {'manifest.json'} or member.name in files
++                    or not member.isfile() or member.linkname or member.pax_headers
++                    or member.mode != 0o644 or member.uid or member.gid or member.size > 1024 * 1024):
++                raise ValueError('unsafe or unknown reader archive entry')
++            files[member.name] = archive.extractfile(member).read()
++    if set(files) != set(inventory()) | {'manifest.json'}:
++        raise ValueError('incomplete host package')
++    manifest = manifest_check(json.loads(files.pop('manifest.json')))
++    if manifest['source'] != source or any(sha(files[name]) != h for name, h in manifest['files'].items()):
++        raise ValueError('host package source or file bytes differ')
++    return manifest, files
++
++
++def safe(path):
++    if any(p.is_symlink() for p in (path, *path.parents)):
++        raise ValueError('reader path contains an unexpected symlink')
++    return path
++
++
++def protected(path):
++    safe(path)
++    info = path.stat()
++    if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022
++            or info.st_nlink != 1 or info.st_size > 1024 * 1024):
++        raise ValueError('protected root-owned reader file required')
++    return path.read_bytes()
++
++
++def destinations(manifest, package, role):
++    result = {}
++    for name, h in manifest['files'].items():
++        group, leaf = name.split('/')
++        if group == 'node':
++            result[str(PREFIX / ('node-' + package) / leaf)] = h
++            result[str(PREFIX / leaf)] = h
++        elif group == 'app' and role == 'app':
++            result[str(PREFIX / ('app-' + package) / leaf)] = h
++        elif group == 'units' and role == 'app':
++            result['etc/systemd/system/' + leaf] = h
++    result[str(PREFIX / ('node-' + package) / 'reader-package.json')] = sha(canonical(manifest))
++    for service in SERVICES[role]:
++        result['etc/systemd/system/' + service + '.service.d/20-reader-maintenance.conf'] = sha(GUARD.encode())
++    return result
++
++
++def capability(root=Path('/'), role=None):
++    if (root / PENDING).exists() or (root / PENDING).is_symlink():
++        raise ValueError('reader installation is incomplete; admission remains closed')
++    actual_role = protected(root / 'etc/astracode/node-role').decode().strip()
++    if actual_role not in SERVICES or (role is not None and role != actual_role):
++        raise ValueError('host reader role differs')
++    role = actual_role
++    value = json.loads(protected(root / CAP))
++    if (set(value) != {'format', 'source', 'role', 'package_sha256', 'formats', 'files'}
++            or type(value['format']) is not int or value['format'] != 1 or value['role'] != role
++            or value['formats'] != FORMATS or not re.fullmatch('[a-f0-9]{64}', value['package_sha256'])):
++        raise ValueError('compatible host reader capability required')
++    package = value['package_sha256']
++    manifest = manifest_check(json.loads(protected(root / PREFIX / ('node-' + package) / 'reader-package.json')))
++    expected = destinations(manifest, package, role)
++    if value['source'] != manifest['source'] or value['files'] != expected:
++        raise ValueError('installed reader capability inventory differs')
++    for name, h in expected.items():
++        if sha(protected(root / name)) != h:
++            raise ValueError('installed reader file hash differs')
++    if role == 'app':
++        selected = root / PREFIX / 'app'
++        if not selected.is_symlink() or selected.resolve(strict=True) != root / PREFIX / ('app-' + package):
++            raise ValueError('selected App package differs')
++    return value
+diff --git a/scripts/release/build.py b/scripts/release/build.py
+index 27033c0..539216c 100644
+--- a/scripts/release/build.py
++++ b/scripts/release/build.py
+@@ -10,11 +10,15 @@ import subprocess
+ import sys
+ import tarfile
+ import tempfile
++import shutil
+
+ import yaml
+
+ from policy import (
+     APPLICATIONS,
++    ARTIFACT,
++    ARTIFACT_V2,
++    OBSERVABILITY,
+     Refused,
+     SHA,
+     canonical,
+@@ -22,12 +26,13 @@ from policy import (
+     envelope,
+     evidence,
+     reusable_executor,
++    observability_lock,
+ )
+ from transport import Registry
+
+ ROOT = Path(__file__).resolve().parents[2]
+ sys.path.insert(0, str(ROOT / "infra/azure/lifecycle"))
+-from configuration import FILES, content_digest
++from configuration import FILES, ALL_FILES, content_digest
+
+ DOCKERFILES = {
+     "website": ("website", "website/Dockerfile"),
+@@ -37,9 +42,50 @@ DOCKERFILES = {
+     "judge-worker": (".", "workers/judge/Dockerfile"),
+     "go-judge": (".", "build/sandbox/Dockerfile"),
+     "migrate": (".", "infra/postgres/managed/Dockerfile"),
++    "grafana": ("build/observability", "build/observability/Dockerfile"),
+ }
+
+
++def expanded_source(root):
++    # Historical candidates do not acquire monitoring merely because main's
++    # publisher now understands it.
++    marker = root / "infra/kubernetes/observability/kustomization.yaml"
++    base = root / "infra/kubernetes/base/kustomization.yaml"
++    return marker.is_file() and "../observability" in yaml.safe_load(base.read_text())["resources"]
++
++
++def render_bound(root, overlay, slot, sha):
++    if not expanded_source(root):
++        return output("kustomize", "build", "infra/kubernetes/overlays/" + overlay, cwd=root)
++    with tempfile.TemporaryDirectory(prefix="astra-render-") as temporary:
++        destination = Path(temporary)
++        for relative in ("infra/kubernetes", "infra/kafka"):
++            shutil.copytree(root / relative, destination / relative)
++        (destination / "envoy").mkdir()
++        for name in ("kustomization.yaml", "envoy.prod.yaml", "edge.lua"):
++            shutil.copyfile(root / "envoy" / name, destination / "envoy" / name)
++        for service in ("auth-service", "problem-service", "submission-service", "judge-worker"):
++            path = destination / "infra/kubernetes/base/config" / service / "config.yaml"
++            value = yaml.safe_load(path.read_text())
++            value.setdefault("logger", {})["environment"] = slot
++            value["metrics"] = {"port": 9400}
++            path.write_text(yaml.safe_dump(value, sort_keys=False))
++        path = destination / "envoy/envoy.prod.yaml"
++        value = yaml.safe_load(path.read_text())
++        def bind(item):
++            if isinstance(item, dict):
++                if item.get("service") == "envoy" and "correlation_id" in item:
++                    item.update(environment=slot, version="sha-" + sha)
++                for child in item.values():
++                    bind(child)
++            elif isinstance(item, list):
++                for child in item:
++                    bind(child)
++        bind(value)
++        path.write_text(yaml.safe_dump(value, sort_keys=False, width=110))
++        return output("kustomize", "build", "infra/kubernetes/overlays/" + overlay, cwd=destination)
++
++
+ def qualified(pin):
+     name, sha = pin.split("@")
+     if "/" not in name:
+@@ -101,8 +147,27 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
+             os.environ["GITHUB_ACTOR"], os.environ["GH_TOKEN"],
+         ).verify(executor_record)
+     root = source_tree(root, sha, temporary)
++    expanded = expanded_source(root)
++    grafana_context = None
++    if expanded:
++        lock = observability_lock()
++        if canonical(json.loads((root / "tools/observability/components.lock.json").read_text())) != canonical(lock):
++            raise Refused("candidate monitoring lock differs from protected publisher")
++        import grafana
++        plugin_archive = temporary / "plugin.zip"
++        subprocess.run(["curl", "--fail", "--silent", "--show-error", "--location",
++                        "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "15",
++                        "--max-time", "120", "--output", str(plugin_archive), lock["plugin"]["url"]], check=True)
++        grafana_context = temporary / "grafana-context"
++        grafana_context.mkdir()
++        grafana.prepare(plugin_archive, grafana_context, lock,
++                        (root / "build/observability/Dockerfile").read_bytes())
+     images = {}
+     for name, (context, dockerfile) in DOCKERFILES.items():
++        if name == "grafana":
++            if not expanded:
++                continue
++            context, dockerfile = str(grafana_context), str(grafana_context / "Dockerfile")
+         if name == "go-judge" and executor is not None:
+             images[name] = executor
+             continue
+@@ -156,15 +221,17 @@ def build(root, kind, ci, merge, registry, temporary, *, executor_record=None, e
+     finally:
+         subprocess.run(["docker", "rm", donor], check=True, stdout=subprocess.DEVNULL)
+     record = assemble(root, kind, ci, merge, sha, images, package)
++
+     return record
+
+
+ def assemble(root, kind, ci, merge, sha, images, package):
+     environments = {}
++    expanded = expanded_source(root)
++    configured = ALL_FILES if expanded else FILES
++    controlled = APPLICATIONS | {"envoy", "migrate"} | (OBSERVABILITY if expanded else set())
+     for overlay, slot in (("testing", "s3"), ("staging", "s2")):
+-        rendered = output(
+-            "kustomize", "build", "infra/kubernetes/overlays/" + overlay, cwd=root
+-        )
++        rendered = render_bound(root, overlay, slot, sha)
+         objects = list(yaml.safe_load_all(rendered))
+         configs = {
+             o["metadata"]["name"]: o for o in objects if o["kind"] == "ConfigMap"
+@@ -181,10 +248,10 @@ def assemble(root, kind, ci, merge, sha, images, package):
+                     if name in images and images[name] != reference:
+                         raise Refused("dependency pins differ between environments")
+                     images[name] = reference
+-                if name not in APPLICATIONS | {"envoy", "migrate"}:
++                if name not in controlled:
+                     continue
+                 workloads[name] = content_digest({})
+-                if name in FILES:
++                if name in configured:
+                     selected = next(
+                         v["configMap"]["name"]
+                         for v in spec["volumes"]
+@@ -192,7 +259,7 @@ def assemble(root, kind, ci, merge, sha, images, package):
+                     )
+                     configmaps[name] = selected
+                     data = configs[selected]["data"]
+-                    if set(data) != set(FILES[name][1]):
++                    if set(data) != set(configured[name][1]):
+                         raise Refused("unexpected public configuration files")
+                     files[name] = data
+                     workloads[name] = content_digest(
+@@ -227,8 +294,7 @@ def assemble(root, kind, ci, merge, sha, images, package):
+     for owner, version in versions.items():
+         names.add(owner + ".version")
+         names.update(f"{owner}.{i}.catalog" for i in range(version + 1))
+-    return envelope(
+-        dict(
++    payload = dict(
+             kind=kind,
+             source=sha,
+             images=images,
+@@ -244,7 +310,10 @@ def assemble(root, kind, ci, merge, sha, images, package):
+                 for n in sorted(names)
+             },
+         )
+-    )
++    if expanded:
++        lock = observability_lock()
++        payload["observability"] = {"plugin": lock["plugin"], "grafana_base": lock["components"]["grafana_base"]["image"]}
++    return envelope(payload, ARTIFACT_V2 if expanded else ARTIFACT)
+
+
+ if __name__ == "__main__":
+diff --git a/scripts/release/grafana.py b/scripts/release/grafana.py
+new file mode 100644
+index 0000000..1ca0cb7
+--- /dev/null
++++ b/scripts/release/grafana.py
+@@ -0,0 +1,86 @@
++"""Build the reviewed Grafana derivative; no runtime plugin download or publication."""
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++import stat
++import subprocess
++import tarfile
++import tempfile
++import zipfile
++
++ROOT = Path(__file__).resolve().parents[2]
++
++
++def prepare(archive, context, lock=None, recipe=None):
++    lock = lock or json.loads((ROOT / 'tools/observability/components.lock.json').read_text())
++    recipe = recipe or (ROOT / 'build/observability/Dockerfile').read_bytes()
++    if hashlib.sha256(recipe).hexdigest() != lock['derived_grafana']['recipe_sha256']:
++        raise ValueError('Grafana recipe differs from reviewed lock')
++    if hashlib.sha256(archive.read_bytes()).hexdigest() != lock['plugin']['sha256']:
++        raise ValueError('Grafana plugin archive differs from reviewed lock')
++    plugin = context / 'plugin'
++    plugin.mkdir()
++    with zipfile.ZipFile(archive) as source:
++        for item in source.infolist():
++            path = (plugin / item.filename).resolve()
++            if (not path.is_relative_to(plugin.resolve())
++                    or stat.S_ISLNK(item.external_attr >> 16)):
++                raise ValueError('Unsupported plugin archive entry')
++        source.extractall(plugin)
++    selected = plugin / lock['plugin']['id']
++    document = json.loads((selected / 'plugin.json').read_text())
++    if (document['id'] != lock['plugin']['id']
++            or document['info']['version'] != lock['plugin']['version']
++            or document['dependencies']['grafanaDependency'] != lock['plugin']['grafana_dependency']
++            or not (selected / 'MANIFEST.txt').is_file()):
++        raise ValueError('Plugin metadata or signed manifest differs')
++    for executable in selected.glob('*linux_amd64'):
++        executable.chmod(0o755)
++    for path in plugin.rglob('*'):
++        os.utime(path, (0, 0))
++    os.utime(plugin, (0, 0))
++    (context / 'Dockerfile').write_bytes(recipe)
++    return lock
++
++
++def local(archive, output):
++    output.mkdir(parents=True, exist_ok=False)
++    with tempfile.TemporaryDirectory(prefix='m014-grafana-') as temporary:
++        context = Path(temporary)
++        lock = prepare(archive, context)
++        subprocess.run(['docker', 'buildx', 'build', '--platform', 'linux/amd64',
++                        '--network=none', '--provenance=false',
++                        '--build-arg', 'SOURCE_DATE_EPOCH=0',
++                        '--metadata-file', str(output / 'build-metadata.json'),
++                        '--tag', 'offline.invalid/astracode/grafana:fixture',
++                        '--output', 'type=oci,dest=' + str(output / 'grafana.oci.tar'),
++                        str(context)], check=True)
++    with tarfile.open(output / 'grafana.oci.tar') as tree:
++        descriptor = json.load(tree.extractfile('index.json'))['manifests'][0]
++        while True:
++            raw = tree.extractfile('blobs/sha256/' + descriptor['digest'][7:]).read()
++            if 'sha256:' + hashlib.sha256(raw).hexdigest() != descriptor['digest']:
++                raise ValueError('Derived image descriptor differs')
++            manifest = json.loads(raw)
++            if 'manifests' not in manifest:
++                break
++            choices = [d for d in manifest['manifests'] if d.get('platform', {}) == {'architecture': 'amd64', 'os': 'linux'}]
++            if len(choices) != 1:
++                raise ValueError('Exact Linux amd64 image required')
++            descriptor = choices[0]
++        result = dict(manifest_digest=descriptor['digest'],
++                      local_image_config_digest=manifest['config']['digest'],
++                      recipe_sha256=lock['derived_grafana']['recipe_sha256'],
++                      plugin_sha256=lock['plugin']['sha256'], registry_publication=False)
++    (output / 'identity.json').write_text(json.dumps(result, indent=2) + '\n')
++    print(json.dumps(result))
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser()
++    parser.add_argument('--plugin-archive', type=Path, required=True)
++    parser.add_argument('--output', type=Path, required=True)
++    args = parser.parse_args()
++    local(args.plugin_archive.resolve(strict=True), args.output.resolve())
+diff --git a/scripts/release/policy.py b/scripts/release/policy.py
+index b4a9464..00facda 100644
+--- a/scripts/release/policy.py
++++ b/scripts/release/policy.py
+@@ -3,11 +3,21 @@
+ import base64
+ import hashlib
+ import json
++from pathlib import Path
+ import re
+
+ SHA = re.compile(r"[a-f0-9]{40}")
+ DIGEST = re.compile(r"sha256:[a-f0-9]{64}")
+ ARTIFACT = "application/vnd.astracode.release.v1+json"
++ARTIFACT_V2 = "application/vnd.astracode.release.v2+json"
++OBSERVABILITY = {"alloy", "victorialogs", "prometheus", "grafana"}
++OBSERVABILITY_FILES = {
++    "alloy": {"config.alloy"},
++    "victorialogs": {"VL_storageDataPath", "VL_retentionPeriod", "VL_retention_maxDiskSpaceUsageBytes",
++                     "VL_storage_minFreeDiskSpaceBytes", "VL_memory_allowedBytes"},
++    "prometheus": {"prometheus.yml"},
++    "grafana": {"grafana.ini", "datasources.yaml", "dashboards.yaml", "system-overview.json", "judging-overview.json"},
++}
+ REHEARSAL_MINIO = "docker.io/minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"
+ APPLICATIONS = {
+     "website",
+@@ -44,6 +54,37 @@ class Refused(ValueError):
+     pass
+
+
++def release_sets(media_type):
++    """Keep the exported historical sets unchanged for v1 callers and receipts."""
++    if media_type == ARTIFACT:
++        return WORKLOADS, APPLICATIONS | {"envoy", "migrate"}
++    if media_type == ARTIFACT_V2:
++        return WORKLOADS | OBSERVABILITY, APPLICATIONS | {"envoy", "migrate"} | OBSERVABILITY
++    raise Refused("unsupported release media type")
++
++
++def observability_lock():
++    # The same reviewed lock is copied next to policy.py in the host package.
++    packaged = Path(__file__).with_name("components.lock.json")
++    source = Path(__file__).resolve().parents[2] / "tools/observability/components.lock.json"
++    return json.loads((packaged if packaged.exists() else source).read_text())
++
++
++def observability_binding(payload):
++    lock = observability_lock()
++    if canonical(payload.get("observability")) != canonical({
++        "plugin": lock["plugin"], "grafana_base": lock["components"]["grafana_base"]["image"]
++    }):
++        raise Refused("Grafana base or complete plugin lock differs")
++    for name in OBSERVABILITY - {"grafana"}:
++        expected = lock["components"][name]["image"]
++        if payload["images"][name].removeprefix("docker.io/") != expected:
++            raise Refused("monitoring component differs from approved digest")
++    if not re.fullmatch(r"ghcr\.io/[a-z0-9._/-]+/grafana@sha256:[a-f0-9]{64}", payload["images"]["grafana"]):
++        raise Refused("derived Grafana image must use the protected image repository")
++    return lock
++
++
+ def canonical(value):
+     return json.dumps(
+         value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+@@ -121,12 +162,13 @@ def rehearsal_preload(payload):
+     return requirement
+
+
+-def validate_payload(payload):
++def validate_payload(payload, media_type=ARTIFACT):
++    image_names, workload_names = release_sets(media_type)
+     if payload.get("kind") not in {"canonical", "rehearsal"} or not SHA.fullmatch(
+         payload.get("source", "")
+     ):
+         raise Refused("invalid release identity")
+-    if set(payload.get("images", {})) != WORKLOADS or not all(
++    if set(payload.get("images", {})) != image_names or not all(
+         re.fullmatch(
+             r"ghcr\.io/[a-z0-9._/-]+@sha256:[a-f0-9]{64}|[a-z0-9.-]+/[a-z0-9._/-]+@sha256:[a-f0-9]{64}",
+             p,
+@@ -134,6 +176,10 @@ def validate_payload(payload):
+         for p in payload["images"].values()
+     ):
+         raise Refused("incomplete image digest set")
++    if media_type == ARTIFACT_V2:
++        observability_binding(payload)
++    elif "observability" in payload:
++        raise Refused("monitoring binding is outside historical v1")
+     rehearsal_preload(payload)
+     if set(payload.get("versions", {})) != OWNERS or any(
+         type(v) is not int or v < 1 for v in payload["versions"].values()
+@@ -159,14 +205,25 @@ def validate_payload(payload):
+         "judge-worker",
+         "envoy",
+     }
++    if media_type == ARTIFACT_V2:
++        configured |= OBSERVABILITY
+     for config in payload["environments"].values():
+         if (
+-            set(config["workloads"]) != APPLICATIONS | {"envoy", "migrate"}
++            set(config["workloads"]) != workload_names
+             or digest(canonical(config["workloads"])) != config["digest"]
+             or set(config["files"]) != configured
+             or set(config["configmaps"]) != configured
+         ):
+             raise Refused("incomplete environment configuration")
++        if media_type == ARTIFACT_V2 and not DIGEST.fullmatch(config.get("render", "")):
++            raise Refused("exact v2 platform render digest required")
++        if media_type == ARTIFACT_V2 and any(
++            set(config["files"][name]) != names
++            or any(not isinstance(value, str) or len(value.encode()) > 1024 * 1024
++                   for value in config["files"][name].values())
++            for name, names in OBSERVABILITY_FILES.items()
++        ):
++            raise Refused("monitoring configuration file inventory differs")
+         for name, value in config["workloads"].items():
+             files = config["files"].get(name, {})
+             if value != digest(
+@@ -209,20 +266,20 @@ def validate_payload(payload):
+     return payload
+
+
+-def envelope(payload):
+-    raw = canonical(validate_payload(payload))
++def envelope(payload, media_type=ARTIFACT):
++    raw = canonical(validate_payload(payload, media_type))
+     empty = b"{}"
+     manifest = canonical(
+         dict(
+             schemaVersion=2,
+             mediaType="application/vnd.oci.image.manifest.v1+json",
+-            artifactType=ARTIFACT,
++            artifactType=media_type,
+             config=dict(
+                 mediaType="application/vnd.oci.empty.v1+json",
+                 digest=digest(empty),
+                 size=2,
+             ),
+-            layers=[dict(mediaType=ARTIFACT, digest=digest(raw), size=len(raw))],
++            layers=[dict(mediaType=media_type, digest=digest(raw), size=len(raw))],
+         )
+     )
+     return dict(
+@@ -237,9 +294,11 @@ def envelope(payload):
+ def verify_record(record, source=None):
+     manifest = base64.b64decode(record["manifest"], validate=True)
+     raw = base64.b64decode(record["payload"], validate=True)
+-    payload = validate_payload(json.loads(raw))
++    media_type = json.loads(manifest).get("artifactType")
++    release_sets(media_type)  # Unknown formats fail before any consumer mutation.
++    payload = validate_payload(json.loads(raw), media_type)
+     if (
+-        record != envelope(payload)
++        record != envelope(payload, media_type)
+         or manifest != canonical(json.loads(manifest))
+         or (source is not None and payload["source"] != source)
+     ):
+diff --git a/scripts/release/test_reader_package.py b/scripts/release/test_reader_package.py
+new file mode 100644
+index 0000000..f1e9f57
+--- /dev/null
++++ b/scripts/release/test_reader_package.py
+@@ -0,0 +1,18 @@
++"""The maintenance installer accepts only the exact approved compatible source."""
++import sys
++from pathlib import Path
++import unittest
++sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'infra/azure/lifecycle'))
++import reader_package as package
++
++class HostPackage(unittest.TestCase):
++    def test_deterministic_exact_role_inventory_source_hash_and_no_v1_only_downgrade(self):
++        source='1'*40
++        read=lambda name:('synthetic fixture bytes for '+name).encode()
++        raw=package.encode(source,read)
++        self.assertEqual(raw,package.encode(source,read))
++        manifest,files=package.decode(raw,package.sha(raw),source)
++        self.assertEqual(set(files),set(package.inventory()))
++        for sha,revision in [('0'*64,source),(package.sha(raw),'2'*40)]:
++            with self.assertRaises(ValueError):package.decode(raw,sha,revision)
++        with self.assertRaises(ValueError):package.manifest_check(dict(manifest,formats=package.FORMATS[:1]))
+diff --git a/scripts/release/test_v2_compat.py b/scripts/release/test_v2_compat.py
+new file mode 100644
+index 0000000..a378a7a
+--- /dev/null
++++ b/scripts/release/test_v2_compat.py
+@@ -0,0 +1,83 @@
++"""Protected-main v2 changes retain the exact original v1 envelope."""
++import base64
++import copy
++import hashlib
++import importlib.util
++import json
++from pathlib import Path
++import subprocess
++import tempfile
++import unittest
++from unittest.mock import patch
++import policy
++import build
++import catalog
++import delivery
++from test_policy import fixture
++
++def expanded():
++    payload=copy.deepcopy(fixture())
++    lock=policy.observability_lock()
++    payload['observability']=dict(plugin=lock['plugin'],grafana_base=lock['components']['grafana_base']['image'])
++    for name in policy.OBSERVABILITY:
++        payload['images'][name]=('ghcr.io/fixture/observability/grafana@'+policy.digest(b'local derived grafana') if name=='grafana' else 'docker.io/'+lock['components'][name]['image'])
++    for env in payload['environments'].values():
++        env['render']=policy.digest(b'sealed native render')
++        for name,files in policy.OBSERVABILITY_FILES.items():
++            env['files'][name]={key:'fixed production fixture '+key for key in files}
++            env['workloads'][name]=policy.digest(policy.canonical({k:hashlib.sha256(v.encode()).hexdigest() for k,v in env['files'][name].items()}))
++            env['configmaps'][name]=name+'-config-1234567890'
++        env['digest']=policy.digest(policy.canonical(env['workloads']))
++    return payload
++
++
++
++class Compatibility(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.work=tempfile.TemporaryDirectory();cls.addClassCleanup(cls.work.cleanup)
++        path=Path(cls.work.name)/'policy.py'
++        path.write_bytes(subprocess.check_output(['git','show','b58ebf414dcf399957d6abd69062488ea418393b:scripts/release/policy.py']))
++        spec=importlib.util.spec_from_file_location('protected_main_v1',path)
++        cls.old=importlib.util.module_from_spec(spec);spec.loader.exec_module(cls.old)
++
++    def test_historical_envelope_is_byte_identical(self):
++        value=fixture()
++        self.assertEqual(self.old.envelope(value),policy.envelope(value))
++        self.assertEqual(len(policy.WORKLOADS),13)
++        for name in policy.OBSERVABILITY:
++            extra=copy.deepcopy(value);extra['images'][name]='ghcr.io/fixture/'+name+'@sha256:'+'a'*64
++            for module in [self.old,policy]:
++                with self.assertRaises(ValueError):module.envelope(extra)
++
++    def test_v2_catalog_receipt_delivery_and_exact_inventory(self):
++        payload=expanded();record=policy.envelope(payload,policy.ARTIFACT_V2)
++        self.assertEqual(policy.verify_record(record),payload)
++        self.assertEqual(len(payload['images']),17)
++        self.assertEqual(len(payload['environments']['s2']['workloads']),12)
++        class Store:
++            def create(self,key,raw):self.key,self.raw=key,raw;return True
++        store=Store();self.assertEqual(policy.publish_once(store,record),record)
++        self.assertEqual(json.loads(store.raw),record)
++        staged=dict(environment='s2',bundle=record['bundle'],images=payload['images'],versions=payload['versions'],configuration=payload['environments']['s2']['digest'],smoke='passed',operation='fixture')
++        approval=dict(approved=True,bundle=record['bundle'],reviewer='independent-reviewer')
++        self.assertTrue(policy.eligible(record,staged,approval,False)['eligible'])
++        request=dict(slot='s2',action='deploy',source=payload['source'],digest=record['bundle'],fallback_source=fixture()['source'],fallback=policy.envelope(fixture())['bundle'])
++        self.assertEqual(delivery.operation(request),request)
++        for name in policy.OBSERVABILITY:
++            changed=copy.deepcopy(payload);del changed['images'][name]
++            with self.assertRaises(ValueError):policy.envelope(changed,policy.ARTIFACT_V2)
++        bad=copy.deepcopy(staged);bad['images']=dict(staged['images']);del bad['images']['grafana']
++        with self.assertRaises(ValueError):policy.eligible(record,bad,approval,False)
++        with self.assertRaises(ValueError):self.old.verify_record(record)
++
++    def test_grafana_lock_and_version_dispatch(self):
++        original=expanded()
++        for mutate in ['plugin','base','image']:
++            payload=copy.deepcopy(original)
++            if mutate=='plugin':payload['observability']['plugin']['sha256']='0'*64
++            elif mutate=='base':payload['observability']['grafana_base']='grafana/grafana@sha256:'+'0'*64
++            else:payload['images']['grafana']='docker.io/grafana/grafana@sha256:'+'0'*64
++            with self.assertRaises(ValueError):policy.envelope(payload,policy.ARTIFACT_V2)
++        with tempfile.TemporaryDirectory() as directory:
++            root=Path(directory);self.assertFalse(build.expanded_source(root))
+diff --git a/tools/observability/components.lock.json b/tools/observability/components.lock.json
+new file mode 100644
+index 0000000..b9ce5f4
+--- /dev/null
++++ b/tools/observability/components.lock.json
+@@ -0,0 +1,43 @@
++{
++  "format": 1,
++  "components": {
++    "alloy": {
++      "version_tag": "grafana/alloy:v1.22.0",
++      "image": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
++      "local_image_id": "sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
++      "platform": "linux/amd64"
++    },
++    "victorialogs": {
++      "version_tag": "victoriametrics/victoria-logs:v1.55.0",
++      "image": "victoriametrics/victoria-logs@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1",
++      "local_image_id": "sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1",
++      "platform": "linux/amd64"
++    },
++    "prometheus": {
++      "version_tag": "prom/prometheus:v3.16.0",
++      "image": "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
++      "local_image_id": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
++      "platform": "linux/amd64"
++    },
++    "grafana_base": {
++      "version_tag": "grafana/grafana:13.3.2",
++      "image": "grafana/grafana@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101",
++      "local_image_id": "sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101",
++      "platform": "linux/amd64"
++    }
++  },
++  "plugin": {
++    "id": "victoriametrics-logs-datasource",
++    "version": "0.35.0",
++    "url": "https://github.com/VictoriaMetrics/victorialogs-datasource/releases/download/v0.35.0/victoriametrics-logs-datasource-v0.35.0.zip",
++    "sha256": "feac5315721788cb7985018c84e2d5ce777d354eac8697cbc76431e467760688",
++    "grafana_dependency": ">=10.4.0",
++    "victorialogs_minimum": "1.54.0",
++    "signature_required": true
++  },
++  "derived_grafana": {
++    "recipe_sha256": "fb618a7e94c4e3434effd7b261bf7bffd5cb9f0334eb1cec996d0f7d295e9364",
++    "registry_publication": false,
++    "output_identity": "record exact local image configuration digest per build in evidence; canonical registry manifest is assigned by protected publication"
++  }
++}

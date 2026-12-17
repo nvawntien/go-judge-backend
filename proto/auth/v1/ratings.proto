@@ -1,0 +1,33 @@
+syntax = "proto3";
+package auth.v1;
+option go_package = "go-judge-system/pkg/pb/auth/v1;authv1";
+import "google/protobuf/timestamp.proto";
+service RatingAccounts {
+  rpc Visible(VisibilityRequest) returns (VisibilityResult);
+  rpc Snapshot(RatingScope) returns (AccountSnapshot);
+}
+message VisibilityRequest { string user_id = 1; }
+message VisibilityResult { bool visible = 1; }
+message RatingScope {
+  string contest_id = 1;
+  string rating_input_id = 2;
+  string snapshot_id = 3;
+  google.protobuf.Timestamp cutoff = 4;
+  repeated string participants = 5;
+}
+message AccountSnapshot {
+  string id = 1;
+  RatingScope scope = 2;
+  google.protobuf.Timestamp coverage_started_at = 3;
+  bool accounts_complete = 4;
+  repeated AccountProof accounts = 5;
+}
+message AccountProof {
+  string user_id = 1;
+  bool known = 2;
+  bool present = 3;
+  bool active = 4;
+  bool suspended = 5;
+  int64 revision = 6;
+  google.protobuf.Timestamp effective_at = 7;
+}

@@ -1,0 +1,33 @@
+{
+  "index": 129,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "stop",
+    "--time",
+    "2",
+    "258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "stop",
+    "--time",
+    "2",
+    "258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309"
+  ],
+  "timeout_seconds": 3.0,
+  "started_utc": "2026-12-06T14:50:09.088129+00:00",
+  "started_monotonic": 40373.671495248,
+  "phase": null,
+  "enclosing_deadline_monotonic": 40937.86937843,
+  "exit_status": 0,
+  "stdout": "Flag --time has been deprecated, use --timeout instead\n258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:50:09.278849+00:00",
+  "finished_monotonic": 40373.86223414,
+  "timely": true,
+  "original_record_sha256": "ec91b8cb59a884342cce1e6ac01d1ae4c214786f8af6abdd298ac0c7fa5b0a23"
+}

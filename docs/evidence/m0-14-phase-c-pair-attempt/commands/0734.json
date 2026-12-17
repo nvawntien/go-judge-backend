@@ -1,0 +1,32 @@
+{
+  "index": 734,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "logs",
+    "--tail",
+    "20",
+    "cc40d1f024e967a63eead896eda7b5f894521653887321eab4e24dca718aaa40"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "logs",
+    "--tail",
+    "20",
+    "cc40d1f024e967a63eead896eda7b5f894521653887321eab4e24dca718aaa40"
+  ],
+  "timeout_seconds": 2.0,
+  "started_utc": "2026-12-07T13:28:07.375648+00:00",
+  "started_monotonic": 2880.363172288,
+  "phase": null,
+  "enclosing_deadline_monotonic": 3300.273745225,
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "time=2026-12-07T13:28:07.272Z level=INFO source=main.go:1322 msg=\"Scrape discovery manager stopped\"\ntime=2026-12-07T13:28:07.272Z level=INFO source=main.go:1340 msg=\"Stopping notify discovery manager...\"\ntime=2026-12-07T13:28:07.272Z level=INFO source=main.go:1355 msg=\"Stopping rule manager manager...\"\ntime=2026-12-07T13:28:07.272Z level=INFO source=manager.go:249 msg=\"Stopping rule manager...\" component=\"rule manager\"\ntime=2026-12-07T13:28:07.272Z level=INFO source=manager.go:265 msg=\"Rule manager stopped\" component=\"rule manager\"\ntime=2026-12-07T13:28:07.272Z level=INFO source=main.go:1379 msg=\"Stopping scrape manager...\"\ntime=2026-12-07T13:28:07.272Z level=INFO source=main.go:1394 msg=\"Stopping tracing manager...\"\ntime=2026-12-07T13:28:07.272Z level=INFO source=main.go:1480 msg=\"Stopping reloaders...\"\ntime=2026-12-07T13:28:07.272Z level=INFO source=main.go:1569 msg=\"Stopping storage...\"\ntime=2026-12-07T13:28:07.273Z level=INFO source=main.go:1648 msg=\"Stopping web handler...\"\ntime=2026-12-07T13:28:07.273Z level=INFO source=main.go:1671 msg=\"Stopping notifier manager...\"\ntime=2026-12-07T13:28:07.273Z level=INFO source=manager.go:326 msg=\"Stopping notification manager...\" component=notifier\ntime=2026-12-07T13:28:07.273Z level=INFO source=main.go:1667 msg=\"Notifier manager stopped\"\ntime=2026-12-07T13:28:07.273Z level=INFO source=main.go:1336 msg=\"Notify discovery manager stopped\"\ntime=2026-12-07T13:28:07.273Z level=INFO source=main.go:1351 msg=\"Rule manager stopped\"\ntime=2026-12-07T13:28:07.273Z level=INFO source=main.go:1390 msg=\"Tracing manager stopped\"\ntime=2026-12-07T13:28:07.273Z level=INFO source=main.go:1472 msg=\"Reloaders stopped\"\ntime=2026-12-07T13:28:07.273Z level=INFO source=main.go:1565 msg=\"TSDB stopped\"\ntime=2026-12-07T13:28:07.273Z level=INFO source=main.go:1644 msg=\"Web handler stopped\"\ntime=2026-12-07T13:28:07.273Z level=INFO source=main.go:1682 msg=\"See you next time!\"\n",
+  "finished_utc": "2026-12-07T13:28:07.384938+00:00",
+  "finished_monotonic": 2880.372480879,
+  "timely": true
+}

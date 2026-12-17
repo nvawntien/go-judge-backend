@@ -26,11 +26,11 @@ func (h *ResolvePublicUserHandler) Handle(
 	ctx context.Context,
 	req *authv1.ResolvePublicUserRequest,
 ) (*authv1.ResolvePublicUserResponse, error) {
-	if req == nil || strings.TrimSpace(req.GetUsername()) == "" {
+	if req == nil || len(req.Usernames) > 20 || (len(req.Usernames) > 0 && req.Username != "") || (len(req.Usernames) == 0 && strings.TrimSpace(req.GetUsername()) == "") {
 		return nil, status.Error(codes.InvalidArgument, "username is required")
 	}
 
-	result, err := h.useCase.Execute(ctx, dto.ResolvePublicUserRequest{Username: req.GetUsername()})
+	result, err := h.useCase.Execute(ctx, dto.ResolvePublicUserRequest{Username: req.GetUsername(), Usernames: req.GetUsernames()})
 	if err != nil {
 		switch {
 		case errors.Is(err, context.Canceled):
@@ -44,5 +44,9 @@ func (h *ResolvePublicUserHandler) Handle(
 		}
 	}
 
-	return &authv1.ResolvePublicUserResponse{UserId: result.UserID, Username: result.Username}, nil
+	out := &authv1.ResolvePublicUserResponse{UserId: result.UserID, Username: result.Username}
+	for _, id := range result.Visible {
+		out.Visible = append(out.Visible, &authv1.VisibleIdentity{Username: id.Username, UserId: id.UserID})
+	}
+	return out, nil
 }

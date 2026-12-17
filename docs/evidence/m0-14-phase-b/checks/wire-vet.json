@@ -1,0 +1,19 @@
+{
+  "name": "wire-vet",
+  "command": [
+    "go",
+    "vet",
+    "tools/observability/load-fixture/main.go",
+    "tools/observability/load-fixture/main_test.go"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+  "started_at_utc": "2026-12-06T12:15:26.727840+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 0,
+  "elapsed_seconds": 0.18969382700015558,
+  "finished_at_utc": "2026-12-06T12:15:26.915091+00:00",
+  "log": "wire-vet.log",
+  "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "output_utf8": ""
+}

@@ -1,0 +1,8 @@
+Reviewed core d3aa57d105d7a64620a9a1a96de915d9f4052664; actual-core focused regressions before correction:
+
+--- FAIL: TestInfoDiagnosticsDoNotSuppressFirstFailure (0.00s)
+    rate_policy_test.go:50: first ERROR suppressed after INFO diagnostics, error records 0
+--- FAIL: TestIndependentFailureClassesAndSuppressedCounts (0.00s)
+    rate_policy_test.go:69: expected five transport failures and first storage failure, got 5
+--- FAIL: TestLifecycleAndFatalVisibilityThroughCore (0.00s)
+    rate_policy_test.go:95: lifecycle or fatal visibility lost, records 7

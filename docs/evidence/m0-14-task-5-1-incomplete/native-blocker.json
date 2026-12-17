@@ -1,0 +1,144 @@
+{
+  "result": "BLOCKED - native rollout; not resource acceptance",
+  "observed_utc": "2026-12-05T07:24:30.970641+00:00",
+  "node_image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+  "deployment_generation": 2,
+  "observed_generation": 1,
+  "deployment_conditions": [
+    {
+      "lastTransitionTime": "2026-12-05T07:14:42Z",
+      "lastUpdateTime": "2026-12-05T07:14:42Z",
+      "message": "Deployment has minimum availability.",
+      "reason": "MinimumReplicasAvailable",
+      "status": "True",
+      "type": "Available"
+    },
+    {
+      "lastTransitionTime": "2026-12-05T07:13:17Z",
+      "lastUpdateTime": "2026-12-05T07:14:42Z",
+      "message": "ReplicaSet \"alloy-7596cdb879\" has successfully progressed.",
+      "reason": "NewReplicaSetAvailable",
+      "status": "True",
+      "type": "Progressing"
+    }
+  ],
+  "pods": [
+    {
+      "namespace": "astracode-app",
+      "name": "alloy-7596cdb879-l9wk5",
+      "phase": "Running",
+      "containers": [
+        {
+          "name": "alloy",
+          "ready": true,
+          "restart_count": 2
+        }
+      ]
+    },
+    {
+      "namespace": "astracode-app",
+      "name": "auth-service",
+      "phase": "Running",
+      "containers": [
+        {
+          "name": "auth-service",
+          "ready": true,
+          "restart_count": 0
+        }
+      ]
+    },
+    {
+      "namespace": "astracode-app",
+      "name": "grafana-5f86bf8fb-fdmrj",
+      "phase": "Running",
+      "containers": [
+        {
+          "name": "grafana",
+          "ready": true,
+          "restart_count": 0
+        }
+      ]
+    },
+    {
+      "namespace": "astracode-app",
+      "name": "problem-service",
+      "phase": "Running",
+      "containers": [
+        {
+          "name": "problem-service",
+          "ready": true,
+          "restart_count": 0
+        }
+      ]
+    },
+    {
+      "namespace": "astracode-app",
+      "name": "prometheus-664878dfcc-gxmmr",
+      "phase": "Running",
+      "containers": [
+        {
+          "name": "prometheus",
+          "ready": true,
+          "restart_count": 1
+        }
+      ]
+    },
+    {
+      "namespace": "astracode-app",
+      "name": "submission-service",
+      "phase": "Running",
+      "containers": [
+        {
+          "name": "submission-service",
+          "ready": true,
+          "restart_count": 0
+        }
+      ]
+    },
+    {
+      "namespace": "astracode-app",
+      "name": "victorialogs-ffc954c6-6t697",
+      "phase": "Running",
+      "containers": [
+        {
+          "name": "victorialogs",
+          "ready": true,
+          "restart_count": 1
+        }
+      ]
+    },
+    {
+      "namespace": "astracode-judge",
+      "name": "judge-worker",
+      "phase": "Running",
+      "containers": [
+        {
+          "name": "judge-worker",
+          "ready": true,
+          "restart_count": 0
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "coredns-b644fd95b-7cqzk",
+      "phase": "Running",
+      "containers": [
+        {
+          "name": "coredns",
+          "ready": true,
+          "restart_count": 0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "No accepted 30-minute resource run",
+    "Synthetic fixture sources are not production approved application templates",
+    "Temporary diagnostic API egress rule; host firewall enforcement not tested",
+    "Startup permit transport and expiry calibration occurred",
+    "Native private-cgroup isolation not established",
+    "Rollout remains unobserved; root cause unresolved",
+    "No authenticated operator browser or native full negative-policy acceptance"
+  ]
+}

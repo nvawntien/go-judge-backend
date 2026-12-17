@@ -1,0 +1,76 @@
+{
+  "scope": "actual private node nft and post-DNAT paths; synthetic probe Pods; no Azure traffic",
+  "checks": {
+    "app_to_app_22": {
+      "denied": true
+    },
+    "app_to_app_2379": {
+      "denied": true
+    },
+    "app_to_app_2380": {
+      "denied": true
+    },
+    "app_to_app_10250": {
+      "denied": true
+    },
+    "app_to_judge_22": {
+      "denied": true
+    },
+    "app_to_judge_2379": {
+      "denied": true
+    },
+    "app_to_judge_2380": {
+      "denied": true
+    },
+    "app_to_judge_10250": {
+      "denied": true
+    },
+    "app_direct_app_api": {
+      "denied": true
+    },
+    "app_wrong_original_service": {
+      "denied": true
+    },
+    "app_exact_api_service_post_dnat": {
+      "status": 401
+    },
+    "app_direct_operator_denied": {
+      "status": 403
+    },
+    "judge_to_app_22": {
+      "denied": true
+    },
+    "judge_to_app_2379": {
+      "denied": true
+    },
+    "judge_to_app_2380": {
+      "denied": true
+    },
+    "judge_to_app_10250": {
+      "denied": true
+    },
+    "judge_to_judge_22": {
+      "denied": true
+    },
+    "judge_to_judge_2379": {
+      "denied": true
+    },
+    "judge_to_judge_2380": {
+      "denied": true
+    },
+    "judge_to_judge_10250": {
+      "denied": true
+    },
+    "judge_direct_app_api": {
+      "denied": true
+    },
+    "judge_wrong_original_service": {
+      "denied": true
+    },
+    "judge_exact_api_service_post_dnat": {
+      "status": 401
+    }
+  },
+  "status": "BLOCKED",
+  "error": "Local fixture command failed: command terminated with exit code 1\n"
+}

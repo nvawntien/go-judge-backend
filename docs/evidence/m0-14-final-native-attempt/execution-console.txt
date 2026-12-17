@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/var/tmp/m014-final-0a3ca44/execute.py", line 46, in <module>
+    run('native-console',[python,'-B','tools/observability/native-acceptance.py',*common,'--preflight',str(root/'preflight.json'),'--output',str(root/'native'),'--repair-window-seconds','0'],10800)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/m014-final-0a3ca44/execute.py", line 17, in run
+    assert result.returncode==0,name+' failed; no retry or replacement authorized'
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: native-console failed; no retry or replacement authorized

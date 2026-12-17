@@ -1,0 +1,861 @@
+{
+  "feature_before": "7ba7b59d0beeb17f35566aa36f1f989bc14ab618",
+  "develop": "eff1bd491e5ac03d76248430652f09997cba9dbc",
+  "merge_base": "8c377b0492ccf9b50d42ae322aea54d886661eaa",
+  "incoming_commits": [
+    "eff1bd491e5ac03d76248430652f09997cba9dbc Merge pull request #87 from nvawntien/feature/add-content-tracks",
+    "bd43c9d3fafda83acece0b2a2701b78e953c89f8 fix(add-content-tracks): reject malformed queries and verify cutover inventory",
+    "33b259473cc7d07b012842de92417b44fe25190f fix(add-content-tracks): reject ambiguous track and cache JSON",
+    "d9d42fddc4b8ba45e80c8fd7fddc1d5119c092ec test(add-content-tracks): verify access matrix and document Gate 2 handoff",
+    "d800f56bd2c26916f6247c828b33e91437fbeba1 feat(add-content-tracks): add catalog filters and staff inspection UI",
+    "44b96e2c2b2919b8e60cb65133ff26eb9aa1b723 feat(add-content-tracks): fence cached metadata and judging admission",
+    "afde5735b18a6a0fe36b96872466b2d1e0b84f23 feat(add-content-tracks): enforce DSA storage and catalog containment",
+    "cc6b7858038268dcf0e8ee9497e82e8d33c94c56 docs(add-content-tracks): address Gate 1 round 2 findings",
+    "997f784f6461dcc41734282ff789fa7101e4bb1f docs(add-content-tracks): address Gate 1 round 1 findings",
+    "5b27d04737554f71eb4bdb1cdadf5bbe4a611397 Merge remote-tracking branch 'origin/develop' into feature/add-content-tracks",
+    "a395294d89933c96354ab38512609b1d08178a39 Merge pull request #86 from nvawntien/docs/m0-12-service-boundaries",
+    "6a59b7329cc0ac7e539a339025ac58c3315c5c94 docs(m0-12): record approved ADR-0007 acceptance",
+    "9e3dd435c8dd81e61b1b6ebc5bd29eafa6f8c6db docs(add-content-tracks): propose M1-03 for Gate 1 review",
+    "4d4710368e7ab73f4504d3eb22f4c343b7107f20 docs(m0-12): resolve premium, reconciliation and rating review findings",
+    "174173312c1af9affd8d423dde56858a3a6fc4cd docs(m0-12): clarify service boundaries and recovery invariants",
+    "2c557509c460717bf43b08d9a63942b4fd3c906b Merge pull request #85 from nvawntien/docs/m0-10-api-event-conventions",
+    "850a06d6c04f7e090ba385478ad0853d8536b82f docs(m0-10): record approved ADR-0005 acceptance",
+    "d295ebca1306ccd7826ede99f8c984dd06b4471d Merge remote-tracking branch 'origin/develop' into docs/m0-10-api-event-conventions",
+    "b7f4907352bb892798e12e93658dddeb305433a7 docs(m0-10): resolve identity and contract readiness review findings",
+    "024e82a1a817db57a16c5b06267eeab0f5c0ad3d docs(m0-10): clarify ADR-0005 API and event conventions"
+  ],
+  "incoming": [
+    {
+      "path": "docs/architecture/adr/0005-api-and-event-conventions.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "docs/architecture/adr/0007-service-boundaries-and-data-ownership.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "docs/architecture/contracts/README.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "docs/architecture/contracts/openapi/problem.yaml",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "docs/codebase/ARCHITECTURE.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "docs/codebase/DATA.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "docs/codebase/DEVELOPMENT.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "docs/codebase/FLOWS.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/.openspec.yaml",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/acceptance.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/contracts/README.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/contracts/problem.openapi.yaml",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/design.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/integration.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/progress.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/proposal.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/review-gate1-round1.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/review-gate1-round2.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/review-gate1-round3.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/review-gate2-round1.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/specs/content-moderation/spec.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/specs/problem-catalog/spec.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "openspec/changes/add-content-tracks/tasks.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "pkg/contenttrack/track.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "pkg/contenttrack/track_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "pkg/pb/problem/v1/problem.pb.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "pkg/pb/problem/v1/problem_grpc.pb.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "pkg/schema/startup.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "proto/problem/v1/problem.proto",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "scripts/check-content-track-contracts.py",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "scripts/content-track-inventory/README.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "scripts/content-track-inventory/problem.sql",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "scripts/content-track-inventory/submission.sql",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "scripts/content-track-inventory/test_fixture.py",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "scripts/content-track-inventory/verify.py",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "scripts/generate-problem-proto.sh",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "scripts/test-content-tracks-inventory.sh",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "scripts/test-content-tracks-migration.sh",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "scripts/test-postgres-integration.sh",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/README.md",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/adapter/inbound/grpc/handler/problem/get_problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/adapter/inbound/http/catalogquery/track.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/adapter/inbound/http/catalogquery/track_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/adapter/inbound/http/handler/admin/problem/list_problems.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/adapter/inbound/http/handler/user/problem/list_my_problems.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/adapter/inbound/http/handler/user/problem/list_problems.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/adapter/inbound/http/handler/user/problem/track_query_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/adapter/outbound/cache/submission_problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/adapter/outbound/cache/submission_problem_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/adapter/outbound/persistence/postgres/content_track_integration_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/adapter/outbound/persistence/postgres/content_track_transports_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/adapter/outbound/persistence/postgres/problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/dto/problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/dto/track_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/application/port/inbound/problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/port/outbound/problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/problem/access_matrix_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/problem/create_problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/problem/delete_problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/problem/get_problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/problem/hidden_problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/problem/list_problems.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/problem/publish_problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/problem/track_authorization_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/problem/update_problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/testcase/access_matrix_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/testcase/delete_testcase.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/testcase/get_testcase.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/testcase/track_denial_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/admin/testcase/upload_testcase.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/mappers.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/mappers_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/problem/get_problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/problem/get_problem_cache_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/problem/get_problem_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/problem/track_cache_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/track.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/user/problem/get_problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/user/problem/list_my_problems.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/user/problem/list_my_problems_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/problem/internal/application/usecase/user/problem/list_problems.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/internal/domain/entity/problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/problem/migrations/00002_add_content_tracks.sql",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/submission/internal/adapter/outbound/persistence/postgres/submission_detail_integration_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/submission/internal/adapter/outbound/persistence/postgres/track_containment_integration_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/submission/internal/adapter/outbound/problem/compatibility_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/submission/internal/adapter/outbound/problem/grpc_client.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/submission/internal/adapter/outbound/problem/grpc_client_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/submission/internal/application/dto/problem.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/submission/internal/application/usecase/user/create_submission.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/submission/internal/application/usecase/user/create_submission_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/submission/internal/application/usecase/user/run_code.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "services/submission/internal/application/usecase/user/run_code_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/submission/internal/application/usecase/user/track_admission_test.go",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "services/submission/internal/domain/errors.go",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/README.md",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "website/src/app/admin/problems/[id]/page.tsx",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/src/app/admin/problems/page.tsx",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/src/app/contributions/[id]/page.tsx",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/src/app/contributions/page.tsx",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/src/app/problems/page.tsx",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/src/components/TrackFilter.tsx",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/src/components/admin/AdminProblemForm.tsx",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/src/components/admin/ProblemInspection.tsx",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/src/lib/api.ts",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/src/lib/types.ts",
+      "classification": "incoming production behavior requiring revalidation"
+    },
+    {
+      "path": "website/tests/auth-login-workspace.test.ts",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "website/tests/content-tracks.test.ts",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "website/tests/contributions.test.ts",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "website/tests/submission-history.test.ts",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "website/tests/submission-lifecycle.test.ts",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "website/tests/workspace-layout.test.ts",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "website/tests/workspace-problem-load.test.ts",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "website/tests/workspace-progress.test.ts",
+      "classification": "unrelated baseline change including its own tests/docs"
+    },
+    {
+      "path": "website/tests/workspace-result-display.test.ts",
+      "classification": "unrelated baseline change including its own tests/docs"
+    }
+  ],
+  "m014_compatibility_fixes": [
+    {
+      "path": "services/submission/internal/application/usecase/user/track_admission_test.go",
+      "classification": "test-only compatibility adjustment"
+    },
+    {
+      "path": "services/submission/internal/adapter/outbound/persistence/postgres/track_containment_integration_test.go",
+      "classification": "test-only compatibility adjustment"
+    },
+    {
+      "path": "services/submission/internal/container/correlation_integration_test.go",
+      "classification": "test-only compatibility adjustment"
+    },
+    {
+      "path": "services/submission/internal/adapter/outbound/persistence/postgres/observability_integration_test.go",
+      "classification": "test-only compatibility adjustment"
+    }
+  ],
+  "sealed_reader_source": "8967a88503a02024f7542b260008d4e4d37ca8d3",
+  "reader_inputs": [
+    {
+      "path": "infra/azure/lifecycle/activation.py",
+      "archive_name": "app/activation.py",
+      "sha256": "87c9fa0430463e91c7cc4386c62c9b28d2a9c19d1c0b47656043150166a7390e",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/activation_client.py",
+      "archive_name": "app/activation_client.py",
+      "sha256": "7f68ce63e91ba3348093eb4796a67d8a23760f97682e527cb8db5a9003b36beb",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/activation_record.py",
+      "archive_name": "app/activation_record.py",
+      "sha256": "23b62123e3720b7466e90904c80abf74c911bf8bf507ca5882d3b21c8758469c",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/app_rollout.py",
+      "archive_name": "app/app_rollout.py",
+      "sha256": "cf4aacfcf0e3429883cc266fa27bc2ba9a332354f169e15ee9e656b71b5f34cb",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/attempt_secret.py",
+      "archive_name": "app/attempt_secret.py",
+      "sha256": "aff7335a2af5d9d50f88a15aede2849b4e8497c230fa3e4196605ee6d2a5b8f8",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/authority.py",
+      "archive_name": "app/authority.py",
+      "sha256": "b9b2e3ac01e605fc3ef398e47318155d85c1047227d1f2e051c0b6b17a897ded",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/bootstrap_fixture.py",
+      "archive_name": "app/bootstrap_fixture.py",
+      "sha256": "2347d464b3341bb7b0f77df2c5a3c3e316d9f2cd27e16191e44eeb20d34565a2",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/configuration.py",
+      "archive_name": "app/configuration.py",
+      "sha256": "6b4f87e5e58af2d91fb146b14c809685b758ec2821d85c52b4be274684d0cd7a",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/drain_work.py",
+      "archive_name": "app/drain_work.py",
+      "sha256": "b982a266b5c4a77f5845efa116833fabe83eabce93b1a4e1b01f973a7791f58a",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/edge_lease.py",
+      "archive_name": "app/edge_lease.py",
+      "sha256": "75618a6fc6daf1ebc4b185bac6fee583cc88d507b2ee4ee7309cb67a26b11076",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/host_services.py",
+      "archive_name": "app/host_services.py",
+      "sha256": "39fdd1861f4faf0faa099985aa482b7c9ac3273216deed37430c903ad9907645",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/kube_rollout.py",
+      "archive_name": "app/kube_rollout.py",
+      "sha256": "b0528e05eb5cead80ea89ec476db9de313404a570110bba5a28858f46c5680f5",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/local_rpc.py",
+      "archive_name": "app/local_rpc.py",
+      "sha256": "7ff49247dac985b27e4d46ea4049f9e894287a64530054bb9ebef2758f385da2",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/migration_job.py",
+      "archive_name": "app/migration_job.py",
+      "sha256": "5184a897094a8dc68ba0688224ee5eaf9bfe0e4c90a4baccb7e83ffc4f1ef2c0",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/node_state.py",
+      "archive_name": "app/node_state.py",
+      "sha256": "b893be00f2f3702d41b2396734d5c7bcd913518d0225f3e0b3d9acefc991fdcc",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/permits.py",
+      "archive_name": "app/permits.py",
+      "sha256": "ea2bf3a7d668a7a4f5fc23f40623822efe2b96afa24e12fbb443a8218a2e0154",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/redis_acl.py",
+      "archive_name": "app/redis_acl.py",
+      "sha256": "e16fb2a79157ecaa0dab245f74b78ffa990caa175641000e115f399713b0b035",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/release_catalog.py",
+      "archive_name": "app/release_catalog.py",
+      "sha256": "299a40cfbd9c83a8ed5efa78cff93ada3576628957bf8a4c24e449d78334ceb3",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/runtime_secrets.py",
+      "archive_name": "app/runtime_secrets.py",
+      "sha256": "853c3863e2a450d3854266f90cbd8d7b79c9f02f537827a8db8f514a71fa046e",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/smoke.py",
+      "archive_name": "app/smoke.py",
+      "sha256": "50b51623e52d025a73633a4af9958d5c1fb7a6811d355aeb91336f989da72d25",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/reader_capabilities.py",
+      "archive_name": "app/reader_capabilities.py",
+      "sha256": "e820b30bc7d7e7a729162d23283acbe5a64a6f9bfc090d1c9f6248a0e57506fd",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/reader_package.py",
+      "archive_name": "app/reader_package.py",
+      "sha256": "05f20e575d5072a2aa87c127ec61ed10908e7ecdf14ae728a4110618eda04665",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/reader_install.py",
+      "archive_name": "app/reader_install.py",
+      "sha256": "d32faca2a31a33d355d051c57d715d9fcbf2921cc8d77cd4e13e41cf7f59dba4",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/telemetry_storage.py",
+      "archive_name": "app/telemetry_storage.py",
+      "sha256": "694ee6779eeb4ff97f019be1c0cf5086e0ab8db340dac9653635ec483ce3074f",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/telemetry_runtime.py",
+      "archive_name": "app/telemetry_runtime.py",
+      "sha256": "20ef1c998a7cd0b096bcd168d7724435356af13ee7e15168c0f02081fad960a7",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/telemetry_retire.py",
+      "archive_name": "app/telemetry_retire.py",
+      "sha256": "d6097e7a57bf236e3f9483b0ba23d4a727383e1da8ae2f3248a829542ce1e152",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/operator_access.py",
+      "archive_name": "app/operator_access.py",
+      "sha256": "8cfa181c487d83f51a7bdd7b7b6dc0d524bcb2c402f421c69bfc858df248da4a",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/observer_proxy.py",
+      "archive_name": "app/observer_proxy.py",
+      "sha256": "0904edfbc0d78d1c57d9c26d650d218d878d010bc3a7f5d9ba68b3743e237551",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/node_agent.py",
+      "archive_name": "node/node_agent.py",
+      "sha256": "da9126ecd152977de3e586b0e45e1b0c1396c4f7098d8e80606ef742be9fd46b",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/node_state.py",
+      "archive_name": "node/node_state.py",
+      "sha256": "b893be00f2f3702d41b2396734d5c7bcd913518d0225f3e0b3d9acefc991fdcc",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/permits.py",
+      "archive_name": "node/permits.py",
+      "sha256": "ea2bf3a7d668a7a4f5fc23f40623822efe2b96afa24e12fbb443a8218a2e0154",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/configuration.py",
+      "archive_name": "node/configuration.py",
+      "sha256": "6b4f87e5e58af2d91fb146b14c809685b758ec2821d85c52b4be274684d0cd7a",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/telemetry_storage.py",
+      "archive_name": "node/telemetry_storage.py",
+      "sha256": "694ee6779eeb4ff97f019be1c0cf5086e0ab8db340dac9653635ec483ce3074f",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/observer_proxy.py",
+      "archive_name": "node/observer_proxy.py",
+      "sha256": "0904edfbc0d78d1c57d9c26d650d218d878d010bc3a7f5d9ba68b3743e237551",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/reader_capabilities.py",
+      "archive_name": "node/reader_capabilities.py",
+      "sha256": "e820b30bc7d7e7a729162d23283acbe5a64a6f9bfc090d1c9f6248a0e57506fd",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/reader_package.py",
+      "archive_name": "node/reader_package.py",
+      "sha256": "05f20e575d5072a2aa87c127ec61ed10908e7ecdf14ae728a4110618eda04665",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/reader_install.py",
+      "archive_name": "node/reader_install.py",
+      "sha256": "d32faca2a31a33d355d051c57d715d9fcbf2921cc8d77cd4e13e41cf7f59dba4",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/postgres/managed/bootstrap-host.py",
+      "archive_name": "app/bootstrap-host.py",
+      "sha256": "46b44a6c8a75056d95f33084a90e418647f970c4a1841413e8d8a4b893ee0461",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/postgres/managed/bootstrap.sql",
+      "archive_name": "app/bootstrap.sql",
+      "sha256": "47dafb4b7442e964370542bb5e06dd2852c22d0b2d44b14f2fac2df8462e2177",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/postgres/managed/catalog.sql",
+      "archive_name": "app/catalog.sql",
+      "sha256": "bc907d9744f68554daff315e716e0f61372211a3a0cf11e9836afa076e202a9b",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/postgres/managed/coordinator.py",
+      "archive_name": "app/coordinator.py",
+      "sha256": "994164242dd9f1633ee460c6cc980f8d07fba84e0d772f70ba8615a8f62a0019",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/postgres/managed/drain-login.sql",
+      "archive_name": "app/drain-login.sql",
+      "sha256": "6e1d40f605fd0da86ac804c4a0cded7919f809ece52475fb05253bdab12d054a",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/postgres/managed/fencer-login.sql",
+      "archive_name": "app/fencer-login.sql",
+      "sha256": "0204ff187122ff17693d236eadb339f299c7a11fc0799566f4ad5d04228c463b",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/postgres/managed/owner.sql",
+      "archive_name": "app/owner.sql",
+      "sha256": "ff8e315034ec06481522e90a48a72a47b774cbbe26853f8998aaac809cfc8a57",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/postgres/managed/runtime-login.sql",
+      "archive_name": "app/runtime-login.sql",
+      "sha256": "ab909c3ca3491cde7ec9896916bea9df682f0e2b4eb444e1b6ae6437a9bb3bd0",
+      "matches_sealed": true
+    },
+    {
+      "path": "scripts/release/policy.py",
+      "archive_name": "app/policy.py",
+      "sha256": "e7b77c975963d22b6608039309719af32a6c93b95810cf14444e2620da66b180",
+      "matches_sealed": true
+    },
+    {
+      "path": "scripts/release/transport.py",
+      "archive_name": "app/transport.py",
+      "sha256": "47c58990238bb6906948e67a475a42b749c8844b9c64d7cf04e9314d4c3928b6",
+      "matches_sealed": true
+    },
+    {
+      "path": "tools/observability/components.lock.json",
+      "archive_name": "app/components.lock.json",
+      "sha256": "20d4a081cbee86a8645ddf99628297c11712b7143d1a258e0e485395f5d34fb5",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/astra-telemetry-storage.service",
+      "archive_name": "units/astra-telemetry-storage.service",
+      "sha256": "08b4e196aa1fa347c9165d48c8440162fb358700648a32bcefbdfa84c209f280",
+      "matches_sealed": true
+    },
+    {
+      "path": "infra/azure/lifecycle/astra-telemetry-verifier.service",
+      "archive_name": "units/astra-telemetry-verifier.service",
+      "sha256": "ab9df9d7eb9b28833e23a377df2e1d058f9cc43ab9c2d4a681762620effcb949",
+      "matches_sealed": true
+    }
+  ],
+  "archive_sha256": "796f1f6267799f88d7cc1cb09f89431a0f2253800a8fd72f00e270ebc767da24",
+  "protected_main": "b58ebf414dcf399957d6abd69062488ea418393b",
+  "reader_disposition": "preserve original archive and source; all input bytes identical",
+  "maintenance_disposition": "preserve original patch; no protected merge or install authorized",
+  "native_evidence": "historical scope only; new source has no native acceptance",
+  "resource": {
+    "accepted_seconds": 0,
+    "accepted_samples": 0
+  },
+  "m014_fixture_corrections": [
+    {
+      "path": "tools/observability/load-fixture/main.go",
+      "classification": "fixture-only correction"
+    },
+    {
+      "path": "tools/observability/load-fixture/main_test.go",
+      "classification": "fixture-only correction"
+    },
+    {
+      "path": "tools/observability/native-collector.py",
+      "classification": "fixture-only correction"
+    },
+    {
+      "path": "tools/observability/native_cluster.py",
+      "classification": "fixture-only correction"
+    },
+    {
+      "path": "tools/observability/native_preflight.py",
+      "classification": "fixture-only correction"
+    },
+    {
+      "path": "tools/observability/native_probe.py",
+      "classification": "fixture-only correction"
+    },
+    {
+      "path": "tools/observability/native_sources.py",
+      "classification": "fixture-only correction"
+    },
+    {
+      "path": "tools/observability/test_native_collector.py",
+      "classification": "fixture-only correction"
+    },
+    {
+      "path": "tools/observability/test_native_preflight.py",
+      "classification": "fixture-only correction"
+    },
+    {
+      "path": "tools/observability/native_samples.py",
+      "classification": "fixture-only correction"
+    }
+  ]
+}

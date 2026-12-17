@@ -1,0 +1,56 @@
+{
+  "status": "APP CERTIFICATES AND CHECKS PASS; Judge installation still pending",
+  "app": [
+    {
+      "identity": "astra-poller",
+      "not_after": "2026-12-09T14:11:59+00:00",
+      "subject": "CN=astra-poller",
+      "public_key_unchanged": true,
+      "file_mode_owner_unchanged": true
+    },
+    {
+      "identity": "astra-node-app",
+      "not_after": "2026-12-09T14:11:59+00:00",
+      "subject": "CN=astra-node-app",
+      "public_key_unchanged": true,
+      "file_mode_owner_unchanged": true
+    },
+    {
+      "identity": "astra-secret-loader",
+      "not_after": "2026-12-09T14:12:00+00:00",
+      "subject": "CN=astra-secret-loader",
+      "public_key_unchanged": true,
+      "file_mode_owner_unchanged": true
+    },
+    {
+      "identity": "astra-activation",
+      "not_after": "2026-12-09T14:11:59+00:00",
+      "subject": "CN=astra-activation",
+      "public_key_unchanged": true,
+      "file_mode_owner_unchanged": true
+    }
+  ],
+  "checks": [
+    {
+      "identity": "astra-poller",
+      "positive_and_negative_checks": 4,
+      "status": "PASS"
+    },
+    {
+      "identity": "astra-node-app",
+      "positive_and_negative_checks": 4,
+      "status": "PASS"
+    },
+    {
+      "identity": "astra-secret-loader",
+      "positive_and_negative_checks": 4,
+      "status": "PASS"
+    },
+    {
+      "identity": "astra-activation",
+      "positive_and_negative_checks": 4,
+      "status": "PASS"
+    }
+  ],
+  "rbac_unchanged": true
+}

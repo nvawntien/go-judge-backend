@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "commands": [
+    {
+      "command": [
+        "stop",
+        "m014-native-dcbfd4c0-judge"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "rm",
+        "-v",
+        "m014-native-dcbfd4c0-judge"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "stop",
+        "m014-native-dcbfd4c0-app"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "rm",
+        "-v",
+        "m014-native-dcbfd4c0-app"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "network",
+        "rm",
+        "m014-native-dcbfd4c0"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "private_work_removed": true,
+  "scope": "original owner node/network removal; loop/cgroup absence requires final read-only inspection"
+}

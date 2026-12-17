@@ -1,0 +1,40 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "tools/observability/phase_c.py",
+    "execute-pair",
+    "--approved-commit",
+    "0117fddb05f1fde2bb357d7fc60fc9146899cf45",
+    "--plan",
+    "tools/observability/phase-c-pair-plan.json",
+    "--output",
+    "/var/tmp/m014-pair-cdc2d31d43a2",
+    "--authorize-execution-for",
+    "0117fddb05f1fde2bb357d7fc60fc9146899cf45",
+    "--driver-sha256",
+    "880997e0c6fc165061f68314d2fcb1a6b0ccf0d5afc86f3fdee6a54ce0dd7678",
+    "--reconciliation-receipt",
+    "docs/evidence/m0-14-focused-phase-c/verified-reconciliation.json",
+    "--reconciliation-receipt-sha256",
+    "def58f00d9515e7b25b5f7a3a9c3a4c172b52943584520977721b1f847b419de"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "runtime_cli_invocations": 1,
+  "tool_observed_exit_status": 0,
+  "owner_result_status": "PASS",
+  "console": "owner-console.txt",
+  "shell_pipefail": true,
+  "independent_cleanup_command": [
+    "python3",
+    "-B",
+    "tools/observability/phase_c.py",
+    "inspect-cleanup",
+    "--attempt",
+    "/var/tmp/m014-pair-cdc2d31d43a2",
+    "--output",
+    "/var/tmp/m014-pair-renewed-cdc2d31d43a2/independent-cleanup.json"
+  ],
+  "independent_cleanup_exit_status": 0,
+  "recorded_utc": "2026-12-07T13:32:47.192635+00:00"
+}

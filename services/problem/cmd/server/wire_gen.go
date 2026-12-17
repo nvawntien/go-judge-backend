@@ -10,8 +10,8 @@ import (
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/cache"
 	"go-judge-system/pkg/config"
-	"go-judge-system/pkg/database"
 	"go-judge-system/pkg/logger"
+	"go-judge-system/pkg/metrics"
 	"go-judge-system/pkg/middleware"
 	"go-judge-system/pkg/minio"
 	"go-judge-system/services/problem/internal/adapter/inbound/grpc"
@@ -20,6 +20,7 @@ import (
 	testcase3 "go-judge-system/services/problem/internal/adapter/inbound/grpc/handler/worker/testcase"
 	"go-judge-system/services/problem/internal/adapter/inbound/http"
 	"go-judge-system/services/problem/internal/adapter/inbound/http/handler"
+	admin2 "go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin"
 	problem4 "go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/problem"
 	tag4 "go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/tag"
 	testcase2 "go-judge-system/services/problem/internal/adapter/inbound/http/handler/admin/testcase"
@@ -28,6 +29,7 @@ import (
 	cache2 "go-judge-system/services/problem/internal/adapter/outbound/cache"
 	"go-judge-system/services/problem/internal/adapter/outbound/persistence/postgres"
 	minio2 "go-judge-system/services/problem/internal/adapter/outbound/storage/minio"
+	"go-judge-system/services/problem/internal/application/usecase/admin"
 	problem3 "go-judge-system/services/problem/internal/application/usecase/admin/problem"
 	tag3 "go-judge-system/services/problem/internal/application/usecase/admin/tag"
 	"go-judge-system/services/problem/internal/application/usecase/admin/testcase"
@@ -40,9 +42,9 @@ import (
 
 // Injectors from wire.go:
 
-func InitializeApp(cfg *config.Config) (*container.App, error) {
+func InitializeApp(cfg *config.Config) (*problemServer, error) {
 	databaseConfig := cfg.Database
-	db, err := database.ConnectDatabase(databaseConfig)
+	db, err := container.ProvideDatabase(databaseConfig)
 	if err != nil {
 		return nil, err
 	}
@@ -57,6 +59,9 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	listTagsUseCase := tag.NewListTagsUseCase(tagRepository)
 	listTagsHandler := tag2.NewListTagsHandler(listTagsUseCase)
 	userHandler := handler.NewUserHandler(listProblemsHandler, listMyProblemsHandler, getProblemHandler, listTagsHandler)
+	dashboardReader := postgres.NewDashboardReader(db)
+	dashboard := admin.NewDashboard(dashboardReader)
+	dashboardHandler := admin2.NewDashboardHandler(dashboard)
 	createProblemUseCase := problem3.NewCreateProblemUseCase(problemRepository, tagRepository)
 	createProblemHandler := problem4.NewCreateProblemHandler(createProblemUseCase)
 	adminListProblemsUseCase := problem3.NewListProblemsUseCase(problemRepository)
@@ -104,24 +109,28 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	}
 	uploadTestCaseUseCase := testcase.NewUploadTestCaseUseCase(problemRepository, testCaseRepository, testCaseStorage)
 	uploadTestCaseHandler := testcase2.NewUploadTestCaseHandler(uploadTestCaseUseCase)
-	deleteTestCaseUseCase := testcase.NewDeleteTestCaseUseCase(problemRepository, testCaseRepository, testCaseStorage)
+	deleteTestCaseUseCase := testcase.NewDeleteTestCaseUseCase(problemRepository, testCaseRepository)
 	deleteTestCaseHandler := testcase2.NewDeleteTestCaseHandler(deleteTestCaseUseCase)
-	adminHandler := handler.NewAdminHandler(createProblemHandler, problemListProblemsHandler, updateProblemHandler, problemGetProblemHandler, publishProblemHandler, hiddenProblemHandler, deleteProblemHandler, tagListTagsHandler, createTagHandler, updateTagHandler, deleteTagHandler, getTestCaseHandler, uploadTestCaseHandler, deleteTestCaseHandler)
+	adminHandler := handler.NewAdminHandler(dashboardHandler, createProblemHandler, problemListProblemsHandler, updateProblemHandler, problemGetProblemHandler, publishProblemHandler, hiddenProblemHandler, deleteProblemHandler, tagListTagsHandler, createTagHandler, updateTagHandler, deleteTagHandler, getTestCaseHandler, uploadTestCaseHandler, deleteTestCaseHandler)
 	jwtConfig := cfg.JWT
 	logoutAllIATStore := auth.NewRedisLogoutAllIATStore(client, jwtConfig)
 	handlerFunc := middleware.NewAuthMiddleware(logoutAllIATStore)
-	router := http.NewRouter(userHandler, adminHandler, handlerFunc, zapLogger)
-	workerGetTestCaseUseCase := worker.NewGetTestCaseUseCase(testCaseRepository, testCaseStorage)
+	registry := metrics.Provide(loggerConfig)
+	router := http.NewRouterWithMetrics(userHandler, adminHandler, handlerFunc, zapLogger, registry)
+	officialTestCaseMetadataRepository := postgres.NewOfficialTestCaseMetadataRepository(db)
+	workerGetTestCaseUseCase := worker.NewGetTestCaseUseCase(officialTestCaseMetadataRepository, testCaseStorage)
 	testcaseGetTestCaseHandler := testcase3.NewGetTestCaseHandler(workerGetTestCaseUseCase)
 	workerHandler := handler2.NewWorkerHandler(testcaseGetTestCaseHandler)
 	submissionProblemRepository := postgres.NewSubmissionProblemRepository(db)
 	inboundGetProblemUseCase := problem5.NewCachedGetProblemUseCase(submissionProblemRepository, submissionProblemCache, zapLogger)
 	getProblemHandler2 := problem6.NewGetProblemHandler(inboundGetProblemUseCase)
 	problemHandler := handler2.NewProblemHandler(getProblemHandler2)
-	problemServer := grpc.NewProblemServer(workerHandler, problemHandler)
-	server := grpc.NewServer(serverConfig, problemServer)
-	app := container.NewApp(cfg, router, server, zapLogger)
-	return app, nil
+	grpcProblemServer := grpc.NewProblemServer(workerHandler, problemHandler)
+	server := grpc.NewServerWithMetrics(serverConfig, grpcProblemServer, zapLogger, registry)
+	metricsServer := metrics.NewServer(cfg, registry)
+	app := container.NewApp(cfg, router, server, zapLogger, metricsServer)
+	mainProblemServer := newProblemServer(app, db, registry, testCaseStorage)
+	return mainProblemServer, nil
 }
 
 // wire.go:

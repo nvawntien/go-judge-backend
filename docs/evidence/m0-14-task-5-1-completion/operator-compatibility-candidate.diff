@@ -1,0 +1,100 @@
+--- a/infra/kubernetes/observability/ingress.yaml
++++ b/infra/kubernetes/observability/ingress.yaml
+@@ -5,6 +5,7 @@
+   namespace: astracode-app
+ spec:
+   minVersion: VersionTLS12
++  alpnProtocols: [http/1.1]
+   sniStrict: true
+   clientAuth:
+     secretNames: [observability-operator-ca]
+@@ -59,11 +60,11 @@
+ spec:
+   forwardAuth:
+     address: http://tester-lease.astracode-app.svc:8080/observability-operator
+-    trustForwardHeader: false
++    # Pinned v3.7.15 legacy omitted mode preserves only the allowlisted
++    # verified certificate while regenerating Host/Proto/Method/URI.
++    maxResponseBodySize: 4096
+     authRequestHeaders:
+       - X-Forwarded-Tls-Client-Cert
+-      - Upgrade
+-      - Connection
+ ---
+ apiVersion: traefik.io/v1alpha1
+ kind: Middleware
+@@ -72,7 +73,7 @@
+   namespace: astracode-app
+ spec:
+   inFlightReq:
+-    amount: 4
++    amount: 8
+ ---
+ apiVersion: traefik.io/v1alpha1
+ kind: Middleware
+@@ -106,13 +107,13 @@
+   entryPoints: [websecure]
+   routes:
+     - kind: Rule
+-      match: Host(`grafana.inactive.invalid`)
++      match: Host(`grafana.inactive.invalid`) && !PathPrefix(`/api/live`) && !HeaderRegexp(`Upgrade`, `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`)
+       middlewares:
+         - name: observability-operator-headers
+         - name: observability-operator-source
+         - name: observability-operator-certificate
++        - name: observability-operator-concurrency
+         - name: observability-operator-session
+-        - name: observability-operator-concurrency
+         - name: observability-operator-buffer
+       services:
+         - name: grafana
+--- a/infra/azure/lifecycle/operator_access.py
++++ b/infra/azure/lifecycle/operator_access.py
+@@ -39,15 +39,25 @@
+
+ def certificate_fingerprint(headers):
+     value = one(headers, "X-Forwarded-Tls-Client-Cert")
+-    if not value or "," in value:
++    if not value:
+         return None
+     try:
+-        value = unquote(value)
+-        if "-----BEGIN CERTIFICATE-----" in value:
+-            raw = ssl.PEM_cert_to_DER_cert(value)
+-        else:
+-            raw = base64.b64decode("".join(value.split()), validate=True)
+-        return hashlib.sha256(raw).hexdigest()
++        # Traefik emits the verified TLS peer chain in wire order, leaf first.
++        # Authenticate only the leaf; a rostered certificate later in an
++        # unrostered peer's chain must never confer that identity.
++        parts = unquote(value).split(",")
++        if not 0 < len(parts) <= 4 or any(not part.strip() for part in parts):
++            return None
++        certificates = []
++        for part in parts:
++            if "-----BEGIN CERTIFICATE-----" in part:
++                raw = ssl.PEM_cert_to_DER_cert(part.strip())
++            else:
++                raw = base64.b64decode("".join(part.split()), validate=True)
++            if not raw or raw in certificates:
++                return None
++            certificates.append(raw)
++        return hashlib.sha256(certificates[0]).hexdigest()
+     except (ValueError, TypeError):
+         return None
+
+--- a/infra/azure/lifecycle/edge_lease.py
++++ b/infra/azure/lifecycle/edge_lease.py
+@@ -58,5 +58,11 @@
+         def log_message(self, *args):
+             pass
+
+-    with ThreadingHTTPServer((str(ip), 18080), Handler) as server:
++    class Server(ThreadingHTTPServer):
++        # The existing default backlog of five reset legitimate browser bursts.
++        # The operator ingress bounds active requests before this authorizer;
++        # this remains a finite socket queue, with unchanged lease decisions.
++        request_queue_size = 32
++
++    with Server((str(ip), 18080), Handler) as server:
+         server.serve_forever()

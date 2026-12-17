@@ -1,0 +1,247 @@
+/* Astra Premium Membership — Editorial Navy, Cream & Coral */
+
+.page {
+  display: grid;
+  gap: 24px;
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 36px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.bannerGlow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(65% 95% at 92% 20%, rgba(255, 107, 91, 0.28), transparent 72%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(244, 237, 224, 0.04) 0px,
+      rgba(244, 237, 224, 0.01) 4px,
+      transparent 8px,
+      rgba(10, 16, 36, 0.08) 13px,
+      rgba(244, 237, 224, 0.04) 14px
+    );
+}
+
+.bannerTitle {
+  margin: 6px 0 10px;
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.bannerSub {
+  margin: 0;
+  color: var(--text2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.tierCompare {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: rgba(16, 26, 48, 0.6);
+}
+
+.tierRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.tierRow svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.statusBadge[data-active='true'] {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 40%, var(--border));
+}
+
+.statusBadge[data-active='false'] {
+  background: var(--surface2);
+  color: var(--text2);
+  border: 1px solid var(--border2);
+}
+
+.statusExpiry {
+  margin: 10px 0 0;
+  color: var(--text2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.statusExpiry time {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.checkoutBox {
+  display: grid;
+  gap: 14px;
+}
+
+.checkoutTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 620;
+}
+
+.checkoutCopy {
+  margin: 0;
+  color: var(--text2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 4px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+}
+
+.fieldset legend {
+  padding: 0 6px;
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fieldRow {
+  display: grid;
+  gap: 5px;
+  color: var(--text2);
+  font-size: 12.5px;
+  font-weight: 560;
+}
+
+.cardPreview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.cardField {
+  display: grid;
+  gap: 2px;
+  color: var(--text3);
+  font-size: 11px;
+}
+
+.cardField output {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 560;
+}
+
+.receiptSection {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.receiptSection h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 620;
+}
+
+.receiptHint {
+  margin: 0;
+  color: var(--text2);
+  font-size: 13px;
+}
+
+.receiptItem {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+}
+
+.receiptItem summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--text);
+}
+
+.receiptDetails {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 12.5px;
+}
+
+.receiptDetails p {
+  margin: 0;
+}
+
+@media (max-width: 820px) {
+  .banner,
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .banner {
+    padding: 24px 20px;
+  }
+}

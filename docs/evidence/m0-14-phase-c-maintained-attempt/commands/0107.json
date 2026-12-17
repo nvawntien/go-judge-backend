@@ -1,0 +1,41 @@
+{
+  "index": 107,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "create",
+    "--internal",
+    "--driver",
+    "bridge",
+    "--label",
+    "astracode.fixture.owner=4433d31fba95",
+    "m014-focus-4433d31fba95"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "create",
+    "--internal",
+    "--driver",
+    "bridge",
+    "--label",
+    "astracode.fixture.owner=4433d31fba95",
+    "m014-focus-4433d31fba95"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T14:50:06.432837+00:00",
+  "started_monotonic": 40371.016204146,
+  "phase": "isolated-pair-readiness",
+  "enclosing_deadline_monotonic": 40401.014559878,
+  "exit_status": 0,
+  "stdout": "d1c0c7cb0c56fc56c57ed7f11c6fcc993ef50327417d11b7b10a0ca58d18beef\n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:50:06.577168+00:00",
+  "finished_monotonic": 40371.160556849,
+  "timely": true,
+  "original_record_sha256": "03d146970280c025f281cc1f3bf1e3dc5e5006db3c76132760745c2fe8fac9d5"
+}

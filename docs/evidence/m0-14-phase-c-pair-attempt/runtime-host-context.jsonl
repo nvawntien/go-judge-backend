@@ -1,0 +1,3 @@
+{"utc": "2026-12-07T13:25:33.390360+00:00", "owner_pid": 33470, "phase": ["real-prometheus-baseline"], "other_guard_classified_conflicts": [], "reservations": [], "available_memory": 4944113664, "scope": "Functional safety context only; no guaranteed exclusivity or resource measurement acceptance"}
+{"utc": "2026-12-07T13:26:25.433059+00:00", "owner_pid": 33470, "other_guard_classified_conflicts": [], "reservations": [], "available_memory": 5062381568, "scope": "Functional safety context only; no exclusivity or resource acceptance"}
+{"utc": "2026-12-07T13:27:32.704344+00:00", "owner_pid": 33470, "other_guard_classified_conflicts": [], "reservations": [], "available_memory": 4734074880, "scope": "Functional safety context only; no exclusivity or resource acceptance"}

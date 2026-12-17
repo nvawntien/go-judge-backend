@@ -1,0 +1,26 @@
+{
+  "command": [
+    "/var/tmp/m014-resume-tools/python/bin/python",
+    "-B",
+    "tools/observability/native-acceptance.py",
+    "--tools",
+    "/var/tmp/m014-final-0a3ca44/tools",
+    "--grafana-oci",
+    "/var/tmp/m014-resume-grafana/grafana.oci.tar",
+    "--browser-module",
+    "/home/vantien/.cache/ms-playwright-go/1.57.0/package/index.mjs",
+    "--browser-executable",
+    "/home/vantien/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+    "--node-image",
+    "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "--preflight",
+    "/var/tmp/m014-final-0a3ca44/preflight.json",
+    "--output",
+    "/var/tmp/m014-final-0a3ca44/native",
+    "--repair-window-seconds",
+    "0"
+  ],
+  "exit_code": 1,
+  "started_monotonic": 24516.160081746,
+  "finished_monotonic": 25042.974628431
+}

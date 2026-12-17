@@ -1,0 +1,398 @@
+{
+  "status": "FAILED",
+  "scope": "single authorized Phase C attempt; no replacement or runtime repair",
+  "executed_source": "51a53b8af2f743f02a07e081c47284faef8dd723",
+  "owner_exit_status": 1,
+  "owner_exit_observation": "exec session returned process exit status 1",
+  "owner_result": "result.json",
+  "duration_seconds": 3.493608801996743,
+  "cleanup_seconds": 0.302105027003563,
+  "build": {
+    "static_compile": "PASS",
+    "go_metadata": "OBSERVED",
+    "elf_no_interpreter": "VERIFIED",
+    "image_build": "PASS",
+    "image_save": "PASS",
+    "additional_wrapper_archive_traversal": "FAILED KeyError layers",
+    "archive_load": "NOT REACHED"
+  },
+  "modes": {
+    "auth-service": "NOT REACHED",
+    "problem-service": "NOT REACHED",
+    "submission-service": "NOT REACHED",
+    "judge-worker": "NOT REACHED",
+    "envoy": "NOT REACHED"
+  },
+  "prometheus": {
+    "expected_version": "v3.16.0",
+    "cached_image": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+    "actual_version": "NOT EXECUTED",
+    "container_created": false,
+    "baseline": "NOT REACHED",
+    "oversized": "NOT REACHED",
+    "rejection": "NOT REACHED",
+    "recovery": "NOT REACHED",
+    "lastError": null,
+    "lastScrape": null
+  },
+  "restart_oom": "NOT OBSERVED: no workload container was created",
+  "source_hashes_after_equal": true,
+  "wrapper_source_sha256": "4f1b28cd13e3d90c1a0f6cbf6c60b60b7e9171c3386eb821f59b8037ae6d89c6",
+  "command_outcomes": [
+    {
+      "index": 1,
+      "effective_command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 2,
+      "effective_command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 3,
+      "effective_command": [
+        "git",
+        "ls-files",
+        "tools/observability",
+        "infra/azure/lifecycle",
+        "infra/kubernetes",
+        "scripts/release"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 4,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "ps",
+        "-a",
+        "--format",
+        "{{.Names}}"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 5,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "ps",
+        "--format",
+        "{{.Names}}"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 6,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "ls",
+        "--format",
+        "{{.Name}}"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 7,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 8,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 9,
+      "effective_command": [
+        "go",
+        "build",
+        "-o",
+        "/var/tmp/m014-phase-c-947b16a29c84/load-fixture",
+        "tools/observability/load-fixture/main.go"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 10,
+      "effective_command": [
+        "go",
+        "version",
+        "-m",
+        "/var/tmp/m014-phase-c-947b16a29c84/load-fixture"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 11,
+      "effective_command": [
+        "readelf",
+        "-h",
+        "-l",
+        "/var/tmp/m014-phase-c-947b16a29c84/load-fixture"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 12,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "build",
+        "--network",
+        "none",
+        "--pull=false",
+        "--tag",
+        "offline.invalid/astracode/observability-load:fixture",
+        "/var/tmp/m014-phase-c-947b16a29c84"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 13,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 14,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "save",
+        "--output",
+        "/var/tmp/m014-phase-c-947b16a29c84/load-fixture.tar",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 15,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-executable-947b16a29c84-auth-service"
+      ],
+      "exit_status": 1,
+      "error": null
+    },
+    {
+      "index": 16,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-executable-947b16a29c84-problem-service"
+      ],
+      "exit_status": 1,
+      "error": null
+    },
+    {
+      "index": 17,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-executable-947b16a29c84-submission-service"
+      ],
+      "exit_status": 1,
+      "error": null
+    },
+    {
+      "index": 18,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-executable-947b16a29c84-judge-worker"
+      ],
+      "exit_status": 1,
+      "error": null
+    },
+    {
+      "index": 19,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-executable-947b16a29c84-envoy"
+      ],
+      "exit_status": 1,
+      "error": null
+    },
+    {
+      "index": 20,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-947b16a29c84-source"
+      ],
+      "exit_status": 1,
+      "error": null
+    },
+    {
+      "index": 21,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "container",
+        "inspect",
+        "m014-focus-947b16a29c84-prometheus"
+      ],
+      "exit_status": 1,
+      "error": null
+    },
+    {
+      "index": 22,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "inspect",
+        "m014-focus-947b16a29c84"
+      ],
+      "exit_status": 1,
+      "error": null
+    },
+    {
+      "index": 23,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "network",
+        "ls",
+        "--filter",
+        "name=^m014-focus-947b16a29c84$",
+        "--format",
+        "{{.ID}}"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 24,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 25,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "tag",
+        "sha256:8676a2b64b314f07ce480f073cb5f94e3fd13f9b1ea9b3858896f35ad64836de",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 26,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "image",
+        "inspect",
+        "offline.invalid/astracode/observability-load:fixture"
+      ],
+      "exit_status": 0,
+      "error": null
+    },
+    {
+      "index": 27,
+      "effective_command": [
+        "docker",
+        "--context",
+        "default",
+        "volume",
+        "ls",
+        "--filter",
+        "label=astracode.fixture.owner=947b16a29c84",
+        "--format",
+        "{{.Name}}"
+      ],
+      "exit_status": 0,
+      "error": null
+    }
+  ]
+}

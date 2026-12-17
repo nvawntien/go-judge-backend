@@ -1,0 +1,16 @@
+{
+  "nodes": {
+    "app": "m014-native-5f8f7aa7-app",
+    "judge": "m014-native-5f8f7aa7-judge"
+  },
+  "node_ids": {
+    "app": "f48cbd614fa12ee3ecf5541c338d90dedff7810251c90f5397c078950ec222d3",
+    "judge": "8872368e3804d4dec2dd5594b2f245d3109f35f1c26a8fd21b3b6b2d20b5eeb6"
+  },
+  "containers_absent": true,
+  "networks_absent": true,
+  "cgroup_scopes_absent": true,
+  "owned_loops_absent": true,
+  "private_work_directory_removed": true,
+  "global_settings_changed": false
+}

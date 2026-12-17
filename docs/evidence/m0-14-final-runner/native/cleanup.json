@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "fixture": "m014-native-60485506",
+  "containers_remaining": [],
+  "owned_loops_remaining": [],
+  "owned_cgroups_remaining": {
+    "app": false,
+    "judge": false
+  },
+  "networks_remaining": [],
+  "private_work_removed": true,
+  "resource_window_accepted_seconds": 0
+}

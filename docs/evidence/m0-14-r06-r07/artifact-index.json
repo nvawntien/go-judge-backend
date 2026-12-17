@@ -1,0 +1,81 @@
+{
+  "scope": "R06/R07 targeted offline/read-only evidence only; index excludes itself; no runtime or image mutation; resource acceptance remains 0/0",
+  "files": {
+    "baseline.json": {
+      "bytes": 16581,
+      "sha256": "9b583d10f2688955effab2c6bb97bbb397ca2c1c359ad537c516e01ec253f9f4"
+    },
+    "checks/ci-composition-before-correction.json": {
+      "bytes": 20363,
+      "sha256": "16e7932ae0a344068002ebdb74b94398c37d38d3263ade2342f4000af3a1fa39"
+    },
+    "checks/ci-composition.json": {
+      "bytes": 18519,
+      "sha256": "e8484cafbaaf2fc6070764f3565e3ed324b9138367380eeddb5ba5d633d00bcd"
+    },
+    "checks/diff.json": {
+      "bytes": 8772,
+      "sha256": "a5d9b4355dfc6627ded5b7363abdbe25125d0e25afec4f504b48969c003f43c9"
+    },
+    "checks/hosted-before-correction.json": {
+      "bytes": 769,
+      "sha256": "0b34e8b14a1b5b7ba0b19246d72a04006cb3567278f37c89d2d406f6ef96ab65"
+    },
+    "checks/independent-read-only.json": {
+      "bytes": 450,
+      "sha256": "197a31e7210e926198ed7b6a88253011ffd4c941c0e05da715c0363743791af2"
+    },
+    "checks/observability-complete.json": {
+      "bytes": 28352,
+      "sha256": "e54a7e51e454d552c81b9186a4d846ccf862051395a28d2b5ee02a8e528da234"
+    },
+    "checks/openspec.json": {
+      "bytes": 11831,
+      "sha256": "34eb1fbea9dda667dfe661ef87538e2e9fb6d1316a3ca1c630a5f25835bdebd4"
+    },
+    "evidence-equivalence.json": {
+      "bytes": 2973,
+      "sha256": "7f17b99b51062b03ee300431f7b14a6eebbbdffacbd290881bd3472c0f92fc88"
+    },
+    "full-composition.json": {
+      "bytes": 144807,
+      "sha256": "f599bd47479da4d2a826451eefaf256785751cd3c1ae2eb70452084ae952c0c2"
+    },
+    "historical-selector-source.json": {
+      "bytes": 410,
+      "sha256": "f69faed1c6a73aa88b63e09552733c95ebc3cf7ea094c5946fa3b57e6e6f8b54"
+    },
+    "independent-historical-inspection.json": {
+      "bytes": 14511,
+      "sha256": "addc81f2b01056a14b3ce71f50f2d41f99069b2e143121d599f51f8ae47d760b"
+    },
+    "old-fail-new-pending.json": {
+      "bytes": 750,
+      "sha256": "a7849b83712b30e89912b18c90259da6a14061accb70d6afc96c850f687f4f45"
+    },
+    "pair-only-composition.json": {
+      "bytes": 67306,
+      "sha256": "621173da65d59e42cc38524e55916f9ced8e639dde194eb26b34e6328b8ec3ff"
+    },
+    "prometheus-initial-state.json": {
+      "bytes": 1394,
+      "sha256": "d293e500a5c2ba460e2c02e7e176036177a04a7f68278c720301082245a0f236"
+    },
+    "read-only-reconciliation.json": {
+      "bytes": 11296,
+      "sha256": "d0bd72458f29d207f864c302a81995f4982b6cb36a8522c30b5c4bba7277671f"
+    },
+    "reconciliation-receipt-template.json": {
+      "bytes": 723,
+      "sha256": "f2b292d71ff92b0a97711ccafb06b237deeea37333d11ef9ced168ac1743ece0"
+    },
+    "tag-reconciliation-plan.json": {
+      "bytes": 3300,
+      "sha256": "a61f72c81eb90e960204f0f986186677b5e33a33aa87922cdd8c2d491e5f8aba"
+    },
+    "validation.json": {
+      "bytes": 1436,
+      "sha256": "d6feca5440f29b6a62f694fc2dc4e6d5bf58cf9f29879dfca59fd4fe69f9ae2d"
+    }
+  }
+}

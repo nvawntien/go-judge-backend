@@ -1,0 +1,2 @@
+s3: 175 resources passed strict schemas, 17 pinned containers
+s2: 175 resources passed strict schemas, 17 pinned containers

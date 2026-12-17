@@ -1,0 +1,22 @@
+{
+  "name": "legacy-wire",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "-v",
+    "tools/observability/fixtures/job_message.go",
+    "tools/observability/fixtures/result_message.go",
+    "tools/observability/fixtures/wire_contract_test.go"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+  "started_at_utc": "2026-12-06T12:15:43.564743+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 0,
+  "elapsed_seconds": 0.17878279900105554,
+  "finished_at_utc": "2026-12-06T12:15:43.742003+00:00",
+  "log": "legacy-wire.log",
+  "raw_output_sha256": "702f13f2ba0fb9f9f217ce363a12352af1e16e1ca170d0fd6ab1586743517928",
+  "output_utf8": "=== RUN   TestOldNewJobAndResultMatrix\n=== RUN   TestOldNewJobAndResultMatrix/job/old/old\n=== RUN   TestOldNewJobAndResultMatrix/job/old/new\n=== RUN   TestOldNewJobAndResultMatrix/job/new/old\n=== RUN   TestOldNewJobAndResultMatrix/job/new/new\n=== RUN   TestOldNewJobAndResultMatrix/result/old/old\n=== RUN   TestOldNewJobAndResultMatrix/result/old/new\n=== RUN   TestOldNewJobAndResultMatrix/result/new/old\n=== RUN   TestOldNewJobAndResultMatrix/result/new/new\n--- PASS: TestOldNewJobAndResultMatrix (0.00s)\n    --- PASS: TestOldNewJobAndResultMatrix/job/old/old (0.00s)\n    --- PASS: TestOldNewJobAndResultMatrix/job/old/new (0.00s)\n    --- PASS: TestOldNewJobAndResultMatrix/job/new/old (0.00s)\n    --- PASS: TestOldNewJobAndResultMatrix/job/new/new (0.00s)\n    --- PASS: TestOldNewJobAndResultMatrix/result/old/old (0.00s)\n    --- PASS: TestOldNewJobAndResultMatrix/result/old/new (0.00s)\n    --- PASS: TestOldNewJobAndResultMatrix/result/new/old (0.00s)\n    --- PASS: TestOldNewJobAndResultMatrix/result/new/new (0.00s)\n=== RUN   TestUnusableMetadataAndDurableFallback\n--- PASS: TestUnusableMetadataAndDurableFallback (0.00s)\nPASS\nok  \tcommand-line-arguments\t0.003s\n"
+}

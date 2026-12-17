@@ -1,0 +1,34 @@
+{
+  "index": 27,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "volume",
+    "ls",
+    "--filter",
+    "label=astracode.fixture.owner=947b16a29c84",
+    "--format",
+    "{{.Name}}"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "volume",
+    "ls",
+    "--filter",
+    "label=astracode.fixture.owner=947b16a29c84",
+    "--format",
+    "{{.Name}}"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T13:00:20.860327+00:00",
+  "started_monotonic": 33785.443691952,
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "",
+  "finished_utc": "2026-12-06T13:00:20.874153+00:00",
+  "finished_monotonic": 33785.457537963,
+  "original_record_sha256": "0914f11c30049a40ed5c40a2137123fd1066d1a210236d3bcba32a34c9f2ec9a"
+}

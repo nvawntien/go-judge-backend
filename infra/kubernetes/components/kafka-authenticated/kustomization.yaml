@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# Select only in the authorized paired staging cutover, with TLS-capable images.
+resources:
+- broker-config.yaml
+- notification-kafka-network.yaml
+patches:
+- path: kafka.yaml
+- path: submission-service.yaml
+- path: judge-worker.yaml
+- path: problem-service.yaml
+- path: notification-service.yaml
+- path: kafka-init.yaml
+replacements:
+- path: approved-templates.yaml

@@ -1,0 +1,54 @@
+global:
+  scrape_interval: 60s
+  scrape_timeout: 5s
+  evaluation_interval: 60s
+scrape_configs:
+- job_name: applications
+  honor_labels: true
+  sample_limit: 3000
+  static_configs:
+  - targets:
+    - auth-service.astracode-app.svc:9400
+    labels:
+      service: auth-service
+  - targets:
+    - problem-service.astracode-app.svc:9400
+    labels:
+      service: problem-service
+  - targets:
+    - submission-service.astracode-app.svc:9400
+    labels:
+      service: submission-service
+  - targets:
+    - judge-worker.astracode-judge.svc:9400
+    labels:
+      service: judge-worker
+  metric_relabel_configs:
+  - source_labels:
+    - __name__
+    regex: astra_.*|go_.*|process_.*
+    action: keep
+- job_name: monitoring
+  sample_limit: 3000
+  static_configs:
+  - targets:
+    - alloy.astracode-app.svc:12345
+    labels:
+      service: alloy
+  - targets:
+    - victorialogs.astracode-app.svc:9428
+    labels:
+      service: victorialogs
+  - targets:
+    - prometheus.astracode-app.svc:9090
+    labels:
+      service: prometheus
+  - targets:
+    - grafana.astracode-app.svc:3000
+    labels:
+      service: grafana
+  metric_relabel_configs:
+  - source_labels:
+    - __name__
+    regex: go_.*|process_.*|loki_write_.*|loki_source_kubernetes_.*|discovery_kubernetes_.*|vm_rows_ingested_total|vm_data_size_bytes|vm_free_disk_space_bytes|prometheus_tsdb_head_series|prometheus_tsdb_storage_blocks_bytes|prometheus_tsdb_wal_storage_size_bytes|prometheus_engine_query_duration_seconds.*|grafana_datasource_request_total|grafana_datasource_request_duration_seconds.*
+    action: keep

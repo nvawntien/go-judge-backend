@@ -1,0 +1,23 @@
+{
+  "owner": "947b16a29c84",
+  "containers": [
+    "m014-executable-947b16a29c84-auth-service",
+    "m014-executable-947b16a29c84-problem-service",
+    "m014-executable-947b16a29c84-submission-service",
+    "m014-executable-947b16a29c84-judge-worker",
+    "m014-executable-947b16a29c84-envoy",
+    "m014-focus-947b16a29c84-source",
+    "m014-focus-947b16a29c84-prometheus"
+  ],
+  "network": "m014-focus-947b16a29c84",
+  "volumes": [],
+  "published_ports": [],
+  "label": {
+    "astracode.fixture.owner": "947b16a29c84",
+    "astracode.fixture.scope": "m014-phase-c"
+  },
+  "approved_source": "51a53b8af2f743f02a07e081c47284faef8dd723",
+  "wrapper_sha256": "4f1b28cd13e3d90c1a0f6cbf6c60b60b7e9171c3386eb821f59b8037ae6d89c6",
+  "maximum_seconds": 600,
+  "cleanup_reserve_seconds": 30
+}

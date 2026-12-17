@@ -1,0 +1,13 @@
+syntax = "proto3";
+package auth.v1;
+option go_package = "go-judge-system/pkg/pb/auth/v1;authv1";
+
+// Notification-only. No profile, entitlement or connection metadata.
+service FollowerDirectory {
+  rpc Audience(PublicationAuthor) returns (PublicationAudience);
+}
+message PublicationAuthor {
+  string user_id = 1;
+  int64 published_unix_micros = 2;
+}
+message PublicationAudience { repeated string recipient_ids = 1; }

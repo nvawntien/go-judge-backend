@@ -1,0 +1,414 @@
+{
+  "status": "BLOCKED",
+  "executed_source": "0a3ca4429c68e9a7ca66409125f09b90502879e2",
+  "fixture": {
+    "image": "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+    "prefix": "m014-native-cd3fc933",
+    "nodes": {
+      "app": "m014-native-cd3fc933-app",
+      "judge": "m014-native-cd3fc933-judge"
+    },
+    "work": "/var/tmp/m014-native-mo51e72v",
+    "ids": {
+      "app": "3935d3aa06dab66c0d1b4cf59dc92c1a2f0b909081a2216f17d827c6a9b9f87d",
+      "judge": "a57437d9c4035d63d9043e7c5681b163a2f35862ed30af7f3970b8943e636a8d"
+    },
+    "host_pids": {
+      "app": 998516,
+      "judge": 999408
+    }
+  },
+  "native_execution": {
+    "command": [
+      "/var/tmp/m014-resume-tools/python/bin/python",
+      "-B",
+      "tools/observability/native-acceptance.py",
+      "--tools",
+      "/var/tmp/m014-final-0a3ca44/tools",
+      "--grafana-oci",
+      "/var/tmp/m014-resume-grafana/grafana.oci.tar",
+      "--browser-module",
+      "/home/vantien/.cache/ms-playwright-go/1.57.0/package/index.mjs",
+      "--browser-executable",
+      "/home/vantien/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+      "--node-image",
+      "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+      "--preflight",
+      "/var/tmp/m014-final-0a3ca44/preflight.json",
+      "--output",
+      "/var/tmp/m014-final-0a3ca44/native",
+      "--repair-window-seconds",
+      "0"
+    ],
+    "exit_code": 1,
+    "started_monotonic": 24516.160081746,
+    "finished_monotonic": 25042.974628431
+  },
+  "phase_results": {
+    "source-startup": "PASS",
+    "alloy-update": "PASS",
+    "retirement-policy": "PASS",
+    "security": "PASS",
+    "mapping-submission-service": "PASS",
+    "mapping-judge-worker": "PASS",
+    "production-restored": "PASS",
+    "operator": "PASS",
+    "operator-denials": "PASS",
+    "host-firewall": "PASS",
+    "admitted": "PASS",
+    "shared-listener": "PASS",
+    "browser": "PASS",
+    "collector": "FAIL",
+    "native-lifecycle-rollback": "NOT_REACHED",
+    "resource-state": "NOT_REACHED"
+  },
+  "collector_completed_checks": 3,
+  "collector_required_checks": 6,
+  "retirement_authorization": "NOT_REACHED",
+  "physical_retirement_and_retained_restart": "NOT_REACHED",
+  "post_retirement_source_health": "NOT_REACHED",
+  "resource_gate": "CLOSED",
+  "resource_samples": 0,
+  "accepted_resource_seconds": 0,
+  "resource_observations": null,
+  "task_5_1": "OPEN",
+  "task_6_1": "PENDING; prerequisite 5.1 failed",
+  "task_6_2": "SEPARATELY_GATED",
+  "progress": "5/8",
+  "runtime_repairs": 0,
+  "replacement_clusters": 0,
+  "source_modified_during_acceptance": false,
+  "executions": [
+    {
+      "command": [
+        "/var/tmp/m014-resume-tools/python/bin/python",
+        "-B",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-stack.py",
+        "--node-image",
+        "sha256:176cdd7b0d7ca08f1787d75853b32540e3650802a0336e7c1274d5490962955c",
+        "--tools",
+        "/var/tmp/m014-final-0a3ca44/tools",
+        "--grafana-oci",
+        "/var/tmp/m014-resume-grafana/grafana.oci.tar",
+        "--kustomize",
+        "/var/tmp/m014-final-0a3ca44/tools/kustomize",
+        "--output",
+        "/var/tmp/m014-final-0a3ca44/native/stack",
+        "--prerequisites",
+        "/var/tmp/m014-final-0a3ca44/native/prerequisites.json"
+      ],
+      "process": {
+        "pid": 998403,
+        "start_ticks": "2452263",
+        "command_sha256": "2b94447f4391bc3f2e712e2bc3f777f16f160ee2515da7f947a2d306a7503f2a",
+        "state": "R"
+      },
+      "exit_code": 1,
+      "state": "EXITED",
+      "started_monotonic": 24522.639425661,
+      "finished_monotonic": 25042.573749192
+    },
+    {
+      "command": [
+        "/var/tmp/m014-resume-tools/python/bin/python",
+        "-B",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-alloy-update.py",
+        "--output",
+        "/var/tmp/m014-final-0a3ca44/native/alloy-update",
+        "--handoff",
+        "/var/tmp/m014-final-0a3ca44/native/stack/healthy-cluster.json"
+      ],
+      "process": {
+        "pid": 1024649,
+        "start_ticks": "2462386",
+        "command_sha256": "7653f837ef8cc9045bca14bf2f8c97bc025999e58096bd08a677127a87ed756e",
+        "state": "R"
+      },
+      "exit_code": 0,
+      "state": "EXITED",
+      "started_monotonic": 24623.862551994,
+      "finished_monotonic": 24641.214429388
+    },
+    {
+      "command": [
+        "/var/tmp/m014-resume-tools/python/bin/python",
+        "-B",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-retirement-policy.py",
+        "--output",
+        "/var/tmp/m014-final-0a3ca44/native/retirement-policy",
+        "--handoff",
+        "/var/tmp/m014-final-0a3ca44/native/stack/healthy-cluster.json"
+      ],
+      "process": {
+        "pid": 1033730,
+        "start_ticks": "2464219",
+        "command_sha256": "59103e7f0fbc4cdef1ba8fd269ad5608f2f323c401db0347cdaa5776357942f5",
+        "state": "R"
+      },
+      "exit_code": 0,
+      "state": "EXITED",
+      "started_monotonic": 24642.198439196,
+      "finished_monotonic": 24653.381818303
+    },
+    {
+      "command": [
+        "/var/tmp/m014-resume-tools/python/bin/python",
+        "-B",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-security.py",
+        "--output",
+        "/var/tmp/m014-final-0a3ca44/native/security",
+        "--handoff",
+        "/var/tmp/m014-final-0a3ca44/native/stack/healthy-cluster.json"
+      ],
+      "process": {
+        "pid": 1038186,
+        "start_ticks": "2465339",
+        "command_sha256": "f03c0529e0a77f11ae05b570e0ac526095040616e70689cf975e34f375c7cd64",
+        "state": "R"
+      },
+      "exit_code": 0,
+      "state": "EXITED",
+      "started_monotonic": 24653.396689642,
+      "finished_monotonic": 24667.49916522
+    },
+    {
+      "command": [
+        "/var/tmp/m014-resume-tools/python/bin/python",
+        "-B",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-operator-setup.py",
+        "--output",
+        "/var/tmp/m014-final-0a3ca44/native/operator",
+        "--handoff",
+        "/var/tmp/m014-final-0a3ca44/native/stack/healthy-cluster.json",
+        "--crds",
+        "/var/tmp/m014-final-0a3ca44/tools/traefik-crds.yaml",
+        "--kustomize",
+        "/var/tmp/m014-final-0a3ca44/tools/kustomize"
+      ],
+      "process": {
+        "pid": 1049147,
+        "start_ticks": "2468790",
+        "command_sha256": "d69493ad146bca73df6017d7ae679476db8b441018b86d707da7d2c8f64acf18",
+        "state": "R"
+      },
+      "exit_code": 0,
+      "state": "EXITED",
+      "started_monotonic": 24687.900050672,
+      "finished_monotonic": 24705.062050677
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "-e",
+        "M014_NATIVE_STACK=1",
+        "m014-native-cd3fc933-judge",
+        "python3",
+        "-B",
+        "/src/tools/observability/native-operator-node.py",
+        "judge-observer"
+      ],
+      "process": {
+        "pid": 1054994,
+        "start_ticks": "2470517",
+        "command_sha256": "dccc0696a5aedc52b0f2c187e6734b6f054796d69975a84b1875082ff6cbab6e",
+        "state": "R"
+      },
+      "exit_code": 143,
+      "state": "EXITED",
+      "started_monotonic": 24705.176543542,
+      "finished_monotonic": 25032.6023652
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "-e",
+        "M014_NATIVE_STACK=1",
+        "m014-native-cd3fc933-app",
+        "python3",
+        "-B",
+        "/src/tools/observability/native-operator-node.py",
+        "authority"
+      ],
+      "process": {
+        "pid": 1055079,
+        "start_ticks": "2470545",
+        "command_sha256": "0dcdebffea756ed734bbcfcc733b479fc80ecc4696e4e71bf6a22ad1ea62d407",
+        "state": "R"
+      },
+      "exit_code": 143,
+      "state": "EXITED",
+      "started_monotonic": 24705.449220108,
+      "finished_monotonic": 25032.608233929
+    },
+    {
+      "command": [
+        "docker",
+        "--context",
+        "default",
+        "exec",
+        "-u",
+        "astra-poller",
+        "-e",
+        "M014_NATIVE_STACK=1",
+        "m014-native-cd3fc933-app",
+        "python3",
+        "-B",
+        "/src/tools/observability/native-operator-node.py",
+        "edge"
+      ],
+      "process": {
+        "pid": 1055790,
+        "start_ticks": "2470681",
+        "command_sha256": "6dd626e4f64a68d039d3fea6b960765d00b12eff9b6fa57d6eaaa935ee767d1d",
+        "state": "R"
+      },
+      "exit_code": 143,
+      "state": "EXITED",
+      "started_monotonic": 24706.815498576,
+      "finished_monotonic": 25032.613435668
+    },
+    {
+      "command": [
+        "/var/tmp/m014-resume-tools/python/bin/python",
+        "-B",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-operator-denials.py",
+        "--output",
+        "/var/tmp/m014-final-0a3ca44/native/operator-denials",
+        "--public",
+        "/var/tmp/m014-final-0a3ca44/native/operator/public.json",
+        "--audit",
+        "/var/tmp/m014-final-0a3ca44/native/operator-audit.jsonl"
+      ],
+      "process": {
+        "pid": 1056087,
+        "start_ticks": "2470753",
+        "command_sha256": "55fe2e67e42960ab581bad7fddf33a1ad34d3189c51a0a27e1d720cdc995c918",
+        "state": "R"
+      },
+      "exit_code": 0,
+      "state": "EXITED",
+      "started_monotonic": 24707.531082098,
+      "finished_monotonic": 24726.047217774
+    },
+    {
+      "command": [
+        "/var/tmp/m014-resume-tools/python/bin/python",
+        "-B",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-host-firewall.py",
+        "--output",
+        "/var/tmp/m014-final-0a3ca44/native/host-firewall",
+        "--handoff",
+        "/var/tmp/m014-final-0a3ca44/native/stack/healthy-cluster.json"
+      ],
+      "process": {
+        "pid": 1063225,
+        "start_ticks": "2472608",
+        "command_sha256": "8dfc8035f1a387f537bca35b4a2bc4d5deb207300580d36f6856731ffec97a48",
+        "state": "R"
+      },
+      "exit_code": 0,
+      "state": "EXITED",
+      "started_monotonic": 24726.08375776,
+      "finished_monotonic": 24813.929541255
+    },
+    {
+      "command": [
+        "/var/tmp/m014-resume-tools/python/bin/python",
+        "-B",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-admitted.py",
+        "--output",
+        "/var/tmp/m014-final-0a3ca44/native/admitted",
+        "--handoff",
+        "/var/tmp/m014-final-0a3ca44/native/stack/healthy-cluster.json",
+        "--public",
+        "/var/tmp/m014-final-0a3ca44/native/operator/public.json",
+        "--audit",
+        "/var/tmp/m014-final-0a3ca44/native/operator-audit.jsonl"
+      ],
+      "process": {
+        "pid": 1094849,
+        "start_ticks": "2481395",
+        "command_sha256": "b53d35b4703bf09355b292d1d8fa433d5a070257dcd82009c28d00d4be169af1",
+        "state": "R"
+      },
+      "exit_code": 0,
+      "state": "EXITED",
+      "started_monotonic": 24813.953212517,
+      "finished_monotonic": 24836.068147824
+    },
+    {
+      "command": [
+        "node",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-operator-browser.mjs",
+        "/home/vantien/.cache/ms-playwright-go/1.57.0/package/index.mjs",
+        "/home/vantien/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+        "/var/tmp/m014-final-0a3ca44/native/operator/public.json",
+        "/var/tmp/m014-final-0a3ca44/native/browser"
+      ],
+      "process": {
+        "pid": 1102685,
+        "start_ticks": "2483609",
+        "command_sha256": "b39a012dc9d3494fbce7031b4d84bf41daf053f4ce2a8d64d906a598b6e83b59",
+        "state": "R"
+      },
+      "exit_code": 0,
+      "state": "EXITED",
+      "started_monotonic": 24836.095860275,
+      "finished_monotonic": 24863.590538712
+    },
+    {
+      "command": [
+        "/var/tmp/m014-resume-tools/python/bin/python",
+        "-B",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-shared-listener.py",
+        "--output",
+        "/var/tmp/m014-final-0a3ca44/native/shared-listener",
+        "--handoff",
+        "/var/tmp/m014-final-0a3ca44/native/stack/healthy-cluster.json",
+        "--public",
+        "/var/tmp/m014-final-0a3ca44/native/operator/public.json",
+        "--browser-done",
+        "/var/tmp/m014-final-0a3ca44/native/browser/browser-result.json",
+        "--operator-audit",
+        "/var/tmp/m014-final-0a3ca44/native/operator-audit.jsonl"
+      ],
+      "process": {
+        "pid": 1102698,
+        "start_ticks": "2483611",
+        "command_sha256": "cc43efa1ad824ec4ba9272cc0385a87207e0ee850c061aa23b22615d3fac8374",
+        "state": "R"
+      },
+      "exit_code": 0,
+      "state": "EXITED",
+      "started_monotonic": 24836.113156801,
+      "finished_monotonic": 24850.026129776
+    },
+    {
+      "command": [
+        "/var/tmp/m014-resume-tools/python/bin/python",
+        "-B",
+        "/home/vantien/Projects/go/go-judge-system/tools/observability/native-collector.py",
+        "--output",
+        "/var/tmp/m014-final-0a3ca44/native/collector",
+        "--handoff",
+        "/var/tmp/m014-final-0a3ca44/native/stack/healthy-cluster.json"
+      ],
+      "process": {
+        "pid": 1112045,
+        "start_ticks": "2486360",
+        "command_sha256": "60aa12e985fd70453584136532e136c2fb99ae8b857bec874f4ef44aeebf6277",
+        "state": "R"
+      },
+      "exit_code": 1,
+      "state": "EXITED",
+      "started_monotonic": 24863.605913314,
+      "finished_monotonic": 25027.579709998
+    }
+  ]
+}

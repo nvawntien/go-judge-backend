@@ -1,0 +1,80 @@
+{
+  "id": "86e55e3e7da08f5ffec3b7aaf6c24c9e2114e2a27ee1286b7a7b4cf0c9e9f3a7",
+  "name": "/m014-focus-b6e82575bd3e-source",
+  "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+  "created": "2026-12-07T13:25:08.998432152Z",
+  "state": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 33669,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-07T13:25:09.461689288Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "restart_count": 0,
+  "labels": {
+    "astracode.fixture.owner": "b6e82575bd3e",
+    "astracode.fixture.scope": "m014-phase-c"
+  },
+  "entrypoint": [
+    "/fixture"
+  ],
+  "cmd": [
+    "auth-service"
+  ],
+  "user": "65532:65532",
+  "limits": {
+    "Memory": 134217728,
+    "NanoCpus": 100000000,
+    "PidsLimit": 128,
+    "ReadonlyRootfs": true,
+    "CapDrop": [
+      "ALL"
+    ],
+    "NetworkMode": "m014-focus-b6e82575bd3e",
+    "PortBindings": {},
+    "Tmpfs": null,
+    "LogConfig": {
+      "Type": "json-file",
+      "Config": {
+        "max-file": "2",
+        "max-size": "5m"
+      }
+    },
+    "SecurityOpt": [
+      "no-new-privileges:true"
+    ]
+  },
+  "mounts": [],
+  "networks": {
+    "m014-focus-b6e82575bd3e": {
+      "IPAMConfig": null,
+      "Links": null,
+      "Aliases": [
+        "auth-service.astracode-app.svc"
+      ],
+      "DriverOpts": null,
+      "GwPriority": 0,
+      "NetworkID": "f529f979703d05fc86cfccc02e971fe57503fdbb5d9ad453da5acc3083414efc",
+      "EndpointID": "d48abec1b4c4a0883d2b305b41d79dbe7f1f80a1637832e93e1e6cc63e42b4cd",
+      "Gateway": "",
+      "IPAddress": "172.26.0.2",
+      "MacAddress": "56:5f:46:68:ce:57",
+      "IPPrefixLen": 16,
+      "IPv6Gateway": "",
+      "GlobalIPv6Address": "",
+      "GlobalIPv6PrefixLen": 0,
+      "DNSNames": [
+        "m014-focus-b6e82575bd3e-source",
+        "auth-service.astracode-app.svc",
+        "86e55e3e7da0"
+      ]
+    }
+  },
+  "published_ports": {}
+}

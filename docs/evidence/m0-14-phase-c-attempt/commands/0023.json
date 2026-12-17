@@ -1,0 +1,34 @@
+{
+  "index": 23,
+  "requested_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "ls",
+    "--filter",
+    "name=^m014-focus-947b16a29c84$",
+    "--format",
+    "{{.ID}}"
+  ],
+  "effective_command": [
+    "docker",
+    "--context",
+    "default",
+    "network",
+    "ls",
+    "--filter",
+    "name=^m014-focus-947b16a29c84$",
+    "--format",
+    "{{.ID}}"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T13:00:20.713103+00:00",
+  "started_monotonic": 33785.296466634,
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "",
+  "finished_utc": "2026-12-06T13:00:20.730519+00:00",
+  "finished_monotonic": 33785.313905027,
+  "original_record_sha256": "b5c0ff85f292e5fa92b05fef5835ec08c7e74415f3978622ccd2f8112b89b5da"
+}

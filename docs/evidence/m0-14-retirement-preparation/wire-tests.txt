@@ -1,0 +1,22 @@
+=== RUN   TestOldNewJobAndResultMatrix
+=== RUN   TestOldNewJobAndResultMatrix/job/old/old
+=== RUN   TestOldNewJobAndResultMatrix/job/old/new
+=== RUN   TestOldNewJobAndResultMatrix/job/new/old
+=== RUN   TestOldNewJobAndResultMatrix/job/new/new
+=== RUN   TestOldNewJobAndResultMatrix/result/old/old
+=== RUN   TestOldNewJobAndResultMatrix/result/old/new
+=== RUN   TestOldNewJobAndResultMatrix/result/new/old
+=== RUN   TestOldNewJobAndResultMatrix/result/new/new
+--- PASS: TestOldNewJobAndResultMatrix (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/job/old/old (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/job/old/new (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/job/new/old (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/job/new/new (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/result/old/old (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/result/old/new (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/result/new/old (0.00s)
+    --- PASS: TestOldNewJobAndResultMatrix/result/new/new (0.00s)
+=== RUN   TestUnusableMetadataAndDurableFallback
+--- PASS: TestUnusableMetadataAndDurableFallback (0.00s)
+PASS
+ok  	command-line-arguments	0.003s

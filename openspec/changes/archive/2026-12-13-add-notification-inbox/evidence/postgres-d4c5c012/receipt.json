@@ -1,0 +1,165 @@
+{
+  "fixture_name": "astracode-notification-72c95653a9d546e689b0381757733066",
+  "owner_token": "1b35434820e04b7988c5e9720b8d1acc",
+  "fixture_result": "passed",
+  "cleanup_verified": true,
+  "resource_observation": {
+    "NanoCpus": 1000000000,
+    "Memory": 536870912,
+    "MemorySwap": 536870912,
+    "Tmpfs": {
+      "/var/lib/postgresql/data": "rw,nosuid,nodev,size=268435456"
+    },
+    "Binds": null,
+    "PidsLimit": 128,
+    "ShmSize": 67108864,
+    "mount_types": []
+  },
+  "commands": [
+    {
+      "stage": "docker_context",
+      "result": "passed",
+      "elapsed_seconds": 0.007603
+    },
+    {
+      "stage": "active_fixtures",
+      "result": "passed",
+      "elapsed_seconds": 0.011798
+    },
+    {
+      "stage": "source",
+      "result": "passed",
+      "elapsed_seconds": 0.002134
+    },
+    {
+      "stage": "source_clean",
+      "result": "passed",
+      "elapsed_seconds": 0.00399
+    },
+    {
+      "stage": "image",
+      "result": "passed",
+      "elapsed_seconds": 0.032687
+    },
+    {
+      "stage": "goose_tool",
+      "result": "passed",
+      "elapsed_seconds": 4.410836
+    },
+    {
+      "stage": "compile",
+      "result": "passed",
+      "elapsed_seconds": 1.86486
+    },
+    {
+      "stage": "create",
+      "result": "passed",
+      "elapsed_seconds": 0.251806
+    },
+    {
+      "stage": "created_identity",
+      "result": "passed",
+      "elapsed_seconds": 0.01661
+    },
+    {
+      "stage": "created_identity_detail",
+      "result": "passed",
+      "elapsed_seconds": 0.011759
+    },
+    {
+      "stage": "start",
+      "result": "passed",
+      "elapsed_seconds": 0.332426
+    },
+    {
+      "stage": "readiness",
+      "result": "passed",
+      "elapsed_seconds": 1.074319
+    },
+    {
+      "stage": "port",
+      "result": "passed",
+      "elapsed_seconds": 0.010333
+    },
+    {
+      "stage": "database",
+      "result": "passed",
+      "elapsed_seconds": 0.0557
+    },
+    {
+      "stage": "migrate_up",
+      "result": "passed",
+      "elapsed_seconds": 0.066694
+    },
+    {
+      "stage": "runtime_roles",
+      "result": "passed",
+      "elapsed_seconds": 0.049289
+    },
+    {
+      "stage": "TestInboxSnapshotConsistency",
+      "result": "passed",
+      "elapsed_seconds": 1.086632
+    },
+    {
+      "stage": "TestReadRetryAfterMutation",
+      "result": "passed",
+      "elapsed_seconds": 1.159899
+    },
+    {
+      "stage": "catalog",
+      "result": "passed",
+      "elapsed_seconds": 0.039921
+    },
+    {
+      "stage": "cleanup_inspect",
+      "result": "passed",
+      "elapsed_seconds": 0.013822
+    },
+    {
+      "stage": "cleanup_inspect_detail",
+      "result": "passed",
+      "elapsed_seconds": 0.009414
+    },
+    {
+      "stage": "cleanup_remove",
+      "result": "passed",
+      "elapsed_seconds": 1.271314
+    },
+    {
+      "stage": "cleanup_verify",
+      "result": "passed",
+      "elapsed_seconds": 0.012542
+    }
+  ],
+  "started_at": "2026-12-08T15:13:04.593919Z",
+  "resource_authorization": "https://github.com/nvawntien/astracode/pull/99#issuecomment-7521352537",
+  "authorized_seconds": 300,
+  "cleanup_reserve_seconds": 30,
+  "requested_resources": {
+    "containers": 1,
+    "cpus": 1,
+    "memory_bytes": 536870912,
+    "data": "tmpfs_only"
+  },
+  "slice": "inbox",
+  "test_groups": [
+    "TestInboxSnapshotConsistency",
+    "TestReadRetryAfterMutation"
+  ],
+  "artifact_sha256": {
+    "services/notification/internal/adapter/outbound/persistence/postgres/inbox_live_test.go": "cff2ca108ede50d6dc790462b4eabeb0b9de33b2f17ed94f485a367b692d806e",
+    "services/notification/internal/adapter/outbound/persistence/postgres/inbox_read_live_test.go": "658031192cb4ab3d282304e2c5ed28b4bea3aab6831056e9a85ddda484cb5030",
+    "scripts/notification/postgres_fixture.py": "d7dbb009ab0a5ddd4b388ffaacd1503355f8c8ef2d2ed0c31cd8d2d4727ee06d",
+    "scripts/notification/fixture-roles.sql": "056b22b66c834e9a50f0fcbf612ab099750c862d316c3acd2b3f0835b7071304",
+    "services/notification/migrations/00001_initial_schema.sql": "e8129b378aadc48d6f7e960ad646d4e5526033ea14884967b167941337d0ea4a",
+    "services/notification/migrations/00002_enforce_authoritative_bindings.sql": "c724c3e7ef0a3df34e23d6f3a5c6ce37cc4b23ba3c7dbf8f062eedbac49d534e"
+  },
+  "source_sha": "d4c5c012e63f9db9aaed6d3b8885d6035270ba1c",
+  "image_id": "sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec",
+  "cleanup_result": "removed_and_absence_verified",
+  "finished_at": "2026-12-08T15:13:16.392117Z",
+  "elapsed_seconds": 11.798272,
+  "within_authorized_window": true,
+  "result": "passed"
+}

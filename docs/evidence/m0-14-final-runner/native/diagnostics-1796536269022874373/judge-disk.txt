@@ -1,0 +1,11 @@
+Filesystem          1B-blocks         Used    Available Use% Mounted on
+overlay          509943480320 188586594304 317899173888  38% /
+tmpfs                67108864            0     67108864   0% /dev
+shm                  67108864            0     67108864   0% /dev/shm
+tmpfs              6112993280        90112   6112903168   1% /run
+/dev/mapper/root 509943480320 188586594304 317899173888  38% /fixture
+/dev/mapper/root 509943480320 188586594304 317899173888  38% /src
+tmpfs              6112993280            0   6112993280   0% /srv/astracode
+tmpfs              6112993280         4096   6112989184   1% /etc/astracode
+shm                  67108864            0     67108864   0% /run/k3s/containerd/io.containerd.grpc.v1.cri/sandboxes/36fe10e6cdc530612ea29daa6c82ade0bae56b8722b4c46d986d6ef57be6ab9f/shm
+overlay          509943480320 188586594304 317899173888  38% /run/k3s/containerd/io.containerd.runtime.v2.task/k8s.io/36fe10e6cdc530612ea29daa6c82ade0bae56b8722b4c46d986d6ef57be6ab9f/rootfs

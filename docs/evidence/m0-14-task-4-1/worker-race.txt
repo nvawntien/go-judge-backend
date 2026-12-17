@@ -1,0 +1,3 @@
+ok  	go-judge-system/workers/judge/internal/adapter/outbound/execute	1.596s
+ok  	go-judge-system/workers/judge/internal/application/usecase/judge	1.036s
+ok  	go-judge-system/workers/judge/internal/container	1.039s

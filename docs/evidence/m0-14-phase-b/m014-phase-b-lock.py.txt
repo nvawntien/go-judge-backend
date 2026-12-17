@@ -1,0 +1,10 @@
+import datetime,fcntl,os,sys
+f=open('/var/tmp/m014-native-measurement.lock','a+')
+try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+except BlockingIOError:
+ print('LOCK BUSY; no validation started',flush=True);sys.exit(1)
+print('M0-14 Phase B lock ACQUIRED',os.getpid(),datetime.datetime.now(datetime.timezone.utc).isoformat(),flush=True)
+try:
+ while input()!='release':pass
+finally:
+ fcntl.flock(f,fcntl.LOCK_UN);print('M0-14 Phase B lock RELEASED',datetime.datetime.now(datetime.timezone.utc).isoformat(),flush=True)

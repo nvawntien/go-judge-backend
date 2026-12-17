@@ -1,0 +1,66 @@
+{
+  "source": "8967a88503a02024f7542b260008d4e4d37ca8d3",
+  "scope": "offline configuration identities; no canonical publication",
+  "environments": {
+    "s3": {
+      "render": "sha256:d9b44f1186c8f95332f7d6f91e1492e9113306b8e960b18d76f9878894b7b292",
+      "digest": "sha256:7659584b92dbaba51cce695eb673c7db9c4fc5a4aa329c09047a428d6b48f79e",
+      "workloads": {
+        "alloy": "sha256:c387d5796ab6b7fb22c033d909fdbda47ef117cc516899e01c13c82ea38e1374",
+        "auth-service": "sha256:8e0a733e6741e611fee37645f95de0c133b90151f3231b191c943986d21a3811",
+        "envoy": "sha256:ff180ee4742a76b017e47511a892f86c861378fa03da10c2fcf71aa9553fa4c2",
+        "grafana": "sha256:fcd931569acd0a7eda64a67b9dd425f79760cbc97a82f8d58f21ecc059b3a049",
+        "problem-service": "sha256:87e7d3928cb020c3ef3028adaf7bdbf49fa2a3995717bc25b623fcb5ffc6b450",
+        "prometheus": "sha256:600aa8eb3a9f3ab1ff97883e5ca5d2f96a2f223beeae93cc7c9b24511cf2fce0",
+        "submission-service": "sha256:5b884bc5c1719d152ed290c656e06e3e5b4bab35b3c9a01243228b39c8eb1da1",
+        "victorialogs": "sha256:93d10986820ec9416b930ffb475b654dfdf6541365c15e7b2cff26fbb505ff02",
+        "website": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "judge-worker": "sha256:28694d9dc506840889f5f1a9cf2ef30db14afde2593b813aea117449149aeade",
+        "go-judge": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "migrate": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "configmaps": {
+        "alloy": "alloy-config-d7ff2tfg94",
+        "auth-service": "auth-service-config-mh522k88c2",
+        "envoy": "envoy-config-g4tb82fdtt",
+        "grafana": "grafana-config-dd6dc6cftb",
+        "problem-service": "problem-service-config-54hd52ttf6",
+        "prometheus": "prometheus-config-2m77hc5hct",
+        "submission-service": "submission-service-config-htcddtkk67",
+        "victorialogs": "victorialogs-config-777886k586",
+        "judge-worker": "judge-worker-config-64295d926k"
+      },
+      "operator_match": "Host(`grafana.testing.invalid`) && !PathPrefix(`/api/live`) && !HeaderRegexp(`Upgrade`, `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`)"
+    },
+    "s2": {
+      "render": "sha256:f92593d90d6a1bc444f0160380ec14f6dbf668d64869f0fb0a85c724772cf26e",
+      "digest": "sha256:be1f1e96ad164f33ab1ab8e2b9e2e806d39d76df340a9cea6d59a7223c00b845",
+      "workloads": {
+        "alloy": "sha256:c387d5796ab6b7fb22c033d909fdbda47ef117cc516899e01c13c82ea38e1374",
+        "auth-service": "sha256:2cf72f0cfb207158f16d58a605a259dda991050289416a677394a5b089908666",
+        "envoy": "sha256:7f05e9e192aaa31ba8adbbb1bca805c7328999930a50175acd357fbb30dbc1b7",
+        "grafana": "sha256:fcd931569acd0a7eda64a67b9dd425f79760cbc97a82f8d58f21ecc059b3a049",
+        "problem-service": "sha256:d40904474cac0d657123388f8bb6bfd2f69919c526275b51f3e48625e1253c31",
+        "prometheus": "sha256:600aa8eb3a9f3ab1ff97883e5ca5d2f96a2f223beeae93cc7c9b24511cf2fce0",
+        "submission-service": "sha256:6d7701ac2c65e49b4260cb3b0fea26be3d9f5c6b41f06800dd8d068e26c6a704",
+        "victorialogs": "sha256:93d10986820ec9416b930ffb475b654dfdf6541365c15e7b2cff26fbb505ff02",
+        "website": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "judge-worker": "sha256:d0c051c5692f47029bf70986da29aa2877225e6a1537513f7703bd355dbe1541",
+        "go-judge": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "migrate": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "configmaps": {
+        "alloy": "alloy-config-d7ff2tfg94",
+        "auth-service": "auth-service-config-672g29tm4d",
+        "envoy": "envoy-config-2d25fkg6cm",
+        "grafana": "grafana-config-dd6dc6cftb",
+        "problem-service": "problem-service-config-dfhc56ft49",
+        "prometheus": "prometheus-config-2m77hc5hct",
+        "submission-service": "submission-service-config-cmgh4t26mc",
+        "victorialogs": "victorialogs-config-777886k586",
+        "judge-worker": "judge-worker-config-46bm45fbtd"
+      },
+      "operator_match": "Host(`grafana.staging.astracode.app`) && !PathPrefix(`/api/live`) && !HeaderRegexp(`Upgrade`, `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`)"
+    }
+  }
+}

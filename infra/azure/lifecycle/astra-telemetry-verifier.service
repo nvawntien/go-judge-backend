@@ -1,0 +1,17 @@
+[Unit]
+Description=AstraCode short-lived telemetry mount attestation
+After=astra-telemetry-storage.service
+Requires=astra-telemetry-storage.service
+
+[Service]
+UMask=0077
+ExecStart=/usr/bin/python3 -B /usr/local/libexec/astra/app/telemetry_storage.py verify-loop
+Restart=on-failure
+RestartSec=1
+NoNewPrivileges=yes
+# findmnt IDs must be observed in the host mount namespace, without PrivateTmp
+# or ProtectSystem creating a different mount identity. This verifier has no
+# cloud credential or authority to format existing data or activate workloads.
+
+[Install]
+WantedBy=multi-user.target

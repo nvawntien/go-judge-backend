@@ -1,0 +1,38 @@
+{
+  "status": "BLOCKED - intermittent native cgroup delegation during startup",
+  "reviewed_start": "db9703626f5f8645adbfb7b624e0ea2fa61dc7cc",
+  "attempts_used": 3,
+  "checks": {
+    "private_cgroup_root_identity": "PASS - attempt 2",
+    "api_and_node_readiness": "PASS - attempt 2",
+    "ordinary_initial_rollout": "PASS - attempt 2",
+    "ordinary_configuration_update": "PASS - generation 2/observedGeneration 2; new RS and Pod; actual second configuration",
+    "bounded_clean_deletion": "NOT PASSED - test sleep PID 1 used entire 30-second grace/deadline",
+    "corrected_probe_sigterm": "PASS - exact pinned standalone container, exit 0 in 0.093 seconds; not Kubernetes acceptance",
+    "readiness_regressions": "4 PASS",
+    "additional_corrected_kubernetes_attempt": "FAIL - App kubelet failed ContainerManager initialization before API readiness; missing cpu/cpuset/hugetlb/memory/pids controllers in kubepods"
+  },
+  "pending": [
+    "A repeatably initialized, private and correctly delegated native Linux K3s environment, or separately authorized bounded local harness repair",
+    "Corrected probe Kubernetes clean deletion remains unverified",
+    "Task 5.1 remainder and full 30-minute acceptance",
+    "Task 6.1 and operational runbook"
+  ],
+  "monitoring_started": false,
+  "azure_operations": false,
+  "global_host_settings_modified": false,
+  "authorization": "Two attempts in resume request plus exactly one additional corrected attempt explicitly approved by owner; all three used.",
+  "verification": {
+    "full_make_test": "PASS with GOTOOLCHAIN=go1.25.8",
+    "readiness_regressions": {
+      "passed": 4
+    },
+    "openspec_change": "PASS",
+    "openspec_all": {
+      "passed": 12,
+      "failed": 0
+    },
+    "artifact_status": "planning complete; implementation 5/8",
+    "diff": "PASS"
+  }
+}

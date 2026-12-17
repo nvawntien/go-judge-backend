@@ -1,0 +1,17 @@
+{
+  "source_sha": "1d3f8835b0936c28ca100489fd1b678a68f7d393",
+  "copies": "Exact existing text logs; no rewritten timing/resource evidence",
+  "sha256": {
+    "receipt.txt": "19528cf9cd513a3f7a6fea4fd17690e72c1b8a6616df9ddba58c475c916da693",
+    "test.log": "eba85caf351c28c99e2818596a81c71280d04b82616c7617574431e7b0c6483a",
+    "version-test.log": "d9964efac5eed98ca43422cc8dcecadc15aadf17563d3226356de43c4a977026",
+    "migration.log": "59fa036fcf362a5f9112c6f4de953c70a4855c411e03fba6b8b3a8d61e77ccb2",
+    "cleanup.log": "e9050590048e7bbde8e54ba26bb7a743039aa87ee3b5e5de95ffcd5a489348b1",
+    "roles.log": "30480a61ba505a15dd24a9d012bdd25ff4b8f07494381448c717d81bb61d7bd7",
+    "tool.log": "e067504b8600975c1084b34bb55b1407bd768a8d3edd9966601d05a91ca5b7c4"
+  },
+  "whole_window_elapsed_seconds": null,
+  "observed_resource_inspection": null,
+  "current_schema_acceptance": false,
+  "storage": "logs.base64.json: base64 decode each value to recover exact original bytes (including original whitespace)"
+}

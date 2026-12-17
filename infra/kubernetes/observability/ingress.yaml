@@ -1,0 +1,126 @@
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: observability-operator-mtls
+  namespace: astracode-app
+spec:
+  minVersion: VersionTLS12
+  alpnProtocols: [http/1.1]
+  sniStrict: true
+  clientAuth:
+    secretNames: [observability-operator-ca]
+    clientAuthType: RequireAndVerifyClientCert
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: observability-operator-headers
+  namespace: astracode-app
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Tls-Client-Cert: ''
+      X-Forwarded-Tls-Client-Cert-Info: ''
+      X-Forwarded-Host: ''
+      X-Forwarded-Proto: ''
+      X-Forwarded-Method: ''
+      X-Forwarded-Uri: ''
+      X-Forwarded-User: ''
+      X-WEBAUTH-USER: ''
+      X-User-ID: ''
+      X-Role: ''
+      X-Username: ''
+      X-Token-Iat: ''
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: observability-operator-source
+  namespace: astracode-app
+spec:
+  ipAllowList:
+    # Documentation-only address: protected operator-source configuration must
+    # be separately approved; this never assumes an existing usable endpoint.
+    sourceRange: [192.0.2.1/32]
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: observability-operator-certificate
+  namespace: astracode-app
+spec:
+  passTLSClientCert:
+    pem: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: observability-operator-session
+  namespace: astracode-app
+spec:
+  forwardAuth:
+    address: http://tester-lease.astracode-app.svc:8080/observability-operator
+    # Pinned v3.7.15 legacy omitted mode preserves only the allowlisted
+    # verified certificate while regenerating Host/Proto/Method/URI.
+    maxResponseBodySize: 4096
+    authRequestHeaders:
+      - X-Forwarded-Tls-Client-Cert
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: observability-operator-concurrency
+  namespace: astracode-app
+spec:
+  inFlightReq:
+    amount: 8
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: observability-operator-buffer
+  namespace: astracode-app
+spec:
+  buffering:
+    maxRequestBodyBytes: 1048576
+    memRequestBodyBytes: 1048576
+    maxResponseBodyBytes: 4194304
+    memResponseBodyBytes: 4194304
+---
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: observability-operator-timeouts
+  namespace: astracode-app
+spec:
+  forwardingTimeouts:
+    dialTimeout: 2s
+    responseHeaderTimeout: 5s
+    idleConnTimeout: 5s
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: observability-operator
+  namespace: astracode-app
+spec:
+  entryPoints: [websecure]
+  routes:
+    - kind: Rule
+      match: Host(`grafana.inactive.invalid`) && !PathPrefix(`/api/live`) && !HeaderRegexp(`Upgrade`, `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`)
+      middlewares:
+        - name: observability-operator-headers
+        - name: observability-operator-source
+        - name: observability-operator-certificate
+        - name: observability-operator-concurrency
+        - name: observability-operator-session
+        - name: observability-operator-buffer
+      services:
+        - name: grafana
+          port: 3000
+          serversTransport: observability-operator-timeouts
+  tls:
+    secretName: observability-operator-tls
+    options:
+      name: observability-operator-mtls
+      namespace: astracode-app

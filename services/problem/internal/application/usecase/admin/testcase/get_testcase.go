@@ -3,6 +3,8 @@ package testcase
 import (
 	"context"
 	"errors"
+	"go-judge-system/pkg/contenttrack"
+	"strings"
 
 	"go-judge-system/pkg/auth"
 	"go-judge-system/pkg/rbac"
@@ -26,7 +28,7 @@ func NewGetTestCaseUseCase(problemRepo outbound.ProblemRepository, testcaseRepo 
 }
 
 func (uc *getTestCaseUseCase) Execute(ctx context.Context, claims auth.Claims, params dto.ProblemIDRequest) (dto.TestCaseMetadataResponse, error) {
-	if !claims.Role.AtLeast(rbac.RoleContributor) {
+	if strings.TrimSpace(claims.UserID) == "" || !claims.Role.AtLeast(rbac.RoleUser) {
 		return dto.TestCaseMetadataResponse{}, domain.ErrForbidden
 	}
 
@@ -38,6 +40,9 @@ func (uc *getTestCaseUseCase) Execute(ctx context.Context, claims auth.Claims, p
 		return dto.TestCaseMetadataResponse{}, domain.ErrInternalServer.Wrap(err)
 	}
 
+	if problem.IsDeleted() || !problem.Track.Valid() || (problem.Track != contenttrack.DSA && !claims.Role.AtLeast(rbac.RoleModerator)) {
+		return dto.TestCaseMetadataResponse{}, domain.ErrProblemNotFound
+	}
 	if !claims.Role.AtLeast(rbac.RoleModerator) && problem.AuthorID != claims.UserID {
 		return dto.TestCaseMetadataResponse{}, domain.ErrForbidden
 	}

@@ -1,0 +1,8 @@
+{
+  "start_utc": "2026-12-07T13:24:43.469992+00:00",
+  "coordination_end_utc": "2026-12-07T13:34:43.469992+00:00",
+  "ack_requirement_withdrawn": true,
+  "other_agent_acknowledgements": "UNVERIFIED; not claimed",
+  "exclusive_host_occupancy": "NOT GUARANTEED; no exclusive resource measurement claim",
+  "commands": []
+}

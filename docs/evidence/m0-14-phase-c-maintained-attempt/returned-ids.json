@@ -1,0 +1,9 @@
+{
+  "m014-executable-4433d31fba95-auth-service": "55d8a198d242468bff7e7c955ff90db3e78fbb173b11fd803f6ddefad78ae89c",
+  "m014-executable-4433d31fba95-problem-service": "51b0adcafbe351db617cce0f55c2bfe747973d7ce8d28a162d65b97ebf3e251f",
+  "m014-executable-4433d31fba95-submission-service": "ca3e971388efe7eacdd345dd8d60c2173fe7158046a3e7e3ba92364295099ae2",
+  "m014-executable-4433d31fba95-judge-worker": "42aff863dc12166d2886a5feb8cee0aedc6823b9e5423aac5b19caab58faf6bf",
+  "m014-executable-4433d31fba95-envoy": "559ee23944a1a35fa6efae4e79d8758c14adf59745f7c86e7d1b7673dff4c415",
+  "m014-focus-4433d31fba95-source": "258582670f7614d5e613d4c51c42eaa719bff5e46bb8ac985e8577e74c725309",
+  "m014-focus-4433d31fba95-prometheus": "d54b2b0121be0299772dd9eb39d7b10c77bb21d8f85a6300606436ee1e353e9e"
+}

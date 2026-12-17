@@ -1,0 +1,31 @@
+F
+======================================================================
+FAIL: test_child_authorization_is_also_present_at_actual_parent_reuse (test_native_runner.RunnerEnvironment.test_child_authorization_is_also_present_at_actual_parent_reuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/test_native_runner.py", line 26, in test_child_authorization_is_also_present_at_actual_parent_reuse
+    with self.assertRaises(StopAfterReuse):runpy.run_path(str(ROOT/'tools/observability/native-acceptance.py'),run_name='__main__')
+                                           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/native-acceptance.py", line 33, in <module>
+    wait_for(handoff.exists,'four-component startup',360);f=Fixture(handoff,a.output/'initial-verification')
+                                                            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1247, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/home/vantien/Projects/go/go-judge-system/tools/observability/test_native_runner.py", line 20, in reuse
+    self.assertEqual(os.environ.get('M014_NATIVE_DIAGNOSTIC'),'1','parent and child fixture authorization must agree')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != '1' : parent and child fixture authorization must agree
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+FAILED (failures=1)

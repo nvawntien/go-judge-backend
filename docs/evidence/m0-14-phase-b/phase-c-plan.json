@@ -1,0 +1,111 @@
+{
+  "authorization": "PROPOSED ONLY; no Phase C runtime authorized",
+  "approved_source": "must equal separately approved final PR #84 head; clean tracked tree required",
+  "total_window_seconds": 600,
+  "cleanup_reserve_seconds": 30,
+  "replacements": 0,
+  "runtime_repairs": 0,
+  "lock": "/var/tmp/m014-native-measurement.lock",
+  "modes": [
+    "auth-service",
+    "problem-service",
+    "submission-service",
+    "judge-worker",
+    "envoy"
+  ],
+  "samples": [
+    0,
+    3100,
+    0
+  ],
+  "static_build": {
+    "toolchain": "go1.25.8",
+    "CGO_ENABLED": "0",
+    "GOOS": "linux",
+    "GOARCH": "amd64",
+    "source": "tools/observability/load-fixture/main.go",
+    "dockerfile": "tools/observability/load-fixture/Dockerfile",
+    "binary_executed_in_phase_b": false
+  },
+  "preflight": {
+    "function": "native_preflight.workload_runtime",
+    "name_keyword": true,
+    "network": "none",
+    "memory_bytes": 134217728,
+    "user": "65532:65532",
+    "read_only": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "command_timeout_seconds": 15,
+    "startup_seconds": 10,
+    "control_timeout_seconds": 10,
+    "stop_seconds": 5,
+    "cpu_limit": ".1",
+    "cpu_limit_keyword": true
+  },
+  "prometheus": {
+    "image": "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+    "version": "v3.16.0",
+    "config": "phase-c-prometheus.yml",
+    "production_source": "infra/kubernetes/observability/config/prometheus/prometheus.yml",
+    "production_source_sha256": "e6a9b2cdf3cfa4e3fbf541dc76d87dbc4cfd33812cd5ce94411dd66eff9fb447",
+    "sample_limit": 3000,
+    "scrape_interval": "60s",
+    "scrape_timeout": "5s",
+    "cpu_limit": ".5",
+    "memory_limit": "512m",
+    "data_tmpfs_bytes": 1073741824,
+    "retention_time": "3d",
+    "retention_size": "1073741824B"
+  },
+  "isolated_source": {
+    "mode": "auth-service",
+    "network_alias": "auth-service.astracode-app.svc",
+    "cpu_limit": ".1",
+    "memory_limit": "128m",
+    "read_only": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "user": "65532:65532"
+  },
+  "network": {
+    "driver": "bridge",
+    "internal": true,
+    "published_ports": [],
+    "host_network": false
+  },
+  "target": {
+    "scrapePool": "applications",
+    "labels": {
+      "job": "applications",
+      "service": "auth-service",
+      "instance": "auth-service.astracode-app.svc:9400"
+    },
+    "scrapeUrl": "http://auth-service.astracode-app.svc:9400/metrics",
+    "lastError": "sample limit exceeded"
+  },
+  "deadlines": {
+    "build_seconds": 120,
+    "initial_readiness_seconds": 30,
+    "rejection_seconds": 70,
+    "recovery_seconds": 70,
+    "http_seconds": 5,
+    "docker_command_seconds": 15,
+    "cleanup_seconds": 30,
+    "baseline_seconds": 70
+  },
+  "query_helpers": [
+    "native_samples.target",
+    "native_samples.scrape"
+  ],
+  "owned_resources": {
+    "containers": "five predetermined sequential preflight names, then one source and one Prometheus name",
+    "network": "one UUID-named internal bridge",
+    "volumes": [],
+    "loop_devices": [],
+    "max_concurrent_workload_containers": 2
+  },
+  "cleanup": "predetermined names/IDs only; capture diagnostics before removal; verify absent containers/network and released lock; preserve failed receipts"
+}

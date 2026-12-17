@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "alloy-update": "PASS",
+    "retirement-policy": "PASS",
+    "security": "PASS",
+    "operator": "PASS"
+  },
+  "scope": "one fresh private native fixture; synthetic core workloads, actual monitoring controls",
+  "status": "BLOCKED",
+  "error": "RuntimeError: Native phase operator-denials failed: 2"
+}

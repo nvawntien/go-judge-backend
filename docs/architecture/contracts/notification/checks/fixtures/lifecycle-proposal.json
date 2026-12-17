@@ -1,0 +1,996 @@
+{
+  "ledger": {
+    "foundation": {
+      "ready_commit": null,
+      "merge_commit": null,
+      "archive_commit": null,
+      "ci_evidence": null,
+      "staging_evidence": null,
+      "published": false,
+      "publication_evidence": null,
+      "contract_refs": {}
+    },
+    "governance": {
+      "topology": "seven single-owner functional changes plus separate SMTP refactor, develop-targeting",
+      "shared_staging_dependency_interpretation": "GOV-01 approved narrowly for M1-10; no staging/archive waiver",
+      "general_staging_exemption": false,
+      "gov01_evidence": "policy-GOV-01"
+    },
+    "children": [
+      {
+        "key": "foundation",
+        "change_id": "add-notifications-core",
+        "owner_role": "Central Foundation owner",
+        "pr_base": "develop",
+        "prerequisites": [],
+        "requirement_ids": [],
+        "status": "Proposed",
+        "gate1": "pending",
+        "gate2": "pending",
+        "merge_commit": null,
+        "archive_commit": null,
+        "activation": "disabled / separately gated",
+        "tasks": [
+          {
+            "id": "F01",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "F02",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "F03",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "F04",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "F05",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "F06",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "F07",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "F08",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "F09",
+            "status": "pending",
+            "evidence": null
+          }
+        ],
+        "lifecycle": {
+          "gate1": "independent exact-head child approval before Apply",
+          "gate2": "independent cross-tool/human review; technical CI; no self-approval",
+          "merge": "normal protected develop merge after own checks/review and approved dependency timing",
+          "staging": "Approved staging health/schema-version checks, no business routes/workers/effects, exact immutable source and postmerge CI; normal archive before F-READY publication",
+          "archive": "tasks/evidence complete, actual applicable approved staging, separate archive authorization, official CLI and canonical/contract/postmerge checks",
+          "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
+        },
+        "head_sha": null,
+        "gate1_sha": null,
+        "history": [],
+        "receipts": {
+          "gate1": null,
+          "gate2": null,
+          "ci": null,
+          "merge": null,
+          "staging": null,
+          "archive": null,
+          "apply_authorization": null,
+          "archive_authorization": null
+        },
+        "contract_refs": {},
+        "readiness_evidence": []
+      },
+      {
+        "key": "inbox",
+        "change_id": "add-notification-inbox",
+        "owner_role": "Member A \u2014 Inbox/UI",
+        "pr_base": "develop",
+        "prerequisites": [
+          "foundation"
+        ],
+        "requirement_ids": [
+          "NC-02"
+        ],
+        "status": "Proposed",
+        "gate1": "pending",
+        "gate2": "pending",
+        "merge_commit": null,
+        "archive_commit": null,
+        "activation": "disabled / separately gated",
+        "tasks": [
+          {
+            "id": "A01",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "A02",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "A03",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "A04",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "A05",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "A06",
+            "status": "pending",
+            "evidence": null
+          }
+        ],
+        "lifecycle": {
+          "gate1": "independent exact-head child approval before Apply",
+          "gate2": "independent cross-tool/human review; technical CI; no self-approval",
+          "merge": "normal protected develop merge after own checks/review and approved dependency timing",
+          "staging": "Approved staged own inbox/UI/read/count/session checks with synthetic owned effects; actual gateway/shared assembly under GOV-01 if needed",
+          "archive": "tasks/evidence complete, actual applicable approved staging, separate archive authorization, official CLI and canonical/contract/postmerge checks",
+          "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
+        },
+        "head_sha": null,
+        "gate1_sha": null,
+        "history": [],
+        "receipts": {
+          "gate1": null,
+          "gate2": null,
+          "ci": null,
+          "merge": null,
+          "staging": null,
+          "archive": null,
+          "apply_authorization": null,
+          "archive_authorization": null
+        },
+        "contract_refs": {},
+        "readiness_evidence": []
+      },
+      {
+        "key": "moderation",
+        "change_id": "add-moderation-notifications",
+        "owner_role": "Member B \u2014 Moderation/Digest",
+        "pr_base": "develop",
+        "prerequisites": [
+          "foundation"
+        ],
+        "requirement_ids": [
+          "NC-03",
+          "NC-04"
+        ],
+        "status": "Proposed",
+        "gate1": "pending",
+        "gate2": "pending",
+        "merge_commit": null,
+        "archive_commit": null,
+        "activation": "disabled / separately gated",
+        "tasks": [
+          {
+            "id": "B01",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "B02",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "B03",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "B04",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "B05",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "B06",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "B07",
+            "status": "pending",
+            "evidence": null
+          }
+        ],
+        "lifecycle": {
+          "gate1": "independent exact-head child approval before Apply",
+          "gate2": "independent cross-tool/human review; technical CI; no self-approval",
+          "merge": "normal protected develop merge after own checks/review and approved dependency timing",
+          "staging": "Approved staged Notification broker/SQL moderation and digest client/job evidence with explicitly classified source fixtures; actual producer/count/directory readiness separately gated",
+          "archive": "tasks/evidence complete, actual applicable approved staging, separate archive authorization, official CLI and canonical/contract/postmerge checks",
+          "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
+        },
+        "head_sha": null,
+        "gate1_sha": null,
+        "history": [],
+        "receipts": {
+          "gate1": null,
+          "gate2": null,
+          "ci": null,
+          "merge": null,
+          "staging": null,
+          "archive": null,
+          "apply_authorization": null,
+          "archive_authorization": null
+        },
+        "contract_refs": {},
+        "readiness_evidence": []
+      },
+      {
+        "key": "realtime",
+        "change_id": "add-notification-realtime",
+        "owner_role": "Member C \u2014 Realtime",
+        "pr_base": "develop",
+        "prerequisites": [
+          "foundation"
+        ],
+        "requirement_ids": [
+          "NTF-RT01",
+          "NTF-RT02",
+          "NTF-RT03"
+        ],
+        "status": "Proposed",
+        "gate1": "pending",
+        "gate2": "pending",
+        "merge_commit": null,
+        "archive_commit": null,
+        "activation": "disabled / separately gated",
+        "tasks": [
+          {
+            "id": "C01",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "C02",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "C03",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "C04",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "C05",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "C06",
+            "status": "pending",
+            "evidence": null
+          }
+        ],
+        "lifecycle": {
+          "gate1": "independent exact-head child approval before Apply",
+          "gate2": "independent cross-tool/human review; technical CI; no self-approval",
+          "merge": "normal protected develop merge after own checks/review and approved dependency timing",
+          "staging": "Approved staged owner ticket/snapshot/expiry/revocation/cleanup; local two-replica evidence does not enable managed multi-replica deployment",
+          "archive": "tasks/evidence complete, actual applicable approved staging, separate archive authorization, official CLI and canonical/contract/postmerge checks",
+          "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
+        },
+        "head_sha": null,
+        "gate1_sha": null,
+        "history": [],
+        "receipts": {
+          "gate1": null,
+          "gate2": null,
+          "ci": null,
+          "merge": null,
+          "staging": null,
+          "archive": null,
+          "apply_authorization": null,
+          "archive_authorization": null
+        },
+        "contract_refs": {},
+        "readiness_evidence": []
+      },
+      {
+        "key": "email",
+        "change_id": "add-notification-email-delivery",
+        "owner_role": "Central delivery owner",
+        "pr_base": "develop",
+        "prerequisites": [
+          "foundation",
+          "smtp"
+        ],
+        "requirement_ids": [
+          "NC-05",
+          "NC-07"
+        ],
+        "status": "Proposed",
+        "gate1": "pending",
+        "gate2": "pending",
+        "merge_commit": null,
+        "archive_commit": null,
+        "activation": "disabled / separately gated",
+        "tasks": [
+          {
+            "id": "D01",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "D02",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "D03",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "D04",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "D05",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "D06",
+            "status": "pending",
+            "evidence": null
+          }
+        ],
+        "lifecycle": {
+          "gate1": "independent exact-head child approval before Apply",
+          "gate2": "independent cross-tool/human review; technical CI; no self-approval",
+          "merge": "normal protected develop merge after own checks/review and approved dependency timing",
+          "staging": "Approved controlled Auth/SMTP/SQL/process recovery/uncertainty evidence; no production recipients; real relay capacity/security still separate activation gate",
+          "archive": "tasks/evidence complete, actual applicable approved staging, separate archive authorization, official CLI and canonical/contract/postmerge checks",
+          "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
+        },
+        "head_sha": null,
+        "gate1_sha": null,
+        "history": [],
+        "receipts": {
+          "gate1": null,
+          "gate2": null,
+          "ci": null,
+          "merge": null,
+          "staging": null,
+          "archive": null,
+          "apply_authorization": null,
+          "archive_authorization": null
+        },
+        "contract_refs": {},
+        "readiness_evidence": []
+      },
+      {
+        "key": "reminder",
+        "change_id": "add-contest-reminder-client",
+        "owner_role": "Central authorization owner",
+        "pr_base": "develop",
+        "prerequisites": [
+          "foundation"
+        ],
+        "requirement_ids": [
+          "NC-08"
+        ],
+        "status": "Proposed",
+        "gate1": "pending",
+        "gate2": "pending",
+        "merge_commit": null,
+        "archive_commit": null,
+        "activation": "disabled / separately gated",
+        "tasks": [
+          {
+            "id": "E01",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "E02",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "E03",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "E04",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "E05",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "E06",
+            "status": "pending",
+            "evidence": null
+          }
+        ],
+        "lifecycle": {
+          "gate1": "independent exact-head child approval before Apply",
+          "gate2": "independent cross-tool/human review; technical CI; no self-approval",
+          "merge": "normal protected develop merge after own checks/review and approved dependency timing",
+          "staging": "Approved staged client/owning-DB native recovery evidence, doubles explicitly labeled; actual Contest durable serialization/race evidence remains M2-01 joint gate",
+          "archive": "tasks/evidence complete, actual applicable approved staging, separate archive authorization, official CLI and canonical/contract/postmerge checks",
+          "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
+        },
+        "head_sha": null,
+        "gate1_sha": null,
+        "history": [],
+        "receipts": {
+          "gate1": null,
+          "gate2": null,
+          "ci": null,
+          "merge": null,
+          "staging": null,
+          "archive": null,
+          "apply_authorization": null,
+          "archive_authorization": null
+        },
+        "contract_refs": {},
+        "readiness_evidence": []
+      },
+      {
+        "key": "integration",
+        "change_id": "integrate-notifications-core",
+        "owner_role": "Central integration owner",
+        "pr_base": "develop",
+        "prerequisites": [
+          "inbox",
+          "moderation",
+          "realtime",
+          "email",
+          "reminder"
+        ],
+        "requirement_ids": [
+          "NC-01",
+          "NC-06",
+          "NC-09"
+        ],
+        "status": "Proposed",
+        "gate1": "pending",
+        "gate2": "pending",
+        "merge_commit": null,
+        "archive_commit": null,
+        "activation": "disabled / separately gated",
+        "tasks": [
+          {
+            "id": "I01",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "I02",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "I03",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "I04",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "I05",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "I06",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "I07",
+            "status": "pending",
+            "evidence": null
+          }
+        ],
+        "lifecycle": {
+          "gate1": "independent exact-head child approval before Apply",
+          "gate2": "independent cross-tool/human review; technical CI; no self-approval",
+          "merge": "normal protected develop merge after own checks/review and approved dependency timing",
+          "staging": "Approved immutable assembled staging release with per-child scenario/source mapping; separate activation security/remote/capacity obligations remain visible",
+          "archive": "tasks/evidence complete, actual applicable approved staging, separate archive authorization, official CLI and canonical/contract/postmerge checks",
+          "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
+        },
+        "head_sha": null,
+        "gate1_sha": null,
+        "history": [],
+        "receipts": {
+          "gate1": null,
+          "gate2": null,
+          "ci": null,
+          "merge": null,
+          "staging": null,
+          "archive": null,
+          "apply_authorization": null,
+          "archive_authorization": null
+        },
+        "contract_refs": {},
+        "readiness_evidence": []
+      },
+      {
+        "key": "smtp",
+        "change_id": "extract-shared-smtp-transport",
+        "owner_role": "Central Auth/shared-transport owner",
+        "pr_base": "develop",
+        "prerequisites": [],
+        "requirement_ids": [],
+        "status": "Proposed",
+        "gate1": "pending",
+        "gate2": "pending",
+        "merge_commit": null,
+        "archive_commit": null,
+        "activation": "disabled / separately gated",
+        "tasks": [
+          {
+            "id": "S01",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "S02",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "S03",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "S04",
+            "status": "pending",
+            "evidence": null
+          },
+          {
+            "id": "S05",
+            "status": "pending",
+            "evidence": null
+          }
+        ],
+        "lifecycle": {
+          "gate1": "independent exact-head child approval before Apply",
+          "gate2": "independent cross-tool/human review; technical CI; no self-approval",
+          "merge": "normal protected develop merge after own checks/review and approved dependency timing",
+          "staging": "Approved controlled staging Auth verification/reset/TLS regression; separate credentials/policy and no unmanaged recipient/vendor access",
+          "archive": "tasks/evidence complete, actual applicable approved staging, separate archive authorization, official CLI and canonical/contract/postmerge checks",
+          "activation": "separate named remote/security/deadline/capacity gates; never implied by mock conformance/merge/archive"
+        },
+        "head_sha": null,
+        "gate1_sha": null,
+        "history": [],
+        "receipts": {
+          "gate1": null,
+          "gate2": null,
+          "ci": null,
+          "merge": null,
+          "staging": null,
+          "archive": null,
+          "apply_authorization": null,
+          "archive_authorization": null
+        },
+        "contract_refs": {},
+        "readiness_evidence": []
+      }
+    ],
+    "evidence": {
+      "policy-execution": {
+        "kind": "orchestrator_policy",
+        "subject_sha": "1111111111111111111111111111111111111111",
+        "reference": "https://example.invalid/synthetic/policy-execution",
+        "verified_by": "synthetic-policy-recorder",
+        "verified_at": "2099-01-01T00:00:00Z",
+        "verification_method": "orchestrator_instruction",
+        "result": "approved",
+        "scope": "seven single-owner functional changes plus SMTP prerequisite, independent develop PRs, A/B/C initial roles",
+        "synthetic": true
+      },
+      "policy-digest-direction": {
+        "kind": "orchestrator_policy",
+        "subject_sha": "1111111111111111111111111111111111111111",
+        "reference": "https://example.invalid/synthetic/policy-digest-direction",
+        "verified_by": "synthetic-policy-recorder",
+        "verified_at": "2099-01-01T00:00:00Z",
+        "verification_method": "orchestrator_instruction",
+        "result": "approved",
+        "scope": "09:00 due, [09:00,09:15) recovery, no new attempts at cutoff, no backlog, zero no effect, frozen evidence, advisory lock and strict commit proof",
+        "synthetic": true
+      },
+      "policy-realtime-direction": {
+        "kind": "orchestrator_policy",
+        "subject_sha": "1111111111111111111111111111111111111111",
+        "reference": "https://example.invalid/synthetic/policy-realtime-direction",
+        "verified_by": "synthetic-policy-recorder",
+        "verified_at": "2099-01-01T00:00:00Z",
+        "verification_method": "orchestrator_instruction",
+        "result": "approved",
+        "scope": "durable recipient version polling and metadata SSE, original session authority, managed replica restriction unchanged",
+        "synthetic": true
+      },
+      "policy-client-sequence": {
+        "kind": "orchestrator_policy",
+        "subject_sha": "1111111111111111111111111111111111111111",
+        "reference": "https://example.invalid/synthetic/policy-client-sequence",
+        "verified_by": "synthetic-policy-recorder",
+        "verified_at": "2099-01-01T00:00:00Z",
+        "verification_method": "orchestrator_instruction",
+        "result": "approved",
+        "scope": "M1-10 contract/client-first handoff permits M2-01 owning server work before managed activation",
+        "synthetic": true
+      },
+      "policy-GOV-01": {
+        "kind": "orchestrator_policy",
+        "subject_sha": "1111111111111111111111111111111111111111",
+        "reference": "https://example.invalid/synthetic/policy-GOV-01",
+        "verified_by": "synthetic-policy-recorder",
+        "verified_at": "2099-01-01T00:00:00Z",
+        "verification_method": "orchestrator_instruction",
+        "result": "approved",
+        "scope": "GOV-01: M1-10-only joint immutable staging/deferred individual archive timing; no staging/review/CI/archive/activation waiver",
+        "synthetic": true
+      },
+      "policy-openapi-policy": {
+        "kind": "orchestrator_policy",
+        "subject_sha": "1111111111111111111111111111111111111111",
+        "reference": "https://example.invalid/synthetic/policy-openapi-policy",
+        "verified_by": "synthetic-policy-recorder",
+        "verified_at": "2099-01-01T00:00:00Z",
+        "verification_method": "orchestrator_instruction",
+        "result": "approved",
+        "scope": "one evolving shared REST draft in Final Integration; controlled final publication to canonical OpenAPI",
+        "synthetic": true
+      }
+    },
+    "adrs": {
+      "ADR-0015": {
+        "status": "Proposed",
+        "architecture_review": null,
+        "auth_owner_review": null,
+        "acceptance_evidence": null,
+        "accepted_sha256": null
+      }
+    }
+  },
+  "rest": {
+    "schema_version": 1,
+    "contracts": {
+      "notification-rest": {
+        "owner_change": "integrate-notifications-core",
+        "owner_role": "Notification central contract owner",
+        "state": "draft",
+        "draft_relative_path": "contracts/notification.openapi.yaml",
+        "canonical_path": "docs/architecture/contracts/openapi/notification.yaml",
+        "revision": "notification-rest-r1",
+        "sha256": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340",
+        "operation_ids": [
+          "listMyNotifications",
+          "getMyNotificationUnreadCount",
+          "markMyNotificationRead",
+          "issueMyNotificationStreamTicket",
+          "streamMyNotificationChanges"
+        ],
+        "implementation_status": "not_started",
+        "publication_evidence": null,
+        "revisions": [
+          {
+            "id": "notification-rest-r1",
+            "sha256": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340",
+            "reason": "Explicit Orchestrator OpenAPI policy: move unchanged evolving REST draft to Final Integration; no operation semantics changed",
+            "compatibility": "NON-BREAKING location-only refinement",
+            "operation_ids": [
+              "listMyNotifications",
+              "getMyNotificationUnreadCount",
+              "markMyNotificationRead",
+              "issueMyNotificationStreamTicket",
+              "streamMyNotificationChanges"
+            ],
+            "affected_contributors": [
+              "A: Inbox/UI",
+              "C: Realtime",
+              "Central contract owner"
+            ],
+            "examples_and_cases": "docs/architecture/contracts/notification/api-cases.json",
+            "immutable_reference": "git:5d60b1f851f82958e49eba6fa1215951950cf720:docs/architecture/contracts/notification/notification.openapi.yaml",
+            "review_evidence": null
+          }
+        ]
+      },
+      "problem-moderation": {
+        "owner_change": "integrate-notifications-core",
+        "owner_role": "Problem M1-07/M1-08 owner",
+        "state": "draft",
+        "draft_relative_path": "contracts/problem-moderation.openapi.yaml",
+        "canonical_path": "docs/architecture/contracts/openapi/problem.yaml",
+        "revision": "problem-moderation-r1",
+        "sha256": "904572ec9ae820d154b31c8d546da8e5e7c8df21d7279bf754d5bbabb203be59",
+        "operation_ids": [
+          "getAuthorizedModerationDecision"
+        ],
+        "implementation_status": "not_started",
+        "publication_evidence": null,
+        "revisions": [
+          {
+            "id": "problem-moderation-r1",
+            "sha256": "904572ec9ae820d154b31c8d546da8e5e7c8df21d7279bf754d5bbabb203be59",
+            "reason": "Explicit Orchestrator OpenAPI policy: move unchanged evolving REST draft to Final Integration; no operation semantics changed",
+            "compatibility": "NON-BREAKING location-only refinement",
+            "operation_ids": [
+              "getAuthorizedModerationDecision"
+            ],
+            "affected_contributors": [
+              "A: Inbox/UI",
+              "Problem M1-07/M1-08 owner"
+            ],
+            "examples_and_cases": "docs/architecture/contracts/notification/api-cases.json",
+            "immutable_reference": "git:5d60b1f851f82958e49eba6fa1215951950cf720:docs/architecture/contracts/notification/problem-moderation.openapi.yaml",
+            "review_evidence": null
+          }
+        ]
+      }
+    }
+  },
+  "native": {
+    "planning_only": true,
+    "generation_owner": "Foundation tooling / central approved generation owner",
+    "default_policy": "unreviewed sets not generated or imported; affected adapter blocked, unaffected slice probes compile",
+    "sets": [
+      {
+        "id": "notification-core",
+        "required_by": [
+          "F03",
+          "F04",
+          "F06",
+          "A01",
+          "C01"
+        ],
+        "artifacts": [
+          "@notification-rest"
+        ],
+        "review": "Gate 1 pending",
+        "scope": "self-owned Actor/REST/DTO/testkit; no external native client import",
+        "state": "draft",
+        "review_evidence": null,
+        "generation_evidence": null,
+        "approved_hashes": {}
+      },
+      {
+        "id": "auth-email",
+        "required_by": [
+          "D01"
+        ],
+        "artifacts": [
+          "proto/auth/v1/notification_recipient.proto"
+        ],
+        "review": "Auth native/security review pending",
+        "scope": "eligible email only, independent of directory ADR",
+        "state": "draft",
+        "review_evidence": null,
+        "generation_evidence": null,
+        "approved_hashes": {}
+      },
+      {
+        "id": "digest-directory",
+        "required_by": [
+          "B04"
+        ],
+        "artifacts": [
+          "proto/auth/v1/moderator_directory.proto"
+        ],
+        "review": "ADR-0015 architecture + Auth native review pending",
+        "scope": "directory only",
+        "state": "draft",
+        "review_evidence": null,
+        "generation_evidence": null,
+        "approved_hashes": {}
+      },
+      {
+        "id": "digest-counts",
+        "required_by": [
+          "B04"
+        ],
+        "artifacts": [
+          "proto/problem/v1/review_digest.proto"
+        ],
+        "review": "Problem native/count-definition review pending",
+        "scope": "count snapshot only",
+        "state": "draft",
+        "review_evidence": null,
+        "generation_evidence": null,
+        "approved_hashes": {}
+      },
+      {
+        "id": "contest-reminder",
+        "required_by": [
+          "E01"
+        ],
+        "artifacts": [
+          "proto/contest/v1/reminder_authorization.proto"
+        ],
+        "review": "M2-01/Notification native review pending",
+        "scope": "Accepted ADR-0014 client protocol refinement only",
+        "state": "draft",
+        "review_evidence": null,
+        "generation_evidence": null,
+        "approved_hashes": {}
+      }
+    ],
+    "toolchain_plan": {
+      "go": "1.25.8",
+      "protoc_candidate": "36.1 (local descriptor syntax verified; runtime generation not executed)",
+      "protoc_gen_go": "1.36.11 (committed generated-header/runtime version)",
+      "protoc_gen_go_grpc": "1.6.2 (committed generated-header version)",
+      "wire": "0.7.0 (committed Auth module dependency)",
+      "gate": "F05 owner reviews/pins compiler source/checksum and plugins, verifies generated compile+diff before F-READY; do not regenerate unrelated existing pb headers"
+    }
+  },
+  "task_states": {
+    "foundation": {
+      "F01": false,
+      "F02": false,
+      "F03": false,
+      "F04": false,
+      "F05": false,
+      "F06": false,
+      "F07": false,
+      "F08": false,
+      "F09": false
+    },
+    "inbox": {
+      "A01": false,
+      "A02": false,
+      "A03": false,
+      "A04": false,
+      "A05": false,
+      "A06": false
+    },
+    "moderation": {
+      "B01": false,
+      "B02": false,
+      "B03": false,
+      "B04": false,
+      "B05": false,
+      "B06": false,
+      "B07": false
+    },
+    "realtime": {
+      "C01": false,
+      "C02": false,
+      "C03": false,
+      "C04": false,
+      "C05": false,
+      "C06": false
+    },
+    "email": {
+      "D01": false,
+      "D02": false,
+      "D03": false,
+      "D04": false,
+      "D05": false,
+      "D06": false
+    },
+    "reminder": {
+      "E01": false,
+      "E02": false,
+      "E03": false,
+      "E04": false,
+      "E05": false,
+      "E06": false
+    },
+    "integration": {
+      "I01": false,
+      "I02": false,
+      "I03": false,
+      "I04": false,
+      "I05": false,
+      "I06": false,
+      "I07": false
+    },
+    "smtp": {
+      "S01": false,
+      "S02": false,
+      "S03": false,
+      "S04": false,
+      "S05": false
+    }
+  },
+  "locations": {
+    "foundation": "active",
+    "inbox": "active",
+    "moderation": "active",
+    "realtime": "active",
+    "email": "active",
+    "reminder": "active",
+    "integration": "active",
+    "smtp": "active"
+  },
+  "contract_paths": {
+    "notification-rest": "openspec/changes/integrate-notifications-core/contracts/notification.openapi.yaml",
+    "problem-moderation": "openspec/changes/integrate-notifications-core/contracts/problem-moderation.openapi.yaml"
+  },
+  "contract_hashes": {
+    "notification-rest": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340",
+    "problem-moderation": "904572ec9ae820d154b31c8d546da8e5e7c8df21d7279bf754d5bbabb203be59"
+  },
+  "native_hashes": {
+    "notification-core": {
+      "@notification-rest": "84ee04e2ae59453a812d07790d13dc55fb8aa18552fc03c37c6899c5cc1f8340"
+    },
+    "auth-email": {
+      "proto/auth/v1/notification_recipient.proto": "c436abbb023f16b4ebeb3585c68fb4cb9dccf76766fc52a3980d0818741f2847"
+    },
+    "digest-directory": {
+      "proto/auth/v1/moderator_directory.proto": "0b57a825442d5b954f9731a80f7e75bec630670ed4a33ae967d29c15a7c53f2a"
+    },
+    "digest-counts": {
+      "proto/problem/v1/review_digest.proto": "c1745be82fb4485444803b02d87f8ebf41fd9d2bd33c97f21f3107b9337c821e"
+    },
+    "contest-reminder": {
+      "proto/contest/v1/reminder_authorization.proto": "5c1cf02c806223102bd6d774dd823e2dfb3f2e5e50f8e6aa4523f3c40e1dc453"
+    }
+  },
+  "generated_sets": {
+    "notification-core": false,
+    "auth-email": false,
+    "digest-directory": false,
+    "digest-counts": false,
+    "contest-reminder": false
+  },
+  "notification_authorities": [
+    "openspec/changes/integrate-notifications-core/contracts/notification.openapi.yaml"
+  ],
+  "adr_status": "Proposed",
+  "adr_hash": "1d445132c3ab1046826a5816c81f8ed4aeec68fd482f0c7105329345e9ac2cda",
+  "synthetic_fixture": true
+}

@@ -1,0 +1,335 @@
+{
+  "status": "FAILED",
+  "executed_source": "ffdbc419eeee9699fab0def1c7c5132c8e99e776",
+  "driver_sha256": "2868c45dbc707a78c75f6aa6927f6cc5c81931192e5e7e147af78fed0d2cc511",
+  "output_directory": "/var/tmp/m014-phase-c-856d9a31c914",
+  "owner": "4433d31fba95",
+  "owner_exit_status": 1,
+  "owner_pid": 1534102,
+  "duration_seconds": 35.84687603700149,
+  "cleanup_seconds": 1.2326198859955184,
+  "primary_failure": {
+    "type": "AssertionError",
+    "message": "Exact single original Auth target required",
+    "where": "owner",
+    "utc": "2026-12-06T14:50:08.878714+00:00",
+    "monotonic": 40373.462095273
+  },
+  "modes": {
+    "auth-service": {
+      "status": "PASS",
+      "samples": [
+        0,
+        3100,
+        0
+      ],
+      "exit_code": 0,
+      "container_id": "55d8a198d242468bff7e7c955ff90db3e78fbb173b11fd803f6ddefad78ae89c",
+      "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "health_and_metrics": 200,
+      "parsed_exposition": true,
+      "unique_synthetic_slots": 3100,
+      "cleanup": {
+        "container": "m014-executable-4433d31fba95-auth-service",
+        "owned_id": "55d8a198d242468bff7e7c955ff90db3e78fbb173b11fd803f6ddefad78ae89c",
+        "remove_exit": 0,
+        "remaining": false
+      }
+    },
+    "problem-service": {
+      "status": "PASS",
+      "samples": [
+        0,
+        3100,
+        0
+      ],
+      "exit_code": 0,
+      "container_id": "51b0adcafbe351db617cce0f55c2bfe747973d7ce8d28a162d65b97ebf3e251f",
+      "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "health_and_metrics": 200,
+      "parsed_exposition": true,
+      "unique_synthetic_slots": 3100,
+      "cleanup": {
+        "container": "m014-executable-4433d31fba95-problem-service",
+        "owned_id": "51b0adcafbe351db617cce0f55c2bfe747973d7ce8d28a162d65b97ebf3e251f",
+        "remove_exit": 0,
+        "remaining": false
+      }
+    },
+    "submission-service": {
+      "status": "PASS",
+      "samples": [
+        0,
+        3100,
+        0
+      ],
+      "exit_code": 0,
+      "container_id": "ca3e971388efe7eacdd345dd8d60c2173fe7158046a3e7e3ba92364295099ae2",
+      "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "health_and_metrics": 200,
+      "parsed_exposition": true,
+      "unique_synthetic_slots": 3100,
+      "cleanup": {
+        "container": "m014-executable-4433d31fba95-submission-service",
+        "owned_id": "ca3e971388efe7eacdd345dd8d60c2173fe7158046a3e7e3ba92364295099ae2",
+        "remove_exit": 0,
+        "remaining": false
+      }
+    },
+    "judge-worker": {
+      "status": "PASS",
+      "samples": [
+        0,
+        3100,
+        0
+      ],
+      "exit_code": 0,
+      "container_id": "42aff863dc12166d2886a5feb8cee0aedc6823b9e5423aac5b19caab58faf6bf",
+      "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "health_and_metrics": 200,
+      "parsed_exposition": true,
+      "unique_synthetic_slots": 3100,
+      "cleanup": {
+        "container": "m014-executable-4433d31fba95-judge-worker",
+        "owned_id": "42aff863dc12166d2886a5feb8cee0aedc6823b9e5423aac5b19caab58faf6bf",
+        "remove_exit": 0,
+        "remaining": false
+      }
+    },
+    "envoy": {
+      "status": "PASS",
+      "samples": [
+        0,
+        3100,
+        0
+      ],
+      "exit_code": 0,
+      "container_id": "559ee23944a1a35fa6efae4e79d8758c14adf59745f7c86e7d1b7673dff4c415",
+      "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+      "health_and_metrics": 200,
+      "parsed_exposition": true,
+      "unique_synthetic_slots": 3100,
+      "cleanup": {
+        "container": "m014-executable-4433d31fba95-envoy",
+        "owned_id": "559ee23944a1a35fa6efae4e79d8758c14adf59745f7c86e7d1b7673dff4c415",
+        "remove_exit": 0,
+        "remaining": false
+      }
+    }
+  },
+  "artifact": {
+    "archive_sha256": "f021d00325c0db944e9cbb40b48bbd46c2e63b0f2676263a9779df2f709a6ee8",
+    "root_digest": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+    "selected_manifest_digest": "sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+    "config_digest": "sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+    "layer_digests": [
+      "sha256:034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4"
+    ],
+    "attestation_digests": [
+      "sha256:af59d89d010587062aabb18bf0d94fd5173a1c0865367ebaa0328afac9aac97e"
+    ],
+    "embedded_executable_sha256": "ee60ad10094fe4ffeaab83e52b570d0fca603f31f5b80e0a5c9fb1da3b2e5e2a",
+    "platform": {
+      "os": "linux",
+      "architecture": "amd64"
+    },
+    "verified_blobs": [
+      {
+        "digest": "sha256:034b270f2d8c6896f958fbd45643ebec9f0ea0497d35f150dc3664c3141110f4",
+        "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+        "bytes": 7683935
+      },
+      {
+        "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "media_type": "application/vnd.oci.empty.v1+json",
+        "bytes": 2
+      },
+      {
+        "digest": "sha256:6fd3e13361ba58be2158135d0d7861ae049f816316bb1d79d2a7b9c9bf972759",
+        "media_type": "application/vnd.oci.image.config.v1+json",
+        "bytes": 624
+      },
+      {
+        "digest": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "bytes": 855
+      },
+      {
+        "digest": "sha256:9599cdbd8ce3f4084d9b9eb72ca96f43adfea6d1ea4a5b0aa134e8f4ebec1b3b",
+        "media_type": "application/vnd.in-toto+json",
+        "bytes": 1102
+      },
+      {
+        "digest": "sha256:af59d89d010587062aabb18bf0d94fd5173a1c0865367ebaa0328afac9aac97e",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "bytes": 836
+      },
+      {
+        "digest": "sha256:b9763ed184b4d19662cc8294410035cdce72750a0bb7684f5a869199473a9987",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "bytes": 480
+      }
+    ],
+    "docker_image_identity": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+    "docker_identity_status": "ACTUAL LOAD AND INSPECT VERIFIED",
+    "status": "PASS",
+    "binary_sha256": "ee60ad10094fe4ffeaab83e52b570d0fca603f31f5b80e0a5c9fb1da3b2e5e2a",
+    "binary_bytes": 14421271,
+    "image": "sha256:8d2f3a298db3f8e0a42fd717a5c867e0acb3010a9b78e5367dcbca78d03bba2b",
+    "archive_bytes": 7698432,
+    "dockerfile_sha256": "ad73a655279447a3d50ff9608618a7fdec8053f1558e1c994cb9921996ea6879",
+    "go_metadata": "/var/tmp/m014-phase-c-856d9a31c914/load-fixture: go1.25.8\n\tpath\tcommand-line-arguments\n\tdep\tgithub.com/beorn7/perks\tv1.0.1\th1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=\n\tdep\tgithub.com/cespare/xxhash/v2\tv2.3.0\th1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=\n\tdep\tgithub.com/fsnotify/fsnotify\tv1.9.0\th1:2Ml+OJNzbYCTzsxtv8vKSFD9PbJjmhYF14k/jKC7S9k=\n\tdep\tgithub.com/go-viper/mapstructure/v2\tv2.5.0\th1:vM5IJoUAy3d7zRSVtIwQgBj7BiWtMPfmPEgAXnvj1Ro=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/munnerz/goautoneg\tv0.0.0-20191010083416-a7dc8b61c822\th1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=\n\tdep\tgithub.com/pelletier/go-toml/v2\tv2.3.1\th1:MYEvvGnQjeNkRF1qUuGolNtNExTDwct51yp7olPtrEc=\n\tdep\tgithub.com/prometheus/client_golang\tv1.24.1\th1:JnJkREXzWxUdCuPFpIWZiPispT9xVV59uiuyR2bPlnU=\n\tdep\tgithub.com/prometheus/client_model\tv0.6.2\th1:oBsgwpGs7iVziMvrGhE53c/GrLUsZdHnqNwqPLxwZyk=\n\tdep\tgithub.com/prometheus/common\tv0.70.1\th1:1HvjP4D5oL3t8RsPlwxA9onvvStjtIHYE5XuuwOi/PY=\n\tdep\tgithub.com/prometheus/procfs\tv0.21.1\th1:GljZCt+zSTS+NZq88cyQ1LjZ+RCHp3uVuabBWA5+OJI=\n\tdep\tgithub.com/sagikazarmark/locafero\tv0.12.0\th1:/NQhBAkUb4+fH1jivKHWusDYFjMOOKU88eegjfxfHb4=\n\tdep\tgithub.com/spf13/afero\tv1.15.0\th1:b/YBCLWAJdFWJTN9cLhiXXcD7mzKn9Dm86dNnfyQw1I=\n\tdep\tgithub.com/spf13/cast\tv1.10.0\th1:h2x0u2shc1QuLHfxi+cTJvs30+ZAHOGRic8uyGTDWxY=\n\tdep\tgithub.com/spf13/pflag\tv1.0.10\th1:4EBh2KAYBwaONj6b2Ye1GiHfwjqyROoF4RwYO+vPwFk=\n\tdep\tgithub.com/spf13/viper\tv1.21.0\th1:x5S+0EU27Lbphp4UKm1C+1oQO+rKx36vfCoaVebLFSU=\n\tdep\tgithub.com/subosito/gotenv\tv1.6.0\th1:9NlTDc1FTs4qu0DDq7AEtTPNw6SVm7uBMsUCUjABIf8=\n\tdep\tgo-judge-system/pkg\t(devel)\t\n\tdep\tgo.uber.org/multierr\tv1.11.0\th1:blXXJkSxSSfBVBlC76pxqeO+LN3aDfLQo+309xJstO0=\n\tdep\tgo.uber.org/zap\tv1.27.1\th1:08RqriUEv8+ArZRYSTXy1LeBScaMpVSTBhCeaZYfMYc=\n\tdep\tgo.yaml.in/yaml/v3\tv3.0.4\th1:tfq32ie2Jv2UxXFdLJdh3jXuOzWiL1fo0bu/FbuKpbc=\n\tdep\tgolang.org/x/sys\tv0.47.0\th1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=\n\tdep\tgolang.org/x/text\tv0.40.0\th1:Ub2Z6/xjgF1WrYQz2nuITOEegKFtiIy+rieRJ5lHZKs=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tgopkg.in/natefinch/lumberjack.v2\tv2.2.1\th1:bBRl1b0OH9s/DuPhuXpNl+VtCaJXFZ5/uEFST95x9zc=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+    "elf_headers": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              EXEC (Executable file)\n  Machine:                           Advanced Micro Devices X86-64\n  Version:                           0x1\n  Entry point address:               0x481560\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          400 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         6\n  Size of section headers:           64 (bytes)\n  Number of section headers:         26\n  Section header string table index: 23\n\nProgram Headers:\n  Type           Offset             VirtAddr           PhysAddr\n                 FileSiz            MemSiz              Flags  Align\n  PHDR           0x0000000000000040 0x0000000000400040 0x0000000000400040\n                 0x0000000000000150 0x0000000000000150  R      0x1000\n  NOTE           0x0000000000000f78 0x0000000000400f78 0x0000000000400f78\n                 0x0000000000000064 0x0000000000000064  R      0x4\n  LOAD           0x0000000000000000 0x0000000000400000 0x0000000000400000\n                 0x000000000045f111 0x000000000045f111  R E    0x1000\n  LOAD           0x0000000000460000 0x0000000000860000 0x0000000000860000\n                 0x00000000004bfea0 0x00000000004bfea0  R      0x1000\n  LOAD           0x0000000000920000 0x0000000000d20000 0x0000000000d20000\n                 0x0000000000065e00 0x00000000000a98c0  RW     0x1000\n  GNU_STACK      0x0000000000000000 0x0000000000000000 0x0000000000000000\n                 0x0000000000000000 0x0000000000000000  RW     0x8\n\n Section to Segment mapping:\n  Segment Sections...\n   00     \n   01     .note.go.buildid \n   02     .text .note.gnu.build-id .note.go.buildid \n   03     .rodata .typelink .itablink .gosymtab .gopclntab \n   04     .go.buildinfo .go.fipsinfo .noptrdata .data .bss .noptrbss \n   05     \n",
+    "loaded_archive_identity_verified": true
+  },
+  "phase_timing": [
+    {
+      "phase": "pre-execution-prerequisites",
+      "started_utc": "2026-12-06T14:49:34.288847+00:00",
+      "started_monotonic": 40338.87222714,
+      "budget_seconds": 15,
+      "observed_until_monotonic": 40339.370210533,
+      "elapsed_to_next_phase_or_failure_seconds": 0.49798339300468797
+    },
+    {
+      "phase": "fresh-static-image-archive",
+      "started_utc": "2026-12-06T14:49:34.786806+00:00",
+      "started_monotonic": 40339.370210533,
+      "budget_seconds": 120,
+      "observed_until_monotonic": 40341.689865366,
+      "elapsed_to_next_phase_or_failure_seconds": 2.3196548330015503
+    },
+    {
+      "phase": "archived-mode-auth-service",
+      "started_utc": "2026-12-06T14:49:37.106480+00:00",
+      "started_monotonic": 40341.689865366,
+      "budget_seconds": 35,
+      "observed_until_monotonic": 40347.484287849,
+      "elapsed_to_next_phase_or_failure_seconds": 5.794422482998925
+    },
+    {
+      "phase": "archived-mode-problem-service",
+      "started_utc": "2026-12-06T14:49:42.900907+00:00",
+      "started_monotonic": 40347.484287849,
+      "budget_seconds": 35,
+      "observed_until_monotonic": 40352.753817882,
+      "elapsed_to_next_phase_or_failure_seconds": 5.269530033001502
+    },
+    {
+      "phase": "archived-mode-submission-service",
+      "started_utc": "2026-12-06T14:49:48.170441+00:00",
+      "started_monotonic": 40352.753817882,
+      "budget_seconds": 35,
+      "observed_until_monotonic": 40359.15082782,
+      "elapsed_to_next_phase_or_failure_seconds": 6.397009937994881
+    },
+    {
+      "phase": "archived-mode-judge-worker",
+      "started_utc": "2026-12-06T14:49:54.567439+00:00",
+      "started_monotonic": 40359.15082782,
+      "budget_seconds": 35,
+      "observed_until_monotonic": 40365.351271804,
+      "elapsed_to_next_phase_or_failure_seconds": 6.2004439840020495
+    },
+    {
+      "phase": "archived-mode-envoy",
+      "started_utc": "2026-12-06T14:50:00.767880+00:00",
+      "started_monotonic": 40365.351271804,
+      "budget_seconds": 35,
+      "observed_until_monotonic": 40371.014580841,
+      "elapsed_to_next_phase_or_failure_seconds": 5.663309037001454
+    },
+    {
+      "phase": "isolated-pair-readiness",
+      "started_utc": "2026-12-06T14:50:06.431199+00:00",
+      "started_monotonic": 40371.014580841,
+      "budget_seconds": 30,
+      "observed_until_monotonic": 40373.457582659,
+      "elapsed_to_next_phase_or_failure_seconds": 2.443001817999175
+    },
+    {
+      "phase": "real-prometheus-baseline",
+      "started_utc": "2026-12-06T14:50:08.874200+00:00",
+      "started_monotonic": 40373.457582659,
+      "budget_seconds": 70,
+      "observed_until_monotonic": 40373.462095273,
+      "elapsed_to_next_phase_or_failure_seconds": 0.00451261399575742
+    }
+  ],
+  "prometheus": {
+    "actual_version": "prometheus, version 3.16.0 (branch: HEAD, revision: e2e28adeee2c5883d000fc82aca6008cfbf7e96d)\n  build user:       root@880187fc0808\n  build date:       20261105-15:13:16\n  go version:       go1.27.3\n  platform:         linux/amd64\n  tags:             netgo,builtinassets\n",
+    "image": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+    "config_sha256": "69c973d8e5473392d2ed77593f35d81125880714539be4558858b0a482022897",
+    "readiness_http": 200,
+    "first_target_query_http": 200,
+    "first_active_targets": [],
+    "baseline": "FAILED: zero active targets at first strict target selection",
+    "lastError": null,
+    "lastScrape": null,
+    "oversized": "NOT REACHED",
+    "rejection": "NOT REACHED",
+    "reset": "NOT REACHED",
+    "recovery": "NOT REACHED"
+  },
+  "actual_limits": {
+    "sequential_modes": {
+      "cpu_nanocpus": 100000000,
+      "memory_bytes": 134217728
+    },
+    "source": {
+      "Memory": 134217728,
+      "NanoCpus": 100000000,
+      "PidsLimit": 128,
+      "ReadonlyRootfs": true,
+      "CapDrop": [
+        "ALL"
+      ],
+      "NetworkMode": "m014-focus-4433d31fba95",
+      "PortBindings": {},
+      "Tmpfs": null,
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "2",
+          "max-size": "5m"
+        }
+      },
+      "SecurityOpt": [
+        "no-new-privileges:true"
+      ]
+    },
+    "prometheus": {
+      "Memory": 536870912,
+      "NanoCpus": 500000000,
+      "PidsLimit": 128,
+      "ReadonlyRootfs": true,
+      "CapDrop": [
+        "ALL"
+      ],
+      "NetworkMode": "m014-focus-4433d31fba95",
+      "PortBindings": {},
+      "Tmpfs": {
+        "/prometheus": "rw,nosuid,nodev,noexec,size=1073741824,uid=65534,gid=65534",
+        "/tmp": "rw,nosuid,nodev,noexec,size=33554432,uid=65534,gid=65534"
+      },
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "2",
+          "max-size": "5m"
+        }
+      },
+      "SecurityOpt": [
+        "no-new-privileges:true"
+      ]
+    }
+  },
+  "restart_oom": "All observed mode/source/Prometheus snapshots: restart count 0 and OOMKilled false; no resource-window acceptance",
+  "cleanup_status": "INCOMPLETE_TAG_NOT_RESTORED",
+  "tag_restored": false,
+  "lock_released": true,
+  "no_replacement_or_runtime_repair": true,
+  "progress": "5/8",
+  "accepted_resource_seconds": 0,
+  "accepted_resource_samples": 0
+}

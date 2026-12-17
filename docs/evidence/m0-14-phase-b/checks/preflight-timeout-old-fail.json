@@ -1,0 +1,22 @@
+{
+  "name": "preflight-timeout-old-fail",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "test_native_preflight.WorkloadTransitions.test_archived_probe_timeout_retains_primary_diagnostics",
+    "-v"
+  ],
+  "cwd": "/home/vantien/Projects/go/go-judge-system",
+  "source": "b9b3ff3ce64f39fbe5f61feee46436ad92b80eed",
+  "started_at_utc": "2026-12-06T12:14:46.106274+00:00",
+  "lock_owner_pid": 1297102,
+  "exit_status": 1,
+  "elapsed_seconds": 0.1004231320002873,
+  "finished_at_utc": "2026-12-06T12:14:46.202772+00:00",
+  "log": "preflight-timeout-old-fail.log",
+  "raw_output_sha256": "1310cf0f4839ef02a77213f1cddd175a6560911a830e0e70c01a342a9207398a",
+  "output_utf8": "test_archived_probe_timeout_retains_primary_diagnostics (test_native_preflight.WorkloadTransitions.test_archived_probe_timeout_retains_primary_diagnostics) ... ERROR\n\n======================================================================\nERROR: test_archived_probe_timeout_retains_primary_diagnostics (test_native_preflight.WorkloadTransitions.test_archived_probe_timeout_retains_primary_diagnostics)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/vantien/Projects/go/go-judge-system/tools/observability/native_preflight.py\", line 43, in docker\n    response=subprocess.run(command,text=True,capture_output=True,timeout=15)\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1247, in _execute_mock_call\n    result = effect(*args, **kwargs)\n  File \"/home/vantien/Projects/go/go-judge-system/tools/observability/test_native_preflight.py\", line 61, in execute\n    if fault=='timeout' and n==3100:raise subprocess.TimeoutExpired(command,15,output=json.dumps(dict(status='BLOCKED',endpoints=[dict(endpoint='health',http_status=200,observed_at='original')])).encode(),stderr=b'private')\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsubprocess.TimeoutExpired: Command '['docker', '--context', 'default', 'exec', 'm014-executable-803382c48df3', '/fixture', 'workload-probe', 'auth-service', '3100']' timed out after 15 seconds\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/vantien/Projects/go/go-judge-system/tools/observability/test_native_preflight.py\", line 89, in test_archived_probe_timeout_retains_primary_diagnostics\n    def test_archived_probe_timeout_retains_primary_diagnostics(self):self.runtime('timeout')\n                                                                      ~~~~~~~~~~~~^^^^^^^^^^^\n  File \"/home/vantien/Projects/go/go-judge-system/tools/observability/test_native_preflight.py\", line 73, in runtime\n    with self.assertRaises(WorkloadProbeError) as caught:workload_runtime(image,'auth-service')\n                                                         ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/vantien/Projects/go/go-judge-system/tools/observability/native_preflight.py\", line 80, in workload_runtime\n    checked=json.loads(docker('exec',name,'/fixture','workload-probe',mode,str(samples)))\n                       ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/vantien/Projects/go/go-judge-system/tools/observability/native_preflight.py\", line 49, in docker\n    raise WorkloadProbeError(diagnostic) from error\n          ^^^^^^^^^^^^^^^^^^\nUnboundLocalError: cannot access local variable 'WorkloadProbeError' where it is not associated with a value\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nFAILED (errors=1)\n",
+  "interpretation": "expected negative regression: original implementation failed; corrected run retained separately"
+}

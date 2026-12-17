@@ -1,0 +1,23 @@
+{
+  "action": "recover_A",
+  "request": {
+    "slot": "s2",
+    "action": "recover",
+    "source": "a72fb5ba40162e6bdba34276846125b90d73c131",
+    "digest": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179",
+    "fallback_source": "a72fb5ba40162e6bdba34276846125b90d73c131",
+    "fallback": "sha256:7c6b2602128242e68ab15f5e86e3017d5b1cf199090dcc5a5654e876cc612179",
+    "recovery": {
+      "operation": "aff6bb4c-0b5f-4104-9877-c0769d10f66a",
+      "versions": {
+        "auth": 1,
+        "problem": 1,
+        "submission": 1
+      }
+    }
+  },
+  "dispatched_at": "2026-12-09T12:53:01.485690+00:00",
+  "run": 48306264555,
+  "workflow_source": "ec92d937f024acf8a7858a2a72ab4a3fcb72edbb",
+  "owner_approval": "Explicit delegated owner-account S2 Environment approval; not independent non-author review"
+}

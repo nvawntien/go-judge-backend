@@ -1,0 +1,11 @@
+{
+  "role": "app",
+  "source": "1a8bebcc5e8214e9a048244e06bdd44ccfe9d307",
+  "package_sha256": "79cd19a0d54d553c611828967086ac0fec611f8bdfeab2e4e1fd89fba90f585f",
+  "formats": [
+    "application/vnd.astracode.release.v1+json",
+    "application/vnd.astracode.release.v2+json"
+  ],
+  "status": "PASS",
+  "checked_at": "2026-12-09T12:35:50.356252+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "fixture": "m014-native-3cdbc65f",
+  "containers_remaining": [],
+  "owned_loops_remaining": [],
+  "networks_remaining": [],
+  "cgroups_remaining": {
+    "app": false,
+    "judge": false
+  },
+  "private_credentials_images_work_removed": true,
+  "targeted_repairs_used": 2,
+  "replacement_clusters": 0,
+  "resource_accepted_seconds": 0
+}

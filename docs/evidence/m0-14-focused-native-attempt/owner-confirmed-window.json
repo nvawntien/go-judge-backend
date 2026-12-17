@@ -1,0 +1,8 @@
+{
+  "start_utc": "2026-12-08T12:39:02.768482+00:00",
+  "end_utc": "2026-12-08T13:24:02.768482+00:00",
+  "duration_seconds": 2700,
+  "source": "13c9e6cd90cac54c468a0a9b8a8ce318bdc64ccb",
+  "coordination": "Owner confirmed only Codex1 and Codex4 active; Codex4 instructed to avoid conflicts",
+  "scope": "one focused baseline attempt including cleanup"
+}

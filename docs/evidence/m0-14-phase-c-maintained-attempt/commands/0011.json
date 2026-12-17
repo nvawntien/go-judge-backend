@@ -1,0 +1,27 @@
+{
+  "index": 11,
+  "requested_command": [
+    "readelf",
+    "-h",
+    "-l",
+    "/var/tmp/m014-phase-c-856d9a31c914/load-fixture"
+  ],
+  "effective_command": [
+    "readelf",
+    "-h",
+    "-l",
+    "/var/tmp/m014-phase-c-856d9a31c914/load-fixture"
+  ],
+  "timeout_seconds": 15.0,
+  "started_utc": "2026-12-06T14:49:35.422453+00:00",
+  "started_monotonic": 40340.005820836,
+  "phase": "fresh-static-image-archive",
+  "enclosing_deadline_monotonic": 40459.370153303,
+  "exit_status": 0,
+  "stdout": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              EXEC (Executable file)\n  Machine:                           Advanced Micro Devices X86-64\n  Version:                           0x1\n  Entry point address:               0x481560\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          400 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         6\n  Size of section headers:           64 (bytes)\n  Number of section headers:         26\n  Section header string table index: 23\n\nProgram Headers:\n  Type           Offset             VirtAddr           PhysAddr\n                 FileSiz            MemSiz              Flags  Align\n  PHDR           0x0000000000000040 0x0000000000400040 0x0000000000400040\n                 0x0000000000000150 0x0000000000000150  R      0x1000\n  NOTE           0x0000000000000f78 0x0000000000400f78 0x0000000000400f78\n                 0x0000000000000064 0x0000000000000064  R      0x4\n  LOAD           0x0000000000000000 0x0000000000400000 0x0000000000400000\n                 0x000000000045f111 0x000000000045f111  R E    0x1000\n  LOAD           0x0000000000460000 0x0000000000860000 0x0000000000860000\n                 0x00000000004bfea0 0x00000000004bfea0  R      0x1000\n  LOAD           0x0000000000920000 0x0000000000d20000 0x0000000000d20000\n                 0x0000000000065e00 0x00000000000a98c0  RW     0x1000\n  GNU_STACK      0x0000000000000000 0x0000000000000000 0x0000000000000000\n                 0x0000000000000000 0x0000000000000000  RW     0x8\n\n Section to Segment mapping:\n  Segment Sections...\n   00     \n   01     .note.go.buildid \n   02     .text .note.gnu.build-id .note.go.buildid \n   03     .rodata .typelink .itablink .gosymtab .gopclntab \n   04     .go.buildinfo .go.fipsinfo .noptrdata .data .bss .noptrbss \n   05     \n",
+  "stderr": "",
+  "finished_utc": "2026-12-06T14:49:35.441731+00:00",
+  "finished_monotonic": 40340.025123044,
+  "timely": true,
+  "original_record_sha256": "2828bd870ed35b46d0c5c3408c0fa766e91d5c17bda68a9533465216204f4c14"
+}

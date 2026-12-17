@@ -18,11 +18,12 @@ import (
 )
 
 type repositoryReadConnector struct {
+	begin func(context.Context, driver.TxOptions) (driver.Tx, error)
 	query func(context.Context, string, []driver.NamedValue) (driver.Rows, error)
 }
 
 func (c *repositoryReadConnector) Connect(context.Context) (driver.Conn, error) {
-	return &repositoryReadConn{query: c.query}, nil
+	return &repositoryReadConn{query: c.query, begin: c.begin}, nil
 }
 
 func (*repositoryReadConnector) Driver() driver.Driver {
@@ -36,6 +37,7 @@ func (repositoryReadDriver) Open(string) (driver.Conn, error) {
 }
 
 type repositoryReadConn struct {
+	begin func(context.Context, driver.TxOptions) (driver.Tx, error)
 	query func(context.Context, string, []driver.NamedValue) (driver.Rows, error)
 }
 
@@ -49,6 +51,13 @@ func (*repositoryReadConn) Close() error {
 
 func (*repositoryReadConn) Begin() (driver.Tx, error) {
 	return nil, errors.New("transactions are not supported")
+}
+
+func (c *repositoryReadConn) BeginTx(ctx context.Context, opts driver.TxOptions) (driver.Tx, error) {
+	if c.begin == nil {
+		return nil, errors.New("transactions are not supported")
+	}
+	return c.begin(ctx, opts)
 }
 
 func (c *repositoryReadConn) QueryContext(
@@ -85,10 +94,15 @@ func (r *repositoryReadRows) Next(dest []driver.Value) error {
 func newRepositoryReadGormDB(
 	t *testing.T,
 	query func(context.Context, string, []driver.NamedValue) (driver.Rows, error),
+	begins ...func(context.Context, driver.TxOptions) (driver.Tx, error),
 ) *gorm.DB {
 	t.Helper()
 
-	sqlDB := sql.OpenDB(&repositoryReadConnector{query: query})
+	connector := &repositoryReadConnector{query: query}
+	if len(begins) > 0 {
+		connector.begin = begins[0]
+	}
+	sqlDB := sql.OpenDB(connector)
 	t.Cleanup(func() {
 		if err := sqlDB.Close(); err != nil {
 			t.Errorf("close test database: %v", err)

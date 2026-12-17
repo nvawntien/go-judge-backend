@@ -1,0 +1,17 @@
+..E...
+======================================================================
+ERROR: test_legacy_installer_refuses_reader_downgrade_before_mutation (test_reader_install.Installation.test_legacy_installer_refuses_reader_downgrade_before_mutation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/src/infra/azure/lifecycle/test_reader_install.py", line 89, in test_legacy_installer_refuses_reader_downgrade_before_mutation
+    self.assertEqual(list(directory.iterdir()),[])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1058, in iterdir
+    for name in os.listdir(self):
+                ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/etc/astracode'
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.294s
+
+FAILED (errors=1)

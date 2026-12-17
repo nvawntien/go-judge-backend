@@ -1,0 +1,2 @@
+2026/12/05 04:29:00 OK   00001_initial_schema.sql (25.74ms)
+2026/12/05 04:29:00 goose: successfully migrated database to version: 1

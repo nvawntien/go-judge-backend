@@ -28,4 +28,5 @@ type UpdateProfileUseCase interface {
 
 type UploadAvatarUseCase interface {
 	Execute(ctx context.Context, claims pkgAuth.Claims, req dto.UploadAvatarRequest) (*dto.UploadAvatarResponse, error)
+	ReadAvatar(ctx context.Context, userID string, filename string) (*dto.AvatarContent, error)
 }

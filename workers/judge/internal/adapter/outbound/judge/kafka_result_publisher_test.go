@@ -3,6 +3,10 @@ package judge
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"go-judge-system/pkg/logger"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -141,4 +145,53 @@ func TestPublishResultDoesNotIncludeHiddenTestcaseData(t *testing.T) {
 
 func stringPtr(s string) *string {
 	return &s
+}
+
+type diagnosticProducer struct {
+	resultSyncProducer
+	fail bool
+}
+
+func (p *diagnosticProducer) SendMessage(msg *sarama.ProducerMessage) (int32, int64, error) {
+	p.message = msg
+	if p.fail {
+		return 0, 0, errors.New("SHORT_BROKER_SENTINEL")
+	}
+	return 0, 12, nil
+}
+func TestProductionResultPublisherFallbackAndAcknowledgementEvent(t *testing.T) {
+	const attempt = "22345678-1234-4234-8234-123456789abc"
+	for _, fail := range []bool{false, true} {
+		path := filepath.Join(t.TempDir(), "publisher.jsonl")
+		log := logger.NewLogger(config.LoggerConfig{Filename: path}, "release")
+		producer := &diagnosticProducer{fail: fail}
+		publisher := NewKafkaResultPublisher(producer, config.KafkaConfig{ResultTopic: "judge.submission.results"}, log)
+		secret := "SHORT_SANDBOX_SENTINEL"
+		err := publisher.PublishResult(context.Background(), 7, attempt, &outbound.ExecutionResult{Status: "SYSTEM_ERROR", Error: &secret})
+		if fail && err == nil || !fail && err != nil {
+			t.Fatal(err)
+		}
+		value, _ := producer.message.Value.Encode()
+		var wire pkgjudge.ResultMessage
+		if err := json.Unmarshal(value, &wire); err != nil {
+			t.Fatal(err)
+		}
+		if wire.CorrelationID != attempt || wire.AttemptID != attempt || wire.Status != "SYSTEM_ERROR" {
+			t.Fatal("failure-result wire changed")
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(data), "SHORT_") {
+			t.Fatal("sensitive error/payload logged")
+		}
+		var row map[string]any
+		if err := json.Unmarshal(data, &row); err != nil {
+			t.Fatal(err)
+		}
+		if !fail && row["event"] != "judge.result.published" || fail && row["event"] == "judge.result.published" || row["correlation_id"] != attempt || row["correlation_source"] != "legacy_attempt" {
+			t.Fatal(row)
+		}
+	}
 }
