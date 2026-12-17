@@ -104,3 +104,12 @@ jobs:
           if-no-files-found: error
           retention-days: 2
           compression-level: 0
+      - name: Retain rejected SMTP inspection ciphertext only
+        if: failure() && inputs.plan_base
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: s1-inspection-${{ github.run_id }}
+          path: ${{ runner.temp }}/s1-inspection.cms
+          if-no-files-found: ignore
+          retention-days: 1
+          compression-level: 0

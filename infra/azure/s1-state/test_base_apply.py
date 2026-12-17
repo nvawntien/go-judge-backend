@@ -95,8 +95,12 @@ class BaseApply(unittest.TestCase):
         from pathlib import Path
         workflow = Path(__file__).resolve().parents[3] / ".github/workflows/s1-state.yml"
         lines = workflow.read_text().splitlines()
-        upload, = [i for i, line in enumerate(lines) if "uses: actions/upload-artifact@" in line]
+        upload, inspection = [i for i, line in enumerate(lines) if "uses: actions/upload-artifact@" in line]
         self.assertEqual(lines[upload - 1].strip(), "if: inputs.plan_pair || inputs.plan_base")
+
+        self.assertEqual(lines[inspection - 1].strip(), "if: failure() && inputs.plan_base")
+        self.assertEqual(lines[inspection + 3].strip(), "path: ${{ runner.temp }}/s1-inspection.cms")
+        self.assertEqual(lines[inspection + 5].strip(), "retention-days: 1")
 
     def test_zone_must_be_tainted_and_match_live_resource(self):
         rid = app.retained("sub")[app.ZONE]

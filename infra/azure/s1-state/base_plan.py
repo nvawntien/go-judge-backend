@@ -301,7 +301,16 @@ def main():
         run(tf, "plan", *options, cwd=root)
         plan = json.loads(run(tf, "show", "-json", saved, cwd=root))
         if mail:
-            runpy.run_path(str(root / "reviewed-apply.py"))["smtp_inventory"](plan, host)
+            try:
+                runpy.run_path(str(root / "reviewed-apply.py"))["smtp_inventory"](plan, host)
+            except (ValueError, KeyError, TypeError):
+                # Keep rejected plans non-executable. Only the pinned operator
+                # can inspect the encrypted Terraform JSON on a failed run.
+                inspection = private / "inspection.json"
+                inspection.write_text(json.dumps(plan))
+                encrypt(inspection, cert, runner / "s1-inspection.cms")
+                print("SMTP inventory rejected. No apply binary exported.", flush=True)
+                raise
             resources = []
             print("Verified one App NSG SMTP addition")
         elif resume:
