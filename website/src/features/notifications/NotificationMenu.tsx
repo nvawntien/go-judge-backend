@@ -12,9 +12,15 @@ interface NotificationMenuProps {
   open: boolean;
   onToggle: () => void;
   onDismiss: () => void;
+  size?: number;
 }
 
-export function NotificationMenu({ open, onToggle, onDismiss }: NotificationMenuProps) {
+export function NotificationMenu({
+  open,
+  onToggle,
+  onDismiss,
+  size = 36,
+}: NotificationMenuProps) {
   const inbox = useNotificationRuntime();
   const unreadCount = inbox?.state.error?.kind === 'unauthorized' ? null : inbox?.state.unreadCount;
   const dialogId = useId();
@@ -48,9 +54,9 @@ export function NotificationMenu({ open, onToggle, onDismiss }: NotificationMenu
         aria-haspopup="dialog"
         aria-controls={open ? dialogId : undefined}
         className={`ac-hover-surface2-text ${styles.trigger}`}
-        style={buttonStyles.iconButton(44)}
+        style={buttonStyles.iconButton(size)}
       >
-        <Icon.Bell size={17} />
+        <Icon.Bell size={16} />
         {unreadCount != null && unreadCount > 0 && (
           <span className={styles.badge} aria-hidden="true">
             {unreadCount > 99 ? '99+' : unreadCount}

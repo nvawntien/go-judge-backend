@@ -495,3 +495,92 @@ it('does not replace the unread count with a delayed mark-read response below th
   expect(dialog()?.querySelector('[aria-label="Read"]')).not.toBeNull();
   expect(notificationButton().getAttribute('aria-label')).toBe('Notifications (1 unread)');
 });
+
+it('renders /notifications inside AppShell NotificationRuntimeProvider across enabled, disabled, and guest states', async () => {
+  const { default: NotificationsPage } = await import('../src/app/notifications/page');
+  const { TestEventSource } = await import('./helpers/event-source');
+
+  // 1. Authenticated + notifications enabled: consumes AppShell runtime and displays inbox items
+  vi.stubEnv('NEXT_PUBLIC_NOTIFICATIONS_ENABLED', 'true');
+  const store = new Map<string, string>([
+    [
+      'astracode.auth.credential-epoch.v1',
+      JSON.stringify({ nonce: crypto.randomUUID(), phase: 'settled' }),
+    ],
+  ]);
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, String(v)),
+    removeItem: (k: string) => store.delete(k),
+    clear: () => store.clear(),
+  });
+  vi.stubGlobal('navigator', {
+    locks: {
+      request: (
+        _name: string,
+        optionsOrRun: { signal?: AbortSignal } | (() => unknown),
+        callback?: () => unknown,
+      ) => {
+        if (typeof optionsOrRun !== 'function' && optionsOrRun.signal?.aborted)
+          return Promise.reject(optionsOrRun.signal.reason);
+        return Promise.resolve((typeof optionsOrRun === 'function' ? optionsOrRun : callback!)());
+      },
+    },
+  });
+  TestEventSource.instances = [];
+  vi.stubGlobal('EventSource', TestEventSource);
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/api/v1/notifications/stream-ticket')) {
+        return Response.json({
+          status: 'success',
+          code: 20000,
+          msg: '',
+          data: { ticket: 'ticket-1', expires_at: '2026-12-17T00:00:00Z' },
+        });
+      }
+      if (url.includes('/api/v1/notifications')) {
+        return Response.json({
+          status: 'success',
+          code: 20000,
+          msg: '',
+          data: page('1', 1, null),
+        });
+      }
+      return Response.json({ status: 'success', code: 20000, msg: '', data: {} });
+    }),
+  );
+
+  view = await renderReact(createElement(NotificationsPage));
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  });
+  expect(view.container.textContent).toContain('Notification Center');
+  expect(view.container.textContent).toContain('Contribution approved');
+  expect(view.container.textContent).not.toContain('Notifications are currently disabled');
+  await view.unmount();
+  view = undefined;
+
+  // 2. Authenticated + notifications disabled: displays explicit disabled empty state
+  vi.stubEnv('NEXT_PUBLIC_NOTIFICATIONS_ENABLED', 'false');
+  view = await renderReact(createElement(NotificationsPage));
+  expect(view.container.textContent).toContain('Notifications are currently disabled');
+  await view.unmount();
+  view = undefined;
+
+  // 3. Guest user: prompts sign-in without false disabled state
+  auth.useAuth.mockReturnValue({
+    user: null,
+    loading: false,
+    notificationCredentials: {
+      capture: () => null,
+      isCurrent: () => false,
+      subscribe: () => () => {},
+    },
+    logout: vi.fn(async () => {}),
+  });
+  view = await renderReact(createElement(NotificationsPage));
+  expect(view.container.textContent).toContain('Sign in to view your notifications');
+});

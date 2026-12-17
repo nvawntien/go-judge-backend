@@ -42,6 +42,33 @@ type scheduleContestRequest struct {
 	Revision string `json:"expected_revision"`
 }
 
+type listManagedContestsResponse struct {
+	Items    []handler.ContestResponse `json:"items"`
+	Total    int64                     `json:"total"`
+	Page     int                       `json:"page"`
+	PageSize int                       `json:"page_size"`
+}
+
+func (h *Handler) ListContests(c *gin.Context) {
+	page, err := handler.ParsePage(c)
+	if err != nil {
+		handler.WriteError(c, err)
+		return
+	}
+	views, total, err := h.queries.ListAdmin(c.Request.Context(), page.Page, page.Size)
+	if err != nil {
+		handler.WriteError(c, err)
+		return
+	}
+	items := make([]handler.ContestResponse, 0, len(views))
+	for _, view := range views {
+		items = append(items, handler.ContestView(view, true, h.protectedReady))
+	}
+	response.Success(c, response.CodeRetrieved, listManagedContestsResponse{
+		Items: items, Total: total, Page: page.Page, PageSize: page.Size,
+	})
+}
+
 func (h *Handler) GetContest(c *gin.Context) {
 	h.writeContest(c, c.Param("contest_id"), response.CodeRetrieved)
 }

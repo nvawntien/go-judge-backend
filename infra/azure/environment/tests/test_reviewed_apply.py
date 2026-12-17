@@ -3,7 +3,11 @@
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import json
+import os
 import runpy
+import tempfile
+from zipfile import ZipFile
 import signal
 import subprocess
 import unittest
@@ -22,6 +26,61 @@ Refused = runner["Refused"]
 NODES, ATTACHMENT, DISK, SCHEDULES = (
     runner[name] for name in ("NODES", "ATTACHMENT", "DISK", "SCHEDULES")
 )
+
+
+class ProductionBackend(unittest.TestCase):
+    client = "00000000-0000-4000-8000-000000000001"
+    provider = "00000000-0000-4000-8000-000000000002"
+
+    def test_state_lineage_and_serial(self):
+        state = dict(lineage=self.client, serial=3)
+        approval = dict(state_lineage=self.client, state_serial=3)
+        with tempfile.TemporaryDirectory() as work:
+            saved = Path(work) / "plan"
+            for change in ({}, {"lineage": self.provider}, {"serial": 4}, {"serial": True}):
+                for stale_file in (True, False):
+                    with ZipFile(saved, "w") as plan:
+                        plan.writestr("tfstate", json.dumps(state | change if stale_file else state))
+                    live = json.dumps(state if stale_file else state | change)
+                    with patch.object(subprocess, "check_output", return_value=live):
+                        if change:
+                            with self.assertRaises(Refused):
+                                runner["check_s1_lineage"](work, saved, approval)
+                        else:
+                            runner["check_s1_lineage"](work, saved, approval)
+
+    def test_separate_oidc_backend_and_provider(self):
+        config = dict(client_id=self.client, use_cli=False, use_oidc=True,
+                      use_azuread_auth=True, storage_account_name="astras4state",
+                      container_name="s1-tfstate", key="terraform.tfstate",
+                      subscription_id="s4", tenant_id="tenant", access_key=None)
+        target = dict(subscription_id="s1", tenant_id="tenant", slot="S1",
+                      state_container="s1-tfstate", state_key="terraform.tfstate")
+        approval = dict(state_client_id=self.client, provider_client_id=self.provider,
+                        backend_account="astras4state", s4_subscription_id="s4")
+        account = dict(id="s1", tenantId="tenant", state="Enabled",
+                       user=dict(type="servicePrincipal", name=self.provider))
+        with tempfile.TemporaryDirectory() as work, patch.dict(
+                os.environ, {"STATE_CLIENT": self.client}, clear=True):
+            root = Path(work)
+            (root / ".terraform").mkdir()
+
+            def check(change, identity):
+                backend = dict(type="azurerm", config=config | change)
+                (root / ".terraform/terraform.tfstate").write_text(json.dumps(dict(backend=backend)))
+                with patch.object(subprocess, "check_output", side_effect=["default", json.dumps(identity)]):
+                    runner["check_execution_scope"](root, approval, target)
+
+            check({}, account)
+            for delta in (dict(use_cli=True), dict(use_oidc=False), dict(client_id=self.provider),
+                          dict(access_key="invalid"), dict(oidc_token="invalid"), dict(use_msi=True),
+                          dict(subscription_id="s1"), dict(container_name="s2-tfstate")):
+                with self.assertRaises(Refused):
+                    check(delta, account)
+            with self.assertRaises(Refused):
+                check({}, account | dict(user=dict(type="servicePrincipal", name=self.client)))
+            with patch.dict(os.environ, {"ARM_CLIENT_ID": self.provider}), self.assertRaises(Refused):
+                check({}, account)
 
 
 class ReviewedApply(unittest.TestCase):

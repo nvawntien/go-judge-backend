@@ -8,18 +8,49 @@ export function AdminPageHeader({
   title,
   description,
   actions,
+  eyebrow,
+  icon,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
+  eyebrow?: string;
+  icon?: ReactNode;
 }) {
   return (
-    <div className="ac-admin-page-header">
-      <div className="ac-admin-page-header-copy">
-        <h1 className="ac-page-title">{title}</h1>
-        {description && <p className="ac-page-subtitle">{description}</p>}
+    <div className="ac-admin-page-header" style={{ paddingBottom: 14, marginBottom: 18, borderBottom: '1px solid var(--border)' }}>
+      <div className="ac-admin-page-header-copy" style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+        {icon && (
+          <span
+            aria-hidden="true"
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 10,
+              background: 'var(--accent-soft)',
+              color: 'var(--accent-fg)',
+              border: '1px solid var(--accent-soft2)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              marginTop: 2,
+            }}
+          >
+            {icon}
+          </span>
+        )}
+        <div style={{ minWidth: 0 }}>
+          {eyebrow && (
+            <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--accent-fg)', marginBottom: 3 }}>
+              {eyebrow}
+            </div>
+          )}
+          <h1 className="ac-page-title">{title}</h1>
+          {description && <p className="ac-page-subtitle">{description}</p>}
+        </div>
       </div>
-      {actions && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{actions}</div>}
+      {actions && <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>{actions}</div>}
     </div>
   );
 }
@@ -51,7 +82,7 @@ export function AdminShellLoading() {
       }}
     >
       <Spinner />
-      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5 }}>Checking admin session...</span>
+      <span style={{ fontSize: 13, fontWeight: 500 }}>Checking admin session…</span>
     </div>
   );
 }

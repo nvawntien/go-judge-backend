@@ -341,6 +341,10 @@ run "s1_continuous_pair" {
     error_message = "Production must be private before launch."
   }
   assert {
+    condition     = azurerm_role_definition.emergency.role_definition_id == "2083e8e7-5695-5a34-a210-de5949e6200e"
+    error_message = "The S1 role must match the delegated assignment constraint."
+  }
+  assert {
     condition     = !strcontains(local.cloud_config["app"], "astra-poller.service") && !strcontains(local.cloud_config["app"], "tester-lease")
     error_message = "S1 must not install the old poller or staging tester lease."
   }

@@ -8,7 +8,7 @@
       "id": "contracts",
       "title": "Specify the answer",
       "prerequisites": [],
-      "reading": "**Goal** — Turn a vague search into a testable promise.\n\nA value may occur many times. Choose what an answer means before writing a loop. Use zero-based indices and return the first match or −1.\n\n**Trace** — Searching [8,3,8] for 8 returns 0. An empty array returns −1 without inspecting an element.\n\n**Cost** — Linear scan takes O(n) time and O(1) space.\n\n**Watch for** — Returning 0 for absence also describes a valid match.\n\n**Check yourself** — What should a search for 3 return?\n\n**Answer** — Index 1, since the scan starts at 0.",
+      "reading": "**Goal** — Turn a vague search into a testable promise.\n\nA value may occur many times. Choose what an answer means before writing a loop. Use zero-based indices and return the first match or −1.\n\n**Before you start** — Read a list from left to right and compare two integers.\n\n**Trace** — Searching [8,3,8] for 8 returns 0. An empty array returns −1 without inspecting an element.\n\n**Pseudocode** — `for i in range(n): if a[i] == target: return i`\n\nFall through to return −1 only after checking the last element.\n\n**Cost** — Linear scan takes O(n) time and O(1) space.\n\n**Watch for** — Returning 0 for absence also describes a valid match.\n\n**Check yourself** — What should a search for 3 return?\n\n**Answer** — Index 1, since the scan starts at 0.",
       "practice": [],
       "resources": [
         {
@@ -31,7 +31,7 @@
       "prerequisites": [
         "contracts"
       ],
-      "reading": "**Goal** — Distinguish linear, quadratic and logarithmic growth.\n\nCount one primitive operation on inputs of size n. Halving discards a fixed fraction each step, while two independent full loops multiply their costs.\n\n**Trace** — At n=16 a scan takes 16 visits, a full pair grid takes 256, and four halvings reach 1.\n\n**Cost** — Repeated halving takes O(log n) time and O(1) counters.\n\n**Watch for** — Two consecutive scans add to 2n, not n².\n\n**Check yourself** — How many pairs survive if you require i < j?\n\n**Answer** — n(n−1)/2 unordered pairs.",
+      "reading": "**Goal** — Distinguish linear, quadratic and logarithmic growth.\n\nCount one primitive operation on inputs of size n. Halving discards a fixed fraction each step, while two independent full loops multiply their costs.\n\n**Before you start** — Specify the answer\n\n**Trace** — At n=16 a scan takes 16 visits, a full pair grid takes 256, and four halvings reach 1.\n\n**Pseudocode** — `while n > 1: n = n // 2`\n\nCount one step per update. Integer division rounds down.\n\n**Cost** — Repeated halving takes O(log n) time and O(1) counters.\n\n**Watch for** — Two consecutive scans add to 2n, not n².\n\n**Check yourself** — How many pairs survive if you require i < j?\n\n**Answer** — n(n−1)/2 unordered pairs.",
       "practice": [],
       "resources": [
         {
@@ -50,7 +50,7 @@
       "prerequisites": [
         "contracts"
       ],
-      "reading": "**Goal** — Explain why a running answer stays correct.\n\nState what is true before each iteration. Prove it for an empty prefix, preserve it on one step and read the result at termination.\n\n**Trace** — Start best at the first value of [−7,−2,−5]. After each comparison best is −7, −2, −2. It always describes the maximum so far.\n\n**Cost** — O(n) time, O(1) extra space.\n\n**Watch for** — Starting best at zero silently invents an element.\n\n**Check yourself** — How would you handle an empty input?\n\n**Answer** — Return an explicit empty result or require a nonempty input.",
+      "reading": "**Goal** — Explain why a running answer stays correct.\n\nState what is true before each iteration. Prove it for an empty prefix, preserve it on one step and read the result at termination.\n\n**Before you start** — Specify the answer\n\n**Trace** — Start best at the first value of [−7,−2,−5]. After each comparison best is −7, −2, −2. It always describes the maximum so far.\n\n**Pseudocode** — `best = a[0]; for i in range(1, n): best = max(best, a[i])`\n\nRequire a nonempty input and include every value in the prefix exactly once.\n\n**Cost** — O(n) time, O(1) extra space.\n\n**Watch for** — Starting best at zero silently invents an element.\n\n**Check yourself** — How would you handle an empty input?\n\n**Answer** — Return an explicit empty result or require a nonempty input.",
       "practice": [],
       "resources": [
         {
@@ -73,7 +73,7 @@
       "prerequisites": [
         "growth"
       ],
-      "reading": "**Goal** — Predict when a cheap append becomes expensive.\n\nContiguous slots allow direct addressing. Doubling a full buffer spreads the copying cost across many later appends.\n\n**Trace** — A capacity-4 buffer holding four values copies four on append five. Appends six through eight need no copy.\n\n**Cost** — Index O(1), append O(1) amortized and O(n) worst case, storage O(n).\n\n**Watch for** — Increasing capacity by one repeatedly causes quadratic copying.\n\n**Check yourself** — When will the next copy happen?\n\n**Answer** — Appending element 9 forces capacity 8 to grow.",
+      "reading": "**Goal** — Predict when a cheap append becomes expensive.\n\nContiguous slots allow direct addressing. Doubling a full buffer spreads the copying cost across many later appends.\n\n**Before you start** — Count work, not seconds\n\n**Trace** — A capacity-4 buffer holding four values copies four on append five. Appends six through eight need no copy.\n\n**Pseudocode** — `if size == capacity: reserve(max(1, 2 * capacity))`\n\nCopy only live entries before appending. An empty buffer needs a nonzero first allocation.\n\n**Cost** — Index O(1), append O(1) amortized and O(n) worst case, storage O(n).\n\n**Watch for** — Increasing capacity by one repeatedly causes quadratic copying.\n\n**Check yourself** — When will the next copy happen?\n\n**Answer** — Appending element 9 forces capacity 8 to grow.",
       "practice": [],
       "resources": [
         {
@@ -97,12 +97,16 @@
         "arrays",
         "invariant"
       ],
-      "reading": "**Goal** — Locate the first exact occurrence of a short pattern.\n\nAlign the pattern at each legal start. Compare symbols by index and abandon an alignment on the first mismatch. Assume one symbol per slot.\n\n**Trace** — For BANANA and ANA, start 0 fails on B. At 1 the next three symbols match. Return 1.\n\n**Cost** — Worst case O(nm) time, O(1) extra space for lengths n and m.\n\n**Watch for** — Stopping before n−m misses a match at the end.\n\n**Check yourself** — Where does NA first appear?\n\n**Answer** — Index 2.",
+      "reading": "**Goal** — Locate the first exact occurrence of a short pattern.\n\nAlign the pattern at each legal start. Compare symbols by index and abandon an alignment on the first mismatch. Assume one symbol per slot.\n\n**Before you start** — Index and resize an array • Prove a loop invariant\n\n**Trace** — For BANANA and ANA, start 0 fails on B. At 1 the next three symbols match. Return 1.\n\n**Pseudocode** — `while j < m and text[start+j] == pattern[j]: j += 1`\n\nInitialize j to zero per alignment and require start + m ≤ n. Reaching m means a match.\n\n**Cost** — Worst case O(nm) time, O(1) extra space for lengths n and m.\n\n**Watch for** — Stopping before n−m misses a match at the end.\n\n**Check yourself** — Where does NA first appear?\n\n**Answer** — Index 2.",
       "practice": [],
       "resources": [
         {
           "title": "Princeton · Substring Search",
           "url": "https://algs4.cs.princeton.edu/53substring/"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1753",
+          "title": "External practice · CSES - String Matching"
         }
       ]
     },
@@ -113,12 +117,16 @@
         "arrays",
         "invariant"
       ],
-      "reading": "**Goal** — Answer many range-sum questions after one scan.\n\nKeep P[0]=0 and P[i+1]=P[i]+a[i]. Subtract two prefixes to cancel the part before the range.\n\n**Trace** — For [4,−1,6,2], P=[0,4,3,9,11]. Sum [1,3) is 9−4=5.\n\n**Cost** — O(n) build and space, O(1) per query.\n\n**Watch for** — Using P[r+1] when r is already exclusive adds a stray element.\n\n**Check yourself** — What expression gives an empty range?\n\n**Answer** — P[l]−P[l]=0.",
+      "reading": "**Goal** — Answer many range-sum questions after one scan.\n\nKeep P[0]=0 and P[i+1]=P[i]+a[i]. Subtract two prefixes to cancel the part before the range.\n\n**Before you start** — Index and resize an array • Prove a loop invariant\n\n**Trace** — For [4,−1,6,2], P=[0,4,3,9,11]. Sum [1,3) is 9−4=5.\n\n**Pseudocode** — `P[i+1] = P[i] + a[i]`\n\nStart P at zero. Query [l,r) using P[r] − P[l], even when l equals r.\n\n**Cost** — O(n) build and space, O(1) per query.\n\n**Watch for** — Using P[r+1] when r is already exclusive adds a stray element.\n\n**Check yourself** — What expression gives an empty range?\n\n**Answer** — P[l]−P[l]=0.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Introduction to Prefix Sums",
           "url": "https://usaco.guide/silver/prefix-sums"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1646",
+          "title": "External practice · CSES - Static Range Sum Queries"
         }
       ]
     },
@@ -128,12 +136,16 @@
       "prerequisites": [
         "prefix"
       ],
-      "reading": "**Goal** — Delay writes by recording boundary changes.\n\nAdding v on [l,r) starts an effect at l and cancels it at r. Scan the boundary array once to recover the increments.\n\n**Trace** — Add 3 on [1,4) and −1 on [2,3) to four zeros. Boundaries [0,3,−1,1,−3] yield [0,3,2,3].\n\n**Cost** — O(n+q) time and O(n) space for q updates.\n\n**Watch for** — Allocate a sentinel for r=n.\n\n**Check yourself** — How do overlapping additions combine?\n\n**Answer** — Their increments add at each shared index.",
+      "reading": "**Goal** — Delay writes by recording boundary changes.\n\nAdding v on [l,r) starts an effect at l and cancels it at r. Scan the boundary array once to recover the increments.\n\n**Before you start** — Build an exclusive prefix sum\n\n**Trace** — Add 3 on [1,4) and −1 on [2,3) to four zeros. Boundaries [0,3,−1,1,−3] yield [0,3,2,3].\n\n**Pseudocode** — `delta[l] += v; delta[r] -= v`\n\nAllocate n+1 cells to permit the cancellation at r = n.\n\n**Cost** — O(n+q) time and O(n) space for q updates.\n\n**Watch for** — Allocate a sentinel for r=n.\n\n**Check yourself** — How do overlapping additions combine?\n\n**Answer** — Their increments add at each shared index.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Introduction to Prefix Sums",
           "url": "https://usaco.guide/silver/prefix-sums"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1651",
+          "title": "External practice · CSES - Range Update Queries (advanced extension with online queries)"
         }
       ]
     },
@@ -143,12 +155,16 @@
       "prerequisites": [
         "prefix"
       ],
-      "reading": "**Goal** — Generalize prefix sums to a grid.\n\nLet P[r,c] total the first r rows and c columns. Subtract the two unwanted strips, then restore their intersection once.\n\n**Trace** — For rows [1,2] and [3,4], isolate the bottom right cell by computing 10−3−4+1=4.\n\n**Cost** — O(hw) build time and space, O(1) per query.\n\n**Watch for** — The top-left block was subtracted twice.\n\n**Check yourself** — Why add a zero border?\n\n**Answer** — It lets the same formula handle the first row and column.",
+      "reading": "**Goal** — Generalize prefix sums to a grid.\n\nLet P[r,c] total the first r rows and c columns. Subtract the two unwanted strips, then restore their intersection once.\n\n**Before you start** — Build an exclusive prefix sum\n\n**Trace** — For rows [1,2] and [3,4], isolate the bottom right cell by computing 10−3−4+1=4.\n\n**Pseudocode** — `P[i+1][j+1] = a[i][j] + P[i][j+1] + P[i+1][j] - P[i][j]`\n\nInitialize a zero border. The top-left rectangle was included twice.\n\n**Cost** — O(hw) build time and space, O(1) per query.\n\n**Watch for** — The top-left block was subtracted twice.\n\n**Check yourself** — Why add a zero border?\n\n**Answer** — It lets the same formula handle the first row and column.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Introduction to Prefix Sums",
           "url": "https://usaco.guide/silver/prefix-sums"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1652",
+          "title": "External practice · CSES - Forest Queries"
         }
       ]
     },
@@ -158,7 +174,7 @@
       "prerequisites": [
         "arrays"
       ],
-      "reading": "**Goal** — Detect a duplicate as soon as it arrives.\n\nHash a key to a bucket and compare actual keys there. Check membership before inserting the current value.\n\n**Trace** — Scanning [5,2,5,9] builds {5}, then {5,2}. The third key already exists, so stop.\n\n**Cost** — Expected O(n) time and O(n) space. Severe collisions can make the scan quadratic.\n\n**Watch for** — Equal hashes alone do not prove equal keys.\n\n**Check yourself** — What must be retained to report the earlier index?\n\n**Answer** — Map each key to its first index.",
+      "reading": "**Goal** — Detect a duplicate as soon as it arrives.\n\nHash a key to a bucket and compare actual keys there. Check membership before inserting the current value.\n\n**Before you start** — Index and resize an array\n\n**Trace** — Scanning [5,2,5,9] builds {5}, then {5,2}. The third key already exists, so stop.\n\n**Pseudocode** — `if x in seen: return true`\n\nInsert x after this test. If no iteration returns, all keys are distinct.\n\n**Cost** — Expected O(n) time and O(n) space. Severe collisions can make the scan quadratic.\n\n**Watch for** — Equal hashes alone do not prove equal keys.\n\n**Check yourself** — What must be retained to report the earlier index?\n\n**Answer** — Map each key to its first index.",
       "practice": [],
       "resources": [
         {
@@ -172,6 +188,10 @@
         {
           "title": "USACO Guide · Introduction to Sets & Maps",
           "url": "https://usaco.guide/bronze/intro-sets"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1621",
+          "title": "External practice · CSES - Distinct Numbers"
         }
       ]
     },
@@ -182,7 +202,7 @@
         "sets",
         "strings"
       ],
-      "reading": "**Goal** — Compare text by counts rather than order.\n\nA map stores a balance per symbol. Increment for the first string and decrement for the second. Equal multisets leave every balance zero.\n\n**Trace** — EAR and ARE cancel. EAR and ART leave E at +1 and T at −1.\n\n**Cost** — Expected O(n+m) time and O(k) space for k distinct symbols.\n\n**Watch for** — A set loses multiplicity, so AAB and ABB look identical.\n\n**Check yourself** — Can unequal lengths ever balance?\n\n**Answer** — No. The sum of balances equals the length difference.",
+      "reading": "**Goal** — Compare text by counts rather than order.\n\nA map stores a balance per symbol. Increment for the first string and decrement for the second. Equal multisets leave every balance zero.\n\n**Before you start** — Track distinct keys • Scan text without slicing\n\n**Trace** — EAR and ARE cancel. EAR and ART leave E at +1 and T at −1.\n\n**Pseudocode** — `freq[ch] = freq.get(ch, 0) + 1`\n\nFor the second text subtract instead. Check every final count, including negatives.\n\n**Cost** — Expected O(n+m) time and O(k) space for k distinct symbols.\n\n**Watch for** — A set loses multiplicity, so AAB and ABB look identical.\n\n**Check yourself** — Can unequal lengths ever balance?\n\n**Answer** — No. The sum of balances equals the length difference.",
       "practice": [],
       "resources": [
         {
@@ -206,7 +226,7 @@
         "maps",
         "prefix"
       ],
-      "reading": "**Goal** — Combine a running sum with a frequency map.\n\nAt prefix s, each earlier prefix s−target starts one answer. Seed count[0]=1. Query before recording s.\n\n**Trace** — For [1,−1,1] and target 1, prefixes 1,0,1 add 1,0,2 matches. The answer is 3.\n\n**Cost** — Expected O(n) time, O(n) space.\n\n**Watch for** — Recording first counts an empty subarray when target is zero.\n\n**Check yourself** — Why can several old prefixes give different answers?\n\n**Answer** — Each earlier position defines a different left boundary.",
+      "reading": "**Goal** — Combine a running sum with a frequency map.\n\nAt prefix s, each earlier prefix s−target starts one answer. Seed count[0]=1. Query before recording s.\n\n**Before you start** — Map symbols to frequencies • Build an exclusive prefix sum\n\n**Trace** — For [1,−1,1] and target 1, prefixes 1,0,1 add 1,0,2 matches. The answer is 3.\n\n**Pseudocode** — `s += x; total += counts.get(s-target, 0); counts[s] += 1`\n\nUse zero-default counts, with one occurrence of prefix zero before the first element.\n\n**Cost** — Expected O(n) time, O(n) space.\n\n**Watch for** — Recording first counts an empty subarray when target is zero.\n\n**Check yourself** — Why can several old prefixes give different answers?\n\n**Answer** — Each earlier position defines a different left boundary.",
       "practice": [],
       "resources": [
         {
@@ -216,6 +236,10 @@
         {
           "title": "Princeton · Hash Tables",
           "url": "https://algs4.cs.princeton.edu/34hash/"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1661",
+          "title": "External practice · CSES - Subarray Sums II"
         }
       ]
     },
@@ -226,12 +250,16 @@
         "arrays",
         "invariant"
       ],
-      "reading": "**Goal** — Find a pair in sorted data without trying all pairs.\n\nIf the sum is too small even with the largest remaining partner, the left value is unusable. A sum too large rules out the right value.\n\n**Trace** — For [1,3,6,8] and 11, 1+8 falls short. Advance left and 3+8 succeeds.\n\n**Cost** — O(n) time and O(1) space on sorted input.\n\n**Watch for** — Never reuse one position for both values.\n\n**Check yourself** — What justifies decreasing right when the sum is too large?\n\n**Answer** — Even the smallest remaining partner already makes that right value too large.",
+      "reading": "**Goal** — Find a pair in sorted data without trying all pairs.\n\nIf the sum is too small even with the largest remaining partner, the left value is unusable. A sum too large rules out the right value.\n\n**Before you start** — Index and resize an array • Prove a loop invariant\n\n**Trace** — For [1,3,6,8] and 11, 1+8 falls short. Advance left and 3+8 succeeds.\n\n**Pseudocode** — `if a[l] + a[r] < target: l += 1`\n\nOn a sorted array with l < r, decrease r for an overshoot and stop on equality.\n\n**Cost** — O(n) time and O(1) space on sorted input.\n\n**Watch for** — Never reuse one position for both values.\n\n**Check yourself** — What justifies decreasing right when the sum is too large?\n\n**Answer** — Even the smallest remaining partner already makes that right value too large.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Two Pointers",
           "url": "https://usaco.guide/silver/two-pointers"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1640",
+          "title": "External practice · CSES - Sum of Two Values"
         }
       ]
     },
@@ -241,12 +269,16 @@
       "prerequisites": [
         "prefix"
       ],
-      "reading": "**Goal** — Update a window total using only its boundaries.\n\nRemove the outgoing value and add the incoming one. The interior belongs to both windows and cancels.\n\n**Trace** — Width 3 on [4,1,2,8] starts at 7. The next sum is 7−4+8=11.\n\n**Cost** — O(n) time and O(1) extra space with indexed input.\n\n**Watch for** — Check 1 ≤ width ≤ n before seeding.\n\n**Check yourself** — What changes for a stream with no random access?\n\n**Answer** — Keep a ring of the last width values so the outgoing item is available.",
+      "reading": "**Goal** — Update a window total using only its boundaries.\n\nRemove the outgoing value and add the incoming one. The interior belongs to both windows and cancels.\n\n**Before you start** — Build an exclusive prefix sum\n\n**Trace** — Width 3 on [4,1,2,8] starts at 7. The next sum is 7−4+8=11.\n\n**Pseudocode** — `total += a[r] - a[r-k]`\n\nSeed with the first k values. This update applies for k ≤ r < n.\n\n**Cost** — O(n) time and O(1) extra space with indexed input.\n\n**Watch for** — Check 1 ≤ width ≤ n before seeding.\n\n**Check yourself** — What changes for a stream with no random access?\n\n**Answer** — Keep a ring of the last width values so the outgoing item is available.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Two Pointers",
           "url": "https://usaco.guide/silver/two-pointers"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/3220",
+          "title": "External practice · CSES - Sliding Window Sum"
         }
       ]
     },
@@ -257,12 +289,16 @@
         "maps",
         "window"
       ],
-      "reading": "**Goal** — Find a longest substring with no repeated symbol.\n\nExtend right, then advance left until the new symbol is unique. Each position enters and leaves at most once.\n\n**Trace** — ABBA grows to AB. The second B evicts A and B. The last A gives BA, so the best length stays 2.\n\n**Cost** — Expected O(n) time, O(k) space.\n\n**Watch for** — A single eviction may leave the duplicate inside.\n\n**Check yourself** — What is the longest length in ABCADE?\n\n**Answer** — 5, attained by BCADE.",
+      "reading": "**Goal** — Find a longest substring with no repeated symbol.\n\nExtend right, then advance left until the new symbol is unique. Each position enters and leaves at most once.\n\n**Before you start** — Map symbols to frequencies • Slide a fixed-width window\n\n**Trace** — ABBA grows to AB. The second B evicts A and B. The last A gives BA, so the best length stays 2.\n\n**Pseudocode** — `left = max(left, last.get(ch, -1) + 1); last[ch] = right`\n\nKeeping the larger bound prevents an old duplicate from moving left backwards.\n\n**Cost** — Expected O(n) time, O(k) space.\n\n**Watch for** — A single eviction may leave the duplicate inside.\n\n**Check yourself** — What is the longest length in ABCADE?\n\n**Answer** — 5, attained by BCADE.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Two Pointers",
           "url": "https://usaco.guide/silver/two-pointers"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1141",
+          "title": "External practice · CSES - Playlist"
         }
       ]
     },
@@ -272,12 +308,16 @@
       "prerequisites": [
         "invariant"
       ],
-      "reading": "**Goal** — Reverse links without losing the unvisited suffix.\n\nMaintain a reversed prefix and save the successor before replacing a link. Repeat save next, point current to previous, advance both cursors.\n\n**Trace** — A→B→C becomes A→null with B saved, then B→A, then C→B→A.\n\n**Cost** — O(n) time and O(1) extra space.\n\n**Watch for** — Reading next after the rewrite sends you backwards.\n\n**Check yourself** — Which node is the new tail?\n\n**Answer** — A, the original head.",
+      "reading": "**Goal** — Reverse links without losing the unvisited suffix.\n\nMaintain a reversed prefix and save the successor before replacing a link. Repeat save next, point current to previous, advance both cursors.\n\n**Before you start** — Prove a loop invariant\n\n**Trace** — A→B→C becomes A→null with B saved, then B→A, then C→B→A.\n\n**Pseudocode** — `nxt = cur.next; cur.next = prev; prev = cur; cur = nxt`\n\nBegin with prev null. Stop at a null current node and return prev.\n\n**Cost** — O(n) time and O(1) extra space.\n\n**Watch for** — Reading next after the rewrite sends you backwards.\n\n**Check yourself** — Which node is the new tail?\n\n**Answer** — A, the original head.",
       "practice": [],
       "resources": [
         {
           "title": "Princeton · Bags, Queues, and Stacks",
           "url": "https://algs4.cs.princeton.edu/13stacks/"
+        },
+        {
+          "url": "https://algs4.cs.princeton.edu/13stacks/LinkedStack.java.html",
+          "title": "Princeton University · LinkedStack.java"
         }
       ]
     },
@@ -288,12 +328,16 @@
         "lists",
         "strings"
       ],
-      "reading": "**Goal** — Use last-in first-out order for unfinished work.\n\nPush openers. Each closer must match the latest unmatched opener. An empty stack at the end confirms that no opener remains.\n\n**Trace** — In ([)] the first closer expects ( but finds [. Reject even though totals balance.\n\n**Cost** — O(n) time and O(n) worst-case space.\n\n**Watch for** — Guard against popping from an empty stack.\n\n**Check yourself** — What is the peak depth of (()())?\n\n**Answer** — 2, reached when the second opener is pushed.",
+      "reading": "**Goal** — Use last-in first-out order for unfinished work.\n\nPush openers. Each closer must match the latest unmatched opener. An empty stack at the end confirms that no opener remains.\n\n**Before you start** — Rewire a singly linked list • Scan text without slicing\n\n**Trace** — In ([)] the first closer expects ( but finds [. Reject even though totals balance.\n\n**Pseudocode** — `if not stack or stack.pop() != opener[close]: return false`\n\nUse this branch for closing brackets only. Short circuit before a pop from an empty stack.\n\n**Cost** — O(n) time and O(n) worst-case space.\n\n**Watch for** — Guard against popping from an empty stack.\n\n**Check yourself** — What is the peak depth of (()())?\n\n**Answer** — 2, reached when the second opener is pushed.",
       "practice": [],
       "resources": [
         {
           "title": "Princeton · Bags, Queues, and Stacks",
           "url": "https://algs4.cs.princeton.edu/13stacks/"
+        },
+        {
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks",
+          "title": "Python tutorial · Using Lists as Stacks"
         }
       ]
     },
@@ -304,7 +348,7 @@
         "lists",
         "arrays"
       ],
-      "reading": "**Goal** — Implement ordered removal with constant-time operations.\n\nA circular buffer keeps a head and size. For capacity c, enqueue at (head+size) mod c. Dequeue advances head modulo c.\n\n**Trace** — Capacity 3 holds A,B,C. Remove A then insert D at slot 0. Logical order is B,C,D.\n\n**Cost** — O(1) per fixed-capacity operation, O(c) storage.\n\n**Watch for** — Equal head and tail can mean empty or full. Track size and check capacity.\n\n**Check yourself** — Which physical slot now contains the front?\n\n**Answer** — Slot 1, containing B.",
+      "reading": "**Goal** — Implement ordered removal with constant-time operations.\n\nA circular buffer keeps a head and size. For capacity c, enqueue at (head+size) mod c. Dequeue advances head modulo c.\n\n**Before you start** — Rewire a singly linked list • Index and resize an array\n\n**Trace** — Capacity 3 holds A,B,C. Remove A then insert D at slot 0. Logical order is B,C,D.\n\n**Pseudocode** — `buffer[(head + size) % capacity] = value; size += 1`\n\nThis enqueue requires a free slot. Move head only on a successful dequeue.\n\n**Cost** — O(1) per fixed-capacity operation, O(c) storage.\n\n**Watch for** — Equal head and tail can mean empty or full. Track size and check capacity.\n\n**Check yourself** — Which physical slot now contains the front?\n\n**Answer** — Slot 1, containing B.",
       "practice": [
         {
           "kind": "problem",
@@ -315,6 +359,10 @@
         {
           "title": "Princeton · Bags, Queues, and Stacks",
           "url": "https://algs4.cs.princeton.edu/13stacks/"
+        },
+        {
+          "url": "https://algs4.cs.princeton.edu/13stacks/ResizingArrayQueue.java.html",
+          "title": "Princeton University · ResizingArrayQueue.java"
         }
       ]
     },
@@ -326,12 +374,16 @@
         "window",
         "stack"
       ],
-      "reading": "**Goal** — Compute all sliding maxima in one pass.\n\nStore indices in decreasing value order. Expire old fronts and remove smaller tails because a newer larger value outlives them.\n\n**Trace** — With width 3 and [2,5,1,4], 5 removes 2. Then 4 removes 1. Both windows report 5.\n\n**Cost** — O(n) total time and O(width) space.\n\n**Watch for** — Storing only values makes expiry ambiguous for duplicates.\n\n**Check yourself** — When does the index of 5 expire?\n\n**Answer** — When the left boundary passes index 1, at the fifth input.",
+      "reading": "**Goal** — Compute all sliding maxima in one pass.\n\nStore indices in decreasing value order. Expire old fronts and remove smaller tails because a newer larger value outlives them.\n\n**Before you start** — Build a FIFO queue • Slide a fixed-width window • Match nested brackets\n\n**Trace** — With width 3 and [2,5,1,4], 5 removes 2. Then 4 removes 1. Both windows report 5.\n\n**Pseudocode** — `while q and a[q.back()] <= a[i]: q.pop_back()`\n\nExpire old indices first. Append i last. Equal newer values last longer.\n\n**Cost** — O(n) total time and O(width) space.\n\n**Watch for** — Storing only values makes expiry ambiguous for duplicates.\n\n**Check yourself** — When does the index of 5 expire?\n\n**Answer** — When the left boundary passes index 1, at the fifth input.",
       "practice": [],
       "resources": [
         {
           "title": "CP-Algorithms · Minimum Stack / Minimum Queue",
           "url": "https://cp-algorithms.com/data_structures/stack_queue_modification.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/3221",
+          "title": "External practice · CSES - Sliding Window Minimum"
         }
       ]
     },
@@ -342,7 +394,7 @@
         "arrays",
         "invariant"
       ],
-      "reading": "**Goal** — Sort a nearly ordered array while preserving equal-key order.\n\nShift larger entries right to open one slot for the next value. The prefix remains sorted after every insertion.\n\n**Trace** — [4,2,3] becomes [2,4,3] then [2,3,4]. Two shifts repair two inversions.\n\n**Cost** — O(n²) worst case, O(n) already sorted, O(1) space.\n\n**Watch for** — Shifting equal values breaks stability.\n\n**Check yourself** — How many shifts does reversed input of length 4 need?\n\n**Answer** — 6 shifts, one for each inversion.",
+      "reading": "**Goal** — Sort a nearly ordered array while preserving equal-key order.\n\nShift larger entries right to open one slot for the next value. The prefix remains sorted after every insertion.\n\n**Before you start** — Index and resize an array • Prove a loop invariant\n\n**Trace** — [4,2,3] becomes [2,4,3] then [2,3,4]. Two shifts repair two inversions.\n\n**Pseudocode** — `while j > 0 and a[j-1] > x: a[j] = a[j-1]; j -= 1`\n\nSave x first and place it into a[j] after shifting. A strict comparison preserves equal-key order.\n\n**Cost** — O(n²) worst case, O(n) already sorted, O(1) space.\n\n**Watch for** — Shifting equal values breaks stability.\n\n**Check yourself** — How many shifts are needed for four distinct keys in strictly decreasing order?\n\n**Answer** — 6 shifts, one for each inversion.",
       "practice": [],
       "resources": [
         {
@@ -365,12 +417,16 @@
       "prerequisites": [
         "sort"
       ],
-      "reading": "**Goal** — Implement lower bound on a half-open interval.\n\nPositions before lo are false and positions from hi are true. While lo < hi, test mid. True sets hi=mid, false sets lo=mid+1.\n\n**Trace** — In [2,4,4,9], predicate value ≥4 tests indices 2,1,0 and returns 1.\n\n**Cost** — O(log n) time, O(1) space.\n\n**Watch for** — Returning on equality can select the wrong duplicate.\n\n**Check yourself** — What does a query for 10 return?\n\n**Answer** — Index 4, the exclusive end.",
+      "reading": "**Goal** — Implement lower bound on a half-open interval.\n\nPositions before lo are false and positions from hi are true. While lo < hi, test mid. True sets hi=mid, false sets lo=mid+1.\n\n**Before you start** — Insert into a sorted prefix\n\n**Trace** — In [2,4,4,9], predicate value ≥4 tests indices 2,1,0 and returns 1.\n\n**Pseudocode** — `mid = lo + (hi-lo)//2; if ok(mid): hi = mid; else: lo = mid+1`\n\nWith lo < hi, either update shrinks the candidate interval.\n\n**Cost** — O(log n) time, O(1) space.\n\n**Watch for** — Returning on equality can select the wrong duplicate.\n\n**Check yourself** — What does a query for 10 return?\n\n**Answer** — Index 4, the exclusive end.",
       "practice": [],
       "resources": [
         {
           "title": "CP-Algorithms · Binary Search",
           "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1620",
+          "title": "External practice · CSES - Factory Machines"
         }
       ]
     },
@@ -381,12 +437,16 @@
         "binary",
         "prefix"
       ],
-      "reading": "**Goal** — Minimize a numeric limit using a decision procedure.\n\nFor positive ordered loads, greedily pack each day until the next item would overflow. Larger capacities never need more days.\n\n**Trace** — Loads [2,3,4] in two days need capacity 5. At 4 each travels alone. At 5 the first two fit together.\n\n**Cost** — O(n log(S+1)) time for total S and O(1) space.\n\n**Watch for** — The lower bound must fit the heaviest single load.\n\n**Check yourself** — Why is reordering the items a different problem?\n\n**Answer** — The decision procedure assumes each day takes a contiguous block in order.",
+      "reading": "**Goal** — Minimize a numeric limit using a decision procedure.\n\nFor positive ordered loads, greedily pack each day until the next item would overflow. Larger capacities never need more days.\n\n**Before you start** — Find the first true position • Build an exclusive prefix sum\n\n**Trace** — Loads [2,3,4] in two days need capacity 5. At 4 each travels alone. At 5 the first two fit together.\n\n**Pseudocode** — `if load + x > cap: days += 1; load = 0`\n\nBegin on day one, reject an oversized item, then add x exactly once.\n\n**Cost** — O(n log(S+1)) time for total S and O(1) space.\n\n**Watch for** — The lower bound must fit the heaviest single load.\n\n**Check yourself** — Why is reordering the items a different problem?\n\n**Answer** — The decision procedure assumes each day takes a contiguous block in order.",
       "practice": [],
       "resources": [
         {
           "title": "CP-Algorithms · Binary Search",
           "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1085",
+          "title": "External practice · CSES - Array Division"
         }
       ]
     },
@@ -397,12 +457,16 @@
         "growth",
         "invariant"
       ],
-      "reading": "**Goal** — Choose a stopping rule and a strictly smaller subproblem.\n\nEach call retains its local work until the smaller call returns. Count the deepest stack separately from the total number of calls.\n\n**Trace** — To sum [3,5,2] by index, the empty suffix returns 0. Pending additions produce 2,7,10.\n\n**Cost** — O(n) time and O(n) stack space without slicing.\n\n**Watch for** — A base case is useless if a branch never reaches it.\n\n**Check yourself** — How many frames are live at the empty suffix?\n\n**Answer** — Four frames including the base case.",
+      "reading": "**Goal** — Choose a stopping rule and a strictly smaller subproblem.\n\nEach call retains its local work until the smaller call returns. Count the deepest stack separately from the total number of calls.\n\n**Before you start** — Count work, not seconds • Prove a loop invariant\n\n**Trace** — To sum [3,5,2] by index, the empty suffix returns 0. Pending additions produce 2,7,10.\n\n**Pseudocode** — `return 0 if i == n else a[i] + suffix(i+1)`\n\nStart suffix at zero. The base case avoids indexing past the array.\n\n**Cost** — O(n) time and O(n) stack space without slicing.\n\n**Watch for** — A base case is useless if a branch never reaches it.\n\n**Check yourself** — How many frames are live at the empty suffix?\n\n**Answer** — Four frames including the base case.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Complete Search with Recursion",
           "url": "https://usaco.guide/bronze/complete-rec"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/2165",
+          "title": "External practice · CSES - Tower of Hanoi"
         }
       ]
     },
@@ -414,12 +478,16 @@
         "sort",
         "ends"
       ],
-      "reading": "**Goal** — Sort by recursively combining ordered halves.\n\nThe smaller front is the smallest remaining value. Copy it, advance that run, then drain the survivor. Each level processes n elements.\n\n**Trace** — Merge [1,6] and [2,3] by choosing 1,2,3 and copying 6.\n\n**Cost** — O(n log n) time and O(n) auxiliary storage.\n\n**Watch for** — Choose the left run on equal keys for stability.\n\n**Check yourself** — Why are there only logarithmically many levels?\n\n**Answer** — Each split roughly halves the longest remaining run.",
+      "reading": "**Goal** — Sort by recursively combining ordered halves.\n\nThe smaller front is the smallest remaining value. Copy it, advance that run, then drain the survivor. Each level processes n elements.\n\n**Before you start** — Trace recursive calls • Insert into a sorted prefix • Move two pointers inward\n\n**Trace** — Merge [1,6] and [2,3] by choosing 1,2,3 and copying 6.\n\n**Pseudocode** — `if left[i] <= right[j]: emit(left[i]); i += 1`\n\nWhile both runs remain, take the right value otherwise. Taking the left on ties preserves order.\n\n**Cost** — O(n log n) time and O(n) auxiliary storage.\n\n**Watch for** — Choose the left run on equal keys for stability.\n\n**Check yourself** — Why are there only logarithmically many levels?\n\n**Answer** — Each split roughly halves the longest remaining run.",
       "practice": [],
       "resources": [
         {
           "title": "Princeton · Mergesort",
           "url": "https://algs4.cs.princeton.edu/22mergesort/"
+        },
+        {
+          "url": "https://algs4.cs.princeton.edu/22mergesort/Merge.java.html",
+          "title": "Princeton University · Merge.java"
         }
       ]
     },
@@ -430,12 +498,16 @@
         "calls",
         "sort"
       ],
-      "reading": "**Goal** — Understand how partition quality affects recursion.\n\nDivide keys into less, equal and greater groups. Recurse only on the outer groups. A random pivot avoids dependence on input order in expectation.\n\n**Trace** — Pivot 3 splits [3,1,3,5,2] into [1,2], [3,3], [5]. Equal keys are finished.\n\n**Cost** — In-place randomized quicksort takes expected O(n log n) time and O(log n) expected stack, worst O(n²) time and O(n) stack.\n\n**Watch for** — Do not recurse over an unchanged interval.\n\n**Check yourself** — What happens when every key is equal?\n\n**Answer** — Only the equal group is nonempty. No outer group needs sorting.",
+      "reading": "**Goal** — Understand how partition quality affects recursion.\n\nDivide keys into less, equal and greater groups. Recurse only on the outer groups. A random pivot avoids dependence on input order in expectation.\n\n**Before you start** — Trace recursive calls • Insert into a sorted prefix\n\n**Trace** — Pivot 3 splits [3,1,3,5,2] into [1,2], [3,3], [5]. Equal keys are finished.\n\n**Pseudocode** — `if a[i] > pivot: swap(a[i], a[hi-1]); hi -= 1`\n\nIn a three-way partition [i,hi) is unclassified. Inspect the swapped-in key before advancing.\n\n**Cost** — In-place randomized quicksort takes expected O(n log n) time and O(log n) expected stack, worst O(n²) time and O(n) stack.\n\n**Watch for** — Do not recurse over an unchanged interval.\n\n**Check yourself** — What happens when every key is equal?\n\n**Answer** — Only the equal group is nonempty. No outer group needs sorting.",
       "practice": [],
       "resources": [
         {
           "title": "Princeton · Quicksort",
           "url": "https://algs4.cs.princeton.edu/23quicksort/"
+        },
+        {
+          "url": "https://algs4.cs.princeton.edu/23quicksort/Quick3way.java.html",
+          "title": "Princeton University · Quick3way.java"
         }
       ]
     },
@@ -445,12 +517,16 @@
       "prerequisites": [
         "calls"
       ],
-      "reading": "**Goal** — Generate each subset exactly once.\n\nAt each index choose skip or take. A complete path encodes exactly one subset of positions. Undo a take before exploring a sibling.\n\n**Trace** — For [A,B] the decisions 00,01,10,11 yield empty, B, A, AB.\n\n**Cost** — O(2ⁿ) visits and O(n) stack. Copying every result costs O(n·2ⁿ).\n\n**Watch for** — Repeated values may produce equal-looking subsets.\n\n**Check yourself** — How many paths contain A?\n\n**Answer** — Two of four, A alone and AB.",
+      "reading": "**Goal** — Generate each subset exactly once.\n\nAt each index choose skip or take. A complete path encodes exactly one subset of positions. Undo a take before exploring a sibling.\n\n**Before you start** — Trace recursive calls\n\n**Trace** — For [A,B] the decisions 00,01,10,11 yield empty, B, A, AB.\n\n**Pseudocode** — `visit(i+1); chosen.push(a[i]); visit(i+1); chosen.pop()`\n\nAt i = n record a result and return before accessing a[i].\n\n**Cost** — O(2ⁿ) visits and O(n) stack. Copying every result costs O(n·2ⁿ).\n\n**Watch for** — Repeated values may produce equal-looking subsets.\n\n**Check yourself** — How many paths contain A?\n\n**Answer** — Two of four, A alone and AB.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Complete Search with Recursion",
           "url": "https://usaco.guide/bronze/complete-rec"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1623",
+          "title": "External practice · CSES - Apple Division"
         }
       ]
     },
@@ -461,12 +537,16 @@
         "choices",
         "sets"
       ],
-      "reading": "**Goal** — Solve a constrained placement puzzle without losing valid answers.\n\nPlace one queen per row. Remember occupied columns and both diagonal keys r−c and r+c. Undo all three keys when returning.\n\n**Trace** — A queen at (0,1) blocks columns 0,1,2 in row 1 of a four-column board. Only 3 remains.\n\n**Cost** — At most O(n·n!) candidate checks with O(n) auxiliary space using indexed flags.\n\n**Watch for** — Negative diagonal indices need an offset.\n\n**Check yourself** — Why can you reject a diagonal conflict immediately?\n\n**Answer** — Adding queens cannot remove an existing conflict.",
+      "reading": "**Goal** — Solve a constrained placement puzzle without losing valid answers.\n\nPlace one queen per row. Remember occupied columns and both diagonal keys r−c and r+c. Undo all three keys when returning.\n\n**Before you start** — Enumerate subsets by decisions • Track distinct keys\n\n**Trace** — A queen at (0,1) blocks columns 0,1,2 in row 1 of a four-column board. Only 3 remains.\n\n**Pseudocode** — `if c in cols or r-c in down or r+c in up: continue`\n\nMark all three sets before recursion and undo every mark on return.\n\n**Cost** — At most O(n·n!) candidate checks with O(n) auxiliary space using indexed flags.\n\n**Watch for** — Negative diagonal indices need an offset.\n\n**Check yourself** — Why can you reject a diagonal conflict immediately?\n\n**Answer** — Adding queens cannot remove an existing conflict.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Complete Search with Recursion",
           "url": "https://usaco.guide/bronze/complete-rec"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1624",
+          "title": "External practice · CSES - Chessboard and Queens"
         }
       ]
     },
@@ -477,7 +557,7 @@
         "calls",
         "stack"
       ],
-      "reading": "**Goal** — Choose when to visit a parent relative to its children.\n\nPreorder visits the root first, inorder between children and postorder last. Returning a subtree size requires both child results first.\n\n**Trace** — Root B with children A and C gives BAC, ABC and ACB respectively. Its size is 1+1+1=3.\n\n**Cost** — O(n) time and O(h) stack for height h.\n\n**Watch for** — An empty subtree contributes zero nodes.\n\n**Check yourself** — Which order lets you delete children before their parent?\n\n**Answer** — Postorder visits both children first.",
+      "reading": "**Goal** — Choose when to visit a parent relative to its children.\n\nPreorder visits the root first, inorder between children and postorder last. Returning a subtree size requires both child results first.\n\n**Before you start** — Trace recursive calls • Match nested brackets\n\n**Trace** — Root B with children A and C gives BAC, ABC and ACB respectively. Its size is 1+1+1=3.\n\n**Pseudocode** — `return 0 if node == null else 1 + size(node.left) + size(node.right)`\n\nCompute both child sizes before their parent. Count every node once.\n\n**Cost** — O(n) time and O(h) stack for height h.\n\n**Watch for** — An empty subtree contributes zero nodes.\n\n**Check yourself** — Which order lets you delete children before their parent?\n\n**Answer** — Postorder visits both children first.",
       "practice": [],
       "resources": [
         {
@@ -501,7 +581,7 @@
         "tree",
         "binary"
       ],
-      "reading": "**Goal** — Eliminate one subtree at each comparison.\n\nFor distinct keys, all keys on the left are smaller and all on the right larger. Carry global bounds when validating descendants.\n\n**Trace** — Find 6 under root 8 by going left to 4 then right to 6. A 9 there would violate the upper bound 8.\n\n**Cost** — O(h) search time, O(1) iterative space. A chain has h=n.\n\n**Watch for** — Checking only immediate children misses distant violations.\n\n**Check yourself** — Which insertion order makes a chain?\n\n**Answer** — Increasing or decreasing distinct keys.",
+      "reading": "**Goal** — Eliminate one subtree at each comparison.\n\nFor distinct keys, all keys on the left are smaller and all on the right larger. Carry global bounds when validating descendants.\n\n**Before you start** — Traverse a binary tree • Find the first true position\n\n**Trace** — Find 6 under root 8 by going left to 4 then right to 6. A 9 there would violate the upper bound 8.\n\n**Pseudocode** — `if key < node.key: node = node.left`\n\nReturn on equality and otherwise go right for a larger key. Stop at null for a miss.\n\n**Cost** — O(h) search time, O(1) iterative space. A chain has h=n.\n\n**Watch for** — Checking only immediate children misses distant violations.\n\n**Check yourself** — Which insertion order makes a chain?\n\n**Answer** — Increasing or decreasing distinct keys.",
       "practice": [],
       "resources": [
         {
@@ -524,7 +604,7 @@
       "prerequisites": [
         "bst"
       ],
-      "reading": "**Goal** — Explain why a rotation keeps sorted order.\n\nPromote a child and transfer its middle subtree to the old root. Inorder keys remain unchanged while path lengths change.\n\n**Trace** — Insert 3,2,1 into an empty BST. A right rotation at 3 gives root 2 with children 1 and 3.\n\n**Cost** — One rotation costs O(1). AVL search and update take O(log n) time and O(log n) recursive stack.\n\n**Watch for** — Recompute the demoted node’s height first.\n\n**Check yourself** — Where would the old left child’s right subtree go?\n\n**Answer** — It becomes the left subtree of the demoted root.",
+      "reading": "**Goal** — Explain why a rotation keeps sorted order.\n\nPromote a child and transfer its middle subtree to the old root. Inorder keys remain unchanged while path lengths change.\n\n**Before you start** — Search a binary search tree\n\n**Trace** — Insert 3,2,1 into an empty BST. A right rotation at 3 gives root 2 with children 1 and 3.\n\n**Pseudocode** — `child = root.left; root.left = child.right; child.right = root`\n\nThis right rotation requires a left child. Update heights from the old root up and return child.\n\n**Cost** — One rotation costs O(1). AVL search and update take O(log n) time and O(log n) recursive stack.\n\n**Watch for** — Recompute the demoted node’s height first.\n\n**Check yourself** — Where would the old left child’s right subtree go?\n\n**Answer** — It becomes the left subtree of the demoted root.",
       "practice": [],
       "resources": [
         {
@@ -548,12 +628,16 @@
         "tree",
         "maps"
       ],
-      "reading": "**Goal** — Distinguish a stored word from a valid prefix.\n\nFollow one edge per character. Mark terminal nodes so words can end before their descendants do.\n\n**Trace** — CAR and CART share C,A,R. Searching CA reaches a node but fails the terminal test. CAR succeeds.\n\n**Cost** — With constant-time child lookup, O(L) search for length L and O(total characters) nodes.\n\n**Watch for** — Deleting CAR must preserve CART.\n\n**Check yourself** — How many non-root nodes store both words?\n\n**Answer** — Four nodes, one for each character of CART.",
+      "reading": "**Goal** — Distinguish a stored word from a valid prefix.\n\nFollow one edge per character. Mark terminal nodes so words can end before their descendants do.\n\n**Before you start** — Traverse a binary tree • Map symbols to frequencies\n\n**Trace** — CAR and CART share C,A,R. Searching CA reaches a node but fails the terminal test. CAR succeeds.\n\n**Pseudocode** — `for ch in word: node = node.children[ch]`\n\nFor lookup, fail on a missing edge. After the loop also check the terminal flag.\n\n**Cost** — With constant-time child lookup, O(L) search for length L and O(total characters) nodes.\n\n**Watch for** — Deleting CAR must preserve CART.\n\n**Check yourself** — How many non-root nodes store both words?\n\n**Answer** — Four nodes, one for each character of CART.",
       "practice": [],
       "resources": [
         {
           "title": "Princeton · Tries",
           "url": "https://algs4.cs.princeton.edu/52trie/"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1731",
+          "title": "External practice · CSES - Word Combinations"
         }
       ]
     },
@@ -564,7 +648,7 @@
         "tree",
         "arrays"
       ],
-      "reading": "**Goal** — Maintain the smallest item at the root.\n\nIn a zero-based min-heap the parent of i>0 is floor((i−1)/2). Insert at the end and swap upwards until the parent is no larger.\n\n**Trace** — Append 2 to [3,6,4]. Swap with 6 then 3 to obtain [2,3,4,6].\n\n**Cost** — Peek O(1), insert and remove-min O(log n), storage O(n).\n\n**Watch for** — After removing the root, sift toward the smaller child.\n\n**Check yourself** — Must siblings be sorted?\n\n**Answer** — No. The constraint only relates each parent to its children.",
+      "reading": "**Goal** — Maintain the smallest item at the root.\n\nIn a zero-based min-heap the parent of i>0 is floor((i−1)/2). Insert at the end and swap upwards until the parent is no larger.\n\n**Before you start** — Traverse a binary tree • Index and resize an array\n\n**Trace** — Append 2 to [3,6,4]. Swap with 6 then 3 to obtain [2,3,4,6].\n\n**Pseudocode** — `while i > 0 and h[i] < h[(i-1)//2]: swap_with_parent(i); i = (i-1)//2`\n\nAfter each swap only the new parent edge can still violate heap order.\n\n**Cost** — Peek O(1), insert and remove-min O(log n), storage O(n).\n\n**Watch for** — After removing the root, sift toward the smaller child.\n\n**Check yourself** — Must siblings be sorted?\n\n**Answer** — No. The constraint only relates each parent to its children.",
       "practice": [],
       "resources": [
         {
@@ -588,7 +672,7 @@
         "heap",
         "invariant"
       ],
-      "reading": "**Goal** — Bound memory when the full stream cannot be sorted.\n\nKeep a min-heap of at most k winners. Once full, replace its root only if the newcomer beats the weakest winner.\n\n**Trace** — For k=2 and [7,2,5,4], the retained pair changes from {2,7} to {5,7}. The 4 is ignored.\n\n**Cost** — O(n log(k+1)) time and O(k) space for k>0.\n\n**Watch for** — A max-heap exposes the wrong winner for eviction.\n\n**Check yourself** — How should k=0 behave?\n\n**Answer** — Return no values without touching the heap.",
+      "reading": "**Goal** — Bound memory when the full stream cannot be sorted.\n\nKeep a min-heap of at most k winners. Once full, replace its root only if the newcomer beats the weakest winner.\n\n**Before you start** — Repair a binary heap • Prove a loop invariant\n\n**Trace** — For k=2 and [7,2,5,4], the retained pair changes from {2,7} to {5,7}. The 4 is ignored.\n\n**Pseudocode** — `push(minheap, x); if size(minheap) > k: pop_min(minheap)`\n\nDiscarding the smallest of k+1 leaves the best k seen so far.\n\n**Cost** — O(n log(k+1)) time and O(k) space for k>0.\n\n**Watch for** — A max-heap exposes the wrong winner for eviction.\n\n**Check yourself** — How should k=0 behave?\n\n**Answer** — Return no values without touching the heap.",
       "practice": [],
       "resources": [
         {
@@ -612,7 +696,7 @@
         "arrays",
         "sets"
       ],
-      "reading": "**Goal** — Choose adjacency lists or a matrix for a query workload.\n\nLists store actual neighbors. A matrix reserves one cell for each ordered pair. Decide whether edges are directed before inserting them.\n\n**Trace** — With undirected edges A–B and B–C, lists are A:[B], B:[A,C], C:[B]. Include isolated D with an empty list.\n\n**Cost** — Lists use O(V+E) space and scan neighbors in O(degree). A matrix uses O(V²) space and tests an edge in O(1).\n\n**Watch for** — Do not reverse a one-way edge by accident.\n\n**Check yourself** — How many list entries represent five undirected edges?\n\n**Answer** — Ten, assuming distinct endpoints.",
+      "reading": "**Goal** — Choose adjacency lists or a matrix for a query workload.\n\nLists store actual neighbors. A matrix reserves one cell for each ordered pair. Decide whether edges are directed before inserting them.\n\n**Before you start** — Index and resize an array • Track distinct keys\n\n**Trace** — With undirected edges A–B and B–C, lists are A:[B], B:[A,C], C:[B]. Include isolated D with an empty list.\n\n**Pseudocode** — `adj[u].append(v); adj[v].append(u)`\n\nThese two insertions represent one undirected edge. For directed input keep only the first.\n\n**Cost** — Lists use O(V+E) space and scan neighbors in O(degree). A matrix uses O(V²) space and tests an edge in O(1).\n\n**Watch for** — Do not reverse a one-way edge by accident.\n\n**Check yourself** — How many list entries represent five undirected edges?\n\n**Answer** — Ten, assuming distinct endpoints.",
       "practice": [],
       "resources": [
         {
@@ -626,6 +710,10 @@
         {
           "title": "Princeton · Undirected Graphs",
           "url": "https://algs4.cs.princeton.edu/41graph/"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1666",
+          "title": "External practice · CSES - Building Roads"
         }
       ]
     },
@@ -636,7 +724,7 @@
         "graphs",
         "queue"
       ],
-      "reading": "**Goal** — Find minimum hop counts in an unweighted graph.\n\nA FIFO queue processes distance d before d+1. Mark on enqueue and store the predecessor on first discovery.\n\n**Trace** — A connects to B and C. Both lead to D. Starting at A gives distances 0,1,1,2 and either two-hop path to D.\n\n**Cost** — O(V+E) time and O(V) extra space with adjacency lists.\n\n**Watch for** — Marking only on dequeue can duplicate queued vertices.\n\n**Check yourself** — Can a later path use fewer edges?\n\n**Answer** — No. Every shorter layer was processed before this discovery.",
+      "reading": "**Goal** — Find minimum hop counts in an unweighted graph.\n\nA FIFO queue processes distance d before d+1. Mark on enqueue and store the predecessor on first discovery.\n\n**Before you start** — Represent a graph • Build a FIFO queue\n\n**Trace** — A connects to B and C. Both lead to D. Starting at A gives distances 0,1,1,2 and either two-hop path to D.\n\n**Pseudocode** — `if dist[v] == -1: dist[v] = dist[u]+1; queue.push(v)`\n\nMark a vertex at discovery, starting the source at distance zero.\n\n**Cost** — O(V+E) time and O(V) extra space with adjacency lists.\n\n**Watch for** — Marking only on dequeue can duplicate queued vertices.\n\n**Check yourself** — Can a later path use fewer edges?\n\n**Answer** — No. Every shorter layer was processed before this discovery.",
       "practice": [],
       "resources": [
         {
@@ -650,6 +738,10 @@
         {
           "title": "CP-Algorithms · Breadth First Search",
           "url": "https://cp-algorithms.com/graph/breadth-first-search.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1667",
+          "title": "External practice · CSES - Message Route"
         }
       ]
     },
@@ -661,7 +753,7 @@
         "stack",
         "calls"
       ],
-      "reading": "**Goal** — Count connected regions by finishing one search at a time.\n\nStart DFS from each unvisited vertex. A stack follows one branch deeply before returning to the previous fork.\n\n**Trace** — Edges A–B, B–C and D–E form two components. The first search marks A,B,C and the second marks D,E.\n\n**Cost** — O(V+E) time and O(V) extra space.\n\n**Watch for** — A single start misses disconnected vertices.\n\n**Check yourself** — How does adding an isolated vertex change the count?\n\n**Answer** — It adds one component.",
+      "reading": "**Goal** — Count connected regions by finishing one search at a time.\n\nStart DFS from each unvisited vertex. A stack follows one branch deeply before returning to the previous fork.\n\n**Before you start** — Represent a graph • Match nested brackets • Trace recursive calls\n\n**Trace** — Edges A–B, B–C and D–E form two components. The first search marks A,B,C and the second marks D,E.\n\n**Pseudocode** — `if not seen[v]: seen[v] = true; visit(v)`\n\nMark the starting vertex too. A visited check stops cycles from causing unbounded recursion.\n\n**Cost** — O(V+E) time and O(V) extra space.\n\n**Watch for** — A single start misses disconnected vertices.\n\n**Check yourself** — How does adding an isolated vertex change the count?\n\n**Answer** — It adds one component.",
       "practice": [],
       "resources": [
         {
@@ -675,6 +767,10 @@
         {
           "title": "CP-Algorithms · Depth First Search",
           "url": "https://cp-algorithms.com/graph/depth-first-search.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1666",
+          "title": "External practice · CSES - Building Roads"
         }
       ]
     },
@@ -685,12 +781,16 @@
         "dfs",
         "bfs"
       ],
-      "reading": "**Goal** — Translate movement rules into neighbors.\n\nRepresent each passable cell by its coordinates. Explore up, down, left and right only after checking bounds. Count the starts of fresh fills.\n\n**Trace** — Rows 110, 010, 001 contain two four-way regions. Allowing diagonal moves joins them.\n\n**Cost** — O(hw) time and O(hw) worst-case space.\n\n**Watch for** — Mark the starting cell as visited before expanding it.\n\n**Check yourself** — Which single zero could join the regions?\n\n**Answer** — Row 1, column 2 with zero-based coordinates.",
+      "reading": "**Goal** — Translate movement rules into neighbors.\n\nRepresent each passable cell by its coordinates. Explore up, down, left and right only after checking bounds. Count the starts of fresh fills.\n\n**Before you start** — Explore depth and components • Explore a graph in layers\n\n**Trace** — Rows 110, 010, 001 contain two four-way regions. Allowing diagonal moves joins them.\n\n**Pseudocode** — `if inside(r,c) and land[r][c] and not seen[r][c]: flood(r,c)`\n\nStart one flood per new component. Mark each cell before following its neighbors.\n\n**Cost** — O(hw) time and O(hw) worst-case space.\n\n**Watch for** — Mark the starting cell as visited before expanding it.\n\n**Check yourself** — Which single zero could join the regions?\n\n**Answer** — Row 1, column 2 with zero-based coordinates.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Flood Fill",
           "url": "https://usaco.guide/silver/flood-fill"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1192",
+          "title": "External practice · CSES - Counting Rooms"
         }
       ]
     },
@@ -702,7 +802,7 @@
         "queue",
         "dfs"
       ],
-      "reading": "**Goal** — Produce a feasible order or detect a directed cycle.\n\nStore each node’s number of unmet dependencies. Queue zeros, emit one, and decrement its outgoing neighbors. A stall before all nodes are emitted proves a cycle.\n\n**Trace** — A and B both lead to C. After only A, C still needs B. Both ABC and BAC work.\n\n**Cost** — O(V+E) time and O(V) extra space.\n\n**Watch for** — Decrement once per edge, not once per depth.\n\n**Check yourself** — What happens if C also precedes A?\n\n**Answer** — The cycle A→C→A prevents a complete order.",
+      "reading": "**Goal** — Produce a feasible order or detect a directed cycle.\n\nStore each node’s number of unmet dependencies. Queue zeros, emit one, and decrement its outgoing neighbors. A stall before all nodes are emitted proves a cycle.\n\n**Before you start** — Represent a graph • Build a FIFO queue • Explore depth and components\n\n**Trace** — A and B both lead to C. After only A, C still needs B. Both ABC and BAC work.\n\n**Pseudocode** — `indegree[v] -= 1; if indegree[v] == 0: ready.push(v)`\n\nRemove each outgoing edge once as its source leaves the queue.\n\n**Cost** — O(V+E) time and O(V) extra space.\n\n**Watch for** — Decrement once per edge, not once per depth.\n\n**Check yourself** — What happens if C also precedes A?\n\n**Answer** — The cycle A→C→A prevents a complete order.",
       "practice": [],
       "resources": [
         {
@@ -716,6 +816,10 @@
         {
           "title": "CP-Algorithms · Topological Sorting",
           "url": "https://cp-algorithms.com/graph/topological-sort.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1679",
+          "title": "External practice · CSES - Course Schedule"
         }
       ]
     },
@@ -726,7 +830,7 @@
         "graphs",
         "invariant"
       ],
-      "reading": "**Goal** — Use relaxation to compare candidate paths.\n\nInitialize the source to zero and others to infinity. A reachable u offers v the candidate dist[u]+weight(u,v). Keep the better value and its predecessor.\n\n**Trace** — A→B costs 8, A→C costs 2 and C→B costs 3. Relaxing through C lowers B to 5.\n\n**Cost** — One pass over all edges costs O(E) time with O(V) distances.\n\n**Watch for** — Do not add a finite weight to an integer infinity sentinel.\n\n**Check yourself** — Why can fewer hops cost more?\n\n**Answer** — An expensive direct edge can exceed the sum of a cheap detour.",
+      "reading": "**Goal** — Use relaxation to compare candidate paths.\n\nInitialize the source to zero and others to infinity. A reachable u offers v the candidate dist[u]+weight(u,v). Keep the better value and its predecessor.\n\n**Before you start** — Represent a graph • Prove a loop invariant\n\n**Trace** — A→B costs 8, A→C costs 2 and C→B costs 3. Relaxing through C lowers B to 5.\n\n**Pseudocode** — `if dist[u] != INF: dist[v] = min(dist[v], dist[u]+w)`\n\nAvoid arithmetic on sentinel values. Choose a numeric type wide enough for path costs.\n\n**Cost** — One pass over all edges costs O(E) time with O(V) distances.\n\n**Watch for** — Do not add a finite weight to an integer infinity sentinel.\n\n**Check yourself** — Why can fewer hops cost more?\n\n**Answer** — An expensive direct edge can exceed the sum of a cheap detour.",
       "practice": [],
       "resources": [
         {
@@ -751,7 +855,7 @@
         "heap",
         "bfs"
       ],
-      "reading": "**Goal** — Compute shortest paths with nonnegative weights.\n\nExtract the smallest tentative distance. Nonnegative extensions cannot create a cheaper route through a farther vertex. Ignore stale heap entries.\n\n**Trace** — A offers B at 8 and C at 2. C improves B to 5. Settle B at 5 and discard the old 8.\n\n**Cost** — A lazy binary heap uses O((V+E) log(V+E+1)) time and O(V+E) space.\n\n**Watch for** — Negative edges invalidate the settlement proof.\n\n**Check yourself** — When is it safe to stop for one destination?\n\n**Answer** — When its current, non-stale minimum is extracted.",
+      "reading": "**Goal** — Compute shortest paths with nonnegative weights.\n\nExtract the smallest tentative distance. Nonnegative extensions cannot create a cheaper route through a farther vertex. Ignore stale heap entries.\n\n**Before you start** — Improve weighted distances • Repair a binary heap • Explore a graph in layers\n\n**Trace** — A offers B at 8 and C at 2. C improves B to 5. Settle B at 5 and discard the old 8.\n\n**Pseudocode** — `d,u = pop_min(pq); if d != dist[u]: continue`\n\nIgnore stale heap entries before scanning neighbors. Push a fresh entry on strict improvement.\n\n**Cost** — A lazy binary heap uses O((V+E) log(V+E+1)) time and O(V+E) space.\n\n**Watch for** — Negative edges invalidate the settlement proof.\n\n**Check yourself** — When is it safe to stop for one destination?\n\n**Answer** — When its current, non-stale minimum is extracted.",
       "practice": [],
       "resources": [
         {
@@ -765,6 +869,10 @@
         {
           "title": "CP-Algorithms · Dijkstra - finding shortest paths from given vertex",
           "url": "https://cp-algorithms.com/graph/dijkstra.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1671",
+          "title": "External practice · CSES - Shortest Routes I"
         }
       ]
     },
@@ -774,7 +882,7 @@
       "prerequisites": [
         "relax"
       ],
-      "reading": "**Goal** — Recognize when no finite shortest walk exists.\n\nRelax all reachable edges for V−1 passes. Any simple path has at most V−1 edges. Another improvement indicates a reachable negative cycle.\n\n**Trace** — S→A costs 1, A→B costs −3 and B→A costs 1. Each additional lap reduces the cost by 2.\n\n**Cost** — O(VE) time and O(V) distance space.\n\n**Watch for** — An unreachable negative cycle cannot lower a distance from S.\n\n**Check yourself** — Which destinations are affected after entering the cycle?\n\n**Answer** — All vertices reachable from that cycle, including the cycle itself.",
+      "reading": "**Goal** — Recognize when no finite shortest walk exists.\n\nRelax all reachable edges for V−1 passes. Any simple path has at most V−1 edges. Another improvement indicates a reachable negative cycle.\n\n**Before you start** — Improve weighted distances\n\n**Trace** — S→A costs 1, A→B costs −3 and B→A costs 1. Each additional lap reduces the cost by 2.\n\n**Pseudocode** — `if dist[u] != INF and dist[u]+w < dist[v]: report_cycle()`\n\nApply this extra test only after V−1 full passes for a source-reachable cycle.\n\n**Cost** — O(VE) time and O(V) distance space.\n\n**Watch for** — An unreachable negative cycle cannot lower a distance from S.\n\n**Check yourself** — Which destinations are affected after entering the cycle?\n\n**Answer** — All vertices reachable from that cycle, including the cycle itself.",
       "practice": [],
       "resources": [
         {
@@ -788,6 +896,10 @@
         {
           "title": "CP-Algorithms · Bellman-Ford - finding shortest paths with negative weights",
           "url": "https://cp-algorithms.com/graph/bellman_ford.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1197",
+          "title": "External practice · CSES - Cycle Finding (extension to cycles anywhere in the graph)"
         }
       ]
     },
@@ -798,7 +910,7 @@
         "tree",
         "graphs"
       ],
-      "reading": "**Goal** — Answer connectivity questions as edges arrive.\n\nEach component has a representative. Attach the smaller tree to the larger and compress paths during find. Compare roots before merging.\n\n**Trace** — Merge 1–2 and 3–4. Adding 2–3 connects all four. A later 1–4 merge changes nothing.\n\n**Cost** — O(n) setup and space, amortized O(α(n)) per operation with both optimizations.\n\n**Watch for** — Updating a non-root parent can split a component.\n\n**Check yourself** — How many successful merges connect n isolated vertices?\n\n**Answer** — n−1, since every successful union reduces the component count by one.",
+      "reading": "**Goal** — Answer connectivity questions as edges arrive.\n\nEach component has a representative. Attach the smaller tree to the larger and compress paths during find. Compare roots before merging.\n\n**Before you start** — Traverse a binary tree • Represent a graph\n\n**Trace** — Merge 1–2 and 3–4. Adding 2–3 connects all four. A later 1–4 merge changes nothing.\n\n**Pseudocode** — `if parent[x] != x: parent[x] = find(parent[x])`\n\nReturn parent[x] after compression. Link roots only when they differ.\n\n**Cost** — O(n) setup and space, amortized O(α(n)) per operation with both optimizations.\n\n**Watch for** — Updating a non-root parent can split a component.\n\n**Check yourself** — How many successful merges connect n isolated vertices?\n\n**Answer** — n−1, since every successful union reduces the component count by one.",
       "practice": [],
       "resources": [
         {
@@ -808,6 +920,10 @@
         {
           "title": "CP-Algorithms · Disjoint Set Union",
           "url": "https://cp-algorithms.com/data_structures/disjoint_set_union.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1676",
+          "title": "External practice · CSES - Road Construction"
         }
       ]
     },
@@ -818,12 +934,16 @@
         "sort",
         "invariant"
       ],
-      "reading": "**Goal** — Prove a local decision with an exchange argument.\n\nFor maximum count, choose the earliest finishing compatible interval. Replacing an optimal first interval by this choice leaves at least as much room.\n\n**Trace** — For [0,6), [1,3), [3,5), take the two short intervals. Touching endpoints are compatible.\n\n**Cost** — O(n log n) sorting and O(n) scanning, O(1) scan space.\n\n**Watch for** — Earliest start can block several later choices.\n\n**Check yourself** — Does the proof still work if intervals have different rewards?\n\n**Answer** — No. A single long interval might pay more than several short ones.",
+      "reading": "**Goal** — Prove a local decision with an exchange argument.\n\nFor maximum count, choose the earliest finishing compatible interval. Replacing an optimal first interval by this choice leaves at least as much room.\n\n**Before you start** — Insert into a sorted prefix • Prove a loop invariant\n\n**Trace** — For [0,6), [1,3), [3,5), take the two short intervals. Touching endpoints are compatible.\n\n**Pseudocode** — `if start >= last_finish: take(interval); last_finish = finish`\n\nSort by finish time and initialize last_finish below every start. Touching endpoints are compatible.\n\n**Cost** — O(n log n) sorting and O(n) scanning, O(1) scan space.\n\n**Watch for** — Earliest start can block several later choices.\n\n**Check yourself** — Does the proof still work if intervals have different rewards?\n\n**Answer** — No. A single long interval might pay more than several short ones.",
       "practice": [],
       "resources": [
         {
           "title": "USACO Guide · Introduction to Greedy Algorithms",
           "url": "https://usaco.guide/bronze/intro-greedy"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1629",
+          "title": "External practice · CSES - Movie Festival"
         }
       ]
     },
@@ -834,7 +954,7 @@
         "dsu",
         "greedy"
       ],
-      "reading": "**Goal** — Connect an undirected network at minimum total cost.\n\nScan edges by increasing weight. Accept an edge joining different components. It is a cheapest crossing of a component cut and can replace a crossing in an optimal tree.\n\n**Trace** — Triangle weights 2,3,8 select 2 and 3. The weight-8 edge would close a cycle.\n\n**Cost** — O(E log(E+1)+V) time and O(V) auxiliary DSU space excluding sorting.\n\n**Watch for** — A disconnected input yields a forest.\n\n**Check yourself** — Why stop after V−1 accepted edges?\n\n**Answer** — A connected acyclic graph on V vertices has exactly V−1 edges.",
+      "reading": "**Goal** — Connect an undirected network at minimum total cost.\n\nScan edges by increasing weight. Accept an edge joining different components. It is a cheapest crossing of a component cut and can replace a crossing in an optimal tree.\n\n**Before you start** — Merge disjoint sets • Select compatible intervals\n\n**Trace** — Triangle weights 2,3,8 select 2 and 3. The weight-8 edge would close a cycle.\n\n**Pseudocode** — `if find(u) != find(v): unite(u,v); total += weight`\n\nVisit edges in nondecreasing weight order. Require V−1 selections for a spanning tree.\n\n**Cost** — O(E log(E+1)+V) time and O(V) auxiliary DSU space excluding sorting.\n\n**Watch for** — A disconnected input yields a forest.\n\n**Check yourself** — Why stop after V−1 accepted edges?\n\n**Answer** — A connected acyclic graph on V vertices has exactly V−1 edges.",
       "practice": [],
       "resources": [
         {
@@ -844,6 +964,10 @@
         {
           "title": "CP-Algorithms · Minimum Spanning Tree - Kruskal with Disjoint Set Union",
           "url": "https://cp-algorithms.com/graph/mst_kruskal_with_dsu.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1675",
+          "title": "External practice · CSES - Road Reparation"
         }
       ]
     },
@@ -854,7 +978,7 @@
         "calls",
         "maps"
       ],
-      "reading": "**Goal** — Define a state that fully describes the future.\n\nCount ways to climb with steps of one or two. Split by the last step. Cache ways(i)=ways(i−1)+ways(i−2) so a height is evaluated only once.\n\n**Trace** — Start ways(0)=1, ways(1)=1. Heights 2,3,4 have 2,3,5 ways.\n\n**Cost** — O(n) time and O(n) memo and stack space for fixed-width counts.\n\n**Watch for** — Zero can be a valid answer. Use a separate unknown marker.\n\n**Check yourself** — Why is the empty climb one way?\n\n**Answer** — One empty sequence makes no moves. This lets a final step land exactly at the target.",
+      "reading": "**Goal** — Define a state that fully describes the future.\n\nCount ways to climb with steps of one or two. Split by the last step. Cache ways(i)=ways(i−1)+ways(i−2) so a height is evaluated only once.\n\n**Before you start** — Trace recursive calls • Map symbols to frequencies\n\n**Trace** — Start ways(0)=1, ways(1)=1. Heights 2,3,4 have 2,3,5 ways.\n\n**Pseudocode** — `if i not in cache: cache[i] = ways(i-1) + ways(i-2)`\n\nSeed zero and one steps with one way each. Return cache[i] for both hits and misses.\n\n**Cost** — O(n) time and O(n) memo and stack space for fixed-width counts.\n\n**Watch for** — Zero can be a valid answer. Use a separate unknown marker.\n\n**Check yourself** — Why is the empty climb one way?\n\n**Answer** — One empty sequence makes no moves. This lets a final step land exactly at the target.",
       "practice": [],
       "resources": [
         {
@@ -868,6 +992,10 @@
         {
           "title": "CP-Algorithms · Introduction to Dynamic Programming",
           "url": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1633",
+          "title": "External practice · CSES - Dice Combinations"
         }
       ]
     },
@@ -879,7 +1007,7 @@
         "topo",
         "relax"
       ],
-      "reading": "**Goal** — Turn a recurrence into a valid processing order.\n\nProcess nodes in topological order. Each node receives its best cost from already processed predecessors. Negative weights are safe without cycles.\n\n**Trace** — S→A costs 4, S→B costs 6 and A→B costs −3. After A, the best cost to B is 1.\n\n**Cost** — O(V+E) time and O(V) auxiliary space.\n\n**Watch for** — Skip unreachable predecessors before adding weights.\n\n**Check yourself** — What would change for a longest path?\n\n**Answer** — Use maximum instead of minimum and initialize unreachable values to negative infinity.",
+      "reading": "**Goal** — Turn a recurrence into a valid processing order.\n\nProcess nodes in topological order. Each node receives its best cost from already processed predecessors. Negative weights are safe without cycles.\n\n**Before you start** — Cache repeated subproblems • Order tasks with dependencies • Improve weighted distances\n\n**Trace** — S→A costs 4, S→B costs 6 and A→B costs −3. After A, the best cost to B is 1.\n\n**Pseudocode** — `if best[u] != INF: best[v] = min(best[v], best[u]+cost)`\n\nIterate u in topological order. Initialize only the source with cost zero.\n\n**Cost** — O(V+E) time and O(V) auxiliary space.\n\n**Watch for** — Skip unreachable predecessors before adding weights.\n\n**Check yourself** — What would change for a longest path?\n\n**Answer** — Use maximum instead of minimum and initialize unreachable values to negative infinity.",
       "practice": [],
       "resources": [
         {
@@ -907,7 +1035,7 @@
         "memo",
         "choices"
       ],
-      "reading": "**Goal** — Compress a two-dimensional choice table safely.\n\nFor each item update capacities from high to low. Then best[c−weight] still describes the previous items, so the current one cannot be reused.\n\n**Trace** — One item of weight 2 and value 5 at capacity 4 gives 5. Scanning upward would incorrectly produce 10.\n\n**Cost** — O(nW) time, O(W) space for integer capacity W. This depends on its value, not its bit length.\n\n**Watch for** — Ascending capacities solve a different reuse policy.\n\n**Check yourself** — What is the best value after adding a second item (2,3)?\n\n**Answer** — 8 by taking both items once.",
+      "reading": "**Goal** — Compress a two-dimensional choice table safely.\n\nFor each item update capacities from high to low. Then best[c−weight] still describes the previous items, so the current one cannot be reused.\n\n**Before you start** — Cache repeated subproblems • Enumerate subsets by decisions\n\n**Trace** — One item of weight 2 and value 5 at capacity 4 gives 5. Scanning upward would incorrectly produce 10.\n\n**Pseudocode** — `for c in range(C, weight-1, -1): best[c] = max(best[c], best[c-weight]+value)`\n\nProcess each item once. A descending loop preserves the preceding row.\n\n**Cost** — O(nW) time, O(W) space for integer capacity W. This depends on its value, not its bit length.\n\n**Watch for** — Ascending capacities solve a different reuse policy.\n\n**Check yourself** — What is the best value after adding a second item (2,3)?\n\n**Answer** — 8 by taking both items once.",
       "practice": [],
       "resources": [
         {
@@ -921,6 +1049,10 @@
         {
           "title": "CP-Algorithms · Knapsack Problem",
           "url": "https://cp-algorithms.com/dynamic_programming/knapsack.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1158",
+          "title": "External practice · CSES - Book Shop"
         }
       ]
     },
@@ -931,7 +1063,7 @@
         "memo",
         "strings"
       ],
-      "reading": "**Goal** — Compute the longest common subsequence of two prefixes.\n\nIf last symbols match, extend the diagonal result. Otherwise drop either final symbol and take the better neighbor. Empty prefixes start at zero.\n\n**Trace** — ABC and AC share A, then skip B, then match C. The length is 2 even though AC is not contiguous in ABC.\n\n**Cost** — O(nm) time and O(nm) table space, reducible to two rows for length.\n\n**Watch for** — Substring and subsequence impose different adjacency rules.\n\n**Check yourself** — Which table neighbors determine a mismatch?\n\n**Answer** — The cell above and the cell to the left.",
+      "reading": "**Goal** — Compute the longest common subsequence of two prefixes.\n\nIf last symbols match, extend the diagonal result. Otherwise drop either final symbol and take the better neighbor. Empty prefixes start at zero.\n\n**Before you start** — Cache repeated subproblems • Scan text without slicing\n\n**Trace** — ABC and AC share A, then skip B, then match C. The length is 2 even though AC is not contiguous in ABC.\n\n**Pseudocode** — `dp[i][j] = 1+dp[i-1][j-1] if a[i-1]==b[j-1] else max(dp[i-1][j],dp[i][j-1])`\n\nInitialize row and column zero to zero. Indices i and j are prefix lengths.\n\n**Cost** — O(nm) time and O(nm) table space, reducible to two rows for length.\n\n**Watch for** — Substring and subsequence impose different adjacency rules.\n\n**Check yourself** — Which table neighbors determine a mismatch?\n\n**Answer** — The cell above and the cell to the left.",
       "practice": [],
       "resources": [
         {
@@ -945,6 +1077,10 @@
         {
           "title": "CP-Algorithms · Introduction to Dynamic Programming",
           "url": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/3403",
+          "title": "External practice · CSES - Longest Common Subsequence"
         }
       ]
     },
@@ -955,7 +1091,7 @@
         "binary",
         "memo"
       ],
-      "reading": "**Goal** — Accelerate a quadratic recurrence using dominance.\n\nFor each length keep the smallest possible final value. Replace the first tail ≥x with x or append when no such tail exists.\n\n**Trace** — [4,1,3,2,6] evolves through [4], [1], [1,3], [1,2], [1,2,6]. Length 3 is optimal.\n\n**Cost** — O(n log n) time and O(n) space.\n\n**Watch for** — The tails array itself need not be a subsequence of the input.\n\n**Check yourself** — Why should two equal keys not extend a strict sequence?\n\n**Answer** — The second equal key replaces the same tail.",
+      "reading": "**Goal** — Accelerate a quadratic recurrence using dominance.\n\nFor each length keep the smallest possible final value. Replace the first tail ≥x with x or append when no such tail exists.\n\n**Before you start** — Find the first true position • Cache repeated subproblems\n\n**Trace** — [4,1,3,2,6] evolves through [4], [1], [1,3], [1,2], [1,2,6]. Length 3 is optimal.\n\n**Pseudocode** — `p = lower_bound(tails,x); if p == len(tails): tails.append(x); else: tails[p] = x`\n\nHere lower_bound returns an index. Replacing an equal tail prevents duplicates from extending a strict sequence.\n\n**Cost** — O(n log n) time and O(n) space.\n\n**Watch for** — The tails array itself need not be a subsequence of the input.\n\n**Check yourself** — Why should two equal keys not extend a strict sequence?\n\n**Answer** — The second equal key replaces the same tail.",
       "practice": [],
       "resources": [
         {
@@ -969,6 +1105,10 @@
         {
           "title": "CP-Algorithms · Longest increasing subsequence",
           "url": "https://cp-algorithms.com/dynamic_programming/longest_increasing_subsequence.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1145",
+          "title": "External practice · CSES - Increasing Subsequence"
         }
       ]
     },
@@ -979,12 +1119,16 @@
         "prefix",
         "binary"
       ],
-      "reading": "**Goal** — Balance updates and range queries with a Fenwick tree.\n\nAt one-based index i store the last lowbit(i) values ending there. Subtract the low bit to query and add it to propagate an update.\n\n**Trace** — Prefix 6 combines block [5,6] and block [1,4]. Increasing position 5 by 2 updates nodes 5,6,8 in a size-8 tree.\n\n**Cost** — O(log n) time per operation and O(n) space.\n\n**Watch for** — Index zero never advances during an update.\n\n**Check yourself** — Which blocks cover prefix 7?\n\n**Answer** — [7,7], [5,6] and [1,4].",
+      "reading": "**Goal** — Balance updates and range queries with a Fenwick tree.\n\nAt one-based index i store the last lowbit(i) values ending there. Subtract the low bit to query and add it to propagate an update.\n\n**Before you start** — Build an exclusive prefix sum • Find the first true position\n\n**Trace** — Prefix 6 combines block [5,6] and block [1,4]. Increasing position 5 by 2 updates nodes 5,6,8 in a size-8 tree.\n\n**Pseudocode** — `while i > 0: total += bit[i]; i -= i & -i`\n\nThe query consumes disjoint blocks. An update instead moves upward from a positive index.\n\n**Cost** — O(log n) time per operation and O(n) space.\n\n**Watch for** — Index zero never advances during an update.\n\n**Check yourself** — Which blocks cover prefix 7?\n\n**Answer** — [7,7], [5,6] and [1,4].",
       "practice": [],
       "resources": [
         {
           "title": "CP-Algorithms · Fenwick Tree",
           "url": "https://cp-algorithms.com/data_structures/fenwick.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1648",
+          "title": "External practice · CSES - Dynamic Range Sum Queries"
         }
       ]
     },
@@ -996,12 +1140,16 @@
         "merge",
         "prefix"
       ],
-      "reading": "**Goal** — Answer range queries with point replacements.\n\nSplit an interval in half and store a summary at each parent. Return the identity on disjoint intervals and the stored value on full cover.\n\n**Trace** — For [8,2,5,1], range minimum [1,3) combines 2 and 5. Replacing 2 by 7 changes the answer to 5.\n\n**Cost** — Build O(n), query and update O(log n), space O(n).\n\n**Watch for** — Zero is not a neutral minimum for positive data. Use +∞.\n\n**Check yourself** — Which ancestors need rebuilding after a replacement?\n\n**Answer** — Only the path from the changed leaf to the root.",
+      "reading": "**Goal** — Answer range queries with point replacements.\n\nSplit an interval in half and store a summary at each parent. Return the identity on disjoint intervals and the stored value on full cover.\n\n**Before you start** — Traverse a binary tree • Merge sorted runs • Build an exclusive prefix sum\n\n**Trace** — For [8,2,5,1], range minimum [1,3) combines 2 and 5. Replacing 2 by 7 changes the answer to 5.\n\n**Pseudocode** — `tree[i] = min(tree[2*i], tree[2*i+1])`\n\nRecompute ancestors after changing a leaf in a one-based minimum tree.\n\n**Cost** — Build O(n), query and update O(log n), space O(n).\n\n**Watch for** — Zero is not a neutral minimum for positive data. Use +∞.\n\n**Check yourself** — Which ancestors need rebuilding after a replacement?\n\n**Answer** — Only the path from the changed leaf to the root.",
       "practice": [],
       "resources": [
         {
           "title": "CP-Algorithms · Segment Tree",
           "url": "https://cp-algorithms.com/data_structures/segment_tree.html"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1649",
+          "title": "External practice · CSES - Dynamic Range Minimum Queries"
         }
       ]
     },
@@ -1012,7 +1160,7 @@
         "strings",
         "invariant"
       ],
-      "reading": "**Goal** — Skip redundant comparisons after a mismatch.\n\nRecord the longest proper prefix that also ends at each position. Fall back to that border and retry the same text symbol instead of rewinding the text.\n\n**Trace** — ABAB has border AB of length 2. In ABABAB a full match at 0 leaves two useful symbols for the match at 2.\n\n**Cost** — O(n+m) time and O(m) space for text length n and pattern length m.\n\n**Watch for** — Resetting to zero after a full match misses overlaps.\n\n**Check yourself** — What is the longest proper border of AAAA?\n\n**Answer** — AAA, length 3.",
+      "reading": "**Goal** — Skip redundant comparisons after a mismatch.\n\nRecord the longest proper prefix that also ends at each position. Fall back to that border and retry the same text symbol instead of rewinding the text.\n\n**Before you start** — Scan text without slicing • Prove a loop invariant\n\n**Trace** — ABAB has border AB of length 2. In ABABAB a full match at 0 leaves two useful symbols for the match at 2.\n\n**Pseudocode** — `while j > 0 and pattern[j] != ch: j = pi[j-1]`\n\nFor a nonempty pattern retry the same symbol. On a full match report it and fall back before the next symbol.\n\n**Cost** — O(n+m) time and O(m) space for text length n and pattern length m.\n\n**Watch for** — Resetting to zero after a full match misses overlaps.\n\n**Check yourself** — What is the longest proper border of AAAA?\n\n**Answer** — AAA, length 3.",
       "practice": [],
       "resources": [
         {
@@ -1022,6 +1170,10 @@
         {
           "title": "Princeton · Substring Search",
           "url": "https://algs4.cs.princeton.edu/53substring/"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1753",
+          "title": "External practice · CSES - String Matching"
         }
       ]
     },
@@ -1033,7 +1185,7 @@
         "dag-paths",
         "knapsack"
       ],
-      "reading": "**Goal** — Combine shortest paths with a small resource state.\n\nCreate unused and spent copies of every vertex. Ordinary edges preserve the layer. A half-price edge crosses only from unused to spent. Run Dijkstra on nonnegative costs.\n\n**Trace** — A direct edge costs 12. A detour costs 8 then 2. Discounting the direct edge or the 8 both give 6. Discounting 2 gives 9.\n\n**Cost** — Two layers only double the vertex count. Lazy heap time O((V+E) log(V+E+1)), space O(V+E).\n\n**Watch for** — A single distance per vertex forgets whether the discount is available.\n\n**Check yourself** — How would you model two coupons without discounting one edge twice?\n\n**Answer** — Use three layers for 0, 1 or 2 spent coupons. A discounted traversal advances exactly one layer.",
+      "reading": "**Goal** — Combine shortest paths with a small resource state.\n\nCreate unused and spent copies of every vertex. Ordinary edges preserve the layer. A half-price edge crosses only from unused to spent. Run Dijkstra on nonnegative costs.\n\n**Before you start** — Settle the cheapest frontier • Optimize a path in a DAG • Pack each item at most once\n\n**Trace** — A direct edge costs 12. A detour costs 8 then 2. Discounting the direct edge or the 8 both give 6. Discounting 2 gives 9.\n\n**Pseudocode** — `relax((u,0), (v,1), price//2)`\n\nThis transition spends the coupon. Also relax ordinary edges within both layers and use nonnegative prices.\n\n**Cost** — Two layers only double the vertex count. Lazy heap time O((V+E) log(V+E+1)), space O(V+E).\n\n**Watch for** — A single distance per vertex forgets whether the discount is available.\n\n**Check yourself** — How would you model two coupons without discounting one edge twice?\n\n**Answer** — Use three layers for 0, 1 or 2 spent coupons. A discounted traversal advances exactly one layer.",
       "practice": [],
       "resources": [
         {
@@ -1051,6 +1203,10 @@
         {
           "title": "MIT OpenCourseWare · Lecture 15 and transcript",
           "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-15-dynamic-programming-part-1-srtbot-fib-dags-bowling/"
+        },
+        {
+          "url": "https://cses.fi/problemset/task/1195",
+          "title": "External practice · CSES - Flight Discount"
         }
       ]
     }

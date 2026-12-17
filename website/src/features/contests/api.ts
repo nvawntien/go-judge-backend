@@ -104,6 +104,22 @@ export function parseAdminContest(raw: unknown, expectedId: string): Contest {
   return contest(raw, expectedId, true);
 }
 
+export function parseAdminContestPage(raw: unknown, page: number): ContestPage {
+  integer(page, 1);
+  const value = record(raw);
+  if (!Array.isArray(value.items) || value.page !== page || value.page_size !== 20)
+    return invalid();
+  const total = integer(value.total),
+    items = value.items.map((item) => contest(item, undefined, true));
+  if (
+    items.length > 20 ||
+    items.length > total ||
+    new Set(items.map((item) => item.contest_id)).size !== items.length
+  )
+    return invalid();
+  return { items, total, page, page_size: 20 };
+}
+
 export function parseContestInteger(value: unknown, zero = false): string {
   return decimal(value, zero);
 }

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { Select } from '@/components/primitives';
 import { apiRequest } from '@/lib/api';
 import { LANGUAGES } from '@/lib/format';
 import type { Submission } from '@/lib/types';
@@ -160,33 +161,25 @@ export function ProblemLeaderboard({ problem }: { problem: number }) {
   return (
     <section aria-label="Leaderboard" className={styles.problemSection}>
       <div className={styles.problemControls}>
-        <label className={styles.controlLabel}>
-          Language{' '}
-          <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            className="ac-input"
-            style={{ width: 'auto', minWidth: 132 }}
-          >
-            {LANGUAGES.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.controlLabel}>
-          Rank by{' '}
-          <select
-            className="ac-input"
-            style={{ width: 'auto', minWidth: 132 }}
-            value={order}
-            onChange={(event) => setOrder(event.target.value)}
-          >
-            <option value="runtime">Runtime</option>
-            <option value="memory">Memory</option>
-          </select>
-        </label>
+        <Select
+          prefix="Language"
+          ariaLabel="Leaderboard language"
+          value={language}
+          minMenuWidth={156}
+          options={LANGUAGES.map((item) => ({ value: item.code, label: item.label }))}
+          onChange={setLanguage}
+        />
+        <Select
+          prefix="Rank by"
+          ariaLabel="Rank leaderboard by"
+          value={order}
+          minMenuWidth={156}
+          options={[
+            { value: 'runtime', label: 'Runtime' },
+            { value: 'memory', label: 'Memory' },
+          ]}
+          onChange={setOrder}
+        />
       </div>
       <p className={styles.problemHint}>
         Latest measured dataset in this language. Ties use the other metric, then the earlier

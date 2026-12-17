@@ -3,12 +3,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useAuth, type NotificationCredentialSource } from '@/components/AuthProvider';
+import { AdminIcon } from '@/components/admin/AdminIcons';
 import {
   AdminForbiddenState,
   AdminLoadingState,
   AdminPageHeader,
 } from '@/components/admin/AdminStates';
 import { roleAtLeast } from '@/components/admin/roles';
+import { Select, StatusBadge } from '@/components/primitives';
 import { ErrorState, EmptyState } from '@/components/ui';
 import { SkillTree } from '../SkillTree';
 import { ApiError, CredentialScopeInvalidation } from '@/lib/api';
@@ -277,16 +279,55 @@ function StaffSession({
     return (
       <div className={styles.workspace}>
         <AdminPageHeader
+          eyebrow="Curriculum Studio"
           title="Learning authoring"
-          description="Build structured readings. Drafts stay private until you explicitly publish."
+          description="Author structured reading roadmaps, prerequisite DAGs, and resource attachments. Drafts remain private until explicitly published."
+          icon={<AdminIcon.Learning size={19} />}
           actions={
-            <Link href="/admin/learning/new" className="ac-button ac-button-primary">
-              Create blank roadmap
+            <Link href="/admin/learning/new" className="ac-button ac-button-primary" style={{ gap: 6 }}>
+              <AdminIcon.Plus size={15} /> Create blank roadmap
             </Link>
           }
         />
         <section className={`ac-panel ${styles.panel}`}>
-          <h2>Open a definition</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
+            <h2 style={{ margin: 0, fontSize: 16 }}>Open a definition</h2>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: 12 }}>
+              <span style={{ color: 'var(--text3)' }}>Quick open:</span>
+              <Link
+                href={editHref('dsa-zero-to-advanced')}
+                className="ac-hover-surface2"
+                style={{
+                  padding: '3px 9px',
+                  borderRadius: 6,
+                  border: '1px solid var(--border)',
+                  background: 'var(--surface2)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 11.5,
+                  color: 'var(--text)',
+                  textDecoration: 'none',
+                }}
+              >
+                dsa-zero-to-advanced
+              </Link>
+              <Link
+                href={editHref('design-studio')}
+                className="ac-hover-surface2"
+                style={{
+                  padding: '3px 9px',
+                  borderRadius: 6,
+                  border: '1px solid var(--border)',
+                  background: 'var(--surface2)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 11.5,
+                  color: 'var(--text)',
+                  textDecoration: 'none',
+                }}
+              >
+                design-studio
+              </Link>
+            </div>
+          </div>
           <form
             className={styles.actions}
             onSubmit={(e) => {
@@ -334,18 +375,23 @@ function StaffSession({
           )}
           <div className={styles.grid}>
             {templates?.map((t) => (
-              <article key={t.id} className={`ac-panel ${styles.panel}`}>
-                <h3>{t.title}</h3>
-                <p>
-                  {t.track === 'dsa' ? 'DSA' : 'Beyond LeetCode'} · {t.nodes.length} nodes ·
+              <article key={t.id} className={`ac-panel ${styles.panel}`} style={{ display: 'grid', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <h3 style={{ margin: 0, fontSize: 15.5 }}>{t.title}</h3>
+                  <StatusBadge tone="neutral">Unpublished</StatusBadge>
+                </div>
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--text2)' }}>
+                  {t.track === 'dsa' ? 'DSA' : t.track === 'system-design' ? 'System Design' : 'Beyond LeetCode'} · {t.nodes.length} nodes ·
                   Unpublished
                 </p>
-                <Link
-                  className="ac-button ac-button-secondary"
-                  href={`/admin/learning/new?template=${t.id}`}
-                >
-                  Use {t.title}
-                </Link>
+                <div>
+                  <Link
+                    className="ac-button ac-button-secondary"
+                    href={`/admin/learning/new?template=${t.id}`}
+                  >
+                    Use {t.title}
+                  </Link>
+                </div>
               </article>
             ))}
           </div>
@@ -383,12 +429,17 @@ function StaffSession({
   return (
     <div className={styles.workspace}>
       <AdminPageHeader
+        eyebrow="Curriculum Studio"
         title={existing ? 'Edit roadmap' : 'Create roadmap'}
+        icon={<AdminIcon.Learning size={19} />}
         description={
-          <>
-            <Link href="/admin/learning">Learning authoring</Link> /{' '}
-            {draft.published ? 'Published' : 'Draft'}
-          </>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <Link href="/admin/learning">Learning authoring</Link>
+            <span>/</span>
+            <StatusBadge tone={draft.published ? 'success' : 'neutral'} dot>
+              {draft.published ? 'Published' : 'Draft'}
+            </StatusBadge>
+          </span>
         }
       />
       {saved && (
@@ -464,22 +515,25 @@ function StaffSession({
                 }}
               />
             </label>
-            <label>
-              Track
-              <select
-                className="ac-input"
+            <div>
+              <span style={{ display: 'block', marginBottom: 6, color: 'var(--text2)', fontSize: 12.5, fontWeight: 560 }}>
+                Track
+              </span>
+              <Select
+                ariaLabel="Track"
                 value={draft.track}
                 disabled={!!existing}
-                onChange={(e) => {
-                  editDraft({ ...draft, track: e.target.value as RoadmapDefinition['track'] });
+                options={[
+                  { value: 'dsa', label: 'DSA' },
+                  { value: 'beyond-leetcode', label: 'Beyond LeetCode' },
+                  { value: 'system-design', label: 'System Design' },
+                ]}
+                onChange={(nextTrack) => {
+                  editDraft({ ...draft, track: nextTrack });
                   setSaved(false);
                 }}
-              >
-                <option value="dsa">DSA</option>
-                <option value="beyond-leetcode">Beyond LeetCode</option>
-                <option value="system-design">System Design</option>
-              </select>
-            </label>
+              />
+            </div>
           </section>
           <details>
             <summary>Preview skill tree</summary>

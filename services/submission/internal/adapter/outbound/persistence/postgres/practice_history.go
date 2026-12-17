@@ -68,6 +68,7 @@ func (h *PracticeHistory) ReadQualifiedPracticeFacts(ctx context.Context, after 
 	var observations []observed
 	// One PostgreSQL statement observes the committed cursor and retained evidence
 	// together. LEFT JOINs preserve corrupt references for explicit rejection.
+	// The inner sort selects the page. The joins can reorder it before validation.
 	result := h.primary.WithContext(ctx).Raw(`SELECT c.last_position AS last,q.position,q.event_id,q.attempt_id,q.digest,
  p.message_key AS key,p.payload AS value,p.destination AS topic,p.lane,p.full_type,
  s.user_id,s.problem_id,s.id AS stored_submission_id,a.attempt_id AS stored_attempt_id,a.status,
@@ -78,7 +79,7 @@ func (h *PracticeHistory) ReadQualifiedPracticeFacts(ctx context.Context, after 
  LEFT JOIN outbox_facts f ON f.id=p.fact_id
  LEFT JOIN submission_attempts a ON a.attempt_id=q.attempt_id
  LEFT JOIN submissions s ON s.id=a.submission_id
- WHERE c.singleton`, after, after, after, after, limit).Scan(&observations)
+ WHERE c.singleton ORDER BY q.position`, after, after, after, after, limit).Scan(&observations)
 	if result.Error != nil || len(observations) == 0 {
 		return nil, op.ErrUnavailable
 	}

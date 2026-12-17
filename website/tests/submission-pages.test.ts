@@ -136,11 +136,14 @@ async function click(name: string) {
   await act(async () => button(name).click());
 }
 async function filter(label: string, value: string) {
-  const select = view!.container.querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`)!;
-  await act(async () => {
-    select.value = value;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  const trigger = view!.container.querySelector<HTMLButtonElement>(
+    `button[aria-label="${label}"]`,
+  )!;
+  await act(async () => trigger.click());
+  const option = document.querySelector<HTMLButtonElement>(
+    `[role="option"][data-value="${value}"]`,
+  )!;
+  await act(async () => option.click());
 }
 function activeSignal(mock: typeof submissionApi.get | typeof submissionApi.listMine) {
   return vi.mocked(mock).mock.lastCall?.[1] as AbortSignal;

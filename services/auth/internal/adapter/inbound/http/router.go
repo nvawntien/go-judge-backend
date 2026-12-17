@@ -117,6 +117,10 @@ func (r *Router) SetupRoutes() {
 		}
 	}
 
+	if r.user != nil && r.user.UploadAvatar != nil {
+		r.engine.GET("/api/v1/avatars/users/:user_id/:filename", r.user.UploadAvatar.Serve)
+	}
+
 	// admin api
 	admin := r.engine.Group("/api/v1/admin", r.middleware)
 	{

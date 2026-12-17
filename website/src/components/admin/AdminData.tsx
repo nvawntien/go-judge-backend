@@ -104,17 +104,24 @@ export function AdminUserStatusPill({ user }: { user: Pick<AdminUser, 'is_active
 }
 
 export function RolePill({ role }: { role: Role }) {
+  const tone =
+    role === 'admin'
+      ? { bg: 'var(--accent-soft)', color: 'var(--accent-fg)' }
+      : role === 'moderator'
+        ? { bg: 'var(--info-bg, rgba(59, 130, 246, 0.14))', color: 'var(--info, #3b82f6)' }
+        : { bg: 'var(--surface2)', color: 'var(--text2)' };
   return (
     <span
       style={{
         display: 'inline-flex',
-        borderRadius: 6,
-        padding: '2px 8px',
-        background: role === 'admin' ? 'var(--accent-soft)' : 'var(--surface2)',
-        color: role === 'admin' ? 'var(--accent-fg)' : 'var(--text2)',
-        fontFamily: 'var(--font-mono)',
-        fontSize: 11,
-        fontWeight: 700,
+        alignItems: 'center',
+        borderRadius: 999,
+        padding: '2px 9px',
+        background: tone.bg,
+        color: tone.color,
+        fontSize: 11.5,
+        fontWeight: 650,
+        textTransform: 'capitalize',
         whiteSpace: 'nowrap',
       }}
     >
@@ -128,8 +135,8 @@ export function LanguageText({ code }: { code: string }) {
 }
 
 export function DateText({ value }: { value?: string | Date | null }) {
-  if (!value) return <span style={{ color: 'var(--text3)' }}>-</span>;
-  return <span style={{ color: 'var(--text2)', fontSize: 12 }}>{formatDateTime(value)}</span>;
+  if (!value) return <span style={{ color: 'var(--text3)' }}>—</span>;
+  return <span style={{ color: 'var(--text2)', fontSize: 12.5, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{formatDateTime(value)}</span>;
 }
 
 export function AdminPagination({
@@ -147,8 +154,10 @@ export function AdminPagination({
   const canNext = totalPages > 0 && page < totalPages;
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 12 }}>
-      <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text3)', fontSize: 11.5 }}>
-        Page {page}{totalPages > 0 ? ` / ${totalPages}` : ''}{typeof total === 'number' ? ` · ${total} total` : ''}
+      <span style={{ color: 'var(--text2)', fontSize: 12.5, fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
+        Page <strong style={{ color: 'var(--text)', fontWeight: 650 }}>{page}</strong>
+        {totalPages > 0 ? ` of ${totalPages}` : ''}
+        {typeof total === 'number' ? ` · ${total.toLocaleString()} total` : ''}
       </span>
       <span style={{ display: 'flex', gap: 8 }}>
         <button
@@ -156,7 +165,7 @@ export function AdminPagination({
           disabled={!canPrev}
           onClick={() => onPage(Math.max(1, page - 1))}
           className="ac-hover-surface2"
-          style={{ ...buttonStyles.secondary(36), opacity: canPrev ? 1 : 0.5 }}
+          style={{ ...buttonStyles.secondary(34), opacity: canPrev ? 1 : 0.45 }}
         >
           Previous
         </button>
@@ -165,7 +174,7 @@ export function AdminPagination({
           disabled={!canNext}
           onClick={() => onPage(page + 1)}
           className="ac-hover-surface2"
-          style={{ ...buttonStyles.secondary(36), opacity: canNext ? 1 : 0.5 }}
+          style={{ ...buttonStyles.secondary(34), opacity: canNext ? 1 : 0.45 }}
         >
           Next
         </button>
@@ -175,20 +184,22 @@ export function AdminPagination({
 }
 
 export const adminTh: CSSProperties = {
-  padding: '9px 12px',
+  padding: '10px 14px',
   color: 'var(--text3)',
+  background: 'var(--surface2)',
   fontSize: 11,
-  fontWeight: 750,
+  fontWeight: 700,
   textAlign: 'left',
   textTransform: 'uppercase',
-  letterSpacing: 0.3,
+  letterSpacing: '0.04em',
   borderBottom: '1px solid var(--border)',
   whiteSpace: 'nowrap',
 };
 
 export const adminTd: CSSProperties = {
-  padding: '10px 12px',
+  padding: '11px 14px',
   borderBottom: '1px solid var(--border)',
   verticalAlign: 'middle',
-  fontSize: 13,
+  fontSize: 13.5,
+  fontVariantNumeric: 'tabular-nums',
 };
