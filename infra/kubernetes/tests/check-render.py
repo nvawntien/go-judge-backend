@@ -140,12 +140,16 @@ def verify(path, validators, slot):
                 assert obj["metadata"]["namespace"] == "astracode-app"
                 assert obj["metadata"]["name"] == "auth-service"
                 assert obj["spec"]["podSelector"] == {"matchLabels": {"app.kubernetes.io/name": "auth-service"}}
+                if slot == "s2":
+                    assert rule == {"to": [{"ipBlock": {"cidr": "192.178.226.108/32"}}],
+                                    "ports": [{"protocol": "TCP", "port": 587}]}
+                    continue
                 assert rule == {
                     "to": [{"ipBlock": {"cidr": "0.0.0.0/0", "except": [
                         "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "127.0.0.0/8"
                     ]}}], "ports": [{"protocol": "TCP", "port": 587}]
                 }
-    assert len(smtp) == (1 if slot == "s3" else 0), "SMTP must be S3 Auth-only; preserve Judge and S2 isolation"
+    assert len(smtp) == 1, "exactly one Auth-only SMTP rule per slot"
     print(f"{slot}: {len(resources)} resources passed strict schemas, {len(images)} pinned containers")
     return images
 

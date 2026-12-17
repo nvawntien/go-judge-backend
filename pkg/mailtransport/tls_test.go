@@ -26,6 +26,7 @@ func fixtureCertificate(t *testing.T, match bool) (tls.Certificate, *x509.CertPo
 	}
 	cert := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "synthetic relay"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour), KeyUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, IsCA: true, BasicConstraintsValid: true}
 	if match {
+		cert.DNSNames = []string{"smtp.example.test"}
 		cert.IPAddresses = []net.IP{net.ParseIP("127.0.0.1")}
 	} else {
 		cert.DNSNames = []string{"wrong.example.test"}
@@ -168,5 +169,21 @@ func TestTLSTimeoutDuringQuit(t *testing.T) {
 	case <-done:
 	case <-time.After(time.Second):
 		t.Fatal("relay leaked")
+	}
+}
+
+func TestPinnedIPv4StillChecksServerName(t *testing.T) {
+	for _, host := range []string{"smtp.example.test", "other.example.test"} {
+		cert, roots := fixtureCertificate(t, true)
+		port, done := tlsRelay(t, "starttls", cert, false)
+		result := send(context.Background(), Config{Host: host, DialIPv4: "127.0.0.1", Port: port, Security: "starttls", Timeout: 2 * time.Second}, Envelope{From: "a@example.test", To: "b@example.test"}, []byte("Subject: test\r\n\r\nbody"), roots)
+		if (result.Outcome == Accepted) != (host == "smtp.example.test") {
+			t.Fatal("incorrect TLS hostname check")
+		}
+		select {
+		case <-done:
+		case <-time.After(3 * time.Second):
+			t.Fatal("relay failed to stop")
+		}
 	}
 }

@@ -54,16 +54,16 @@ func InitializeApp(cfg *config.Config) (*container.App, error) {
 	serverConfig := cfg.Server
 	string2 := provideServerMode(serverConfig)
 	zapLogger := logger.NewLogger(loggerConfig, string2)
-	mailProvider := mail.NewSMTPProvider(smtpConfig, appConfig, zapLogger)
-	tokenGenerator := crypto.NewTokenGenerator()
 	redisConfig := cfg.Redis
 	client, err := cache.ConnectRedis(redisConfig)
 	if err != nil {
 		return nil, err
 	}
+	abuseAdmission := redis.NewAbuseAdmission(client)
+	mailProvider := mail.NewRuntimeProvider(smtpConfig, appConfig, zapLogger, abuseAdmission)
+	tokenGenerator := crypto.NewTokenGenerator()
 	tokenRepository := redis.NewTokenRepository(client)
 	passwordEncoder := security.NewBcryptHasher()
-	abuseAdmission := redis.NewAbuseAdmission(client)
 	authAbuseConfig := cfg.AuthAbuse
 	registerUseCase := auth.NewRegisterUseCaseWithAbuse(registrationRepository, mailProvider, tokenGenerator, tokenRepository, passwordEncoder, abuseAdmission, authAbuseConfig)
 	registerHandler := auth2.NewRegisterHandler(registerUseCase)

@@ -521,6 +521,31 @@ def has_unknown(value):
     return value is not False
 
 
+def smtp_refresh(plan, rows):
+    """Allow only first-boot computed NIC metadata and empty VM tag normalization."""
+    current = {row["address"]: row["change"] for row in rows}
+    seen = set()
+    for row in plan.get("resource_drift", []):
+        addr = row["address"]
+        match = re.fullmatch(r'azurerm_(linux_virtual_machine|network_interface)\.node\["(app|judge)"\]', addr)
+        change = row["change"]
+        before, after = change["before"], change["after"]
+        require(match and addr not in seen and row["mode"] == "managed" and change["actions"] == ["update"]
+                and current[addr]["actions"] == ["no-op"] and current[addr]["before"] == after,
+                "unrecognized S1 metadata refresh")
+        seen.add(addr)
+        kind, role = match.groups()
+        if kind == "linux_virtual_machine":
+            require(before["tags"] is None and after == before | {"tags": {}}, "unexpected VM drift")
+        else:
+            vm = plan["planned_values"]["outputs"]["vm_ids"]["value"][role]
+            require(before["virtual_machine_id"] == before["mac_address"] == ""
+                    and re.fullmatch(r"(?:[0-9A-F]{2}-){5}[0-9A-F]{2}", after["mac_address"])
+                    and after["virtual_machine_id"].lower() == vm.lower()
+                    and after == before | {k: after[k] for k in ("virtual_machine_id", "mac_address")},
+                    "unexpected NIC drift")
+
+
 def smtp_inventory(plan, host):
     def require(ok):
         if not ok:
@@ -534,12 +559,13 @@ def smtp_inventory(plan, host):
     require(not network["production_https"] and not network["smtp_submission"] and not network["tester_ipv4"])
 
     require(plan["terraform_version"] == "1.13.5" and plan["complete"] and plan["applyable"]
-            and not plan["errored"] and not plan.get("resource_drift") and not plan.get("deferred_changes"))
+            and not plan["errored"] and not plan.get("deferred_changes"))
     rows = [r for r in plan["resource_changes"] if r["mode"] == "managed"]
     addresses = [r["address"] for r in rows]
     require(len(set(addresses)) == len(rows) == 33)
     require(all(not r.get("deposed") and not r.get("previous_address")
                 and not r["change"].get("importing") for r in rows))
+    smtp_refresh(plan, rows)
     changed, = [r for r in rows if r["change"]["actions"] != ["no-op"]]
     require(changed["address"] == 'azurerm_network_security_group.node["app"]')
     change = changed["change"]
@@ -554,7 +580,11 @@ def smtp_inventory(plan, host):
                 destination_port_ranges=[], source_application_security_group_ids=[],
                 destination_application_security_group_ids=[])
     require(all(r["name"] != rule["name"] for r in previous))
-    require(sorted(current, key=lambda r: r["name"]) == sorted(previous + [rule], key=lambda r: r["name"]))
+    def normalized(rules):
+        return sorted((r | {"description": ""} if r["description"] is None else r for r in rules),
+                      key=lambda r: r["name"])
+
+    require(normalized(current) == normalized(previous + [rule]))
     policy = plan["planned_values"]["outputs"]["s1_auth_smtp_policy"]["value"]
     require(policy == {
         "apiVersion": "networking.k8s.io/v1", "kind": "NetworkPolicy",

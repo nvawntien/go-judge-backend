@@ -117,3 +117,15 @@ package the provisioning connection, approval or credentials in the release.
 - [ ] P8. Verify the final content pair, independently reviewed target importer and authenticated target readback.
 - [ ] P9. Rehearse private journeys and repeat content import with no duplicated data or learner side effects.
 - [ ] P10. Present the exact pair and recovery point. Wait for explicit launch authorization before promotion or public cutover.
+
+### Auth account mail
+
+Provision the shared provider fields independently in the S1 Auth runtime
+Secret using the protected channel and encrypted S1 recovery copy. Use the
+[same SMTP fields as S2](s2-operations.md#auth-account-mail), with
+SMTP_FROM_NAME set to AstraCode and APP_FRONTEND_URL set to
+https://astracode.app. The S2 policy is removed during promotion. On S1,
+bind SMTP_DIAL_IPV4 to the single verified IPv4 in the reviewed Terraform
+plan and install its matching s1_auth_smtp_policy output only after the
+App NSG change. Keep SMTP_HOST as the TLS hostname. Check delivery via
+private owner registration and mailbox verification before opening ingress.

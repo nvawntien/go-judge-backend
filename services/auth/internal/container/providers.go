@@ -69,7 +69,7 @@ var OutboundProviderSet = wire.NewSet(
 	jwt.NewJWTProvider,
 	crypto.NewTokenGenerator,
 	security.NewBcryptHasher,
-	mail.NewSMTPProvider,
+	mail.NewRuntimeProvider,
 	miniostorage.NewAvatarStorage,
 )
 
