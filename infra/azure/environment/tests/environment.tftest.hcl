@@ -465,3 +465,84 @@ run "reject_s1_issuer" {
 
   expect_failures = [var.runtime_secret_names]
 }
+
+run "s1_private_auth_submission" {
+  command = plan
+
+  variables {
+    approved_subscription_ids = merge(var.approved_subscription_ids, {
+      S1 = "00000000-0000-0000-0000-000000000001"
+      S4 = "00000000-0000-0000-0000-000000000004"
+    })
+    operations = merge(var.operations, { approved = "s1-continuous" })
+    target = merge(var.target, {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      slot            = "S1", state_container = "s1-tfstate", storage_prefix = "astras1mock"
+    })
+    network           = { vnet_cidr = "10.71.0.0/24" }
+    s1_auth_smtp_ipv4 = "93.184.216.34"
+  }
+
+  override_data {
+    target = data.azurerm_client_config.current
+    values = {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      tenant_id       = "00000000-0000-0000-0000-000000000010"
+    }
+  }
+
+  assert {
+    condition = (
+      output.s1_auth_smtp_policy.metadata.namespace == "astracode-app" &&
+      output.s1_auth_smtp_policy.spec.podSelector.matchLabels["app.kubernetes.io/name"] == "auth-service" &&
+      one(one(output.s1_auth_smtp_policy.spec.egress).to).ipBlock.cidr == "93.184.216.34/32" &&
+      one(one(output.s1_auth_smtp_policy.spec.egress).ports).port == 587
+    )
+    error_message = "Only Auth may use the same single SMTP target."
+  }
+
+  assert {
+    condition = (
+      length([for r in azurerm_network_security_group.node["app"].security_rule : r if
+        r.destination_port_range == "587" && r.direction == "Outbound" && r.access == "Allow" &&
+        r.protocol == "Tcp" && r.source_address_prefix == "10.71.0.4" &&
+      r.destination_address_prefix == "93.184.216.34/32"]) == 1 &&
+      alltrue([for r in azurerm_network_security_group.node["judge"].security_rule : r.destination_port_range != "587"])
+    )
+    error_message = "SMTP must bind the App IP and a single external address."
+  }
+}
+
+run "reject_smtp_in_other_slot" {
+  command = plan
+  variables { s1_auth_smtp_ipv4 = "93.184.216.34" }
+  expect_failures = [var.s1_auth_smtp_ipv4]
+}
+
+run "reject_internal_auth_submission" {
+  command = plan
+
+  variables {
+    approved_subscription_ids = merge(var.approved_subscription_ids, {
+      S1 = "00000000-0000-0000-0000-000000000001"
+      S4 = "00000000-0000-0000-0000-000000000004"
+    })
+    operations = merge(var.operations, { approved = "s1-continuous" })
+    target = merge(var.target, {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      slot            = "S1", state_container = "s1-tfstate", storage_prefix = "astras1mock"
+    })
+    network           = { vnet_cidr = "10.71.0.0/24" }
+    s1_auth_smtp_ipv4 = "169.254.169.254"
+  }
+
+  override_data {
+    target = data.azurerm_client_config.current
+    values = {
+      subscription_id = "00000000-0000-0000-0000-000000000001"
+      tenant_id       = "00000000-0000-0000-0000-000000000010"
+    }
+  }
+
+  expect_failures = [var.s1_auth_smtp_ipv4]
+}
