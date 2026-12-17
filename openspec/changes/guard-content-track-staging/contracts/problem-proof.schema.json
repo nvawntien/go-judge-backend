@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "M1-03 process-bound activation and existing verified-runtime results (draft)",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/activation"
+    },
+    {
+      "$ref": "#/$defs/verified_runtime"
+    }
+  ],
+  "$defs": {
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "phase",
+        "decision",
+        "environment",
+        "operation",
+        "source",
+        "release",
+        "configuration",
+        "generation",
+        "inventory_receipt_sha256",
+        "problem",
+        "challenge",
+        "verified_at",
+        "activation_deadline"
+      ],
+      "properties": {
+        "format": {
+          "const": "m103-problem-activation-v1"
+        },
+        "phase": {
+          "const": "activation"
+        },
+        "decision": {
+          "const": "PASS"
+        },
+        "environment": {
+          "enum": [
+            "s2",
+            "s3"
+          ]
+        },
+        "operation": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "release": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "configuration": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "generation": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "inventory_receipt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "problem": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "process",
+            "fixture_id",
+            "track",
+            "time_ms",
+            "memory_kib"
+          ],
+          "properties": {
+            "process": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pod",
+                "container",
+                "container_started_at_ns",
+                "process_pid",
+                "process_start_ticks",
+                "pid_namespace",
+                "image",
+                "configuration",
+                "node_epoch",
+                "node_boot"
+              ],
+              "properties": {
+                "pod": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "container": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "container_started_at_ns": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "process_pid": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "process_start_ticks": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "pid_namespace": {
+                  "type": "string",
+                  "pattern": "^pid:\\[[0-9]+\\]$"
+                },
+                "image": {
+                  "type": "string",
+                  "pattern": "^[^\\s]+@sha256:[0-9a-f]{64}$"
+                },
+                "configuration": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "node_epoch": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "node_boot": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "fixture_id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "track": {
+              "const": "dsa"
+            },
+            "time_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "memory_kib": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "challenge": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "activation_deadline": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "verified_runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "phase",
+        "decision",
+        "environment",
+        "operation",
+        "source",
+        "release",
+        "configuration",
+        "generation",
+        "inventory_receipt_sha256",
+        "problem",
+        "activation_proof_sha256",
+        "session_expires_at",
+        "issued_at",
+        "renewal_until"
+      ],
+      "properties": {
+        "format": {
+          "const": "m103-problem-runtime-v1"
+        },
+        "phase": {
+          "const": "verified-runtime"
+        },
+        "decision": {
+          "const": "PASS"
+        },
+        "environment": {
+          "enum": [
+            "s2",
+            "s3"
+          ]
+        },
+        "operation": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "release": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "configuration": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "generation": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "inventory_receipt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "problem": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "process",
+            "fixture_id",
+            "track",
+            "time_ms",
+            "memory_kib"
+          ],
+          "properties": {
+            "process": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pod",
+                "container",
+                "container_started_at_ns",
+                "process_pid",
+                "process_start_ticks",
+                "pid_namespace",
+                "image",
+                "configuration",
+                "node_epoch",
+                "node_boot"
+              ],
+              "properties": {
+                "pod": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "container": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "container_started_at_ns": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "process_pid": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "process_start_ticks": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "pid_namespace": {
+                  "type": "string",
+                  "pattern": "^pid:\\[[0-9]+\\]$"
+                },
+                "image": {
+                  "type": "string",
+                  "pattern": "^[^\\s]+@sha256:[0-9a-f]{64}$"
+                },
+                "configuration": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "node_epoch": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "node_boot": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "fixture_id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "track": {
+              "const": "dsa"
+            },
+            "time_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "memory_kib": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "activation_proof_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "session_expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "renewal_until": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

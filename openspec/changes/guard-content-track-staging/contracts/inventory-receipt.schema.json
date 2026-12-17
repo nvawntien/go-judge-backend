@@ -1,0 +1,546 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "M1-03 issuer inventory result, held fence and independent-source approval (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "decision",
+    "binding",
+    "independent_approval",
+    "source_attestation",
+    "fence",
+    "redis_effective",
+    "verified_at"
+  ],
+  "properties": {
+    "format": {
+      "const": "m103-inventory-v1"
+    },
+    "decision": {
+      "const": "PASS"
+    },
+    "binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "independent_approval": {
+      "$ref": "#/$defs/independent_approval"
+    },
+    "source_attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "repository",
+        "change_pr",
+        "comment_id",
+        "body_sha256",
+        "created_at",
+        "updated_at",
+        "reviewer_id",
+        "installer_id",
+        "requester_id",
+        "reviewer_policy_sha256",
+        "checked_at"
+      ],
+      "properties": {
+        "provider": {
+          "const": "github-comment"
+        },
+        "repository": {
+          "const": "nvawntien/astracode"
+        },
+        "change_pr": {
+          "const": 92
+        },
+        "comment_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "body_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reviewer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "installer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requester_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer_policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "fence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "instance",
+        "owners",
+        "runtime_logins_frozen",
+        "old_sessions_clear",
+        "migration_writers_sealed",
+        "coordinator_sessions_held",
+        "operator_write_paths_closed"
+      ],
+      "properties": {
+        "phase": {
+          "const": "held"
+        },
+        "instance": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "owners": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "auth",
+            "problem",
+            "submission"
+          ],
+          "properties": {
+            "auth": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "backend_pid",
+                "backend_start",
+                "transaction_token",
+                "locks_sha256"
+              ],
+              "properties": {
+                "backend_pid": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "backend_start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "transaction_token": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "locks_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            },
+            "problem": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "backend_pid",
+                "backend_start",
+                "transaction_token",
+                "locks_sha256"
+              ],
+              "properties": {
+                "backend_pid": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "backend_start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "transaction_token": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "locks_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            },
+            "submission": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "backend_pid",
+                "backend_start",
+                "transaction_token",
+                "locks_sha256"
+              ],
+              "properties": {
+                "backend_pid": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "backend_start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "transaction_token": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "locks_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        },
+        "runtime_logins_frozen": {
+          "const": true
+        },
+        "old_sessions_clear": {
+          "const": true
+        },
+        "migration_writers_sealed": {
+          "const": true
+        },
+        "coordinator_sessions_held": {
+          "const": true
+        },
+        "operator_write_paths_closed": {
+          "const": true
+        }
+      }
+    },
+    "redis_effective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "process",
+        "acl_sha256",
+        "application",
+        "checked_at",
+        "behavior_sha256"
+      ],
+      "properties": {
+        "process": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pod",
+            "container",
+            "container_started_at_ns",
+            "process_pid",
+            "process_start_ticks",
+            "pid_namespace",
+            "image",
+            "configuration",
+            "node_epoch",
+            "node_boot"
+          ],
+          "properties": {
+            "pod": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "container": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "container_started_at_ns": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "process_pid": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "process_start_ticks": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pid_namespace": {
+              "type": "string",
+              "pattern": "^pid:\\[[0-9]+\\]$"
+            },
+            "image": {
+              "type": "string",
+              "pattern": "^[^\\s]+@sha256:[0-9a-f]{64}$"
+            },
+            "configuration": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "node_epoch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "node_boot": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "acl_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "application": {
+          "const": "controlled-recreate-retained-aof"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "behavior_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "operation",
+        "challenge",
+        "challenge_issued_at",
+        "source",
+        "release",
+        "configuration",
+        "generation",
+        "nodes",
+        "versions",
+        "database_bindings",
+        "snapshots",
+        "catalogs",
+        "fence_instance",
+        "quiescence_sha256",
+        "provenance_sha256",
+        "activation_deadline"
+      ],
+      "properties": {
+        "environment": {
+          "enum": [
+            "s2",
+            "s3"
+          ]
+        },
+        "operation": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "challenge": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "challenge_issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "release": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "configuration": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "generation": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "nodes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "app",
+            "judge"
+          ],
+          "properties": {
+            "app": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "epoch",
+                "boot"
+              ],
+              "properties": {
+                "epoch": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "boot": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "judge": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "epoch",
+                "boot"
+              ],
+              "properties": {
+                "epoch": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "boot": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        },
+        "versions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "auth",
+            "problem",
+            "submission"
+          ],
+          "properties": {
+            "auth": {
+              "const": 1
+            },
+            "problem": {
+              "const": 2
+            },
+            "submission": {
+              "const": 1
+            }
+          }
+        },
+        "database_bindings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "auth",
+            "problem",
+            "submission"
+          ],
+          "properties": {
+            "auth": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "problem": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "submission": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "snapshots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "problem",
+            "submission"
+          ],
+          "properties": {
+            "problem": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "submission": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "catalogs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "auth",
+            "problem",
+            "submission"
+          ],
+          "properties": {
+            "auth": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "problem": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "submission": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "fence_instance": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "quiescence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "provenance_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "activation_deadline": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "independent_approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "decision",
+        "tuple_sha256"
+      ],
+      "properties": {
+        "format": {
+          "const": "m103-independent-approval-v1"
+        },
+        "decision": {
+          "const": "APPROVE"
+        },
+        "tuple_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

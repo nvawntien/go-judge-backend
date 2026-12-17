@@ -1,5 +1,6 @@
 """Destructive only inside a fresh, network-isolated PostgreSQL 15.6 fixture."""
 
+import argparse
 import contextlib
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -24,7 +25,7 @@ def run(*args, data=None, success=True):
     return result.stdout.strip()
 
 
-def main(partial=False):
+def main(partial=False, migrator_image="astra-m013-migrator:offline"):
     root = Path(__file__).resolve().parents[4]
     pg = "postgres:15.6-alpine@sha256:8a8d55343d6fc456cb183453e3094ff140b984157b36b48f817dd581654f2aec"
     owners = ["auth", "problem", "submission"]
@@ -71,7 +72,7 @@ def main(partial=False):
             ):
                 break
             time.sleep(0.15)
-        donor = run("docker", "create", "astra-m013-migrator:offline")
+        donor = run("docker", "create", migrator_image)
         try:
             for path in [
                 "/usr/local/bin/goose",
@@ -270,7 +271,7 @@ def main(partial=False):
                 )
 
         package = Path(temp) / "migrations"
-        versions = dict.fromkeys(owners, 1)
+        versions = {owner: int((package / (owner + ".version")).read_text()) for owner in owners}
         op = dict(
             id=str(uuid.uuid4()),
             deadline=(datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat(),
@@ -417,7 +418,8 @@ def main(partial=False):
             history = (
                 "SELECT version_id,is_applied FROM public.goose_db_version ORDER BY id"
             )
-            assert sql(db, history) == "0|t\n1|t"
+            expected_history = "\n".join(f"{i}|t" for i in range(versions[owner] + 1))
+            assert sql(db, history) == expected_history
             seal(owner, attempt, finish=True)
             sql(db, "SELECT astra_control.allow_runtime()")
             proc = holds[owners.index(owner)][0]
@@ -459,7 +461,7 @@ def main(partial=False):
                 == user
             )
             sql(db, f"SELECT 1 FROM public.{table} LIMIT 1", who=user)
-            assert sql(db, history, who=user) == "0|t\n1|t"
+            assert sql(db, history, who=user) == expected_history
             sql(
                 db,
                 "UPDATE public.goose_db_version SET is_applied=false",
@@ -530,6 +532,60 @@ def main(partial=False):
         sql("auth_db", "ALTER TABLE public.users ADD COLUMN unexpected text")
         denied(op)
         sql("auth_db", "ALTER TABLE public.users DROP COLUMN unexpected")
+        # Existing bootstrap/operator capability model only. This is a fresh
+        # isolated PostgreSQL fixture, not an attestation of any staging guest.
+        role_names = "'auth_service','problem_service','submission_service'"
+        policy = f"SELECT md5(string_agg((to_jsonb(r)-'rolcanlogin')::text,',' ORDER BY rolname)) FROM pg_authid r WHERE rolname IN ({role_names})"
+        before_policy = sql("postgres", policy)
+        old = subprocess.Popen(
+            [*base, "psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-U", "problem_service", "-d", "problem_db"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        keeper = subprocess.Popen(
+            [*base, "psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "problem_db"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        try:
+            old.stdin.write("SELECT pg_backend_pid();\n")
+            old.stdin.flush()
+            old_pid = int(old.stdout.readline().strip())
+            for owner in owners:
+                sql(owner + "_db", "BEGIN READ ONLY; SELECT count(*) FROM public.goose_db_version; COMMIT;")
+                sql("postgres", f"ALTER ROLE {owner}_service NOLOGIN")
+                sql(owner + "_db", "SELECT 1", who=owner + "_service", success=False)
+            # NOLOGIN alone does not remove old connections: confirm and fence it.
+            assert sql("postgres", f"SELECT EXISTS(SELECT FROM pg_stat_activity WHERE pid={old_pid})") == "t"
+            assert sql("postgres", f"SELECT pg_terminate_backend({old_pid})") == "t"
+            assert sql("postgres", f"SELECT EXISTS(SELECT FROM pg_stat_activity WHERE pid={old_pid})") == "f"
+            keeper.stdin.write("BEGIN; LOCK TABLE public.problems IN SHARE MODE; SELECT pg_backend_pid();\n")
+            keeper.stdin.flush()
+            keeper_pid = int(keeper.stdout.readline().strip())
+            assert keeper_pid > 0
+            sql("problem_db", "BEGIN READ ONLY; SELECT count(*) FROM public.problems; COMMIT")
+            blocked = subprocess.run(
+                [*base, "psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "problem_db"],
+                input="SET lock_timeout='150ms'; UPDATE public.problems SET title=title WHERE false;",
+                text=True, capture_output=True,
+            )
+            assert blocked.returncode != 0 and "lock timeout" in blocked.stderr
+            # A lost keeper releases table locks but must not restore LOGIN.
+            keeper.stdin.close()
+            assert keeper.wait(10) == 0
+            assert sql("postgres", f"SELECT bool_and(NOT rolcanlogin) FROM pg_roles WHERE rolname IN ({role_names})") == "t"
+            assert sql("postgres", policy) == before_policy
+        finally:
+            for child in (old, keeper):
+                try:
+                    child.stdin.close()
+                except (BrokenPipeError, OSError):
+                    pass
+                child.wait(10)
+            # Fixture cleanup tests exact existing role restoration, not a
+            # candidate keeper's signed-first-permit handoff (not implemented).
+            for owner in owners:
+                sql("postgres", f"ALTER ROLE {owner}_service LOGIN")
+        assert sql("postgres", policy) == before_policy
+        print("PASS disposable existing-bootstrap capability: owning read-only access, durable NOLOGIN, old-session termination, SHARE-lock DML exclusion and unchanged role policy; NOT guest proof")
         print(
             "PASS target binding, repeat bootstrap, lock contention, deferred commit refusal, durable marker, "
             "three Goose histories, consumed-attempt refusal, runtime isolation, compatible rollback, drift and version mismatch"
@@ -537,5 +593,8 @@ def main(partial=False):
 
 
 if __name__ == "__main__":
-    main()
-    main(partial=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--migrator-image", default="astra-m013-migrator:offline")
+    args = parser.parse_args()
+    main(migrator_image=args.migrator_image)
+    main(partial=True, migrator_image=args.migrator_image)

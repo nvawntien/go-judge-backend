@@ -1,0 +1,557 @@
+{
+  "notice": "Synthetic schema fixtures and planned contextual vectors only; no runtime/live feature test or approval.",
+  "fixtures": {
+    "inventory": {
+      "schema": "inventory",
+      "value": {
+        "format": "m103-inventory-v1",
+        "decision": "PASS",
+        "binding": {
+          "environment": "s3",
+          "operation": "11111111-1111-4111-8111-111111111111",
+          "challenge": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "challenge_issued_at": "2026-12-06T12:04:00Z",
+          "source": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "release": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "configuration": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "generation": "22222222-2222-4222-8222-222222222222",
+          "nodes": {
+            "app": {
+              "epoch": "synthetic-app",
+              "boot": "33333333-3333-4333-8333-333333333333"
+            },
+            "judge": {
+              "epoch": "synthetic-judge",
+              "boot": "33333333-3333-4333-8333-333333333333"
+            }
+          },
+          "versions": {
+            "auth": 1,
+            "problem": 2,
+            "submission": 1
+          },
+          "database_bindings": {
+            "auth": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "problem": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "submission": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          },
+          "snapshots": {
+            "problem": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "submission": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          "catalogs": {
+            "auth": "0000000000000000000000000000000000000000000000000000000000000000",
+            "problem": "0000000000000000000000000000000000000000000000000000000000000000",
+            "submission": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "fence_instance": "1111111111111111111111111111111111111111111111111111111111111111",
+          "quiescence_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "provenance_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "activation_deadline": "2026-12-06T12:10:00Z"
+        },
+        "independent_approval": {
+          "format": "m103-independent-approval-v1",
+          "decision": "APPROVE",
+          "tuple_sha256": "2397c7c22ae6a7f39981fc921b95754e1524cd2260e3536ce02027428ee4c197"
+        },
+        "source_attestation": {
+          "provider": "github-comment",
+          "repository": "nvawntien/astracode",
+          "change_pr": 92,
+          "comment_id": 123,
+          "body_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "created_at": "2026-12-06T12:05:00Z",
+          "updated_at": "2026-12-06T12:05:00Z",
+          "reviewer_id": "synthetic-independent-reviewer",
+          "installer_id": "synthetic-operator",
+          "requester_id": "synthetic-requester",
+          "reviewer_policy_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "checked_at": "2026-12-06T12:05:10Z"
+        },
+        "fence": {
+          "phase": "held",
+          "instance": "1111111111111111111111111111111111111111111111111111111111111111",
+          "owners": {
+            "auth": {
+              "backend_pid": 43,
+              "backend_start": "2026-12-06T12:03:00Z",
+              "transaction_token": "synthetic-fixed-transaction",
+              "locks_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            },
+            "problem": {
+              "backend_pid": 43,
+              "backend_start": "2026-12-06T12:03:00Z",
+              "transaction_token": "synthetic-fixed-transaction",
+              "locks_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            },
+            "submission": {
+              "backend_pid": 43,
+              "backend_start": "2026-12-06T12:03:00Z",
+              "transaction_token": "synthetic-fixed-transaction",
+              "locks_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            }
+          },
+          "runtime_logins_frozen": true,
+          "old_sessions_clear": true,
+          "migration_writers_sealed": true,
+          "coordinator_sessions_held": true,
+          "operator_write_paths_closed": true
+        },
+        "redis_effective": {
+          "process": {
+            "pod": "33333333-3333-4333-8333-333333333333",
+            "container": "4444444444444444444444444444444444444444444444444444444444444444",
+            "container_started_at_ns": 100,
+            "process_pid": 42,
+            "process_start_ticks": 1000,
+            "pid_namespace": "pid:[123]",
+            "image": "ghcr.io/example/synthetic@sha256:5555555555555555555555555555555555555555555555555555555555555555",
+            "configuration": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "node_epoch": "synthetic-app",
+            "node_boot": "33333333-3333-4333-8333-333333333333"
+          },
+          "acl_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "application": "controlled-recreate-retained-aof",
+          "checked_at": "2026-12-06T12:03:30Z",
+          "behavior_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "verified_at": "2026-12-06T12:05:11Z"
+      }
+    },
+    "approval": {
+      "schema": "approval",
+      "value": {
+        "format": "m103-independent-approval-v1",
+        "decision": "APPROVE",
+        "tuple_sha256": "2397c7c22ae6a7f39981fc921b95754e1524cd2260e3536ce02027428ee4c197"
+      }
+    },
+    "activation": {
+      "schema": "problem",
+      "value": {
+        "environment": "s3",
+        "operation": "11111111-1111-4111-8111-111111111111",
+        "source": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "release": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "configuration": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "generation": "22222222-2222-4222-8222-222222222222",
+        "decision": "PASS",
+        "inventory_receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "problem": {
+          "process": {
+            "pod": "33333333-3333-4333-8333-333333333333",
+            "container": "4444444444444444444444444444444444444444444444444444444444444444",
+            "container_started_at_ns": 100,
+            "process_pid": 42,
+            "process_start_ticks": 1000,
+            "pid_namespace": "pid:[123]",
+            "image": "ghcr.io/example/synthetic@sha256:5555555555555555555555555555555555555555555555555555555555555555",
+            "configuration": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "node_epoch": "synthetic-app",
+            "node_boot": "33333333-3333-4333-8333-333333333333"
+          },
+          "fixture_id": 1,
+          "track": "dsa",
+          "time_ms": 1000,
+          "memory_kib": 131072
+        },
+        "format": "m103-problem-activation-v1",
+        "phase": "activation",
+        "challenge": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verified_at": "2026-12-06T12:06:00Z",
+        "activation_deadline": "2026-12-06T12:10:00Z"
+      }
+    },
+    "runtime": {
+      "schema": "problem",
+      "value": {
+        "environment": "s3",
+        "operation": "11111111-1111-4111-8111-111111111111",
+        "source": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "release": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "configuration": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "generation": "22222222-2222-4222-8222-222222222222",
+        "decision": "PASS",
+        "inventory_receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "problem": {
+          "process": {
+            "pod": "33333333-3333-4333-8333-333333333333",
+            "container": "4444444444444444444444444444444444444444444444444444444444444444",
+            "container_started_at_ns": 100,
+            "process_pid": 42,
+            "process_start_ticks": 1000,
+            "pid_namespace": "pid:[123]",
+            "image": "ghcr.io/example/synthetic@sha256:5555555555555555555555555555555555555555555555555555555555555555",
+            "configuration": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "node_epoch": "synthetic-app",
+            "node_boot": "33333333-3333-4333-8333-333333333333"
+          },
+          "fixture_id": 1,
+          "track": "dsa",
+          "time_ms": 1000,
+          "memory_kib": 131072
+        },
+        "format": "m103-problem-runtime-v1",
+        "phase": "verified-runtime",
+        "activation_proof_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "session_expires_at": "2026-12-06T14:00:00Z",
+        "issued_at": "2026-12-06T12:11:00Z",
+        "renewal_until": "2026-12-06T12:11:15Z"
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "synthetic inventory shape only",
+      "fixture": "inventory",
+      "patches": [],
+      "schema_valid": true
+    },
+    {
+      "name": "synthetic approval shape only",
+      "fixture": "approval",
+      "patches": [],
+      "schema_valid": true
+    },
+    {
+      "name": "synthetic activation shape only",
+      "fixture": "activation",
+      "patches": [],
+      "schema_valid": true
+    },
+    {
+      "name": "synthetic runtime shape only",
+      "fixture": "runtime",
+      "patches": [],
+      "schema_valid": true
+    },
+    {
+      "name": "missing independent decision",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/independent_approval"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "missing public tuple digest",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/independent_approval/tuple_sha256"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "wrong approval decision",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/independent_approval/decision",
+          "value": "PASS"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "wrong approval provider",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/source_attestation/provider",
+          "value": "caller"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "wrong repository",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/source_attestation/repository",
+          "value": "other/repository"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "missing reviewer",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/source_attestation/reviewer_id",
+          "value": ""
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "missing fence owner",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/fence/owners/submission"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "runtime freeze false",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/fence/runtime_logins_frozen",
+          "value": false
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "released control sessions",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/fence/coordinator_sessions_held",
+          "value": false
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "wrong activation version",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/binding/versions/problem",
+          "value": 1
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "malformed nonce",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/binding/challenge",
+          "value": "old"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "wrong environment",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/binding/environment",
+          "value": "production"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "missing effective ACL process",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/redis_effective/process"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "extra caller command",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "add",
+          "path": "/command",
+          "value": "sql"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "missing container identity",
+      "fixture": "activation",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/problem/process/container"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "missing PID namespace",
+      "fixture": "activation",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/problem/process/pid_namespace"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "invalid process start",
+      "fixture": "activation",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/problem/process/process_start_ticks",
+          "value": 0
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "premium track",
+      "fixture": "activation",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/problem/track",
+          "value": "beyond-leetcode"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "wrong phase",
+      "fixture": "activation",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/phase",
+          "value": "verified-runtime"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "missing activation deadline",
+      "fixture": "activation",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/activation_deadline"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "missing runtime session expiry",
+      "fixture": "runtime",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/session_expires_at"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "missing runtime renewal bound",
+      "fixture": "runtime",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/renewal_until"
+        }
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "old identical-byte approval digest",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/independent_approval/tuple_sha256",
+          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "schema_valid": true,
+      "planned_contextual_result": "DENY: private current tuple must exactly match issuer tuple and public canonical digest; planned anti-replay check"
+    },
+    {
+      "name": "self-review shape",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/source_attestation/reviewer_id",
+          "value": "synthetic-operator"
+        }
+      ],
+      "schema_valid": true,
+      "planned_contextual_result": "DENY: independent actor/source verification remains a planned authority check"
+    },
+    {
+      "name": "edited approval source shape",
+      "fixture": "inventory",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/source_attestation/updated_at",
+          "value": "2026-12-06T12:05:30Z"
+        }
+      ],
+      "schema_valid": true,
+      "planned_contextual_result": "DENY: immutable unedited source/current attestation verification is planned"
+    },
+    {
+      "name": "same-Pod restarted container shape",
+      "fixture": "activation",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/problem/process/container",
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "schema_valid": true,
+      "planned_contextual_result": "DENY if it differs from current trusted runtime observation; planned lifecycle test"
+    },
+    {
+      "name": "expired unverified activation shape",
+      "fixture": "activation",
+      "patches": [],
+      "schema_valid": true,
+      "planned_contextual_result": "DENY after activation_deadline while journal is running; planned clock test"
+    },
+    {
+      "name": "valid runtime beyond activation deadline shape",
+      "fixture": "runtime",
+      "patches": [],
+      "schema_valid": true,
+      "planned_contextual_result": "CONTINUE only if current journal is verified and session/process authority is valid; planned clock test"
+    },
+    {
+      "name": "lost runtime session shape",
+      "fixture": "runtime",
+      "patches": [],
+      "schema_valid": true,
+      "planned_contextual_result": "DENY even with unexpired receipt; planned session-loss test"
+    }
+  ]
+}
