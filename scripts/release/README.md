@@ -1,5 +1,7 @@
 # Exact-revision release delivery
 
+[Current S1 GitOps approvals](../../docs/architecture/s1-release.md) allow an explicit native repository owner decision on the owner’s dispatch. The historical M0-13 rules below still apply to the legacy eligibility path.
+
 > Final-sprint owner direction: [ADR-0017](../../docs/architecture/adr/0017-s2-on-demand-and-application-gitops.md) supersedes all S2 time/session gates below. S2 power operations use Azure Portal on demand; no session startup approval, off-time or timer is required. Preserve CI, immutable publication and develop → staging → release tag → main → production. Argo cutover is in progress; retire direct guest application deployment before Argo owns workloads. S3 is deferred. State access follows [ADR-0016](../../docs/architecture/adr/0016-authenticated-public-state-endpoint.md), without temporary state IP rules. [Current operations](../../docs/architecture/s2-operations.md).
 
 Phase A defines these paths and exercises them offline. Keep `M013_PUBLICATION_ENABLED` and `M013_DELIVERY_ENABLED` disabled until the separately authorized transition and live verification. The manual startup and protected automated delivery model is recorded in Accepted ADR-0013. [Accepted ADR-0013](../../docs/architecture/adr/0013-staging-lifecycle-control-plane-and-identity.md)

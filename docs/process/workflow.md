@@ -87,6 +87,14 @@ the tested digests. Respect the contest deployment freeze and
 Maintain credential isolation, admission, migration fencing, signed artifacts,
 rollback checks, budget controls and production approvals.
 
+For [S1 production promotion](../architecture/s1-release.md), the authenticated
+repository owner may explicitly approve the protected GitHub job even when
+they submitted it. This applies only to production GitOps eligibility. An
+owner-authorized PR review exception cannot replace that decision. Content
+moderation still requires a separately authorized Moderator who is independent
+of the author. The owner may act in that role only on eligible contributions
+by others, using the normal claim and decision APIs.
+
 ## 4. Change lifecycle
 
 1. **Specify.** Confirm the business outcome and acceptance criteria. For product

@@ -12,7 +12,35 @@ from policy import Refused, digest
 from production import ACCEPTANCE, FILES
 
 
+OWNER = dict(id=17, login=gate.REPO.split("/")[0], type="User")
+
+
 class Eligibility(unittest.TestCase):
+    def test_production_approval(self):
+        run = dict(id=456, actor=OWNER, repository=dict(owner=OWNER))
+        designated = [str(OWNER["id"]), "2"]
+        row = dict(user=OWNER, state="approved", environments=[dict(name="promotion-eligibility")])
+        def check(dispatch, decisions, allowed):
+            return gate.production_approval(dispatch, decisions, allowed, "17")
+
+        with self.assertRaises(Refused):
+            gate.production_approval(run, [row], designated, "42")
+        self.assertEqual(check(run, [row], designated)["mode"], "owner-self")
+        other = dict(id=2, type="User")
+        self.assertEqual(check(dict(run, actor=other), [row], designated)["mode"], "owner")
+        for dispatch, reviews, allowed in (
+            (run, [], designated),
+            (run, [dict(row, environments=[dict(name="s2-delivery")])], designated),
+            (run, [row, dict(row, state="rejected")], designated),
+            (run, [row], ["2"]),
+            (run, [dict(row, user=dict(OWNER, login="different"))], designated),
+            (run, [dict(row, user=dict(OWNER, type="Bot"))], designated),
+            (dict(run, repository=dict(owner=other)), [row], designated),
+            (dict(run, actor=other), [dict(row, user=other)], designated),
+        ):
+            with self.assertRaises(Refused):
+                check(dispatch, reviews, allowed)
+
     @classmethod
     def setUpClass(cls):
         folder = Path(os.getenv("S2_FIXTURE", "infra/kubernetes/gitops/staging"))
@@ -42,7 +70,7 @@ class Eligibility(unittest.TestCase):
                         check()
 
     def test_candidate(self):
-        for case in ("valid", "different-tag", "moved", "inventory"):
+        for case in ("valid", "owner", "wrong-run", "different-tag", "moved", "inventory"):
             with self.subTest(case=case):
                 self.candidate(case)
 
@@ -59,14 +87,19 @@ class Eligibility(unittest.TestCase):
             running={k:v for k,v in images.items() if k not in ("migrate","kafka-init")},
             hooks={k:images[k] for k in ("migrate","kafka-init")}, checks=dict.fromkeys(ACCEPTANCE,"PASS"),
             limitations=[], verified_at=datetime.now(timezone.utc).isoformat())
-        env = dict(TAG="v1.0.0", GITHUB_RUN_ID="456", GITHUB_SHA=base, STAGING_REVIEWER_IDS="1",
+        env = dict(GITHUB_REPOSITORY_OWNER_ID="17", TAG="v1.0.0", GITHUB_RUN_ID="456", GITHUB_SHA=base, STAGING_REVIEWER_IDS="1",
                    PROMOTION_REVIEWER_IDS="2", RELEASE_RECORDS_ACCOUNT="fixture", CONTEST_WINDOWS="[]",
                    ACCEPTANCE=json.dumps(evidence))
-        run = dict(actor=dict(id=1), repository=dict(full_name=gate.REPO), run_attempt=1, head_sha=base,
+        run = dict(id=456, actor=dict(id=1), repository=dict(full_name=gate.REPO, owner=OWNER), run_attempt=1, head_sha=base,
                    head_branch="main", path=".github/workflows/promotion-eligibility.yml",
                    event="workflow_dispatch", url="https://api.github.com/repos/example")
+        if case == "owner":
+            run["actor"] = OWNER
+            env["PROMOTION_REVIEWER_IDS"] = env["STAGING_REVIEWER_IDS"] = str(OWNER["id"])
+        if case == "wrong-run":
+            run["id"] = 789
         calls = [run, dict(commit=dict(sha=base)),
-                 [dict(user=dict(id=2), state="approved", environments=[dict(name="promotion-eligibility")])],
+                 [dict(user=OWNER if case == "owner" else dict(id=2, type="User"), state="approved", environments=[dict(name="promotion-eligibility")])],
                  dict(commit=dict(sha=head)), self.publication(1)]
         def git(command,*args):
             if command == "rev-parse":
@@ -81,7 +114,7 @@ class Eligibility(unittest.TestCase):
                                                                      migration_package={})),
               patch.object(gate,"Path",return_value=Path(temp)/"candidate")):
             store.return_value.read.return_value=json.dumps(dict(bundle=self.release["bundle"]))
-            if case != "valid":
+            if case not in ("valid", "owner"):
                 with self.assertRaises(Refused):
                     gate.prepare()
                 return
@@ -89,6 +122,9 @@ class Eligibility(unittest.TestCase):
                 gate.prepare()
             folder=Path(temp)/"candidate"
             record=json.loads((folder/"promotion.json").read_bytes())
+            self.assertEqual(record["approval"], dict(run=456, environment="promotion-eligibility",
+                reviewer=OWNER["id"] if case == "owner" else 2,
+                mode="owner-self" if case == "owner" else "independent"))
             self.assertEqual(record["desired"],{f:digest((folder/f).read_bytes()) for f in (*FILES,"release.json")})
             self.assertEqual(json.loads((folder/"release.json").read_bytes()),self.release)
 
