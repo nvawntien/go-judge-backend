@@ -60,7 +60,7 @@ jobs:
         if: inputs.plan_pair || inputs.plan_base || inputs.apply_base_sha256 != ''
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: aef4c9bf28381777f7c4e7dae0445cdc6121fd0a
+          ref: a85a65679d526f929da0b27b4ded42176d2854a5
           path: platform
           persist-credentials: false
           sparse-checkout: infra/azure
