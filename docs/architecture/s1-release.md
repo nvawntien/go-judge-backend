@@ -145,3 +145,35 @@ bind SMTP_DIAL_IPV4 to the single verified IPv4 in the reviewed Terraform
 plan and install its matching s1_auth_smtp_policy output only after the
 App NSG change. Keep SMTP_HOST as the TLS hostname. Check delivery via
 private owner registration and mailbox verification before opening ingress.
+
+## S1 Grafana access
+
+The projection adds `https://astracode.app/grafana/` to the existing websecure
+route using production-tls. Argo CD stays private. Before Sync, reconcile the
+reviewed production AppProject permissions for Traefik Middleware and
+ServersTransport through the protected management path. Verify the S1 cluster
+UID and current recovery point. Compare the generated promotion to the running
+revision. For this change alone expect two Middleware objects, one ServersTransport,
+the production IngressRoute, Grafana Deployment and its approved PodTemplate.
+Keep the immutable Grafana ConfigMap. The server environment overrides its
+internal root URL. Expect a brief interruption while the single pod restarts.
+
+Use a private administrator session to create a dedicated native presenter
+login with a unique generated password. Deliver through the owner's credential
+manager. Verify one organization with Viewer role, no team grants, no server
+admin and no elevated folder permissions. Viewer can query the organization's
+data sources. Restrict credentials to the trusted presenter, share only the
+dashboard window and revoke sessions and disable the login after the demo.
+
+Verify HTTPS hostname and redirects in a clean browser. Require anonymous
+dashboard/API denial, successful Viewer login and live data on both dashboards.
+Verify effective permissions exclude dashboard writes and administrative
+access. Check login/logout and session revocation, private metrics scraping,
+public denial of metrics and Live, the normal website and private Argo boundary.
+Check the request limits and timeouts. Do not claim acceptance from a login page.
+
+On failure revoke the presenter sessions, disable the account and use the
+reviewed compatible Git revert and full manual Sync procedure above. Verify
+the public route is gone and the previous pod is healthy. With pruning off,
+check for unreferenced limits before approved cleanup and restore the previous
+AppProject permissions once they are unused. Preserve telemetry storage.

@@ -13,7 +13,7 @@ import yaml
 
 from policy import Refused, digest
 from cluster_check import destination, runtime
-from production import ACCEPTANCE, FILES, SNAPSHOT, render, validate_evidence, verify_workloads
+from production import ACCEPTANCE, FILES, SNAPSHOT, render, validate_evidence, verify_grafana, verify_workloads
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -98,6 +98,47 @@ class Production(unittest.TestCase):
             with self.assertRaises(Refused):
                 verify_workloads(self.docs, bad)
 
+    def test_grafana_https_only(self):
+        ingress, = [o for o in self.docs if o["kind"] == "IngressRoute"]
+        spec = ingress["spec"]
+        self.assertEqual(spec["entryPoints"], ["websecure"])
+        product, grafana = spec["routes"]
+        self.assertEqual(product["services"], [{"name": "envoy", "port": 8080}])
+        self.assertEqual(grafana["services"], [{"name": "grafana", "port": 3000,
+                                             "serversTransport": "grafana-timeouts"}])
+        self.assertTrue(grafana["match"].startswith(
+            "Host(`astracode.app`) && (Path(`/grafana`) || PathPrefix(`/grafana/`))"))
+        for denied in ("!PathPrefix(`/grafana/metrics`)", "!PathPrefix(`/grafana/api/live`)",
+                       "!HeaderRegexp(`Upgrade`", "!HeaderRegexp(`Connection`"):
+            self.assertIn(denied, grafana["match"])
+        limits = {o["metadata"]["name"]: o["spec"] for o in self.docs
+                  if o["kind"] in ("Middleware", "ServersTransport")}
+        self.assertEqual(grafana["middlewares"], [{"name": "grafana-concurrency"}, {"name": "grafana-buffer"}])
+        self.assertEqual(limits["grafana-concurrency"]["inFlightReq"]["amount"], 8)
+        self.assertEqual(limits["grafana-buffer"]["buffering"]["maxRequestBodyBytes"], 1048576)
+        self.assertEqual(limits["grafana-buffer"]["buffering"]["maxResponseBodyBytes"], 4194304)
+        self.assertEqual(limits["grafana-timeouts"]["forwardingTimeouts"],
+                         {"dialTimeout": "2s", "idleConnTimeout": "5s", "responseHeaderTimeout": "5s"})
+        self.assertNotIn("argocd", str(spec))
+
+    def test_grafana_rejects_unsafe_defaults(self):
+        docs = deepcopy(self.docs)
+        config, = [o["data"] for o in docs if "grafana.ini" in o.get("data", {})]
+        original = config["grafana.ini"]
+        for old, new in (("[auth.anonymous]\nenabled = false", "[auth.anonymous]\nenabled = true"),
+                         ("allow_sign_up = false", "allow_sign_up = true"),
+                         ("role = Viewer", "role = Admin"), ("cookie_secure = true", "cookie_secure = false"),
+                         ("viewers_can_edit = false", "viewers_can_edit = true")):
+            with self.subTest(setting=old), self.assertRaises(Refused):
+                config["grafana.ini"] = original.replace(old, new)
+                verify_grafana(docs)
+        config["grafana.ini"] = original
+        deploy, = [o for o in docs if o["kind"] == "Deployment" and o["metadata"]["name"] == "grafana"]
+        env = deploy["spec"]["template"]["spec"]["containers"][0]["env"]
+        env.append({"name": "GF_AUTH_ANONYMOUS_ENABLED", "value": "true"})
+        with self.assertRaises(Refused):
+            verify_grafana(docs)
+
     def test_unreviewed_surfaces_are_rejected(self):
         for kind in ["StatefulSet", "CronJob", "Pod", "Ingress", "IngressRoute", "Job"]:
             data = dict(self.input)
@@ -166,6 +207,9 @@ class Production(unittest.TestCase):
     def test_argo_manual(self):
         folder = ROOT/'infra/kubernetes/argocd-production/applications'
         apps = list(yaml.safe_load_all(subprocess.check_output(['kustomize','build',folder])))
+        project, = [o for o in apps if o["kind"] == "AppProject"]
+        self.assertEqual({r["kind"] for r in project["spec"]["namespaceResourceWhitelist"]
+                          if r["group"] == "traefik.io"}, {"IngressRoute", "Middleware", "ServersTransport"})
         apps = [o for o in apps if o['kind']=='Application']
         self.assertEqual({o['metadata']['name'] for o in apps},
                          {'astracode-production','astracode-production-notification'})

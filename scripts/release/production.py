@@ -1,5 +1,6 @@
 """Pure S1 promotion checks. Never build, contact a cluster or apply resources here."""
 from collections import Counter
+from configparser import ConfigParser
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import json
@@ -118,6 +119,67 @@ def verify_workloads(objects, selected):
     require(seen == expected, "incomplete workload inventory")
 
 
+GRAFANA_URL = "https://astracode.app/grafana/"
+
+
+def grafana_route():
+    # Build the S1 rule locally. Never promote staging routes or their auth middleware.
+    return {
+        "kind": "Rule",
+        "match": ("Host(`astracode.app`) && (Path(`/grafana`) || PathPrefix(`/grafana/`))"
+                  " && !PathPrefix(`/grafana/metrics`) && !PathPrefix(`/grafana/api/live`)"
+                  " && !HeaderRegexp(`Upgrade`, `.+`) && !HeaderRegexp(`Connection`, `(?i)upgrade`)"),
+        "middlewares": [{"name": "grafana-concurrency"}, {"name": "grafana-buffer"}],
+        "services": [{"name": "grafana", "port": 3000, "serversTransport": "grafana-timeouts"}],
+    }
+
+
+def grafana_limits():
+    for kind, suffix, spec in (
+        ("Middleware", "concurrency", {"inFlightReq": {"amount": 8}}),
+        ("Middleware", "buffer", {"buffering": {
+            "maxRequestBodyBytes": 1048576, "memRequestBodyBytes": 1048576,
+            "maxResponseBodyBytes": 4194304, "memResponseBodyBytes": 4194304}}),
+        ("ServersTransport", "timeouts", {"forwardingTimeouts": {
+            "dialTimeout": "2s", "idleConnTimeout": "5s", "responseHeaderTimeout": "5s"}}),
+    ):
+        yield {"apiVersion": "traefik.io/v1alpha1", "kind": kind,
+               "metadata": {"namespace": "astracode-app", "name": "grafana-" + suffix},
+               "spec": spec}
+
+
+def verify_grafana(docs):
+    deploy, = [o for o in docs if o["kind"] == "Deployment" and o["metadata"]["name"] == "grafana"]
+    pod = deploy["spec"]["template"]["spec"]
+    container, = pod["containers"]
+    env = [v for v in container["env"] if v["name"].startswith("GF_")]
+    expected = {"GF_SERVER_DOMAIN": "astracode.app", "GF_SERVER_ROOT_URL": GRAFANA_URL,
+                "GF_SERVER_SERVE_FROM_SUB_PATH": "true"}
+    for key in ("GF_SECURITY_ADMIN_USER", "GF_SECURITY_ADMIN_PASSWORD"):
+        require([v for v in env if v["name"] == key] == [
+            {"name": key, "valueFrom": {"secretKeyRef": {"name": "grafana-runtime", "key": key}}}
+        ], "unexpected Grafana administrator binding")
+    require(len(env) == len(expected) + 2 and
+            {v["name"]: v.get("value") for v in env} ==
+            dict(expected, GF_SECURITY_ADMIN_USER=None, GF_SECURITY_ADMIN_PASSWORD=None)
+            and not container.get("envFrom"), "unsafe Grafana overrides")
+    mount, = [m for m in container["volumeMounts"] if m["mountPath"] == "/etc/grafana/grafana.ini"]
+    volume, = [v for v in pod["volumes"] if v["name"] == mount["name"]]
+    config, = [o for o in docs if o["kind"] == "ConfigMap" and
+               o["metadata"]["name"] == volume["configMap"]["name"]]
+    ini = ConfigParser(interpolation=None)
+    ini.read_string(config["data"][mount["subPath"]])
+    # Keep the existing immutable ConfigMap unchanged. GF_SERVER_ROOT_URL takes precedence.
+    require(ini["server"]["root_url"] == "https://grafana.astracode-app.svc/"
+            and ini["server"].getboolean("enforce_domain")
+            and ini["security"].getboolean("cookie_secure")
+            and ini["auth.anonymous"].getboolean("enabled") is False
+            and ini["users"].getboolean("allow_sign_up") is False
+            and ini["users"]["auto_assign_org_role"] == "Viewer"
+            and ini["users"].getboolean("viewers_can_edit") is False,
+            "unsafe Grafana login or Viewer defaults")
+
+
 def render(snapshots, selected):
     """Project the accepted, split Kustomize snapshots into an isolated S1 cluster."""
     require(json.loads(snapshots["release.json"]) == selected, "different release selection")
@@ -163,11 +225,15 @@ def render(snapshots, selected):
                     "services": [{"name": "envoy", "port": 8080}]
                 }], "unrecognized ingress")
                 obj["metadata"]["name"] = "production"
+                require(filename == "workloads.yaml" and obj["metadata"]["namespace"] == "astracode-app"
+                        and obj["spec"]["entryPoints"] == ["websecure"], "wrong production ingress")
                 obj["spec"]["tls"] = {"secretName": "production-tls"}
+                obj["spec"]["routes"].append(grafana_route())
+                kept.extend(grafana_limits())
             kept.append(obj)
         raw = json.dumps(kept)
         for old, new in (("https://grafana.staging.astracode.app/", "https://grafana.astracode-app.svc/"),
-                         ("https://staging.astracode.app/grafana/", "https://grafana.astracode-app.svc/"),
+                         ("https://staging.astracode.app/grafana/", GRAFANA_URL),
                          ("staging.astracode.app", "astracode.app"),
                          ("10.72.0.4", "10.71.0.4"),
                          ("spiffe://astracode/s2/", "spiffe://astracode/s1/"),
@@ -180,5 +246,6 @@ def render(snapshots, selected):
         objects.extend(docs)
         output[filename] = yaml.safe_dump_all(docs, sort_keys=False).encode()
     verify_workloads(objects, selected)
-    require(sum(o["kind"] == "IngressRoute" for o in objects) == 1, "expected only the public product route")
+    verify_grafana(objects)
+    require(sum(o["kind"] == "IngressRoute" for o in objects) == 1, "expected one production ingress")
     return output
