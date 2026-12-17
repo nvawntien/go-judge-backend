@@ -429,7 +429,11 @@ runtime/memory and counts. Pending verdicts refresh serially while visible, stop
 on terminal/error/retirement, and have manual refresh. No frontend judging or
 standings calculation, private testcase data or unsafe generic numeric-ID route.
 The frozen operation is held only in the mounted account/route session; this slice
-does not claim cross-reload operation lookup or recovery.
+does not claim cross-reload operation lookup or recovery. While an operation is unresolved,
+the workspace warns on reload/close and confirms ordinary same-window navigation
+links. Canceling preserves original retry; confirmed receipts/session retirement
+remove the warning. New-tab/modifier/download/hash-only actions are unaffected.
+This does not claim universal interception of browser-history or scripted routing.
 
 Contracts: Codex8 PR167637c70cb and PR168e4396f6d,
 `openspec/changes/archive/2026-12-15-add-contests/contracts/participation.md`; Codex5 lifecycle and

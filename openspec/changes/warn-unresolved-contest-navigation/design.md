@@ -1,0 +1,5 @@
+## Decision
+One effect beside existing mounted operation state, not a navigation framework. A cancellable beforeunload handler warns reload/close; a capture listener confirms ordinary same-window link navigation, preserving modifier/new-tab/download/hash-only actions. Native confirmation is keyboard accessible. A visible status explains that the exact original operation/source exists only in this workspace.
+Confirmed receipt or session unmount removes handlers. No router/auth patch, history manipulation, automatic mutation, replacement UUID or operation localStorage. Browser back/scripting without a link is not represented as universally intercepted. Existing account-scoped source drafts remain independent from operation binding.
+## Verification
+Use existing participation fixture tests for reload cancellation, canceled/confirmed link navigation, new-tab/hash/modifiers, confirmed cleanup/account retirement and reload with no mutation replay. Apply installed UI/UX Pro Max confirmation/recovery guidance; production-render the actual native prompt and status with clearly labeled local fixtures. Existing full checks and build remain mandatory.
