@@ -1,0 +1,464 @@
+[
+  {
+    "name": "Implementation",
+    "slug": "implementation",
+    "description": "Problems solved by carefully translating a specification into code.",
+    "is_active": true
+  },
+  {
+    "name": "Simulation",
+    "slug": "simulation",
+    "description": "Problems that model a process step by step according to stated rules.",
+    "is_active": true
+  },
+  {
+    "name": "Mathematics",
+    "slug": "mathematics",
+    "description": "Problems whose key ideas are mathematical identities, proofs, or transformations.",
+    "is_active": true
+  },
+  {
+    "name": "Counting",
+    "slug": "counting",
+    "description": "Problems asking for the number of valid objects or configurations.",
+    "is_active": true
+  },
+  {
+    "name": "Bit Manipulation",
+    "slug": "bit-manipulation",
+    "description": "Problems using binary representation and bitwise operations.",
+    "is_active": true
+  },
+  {
+    "name": "Number Theory",
+    "slug": "number-theory",
+    "description": "Problems involving integer divisibility, primes, and arithmetic structure.",
+    "is_active": true
+  },
+  {
+    "name": "Combinatorics",
+    "slug": "combinatorics",
+    "description": "Problems counting arrangements, selections, and discrete structures.",
+    "is_active": true
+  },
+  {
+    "name": "Array",
+    "slug": "array",
+    "description": "Problems centered on indexed contiguous storage and range operations.",
+    "is_active": true
+  },
+  {
+    "name": "String",
+    "slug": "string",
+    "description": "Problems centered on sequences of characters and their transformations.",
+    "is_active": true
+  },
+  {
+    "name": "Hash Table",
+    "slug": "hash-table",
+    "description": "Problems requiring expected constant-time key lookup or frequency counting.",
+    "is_active": true
+  },
+  {
+    "name": "Set",
+    "slug": "set",
+    "description": "Problems maintaining unique values and membership information.",
+    "is_active": true
+  },
+  {
+    "name": "Linked List",
+    "slug": "linked-list",
+    "description": "Problems involving pointer-linked sequence operations.",
+    "is_active": true
+  },
+  {
+    "name": "Stack",
+    "slug": "stack",
+    "description": "Problems using last-in first-out state management.",
+    "is_active": true
+  },
+  {
+    "name": "Queue",
+    "slug": "queue",
+    "description": "Problems using first-in first-out processing.",
+    "is_active": true
+  },
+  {
+    "name": "Deque",
+    "slug": "deque",
+    "description": "Problems requiring efficient insertion and removal at both ends.",
+    "is_active": true
+  },
+  {
+    "name": "Heap",
+    "slug": "heap",
+    "description": "Problems using heap-ordered data structures beyond simple priority queue operations.",
+    "is_active": true
+  },
+  {
+    "name": "Priority Queue",
+    "slug": "priority-queue",
+    "description": "Problems repeatedly selecting the smallest or largest pending item.",
+    "is_active": true
+  },
+  {
+    "name": "Binary Tree",
+    "slug": "binary-tree",
+    "description": "Problems involving trees where each node has at most two children.",
+    "is_active": true
+  },
+  {
+    "name": "Binary Search Tree",
+    "slug": "binary-search-tree",
+    "description": "Problems using ordered binary tree structure and search invariants.",
+    "is_active": true
+  },
+  {
+    "name": "Trie",
+    "slug": "trie",
+    "description": "Problems indexing strings or sequences by shared prefixes.",
+    "is_active": true
+  },
+  {
+    "name": "Disjoint Set Union",
+    "slug": "disjoint-set-union",
+    "description": "Problems maintaining connected components under merge operations.",
+    "is_active": true
+  },
+  {
+    "name": "Fenwick Tree",
+    "slug": "fenwick-tree",
+    "description": "Prefix aggregate and point or range update problems using a binary indexed tree.",
+    "is_active": true
+  },
+  {
+    "name": "Segment Tree",
+    "slug": "segment-tree",
+    "description": "Range query and update problems using a balanced interval tree.",
+    "is_active": true
+  },
+  {
+    "name": "Sparse Table",
+    "slug": "sparse-table",
+    "description": "Static range query problems solved by overlapping power-of-two intervals.",
+    "is_active": true
+  },
+  {
+    "name": "Monotonic Stack",
+    "slug": "monotonic-stack",
+    "description": "Problems maintaining a stack with monotonic values to find nearest boundaries.",
+    "is_active": true
+  },
+  {
+    "name": "Monotonic Queue",
+    "slug": "monotonic-queue",
+    "description": "Problems maintaining sliding extrema with a deque in monotonic order.",
+    "is_active": true
+  },
+  {
+    "name": "Sorting",
+    "slug": "sorting",
+    "description": "Problems whose structure becomes simpler after ordering values or events.",
+    "is_active": true
+  },
+  {
+    "name": "Binary Search",
+    "slug": "binary-search",
+    "description": "Problems finding a boundary in a monotonic predicate or sorted sequence.",
+    "is_active": true
+  },
+  {
+    "name": "Prefix Sum",
+    "slug": "prefix-sum",
+    "description": "Problems using cumulative sums to answer range aggregate queries quickly.",
+    "is_active": true
+  },
+  {
+    "name": "Difference Array",
+    "slug": "difference-array",
+    "description": "Problems applying range updates through endpoint differences and reconstruction.",
+    "is_active": true
+  },
+  {
+    "name": "Two Pointers",
+    "slug": "two-pointers",
+    "description": "Problems maintained with two moving positions over ordered data.",
+    "is_active": true
+  },
+  {
+    "name": "Sliding Window",
+    "slug": "sliding-window",
+    "description": "Problems solved by maintaining an aggregate over a moving contiguous range.",
+    "is_active": true
+  },
+  {
+    "name": "Recursion",
+    "slug": "recursion",
+    "description": "Problems naturally expressed through self-referential subproblems or traversals.",
+    "is_active": true
+  },
+  {
+    "name": "Backtracking",
+    "slug": "backtracking",
+    "description": "Search problems that build candidates incrementally and undo invalid choices.",
+    "is_active": true
+  },
+  {
+    "name": "Divide and Conquer",
+    "slug": "divide-and-conquer",
+    "description": "Problems split into independent subproblems whose answers are combined.",
+    "is_active": true
+  },
+  {
+    "name": "Greedy",
+    "slug": "greedy",
+    "description": "Problems solved by repeatedly making a locally optimal choice with a proof of correctness.",
+    "is_active": true
+  },
+  {
+    "name": "Dynamic Programming",
+    "slug": "dynamic-programming",
+    "description": "Problems decomposed into overlapping subproblems with stored optimal results.",
+    "is_active": true
+  },
+  {
+    "name": "Knapsack",
+    "slug": "knapsack",
+    "description": "Selection problems constrained by capacity, cost, or total weight.",
+    "is_active": true
+  },
+  {
+    "name": "Breadth First Search",
+    "slug": "breadth-first-search",
+    "description": "Unweighted shortest-path and layer-by-layer graph exploration problems.",
+    "is_active": true
+  },
+  {
+    "name": "Depth First Search",
+    "slug": "depth-first-search",
+    "description": "Graph or tree exploration problems using depth-first ordering.",
+    "is_active": true
+  },
+  {
+    "name": "Shortest Path",
+    "slug": "shortest-path",
+    "description": "Problems finding minimum-cost routes through weighted or unweighted graphs.",
+    "is_active": true
+  },
+  {
+    "name": "Topological Sort",
+    "slug": "topological-sort",
+    "description": "Dependency ordering problems on directed acyclic graphs.",
+    "is_active": true
+  },
+  {
+    "name": "Minimum Spanning Tree",
+    "slug": "minimum-spanning-tree",
+    "description": "Problems connecting all vertices with minimum total edge cost.",
+    "is_active": true
+  },
+  {
+    "name": "Strongly Connected Components",
+    "slug": "strongly-connected-components",
+    "description": "Problems partitioning directed graphs into mutually reachable components.",
+    "is_active": true
+  },
+  {
+    "name": "Tree Traversal",
+    "slug": "tree-traversal",
+    "description": "Problems requiring preorder, inorder, postorder, or level traversal of trees.",
+    "is_active": true
+  },
+  {
+    "name": "String Matching",
+    "slug": "string-matching",
+    "description": "Problems finding occurrences or alignments of patterns in text.",
+    "is_active": true
+  },
+  {
+    "name": "Rolling Hash",
+    "slug": "rolling-hash",
+    "description": "Substring comparison problems using efficiently updated hash values.",
+    "is_active": true
+  },
+  {
+    "name": "Sweep Line",
+    "slug": "sweep-line",
+    "description": "Problems processed by moving an ordered event line across geometric data.",
+    "is_active": true
+  },
+  {
+    "name": "Coordinate Compression",
+    "slug": "coordinate-compression",
+    "description": "Problems replacing sparse values with compact order-preserving indices.",
+    "is_active": true
+  },
+  {
+    "name": "Meet in the Middle",
+    "slug": "meet-in-the-middle",
+    "description": "Problems accelerated by splitting an exponential search into two smaller halves.",
+    "is_active": true
+  },
+  {
+    "name": "Graph",
+    "slug": "graph",
+    "description": "Problems modeled with vertices and edges.",
+    "is_active": true
+  },
+  {
+    "name": "Tree",
+    "slug": "tree",
+    "description": "Problems modeled by connected acyclic graphs.",
+    "is_active": true
+  },
+  {
+    "name": "Matrix",
+    "slug": "matrix",
+    "description": "Problems operating on two-dimensional grids or tabular numeric data.",
+    "is_active": true
+  },
+  {
+    "name": "Flood Fill",
+    "slug": "flood-fill",
+    "description": "Grid or graph component problems expanding from a starting cell or vertex.",
+    "is_active": true
+  },
+  {
+    "name": "Dijkstra",
+    "slug": "dijkstra",
+    "description": "Shortest-path problems on graphs with non-negative edge weights.",
+    "is_active": true
+  },
+  {
+    "name": "Bellman Ford",
+    "slug": "bellman-ford",
+    "description": "Shortest-path problems with negative edges or negative-cycle detection.",
+    "is_active": true
+  },
+  {
+    "name": "Directed Acyclic Graph",
+    "slug": "directed-acyclic-graph",
+    "description": "Problems exploiting the properties of a graph without directed cycles.",
+    "is_active": true
+  },
+  {
+    "name": "Longest Common Subsequence",
+    "slug": "longest-common-subsequence",
+    "description": "Problems comparing sequences through their longest shared subsequence.",
+    "is_active": true
+  },
+  {
+    "name": "Longest Increasing Subsequence",
+    "slug": "longest-increasing-subsequence",
+    "description": "Problems finding or optimizing increasing subsequences.",
+    "is_active": true
+  },
+  {
+    "name": "Map",
+    "slug": "map",
+    "description": "Problems associating keys with values for lookup or aggregation.",
+    "is_active": true
+  },
+  {
+    "name": "Prefix Function",
+    "slug": "prefix-function",
+    "description": "String problems using longest proper prefix and suffix information.",
+    "is_active": true
+  },
+  {
+    "name": "Modular Arithmetic",
+    "slug": "modular-arithmetic",
+    "description": "Problems performing calculations modulo a fixed integer.",
+    "is_active": true
+  },
+  {
+    "name": "Memoization",
+    "slug": "memoization",
+    "description": "Store solved subproblems and reuse their values when the same state recurs.",
+    "is_active": true
+  },
+  {
+    "name": "Operating Systems",
+    "slug": "operating-systems",
+    "description": "Model the resource and isolation policies of an operating system.",
+    "is_active": true
+  },
+  {
+    "name": "Process Scheduling",
+    "slug": "process-scheduling",
+    "description": "Simulate CPU dispatch policies, preemption and waiting time.",
+    "is_active": true
+  },
+  {
+    "name": "Memory Management",
+    "slug": "memory-management",
+    "description": "Model address translation, allocation and page replacement.",
+    "is_active": true
+  },
+  {
+    "name": "Concurrency",
+    "slug": "concurrency",
+    "description": "Reason about overlapping work through bounded event sequences.",
+    "is_active": true
+  },
+  {
+    "name": "Synchronization",
+    "slug": "synchronization",
+    "description": "Coordinate access to shared state with explicit ordering rules.",
+    "is_active": true
+  },
+  {
+    "name": "Networking",
+    "slug": "networking",
+    "description": "Model addressing, routing and delivery across a network.",
+    "is_active": true
+  },
+  {
+    "name": "Protocol Simulation",
+    "slug": "protocol-simulation",
+    "description": "Apply a protocol to a deterministic sequence of messages.",
+    "is_active": true
+  },
+  {
+    "name": "Computer Architecture",
+    "slug": "computer-architecture",
+    "description": "Reason about instruction execution, data representation and hardware costs.",
+    "is_active": true
+  },
+  {
+    "name": "Cache",
+    "slug": "cache",
+    "description": "Track cache hits, evictions and replacement decisions.",
+    "is_active": true
+  },
+  {
+    "name": "Bit-Level Representation",
+    "slug": "bit-level-representation",
+    "description": "Interpret fixed-width fields, signed values and encodings.",
+    "is_active": true
+  },
+  {
+    "name": "Low-Level Design",
+    "slug": "low-level-design",
+    "description": "Design components with specified interfaces and observable invariants.",
+    "is_active": true
+  },
+  {
+    "name": "Object-Oriented Design",
+    "slug": "object-oriented-design",
+    "description": "Distribute responsibilities across objects and their collaborators.",
+    "is_active": true
+  },
+  {
+    "name": "Design Patterns",
+    "slug": "design-patterns",
+    "description": "Apply a reusable design to a concrete behavioral requirement.",
+    "is_active": true
+  },
+  {
+    "name": "State Machine",
+    "slug": "state-machine",
+    "description": "Determine legal transitions and their outputs from the current state.",
+    "is_active": true
+  }
+]
