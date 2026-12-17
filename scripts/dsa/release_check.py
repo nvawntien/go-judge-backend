@@ -65,7 +65,7 @@ def production_proofs(folder, pin):
             and cfg["expected_plan"] == pin, "wrong production target or plan")
     archive = Path(cfg["archive"]).resolve(strict=True)
     require(not archive.is_relative_to(ROOT) and not archive.stat().st_mode & 0o077, "private S1 archive required")
-    pack = content(archive, cfg["artifact_sha256"])
+    pack = content(archive, cfg["artifact_sha256"], cfg.get("scope"))
     require(pack["release"] == pack["review"] == "approved", "held content cannot be imported")
     plan = build(cfg["selection"], json.loads((folder / "release.json").read_bytes()),
                  pack, cfg["version"], json.loads((folder / "acceptance.json").read_bytes()))
@@ -88,7 +88,28 @@ def production_proofs(folder, pin):
         path = root / name
         require(path.resolve() == path and not path.is_relative_to(folder)
                 and digest(path.read_bytes()) == checksum, "restored payload drift")
-    return check(root, approved=pack)
+    if "scope" in pack:
+        return dsa_catalog(root, pack, check(root))
+    return check(root, approved=pack), None
+
+
+def dsa_catalog(root, scope, verified):
+    from pack import supplemental
+
+    tags, primary = validate(root)
+    rows = {key: row for key, row in primary.items() if row["body"]["track"] == "dsa"}
+    for name, meta in json.loads((PACK / "batches.json").read_bytes()).items():
+        if meta["track"] == "dsa":
+            batch, _ = supplemental(root, name, tags, rows)
+            rows.update(batch)
+    selected = {slug: tags[slug] for row in rows.values() for slug in row["tags"]}
+    receipts = json.loads((root / "verification/judge.json").read_bytes())
+    require(len(rows) == 250 and len(selected) == 59 and digest(rows) == scope["definitions"]
+            and digest(selected) == scope["tags"], "catalog outside approved DSA scope")
+    require(all("staging" in receipts[k] and receipt_matches(receipts[k], row, verified[k]["cases"])
+                for k, row in rows.items())
+            and sum(verified[k]["cases"] for k in rows) == 8420, "missing S2 DSA proof")
+    return {k: verified[k] for k in rows}, selected
 
 
 def check(folder, *, approved=False):
