@@ -21,3 +21,4 @@
 - [x] 2.5 Version a public-v2 dataset generated from the repository content pack with locked titles, authored English and Vietnamese paraphrases, out-of-domain abstentions, extra Jev cases and disjoint dev and test splits; keep public-v1 frozen.
 - [x] 2.6 Measure locked suggestion hits, locked false positives and the live fallback rate, rank within the expected kind, cache embeddings per run, and gate offline keyword floors for public-v2.
 - [x] 2.7 Tune the locked suggestion floor and margin on the dev split only, then report dev and test results in evaluation.md.
+- [ ] 2.8 Revise the chat prompt so answers name sources by title instead of evidence IDs and state only facts from the cited excerpts; measure fallback and citation hit on the public-v2 dev split, then confirm on test.

@@ -11,6 +11,11 @@
   - `cd services/ai && go vet ./... && go test -race -count=1 ./...`: all ok, including `TestOfflineEvaluationPublicV2`, `TestSplitSelectsDisjointCases`, `TestMeterAllowsLargeEmbeddingBatchesOnly`, `TestSelectLockedAppliesFloorAndMarginToBestEligible`.
   - `python3 -B services/ai/internal/eval/build_public_v2.py` regenerates public-v2.json byte for byte.
   - Live runs and the dev-only threshold sweep are recorded in evaluation.md ("Results on 2026-12-17"). Total live spend for this work about $0.03.
+- IN PROGRESS (2.8, not ticked):
+  - `services/ai/internal/assistant/prompt.go`: answers name sources by title, never evidence IDs, and state only facts from the cited excerpts. `services/ai/internal/provider/chat.go`: chat token cap 400 -> 800, because drafts were cut off (`truncated completion`) before the JSON closed; the eval meter cap follows.
+  - New `answer_id_leak` metric. Dev RAG suite, live: old prompt 5 runs, ID leak 0.27-1.0, fallback 0.286-0.522, citation hit 0.435-0.653 (runs 4-5 stopped on `missing_cost`); new prompt at the 400 cap, 2 runs, ID leak 0, fallback 0.245 and 0.388, citation hit 0.694 and 0.592. Not yet measured at the 800 cap or on test.
+  - Remaining fallbacks seen in diagnosis: Jev rejects drafts that link a technique question to a problem statement the excerpt does not support. The grounding criterion is unchanged.
+  - Local stack rebuilt with this code: three demo questions answered 2/2 each, with no IDs in the text.
 - PR / COMMIT: PR #310, branch `feat/ai-learning-assistant`.
 - BLOCKER + PROPOSED SOLUTION: none blocking. 23-39% of answerable questions fall back because Jev rejects drafts that name evidence IDs ("P1") in the answer text and add facts beyond the cited excerpts; propose a prompt revision (no IDs in text, only cited facts) measured on public-v2 dev. Title-only locked matching misses topics whose titles avoid the usual name (test 5/10).
 - NEXT: 1.7 live and no-key journey sign-off in a browser; 1.8 SERVICES.md at archive.

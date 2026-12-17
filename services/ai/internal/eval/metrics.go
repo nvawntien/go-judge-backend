@@ -63,7 +63,7 @@ func (r *Report) finish() {
 	for _, name := range []string{
 		"recall_at_3", "mrr", "citation_hit", "abstention", "intent_accuracy",
 		"intent_block_precision", "intent_block_recall", "support_accuracy", "rag_median_ms", "decision_median_ms",
-		"locked_hit_at_3", "locked_false_positive", "fallback_rate",
+		"locked_hit_at_3", "locked_false_positive", "fallback_rate", "answer_id_leak",
 	} {
 		if r.Dataset == "public-v1" && strings.HasPrefix(name, "locked_") {
 			continue

@@ -162,6 +162,10 @@ func (e *evaluation) next(ctx context.Context) bool {
 	return true
 }
 
+// sourceID matches an evidence ID written into answer text, which the learner
+// cannot resolve and the grounding check cannot read.
+var sourceID = regexp.MustCompile(`\b[LPQRE][1-9]\b`)
+
 var sourceLine = regexp.MustCompile(`(?m)^\[([LP])[1-3]\] (.*) \([^\n]*\)$`)
 
 type observedModel struct {
@@ -260,6 +264,9 @@ func (e *evaluation) rag(ctx context.Context, data dataset, embedder assistant.E
 				}
 			}
 			titles = same
+		}
+		if model != nil && res.Status == assistant.StatusAnswered {
+			e.report.add("answer_id_leak", flag(sourceID.MatchString(res.Answer)), 1)
 		}
 		if c.Source != "" {
 			if model != nil {

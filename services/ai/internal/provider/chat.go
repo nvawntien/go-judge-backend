@@ -11,7 +11,7 @@ import (
 const (
 	chatTimeout     = 15 * time.Second
 	maxChatResponse = 1 << 20
-	chatMaxTokens   = 400
+	chatMaxTokens   = 800
 	chatTemperature = 0.2
 )
 

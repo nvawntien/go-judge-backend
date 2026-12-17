@@ -153,7 +153,7 @@ func validRequest(req *http.Request, payload []byte) bool {
 	case "/embeddings":
 		return body.Model == embeddingModel
 	case "/chat/completions":
-		return body.Model == chatModel && body.MaxTokens > 0 && body.MaxTokens <= 400
+		return body.Model == chatModel && body.MaxTokens > 0 && body.MaxTokens <= 800
 	}
 	return false
 }
