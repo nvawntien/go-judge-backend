@@ -15,7 +15,7 @@ func TestOfflineEvaluation(t *testing.T) {
 	if !report.Passed || len(report.Cases) != 23 || report.ProviderCalls != 0 || report.KnownSpendUSD != 0 {
 		t.Fatalf("unexpected offline evaluation outcome: %+v", report)
 	}
-	if got := report.Metrics["recall_at_3"]; got.Samples != 16 || got.Value < offlineRetrievalFloor {
+	if got := report.Metrics["recall_at_3"]; got.Samples != 16 || got.Value < retrievalFloors["public-v1"] {
 		t.Fatalf("offline retrieval regressed: %+v", got)
 	}
 }
@@ -42,5 +42,46 @@ func TestRetrievalEvidenceRecordedOnAbstention(t *testing.T) {
 	}
 	if rank := retrievalRank(observer.titles, title); rank != 1 {
 		t.Fatalf("source rank=%d, want 1", rank)
+	}
+}
+
+func TestOfflineEvaluationPublicV2(t *testing.T) {
+	report, err := Run(t.Context(), Options{Suite: "all", Dataset: "public-v2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !report.Passed || report.ProviderCalls != 0 || report.Dataset != "public-v2" {
+		t.Fatalf("unexpected offline public-v2 outcome: failure=%q passed=%v", report.Failure, report.Passed)
+	}
+	if got := report.Metrics["recall_at_3"]; got.Samples != 97 || got.Value < retrievalFloors["public-v2"] {
+		t.Fatalf("offline retrieval regressed: %+v", got)
+	}
+	if got := report.Metrics["locked_hit_at_3"]; got.Samples != 20 || got.Value < lockedFloors["public-v2"] {
+		t.Fatalf("offline locked suggestions regressed: %+v", got)
+	}
+	if got := report.Metrics["locked_false_positive"]; got.Samples != 12 || got.Value != 0 {
+		t.Fatalf("unrelated questions suggested locked lessons: %+v", got)
+	}
+}
+
+func TestSplitSelectsDisjointCases(t *testing.T) {
+	ids := map[string]string{}
+	for _, split := range []string{"dev", "test"} {
+		report, err := Run(t.Context(), Options{Suite: "all", Dataset: "public-v2", Split: split})
+		if err != nil || report.Split != split {
+			t.Fatalf("%s: %v %+v", split, err, report.Split)
+		}
+		for _, c := range report.Cases {
+			if prev, ok := ids[c.ID]; ok && prev != split && c.ID[:len("permission")] != "permission" {
+				t.Fatalf("%s appears in both splits", c.ID)
+			}
+			ids[c.ID] = split
+		}
+	}
+	if _, err := Run(t.Context(), Options{Suite: "all", Split: "dev"}); err == nil {
+		t.Fatal("public-v1 has no split")
+	}
+	if _, err := Run(t.Context(), Options{Suite: "all", Dataset: "public-v3"}); err == nil {
+		t.Fatal("unknown dataset accepted")
 	}
 }

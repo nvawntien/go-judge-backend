@@ -21,6 +21,8 @@ const (
 	requestReserveUSD = 0.003
 	maxBudgetUSD = 0.25
 	maxRequestBytes = 24 << 10
+	// An embedding batch carries up to 64 documents of 1,500 runes each.
+	maxEmbeddingRequestBytes = 512 << 10
 	maxResponseBytes = 16 << 20
 )
 
@@ -109,8 +111,12 @@ func (m *meter) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
-	payload, err := io.ReadAll(io.LimitReader(req.Body, maxRequestBytes+1))
-	if err != nil || len(payload) > maxRequestBytes || !validRequest(req, payload) {
+	limit := maxRequestBytes
+	if req.URL.Path == "/embeddings" {
+		limit = maxEmbeddingRequestBytes
+	}
+	payload, err := io.ReadAll(io.LimitReader(req.Body, int64(limit)+1))
+	if err != nil || len(payload) > limit || !validRequest(req, payload) {
 		m.fail("unexpected_request")
 		w.WriteHeader(http.StatusBadRequest)
 		return

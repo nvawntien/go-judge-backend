@@ -115,3 +115,27 @@ func TestLimiterWindow(t *testing.T) {
 		t.Fatal("window did not reset")
 	}
 }
+
+func TestSelectLockedAppliesFloorAndMarginToBestEligible(t *testing.T) {
+	lock := func(title string) LockedLink { return LockedLink{Title: title, URL: "/l/" + title} }
+	locked := []LockedLink{lock("strong"), lock("near"), lock("weak"), lock("strong")}
+	titles := func(ls []LockedLink) []string {
+		var out []string
+		for _, l := range ls {
+			out = append(out, l.Title)
+			if l.Prerequisites == nil {
+				t.Fatalf("prerequisites must be an empty array: %+v", l)
+			}
+		}
+		return out
+	}
+	if got := titles(selectLocked(locked, []float64{0.8, 0.6, 0.4, 0.8}, LockedMinSimilarity, 0.5)); !slices.Equal(got, []string{"strong", "near"}) {
+		t.Fatalf("floor, relative ratio and duplicate URL: %v", got)
+	}
+	if got := selectLocked(locked, []float64{0.8, 0.6, 0.4, 0.8}, LockedMinSimilarity, 0.95); len(got) != 0 {
+		t.Fatalf("a much stronger eligible match must suppress locked suggestions: %+v", got)
+	}
+	if got := selectLocked(locked, []float64{0.44, 0.3, 0.2, 0.1}, LockedMinSimilarity, 0); len(got) != 0 {
+		t.Fatalf("below the locked floor: %+v", got)
+	}
+}

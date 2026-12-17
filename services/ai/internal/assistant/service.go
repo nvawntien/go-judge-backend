@@ -63,9 +63,13 @@ func (s *Service) Ask(ctx context.Context, cred Credential, question string) (Re
 	// Locked titles are ranked with the same scorer, title only, but stay out
 	// of docs so they can never become evidence, links or prompt input.
 	ranked := append(append([]Doc(nil), docs...), lockedDocs(locked)...)
-	all, threshold := s.score(ctx, question, ranked, allowed)
+	all, threshold, embedded := s.score(ctx, question, ranked, allowed)
 	scores := all[:len(docs)]
-	suggested := selectLocked(locked, all[len(docs):], threshold)
+	lockedFloor := threshold
+	if embedded {
+		lockedFloor = max(threshold, LockedMinSimilarity)
+	}
+	suggested := selectLocked(locked, all[len(docs):], lockedFloor, bestScore(scores))
 	topLessons, topProblems := selectTop(docs, scores, threshold)
 	if len(topLessons)+len(topProblems) == 0 {
 		return noMatch(suggested), nil
@@ -118,13 +122,13 @@ func (s *Service) corpus(ctx context.Context, cred Credential) (lessons, problem
 
 // score ranks by embedding similarity and falls back to keyword overlap when
 // no provider is configured or it fails. The threshold matches the scorer.
-func (s *Service) score(ctx context.Context, question string, docs []Doc, allowed bool) ([]float64, float64) {
+func (s *Service) score(ctx context.Context, question string, docs []Doc, allowed bool) ([]float64, float64, bool) {
 	if allowed && s.embedder != nil && len(docs) > 0 {
 		if scores, err := s.similarities(ctx, question, docs); err == nil {
-			return scores, s.minSimilarity
+			return scores, s.minSimilarity, true
 		}
 	}
-	return keywordScores(question, docs), MinKeywordScore
+	return keywordScores(question, docs), MinKeywordScore, false
 }
 
 func (s *Service) similarities(ctx context.Context, question string, docs []Doc) ([]float64, error) {

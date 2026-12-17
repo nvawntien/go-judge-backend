@@ -18,3 +18,6 @@
 - [x] 2.2 Expose private metrics and supply a Grafana dashboard for runtime outcomes, latency, provider costs and vector reuse.
 - [x] 2.3 Version the bilingual dataset and verify offline evaluation, paid-run limits and a historical report.
 - [x] 2.4 Document [manual evaluation and report history](evaluation.md#run-evaluations-manually), including the optional live budget.
+- [x] 2.5 Version a public-v2 dataset generated from the repository content pack with locked titles, authored English and Vietnamese paraphrases, out-of-domain abstentions, extra Jev cases and disjoint dev and test splits; keep public-v1 frozen.
+- [x] 2.6 Measure locked suggestion hits, locked false positives and the live fallback rate, rank within the expected kind, cache embeddings per run, and gate offline keyword floors for public-v2.
+- [x] 2.7 Tune the locked suggestion floor and margin on the dev split only, then report dev and test results in evaluation.md.

@@ -31,7 +31,9 @@ func run(args []string) int {
 	var opts evaluation.Options
 	flags := flag.NewFlagSet("eval", flag.ContinueOnError)
 	flags.BoolVar(&opts.Live, "live", false, "enable paid OpenRouter requests")
-	flags.StringVar(&opts.Suite, "suite", "all", "live suite: all, rag, intent or support")
+	flags.StringVar(&opts.Suite, "suite", "all", "live suite: all, rag, locked, intent or support")
+	flags.StringVar(&opts.Dataset, "dataset", "public-v1", "dataset: public-v1 or public-v2")
+	flags.StringVar(&opts.Split, "split", "all", "public-v2 cases: all, dev or test")
 	flags.IntVar(&opts.Limit, "limit", 0, "maximum live cases, 0 for the complete selected suite")
 	flags.Float64Var(&opts.BudgetUSD, "budget-usd", 0, "required live spend budget in USD (up to 0.25)")
 	if err := flags.Parse(args); err != nil {

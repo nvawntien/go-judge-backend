@@ -24,8 +24,6 @@ func (r *Report) add(name string, value float64, samples int) {
 	r.Metrics[name] = m
 }
 
-const offlineRetrievalFloor = 11.0 / 16
-
 func (r *Report) finish() {
 	r.Passed = r.Failure == ""
 	var ragLatency, decisionLatency []float64
@@ -51,8 +49,13 @@ func (r *Report) finish() {
 		}
 	}
 	if r.Mode == "offline" && r.Failure == "" &&
-		(r.Metrics["recall_at_3"].Value < offlineRetrievalFloor || r.Metrics["mrr"].Value < offlineRetrievalFloor) {
+		(r.Metrics["recall_at_3"].Value < r.floor || r.Metrics["mrr"].Value < r.floor) {
 		r.Failure = "keyword_retrieval_regression"
+		r.Passed = false
+	}
+	if floor, ok := lockedFloors[r.Dataset]; ok && r.Mode == "offline" && r.Failure == "" &&
+		(r.Metrics["locked_hit_at_3"].Value < floor || r.Metrics["locked_false_positive"].Value > 0) {
+		r.Failure = "locked_suggestion_regression"
 		r.Passed = false
 	}
 	storeMedian("rag_median_ms", ragLatency)
@@ -60,10 +63,14 @@ func (r *Report) finish() {
 	for _, name := range []string{
 		"recall_at_3", "mrr", "citation_hit", "abstention", "intent_accuracy",
 		"intent_block_precision", "intent_block_recall", "support_accuracy", "rag_median_ms", "decision_median_ms",
+		"locked_hit_at_3", "locked_false_positive", "fallback_rate",
 	} {
+		if r.Dataset == "public-v1" && strings.HasPrefix(name, "locked_") {
+			continue
+		}
 		if _, ok := r.Metrics[name]; !ok {
 			r.Unavailable[name] = "no applicable cases executed"
-			if r.Mode == "offline" && name != "recall_at_3" && name != "mrr" {
+			if r.Mode == "offline" && name != "recall_at_3" && name != "mrr" && !strings.HasPrefix(name, "locked_") {
 				r.Unavailable[name] = "requires live provider evaluation"
 			}
 		}

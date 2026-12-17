@@ -52,3 +52,27 @@ func TestMeterStopsWhenSpendCannotContinue(t *testing.T) {
 		})
 	}
 }
+
+func TestMeterAllowsLargeEmbeddingBatchesOnly(t *testing.T) {
+	post := func(path, body string) string {
+		m, server, err := newMeter("fake", 0.01)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer server.Close()
+		m.client.Transport = &billingResponse{body: `{"data":[],"usage":{"cost":0.0001}}`}
+		req, _ := http.NewRequest(http.MethodPost, server.URL+path, strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+m.localToken)
+		if res, err := http.DefaultClient.Do(req); err == nil {
+			res.Body.Close()
+		}
+		return m.failure
+	}
+	big := strings.Repeat("x", 100<<10)
+	if f := post("/embeddings", `{"model":"`+embeddingModel+`","input":["`+big+`"]}`); f != "" {
+		t.Fatalf("a large embedding batch was rejected: %s", f)
+	}
+	if f := post("/chat/completions", `{"model":"`+chatModel+`","max_tokens":400,"messages":"`+big+`"}`); f != "unexpected_request" {
+		t.Fatalf("an oversized chat request was relayed: %q", f)
+	}
+}

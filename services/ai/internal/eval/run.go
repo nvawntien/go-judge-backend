@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"net/http/httptest"
 	"regexp"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"go-judge-system/services/ai/internal/assistant"
@@ -18,6 +20,10 @@ type Options struct {
 	BudgetUSD float64
 	Suite string
 	Limit int
+	// Dataset is public-v1 (default) or public-v2. Split selects dev or test
+	// RAG and locked cases of public-v2; all runs both.
+	Dataset string
+	Split string
 }
 
 type CaseResult struct {
@@ -32,6 +38,7 @@ type CaseResult struct {
 type Report struct {
 	Schema int `json:"schema"`
 	Dataset string `json:"dataset"`
+	Split string `json:"split,omitempty"`
 	Time time.Time `json:"time"`
 	Mode string `json:"mode"`
 	Suite string `json:"suite"`
@@ -48,24 +55,38 @@ type Report struct {
 	Metrics map[string]Metric `json:"metrics"`
 	Unavailable map[string]string `json:"unavailable"`
 	Cases []CaseResult `json:"cases"`
+	floor float64
 }
 
 func Run(ctx context.Context, opts Options) (Report, error) {
-	if opts.Suite != "all" && opts.Suite != "rag" && opts.Suite != "intent" && opts.Suite != "support" {
-		return Report{}, fmt.Errorf("suite must be all, rag, intent or support")
+	if opts.Dataset == "" {
+		opts.Dataset = "public-v1"
 	}
-	if opts.Limit < 0 || opts.Limit > 88 {
-		return Report{}, fmt.Errorf("limit must be between 0 (full suite) and 88")
+	if opts.Split == "" {
+		opts.Split = "all"
+	}
+	if opts.Suite != "all" && opts.Suite != "rag" && opts.Suite != "locked" && opts.Suite != "intent" && opts.Suite != "support" {
+		return Report{}, fmt.Errorf("suite must be all, rag, locked, intent or support")
+	}
+	if opts.Split != "all" && opts.Split != "dev" && opts.Split != "test" {
+		return Report{}, fmt.Errorf("split must be all, dev or test")
+	}
+	data, err := loadDataset(opts.Dataset)
+	if err != nil {
+		return Report{}, err
+	}
+	if opts.Split != "all" && opts.Dataset == "public-v1" {
+		return Report{}, fmt.Errorf("public-v1 has no dev/test split")
+	}
+	if opts.Limit < 0 || opts.Limit > data.cases() {
+		return Report{}, fmt.Errorf("limit must be between 0 (full suite) and %d", data.cases())
 	}
 	if !opts.Live && (opts.Suite != "all" || opts.Limit != 0) {
 		return Report{}, fmt.Errorf("suite and limit selection require live mode")
 	}
-	data, err := publicDataset()
-	if err != nil {
-		return Report{}, err
-	}
 	report := Report{
 		Schema: 1, Dataset: data.Version, Suite: opts.Suite, Limit: opts.Limit, Time: time.Now().UTC(), Mode: "offline",
+		floor: retrievalFloors[data.Version],
 		Metrics: make(map[string]Metric),
 		Unavailable: map[string]string{
 			"answer_fact_accuracy": "requires independent review of generated answers",
@@ -86,20 +107,28 @@ func Run(ctx context.Context, opts Options) (Report, error) {
 		defer server.Close()
 		relay, meter = server, billing
 		model = provider.NewClient(server.URL, billing.localToken, embeddingModel, chatModel)
-		embedder = provider.NewEmbeddings(model)
+		embedder = &cachedEmbedder{Embedder: provider.NewEmbeddings(model), vectors: map[string][]float32{}}
 		report.Mode = "live"
 		report.ChatModel, report.EmbeddingModel, report.DecisionModel = chatModel, embeddingModel, decisionModel
 		report.BudgetUSD = opts.BudgetUSD
 	}
-	run := evaluation{report: &report, limit: opts.Limit, meter: meter}
+	if opts.Split != "all" {
+		report.Split = opts.Split
+	}
+	run := evaluation{report: &report, limit: opts.Limit, meter: meter, split: opts.Split}
 	if opts.Suite == "all" || opts.Suite == "rag" {
 		run.rag(ctx, data, embedder, model)
+	}
+	if opts.Suite == "all" || opts.Suite == "locked" {
+		run.locked(ctx, data, embedder, model)
 	}
 	if !opts.Live {
 		report.Unavailable["spend"] = "offline run sends no provider requests"
 	}
 	if model != nil {
-		run.decisions(ctx, data.Decisions, model)
+		if opts.Suite != "rag" && opts.Suite != "locked" {
+			run.decisions(ctx, data.Decisions, model)
+		}
 		relay.Close()
 		meter.mu.Lock()
 		report.KnownSpendUSD, report.ProviderCalls = meter.spend, meter.calls
@@ -118,6 +147,11 @@ type evaluation struct {
 	limit int
 	count int
 	meter *meter
+	split string
+}
+
+func (e *evaluation) selected(split string) bool {
+	return e.split == "all" || split == e.split
 }
 
 func (e *evaluation) next(ctx context.Context) bool {
@@ -128,11 +162,12 @@ func (e *evaluation) next(ctx context.Context) bool {
 	return true
 }
 
-var sourceLine = regexp.MustCompile(`(?m)^\[[LP][1-3]\] (.*) \([^\n]*\)$`)
+var sourceLine = regexp.MustCompile(`(?m)^\[([LP])[1-3]\] (.*) \([^\n]*\)$`)
 
 type observedModel struct {
 	assistant.Model
 	titles []string
+	kinds []string
 	failed bool
 }
 
@@ -151,7 +186,12 @@ func (m *observedModel) SupportsAnswer(ctx context.Context, question, excerpts, 
 func (m *observedModel) Complete(ctx context.Context, system, user string) (string, error) {
 	_, sources, _ := strings.Cut(user, "\n>>>\n\nSources:\n")
 	for _, match := range sourceLine.FindAllStringSubmatch(sources, -1) {
-		m.titles = append(m.titles, match[1])
+		kind := "lesson"
+		if match[1] == "P" {
+			kind = "problem"
+		}
+		m.kinds = append(m.kinds, kind)
+		m.titles = append(m.titles, match[2])
 	}
 	answer, err := m.Model.Complete(ctx, system, user)
 	m.failed = m.failed || err != nil
@@ -188,6 +228,9 @@ func (e *evaluation) rag(ctx context.Context, data dataset, embedder assistant.E
 	}
 	service := assistant.New(source, embedder, activeModel, 0)
 	for _, c := range data.RAG {
+		if !e.selected(c.Split) {
+			continue
+		}
 		if !e.next(ctx) {
 			break
 		}
@@ -196,15 +239,32 @@ func (e *evaluation) rag(ctx context.Context, data dataset, embedder assistant.E
 		start := time.Now()
 		res, err := service.Ask(ctx, assistant.Credential{}, c.Question)
 		result := CaseResult{ID: c.ID, Status: string(res.Status), Passed: err == nil}
-		titles := observer.titles
+		titles, kinds := observer.titles, observer.kinds
 		if model == nil {
-			for _, link := range append(res.Lessons, res.Problems...) {
-				titles = append(titles, link.Title)
+			titles, kinds = nil, nil
+			for _, link := range res.Lessons {
+				titles, kinds = append(titles, link.Title), append(kinds, "lesson")
+			}
+			for _, link := range res.Problems {
+				titles, kinds = append(titles, link.Title), append(kinds, "problem")
 			}
 		} else {
 			result.LatencyMS = elapsedMS(start)
 		}
+		if c.Kind != "" {
+			// Rank within the expected kind: lessons and problems are listed separately.
+			var same []string
+			for i, title := range titles {
+				if kinds[i] == c.Kind {
+					same = append(same, title)
+				}
+			}
+			titles = same
+		}
 		if c.Source != "" {
+			if model != nil {
+				e.report.add("fallback_rate", flag(res.Status == assistant.StatusFallback), 1)
+			}
 			result.Rank = retrievalRank(titles, c.Source)
 			e.report.add("recall_at_3", flag(result.Rank > 0 && result.Rank <= 3), 1)
 			relevance := 0.0
@@ -272,6 +332,87 @@ func (e *evaluation) decisions(ctx context.Context, cases []decisionCase, model 
 			ID: fmt.Sprintf("jev-%02d", c.ID), Passed: matched, Status: status, LatencyMS: elapsedMS(start),
 		})
 	}
+}
+
+// locked checks that a topic matching a locked lesson suggests it in the first
+// three locked_lessons, and that unrelated questions suggest nothing.
+func (e *evaluation) locked(ctx context.Context, data dataset, embedder assistant.Embedder, model *provider.Client) {
+	var activeModel assistant.Model
+	if model != nil {
+		activeModel = model
+	}
+	service := assistant.New(data.corpus(), embedder, activeModel, 0)
+	for _, c := range data.Locked {
+		if !e.selected(c.Split) {
+			continue
+		}
+		if !e.next(ctx) {
+			break
+		}
+		start := time.Now()
+		res, err := service.Ask(ctx, assistant.Credential{}, c.Question)
+		result := CaseResult{ID: "locked-" + c.ID, Status: string(res.Status), Passed: err == nil}
+		if model != nil {
+			result.LatencyMS = elapsedMS(start)
+		}
+		var titles []string
+		for _, l := range res.LockedLessons {
+			titles = append(titles, l.Title)
+		}
+		// Offline keyword runs are judged by the dataset floors in finish, like
+		// retrieval; live runs require each case to behave as labeled.
+		if c.Locked != "" {
+			result.Rank = retrievalRank(titles, c.Locked)
+			hit := result.Rank > 0 && result.Rank <= 3
+			e.report.add("locked_hit_at_3", flag(hit), 1)
+			result.Passed = result.Passed && (hit || model == nil)
+		} else {
+			suggested := len(titles) > 0
+			e.report.add("locked_false_positive", flag(suggested), 1)
+			result.Passed = result.Passed && !suggested
+		}
+		if e.meter != nil {
+			result.Passed = result.Passed && !e.meter.failed()
+		}
+		e.report.Cases = append(e.report.Cases, result)
+	}
+}
+
+// cachedEmbedder reuses vectors for identical inputs within one run, so the
+// fixed corpus is embedded once rather than on every question.
+type cachedEmbedder struct {
+	assistant.Embedder
+	mu sync.Mutex
+	vectors map[string][]float32
+}
+
+func (c *cachedEmbedder) EmbedDocuments(ctx context.Context, texts []string) ([][]float32, error) {
+	c.mu.Lock()
+	var missing []string
+	for _, t := range texts {
+		if _, ok := c.vectors[t]; !ok && !slices.Contains(missing, t) {
+			missing = append(missing, t)
+		}
+	}
+	c.mu.Unlock()
+	if len(missing) > 0 {
+		vectors, err := c.Embedder.EmbedDocuments(ctx, missing)
+		if err != nil {
+			return nil, err
+		}
+		c.mu.Lock()
+		for i, t := range missing {
+			c.vectors[t] = vectors[i]
+		}
+		c.mu.Unlock()
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	out := make([][]float32, len(texts))
+	for i, t := range texts {
+		out[i] = c.vectors[t]
+	}
+	return out, nil
 }
 
 func elapsedMS(start time.Time) *float64 {

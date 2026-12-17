@@ -17,6 +17,11 @@ const (
 	selectionRatio = 0.7
 	maxPerKind     = 3
 	embedTextRunes = 1500
+	// LockedMinSimilarity is the stricter embedding floor for title-only locked
+	// suggestions, and lockedMargin keeps them within reach of the best eligible
+	// match. Both were tuned on the public-v2 dev split (evaluation.md).
+	LockedMinSimilarity = 0.45
+	lockedMargin        = 0.10
 )
 
 var stopwords = map[string]bool{}
@@ -185,16 +190,26 @@ func lockedDocs(locked []LockedLink) []Doc {
 	return docs
 }
 
-// selectLocked keeps up to maxPerKind locked lessons that clear the same
-// threshold as eligible content and sit near the best locked match.
-func selectLocked(locked []LockedLink, scores []float64, threshold float64) []LockedLink {
+// bestScore is the highest eligible score, or zero when there is none.
+func bestScore(scores []float64) float64 {
+	best := 0.0
+	for _, sc := range scores {
+		best = max(best, sc)
+	}
+	return best
+}
+
+// selectLocked keeps up to maxPerKind locked lessons that clear threshold, come
+// within lockedMargin of the best eligible score and sit near the best locked
+// match.
+func selectLocked(locked []LockedLink, scores []float64, threshold, bestEligible float64) []LockedLink {
 	type hit struct {
 		link  LockedLink
 		score float64
 	}
 	var hits []hit
 	for i, l := range locked {
-		if scores[i] >= threshold {
+		if scores[i] >= threshold && scores[i] >= bestEligible-lockedMargin {
 			hits = append(hits, hit{l, scores[i]})
 		}
 	}

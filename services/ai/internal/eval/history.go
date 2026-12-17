@@ -95,7 +95,7 @@ th { background: #dde9f4; }
 <table>
 <thead><tr><th scope="col">UTC run</th><th scope="col">Dataset</th><th scope="col">Mode / suite</th><th scope="col">Model</th><th scope="col">Result</th><th scope="col">Cases</th><th scope="col">Known USD</th><th scope="col">Calls</th>{{range .Metrics}}<th scope="col">{{label .}}</th>{{end}}</tr></thead>
 <tbody>
-{{range $row := .Reports}}<tr><td>{{.Time.Format "2006-01-02 15:04:05"}}</td><td>{{.Dataset}}</td><td>{{.Mode}} / {{.Suite}}</td><td>{{if .ChatModel}}{{.ChatModel}}{{else}}—{{end}}</td><td>{{if .Passed}}<strong class="pass">Pass</strong>{{else}}<strong class="fail">Fail</strong>{{end}}{{with .Failure}} ({{label .}}){{end}}</td><td>{{len .Cases}}</td><td>{{printf "%.6f" .KnownSpendUSD}}{{if .SpendIncomplete}}+{{end}}</td><td>{{.ProviderCalls}}</td>{{range $.Metrics}}<td>{{metric $row.Metrics .}}{{if ratio .}}{{with index $row.Metrics .}}{{if .Samples}}<meter min="0" max="1" value="{{.Value}}" aria-label="Score"></meter>{{end}}{{end}}{{end}}</td>{{end}}</tr>{{end}}
+{{range $row := .Reports}}<tr><td>{{.Time.Format "2006-01-02 15:04:05"}}</td><td>{{.Dataset}}{{with .Split}} / {{.}}{{end}}</td><td>{{.Mode}} / {{.Suite}}</td><td>{{if .ChatModel}}{{.ChatModel}}{{else}}—{{end}}</td><td>{{if .Passed}}<strong class="pass">Pass</strong>{{else}}<strong class="fail">Fail</strong>{{end}}{{with .Failure}} ({{label .}}){{end}}</td><td>{{len .Cases}}</td><td>{{printf "%.6f" .KnownSpendUSD}}{{if .SpendIncomplete}}+{{end}}</td><td>{{.ProviderCalls}}</td>{{range $.Metrics}}<td>{{metric $row.Metrics .}}{{if ratio .}}{{with index $row.Metrics .}}{{if .Samples}}<meter min="0" max="1" value="{{.Value}}" aria-label="Score"></meter>{{end}}{{end}}{{end}}</td>{{end}}</tr>{{end}}
 </tbody>
 </table>
 </section>
