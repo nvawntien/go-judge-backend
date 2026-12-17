@@ -52,3 +52,7 @@ spec:
     kind: RoleBinding
   - group: 'traefik.io'
     kind: IngressRoute
+  - group: 'traefik.io'
+    kind: Middleware
+  - group: 'traefik.io'
+    kind: ServersTransport
